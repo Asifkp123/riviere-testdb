@@ -630,8 +630,19 @@ class BMCustomerDetailsScreenForSalesman extends StatelessWidget {
                               return InkWell(
                                 onTap: () {
                                   print("testttt");
-                                  customerPro.fetchCustomerActivities(customerData!.customerId);
-                                  callNext( CustomerDetailsActivity(), context);
+                                  DateTime day = DateTime.now();
+                                  DateTime firstDate = DateTime(
+                                    day.subtract(const Duration(days: 180)).year,
+                                    day.subtract(const Duration(days: 180)).month,
+                                    day.subtract(const Duration(days: 180)).day,
+                                  );
+                                  // DateTime firstDate =
+                                  //     DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = DateTime(
+                                      day.year, day.month, day.day, 23, 59, 59, 999);
+                                  customerPro.defaultSalesDate(firstDate,endDate);
+                                  customerPro.fetchCustomerActivities(customerData!.customerId,startDate: firstDate,endDate: endDate);
+                                  callNext( CustomerDetailsActivity(from: "8888888",customerId: customerData!.customerId,), context);
 
                                 },
                                 child: Container(
@@ -666,10 +677,15 @@ class BMCustomerDetailsScreenForSalesman extends StatelessWidget {
                               return InkWell(
                                 onTap: () {
                                   DateTime day = DateTime.now();
-                                  DateTime firstDate = DateTime(day.year, day.month, day.day);
-                                  DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
+                                  DateTime firstDate = DateTime(
+                                    day.subtract(const Duration(days: 180)).year,
+                                    day.subtract(const Duration(days: 180)).month,
+                                    day.subtract(const Duration(days: 180)).day,
+                                  );
+                                  // DateTime firstDate = DateTime(day.year, day.month, day.day);
+                                  DateTime endDate = DateTime(day.year, day.month-1, day.day, 23, 59, 59, 999);
                                   // CT1745991290047
-                                  customerPro.defaultSalesDate(day);
+                                  customerPro.defaultSalesDate(firstDate,endDate);
                                   customerPro.fetchSalesForCustomer(customerData!.customerId,firstDate,endDate);
                                   callNext(SalesScreenForSalesman(customerId: customerData!.customerId,), context);
                                 },

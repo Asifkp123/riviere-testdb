@@ -47,7 +47,6 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
       List<CustomerConsumptionReportModel> rows,
       BuildContext context,
       ) {
-    final paginationProvider = Provider.of<PaginationProvider>(context);
     final adminPro = Provider.of<AdminProvider>(context,listen: false);
 
     final DateFormat fmt = DateFormat('dd/MM/yyyy');
@@ -74,212 +73,209 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
       );
     }
 
-    return SizedBox(
+    final List<double> colWidths = [];
+    for (var col in columns) {
+      if (col == 'SL') colWidths.add(60);
+      else if (col == 'Region') colWidths.add(120);
+      else if (col == 'Route') colWidths.add(100);
+      else if (col == 'Total Consumption') colWidths.add(160);
+      else if (col == 'Customer Type') colWidths.add(140);
+      else if (col == 'Customer Name') colWidths.add(200);
+      else if (col == 'Customer ID') colWidths.add(120);
+      else if (col == 'Phone Number') colWidths.add(150);
+      else if (col == 'Service Day') colWidths.add(120);
+      else if (col == 'DSR Bottles') colWidths.add(100);
+      else if (col == 'Building Name') colWidths.add(200);
+      else if (col == 'Building Number') colWidths.add(140);
+      else if (col == 'Floor') colWidths.add(100);
+      else if (col == 'Room Number') colWidths.add(120);
+      else if (col == 'Active Date') colWidths.add(150);
+      else if (col == 'Products') colWidths.add(250);
+      else if (col == 'Quantity') colWidths.add(150);
+      else colWidths.add(150);
+    }
+    double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                dataRowMinHeight: 48,
-                dataRowMaxHeight: double.infinity,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: columns
-                  .map(
-                    (column) => DataColumn(
-                  label: Text(
-                    column,
-                    style: const TextStyle(
-                      color: black1111,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
                   ),
                 ),
-              )
-                  .toList(),
-              rows: List.generate(
-                rows.length,
-                    (index) {
-                  final model = rows[index];
-
-                  return DataRow(
-                    color: MaterialStateProperty.all(
-                      index.isEven ? Colors.white : whiteF5F5,
-                    ),
-                    cells: [
-                      DataCell(Text(model.serialNumber.toString(),
-                          style: tableTextStyle)),
-                      DataCell(Text(model.region, style: tableTextStyle)),
-                      DataCell(Text(model.route, style: tableTextStyle)),
-                      DataCell(Text(model.totalConsumption.toString(),
-                          style: tableTextStyle)),
-                      DataCell(Text(model.customerType, style: tableTextStyle)),
-                      DataCell(Text(model.customerName, style: tableTextStyle)),
-                      DataCell(Text(model.customerID, style: tableTextStyle)),
-                      DataCell(Text(model.customerPhone, style: tableTextStyle)),
-                      DataCell(Text(model.serviceDay, style: tableTextStyle)),
-                      DataCell(Text(model.dsrBottles.toString(), style: tableTextStyle)),
-
-                      DataCell(Text(model.buildingName, style: tableTextStyle)),
-                      DataCell(Text(model.buildingNumber,
-                          style: tableTextStyle)),
-                      DataCell(Text(model.floor, style: tableTextStyle)),
-                      DataCell(Text(model.roomNumber, style: tableTextStyle)),
-                      DataCell(
-                          Text(formatDate(model.activeDate, fmt),
-                              style: tableTextStyle)),
-
-                      /// Products Column
-                      DataCell(
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 10),
-
-                            if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 ||
-                                (model.totalConsumption ?? 0) > 0) ...[
-                              Text(
-                                "Five Gallon(${model.agreementType})",
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-
-                            if (model.focBottles > 0) ...[
-                              Text(
-                                "Foc",
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-
-                            if (model.mFocBottles > 0) ...[
-                              Text(
-                                "M Foc",
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-
-                            ...model.products.expand((p) => [
-                              Text(
-                                p.name.trim(),
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ]),
-
-                            ...model.coupons.expand((c) => [
-                              Text(
-                                c.name.trim(),
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ]),
-                          ],
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
                         ),
                       ),
-
-                      /// Quantity Column
-                      DataCell(
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-
-
-                          children: [
-                            const SizedBox(height: 10),
-                            Builder(
-                              builder: (_) {
-                                final int fiveGallonCount =
-                                    model.fiveGallonBottle?.totalCount ?? 0;
-
-                                final int totalConsumption =
-                                    model.totalConsumption ?? 0;
-
-                                final int displayValue =
-                                fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
-
-                                if (displayValue <= 0) {
-                                  return const SizedBox(); // show nothing if both are 0
-                                }
-
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      displayValue.toString(),
-                                      style: tableTextStyle.copyWith(height: 1),
-                                    ),
-                                    const SizedBox(height: 10),
-                                  ],
-                                );
-                              },
-                            ),
-                            if (model.focBottles > 0) ...[
-                              Text(
-                                model.focBottles.toString(),
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-
-                            if (model.mFocBottles > 0) ...[
-                              Text(
-                                model.mFocBottles.toString(),
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ],
-
-                            ...model.products.expand((p) => [
-                              Text(
-                                p.quantity.toString(),
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ]),
-
-                            ...model.coupons.expand((c) => [
-                              Text(
-                                c.quantity.toString(),
-                                style: tableTextStyle.copyWith(height: 1),
-                              ),
-                              const SizedBox(height: 10),
-                            ]),
-                          ],
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: const TextStyle(
+                          color: black1111,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ],
-                  );
-                },
+                    );
+                  }),
+                ),
               ),
-            ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (context, index) {
+                    final model = rows[index];
+                    final rowColor = index.isEven ? Colors.white : whiteF5F5;
+
+                    return IntrinsicHeight(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: const Border(
+                            bottom: BorderSide(color: Colors.white, width: 1.5),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildCell(colWidths[0], 0, Text(model.serialNumber.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[1], 1, Text(model.region, style: tableTextStyle)),
+                            _buildCell(colWidths[2], 2, Text(model.route, style: tableTextStyle)),
+                            _buildCell(colWidths[3], 3, Text(model.totalConsumption.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[4], 4, Text(model.customerType, style: tableTextStyle)),
+                            _buildCell(colWidths[5], 5, Text(model.customerName, style: tableTextStyle)),
+                            _buildCell(colWidths[6], 6, Text(model.customerID, style: tableTextStyle)),
+                            _buildCell(colWidths[7], 7, Text(model.customerPhone, style: tableTextStyle)),
+                            _buildCell(colWidths[8], 8, Text(model.serviceDay, style: tableTextStyle)),
+                            _buildCell(colWidths[9], 9, Text(model.dsrBottles.toString(), style: tableTextStyle)),
+                            _buildCell(colWidths[10], 10, Text(model.buildingName, style: tableTextStyle)),
+                            _buildCell(colWidths[11], 11, Text(model.buildingNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[12], 12, Text(model.floor, style: tableTextStyle)),
+                            _buildCell(colWidths[13], 13, Text(model.roomNumber, style: tableTextStyle)),
+                            _buildCell(colWidths[14], 14, Text(formatDate(model.activeDate, fmt), style: tableTextStyle)),
+                            _buildCell(colWidths[15], 15, _buildProductsColumn(model, tableTextStyle)),
+                            _buildCell(colWidths[16], 16, _buildQuantityColumn(model, tableTextStyle)),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildCell(double width, int index, Widget child) {
+    return Container(
+      width: width + 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Colors.white, width: 1.5),
+          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+        ),
+      ),
+      alignment: Alignment.centerLeft,
+      child: child,
+    );
+  }
+
+  Widget _buildProductsColumn(CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        if ((model.fiveGallonBottle?.totalCount ?? 0) > 0 || (model.totalConsumption ?? 0) > 0) ...[
+          Text("Five Gallon(${model.agreementType})", style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ],
+        if (model.focBottles > 0) ...[
+          Text("Foc", style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ],
+        if (model.mFocBottles > 0) ...[
+          Text("M Foc", style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ],
+        ...model.products.where((p) => (p.foc ?? 0) == 0).expand((p) => [
+          Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ]),
+        ...model.products.where((p) => p.foc > 0).expand((p) => [
+          Text(p.name.trim(), style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ]),
+        ...model.coupons.expand((c) => [
+          Text(c.name.trim(), style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ]),
+      ],
+    );
+  }
+
+  Widget _buildQuantityColumn(CustomerConsumptionReportModel model, TextStyle tableTextStyle) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        Builder(
+          builder: (_) {
+            final int fiveGallonCount = model.fiveGallonBottle?.totalCount ?? 0;
+            final int totalConsumption = model.totalConsumption ?? 0;
+            final int displayValue = fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+            if (displayValue <= 0) return const SizedBox();
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(displayValue.toString(), style: tableTextStyle.copyWith(height: 1)),
+                const SizedBox(height: 10),
+              ],
+            );
+          },
+        ),
+        if (model.focBottles > 0) ...[
+          Text(model.focBottles.toString(), style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ],
+        if (model.mFocBottles > 0) ...[
+          Text(model.mFocBottles.toString(), style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ],
+        ...model.products.expand((p) => [
+          Text(p.quantity.toString(), style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ]),
+        ...model.products.where((p) => p.foc > 0).expand((p) => [
+          Text(p.foc.toString(), style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ]),
+        ...model.coupons.expand((c) => [
+          Text(c.quantity.toString(), style: tableTextStyle.copyWith(height: 1)),
+          const SizedBox(height: 10),
+        ]),
+      ],
     );
   }
 
@@ -357,7 +353,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 Expanded(
-                  child: SingleChildScrollView(
+                  child: Container(
                     child: Consumer<AdminProvider>(
                       builder: (context, adminPro, child) {
                         return Column(
@@ -541,7 +537,9 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       onTap: () {
 
                                         adPro.fetchInitialCustomerConsumptionReport(
-                                          productCategory: adPro.selectedProductFilter,
+                                            fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
+
+                                            productCategory: adPro.selectedProductFilter,
                                             fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
 
                                             foc: adPro.selectedFocForReport,
@@ -787,6 +785,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       adminPro.fetchInitialCustomerConsumptionReport(
                                           productCategory: adminPro.selectedProductFilter,
                                           fromPetBottle: "Yes",
+                                          fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked?"All":null,
                                           foc: adminPro.selectedFocForReport,
                                           mFoc: adminPro.selectedMFocForReport,
                                           queryText: adminPro
@@ -829,23 +828,92 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                           fontSize: 12,
                                           color: adminPro.isPetBottleFilterClicked
                                               ? whiteFFFF
-                                              : grey5454,
+                                              : Colors.black,
                                         ),
                                       ),
                                     ),
                                   ),
-
                                 ],
                               ),
                             ),
-
-                            // Data Table
                             Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: _buildDataTable(
-                                  headingsForCustomerConsumption,
-                                  adminPro.filterCustomerConsumptionReportList,
-                                  context),
+                              padding: const EdgeInsets.only(left: 15),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Consumer<AdminProvider>(
+                                      builder: (context, adminPro, child) {
+
+                                      return GestureDetector(
+                                        onTap: () {
+                                          adminPro.setPetBottleFoc();
+                                          adminPro.fetchInitialCustomerConsumptionReport(
+                                              productCategory: adminPro.selectedProductFilter,
+                                              fromPetBottle: adminPro.isPetBottleFilterClicked?"Yes":null,
+                                              fromPetBottleFoc: 'All',
+                                              foc: adminPro.selectedFocForReport,
+                                              mFoc: adminPro.selectedMFocForReport,
+                                              queryText: adminPro
+                                                  .customerConsumptionReportSearchQuery
+                                                  .text,
+                                              customerTypeQuery:
+                                              adminPro.selectedCustomerTypeForReport,
+                                              regionQuery:
+                                              adminPro.selectedRegionForCustomerReport,
+                                              routeQuery: adminPro.selectedRouteNoForReport,
+                                              serviceDay:
+                                              adminPro.selectedServiceDayForReport,
+                                              fromDate: adminPro.fromCustomerReportDate,
+                                              toDate: adminPro.toCustomerReportDate,
+                                              consumptionStatus:
+                                              adminPro.showConsumptionStatus);
+                                        },
+                                        child: Container(
+                                          width:180,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 15),
+                                          decoration: BoxDecoration(
+                                            color: adminPro.isPetBottleFocFilterClicked
+                                                ? blue3F9D
+                                                : whiteFFFF,
+                                            borderRadius: BorderRadius.circular(26),
+                                            border: Border.all(color: grey9B9B),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.5),
+                                                spreadRadius: 1,
+                                                blurRadius: 2,
+                                                offset: const Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                          child: Center(
+                                            child: Text_Widget(
+                                              text: 'Pet bottle foc',
+                                              fontSize: 12,
+                                              color: adminPro.isPetBottleFocFilterClicked
+                                                  ? whiteFFFF
+                                                  : Colors.black,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  ),
+                                  SizedBox(width: 10,)
+                                ],
+                              ),
+                            ),
+                            SizedBox(height: 5,),
+                            // Data Table
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16),
+                                child: _buildDataTable(
+                                    headingsForCustomerConsumption,
+                                    adminPro.filterCustomerConsumptionReportList,
+                                    context),
+                              ),
                             ),
                           ],
                         );
@@ -896,6 +964,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
           onPageSelected: (pageIndex, callType) {
             provider.fetchCustomerConsumptionReportAtPage(pageIndex,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
                 regionQuery: provider.selectedRegionForCustomerReport,
@@ -912,6 +982,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex - 1,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+
 
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,
@@ -929,6 +1001,8 @@ class PaginationConsumptionWidget extends StatelessWidget {
             provider.fetchCustomerConsumptionReportAtPage(
                 provider.customerConsumptionReportCurrentPageIndex + 1,
                 fromPetBottle: provider.isPetBottleFilterClicked?"Yes":null,
+                fromPetBottleFoc: provider.isPetBottleFocFilterClicked?"All":null,
+
 
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
                 queryText: provider.customerConsumptionReportSearchQuery.text,

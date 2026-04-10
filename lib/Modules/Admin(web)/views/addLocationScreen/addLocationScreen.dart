@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/report_section_widgets.dart';
 import '../../controllers/pagination_provider.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 import 'location_widgets.dart';
 
 
@@ -83,87 +84,114 @@ class AddLocationScreen extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  // SizedBox(
+                  //   width: 800,
+                  //   child: Consumer<AdminProvider>(
+                  //     builder: (context, provider, _) {
+                  //       return FilterButtonsForAdmin(
+                  //         unSelectedColor: whiteFFFF,
+                  //         borderColor: grey9B9B,
+                  //         unSelectedTextColor: grey5454,
+                  //         items: [
+                  //           FilterItem(
+                  //               name: "All", count: provider.locationDocCount),
+                  //           ...provider.regionModelList.map(
+                  //                 (region) => FilterItem(
+                  //               name: region.regionName,
+                  //               count: provider.locationAllDocCount,
+                  //             ),
+                  //           ),
+                  //         ],
+                  //         onItemSelected: (item) {
+                  //           if(provider.selectedRegions=="All"){
+                  //             provider.selectedRoute='';
+                  //             provider.fetchInitialLocations();
+                  //           }else{
+                  //             provider.selectedRoute='';
+                  //             provider.fetchInitialLocations(region: item.name);
+                  //
+                  //           }
+                  //
+                  //           // provider.fetchAllLocations();
+                  //         }
+                  //           // print("Selected Region: ${item.name}");
+                  //           // print("Selected Region: ${item.count}");
+                  //           // // provider.fetchInitialLocations(region: item.name,);
+                  //           // // provider.searchLocations();
+                  //           // print("Selected Rdrfgtegion: ${item.name}");
+                  //       );
+                  //     },
+                  //   ),
+                  // ),
                   SizedBox(
-                    width: 800,
-                    child: Consumer<AdminProvider>(
-                      builder: (context, provider, _) {
-                        return FilterButtonsForAdmin(
-                          unSelectedColor: whiteFFFF,
-                          borderColor: grey9B9B,
-                          unSelectedTextColor: grey5454,
-                          items: [
-                            FilterItem(
-                                name: "All", count: provider.locationDocCount),
-                            ...provider.regionModelList.map(
-                                  (region) => FilterItem(
-                                name: region.regionName,
-                                count: provider.locationAllDocCount,
-                              ),
-                            ),
-                          ],
-                          onItemSelected: (item) {
-                            if(provider.selectedRegions=="All"){
-                              provider.selectedRoute='';
-                              provider.fetchInitialLocations();
-                            }else{
-                              provider.selectedRoute='';
-                              provider.fetchInitialLocations(region: item.name);
+                    width: 250,
+                    height: 45,
+                    child: CustomDropdownWidget(
+                      title: '',
+                      height: 45,
+                      showTitle: false,
+                      borderColor: grey9B9B,
+                      borderRadius: 30,
+                      width: 250,
+                      label: 'Select Region',
+                      textColor: grey5454,
+                      fontSize: 12,
+                      fontWeight: wt400,
+                      selectedValue:
+                      values.selectedRegions,
+                      onChanged: (val) async {
+                        values.setSelectedRegionReport(val!);
+                        if(val=="All"){
+                          values.fetchInitialLocations();
+                        }else{
+                          values.fetchInitialLocations(region: val,route:values.selectedBuildRoute );
 
-                            }
-
-                            // provider.fetchAllLocations();
-                          }
-                            // print("Selected Region: ${item.name}");
-                            // print("Selected Region: ${item.count}");
-                            // // provider.fetchInitialLocations(region: item.name,);
-                            // // provider.searchLocations();
-                            // print("Selected Rdrfgtegion: ${item.name}");
-                        );
+                        }
                       },
+                      items:values.regionModelList
+                          .map((e) => e.regionName ?? '')
+                          .toList(),
+                      showShadow: true,
                     ),
                   ),
-
                   const SizedBox(width: 10),
 
                   /// ROUTE DROPDOWN
                   SizedBox(
                     width:200,
-                    child: Consumer<AdminProvider>(
-                        builder: (context1, rValue, child) {
-                          return SizedBox(
+                    child: SizedBox(
+                      width: 200,
+                      child: Consumer<AdminProvider>(
+                        builder: (context1, adminProvider, child) {
+                          // final routes = rValue
+                          //     .getRouteNumbers(
+                          //         context1, rValue.selectedRegions)
+                          //     .toSet()
+                          //     .toList();
+                          return  CustomDropdownButton(
                             width: 200,
-                            child: Consumer<AdminProvider>(
-                              builder: (context1, adminProvider, child) {
-                                // final routes = rValue
-                                //     .getRouteNumbers(
-                                //         context1, rValue.selectedRegions)
-                                //     .toSet()
-                                //     .toList();
-                                return  CustomDropdownButton(
-                                  width: 200,
-                                  key: ValueKey(adminProvider
-                                      .selectedRegions),
-                                  initialValue: adminProvider.selectedBuildRoute,
-                                  onChanged: (v) => adminProvider
-                                      .setSelectedBuildRoute(
-                                      v ?? 'Route'),
-                                  hintText:"Select Routes",
-                                  options: adminProvider.getRouteNumbers(
-                                      context,
-                                      adminProvider
-                                          .selectedRegions),
-                                  onSelected: (String? selection) {
-                                    if (selection != null) {
-                                      adminProvider
-                                          .setSelectedLocationRoutes(
-                                          selection,adminProvider.selectedRegions);
-                                    }
-                                  },
-                                );
-                              },
-                            ),
+                            key: ValueKey(adminProvider
+                                .selectedRegions),
+                            initialValue: adminProvider.selectedBuildRoute,
+                            onChanged: (v) => adminProvider
+                                .setSelectedBuildRoute(
+                                v ?? 'Route'),
+                            hintText:"Select Routes",
+                            options: adminProvider.getRouteNumbers(
+                                context,
+                                adminProvider
+                                    .selectedRegions),
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                adminProvider
+                                    .setSelectedLocationRoutes(
+                                    selection,adminProvider.selectedRegions);
+                              }
+                            },
                           );
-                        }),
+                        },
+                      ),
+                    ),
                   ),
                   // SizedBox(
                   //   width: 200,
@@ -208,6 +236,8 @@ class AddLocationScreen extends StatelessWidget {
                     onTap: () {
                       print("Tapped on the reset button ");
                       values.resetSelection();
+                     values. searchLocations();
+                      values.fetchInitialLocations(region: '', route:values. selectedBuildRoute);
                     },
                     child: Container(
                       height: 45,

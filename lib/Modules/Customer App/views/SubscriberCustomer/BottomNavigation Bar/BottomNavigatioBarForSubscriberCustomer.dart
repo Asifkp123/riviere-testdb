@@ -86,7 +86,12 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                                 : Colors.black,
                             BlendMode.srcIn,
                           ),
-                          child: Image.asset(
+                          child: customerValue.subscriberCurrentIndex == 0?Image.asset(
+                            'assets/CustomerApp/filledHomeicon.png',
+                            height: 21,
+                            width: 21,
+                            color: Colors.black,
+                          ):Image.asset(
                             'assets/HomeIconn.png',
                             height: 21,
                             width: 21,

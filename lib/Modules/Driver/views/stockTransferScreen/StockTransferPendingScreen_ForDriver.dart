@@ -686,7 +686,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: "From: ${transfer.addedByType ?? 'N/A'}",
+                                  text: "From: ${transfer.addedByType ?? 'N/A'} - ${transfer.type ?? 'N/A'}",
                                   fontSize: font16,
                                   fontweight: wt500,
                                 ),
@@ -924,6 +924,8 @@ void showDeactivationDialog(BuildContext context, StockTransferClass item) {
                   child: PrimaryButton_Widget(
                     text: "Ok",
                     onPressed: () async {
+                      if(driverProv.isApprovingDriverApp)return;
+                      if (driverProv.isItemLoading(item.id ?? '')) return;
                       print("cliked.................");
                       if (item.addedByType == "Driver") {
                         print("cliked route..........................."+item.routeNumber!);
@@ -1011,6 +1013,7 @@ void showRejectionDialog(BuildContext context, StockTransferClass item) {
                       text: "Reject",
                       backgroundColor: red3B30,
                       onPressed: () async {
+                        if(driverProv.isRejected) return;
                         print("Reject clicked for ${item.transferId} ${item.addedByType}");
 
                         if (item.addedByType == "Driver") {

@@ -28,6 +28,7 @@ import '../serviceRequestScreen/serviceRequestListScreen.dart';
 class NavBarScreenForSaleMan extends StatefulWidget {
   String userId, userName, userPhone, region, regionId, route, routeId,userDesignation;
 
+  
   NavBarScreenForSaleMan({
     super.key,
     required this.userId,
@@ -153,11 +154,17 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text_Widget(
-                      text: widget.userName,
-                      fontSize: 12.33,
-                      fontweight: FontWeight.w600,
-                      color: blue3F9D,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: context.width * 0.32),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Text_Widget(
+                          text: widget.userName,
+                          fontSize: 12.33,
+                          fontweight: FontWeight.w600,
+                          color: blue3F9D,
+                        ),
+                      ),
                     ),
                     const SizedBox(
                       height: 3,
@@ -262,8 +269,13 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                 builder: (context78, provider, child) {
                   return  IconButton(
                     onPressed: () {
+
+
+
                       provider.setCategory('Pending');
                       SalesManProvider salesmanPro= Provider.of<SalesManProvider>(context,listen: false);
+                      // salesmanPro.addProduct();
+
                       salesmanPro.fetchAssignedPendingTasks(widget.regionId,widget.route,'SALESMAN',widget.userId);
                       salesmanPro.fetchAssignedShiftedLocationTasks(widget.userId);
                       provider.fetchPendingServiceRequests(widget.route,widget.regionId,);
@@ -441,6 +453,7 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         driverProvider.getStaffCoupons(widget.userId);
                         salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                         salesManPro.fetchDashboardData(widget.regionId,widget.route,widget.userId);
+                        print("called9999");
                         break;
                       case 3:
                         DateTime day = DateTime.now();

@@ -9,6 +9,8 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../Constants/my_functions.dart';
+import '../../../Services/PrefsHelper.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/petBottleSelectionDialog.dart';
 
 class PetBottleEnquiry_Widget extends StatelessWidget {
@@ -37,7 +39,6 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                       var item = selectedProducts[index];
                       bool newProduct = item.approvalStatus != "APPROVED" &&
                           item.approvalStatus != "REJECTED";
-
                       return Padding(
                         key: ValueKey('pet_item_${item.productId}'),
                         padding: const EdgeInsets.only(bottom: 16.0),
@@ -106,8 +107,8 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                             readOnly: !newProduct,
                                             key: ValueKey(
                                                 'field_petbottle_${item.productId}'),
-                                            initialValue:
-                                                item.salesCount.toString(),
+                                            // initialValue:item.salesCount.toString(),
+                                            controller: item.salesCountController,
                                             textAlign: TextAlign.center,
                                             keyboardType: TextInputType.number,
                                             inputFormatters: [
@@ -122,16 +123,28 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                               contentPadding: EdgeInsets.zero,
                                               border: InputBorder.none,
                                             ),
-                                            onChanged: (value) {
-                                                int? c = int.tryParse(value);
-                                                if (c != null) {
-                                                  item.salesCount = c;
-                                                  provider
-                                                      .validateAndSetPetBottleSalesCount(
-                                                          context, item, c);
-                                                  // provider.calculateOrderTotalDebounced(
-                                                  //     context);
+                                            onChanged: (value) async {
+                                              print("sasasa");
+                                              int? c = int.tryParse(value);
+                                              if (c != null) {
+                                                final selectedId = await PrefsHelper.getSelectedId();
+                                                int stock = await provider.checkPetBottleStock(item.productId, selectedId);
+
+                                                int currentFoc = int.tryParse(item.focController.text) ?? 0;
+                                                int totalUsed = c + currentFoc;
+
+                                                if (totalUsed > stock) {
+                                                  showWarningSnackBar(context, '⚠️ Only ${stock - currentFoc} bottles available');
+                                                  item.salesCountController.text = item.salesCount.toString();
+                                                  item.salesCountController.selection = TextSelection.collapsed(
+                                                      offset: item.salesCountController.text.length);
+                                                  return;
                                                 }
+
+
+                                                item.salesCount = c;
+                                                provider.validateAndSetPetBottleSalesCount(context, item, c);
+                                              }
                                             },
                                           ),
                                         ),
@@ -168,6 +181,9 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                             style: GoogleFonts.poppins(
                                                 color: newProduct ? cl000000 : grey9F9F
                                             ),
+                                            inputFormatters: [
+                                              FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                                            ],
                                             keyboardType: const TextInputType
                                                 .numberWithOptions(
                                                 decimal: true),
@@ -196,7 +212,7 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                 ],
                               ),
                               const SizedBox(height: 10),
-                              Column(
+                             if(item.focApprovalStatus !='APPROVED' && item.focApprovalStatus !='REJECTED') Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(
@@ -227,9 +243,21 @@ class PetBottleEnquiry_Widget extends StatelessWidget {
                                         contentPadding: EdgeInsets.zero,
                                         border: InputBorder.none,
                                       ),
-                                      onChanged: (value) {
-                                        provider.validateAndSetPetBottleFoc(
-                                            item, value);
+                                      onChanged: (value) async {
+                                        int? f = int.tryParse(value);
+                                        if (f != null) {
+                                          final selectedId = await PrefsHelper.getSelectedId();
+                                          int stock = await provider.checkPetBottleStock(item.productId, selectedId);
+
+                                          int totalUsed = item.salesCount + f;
+                                          if (totalUsed > stock) {
+                                            showWarningSnackBar(context, '⚠️ Only ${stock - item.salesCount} FOC available');
+                                            item.focController.text = '';
+                                            return;
+                                          }
+
+                                          provider.validateAndSetPetBottleFoc(item, value);
+                                        }
                                       },
                                     ),
                                   ),

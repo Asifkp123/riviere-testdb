@@ -2,7 +2,6 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-
 // Updated SelectedProduct class
 class SelectedProduct {
   String productID;
@@ -16,7 +15,6 @@ class SelectedProduct {
   String? offerPercentage;
   String? offerPrice;
   TextEditingController proQuantity;
-
 
   double get productPrice =>
       double.tryParse(price.replaceAll(RegExp(r'[^\d.]'), '')) ?? 0.0;
@@ -129,6 +127,7 @@ class SelectedProduct {
         ')';
   }
 }
+
 class PhoneOrderDetailsClass {
   final String productName;
   final String productPrice;
@@ -226,33 +225,33 @@ class ServiceAgreementModel {
   })  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0,
         extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0,
         totalAmountOFFiveGallonFacility =
-        _calculateTotalAmountOFFiveGallonFacility(fiveGallonBottle),
+            _calculateTotalAmountOFFiveGallonFacility(fiveGallonBottle),
         focBottles = focBottles ?? 0;
 
   /// ✅ Factory to build from a plain map
   factory ServiceAgreementModel.fromMap(Map<String, dynamic> map, int index) {
-
-          Map<String, dynamic> fiveGallonBottleData = {};
-          if (map["FIVE_GALLON_BOTTLE"] is Map) {
-            print("yyyyyyyyyyyyyyyyyyyyyyyyyyuuu ${map['FIVE_GALLON_BOTTLE']}");
-            final bottleData =
-                map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
-            // Only include fields that exist in the data
-            if (bottleData.containsKey("DEPOSIT")) {
-              fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
-            }
-            if (bottleData.containsKey("FACILITY")) {
-              fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
-            }
-            if (bottleData.containsKey("TOTAL_PRICE")) {
-              fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
-            }
-            if (bottleData.containsKey("TOTAL_COUNT")) {
-              fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
-            }
-            fiveGallonBottleData["DEPOSIT_PRICE"] = bottleData["DEPOSIT_PRICE"] ?? 0;
-            fiveGallonBottleData["FACILITY_PRICE"] = bottleData["FACILITY_PRICE"] ?? 0;
-          }
+    Map<String, dynamic> fiveGallonBottleData = {};
+    if (map["FIVE_GALLON_BOTTLE"] is Map) {
+      print("yyyyyyyyyyyyyyyyyyyyyyyyyyuuu ${map['FIVE_GALLON_BOTTLE']}");
+      final bottleData =
+          map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
+      // Only include fields that exist in the data
+      if (bottleData.containsKey("DEPOSIT")) {
+        fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
+      }
+      if (bottleData.containsKey("FACILITY")) {
+        fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
+      }
+      if (bottleData.containsKey("TOTAL_PRICE")) {
+        fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
+      }
+      if (bottleData.containsKey("TOTAL_COUNT")) {
+        fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
+      }
+      fiveGallonBottleData["DEPOSIT_PRICE"] = bottleData["DEPOSIT_PRICE"] ?? 0;
+      fiveGallonBottleData["FACILITY_PRICE"] =
+          bottleData["FACILITY_PRICE"] ?? 0;
+    }
 
     return ServiceAgreementModel(
       serialNumber: map['serialNumber'] ?? (index + 1),
@@ -279,7 +278,8 @@ class ServiceAgreementModel {
           : int.tryParse(map['DSR_BOTTLES']?.toString() ?? '0') ?? 0,
       filledFiveGallonBottle: map['FILLED_FIVE_GALLON_BOTTLE'] is int
           ? map['FILLED_FIVE_GALLON_BOTTLE']
-          : int.tryParse(map['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ?? 0,
+          : int.tryParse(map['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ??
+              0,
       requiredBottle: map['REQUIRED_BOTTLES'] is int
           ? map['REQUIRED_BOTTLES']
           : int.tryParse(map['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
@@ -289,21 +289,22 @@ class ServiceAgreementModel {
       products: map['PRODUCTS'] != null
           ? Map<String, dynamic>.from(map['PRODUCTS'])
           : null,
-      fiveGallonBottle: map['FIVE_GALLON_BOTTLE'] != null
-          ? fiveGallonBottleData
-          : null,
-      remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ??'',
-      serviceDay: map['DELIVERY_DAY'] is List ? (map['DELIVERY_DAY'] as List).join(', ') : (map['DELIVERY_DAY']?.toString() ?? ''),
-      streetName: map['STREET']?.toString() ??map['STREET_NAME']?.toString() ?? '',
-      addedByType: map["ADDED_ADMIN_TYPE"]??'',
+      fiveGallonBottle:
+          map['FIVE_GALLON_BOTTLE'] != null ? fiveGallonBottleData : null,
+      remark: map['remark']?.toString() ??
+          map['CANCELLED_REMARKS']?.toString() ??
+          '',
+      serviceDay: map['DELIVERY_DAY'] is List
+          ? (map['DELIVERY_DAY'] as List).join(', ')
+          : (map['DELIVERY_DAY']?.toString() ?? ''),
+      streetName:
+          map['STREET']?.toString() ?? map['STREET_NAME']?.toString() ?? '',
+      addedByType: map["ADDED_ADMIN_TYPE"] ?? '',
       focBottles: map['FOC_BOTTLES'] is int
           ? map['FOC_BOTTLES']
           : int.tryParse(map['FOC_BOTTLES']?.toString() ?? '0') ?? 0,
-
     );
   }
-
-
 
   static String _calculateTotalAmountOFFiveGallonFacility(
       Map<String, dynamic>? fiveGallonBottle) {
@@ -311,10 +312,10 @@ class ServiceAgreementModel {
 
     final int deposit = fiveGallonBottle["DEPOSIT"] ?? 0;
     final double depositPrice = double.tryParse(
-        fiveGallonBottle["DEPOSIT_PRICE"]
-            ?.toString()
-            .replaceAll(RegExp(r'[^\d.]'), '') ??
-            "0.0") ??
+            fiveGallonBottle["DEPOSIT_PRICE"]
+                    ?.toString()
+                    .replaceAll(RegExp(r'[^\d.]'), '') ??
+                "0.0") ??
         0.0;
     final double total = deposit * depositPrice;
 
@@ -336,7 +337,6 @@ class ServiceAgreementModel {
         'totalAmountOFFiveGallonFacility: $totalAmountOFFiveGallonFacility)';
   }
 }
-
 
 // class ServiceAgreementModel {
 //   final int serialNumber;
@@ -445,21 +445,68 @@ class ServiceAgreementModel {
 //   }
 // }
 
-class ServiceRequestModel{
+class SparePartModel {
+  final String productId;
+  final String productName;
+  final int requestedQuantity;
+  final String spareStatus;
+  final String requestedBy;
+  final String requestedById;
+  final DateTime? requestDate;
+
+  SparePartModel({
+    required this.productId,
+    required this.productName,
+    required this.requestedQuantity,
+    required this.spareStatus,
+    required this.requestedBy,
+    required this.requestedById,
+    this.requestDate,
+  });
+
+  factory SparePartModel.fromMap(Map<String, dynamic> map) {
+    DateTime? getDate(dynamic ts) {
+      if (ts == null) return null;
+      if (ts is Timestamp) return ts.toDate();
+      if (ts is int) return DateTime.fromMillisecondsSinceEpoch(ts);
+      if (ts is DateTime) return ts;
+      return null;
+    }
+
+    return SparePartModel(
+      productId: map['PRODUCT_ID'] ?? '',
+      productName: map['PRODUCT_NAME'] ?? '',
+      requestedQuantity: map['REQUESTED_QUANTITY'] ?? 0,
+      spareStatus: map['SPARE_STATUS'] ?? '',
+      requestedBy: map['SPARE_REQUESTED_BY'] ?? '',
+      requestedById: map['SPARE_REQUESTED_BY_ID'] ?? '',
+      requestDate: getDate(map['SPARE_REQUEST_DATE']),
+    );
+  }
+}
+
+class ServiceRequestModel {
   int? serialNumber;
   final Map<String, dynamic> products;
- final String complaint;
- final String complaintBrief;
- final String customerName;
- final String customerId;
- final String region;
- final String route;
- final String salesMan;
- final DateTime? pickupDate;
- final DateTime? pendingDate;
- final DateTime? postponedDate;
- final DateTime? servicedDate;
- final DateTime? returnedDate;
+  final String complaint;
+  final String complaintBrief;
+  final String customerName;
+  final String customerId;
+  final String region;
+  final String route;
+  final String salesMan;
+  final String? technicianName; // IN_PROGRESS_USER_NAME or SERVICED_USER_NAME
+  final String? technicianId; // IN_PROGRESS_USER_ID or SERVICED_USER_ID
+  final String? productSerialNumber; // top-level SERIAL_NUMBER
+  final String? damageReason; // DAMAGE_REASON
+  final String? serviceAmount; // SERVICE_AMOUNT
+  final List<SparePartModel> spareParts; // SPARE_PARTS_LIST
+  final DateTime? pickupDate;
+  final DateTime? pendingDate;
+  final DateTime? postponedDate;
+  final DateTime? servicedDate;
+  final DateTime? returnedDate;
+  final DateTime? damageDate; // DAMAGE_DATE
 
   ServiceRequestModel({
     this.serialNumber,
@@ -471,14 +518,21 @@ class ServiceRequestModel{
     required this.region,
     required this.route,
     required this.salesMan,
-     this.pickupDate,
-     this.pendingDate,
-     this.postponedDate,
-     this.servicedDate,
-     this.returnedDate,
-  } );
+    this.technicianName,
+    this.technicianId,
+    this.productSerialNumber,
+    this.damageReason,
+    this.serviceAmount,
+    this.spareParts = const [],
+    this.pickupDate,
+    this.pendingDate,
+    this.postponedDate,
+    this.servicedDate,
+    this.returnedDate,
+    this.damageDate,
+  });
 
-  factory ServiceRequestModel.fromMap(Map<String,dynamic> map) {
+  factory ServiceRequestModel.fromMap(Map<String, dynamic> map) {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
@@ -487,40 +541,59 @@ class ServiceRequestModel{
       return null;
     }
 
+    // Technician name: prefer SERVICED_USER_NAME, fallback to IN_PROGRESS_USER_NAME
+    final technicianName =
+        map['SERVICED_USER_NAME'] ?? map['IN_PROGRESS_USER_NAME'];
+    final technicianId = map['SERVICED_USER_ID'] ?? map['IN_PROGRESS_USER_ID'];
+
+    // Parse spare parts list
+    final rawSpares = map['SPARE_PARTS_LIST'];
+    final List<SparePartModel> spareParts = rawSpares is List
+        ? rawSpares
+            .whereType<Map<String, dynamic>>()
+            .map((e) => SparePartModel.fromMap(e))
+            .toList()
+        : [];
+
     return ServiceRequestModel(
-      complaint: map["MAIN_ISSUE"] ?? "",
-      complaintBrief: map["COMPLAINT_BRIEF"] ?? "",
-      customerName: map["CUSTOMER_NAME"] ?? "",
-      customerId: map["CUSTOMER_ID"] ?? "",
-      region: map["REGION"] ?? "",
-      route: map["ROUTE_NUMBER"] ?? "",
-      salesMan: map["PICKED_UP_BY"] ?? "",
+      complaint: map['MAIN_ISSUE'] ?? '',
+      complaintBrief: map['COMPLAINT_BRIEF'] ?? '',
+      customerName: map['CUSTOMER_NAME'] ?? '',
+      customerId: map['CUSTOMER_ID'] ?? '',
+      region: map['REGION'] ?? '',
+      route: map['ROUTE_NUMBER'] ?? '',
+      salesMan: map['PICKED_UP_BY'] ?? '',
+      technicianName: technicianName,
+      technicianId: technicianId,
+      productSerialNumber: map['SERIAL_NUMBER'],
+      damageReason: map['DAMAGE_REASON'],
+      serviceAmount: map['SERVICE_AMOUNT'],
+      spareParts: spareParts,
       pickupDate: getDate(map['PICKED_UP_TIMESTAMP']),
       pendingDate: getDate(map['PENDING_TIMESTAMP']),
       postponedDate: getDate(map['POSTPONED_DATE_TIME']),
       servicedDate: getDate(map['SERVICE_TIME']),
       returnedDate: getDate(map['RETURNED_TIME']),
-      products: Map<String, dynamic>.from(map["PRODUCTS"] ?? {}),
+      damageDate: getDate(map['DAMAGE_DATE']),
+      products: Map<String, dynamic>.from(map['PRODUCTS'] ?? {}),
     );
   }
-
-
 }
 
-class ComplaintsReportModel{
+class ComplaintsReportModel {
   int? serialNumber;
- final String region;
- final String routeNumber;
- final String customerType;
- final String customerName;
- final String customerId;
- final String customerPhone;
- final String complaintCategory;
- final String assignedStaff;
- final String complaintBrief;
- final String status;
- final DateTime? ticketRaisedDate;
- final List<String>assignedToStaffName;
+  final String region;
+  final String routeNumber;
+  final String customerType;
+  final String customerName;
+  final String customerId;
+  final String customerPhone;
+  final String complaintCategory;
+  final String assignedStaff;
+  final String complaintBrief;
+  final String status;
+  final DateTime? ticketRaisedDate;
+  final List<String> assignedToStaffName;
 
   ComplaintsReportModel({
     this.serialNumber,
@@ -535,10 +608,10 @@ class ComplaintsReportModel{
     required this.complaintBrief,
     required this.status,
     required this.assignedToStaffName,
-     this.ticketRaisedDate,
-  } );
+    this.ticketRaisedDate,
+  });
 
-  factory ComplaintsReportModel.fromMap(Map<String,dynamic> map) {
+  factory ComplaintsReportModel.fromMap(Map<String, dynamic> map) {
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
@@ -548,16 +621,16 @@ class ComplaintsReportModel{
     }
 
     return ComplaintsReportModel(
-      region: map["REGION"]??"",
-      customerId: map["CUSTOMER_ID"]??"",
-      customerName: map["CUSTOMER_NAME"]??"",
-      complaintBrief: map["COMPLAINT_BRIEF"]??"",
-      routeNumber: map["ROUTE_NUMBER"]??"",
-      assignedStaff: map["ASSIGNED_TO"]??"",
-      complaintCategory: map["MAIN_ISSUE"]??"",
-      customerType: map["CUSTOMER_CATEGORY"]??"",
-      customerPhone: map["CUSTOMER_PHONE"]??"",
-      status: map["CALL_TYPE_STATUS"]??"",
+      region: map["REGION"] ?? "",
+      customerId: map["CUSTOMER_ID"] ?? "",
+      customerName: map["CUSTOMER_NAME"] ?? "",
+      complaintBrief: map["COMPLAINT_BRIEF"] ?? "",
+      routeNumber: map["ROUTE_NUMBER"] ?? "",
+      assignedStaff: map["ASSIGNED_TO"] ?? "",
+      complaintCategory: map["MAIN_ISSUE"] ?? "",
+      customerType: map["CUSTOMER_CATEGORY"] ?? "",
+      customerPhone: map["CUSTOMER_PHONE"] ?? "",
+      status: map["CALL_TYPE_STATUS"] ?? "",
       ticketRaisedDate: getDate(map["CREATED_AT"]),
       assignedToStaffName: (map["ASSIGNED_STAFF_NAME"] as List<dynamic>? ?? [])
           .map((e) => e.toString())
@@ -565,7 +638,6 @@ class ComplaintsReportModel{
     );
   }
 }
-
 
 class DepositReportModel {
   int? serialNumber;
@@ -624,7 +696,9 @@ class DepositReportModel {
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerID: map["CUSTOMER_ID"] ?? '',
       customerPhone: map["CUSTOMER_PHONE"] ?? '',
-      serviceDay: map["DELIVERY_DAY"] is List ? (map["DELIVERY_DAY"] as List).join(', ') : (map["DELIVERY_DAY"]?.toString() ?? ""),
+      serviceDay: map["DELIVERY_DAY"] is List
+          ? (map["DELIVERY_DAY"] as List).join(', ')
+          : (map["DELIVERY_DAY"]?.toString() ?? ""),
       dsrBottles: int.tryParse(map["DSR_BOTTLES"]?.toString() ?? '0') ?? 0,
       buildingName: map["BUILDING_NAME"] ?? '',
       buildingNumber: map["BUILDING_NUMBER"] ?? '',
@@ -641,6 +715,7 @@ class DepositReportModel {
 /// ================= PRODUCT MODEL =================
 class ProductModel {
   String name;
+  int foc;
   String category;
   String imageUrl;
   int price;
@@ -650,6 +725,7 @@ class ProductModel {
 
   ProductModel({
     required this.name,
+    required this.foc,
     required this.category,
     required this.imageUrl,
     required this.price,
@@ -661,6 +737,7 @@ class ProductModel {
   factory ProductModel.fromMap(Map<String, dynamic> map) {
     return ProductModel(
       name: map["NAME"] ?? '',
+      foc: map["FOC"] ?? 0,
       category: map["CATEGORY"] ?? '',
       imageUrl: map["IMAGE_URL"] ?? '',
       price: (map["PRICE"] ?? 0).toInt(),
@@ -771,6 +848,7 @@ class CustomerConsumptionReportModel {
   // ✅ New fields
   List<String> productCategories;
   int productCount;
+  int petBottleFocCount;
 
   FiveGallonBottleModelNew? fiveGallonBottle;
   List<ProductModel> products;
@@ -796,14 +874,14 @@ class CustomerConsumptionReportModel {
     required this.focBottles,
     required this.mFocBottles,
     required this.productCategories, // ✅
-    required this.productCount,       // ✅
+    required this.productCount, // ✅
+    required this.petBottleFocCount, // ✅
     required this.fiveGallonBottle,
     required this.products,
     required this.coupons,
   });
 
   factory CustomerConsumptionReportModel.fromMap(Map<String, dynamic> map) {
-
     DateTime? getDate(dynamic ts) {
       if (ts == null) return null;
       if (ts is Timestamp) return ts.toDate();
@@ -812,13 +890,11 @@ class CustomerConsumptionReportModel {
       return null;
     }
 
-
-
     /// ===== Extract PRODUCTS =====
     List<ProductModel> productList = [];
     if (map["PRODUCTS"] != null) {
       Map<String, dynamic> productsMap =
-      Map<String, dynamic>.from(map["PRODUCTS"]);
+          Map<String, dynamic>.from(map["PRODUCTS"]);
       productsMap.forEach((key, value) {
         productList.add(ProductModel.fromMap(Map<String, dynamic>.from(value)));
       });
@@ -828,7 +904,7 @@ class CustomerConsumptionReportModel {
     List<CouponModelForCustomerConsumption> couponList = [];
     if (map["COUPON_DATA"] != null) {
       Map<String, dynamic> couponMap =
-      Map<String, dynamic>.from(map["COUPON_DATA"]);
+          Map<String, dynamic>.from(map["COUPON_DATA"]);
       couponMap.forEach((key, value) {
         couponList.add(CouponModelForCustomerConsumption.fromMap(
             Map<String, dynamic>.from(value)));
@@ -843,17 +919,9 @@ class CustomerConsumptionReportModel {
     }
 
     return CustomerConsumptionReportModel(
-
-
       productCategories: map['PRODUCT_CATEGORIES'] is List
           ? List<String>.from(map['PRODUCT_CATEGORIES'])
           : [],
-
-
-
-
-
-
       agreementType: map["AGREEMENT_TYPE"] ?? '',
       region: map["REGION"] ?? '',
       route: map["ROUTE_NUMBER"] is List
@@ -881,10 +949,8 @@ class CustomerConsumptionReportModel {
       activeDate: getDate(map["ADDED_BY_DATE"]),
       focBottles: (map["FOC_BOTTLES"] ?? 0).toInt(),
       mFocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt(),
-
-
       productCount: (map["PRODUCT_COUNT"] ?? 0).toInt(),
-
+      petBottleFocCount: (map["PET_BOTTLE_FOC_COUNT"] ?? 0).toInt(),
       fiveGallonBottle: fiveGallon,
       products: productList,
       coupons: couponList,

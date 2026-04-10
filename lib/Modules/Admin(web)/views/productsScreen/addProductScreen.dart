@@ -729,7 +729,9 @@ class CategoryDropDown extends StatelessWidget {
     'Accessories',
     "Others",
     "Five Gallon Filled Damage Bottle",
-    "Empty Gallon Damage Bottle"
+    "Empty Gallon Damage Bottle",
+    "Spare Parts",
+    'Service'
   ];
 
   @override

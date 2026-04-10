@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "2021")
+        .where("ROUTE_NUMBER", isEqualTo: "225")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -389,7 +389,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("SERVICE_AGREEMENTS")
-        .where("ROUTE_NUMBER", isEqualTo: "2021")
+        .where("ROUTE_NUMBER", isEqualTo: "225")
         .get();
 
     print("Total SERVICE docs found: ${snap.docs.length}");
@@ -1677,12 +1677,12 @@ class _LoopScreenState extends State<LoopScreen> {
                       // copyFiveGallonToStocks();
                       // copyFiveGallonToStocks();
 
-                       deleteCustomersWhereKottappadi();
-                       deleteCustomersWhereKottappadiService();
+                       // deleteCustomersWhereKottappadi();
+                       // deleteCustomersWhereKottappadiService();
                        //
                        //
-                       deleteCustomersWhereKwottappadiNew();
-                       deleteCustomersWhereKottappadiServiceNew();
+                       // deleteCustomersWhereKwottappadiNew();
+                       // deleteCustomersWhereKottappadiServiceNew();
                        // deleteCustomersWhereKottappadiSerive();
                        // //
                        // deleteCustomersWhereKottappadiSerive101();
@@ -1699,6 +1699,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addStockForExistingStaff(context);
 
                       // addDocIdToAllProducts(context);
+                      syncStockProductsAndCoupons();
                     },
                     child: const Text('Reset All Stocks',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
@@ -1802,6 +1803,37 @@ class _LoopScreenState extends State<LoopScreen> {
                       // updateCustomerCategoryForRouteAndRegion();
                     },
                     child: const Text('Delete loop customer',style: TextStyle(
+                        color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
+                    ),),
+                  ),
+                );
+              }
+          ),
+          SizedBox(height: 20,),
+          Consumer<ForTestProvider>(
+              builder: (context15,testPro,child) {
+                return Center(
+                  child: ElevatedButton(
+                    style: const ButtonStyle(
+                        backgroundColor:WidgetStatePropertyAll(Colors.amber)
+                    ),
+                    onPressed: (){
+                      // resetAllStockValues();
+                      // clearStockById("Route1757319805607");
+                      // saveFullSettlementLoop();
+                      // addFiveCustomersOnly();
+                      // clearStockById("");
+                      // clearStockById("1752644562358");
+                      // deleteProduct("1752650742112");
+                      // deleteUnwantedRoutes();
+                      deleteCouponsByRegion("1739871714485000");
+                      // deleteAllTransfersDirect("1739871736669000");
+                      // addRegionForAllProducts("Al Test Region");
+                      // deleteExcelCustomers();
+                      // updateNameSearchForRoute81();
+                      // updateCustomerCategoryForRouteAndRegion();
+                    },
+                    child: const Text('Delete location customer',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -2055,41 +2087,164 @@ Future<void> clearStockById(String documentId) async {
 
 Future<void> deleteBillsByRoute(String routeNumber) async {
   try {
-    final querySnapshot = await FirebaseFirestore.instance
-    // .collection('BILLS')
-    //     .collection('CUSTOMERS')
-    //     .collection('CREDIT_SETTLEMENT')
-    // .collection('SERVICE_AGREEMENTS')
-    //  .collection('CUSTOMER_CARE_LOGS')
-     .collection('STOCK_TRANSFER')
-    // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
-    // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
-    // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-    // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
-        .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-    //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
-        // .where('REGION_ID', isEqualTo: routeNumber)
-    // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
-    // .where('CUSTOMER_NAME', isEqualTo: "Ali")
+  //   final querySnapshot = await FirebaseFirestore.instance
+  //   // .collection('BILLS')
+  //   //     .collection('CUSTOMERS')
+  //   //     .collection('CREDIT_SETTLEMENT')
+  //   // .collection('SERVICE_AGREEMENTS')
+  //   //  .collection('CUSTOMER_CARE_LOGS')
+  //    .collection('STOCK_TRANSFER')
+  //   // .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
+  //   // .where('SALES_EXECUTIVE_NAME', isEqualTo: routeNumber)
+  //   // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
+  //   // .where('ADDED_BY_NAME', isEqualTo: routeNumber)
+  //       .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+  //   //     .where('INVENTORY_STATUS', isEqualTo: "Inventory In")
+  //       // .where('REGION_ID', isEqualTo: routeNumber)
+  //   // .where('DELIVERY_DAY', isEqualTo: "Tuesday")
+  //   // .where('CUSTOMER_NAME', isEqualTo: "Ali")
+  //       .get();
+  //
+  //   for (final doc in querySnapshot.docs) {
+  //     await FirebaseFirestore.instance
+  //     // .collection('BILLS')
+  //     //     .collection('CREDIT_SETTLEMENT')
+  //     // .collection('CUSTOMERS')
+  //     .collection('STOCK_TRANSFER')
+  //     // .collection('CUSTOMER_CARE_LOGS')
+  //     // .collection('SERVICE_AGREEMENTS')
+  //         .doc(doc.id)
+  //         .delete();
+  //
+  //     debugPrint('Deleted doc ID: ${doc.id}');
+  //   }
+  //
+  //   debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');
+  // } catch (e) {
+  //   debugPrint('❌ Error deleting bills for route $routeNumber: $e');
+  // }
+
+        // Get today's start and end
+        final now = DateTime.now();
+        final startOfDay = DateTime(now.year, now.month, now.day);
+        final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+        final querySnapshot = await FirebaseFirestore.instance
+            .collection('STOCK_TRANSFER')
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
+            .get();
+
+        for (final doc in querySnapshot.docs) {
+          await FirebaseFirestore.instance
+              .collection('STOCK_TRANSFER')
+              .doc(doc.id)
+              .delete();
+
+          debugPrint('Deleted doc ID: ${doc.id}');
+        }
+
+        debugPrint('✅ Deleted today’s documents for route $routeNumber');
+      } catch (e) {
+        debugPrint('❌ Error deleting bills: $e');
+      }
+
+}
+
+Future<void> deleteCouponsByRegion(String regionId) async {
+  try {
+    final firestore = FirebaseFirestore.instance;
+
+    // Store unique coupon IDs
+    Set<String> couponIds = {};
+
+    // 1. Fetch staff based on region
+    final staffSnapshot = await firestore
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION_ID', isEqualTo: regionId)
         .get();
 
-    for (final doc in querySnapshot.docs) {
-      await FirebaseFirestore.instance
-      // .collection('BILLS')
-      //     .collection('CREDIT_SETTLEMENT')
-      // .collection('CUSTOMERS')
-      .collection('STOCK_TRANSFER')
-      // .collection('CUSTOMER_CARE_LOGS')
-      // .collection('SERVICE_AGREEMENTS')
-          .doc(doc.id)
-          .delete();
+    print("👥 Total staff found: ${staffSnapshot.docs.length}");
 
-      debugPrint('Deleted doc ID: ${doc.id}');
+    // 2. Loop through each staff
+    for (var staffDoc in staffSnapshot.docs) {
+      final staffId = staffDoc.id;
+
+      print("➡️ Processing staff: $staffId");
+
+      // Fetch PRODUCTS under STOCKS/{staffId}
+      final productsSnapshot = await firestore
+          .collection('STOCKS')
+          .doc(staffId)
+          .collection('PRODUCTS')
+          .get();
+
+      WriteBatch batch = firestore.batch();
+      int batchCount = 0;
+
+      for (var productDoc in productsSnapshot.docs) {
+        final data = productDoc.data();
+
+        final couponId = data['COUPON_ID'];
+
+        // Check COUPON_ID not empty
+        if (couponId != null && couponId.toString().isNotEmpty) {
+          couponIds.add(couponId.toString());
+
+          batch.delete(productDoc.reference);
+          batchCount++;
+
+          // Firestore batch limit safety
+          if (batchCount >= 400) {
+            await batch.commit();
+            batch = firestore.batch();
+            batchCount = 0;
+          }
+        }
+      }
+
+      // Commit remaining deletes
+      if (batchCount > 0) {
+        await batch.commit();
+      }
+
+      print("🗑 Deleted products for staff: $staffId");
     }
 
-    debugPrint('✅ All matching BILLS documents deleted for route $routeNumber');
+    print("🎯 Total unique coupons collected: ${couponIds.length}");
+
+    // 3. Delete from COUPONS using REGION_ID + COUPON_ID
+    WriteBatch couponBatch = firestore.batch();
+    int deleteCount = 0;
+
+    for (String couponId in couponIds) {
+      final querySnapshot = await firestore
+          .collection('COUPONS')
+          .where('COUPON_ID', isEqualTo: couponId)
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        couponBatch.delete(doc.reference);
+        deleteCount++;
+
+        if (deleteCount >= 400) {
+          await couponBatch.commit();
+          couponBatch = firestore.batch();
+          deleteCount = 0;
+        }
+      }
+    }
+
+    if (deleteCount > 0) {
+      await couponBatch.commit();
+    }
+
+    print("✅ Coupons deleted successfully for region: $regionId");
+
   } catch (e) {
-    debugPrint('❌ Error deleting bills for route $routeNumber: $e');
+    print("❌ Error in deletion: $e");
   }
 }
 
@@ -2132,6 +2287,8 @@ Future<void> deleteAllTransfersDirect(String passedRegionId) async {
 
   print("🔥 Direct Delete FINISHED for REGION_ID = $passedRegionId");
 }
+
+
 
 Future<void> addFiveCustomersOnly() async {
   final firestore = FirebaseFirestore.instance;
@@ -4108,5 +4265,139 @@ Future<void> addStockForExistingStaff(BuildContext context) async {
     );
   } finally {
 
+  }
+}
+
+
+
+
+Future<void> syncStockProductsAndCoupons() async {
+  final FirebaseFirestore db = FirebaseFirestore.instance;
+
+  const String targetRegionId = "1775298145794000";
+  const String targetType = "WAREHOUSE";
+
+  try {
+    final QuerySnapshot stocksQuery = await db
+        .collection('STOCKS')
+        .where('REGION_ID', isEqualTo: targetRegionId)
+        .where('TYPE', isEqualTo: targetType)
+        .limit(1)
+        .get();
+
+    if (stocksQuery.docs.isEmpty) {
+      print('STOCKS doc not get');
+      return;
+    }
+
+    final DocumentReference warehouseDocRef =
+        stocksQuery.docs.first.reference;
+
+    // ════════════════════════════════════════════════════════════
+    // LOOP 1 — PRODUCTS subcollection  DELETE
+    // ════════════════════════════════════════════════════════════
+    final QuerySnapshot existingProducts = await warehouseDocRef
+        .collection('PRODUCTS')
+        .get();
+
+    if (existingProducts.docs.isNotEmpty) {
+      WriteBatch deleteBatch = db.batch();
+      int deleteCount = 0;
+
+      for (final doc in existingProducts.docs) {
+        deleteBatch.delete(doc.reference);
+        deleteCount++;
+
+        if (deleteCount % 500 == 0) {
+          await deleteBatch.commit();
+          deleteBatch = db.batch();
+        }
+      }
+      await deleteBatch.commit();
+      print('Loop 1 complete — ${existingProducts.docs.length} docs deleted');
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // LOOP 2A — Main PRODUCTS → STOCKS/PRODUCTS subcollection ADD
+    // ════════════════════════════════════════════════════════════
+    final QuerySnapshot allProducts =
+    await db.collection('PRODUCTS').get();
+
+    if (allProducts.docs.isNotEmpty) {
+      WriteBatch productBatch = db.batch();
+      int productCount = 0;
+
+      for (final productDoc in allProducts.docs) {
+        final Map<String, dynamic> productData =
+        productDoc.data() as Map<String, dynamic>;
+
+        final String productId =
+            productData['PRODUCT_ID'] ?? productDoc.id;
+
+        final DocumentReference targetRef = warehouseDocRef
+            .collection('PRODUCTS')
+            .doc(productId);
+
+        productBatch.set(targetRef, productData, SetOptions(merge: false));
+        productCount++;
+
+        if (productCount % 500 == 0) {
+          await productBatch.commit();
+          productBatch = db.batch();
+        }
+        productBatch.set(targetRef, {
+          ...productData,
+          'STOCK': 0,
+        }, SetOptions(merge: false));
+      }
+      await productBatch.commit();
+      print('Loop 2A complete — ${allProducts.docs.length} products added');
+    }
+
+    // ════════════════════════════════════════════════════════════
+    // LOOP 2B — COUPONS (same REGION_ID) → STOCKS/COUPONS subcollection ADD
+    // ════════════════════════════════════════════════════════════
+    final QuerySnapshot regionCoupons = await db
+        .collection('COUPONS')
+        .where('REGION_ID', isEqualTo: targetRegionId)
+        .get();
+
+    if (regionCoupons.docs.isNotEmpty) {
+      WriteBatch couponBatch = db.batch();
+      int couponCount = 0;
+
+      for (final couponDoc in regionCoupons.docs) {
+        final Map<String, dynamic> couponData =
+        couponDoc.data() as Map<String, dynamic>;
+
+        final String couponId =
+            couponData['COUPON_ID'] ?? couponDoc.id;
+
+        final Map<String, dynamic> couponDataWithStock = {
+          ...couponData,
+          'STOCK': 0,
+        };
+
+        final DocumentReference couponRef = warehouseDocRef
+            .collection('PRODUCTS')
+            .doc(couponId);
+
+        couponBatch.set(couponRef, couponDataWithStock,
+            SetOptions(merge: false));
+        couponCount++;
+
+        if (couponCount % 500 == 0) {
+          await couponBatch.commit();
+          couponBatch = db.batch();
+        }
+      }
+      await couponBatch.commit();
+      print('Loop 2B complete — ${regionCoupons.docs.length} coupons added');
+    }
+
+    print('✅  successfully sync');
+  } catch (e) {
+    print('❌ Error: $e');
+    rethrow;
   }
 }

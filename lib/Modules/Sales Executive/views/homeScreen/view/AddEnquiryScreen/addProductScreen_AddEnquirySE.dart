@@ -23,10 +23,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Models/productModel.dart';
 import '../../../../../../Services/PrefsHelper.dart';
+import '../../../../models/customerDetailsModel.dart';
 
 ///new screen
 class AddProductScreen_AddEnquirySE extends StatelessWidget {
-  const AddProductScreen_AddEnquirySE({super.key});
+  final CustomerDetailsModel? customerData;
+  const AddProductScreen_AddEnquirySE({super.key,this.customerData});
 
   @override
   Widget build(BuildContext context) {
@@ -43,29 +45,30 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
         appBar: Appbar_Widget(
           title: 'Add Product',
           backgroundColor: whiteFFFF,
+          // onBackPressed: () {
+          //   if(customerData == null) {
+          //     homeProvider.resetInvalidPricesForContinue();
+          //   }
+          //   else{
+          //     homeProvider.resetInvalidPrices(customerData!);
+          //   }
+          //   Navigator.pop(context);
+          //   homeProvider.clearProductsSelection(customerData!);
+          //   homeProvider.calculateOrderTotal(context);
+          // },
           onBackPressed: () {
-            homeProvider.resetInvalidPrices();
+            if(customerData == null) {
+              homeProvider.resetInvalidPricesForContinue();
+            }
+            else{
+              homeProvider.resetInvalidPrices(customerData!);
+              homeProvider.clearProductsSelection(customerData!);
+            }
             Navigator.pop(context);
-            homeProvider.clearProductsSelection();
             homeProvider.calculateOrderTotal(context);
           },
           //height: 50,
         ),
-        // bottomNavigationBar: Consumer<SalesExecutiveProvider>(
-        //     builder: (context12, saleValue, child) {
-        //   return saleValue.petBottleList.any((product) => product.isSelected)||saleValue.accessoriesList.any((product) => product.isSelected)?
-        //     Padding(
-        //     padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10),
-        //     child: PrimaryButton_Widget(
-        //       width: double.maxFinite,
-        //       text: "Continue",
-        //       onPressed: () {
-        //               // saleValue.clearSelections();
-        //               Navigator.pop(context);
-        //             }, // Disable button if nothing is selected
-        //     ),
-        //   ):const SizedBox.shrink();
-        // }),
 
         bottomNavigationBar: SafeArea(
           child: Consumer<SalesExecutiveProvider>(
@@ -78,7 +81,12 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
                     width: double.maxFinite,
                     text: "Continue",
                     onPressed: () {
-                      homeProvider.resetInvalidPrices();
+                      if(customerData == null) {
+                        homeProvider.resetInvalidPricesForContinue();
+                      }
+                      else{
+                        homeProvider.resetInvalidPrices(customerData!);
+                      }
                       Navigator.pop(context);
                       provider.salesPaymentType.clear();
                       provider.calculateOrderTotal(context);
@@ -203,15 +211,17 @@ class AddProductScreen_AddEnquirySE extends StatelessWidget {
 
                               Consumer<SalesExecutiveProvider>(
                                   builder: (context, sPro, child) {
+
                                     final controller = item.priceController;
 
+                                    print(controller.text);
                                     return SizedBox(
                                       height: 40,
                                       width: 88,
                                       child: TextField(
                                         controller: controller,
                                         inputFormatters: [
-                                          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
+                                          FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                                         ],
                                         style: GoogleFonts.poppins(fontSize: 12),
                                         keyboardType: const TextInputType.numberWithOptions(decimal: true),

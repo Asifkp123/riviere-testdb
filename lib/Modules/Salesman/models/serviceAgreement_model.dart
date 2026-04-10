@@ -25,10 +25,12 @@ class ServiceAgreementModelForSalesman {
   List<dynamic> serviceDay;
   String email;
   int focBottles;
+  int mfocBottles;
   int filledFiveGallonBottle;
   String trn;
   Map<String, dynamic>? lostProductsNotGiven;
   Map<String, dynamic>? petBottleProducts;
+  String? productStatus;
   ServiceAgreementModelForSalesman({
     required this.agreementId,
     required this.billId,
@@ -54,10 +56,12 @@ class ServiceAgreementModelForSalesman {
     required this.serviceDay,
     required this.email,
     required this.focBottles,
+    required this.mfocBottles,
     required this.filledFiveGallonBottle,
     required this.trn,
     this.lostProductsNotGiven,
     this.petBottleProducts,
+    this.productStatus,
   }) : fiveGallonBottle = fiveGallonBottle ??
       FiveGallonBottleModel(
         deposit: 0,
@@ -107,14 +111,34 @@ class ServiceAgreementModelForSalesman {
       serviceDay: order.serviceDay,
       email: order.email,
       focBottles:0,
+      mfocBottles: 0,
       filledFiveGallonBottle:0,
       trn: order.trnNumber,
       lostProductsNotGiven: null,
       petBottleProducts: order.petBottleProducts,
+      productStatus: null,
     );
   }
   factory ServiceAgreementModelForSalesman.fromMap(Map<String, dynamic> map) {
     print("fromMap - TOTAL_BILL_AMOUNT: ${map["TOTAL_BILL_AMOUNT"]}");
+
+    // The Firestore document stores some "extra" FOC/MFOC counters at the top level,
+    // while `FiveGallonBottleModel.fromMap` expects them inside the `FIVE_GALLON_BOTTLE` map.
+    // Merge them in so UI/PDF that reads `fiveGallonBottle.focExtra/mFocExtra` can render correctly.
+    final Map<String, dynamic> fiveGallonBottleMap =
+        Map<String, dynamic>.from((map["FIVE_GALLON_BOTTLE"] as Map?) ?? {});
+    fiveGallonBottleMap.putIfAbsent(
+      'EXTRA_APPROVED_FOC_COUNT',
+      () => map['EXTRA_APPROVED_FOC_COUNT'] ?? map['FOC_BOTTLES'] ?? 0,
+    );
+    fiveGallonBottleMap.putIfAbsent(
+      'EXTRA_APPROVED_MFOC_COUNT',
+      () => map['EXTRA_APPROVED_MFOC_COUNT'] ??
+          map['APPROVED_MARKETING_FOC_BOTTLES'] ??
+          map['M_FOC_BOTTLES'] ??
+          0,
+    );
+
     return ServiceAgreementModelForSalesman(
       billId: map["BILL_ID"] ?? '',
       customerId: map["CUSTOMER_ID"] ?? '',
@@ -132,9 +156,7 @@ class ServiceAgreementModelForSalesman {
       addedDate: (map["ADDED_BY_DATE"] is DateTime)
           ? map["ADDED_BY_DATE"]
           : map["ADDED_BY_DATE"].toDate(),
-      fiveGallonBottle: map["FIVE_GALLON_BOTTLE"] != null
-          ? FiveGallonBottleModel.fromMap(map["FIVE_GALLON_BOTTLE"])
-          : null,
+      fiveGallonBottle: FiveGallonBottleModel.fromMap(fiveGallonBottleMap),
       products: (map["PRODUCTS"] as Map<String, dynamic>? ?? {})
           .map((key, value) =>
           MapEntry(key, AgreementProductModel.fromMap(value))),
@@ -153,11 +175,16 @@ class ServiceAgreementModelForSalesman {
       serviceDay: map["DELIVERY_DAY"] is List ? map["DELIVERY_DAY"] : (map["DELIVERY_DAY"] is String ? map["DELIVERY_DAY"].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       email: map["EMAIL_ID"] ?? '',
       focBottles: map["FOC_BOTTLES"] ?? 0,
+      mfocBottles: map["APPROVED_MARKETING_FOC_BOTTLES"] ??
+          map["M_FOC_BOTTLES"] ??
+          map["EXTRA_APPROVED_MFOC_COUNT"] ??
+          0,
       filledFiveGallonBottle: map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
       agreementId: map["AGREEMENT_ID"]??"",
       trn: map["TRN_NUMBER"]??'',
       lostProductsNotGiven: map["LOST_PRODUCTS_NOT_GIVEN"] as Map<String, dynamic>?,
       petBottleProducts: map["PET_BOTTLE_PRODUCTS"] as Map<String, dynamic>?,
+      productStatus: map['PRODUCT_STATUS']?.toString(),
     );
   }
 
@@ -191,6 +218,7 @@ class ServiceAgreementModelForSalesman {
       "FOC_BOTTLES": focBottles,
       if (lostProductsNotGiven != null) "LOST_PRODUCTS_NOT_GIVEN": lostProductsNotGiven,
       if (petBottleProducts != null) "PET_BOTTLE_PRODUCTS": petBottleProducts,
+      if (productStatus != null) "PRODUCT_STATUS": productStatus,
     };
   }
 }
@@ -207,7 +235,7 @@ class AgreementProductModel {
   final String? plans;
   final String? productCategory;
   final int lostQuantity;
-
+  final String productStatus;
   AgreementProductModel({
     required this.agreementType,
     required this.billId,
@@ -220,6 +248,7 @@ class AgreementProductModel {
     this.plans,
     this.productCategory,
     this.lostQuantity = 0,
+    this.productStatus = "Stand By",
   });
 
   factory AgreementProductModel.fromMap(Map<String, dynamic> map) {
@@ -237,6 +266,7 @@ class AgreementProductModel {
       plans: map['PLAN']??"",
       productCategory: map['CATEGORY']??"",
       lostQuantity: map['LOST_QUANTITY'] ?? 0,
+      productStatus: map['PRODUCT_STATUS'] ?? "Stand By",
     );
   }
 
@@ -253,7 +283,7 @@ class AgreementProductModel {
       'PLAN': plans,
       'CATEGORY': productCategory,
       'LOST_QUANTITY': lostQuantity,
-
+      'PRODUCT_STATUS': productStatus,
     };
   }
 }

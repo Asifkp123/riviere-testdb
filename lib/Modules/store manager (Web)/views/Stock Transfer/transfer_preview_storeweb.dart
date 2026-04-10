@@ -34,7 +34,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
     List<Map<String, dynamic>> unloadedAccessories = [];
     List<Map<String, dynamic>> unloadedOthers = [];
     List<Map<String, dynamic>> unloadedDamage = [];
-
+    List<Map<String, dynamic>> unloadedService = [];
     if (stockProvider.stockTransferData?.otherProducts != null) {
       Map<String, dynamic> otherProducts = stockProvider
           .stockTransferData!.otherProducts as Map<String, dynamic>;
@@ -50,6 +50,8 @@ class TransferPreviewStoreweb extends StatelessWidget {
               loadedAccessories.add(Map<String, dynamic>.from(product));
             } else if (category == 'Others') {
               loadedOthers.add(Map<String, dynamic>.from(product));
+            }else if (category == 'Service') {
+              unloadedService.add(Map<String, dynamic>.from(product));
             }
           }
         }
@@ -70,6 +72,8 @@ class TransferPreviewStoreweb extends StatelessWidget {
               unloadedDamage.add(Map<String, dynamic>.from(product));
             } else if (category == 'Others') {
               unloadedOthers.add(Map<String, dynamic>.from(product));
+            }else if (category == 'Service') {
+              unloadedService..add(Map<String, dynamic>.from(product));
             }
           }
         }
@@ -87,6 +91,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
         unloadedPetBottles.isNotEmpty ||
         unloadedAccessories.isNotEmpty||
       unloadedOthers.isNotEmpty||
+        unloadedService.isNotEmpty||
     unloadedDamage.isNotEmpty;
 
     List<Map<String, dynamic>> petBottlesToShow = [];
@@ -113,7 +118,10 @@ class TransferPreviewStoreweb extends StatelessWidget {
           );
 
       petBottlesToShow = remainingInventory['remainingPetBottles'];
-      accessoriesToShow = [...remainingInventory['remainingAccessories'], ...remainingInventory['remainingOthers']];
+      accessoriesToShow = [
+        ...remainingInventory['remainingAccessories'],
+        ...remainingInventory['remainingOthers']
+      ];
       damageToShow = remainingInventory['remainingDamage'] as List<Map<String, dynamic>>;
       //
       // print("Loaded Pet Bottles: $loadedPetBottles");
@@ -275,121 +283,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                       ),
                     ],
                   ),
-                // Container(
-                //   height: height / 10,
-                //   width: width / 1.1,
-                //   margin: EdgeInsets.only(top: 5, left: 16, right: 16),
-                //   decoration: BoxDecoration(
-                //     color: whiteFFFF,
-                //   ),
-                //   child: Column(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     children: [
-                //       Row(
-                //         mainAxisAlignment: MainAxisAlignment.spaceAround,
-                //         children: [
-                //           Row(
-                //             children: [
-                //               CircleAvatar(
-                //                 radius: 8,
-                //                 backgroundColor: blue8ED0,
-                //               ),
-                //               sizedBoxWT10,
-                //               Column(
-                //                 crossAxisAlignment: CrossAxisAlignment.start,
-                //                 children: [
-                //                   Text_Widget(
-                //                     text: ((int.tryParse(value
-                //                                     .loadingFiveGallonBottleController
-                //                                     .text) ??
-                //                                 0) -
-                //                             (int.tryParse(value
-                //                                     .unloadedFiveGallonBottleController
-                //                                     .text) ??
-                //                                 0))
-                //                         .abs()
-                //                         .toString(),
-                //                     color: violet3F9D,
-                //                     fontSize: font14,
-                //                     fontweight: wt600,
-                //                   ),
-                //                   Text_Widget(
-                //                     text: "Filled",
-                //                     color: grey5454,
-                //                     fontSize: font12,
-                //                     fontweight: wt400,
-                //                   ),
-                //                 ],
-                //               )
-                //             ],
-                //           ),
-                //           Row(
-                //             children: [
-                //               CircleAvatar(
-                //                 radius: 8,
-                //                 backgroundColor: greyE9E9,
-                //               ),
-                //               sizedBoxWT10,
-                //               Column(
-                //                 crossAxisAlignment: CrossAxisAlignment.start,
-                //                 children: [
-                //                   Text_Widget(
-                //                     text: ((int.tryParse(value
-                //                         .loadedEmptyFiveGallonBottleController
-                //                         .text) ??
-                //                         0) -
-                //                         (int.tryParse(value
-                //                             .unloadedEmptyFiveGallonBottleController
-                //                             .text) ??
-                //                             0))
-                //                         .abs()
-                //                         .toString(),
-                //                     color: violet3F9D,
-                //                     fontSize: font14,
-                //                     fontweight: wt600,
-                //                   ),
-                //                   Text_Widget(
-                //                     text: "Empty",
-                //                     color: grey5454,
-                //                     fontSize: font12,
-                //                     fontweight: wt400,
-                //                   ),
-                //                 ],
-                //               )
-                //             ],
-                //           ),
-                //           Row(
-                //             children: [
-                //               CircleAvatar(
-                //                 radius: 8,
-                //                 backgroundColor: grey7C7C,
-                //               ),
-                //               sizedBoxWT10,
-                //               Column(
-                //                 crossAxisAlignment: CrossAxisAlignment.start,
-                //                 children: [
-                //                   Text_Widget(
-                //                     text: "0",
-                //                     color: violet3F9D,
-                //                     fontSize: font14,
-                //                     fontweight: wt600,
-                //                   ),
-                //                   Text_Widget(
-                //                     text: "Damaged",
-                //                     color: grey5454,
-                //                     fontSize: font12,
-                //                     fontweight: wt400,
-                //                   ),
-                //                 ],
-                //               )
-                //             ],
-                //           ),
-                //
-                //         ],
-                //       ),
-                //     ],
-                //   ),
-                // ),
+
                 if (loadedPetBottles.isNotEmpty || unloadedPetBottles.isNotEmpty)
                   Row(
                     children: [
@@ -564,7 +458,91 @@ class TransferPreviewStoreweb extends StatelessWidget {
                               )
                             : Container())),
 
-
+                if (unloadedService.isNotEmpty) ...[
+                  Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 15, top: 15, bottom: 5),
+                        child: Text_Widget(
+                          text: 'Service Cooler',
+                          fontSize: font16,
+                          fontweight: wt600,
+                          color: black1111,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                    child: ListView.builder(
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: unloadedService.length,
+                      shrinkWrap: true,
+                      itemBuilder: (BuildContext context, int index) {
+                        final serviceItem = unloadedService[index];
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 10),
+                          margin: EdgeInsets.symmetric(
+                              horizontal: 3, vertical: 8),
+                          width: width / 1.1,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                height: 50,
+                                width: 50,
+                                margin: EdgeInsets.only(right: 10),
+                                padding: EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  borderRadius:
+                                  BorderRadius.circular(10),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: grey0D0D,
+                                      blurRadius: 1,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                  color: whiteFFFF,
+                                ),
+                                child: serviceItem['productImage'] != null &&
+                                    serviceItem['productImage'].isNotEmpty
+                                    ? Image.network(
+                                  'https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${serviceItem['productImage']}',
+                                  scale: 3,
+                                  errorBuilder: (context, error, stackTrace) => Image.asset(
+                                    'assets/petBottles/petBottle.png',
+                                    scale: 3,
+                                  ),
+                                )
+                                    : Image.asset(
+                                  'assets/petBottles/petBottle.png',
+                                  scale: 3,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: serviceItem['productName'] ??
+                                    'Unknown',
+                                fontSize: font14,
+                              ),
+                              const Spacer(),
+                              Text_Widget(
+                                text:
+                                '${serviceItem['quantity'] ?? 0}',
+                                fontSize: font16,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
                 if (unloadedDamage.isNotEmpty)
                   Row(
                     children: [

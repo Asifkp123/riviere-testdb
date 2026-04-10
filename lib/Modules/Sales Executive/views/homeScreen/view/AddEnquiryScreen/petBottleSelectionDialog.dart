@@ -55,13 +55,6 @@ class PetBottleSelectionDialog extends StatelessWidget {
                             bool newProduct = item.approvalStatus != "APPROVED";
                             return InkWell(
                               onTap: () async {
-                                // if (!provider.validateEditedPrice(item.productId)) {
-                                //   final minAllowed = item.editedPrice - 2;
-                                //   final maxAllowed = item.editedPrice;
-                                //   provider.resetSingleProductPrice(item.productId);
-                                //   showToast('⚠️ Price must be between $minAllowed and $maxAllowed AED');
-                                //   return;
-                                // }
 
                                 final selectedId = await PrefsHelper.getSelectedId();
                                 if (selectedId.isEmpty) {
@@ -69,14 +62,11 @@ class PetBottleSelectionDialog extends StatelessWidget {
                                       context, '⚠️ Route ID not found');
                                   return;
                                 }
-
-                                // final int stockCount = await provider.getStockCount(selectedId, item.productId);
-
-                                // if (stockCount <= 0) {
-                                //   showToast('⚠️ No stock available for this item');
-                                //   return;
-                                // }
-
+                                int stock = await provider.checkPetBottleStock(item.productId, selectedId);
+                                if (stock <= 0) {
+                                  showToast('⚠️ No stock available for this item');
+                                  return;
+                                }
                                 if(newProduct) {
                                   if (item.isSelected) {
                                     provider.unselectPetBottles(

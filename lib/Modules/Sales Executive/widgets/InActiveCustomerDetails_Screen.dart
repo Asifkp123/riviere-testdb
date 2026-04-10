@@ -645,7 +645,7 @@ class InActiveCustomerDetailScreen extends StatelessWidget {
                               onTap: () {
                                 print("testttt");
                                 customerPro.fetchCustomerActivities(data!.customerId);
-                                callNext( const CustomerDetailsActivity(), context);
+                                callNext(  CustomerDetailsActivity(from: "66666666",customerId: data!.customerId,), context);
 
                               // Navigator.push(
                               //   context,

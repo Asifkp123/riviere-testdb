@@ -19,6 +19,7 @@ import '../../../controllers/salesManProvider.dart';
 
     @override
     Widget build(BuildContext context) {
+      print("adsssssssssssssssssssssssssss");
       var height = MediaQuery.of(context).size.height;
       var width = MediaQuery.of(context).size.width;
       return Padding(
@@ -27,7 +28,6 @@ import '../../../controllers/salesManProvider.dart';
           child: Column(children: [
             Consumer2<SalesManProvider,ServiceAgreementProviderForSalesMan>(
                 builder: (context23,salesManPro,serviceProvider,child) {
-                  print("selected date extra in extra screen:${serviceProvider.selectDateExtra}");
                 return InkWell(
                   onTap: () {
                     salesManPro.selectDateDialogue(
@@ -41,7 +41,6 @@ import '../../../controllers/salesManProvider.dart';
                         DateTime endDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day, 23, 59, 59, 999);
                         serviceProvider.fetchServiceAgreementsForSalesMan(userId,serviceProvider.selectedServiceCategory.toUpperCase(),firstDate,endDate);
                         serviceProvider.updateSelectDateExtra(selectedDate);
-
                       },
                     );
                   },
@@ -82,7 +81,7 @@ import '../../../controllers/salesManProvider.dart';
                   var filteredItems = provider.serviceAgreementsBySalesMan
                       .where((item) =>
                   item.products.values.any((e) => e.productCategory == "Pet Bottles") ||
-                      item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
+                      item.products.values.any((e) => e.productCategory == "Accessories" && (e.plans == "Facility" || e.plans == "Sale")) ||
                       (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0
                           || item.fiveGallonBottle.mFocExtra != 0
                           || item.fiveGallonBottle.focExtra != 0
@@ -96,6 +95,13 @@ import '../../../controllers/salesManProvider.dart';
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context58, index) {
                     var item = filteredItems[index];
+                    print("Filtered items count: ${filteredItems.length}");
+                    for (var item in filteredItems) {
+                      print("Item: ${item.agreementType} - has 5gal: ${item.fiveGallonBottle.deposit != 0}");
+                    }print(item.productStatus);
+                    bool showStandByLabel =
+                        item.agreementType.toUpperCase() == "EXTRA" &&
+                            (item.productStatus ?? "").toString().trim() == "Stand By";
                     return InkWell(
                       onTap: () {
                         // provider.toggleExtra(index);
@@ -124,6 +130,20 @@ import '../../../controllers/salesManProvider.dart';
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (showStandByLabel)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: "Stand By ..",
+                                      fontSize: font12h,
+                                      fontweight: FontWeight.bold,
+                                      color: Colors.orange.shade900,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             item.fiveGallonBottle.deposit!=0?
                             Row(
 
@@ -206,6 +226,24 @@ import '../../../controllers/salesManProvider.dart';
                                 children: [
                                   Text_Widget(
                                       text: "Foc Bottle (${item.focBottles})",
+                                      fontSize: font12h,
+                                      fontweight: wt400,
+                                      color: Colors.black),
+                                  Text_Widget(
+                                      text: "0 AED",
+                                      fontSize: font12h,
+                                      fontweight: wt400,
+                                      color: Colors.black),
+                                ],
+                              ),
+                            ):const SizedBox.shrink(),
+                            item.mfocBottles!=0?  Padding(
+                              padding: const EdgeInsets.only(top: 5),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                      text: "M-Foc Bottle (${item.mfocBottles})",
                                       fontSize: font12h,
                                       fontweight: wt400,
                                       color: Colors.black),
@@ -425,8 +463,8 @@ import '../../../controllers/salesManProvider.dart';
                                   Consumer<ServiceAgreementProviderForSalesMan>(
                                     builder: (context54,serviceProvider,child) {
 
-                                      return serviceProvider.isGeneratePdf?Center(
-                                        child: const SizedBox(
+                                      return serviceProvider.isGeneratePdf?const Center(
+                                        child: SizedBox(
                                             height: 18,
                                             width: 18,
                                             child: Center(child: CircularProgressIndicator(color: blue2C3F,))),
@@ -589,7 +627,7 @@ class ServiceAgreementForDriver extends StatelessWidget {
               builder: (context57, provider, child) {
                 var filteredItems = provider.serviceAgreementsBySalesMan
                     .where((item) =>
-                item.products.values.any((e) => e.productCategory == "Accessories" && e.plans == "Facility") ||
+                item.products.values.any((e) => e.productCategory == "Accessories" && (e.plans == "Facility" || e.plans == "Sale")) ||
                     (item.fiveGallonBottle.deposit != 0 || item.fiveGallonBottle.facility != 0)
                 )
                     .toList();
@@ -671,6 +709,24 @@ class ServiceAgreementForDriver extends StatelessWidget {
                                   children: [
                                     Text_Widget(
                                         text: "Foc Bottle (${item.focBottles})",
+                                        fontSize: font12h,
+                                        fontweight: wt400,
+                                        color: Colors.black),
+                                    Text_Widget(
+                                        text: "0 AED",
+                                        fontSize: font12h,
+                                        fontweight: wt400,
+                                        color: Colors.black),
+                                  ],
+                                ),
+                              ):const SizedBox.shrink(),
+                              item.mfocBottles!=0?  Padding(
+                                padding: const EdgeInsets.only(top: 5),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                        text: "M-Foc Bottle (${item.mfocBottles})",
                                         fontSize: font12h,
                                         fontweight: wt400,
                                         color: Colors.black),

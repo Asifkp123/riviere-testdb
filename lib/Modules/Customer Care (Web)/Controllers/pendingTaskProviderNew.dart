@@ -167,12 +167,12 @@ class PendingTaskProviderNew extends ChangeNotifier {
     thisPage.value = 'listing';
     _selectedCategory = category;
     _currentPage = 1;
-
+notifyListeners();
     // Execute fetch action for the selected category
-    await executeFetchAction(category, context);
+
     pendingTaskPro.resetAndFetchPendingTaskProvider(_selectedCategory,context);
+    // executeFetchAction(category, context);
     // Only notify listeners for ChangeNotifier properties, not ValueNotifier
-    notifyListeners();
   }
 
   void setCurrentPage(int page) {
@@ -206,93 +206,100 @@ class PendingTaskProviderNew extends ChangeNotifier {
   // Method to execute fetch actions for a specific category
   Future<void> executeFetchAction(String category, BuildContext context) async {
     try {
-      // Debug: Print the category being processed
-      print('executeFetchAction called with category: "$category"');
+      print('executeFetchAction: "$category"');
 
-      // Get the providers
-      final carePro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      final pendingPro = Provider.of<PendingTasksProvider>(context, listen: false);
+      final carePro =
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      final pendingPro =
+      Provider.of<PendingTasksProvider>(context, listen: false);
 
-      // Handle special cases
-      if (category == 'All' || category.trim() == 'All') {
-        // For "All", fetch all pending tasks without filtering by call type
-        print('Processing All category - fetching all tasks');
-        pendingPro.selectedCallTypeNotifier.value = 'ALL';
-        print('Set selectedCallTypeNotifier to: ${pendingPro.selectedCallTypeNotifier.value}');
-        await Future.wait([
-          pendingPro.fetchInitalPendingTasks("ALL", context),
-          pendingPro.fetchAllStatusCounts(),
-        ]);
-        print('Fetch action executed for All categories');
+      final normalizedCategory = category.trim();
+
+      /// ✅ STEP 1: CONFIG MAP (single source of truth)
+      final Map<String, Map<String, dynamic>> config = {
+        'All': {
+          'type': 'ALL',
+          'count': () => pendingPro.fetchAllStatusCounts(),
+        },
+        'Call Back': {
+          'type': 'CALL_BACK',
+          'count': () => pendingPro.fetchAllPendingCallBackCount(),
+        },
+        'Cancelled Orders': {
+          'type': 'Cancelled',
+          'count': () => pendingPro.fetchCancelledOrdersStatusCounts(),
+        },
+        'Rescheduled Orders': {
+          'type': 'Rescheduled',
+          'count': () => pendingPro.fetchRescheduledOrdersStatusCounts(),
+        },
+      };
+
+      /// ✅ STEP 2: HANDLE STATIC CATEGORIES
+      if (config.containsKey(normalizedCategory)) {
+        final item = config[normalizedCategory]!;
+
+        pendingPro.selectedCallTypeNotifier.value = item['type'];
+        print('CallType set: ${item['type']}');
+
+        /// 🔥 Fetch MAIN data FIRST (fast UI)
+        await pendingPro.fetchInitalPendingTasks(item['type'], context);
+
+        /// 🔥 Fetch COUNTS AFTER (non-blocking)
+        Future.microtask(() async {
+          try {
+            await item['count']();
+          } catch (e) {
+            print("Count fetch error: $e");
+          }
+        });
+
         return;
       }
 
-      if (category == 'Call Back') {
-        pendingPro.selectedCallTypeNotifier.value = 'CALL_BACK';
-        await Future.wait([
-          pendingPro.fetchInitalPendingTasks("CALL_BACK", context),
-          pendingPro.fetchAllPendingCallBackCount(),
-        ]);
-        print('Fetch action executed for Call Back');
+      /// ✅ STEP 3: SPECIAL CASE
+      if (normalizedCategory == 'Assigned to Call Centre') {
+        print('Handled by sub-menu');
         return;
       }
 
-      if (category == 'Cancelled Orders') {
-        pendingPro.selectedCallTypeNotifier.value = 'Cancelled';
-        await Future.wait([
-          pendingPro.fetchInitalPendingTasks("Cancelled", context),
-          pendingPro.fetchCancelledOrdersStatusCounts(),
-        ]);
-        print('Fetch action executed for Cancelled Orders');
-        return;
-      }
-
-      if (category == 'Rescheduled Orders') {
-        pendingPro.selectedCallTypeNotifier.value = 'Rescheduled';
-        await Future.wait([
-          pendingPro.fetchInitalPendingTasks("Rescheduled", context),
-          pendingPro.fetchRescheduledOrdersStatusCounts(),
-        ]);
-        print('Fetch action executed for Rescheduled Orders');
-        return;
-      }
-
-      if (category == 'Assigned to Call Centre') {
-        // This is handled by the sub-menu items
-        print('Assigned to Call Centre selected - sub-menu will handle specific actions');
-        return;
-      }
-
-      // Find the tab option for the selected category
+      /// ✅ STEP 4: DYNAMIC TAB HANDLING
       final tabOption = tabOptions.firstWhere(
-            (option) => option['label'] == category,
+            (option) => option['label'] == normalizedCategory,
         orElse: () => {},
       );
 
-      if (tabOption.isNotEmpty && tabOption['action'] != null) {
-        // Set the call type based on the tab
-        final tab = tabOption['tab'] as String;
-        pendingPro.selectedCallTypeNotifier.value = tab;
-
-        // Execute the fetch action
-        final action = tabOption['action'] as Function;
-        await action(carePro, pendingPro, context);
-
-        print('Fetch action executed for category: $category');
-      } else {
-        print('No fetch action found for category: $category');
+      if (tabOption.isEmpty || tabOption['action'] == null) {
+        print('No action for: $category');
+        return;
       }
-    } catch (e, stackTrace) {
-      print('Error executing fetch action for $category: $e');
-      print('Stack trace: $stackTrace');
 
-      // Show error to user if context is still mounted
+      final tab = tabOption['tab'] as String;
+      pendingPro.selectedCallTypeNotifier.value = tab;
+
+      /// 🔥 MAIN FETCH FIRST
+      await pendingPro.fetchInitalPendingTasks(tab, context);
+
+      /// 🔥 CUSTOM ACTION (if any)
+      final action = tabOption['action'] as Function;
+      Future.microtask(() async {
+        try {
+          await action(carePro, pendingPro, context);
+        } catch (e) {
+          print("Action error: $e");
+        }
+      });
+
+      print('Executed category: $category');
+    } catch (e, stackTrace) {
+      print('Error executing fetch action: $e');
+      print('Stack: $stackTrace');
+
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading $category tasks: ${e.toString()}'),
+            content: Text('Error loading $category tasks'),
             backgroundColor: Colors.red,
-            duration: const Duration(seconds: 3),
           ),
         );
       }

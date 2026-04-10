@@ -92,113 +92,108 @@ class CouponCustomersReport extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              Expanded(
-                child: SingleChildScrollView(
-                  child:  Container(
-                    decoration: const BoxDecoration(
-                      color: clFFFFFF,
-                    ),
-                    child:  Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 16),
-                              child:LayoutBuilder(
-                                builder: (context, constraints) {
-                                  return Wrap(
-                                    spacing: 12,
-                                    runSpacing: 12,
-                                    alignment: WrapAlignment.start,
-                                    crossAxisAlignment: WrapCrossAlignment.end,
-                                    children: [
-                                      CustomSearchField(
-                                        width: sidebarProvider.isReportSidebarVisible?250:350,
-                                        controller: reportsPro.couponCustomerSearchController,
-                                        hintText: 'Search Here',
+              Container(
+                decoration: const BoxDecoration(
+                  color: clFFFFFF,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 16),
+                  child:LayoutBuilder(
+                    builder: (context, constraints) {
+                      return Wrap(
+                        spacing: 12,
+                        runSpacing: 12,
+                        alignment: WrapAlignment.start,
+                        crossAxisAlignment: WrapCrossAlignment.end,
+                        children: [
+                          CustomSearchField(
+                            width: sidebarProvider.isReportSidebarVisible?250:350,
+                            controller: reportsPro.couponCustomerSearchController,
+                            hintText: 'Search Here',
 
-                                      ),
-                                      CustomFilterButton(
+                          ),
+                          CustomFilterButton(
 
-                                        text: reportsPro.fromDate != null
-                                            ? DateFormat('dd/MM/yyyy').format(reportsPro.fromDate!)
-                                            : "From Date",
-                                        onTap: () => reportsPro.selectFromDate(context),
-                                        trailingIcon: Icons.calendar_month,
-                                        iconColor: const Color(0xff545454),
-                                        width: !sidebarProvider.isReportSidebarVisible?160:140,
-                                      ),
-                                      CustomFilterButton(
-                                        text: reportsPro.toDate != null
-                                            ? DateFormat('dd/MM/yyyy').format(reportsPro.toDate!)
-                                            : "To Date",
-                                        onTap: () => reportsPro.selectToDate(context),
-                                        trailingIcon: Icons.calendar_month,
-                                        iconColor: const Color(0xff545454),
-                                        width:!sidebarProvider.isReportSidebarVisible?140: 120,
-                                      ),
-                                      CustomDropdownButton(
-                                        options: adminPro.regionListForRepost,
-                                        initialValue: adminPro.selectedRegionForCustomerReport,
-                                        hintText: "Region",
-                                        width: !sidebarProvider.isReportSidebarVisible?160:130,
-                                        onSelected: (String val) =>
-                                            adminPro.onRegionNewEnquiryChanged(val),
-                                      ),
-                                      CustomDropdownButton(
-                                        width: 120,
-                                        initialValue: reportsPro.selectedRouteNoForReport,
+                            text: reportsPro.fromDate != null
+                                ? DateFormat('dd/MM/yyyy').format(reportsPro.fromDate!)
+                                : "From Date",
+                            onTap: () => reportsPro.selectFromDate(context),
+                            trailingIcon: Icons.calendar_month,
+                            iconColor: const Color(0xff545454),
+                            width: !sidebarProvider.isReportSidebarVisible?160:140,
+                          ),
+                          CustomFilterButton(
+                            text: reportsPro.toDate != null
+                                ? DateFormat('dd/MM/yyyy').format(reportsPro.toDate!)
+                                : "To Date",
+                            onTap: () => reportsPro.selectToDate(context),
+                            trailingIcon: Icons.calendar_month,
+                            iconColor: const Color(0xff545454),
+                            width:!sidebarProvider.isReportSidebarVisible?140: 120,
+                          ),
+                          CustomDropdownButton(
+                            options: adminPro.regionListForRepost,
+                            initialValue: adminPro.selectedRegionForCustomerReport,
+                            hintText: "Region",
+                            width: !sidebarProvider.isReportSidebarVisible?160:130,
+                            onSelected: (String val) =>
+                                adminPro.onRegionNewEnquiryChanged(val),
+                          ),
+                          CustomDropdownButton(
+                            width: 120,
+                            initialValue: reportsPro.selectedRouteNoForReport,
 
-                                        onChanged: (v) =>
-                                            reportsPro.setSelectedRouteForMissingReport(v),
-                                        hintText: "Route",
-                                        options: adminPro.getRoutesByRegion(
-                                            context, adminPro.selectedRegionForCustomerReport),
-                                        onSelected: (String? selection) {
-                                          if (selection != null) {
-                                            reportsPro.setSelectedRouteForMissingReport(selection);
-                                          }
-                                        },
-                                      ),
-                                      Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          SearchButton(
-                                              onTap: () {
-                                                reportsPro.fetchInitialCouponCustomers(
-                                                  queryText: reportsPro.couponCustomerSearchController.text,
-                                                  fromDate: reportsPro.fromDate,
-                                                  toDate: reportsPro.toDate,
-                                                  regionQuery: adminPro.selectedRegionForCustomerReport,
-                                                  routeQuery: reportsPro.selectedRouteNoForReport
+                            onChanged: (v) =>
+                                reportsPro.setSelectedRouteForMissingReport(v),
+                            hintText: "Route",
+                            options: adminPro.getRoutesByRegion(
+                                context, adminPro.selectedRegionForCustomerReport),
+                            onSelected: (String? selection) {
+                              if (selection != null) {
+                                reportsPro.setSelectedRouteForMissingReport(selection);
+                              }
+                            },
+                          ),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SearchButton(
+                                  onTap: () {
+                                    reportsPro.fetchInitialCouponCustomers(
+                                      queryText: reportsPro.couponCustomerSearchController.text,
+                                      fromDate: reportsPro.fromDate,
+                                      toDate: reportsPro.toDate,
+                                      regionQuery: adminPro.selectedRegionForCustomerReport,
+                                      routeQuery: reportsPro.selectedRouteNoForReport
 
-                                                );
-                                              }),
-                                          sizedBoxWT12,
-                                          RefreshButton(onTap: () {
-                                            reportsPro.refreshCouponCustomerReport(adminPro);
-                                          }),
-                                          sizedBoxWT12,
-                                          ExcelDownloadButton(onTap: () async {
-                                            // if (!reportsPro.isDownloadingCustomerCsv) {
-                                              await reportsPro.downloadFilteredCustomerConsumptionAsCsvWeb(reportsPro.filterCouponCustomerList);
-                                            // }
-                                          }),
-                                        ],
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                            ),
-
-                            _buildDataTable(headingsForCustomerConsumption,
-                                (reportsPro.filterCouponCustomerList), context),
-
-                          ],
-                        ),
-
+                                    );
+                                  }),
+                              sizedBoxWT12,
+                              RefreshButton(onTap: () {
+                                reportsPro.refreshCouponCustomerReport(adminPro);
+                              }),
+                              sizedBoxWT12,
+                              ExcelDownloadButton(onTap: () async {
+                                // if (!reportsPro.isDownloadingCustomerCsv) {
+                                  await reportsPro.downloadFilteredCustomerConsumptionAsCsvWeb(reportsPro.filterCouponCustomerList);
+                                // }
+                              }),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
                   ),
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: clFFFFFF,
+                  ),
+                  child: _buildDataTable(headingsForCustomerConsumption,
+                      (reportsPro.filterCouponCustomerList), context),
                 ),
               ),
               Consumer<ReportsProvider>(builder: (context, va, child) {
@@ -248,73 +243,109 @@ class CouponCustomersReport extends StatelessWidget {
       }
     }
 
+    final List<double> colWidths = [
+      60, 120, 120, 200, 140, 150, 200, 120, 140, 180, 120
+    ];
+    double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: GoogleFonts.poppins(
-                    color: black1111, fontWeight: FontWeight.w600, fontSize: 14),
-                dataTextStyle: GoogleFonts.poppins(
-                    color: black1111, fontWeight: FontWeight.w400, fontSize: 15),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: WidgetStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                ...columns.map((column) => DataColumn(
-                  label: Text(
-                    column,
-                    style: GoogleFonts.poppins(
-                        color: black1111,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14),
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
                   ),
-                )),
-              ],
-              rows: rows.map((model) {
-                final color = customerColorMap[model.customerId] ?? clFFFFFF;
-                return DataRow(
-                  color: WidgetStateProperty.all(color),
-                  cells: [
-                    ...[
-                      model.isFirstForCustomer?model.serialNo.toString():'',
-                      model.isFirstForCustomer?model.regionName:'',
-                      model.isFirstForCustomer?model.route:'',
+                ),
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                        ),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: GoogleFonts.poppins(
+                            color: black1111,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14),
+                      ),
+                    );
+                  }),
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemExtent: 52,
+                  itemBuilder: (context, index) {
+                    final model = rows[index];
+                    final color = customerColorMap[model.customerId] ?? clFFFFFF;
+
+                    final List<String> cellValues = [
+                      model.isFirstForCustomer ? model.serialNo.toString() : '',
+                      model.isFirstForCustomer ? model.regionName : '',
+                      model.isFirstForCustomer ? model.route : '',
                       model.couponName,
-                      model.isFirstForCustomer?model.totalCouponBooks.toString():'',
-                      model.isFirstForCustomer?model.customerCategory:'',
-                      model.isFirstForCustomer?model.customerName:'',
-                      model.isFirstForCustomer?model.customerId:'',
-                      model.isFirstForCustomer?model.customerPhone:'',
-                      model.isFirstForCustomer?model.deliveryDay.join(', '):'',
-                      model.isFirstForCustomer?model.dsrBottles.toString():'',
-                    ].map((cell) => DataCell(Text(
-                      cell,
-                      style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 15),
-                    ))),
-                  ],
-                );
-              }).toList(),
-            ),
+                      model.isFirstForCustomer ? model.totalCouponBooks.toString() : '',
+                      model.isFirstForCustomer ? model.customerCategory : '',
+                      model.isFirstForCustomer ? model.customerName : '',
+                      model.isFirstForCustomer ? model.customerId : '',
+                      model.isFirstForCustomer ? model.customerPhone : '',
+                      model.isFirstForCustomer ? model.deliveryDay.join(', ') : '',
+                      model.isFirstForCustomer ? model.dsrBottles.toString() : '',
+                    ];
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: color,
+                        border: const Border(
+                          bottom: BorderSide(color: Colors.white, width: 1.5),
+                        ),
+                      ),
+                      child: Row(
+                        children: List.generate(cellValues.length, (colIndex) {
+                          return Container(
+                            width: colWidths[colIndex] + 20,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                right: const BorderSide(color: Colors.white, width: 1.5),
+                                left: colIndex == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                              ),
+                            ),
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              cellValues[colIndex],
+                              style: GoogleFonts.poppins(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 15),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          );
+                        }),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),

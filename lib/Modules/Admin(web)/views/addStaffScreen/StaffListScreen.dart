@@ -15,6 +15,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../models/adminModels.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'AddStaffScreen.dart';
 import 'StaffDetailsScreen.dart';
@@ -124,6 +125,7 @@ class StaffListPage extends StatelessWidget {
                       ),
                     ),
                   ),
+                  sizedBoxWT10,
                   SearchButton(
                     onTap: () {
                       adminValue.    fetchStaffDetails(
@@ -134,6 +136,7 @@ class StaffListPage extends StatelessWidget {
                       );
 
                   },),
+                  sizedBoxWT10,
                   RefreshButton(onTap: () {
 
                     adminValue.staffClear();
@@ -441,7 +444,35 @@ class StaffListPage extends StatelessWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      buildRegionFilters(),
+                      // Expanded(child: buildRegionFilters()),
+                      SizedBox(
+                        width: 150,
+                        height: 30,
+                        child: CustomDropdownWidget(
+                          title: '',
+                          height: 30,
+                          showTitle: false,
+                          borderColor: grey9B9B,
+                          borderRadius: 30,
+                          width: 250,
+                          label: 'Select Region',
+                          textColor: grey5454,
+                          fontSize: 12,
+                          fontWeight: wt400,
+                          selectedValue:
+                          staffValue.selectedRegions,
+                          onChanged: (val) async {
+                            staffValue.setSelectedRegion(val!);
+                            staffValue.onFilterChanged(
+                              newRegionId: val == 'All' ? 'All' : val,
+                            );
+
+                          },
+                          items:staffValue.regionListForRepost,
+                          showShadow: true,
+                        ),
+                      ),
+                      sizedBoxWT20,
                       Consumer<AdminProvider>(
                         builder: (context32,adminPro,child) {
                           return CustomDropdownButton(
@@ -487,10 +518,6 @@ class StaffListPage extends StatelessWidget {
                 ],
               ),
             ),
-
-
-
-
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -668,6 +695,7 @@ class StaffListPage extends StatelessWidget {
                                       staffRegion: adminPro.detailsPageRegion,
                                       staffRoute: staff.staffRoute.join(", "),
                                       staffImage: staff.staffImage,
+                                      staffSection: staff.section,
                                     ),
                                     context);
                               });

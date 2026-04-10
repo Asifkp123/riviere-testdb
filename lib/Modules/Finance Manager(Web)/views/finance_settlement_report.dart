@@ -39,14 +39,16 @@ class FinanceSettlementTab extends StatelessWidget {
           children: [
             Row(
               children: [
-                CustomTabBarForFM(
-                  tabs: [
-                    "All",
-                    ...value2.regionsListForFM
-                        .map((region) => region.regionName)
-                        .toList()
-                  ],
-                  onTabChanged: (selectedTab) {},
+                Expanded(
+                  child: CustomTabBarForFM(
+                    tabs: [
+                      "All",
+                      ...value2.regionsListForFM
+                          .map((region) => region.regionName)
+                          .toList()
+                    ],
+                    onTabChanged: (selectedTab) {},
+                  ),
                 ),
 
                 sizedBoxWT15,
@@ -174,7 +176,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                   Consumer<FinanaceManagerMainProvider>(
                       builder: (context,financePro,_) {
                         return Container(
-                          width: 165,
+                          width: 250,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.all(
                               Radius.circular(30.0),
@@ -212,7 +214,7 @@ class FinanceSettlementTabGM extends StatelessWidget {
                                 color: Colors.grey[600],
                                 size: 16,
                               ),
-                              suffixIcon: financePro.selectedToDate != null
+                              suffixIcon: financePro.startSettlementDate != null
                                   ? IconButton(
                                 icon: Icon(Icons.clear, size: 16),
                                 onPressed: () {
@@ -241,151 +243,164 @@ class FinanceSettlementTabGM extends StatelessWidget {
                       }
                   ),
                   sizedBoxWT15,
-                  Consumer<FinanaceManagerMainProvider>(
-                      builder: (context1,financePro,_) {
+                  Expanded(
+                    child: Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1,financePro,_) {
+                          return SizedBox(
+                            width: 165,
+                            height: 50, // Adjust width as needed
+                            child: CustomAutocompleteForRoute(
+                              controller: financePro.routeController,
+                              key: ValueKey(financePro.selectedCityRegion),
+                              showTitle: false,
+                              title: "",
+                              hintText: "Select Routes",
+                              hintTextSize: 14,
+                              options:
+                              financePro.getRoutesByRegion(
+                                  context, financePro.selectedCityRegion),
+                              onSelected: (String? selection) {
+                                if (selection != null) {
+                                  financePro.setSelectedRoute(selection);
+                                  print(
+                                      'Selected Route: $selection');
+                                }
+                              },
+                              onChanged: (value) {
+                                if (value.isEmpty) {
+                                  financePro.setSelectedRoute('');
+                                  financePro.routeController.clear();
+                                  print('Route cleared');
+                                }
+                              },
+                              borderRadius: 30,
+                              borderColor: grey9B9B,
+                              showShadow: true,
+                            ),
+                          );
+                        }
+                    ),
+                  ),
+                  sizedBoxWT15,
+                  Expanded(
+                    child: Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1,financePro,_) {
+                          return SizedBox(
+                            width: 160,
+                            height: 50,
+                            child: CustomDropdownWidget(
+                              title: '',
+                              showTitle: false,
+                              borderColor: grey9B9B,
+                              borderRadius: 30,
+                              width: 250,
+                              label: 'Staff Type',
+                              textColor: grey5454,
+                              fontSize: 14,
+                              fontWeight: wt400,
+                              selectedValue: financePro.selectedJobRoll,
+                              onChanged: (val) async {
+                                financePro.setSelectJobRoll(val!);
+                              },
+                              items: financePro.jobRoles,
+                              showShadow: true,
+                            ),
+                          );
+                        }
+                    ),
+                  ),
+                  sizedBoxWT15,
+                  Expanded(
+                    child: Consumer<FinanaceManagerMainProvider>(
+                      builder: (context, financePro, _) {
                         return SizedBox(
                           width: 165,
-                          height: 50, // Adjust width as needed
+                          height: 50,
                           child: CustomAutocompleteForRoute(
-                            controller: financePro.routeController,
-                            key: ValueKey(financePro.selectedCityRegion),
+                            controller: financePro.staffController,
+                            key: ValueKey(financePro.selectedJobRoll),
                             showTitle: false,
                             title: "",
-                            hintText: "Select Routes",
+                            hintText: "Select Staff",
                             hintTextSize: 14,
-                            options:
-                            financePro.getRoutesByRegion(
-                                context, financePro.selectedCityRegion),
+
+                            options: financePro.staffListByRole
+                                .map((e) => e.name)
+                                .toList(),
+
                             onSelected: (String? selection) {
                               if (selection != null) {
-                                financePro.setSelectedRoute(selection);
-                                print(
-                                    'Selected Route: $selection');
+                                final staff = financePro.staffListByRole
+                                    .firstWhere((e) => e.name == selection);
+                                financePro.setSelectedStaff(staff);
+
+                                debugPrint("Selected Staff: ${staff.name} | ID: ${staff.id}");
                               }
                             },
+
                             onChanged: (value) {
                               if (value.isEmpty) {
-                                financePro.setSelectedRoute('');
-                                financePro.routeController.clear();
-                                print('Route cleared');
+                                financePro.selectedStaff = null;
                               }
                             },
+
                             borderRadius: 30,
                             borderColor: grey9B9B,
                             showShadow: true,
                           ),
                         );
-                      }
+                      },
+                    ),
                   ),
                   sizedBoxWT15,
-                  Consumer<FinanaceManagerMainProvider>(
-                      builder: (context1,financePro,_) {
-                        return SizedBox(
-                          width: 160,
-                          height: 50,
-                          child: CustomDropdownWidget(
-                            title: '',
-                            showTitle: false,
-                            borderColor: grey9B9B,
-                            borderRadius: 30,
-                            width: 250,
-                            label: 'Staff Type',
-                            textColor: grey5454,
-                            fontSize: 14,
-                            fontWeight: wt400,
-                            selectedValue: financePro.selectedJobRoll,
-                            onChanged: (val) async {
-                              financePro.setSelectJobRoll(val!);
+                  Expanded(
+                    child: Consumer<FinanaceManagerMainProvider>(
+                        builder: (context1,financePro,_) {
+                          return SizedBox(
+                            width: 165,
+                            height: 50,
+                            child: CustomDropdownWidget(
+                              title: '',
+                              showTitle: false,
+                              borderColor: grey9B9B,
+                              borderRadius: 30,
+                              width: 250,
+                              label: 'Select Cashier',
+                              textColor: grey5454,
+                              fontSize: 14,
+                              fontWeight: wt400,
+                              selectedValue: financePro.selectedCashier?.name,
+                              items: financePro.cashierModelList.map((e) => e.name)
+                                  .toList(),
+                              onChanged: (val) async {
+                                final cashier = financePro.cashierModelList
+                                    .firstWhere((e) => e.name == val);
+                                financePro.setSelectedCashier(cashier);
+                              },
+
+                              showShadow: true,
+                            ),
+                          );
+                        }
+                    ),
+                  ),
+                  sizedBoxWT15,
+                  Expanded(
+                    child: Container(
+                      child: Consumer<FinanaceManagerMainProvider>(
+                        builder: (context, financePro, _) {
+                          return MonthDropdown(
+                            selectedMonth: financePro.selectedMonth,
+                            onChanged: (DateTime? month) {
+                              financePro.setSelectedMonth(month);
                             },
-                            items: financePro.jobRoles,
-                            showShadow: true,
-                          ),
-                        );
-                      }
-                  ),
-                  sizedBoxWT15,
-                  Consumer<FinanaceManagerMainProvider>(
-                    builder: (context, financePro, _) {
-                      return SizedBox(
-                        width: 165,
-                        height: 50,
-                        child: CustomAutocompleteForRoute(
-                          controller: financePro.staffController,
-                          key: ValueKey(financePro.selectedJobRoll),
-                          showTitle: false,
-                          title: "",
-                          hintText: "Select Staff",
-                          hintTextSize: 14,
-
-                          options: financePro.staffListByRole
-                              .map((e) => e.name)
-                              .toList(),
-
-                          onSelected: (String? selection) {
-                            if (selection != null) {
-                              final staff = financePro.staffListByRole
-                                  .firstWhere((e) => e.name == selection);
-                              financePro.setSelectedStaff(staff);
-
-                              debugPrint("Selected Staff: ${staff.name} | ID: ${staff.id}");
-                            }
-                          },
-
-                          onChanged: (value) {
-                            if (value.isEmpty) {
-                              financePro.selectedStaff = null;
-                            }
-                          },
-
-                          borderRadius: 30,
-                          borderColor: grey9B9B,
-                          showShadow: true,
-                        ),
-                      );
-                    },
-                  ),
-                  sizedBoxWT15,
-                  Consumer<FinanaceManagerMainProvider>(
-                      builder: (context1,financePro,_) {
-                        return SizedBox(
-                          width: 165,
-                          height: 50,
-                          child: CustomDropdownWidget(
-                            title: '',
-                            showTitle: false,
-                            borderColor: grey9B9B,
-                            borderRadius: 30,
-                            width: 250,
-                            label: 'Select Cashier',
-                            textColor: grey5454,
-                            fontSize: 14,
-                            fontWeight: wt400,
-                            selectedValue: financePro.selectedCashier?.name,
-                            items: financePro.cashierModelList.map((e) => e.name)
-                                .toList(),
-                            onChanged: (val) async {
-                              final cashier = financePro.cashierModelList
-                                  .firstWhere((e) => e.name == val);
-                              financePro.setSelectedCashier(cashier);
-                            },
-
-                            showShadow: true,
-                          ),
-                        );
-                      }
-                  ),
-                  sizedBoxWT15,
-                  Consumer<FinanaceManagerMainProvider>(
-                    builder: (context, financePro, _) {
-                      return MonthDropdown(
-                        selectedMonth: financePro.selectedMonth,
-                        onChanged: (DateTime? month) {
-                          financePro.setSelectedMonth(month);
+                          );
                         },
-                      );
-                    },
+                      ),
+                    ),
                   ),
                   sizedBoxWT15,
+
                   Consumer<FinanaceManagerMainProvider>(
                       builder: (context1, financePro, _) {
                         return GestureDetector(
@@ -464,14 +479,16 @@ class FinanceSettlementTabGM extends StatelessWidget {
             sizedBoxHT5,
             Row(
               children: [
-                CustomTabBarForFM(
-                  tabs: [
-                    "All",
-                    ...value2.regionsListForFM
-                        .map((region) => region.regionName)
-                        .toList()
-                  ],
-                  onTabChanged: (selectedTab) {},
+                Expanded(
+                  child: CustomTabBarForFM(
+                    tabs: [
+                      "All",
+                      ...value2.regionsListForFM
+                          .map((region) => region.regionName)
+                          .toList()
+                    ],
+                    onTabChanged: (selectedTab) {},
+                  ),
                 ),
 
                 sizedBoxWT15,
@@ -1002,7 +1019,7 @@ Widget FinanceSettlementReport(BuildContext context) {
 
                           // Table
                           Container(
-                            height:height/1.55,
+                            height:height/1.60,
                             child: SingleChildScrollView(
                               controller: verticalScrollCT,
                               scrollDirection: Axis.vertical,

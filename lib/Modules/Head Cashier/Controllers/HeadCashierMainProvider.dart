@@ -4169,7 +4169,8 @@ class HeadCashierMainProvider with ChangeNotifier {
   bool requestLoader = false;
 
   Future<List<CustomerEnquiry>> fetchCorporateCustomersDateWiseRequests(
-      DateTime startDate, DateTime endDate) async {
+      DateTime startDate, DateTime endDate)
+  async {
     DateTime start = DateTime(startDate.year, startDate.month, startDate.day);
     DateTime end = DateTime(endDate.year, endDate.month, endDate.day)
         .add(Duration(days: 1));
@@ -4752,7 +4753,11 @@ class HeadCashierMainProvider with ChangeNotifier {
   double saleByCouponAmount = 0.0;
   List<double> cashierSalesReportAmountList = [];
   List<int> cashierSalesReportCountList = [];
-
+  double lostBillsTotal = 0.0;
+  double couponReceivedCash = 0.0;
+  double cashToCardTransfer = 0.0;
+  double cardToCashTransfer = 0.0;
+  double returnTotal = 0;
   Future<void> fetchSeOrRouteSalesReportForHeadCashier(
     String regionId,
     DateTime startDate,
@@ -4792,7 +4797,10 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalLostAmount = 0;
       totalDepositReturnBottles = 0;
       saleByCouponAmount = 0;
-
+      couponReceivedCash = 0.0;
+      cashToCardTransfer = 0.0;
+      cardToCashTransfer = 0.0;
+      returnTotal = 0.0;
       // -----------------------------
       // BASE QUERY BUILDERS
       // -----------------------------
@@ -4959,6 +4967,47 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('LOST_AMOUNT'))
             .get(),
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("STATUS", isEqualTo: "COMPLETED")
+            .where("CREDIT_CUSTOMER", isEqualTo: "YES")
+            .aggregate(sum('RETURN_AMOUNT'))
+            .get(), // results[18]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "COUPON_RECEIVED")
+            .aggregate(sum('CASH'))
+            .get(), // results[19]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CASH")
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(), // results[20]
+
+        db
+            .collection("BILLS")
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
+            .where("FROM_TYPE", isEqualTo: "CARD")
+            .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
+            .aggregate(sum('TRANSFER_AMOUNT'))
+            .get(), // results[21]
       ]);
 
       // -----------------------------
@@ -4991,6 +5040,16 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalCouponBookSaleAmount = results[16].getSum('COUPON_AMOUNT') ?? 0;
 
       totalLostAmount = results[17].getSum('LOST_AMOUNT') ?? 0;
+
+       returnTotal = (results[18].getSum('RETURN_AMOUNT') ?? 0).toDouble();
+       couponReceivedCash = (results[19].getSum('CASH') ?? 0).toDouble();
+       cashToCardTransfer = (results[20].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+       cardToCashTransfer = (results[21].getSum('TRANSFER_AMOUNT') ?? 0).toDouble();
+
+      salesByCreditInfo = salesByCreditInfo! - totalLostAmount + returnTotal;
+      totalSalesByCashAmount = totalSalesByCashAmount + totalLostAmount;
+      totalSalesByCashAmount = totalSalesByCashAmount - cashToCardTransfer + cardToCashTransfer;
+      totalSalesByCardAmount = totalSalesByCardAmount + cashToCardTransfer - cardToCashTransfer;
 
       notifyListeners();
     } catch (e) {
@@ -6164,24 +6223,6 @@ class HeadCashierMainProvider with ChangeNotifier {
         totalAmount = (data[fromWhere] ?? 0).toDouble();
       }
 
-      // ✅ Parse products
-      // List<Map<String, dynamic>> productsList = [];
-      // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-      //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-      //   if (fiveGallon > 0) {
-      //     productsList.add({
-      //       'productName': 'Water',
-      //       'category': 'Water',
-      //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
-      //       'qty': fiveGallon.toDouble(),
-      //       'agreementType': '',
-      //       'plan': '',
-      //       'productId': '',
-      //       'returnProductId': '',
-      //       'imageUrl': '',
-      //     });
-      //   }
-      // }
       List<Map<String, dynamic>> productsList = [];
       if (data.containsKey("FOC_BOTTLES")) {
         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
@@ -6288,7 +6329,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         // ---------------- MAIN WATER PRODUCT ----------------
         if (mainQty > 0 && agreementType == "LOST") {
           final name =
-              agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
+          agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
 
           productsList.add({
             'productName': name,
@@ -6340,61 +6381,6 @@ class HeadCashierMainProvider with ChangeNotifier {
           });
         }
       }
-      // final filledBottles = (data["FILLED_FIVE_GALLON_BOTTLE"] ?? 0).toInt();
-      //
-      // if (filledBottles > 0) {
-      //   double waterPrice = 0.0;
-      //   String productName = "Water";
-      //
-      //   if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-      //     final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-      //     final agreementType = data["AGREEMENT_TYPE"] ?? "";
-      //
-      //     if (agreementType == "LOST") {
-      //       productName = "Five Gallon Bottle(Lost)";
-      //       waterPrice = (fg["DEPOSIT_PRICE"] ?? 0).toDouble();
-      //     } else {
-      //       waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-      //     }
-      //   } else {
-      //     waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
-      //   }
-      // //
-      //   productsList.add({
-      //     'productName': productName,
-      //     'category': productName == "Water" ? "Water" : "Five Gallon Bottle(Lost)",
-      //     'price': waterPrice,
-      //     'qty': filledBottles.toDouble(),
-      //     'agreementType': "",
-      //     'plan': "",
-      //     'productId': "",
-      //     'returnProductId': "",
-      //     'imageUrl': "",
-      //   });
-      // }
-      //
-      // if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
-      //   final Map<String, dynamic> productsMap = Map<String, dynamic>.from(data["PRODUCTS"]);
-      //
-      //   productsMap.forEach((key, value) {
-      //     if (value is Map) {
-      //       final product = Map<String, dynamic>.from(value);
-      //       final plan = product["PLAN"] ?? "";
-      //
-      //       productsList.add({
-      //         'productName': product["NAME"] ?? "",
-      //         'category': product["CATEGORY"] ?? "",
-      //         'price': plan == "Facility" ? 0.0 : (product["PRICE"] ?? 0).toDouble(),
-      //         'qty': (product["QUANTITY"] ?? 0).toDouble(),
-      //         'agreementType': product["AGREEMENT_TYPE"] ?? "",
-      //         'plan': plan,
-      //         'productId': product["PRODUCT_ID"] ?? "",
-      //         'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-      //         'imageUrl': product["IMAGE_URL"] ?? "",
-      //       });
-      //     }
-      //   });
-      // }
 
       if (data["COUPON_DATA"] != null && data["COUPON_DATA"] is Map) {
         final couponMap = Map<String, dynamic>.from(data["COUPON_DATA"]);
@@ -6418,29 +6404,9 @@ class HeadCashierMainProvider with ChangeNotifier {
         });
       }
 
-      // if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-      //   final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-      //
-      //   final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
-      //   final price =data["AGREEMENT_TYPE"]== "LOST"? (fg["DEPOSIT_PRICE"] ?? 0).toDouble(): (fg["FACILITY_PRICE"] ?? 0).toDouble();
-      //
-      //   if (qty > 0) {
-      //     productsList.add({
-      //       'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
-      //       'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
-      //       'price': price,
-      //       'qty': qty,
-      //       'agreementType': "",
-      //       'plan': "",
-      //       'returnProductId': "",
-      //       'imageUrl': "",
-      //     });
-      //   }
-      // }
-
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
         final Map<String, dynamic> productsMap =
-            Map<String, dynamic>.from(data["PRODUCTS"]);
+        Map<String, dynamic>.from(data["PRODUCTS"]);
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -6456,45 +6422,78 @@ class HeadCashierMainProvider with ChangeNotifier {
             }
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
-              productsList.add({
-                'productId': product["PRODUCT_ID"] ?? "",
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': data["AGREEMENT_TYPE"] == "LOST"
-                    ? ((product["PLAN"] == "Deposit"
-                        ? 0.0
-                        : (product["PRICE"] ?? 0).toDouble()))
-                    : (product["PLAN"] == "Facility"
-                        ? 0.0
-                        : (product["PRICE"] ?? 0).toDouble()),
-                'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': product["AGREEMENT_TYPE"] ?? "",
-                'plan': product["PLAN"] ?? "",
-                'billId': product["BILL_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
-            } else {
-              productsList.add({
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': data["AGREEMENT_TYPE"] == "LOST"
-                    ? ((product["PLAN"] == "Deposit"
-                        ? 0.0
-                        : (product["PRICE"] ?? 0).toDouble()))
-                    : (product["PLAN"] == "Facility"
-                        ? 0.0
-                        : (product["PRICE"] ?? 0).toDouble()),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': product["AGREEMENT_TYPE"] ?? "",
-                'plan': product["PLAN"] ?? "",
-                'productId': product["PRODUCT_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
+              final int focCount = (product["FOC"] ?? 0) as int;
+              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              if (normalQty > 0) {
+                productsList.add({
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'productName': product["NAME"] ?? "",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': data["AGREEMENT_TYPE"] == "LOST"
+                      ? ((product["PLAN"] == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()))
+                      : (product["PLAN"] == "Facility"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
+                  'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
+                  'qty': normalQty,
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'billId': product["BILL_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });}
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
             }
-          }
+            else {
+              final int focCount = (product["FOC"] ?? 0) as int;
+              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              if (normalQty > 0) {
+                productsList.add({
+                  'productName': product["NAME"] ?? "",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': data["AGREEMENT_TYPE"] == "LOST"
+                      ? ((product["PLAN"] == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()))
+                      : (product["PLAN"] == "Facility"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
+                  'qty': normalQty,
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });}
+
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
+            }}
         });
       }
 
@@ -6545,16 +6544,16 @@ class HeadCashierMainProvider with ChangeNotifier {
         }
 
         final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
-            final plan = product["PLAN"] ?? "";
             final category = product["CATEGORY"] ?? "";
+            final plan = product["PLAN"] ?? "";
             final agreementType = product["AGREEMENT_TYPE"] ?? "";
 
             ///  SKIP CONDITIONS
@@ -6562,6 +6561,7 @@ class HeadCashierMainProvider with ChangeNotifier {
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
+
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -6661,6 +6661,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         // CANCEL CASE
         if (agreementType == "CANCEL" && fromWhere != "LOST") {
+          print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -6725,14 +6726,15 @@ class HeadCashierMainProvider with ChangeNotifier {
               (agreementType == "NEW" || agreementType == "EXTRA")) {
             return;
           }
+
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
             'price': agreementType == "LOST"
                 ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
                 : (plan == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                ? 0.0
+                : (product["PRICE"] ?? 0).toDouble()),
             'qty': (product["QUANTITY"] ?? 0).toDouble(),
             'agreementType': product["AGREEMENT_TYPE"] ?? "",
             'plan': plan,
@@ -8058,22 +8060,36 @@ class HeadCashierMainProvider with ChangeNotifier {
           (billData['PRODUCTS'] as Map).forEach((key, product) {
             if (product is Map) {
               String name = (product['NAME'] ?? '').toString().toUpperCase();
-
               double qty = (product['QUANTITY'] ?? 0).toDouble();
-              double price = (product['PRICE'] ?? 0).toDouble();
+              double vatAmount =
+                  (product['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              final agreement = (product["AGREEMENT_TYPE"] ?? "").toString();
+              final plan = (product["PLAN"] ?? "").toString();
+              final category = (product["CATEGORY"] ?? "").toString().toUpperCase();
 
-              if (name.contains('COOLER')) {
-                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', qty);
-              } else if (name.contains('PUMP')) {
-                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', qty);
-              } else if (name.contains('DISPENSER')) {
-                updateSalesmanData(sid, sname, sroute, 'DISPENSER_AMNT', qty);
+              // Follow fetchTotalProductsByRouteFromTotalSales filtering
+              if (!(agreement == "NEW" || agreement == "EXTRA" || agreement == "NIL")) return;
+
+              bool isFacility = category.toLowerCase() == "facility" ||
+                  plan.toLowerCase() == "facility";
+
+              double netAmount = isFacility ? 0 : vatAmount;
+
+              if (name.contains('MANUAL PUMP')) {
+                updateSalesmanData(sid, sname, sroute, 'PUMP_AMNT', netAmount);
+              } else if (name.contains('HOT & COOL DISPENSER')) {
+                updateSalesmanData(sid, sname, sroute, 'COOLER_SALE', netAmount);
+              } else if (name.contains('MINI WATER DISPENSER')) {
+                updateSalesmanData(sid, sname, sroute, 'DISPENSER_AMNT', netAmount);
               } else if (name.contains('COUPON BOOK')) {
-                updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', qty);
-              } else if (name.contains('PET') ||
-                  name.contains('TISSUE') ||
+                // For coupon books inside products map, use vatAmount if available, else qty*price
+                double price = (product['PRICE'] ?? 0).toDouble();
+                double lineAmount = vatAmount > 0 ? vatAmount : price * qty;
+                updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount);
+              } else if (category.contains('PET BOTTLE') ||
+                  category.contains('TISSUE') ||
                   name.contains('330ML')) {
-                updateSalesmanData(sid, sname, sroute, 'PET_TISSUE_AMNT', qty);
+                updateSalesmanData(sid, sname, sroute, 'PET_TISSUE_AMNT', netAmount);
               }
             }
           });
@@ -8085,7 +8101,9 @@ class HeadCashierMainProvider with ChangeNotifier {
             if (value is Map) {
               final price = (value['PRICE'] ?? 0).toDouble();
               final qty = (value['QUANTITY'] ?? 0).toDouble();
-              updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', qty);
+              final vatAmount = (value['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              final double lineAmount = vatAmount > 0 ? vatAmount : price * qty;
+              updateSalesmanData(sid, sname, sroute, 'COUPON_BOOK_SALE', lineAmount);
             }
           });
         }
@@ -8099,7 +8117,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             double depPrice =
                 (billData['FIVE_GALLON_BOTTLE']['DEPOSIT_PRICE'] ?? 0)
                     .toDouble();
-            updateSalesmanData(sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty);
+            updateSalesmanData(sid, sname, sroute, 'BOTTLE_DEPOSIT', depQty * depPrice);
           }
         }
       }
@@ -8187,7 +8205,6 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       salesmanGroups.forEach((uid, data) {
         data['TOTAL_BOTTLE'] = data['CASH_SALE_QTY'] +
-            data['CARD_SALE_QTY'] +
             data['CR_SALE_QTY'] +
             data['FREE'] +
             data['M_FOC'] +

@@ -169,7 +169,6 @@ class CashierMainHomeScreen extends StatelessWidget {
                 ),
               ],
             )
-
           ],
         ),
         body: SingleChildScrollView(
@@ -223,7 +222,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                         builder: (context,value10,child) {
                           return InkWell(
                             onTap: () {
-                              value10.resetAndFetchPendingTaskProvider();
+                              value10.resetAndFetchPendingTaskProvider(from: 'cashier');
                               callNext(CashierSettlementReport(), context);
                             },
                             child: Container(
@@ -392,6 +391,8 @@ class CashierMainHomeScreen extends StatelessWidget {
                         builder: (contextd, val, cashierPro, childd) {
                           return InkWell(
                             onTap: () async {
+                              cashierPro.startCouponsDate=DateTime.now();
+                              cashierPro.endCouponsDate=DateTime.now();
 
                               await cashierPro.getCashierPendingCoupons(userId);
 
@@ -474,7 +475,7 @@ class CashierMainHomeScreen extends StatelessWidget {
                               if (userId != null && regionId != null) {
                                 cashierPro.selectedStaff = null;
                                 await cashierPro.fetchAllStaff(regionId);
-                                await cashierPro.fetchCoupons(regionId);
+                                await cashierPro.fetchCoupons(userId);
 
                                 callNext(
                                   CashierCouponTransferPage(
@@ -868,7 +869,6 @@ class CashierMainHomeScreen extends StatelessWidget {
       ),
     );
   }
-
 }
 
 void showProfileDialog2(BuildContext context, String name, String phone) {

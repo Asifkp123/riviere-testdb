@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/standby_screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -28,29 +29,57 @@ import '../../../../controllers/salesManProvider.dart';
 import '../../../../models/serviceRequestSalesman.dart';
 import '../sales_details_screen.dart';
 
-class ServiceScreenForPhoneOrders extends StatelessWidget {
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String region;
-  String regionId;
+class ServiceScreenForPhoneOrders extends StatefulWidget {
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String region;
+  final String regionId;
   final ServiceRequestSalesMan request;
-   ServiceScreenForPhoneOrders({super.key,required this.addedById,required this.addedByName,
-     required this.addedByPhone,required this.region,required this.regionId,required this.request});
+
+  const ServiceScreenForPhoneOrders({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.region,
+    required this.regionId,
+    required this.request,
+  });
+
+  @override
+  State<ServiceScreenForPhoneOrders> createState() => _ServiceScreenForPhoneOrdersState();
+}
+
+class _ServiceScreenForPhoneOrdersState extends State<ServiceScreenForPhoneOrders> {
+  @override
+  void initState() {
+    super.initState();
+    // Use a small delay or postFrameCallback if context is needed, 
+    // but try to clear it to ensure "Select Date" shows up if model is empty.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<SalesManProvider>(context, listen: false).dateController.clear();
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-    return
-      Scaffold(
-        backgroundColor: whiteF4F4,
-        appBar: const Appbar_Widget(
-          title: "Service",
-          fontSize: 16,
-
-        ),
-      body: IssueCard(addedByName: addedByName,addedByPhone: addedByPhone,addedById: addedById,request:request, region: region,regionId: regionId,),
+    return Scaffold(
+      backgroundColor: whiteF4F4,
+      appBar: const Appbar_Widget(
+        title: "Service",
+        fontSize: 16,
+      ),
+      body: IssueCard(
+        addedByName: widget.addedByName,
+        addedByPhone: widget.addedByPhone,
+        addedById: widget.addedById,
+        request: widget.request,
+        region: widget.region,
+        regionId: widget.regionId,
+      ),
     );
   }
 }
@@ -58,24 +87,26 @@ class ServiceScreenForPhoneOrders extends StatelessWidget {
 
 
 class IssueCard extends StatelessWidget {
-
-  String addedById;
-  String addedByName;
-  String addedByPhone;
-  String region;
-  String regionId;
+  final String addedById;
+  final String addedByName;
+  final String addedByPhone;
+  final String region;
+  final String regionId;
   final ServiceRequestSalesMan request;
 
+  IssueCard({
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.region,
+    required this.regionId,
+    required this.request,
+  });
 
   String formatDate(Timestamp timestamp) {
     final date = timestamp.toDate();
     return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
   }
-  IssueCard({
-
-    required this.addedById,required this.addedByName,required this.addedByPhone,required this.region,required this.regionId,
-    required this.request
-  });
   List<String> gridname = ["Serviced", "Pick up", "Stand by"];
   List<String> grindsecond = [
     "Serviced",
@@ -148,11 +179,22 @@ class IssueCard extends StatelessWidget {
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(19),
                               image: DecorationImage(
-                                image:request.serviceProductImage!=null
-                                    ? MemoryImage(request.serviceProductImage!)
-                                    : const AssetImage('assets/images/water.png') as ImageProvider,
+                                image: (() {
+                                  // This will tell us if the model itself is null or just the image field
+                                  print("DEBUG: Request ID: ${request.serviceRequestId} | Image: ${request.serviceProductImage}");
+
+                                  if (request.serviceProductImage != null && request.serviceProductImage!.isNotEmpty) {
+                                    return NetworkImage(request.serviceProductImage!);
+                                  }
+
+                                  // Secondary fallback: check the servicePhoto field which you also have in your model
+                                  if (request.servicePhoto.isNotEmpty) {
+                                    return NetworkImage(request.servicePhoto);
+                                  }
+
+                                  return const AssetImage('assets/images/cooler.jpg');
+                                }()) as ImageProvider,
                                 fit: BoxFit.cover,
-                                onError: (exception, stackTrace) => const AssetImage('assets/images/water.png'),
                               ),
                             ),
                           ),
@@ -368,6 +410,65 @@ class IssueCard extends StatelessWidget {
                       ),
                       sizedBoxHT8,
                       const Text_Widget(
+                        text: "Finish Service By",
+                        fontSize: 12.73,
+                        color: Colors.black,
+                        fontweight: FontWeight.w500,
+                      ),
+                      sizedBoxHT8,
+                      Consumer3<SalesManProvider,SalesmenHomescreenProvider, Servicerequestcontrollers>(
+                          builder: (context23,salesManPro,homeProvider,serviceReqPro,child) {
+                            return InkWell(
+                              onTap: ()  {
+                                salesManPro.selectDateDialogue(
+                                  context: context,
+                                  lastDate: DateTime(2100),
+                                  firstDate: DateTime.now(),
+                                  initialDate: request.finishServiceBy != null ? request.finishServiceBy!.toDate() : DateTime.now(),
+                                  iconColor: blue3F9D,
+                                  onDateSelected: (DateTime selectedDate) async {
+                                    DateTime firstDate = DateTime(
+                                        selectedDate.year, selectedDate.month, selectedDate.day);
+
+                                    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+                                    salesManPro.dateController.text = DateFormat('E, dd MMM').format(selectedDate);
+
+                                    print("selected  ${request.serviceRequestId}");
+                                    await serviceReqPro.updateFinishServiceByDate(request.serviceRequestId, selectedDate);
+
+                                    salesManPro.notifyListeners();
+                                  },
+                                );
+                              },
+
+                              child: Container(
+                                width:250 ,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: greyF4F5,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    Text_Widget(
+                                      text: (salesManPro.dateController.text.isNotEmpty && salesManPro.dateController.text != DateFormat('E,dd MMM').format(DateTime.now()))
+                                          ? salesManPro.dateController.text 
+                                          : (request.finishServiceBy != null 
+                                              ? DateFormat('E, dd MMM').format(request.finishServiceBy!.toDate()) 
+                                              : "Select Date"),
+                                      fontSize: 14,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    const Icon(Icons.calendar_month, color: grey5454,),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                      ),
+                      sizedBoxHT8,
+                      const Text_Widget(
                         text: "Riviere Product",
                         fontSize: 12.73,
                         color: Colors.black,
@@ -396,8 +497,10 @@ class IssueCard extends StatelessWidget {
                                     callNextReplacement( PickUpScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
                                       requestId: request.serviceRequestId,request: request,), context);
                                   }else if( index == 2){
-                                    callNextReplacement( ScanQrScreen(request:request,userPhone:addedByPhone,userName:addedByName,userId:addedById,userRouteNumber: request.routeno,userRegion: '',routeId: '',
-                                      from: 'Standby',userPhoto:'' ,userRegionId: regionId,userDesignation: '', fromWhere: '',), context);
+                                    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+                                    salesmanPro.clearExtraAgreementControllers();
+                                    callNextReplacement( PickUpScreenStandBy(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,region: region,regionId: regionId,
+                                      requestId: request.serviceRequestId,request: request,), context);
                                   }else if(index == 3){
                                     callNextReplacement(
                                         ReplaceScreen(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,requestId:request.serviceRequestId,), context);

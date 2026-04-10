@@ -783,17 +783,38 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                               DateTime(day.year, day.month, day.day);
                           DateTime endDate = firstDate.add(const Duration(
                               hours: 23, minutes: 59, seconds: 59));
+
+                          Map<String, dynamic>? updatedPetBottleProducts;
+                          if (customerType.petBottleProducts != null) {
+                            updatedPetBottleProducts = {};
+                            customerType.petBottleProducts!.forEach((key, value) {
+                              final currentQty = routeProvider.petBottleFocCounts[index]?[key] ?? 0;
+                              final data = Map<String, dynamic>.from(value as Map<String, dynamic>);
+                              data['FOC_QUANTITY'] = currentQty;
+                              data['FOC_APPROVAL_STATUS'] = 'REJECTED';
+                              updatedPetBottleProducts![key] = data;
+                            });
+                          }
                           await salesManagerPro.changeStatusOfFocReject(
                             customerType.enquiryId ?? "",
                             id,
                             addedId,
                             addedByName,
                             addedByPhone,
+                            updatedPetBottleProducts,
                           );
                           // await salesManagerPro.removeApprovedItem(id, index, context);
                           // routeProvider.resetIncrementValue(index);
                           focProvider.clearApprovalStatus(id);
 
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Request rejected successfully'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
                           // back(context);
                         },
                         child: Consumer<SalesManagerHomeScreenProvider>(
@@ -878,6 +899,7 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                                 final currentQty = routeProvider.petBottleFocCounts[index]?[key] ?? 0;
                                 final data = Map<String, dynamic>.from(value as Map<String, dynamic>);
                                 data['FOC_QUANTITY'] = currentQty;
+                                data['FOC_APPROVAL_STATUS'] = 'APPROVED';
                                 updatedPetBottleProducts![key] = data;
                               });
                             }
@@ -893,14 +915,22 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
                             addedRegion,
                             updatedBottleCount,
                             customerType.customerId ?? "",
-                              
                             customerType.requestFrom ?? "",
-                              updatedPetBottleProducts: updatedPetBottleProducts,                          );
+                            updatedPetBottleProducts: updatedPetBottleProducts,
+                          );
                           await salesManagerPro.removeApprovedItem(
                               id, index, context);
                           // routeProvider.resetIncrementValue(index);
                           focProvider.clearApprovalStatus(id);
 
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Request approved successfully'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
                           // back(context);
                         },
                         child: Consumer<SalesManagerHomeScreenProvider>(

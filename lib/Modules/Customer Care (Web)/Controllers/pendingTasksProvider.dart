@@ -82,7 +82,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=10 ;
+  int pendingTaskPageSize=50 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=0;
@@ -243,7 +243,9 @@ class PendingTasksProvider with ChangeNotifier {
   String? get selectedDateRange => _selectedDateRange;
 
   void _generateDateRangesForCurrentMonth() {
-    DateTime now = DateTime.now();
+
+      DateTime now = fromDate??DateTime.now();
+
     int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
 
     dateRanges = [];
@@ -274,6 +276,7 @@ class PendingTasksProvider with ChangeNotifier {
 
     }
 
+    _generateDateRangesForCurrentMonth();
     // showSelectedDate1=formatter.format(startDate!);
     // showSelectedDate2=formatter.format(endDate!);
 
@@ -455,43 +458,26 @@ class PendingTasksProvider with ChangeNotifier {
     // Set some initial filter values
 print("hrer reachedddddd calltype= $type");
 // Convert display names to internal call types
-if(type=="Phone Orders"|| type=="Phone Order" ){
-  type="PHONEORDER";
-}
-else if( type=="Tickets Raised"){
-  type="TICKET";
-}
-else if( type=="Location Shifted"){
-  type="SHIFT_LOCATION";
-}
-else if( type=="Return Product"){
-  type="PRODUCT RETURN";
-}
-else if( type=="Service Request"){
-  type="SERVICE_REQUEST";
-}
-else if( type=="New Customer"){
-  type="NEW CUSTOMER";
-}
-else if( type=="New Connection"){
-  type="NEW_CONNECTION";
-}
-else if( type=="Other"){
-  type="OTHERCALL";
-}
-else if( type=="On Vacation"){
-  type="MARK VACATION";
-}
-else if( type=="Cancelled Orders"){
-  type="Cancelled";
-}
-else if( type=="Rescheduled Orders"){
-  type="Rescheduled";
-}else if( type=="Call Back"){
-  type="CALL_BACK";
-}
+    const Map<String, String> typeMap = {
+      "Phone Orders": "PHONEORDER",
+      "Phone Order": "PHONEORDER",
+      "Tickets Raised": "TICKET",
+      "Location Shifted": "SHIFT_LOCATION",
+      "Return Product": "PRODUCT RETURN",
+      "Service Request": "SERVICE_REQUEST",
+      "New Customer": "NEW CUSTOMER",
+      "New Connection": "NEW_CONNECTION",
+      "Other": "OTHERCALL",
+      "On Vacation": "MARK VACATION",
+      "Cancelled Orders": "Cancelled",
+      "Rescheduled Orders": "Rescheduled",
+      "Call Back": "CALL_BACK",
+    };
+
+    // ✅ Convert type (fast)
+    final mappedType = typeMap[type] ?? type;
     // Apply the filter and fetch data
-    await   applyInitialPendingFilter(type,context);
+    applyInitialPendingFilter(mappedType,context);
   }
 
 
@@ -1325,8 +1311,6 @@ else if( type=="Rescheduled Orders"){
       String callType,
       BuildContext context,
       ) async {
-    print("Started applyInitialPendingFilter calltype = $callType");
-
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
@@ -1422,7 +1406,12 @@ else if( type=="Rescheduled Orders"){
         );
         isPendingTskFilterActive = true;
       }
-
+      if(selectedAgentFilter!=null&&selectedAgentFilter!="Agent"){
+      baseQuery=baseQuery.where(
+        'ADDED_BY_NAME', isEqualTo: selectedAgentFilter
+        );
+         isPendingTskFilterActive = true;
+      }
       if (selectedPendingTaskRegion.value != null &&
           selectedPendingTaskRegion.value != "Select Region") {
         baseQuery = baseQuery.where(
@@ -1467,18 +1456,17 @@ else if( type=="Rescheduled Orders"){
         );
         isPendingTskFilterActive = true;
       }
-
+      final countFuture = baseQuery.count().get();
       // ---------------- FETCH ALL (FOR COUNT) ----------------
-      final fullSnap = await baseQuery
-          .orderBy("CREATED_AT", descending: false)
+      final dataFuture = baseQuery
+          .orderBy("CREATED_AT", descending: true)
           .get();
-
-      List<QueryDocumentSnapshot> filteredDocs =
-          fullSnap.docs;
+      final snapshot = await dataFuture;
+      List<QueryDocumentSnapshot> docs = snapshot.docs;
 
       // ---------------- CLIENT FILTERS ----------------
       if (callType == "PHONEORDER") {
-        filteredDocs = filteredDocs.where((doc) {
+        docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
           final status = data["PHONE_ORDER_STATUS"];
           return status != "CANCELLED" &&
@@ -1487,7 +1475,7 @@ else if( type=="Rescheduled Orders"){
       }
 
       if (callType == "CALL_BACK") {
-        filteredDocs = filteredDocs.where((doc) {
+        docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
           if (!data.containsKey("SPECIFIED_ASSIGNED_ID"))
             return true;
@@ -1497,27 +1485,34 @@ else if( type=="Rescheduled Orders"){
       }
 
       // ---------------- FINAL COUNT ----------------
-      pendingTaskDocCount = filteredDocs.length;
 
       // ---------------- FIRST PAGE ----------------
       final firstPageDocs =
-      filteredDocs.take(pendingTaskPageSize).toList();
+      docs.take(pendingTaskPageSize).toList();
 
       if (firstPageDocs.isEmpty) {
-        pendingTaskPages.clear();
         pendingTaskList.clear();
         filterpendingTaskList.clear();
+        pendingTaskPages.clear();
         pendingTaskCurrentPageIndex = -1;
-        return;
+      } else {
+        pendingTaskPages = [firstPageDocs];
+        pendingTaskCurrentPageIndex = 0;
+        pendingTaskLastDocument = firstPageDocs.last;
+        processFetchedActivities(firstPageDocs);
       }
 
-      pendingTaskPages = [firstPageDocs];
-      pendingTaskCurrentPageIndex = 0;
-      pendingTaskLastDocument = firstPageDocs.last;
-      processFetchedActivities(firstPageDocs);
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+
+      // ---------------- BACKGROUND COUNT ----------------
+      final countSnapshot = await countFuture;
+
+      pendingTaskDocCount = countSnapshot.count ?? 0;
+
+      notifyListeners(); // update count later
     } catch (e) {
       print("Error fetching initial pending tasks: $e");
-    } finally {
       isLoadingFetchpendingTask = false;
       notifyListeners();
     }
@@ -1618,7 +1613,7 @@ else if( type=="Rescheduled Orders"){
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
       }
 
-      var query = baseQuery.orderBy("CREATED_AT", descending: false).limit(pendingTaskPageSize);
+      var query = baseQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
 
       if (pendingTaskLastDocument != null) {
         print("Fetching after document: ${pendingTaskLastDocument!.id}");
@@ -1675,65 +1670,77 @@ else if( type=="Rescheduled Orders"){
       notifyListeners();
     }
   }
+  Future<void> _fetchPagesUntil(int targetPage, String callType) async {
+    for (int i = pendingTaskPages.length; i <= targetPage; i++) {
+      await fetchNextActivity(callType);
+
+      if (pendingTaskPages.length <= i ||
+          pendingTaskPages[i].isEmpty) {
+        print("Stopping fetch at page $i");
+        break;
+      }
+    }
+  }
+  bool _isValidPage(int index) {
+    return index < pendingTaskPages.length &&
+        pendingTaskPages[index].isNotEmpty;
+  }
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
     print("Requested pageIndex: $pageIndex");
-    print("Current page count: ${pendingTaskPages.length}");
-    final totalPages = (pendingTaskDocCount / pendingTaskPageSize).ceil();
 
-    // Validate page index
+    final totalPages =
+    (pendingTaskDocCount / pendingTaskPageSize).ceil();
+
+    // ✅ Validate page index (early return instead of throw)
     if (pageIndex < 0 || pageIndex >= totalPages) {
-      print("Invalid page index: $pageIndex, total pages: $totalPages");
+      print("Invalid page index: $pageIndex / $totalPages");
       isLoadingFetchpendingTask = false;
       notifyListeners();
-      throw Exception("Invalid page index: $pageIndex. Total pages: $totalPages");
+      return;
     }
 
-    isLoadingFetchpendingTask = true;
-    notifyListeners();
+    // ✅ Avoid multiple rebuilds
+    if (!isLoadingFetchpendingTask) {
+      isLoadingFetchpendingTask = true;
+      notifyListeners();
+    }
 
     try {
-      // Use cached page if available and not empty
-      if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
-        print("Using cached page. Setting current index to $pageIndex");
+      /// ✅ 1. USE CACHE (FAST PATH)
+      if (_isValidPage(pageIndex)) {
+        print("Using cached page: $pageIndex");
+
         pendingTaskCurrentPageIndex = pageIndex;
         processFetchedActivities(pendingTaskPages[pageIndex]);
-        isLoadingFetchpendingTask = false;
-        notifyListeners();
         return;
-      } else if (pageIndex < pendingTaskPages.length) {
-        // Clear only the requested page if it’s empty or invalid
-        print("Clearing invalid or empty page at index $pageIndex");
-        pendingTaskPages[pageIndex] = [];
       }
 
-      // Reset pagination only if fetching from the start
+      /// ✅ 2. RESET ONLY IF FIRST PAGE
       if (pageIndex == 0) {
-        print("Resetting for fetch from start");
+        print("Reset pagination");
+
         pendingTaskPages.clear();
         pendingTaskLastDocument = null;
       }
 
-      // Fetch missing pages up to the requested index
-      for (int i = pendingTaskPages.length; i <= pageIndex; i++) {
-        await fetchNextActivity(callType);
-        if (pendingTaskPages.length <= i || pendingTaskPages[i].isEmpty) {
-          print("Failed to fetch page $i or page is empty");
-          break;
-        }
-      }
+      /// ✅ 3. FETCH ONLY REQUIRED PAGES
+      await _fetchPagesUntil(pageIndex, callType);
 
-      // Check if the requested page is available
-      if (pageIndex < pendingTaskPages.length && pendingTaskPages[pageIndex].isNotEmpty) {
-        print("After fetching, setting current index to $pageIndex");
+      /// ✅ 4. FINAL CHECK
+      if (_isValidPage(pageIndex)) {
+        print("Page ready after fetch: $pageIndex");
+
         pendingTaskCurrentPageIndex = pageIndex;
         processFetchedActivities(pendingTaskPages[pageIndex]);
       } else {
-        print("Page $pageIndex not available or empty. Current page count: ${pendingTaskPages.length}");
+        print("Page not available: $pageIndex");
+
         pendingTaskList.clear();
         filterpendingTaskList.clear();
       }
     } catch (e) {
       print("Error in fetchActivityAtPage: $e");
+
       pendingTaskList.clear();
       filterpendingTaskList.clear();
     } finally {
@@ -4570,9 +4577,9 @@ finish(context);
       },
     );
   }
-  void resetAndFetchPendingTaskProvider(String callType, BuildContext context) {
+  Future<void> resetAndFetchPendingTaskProvider(String callType, BuildContext context)async {
     resetPendingFilters(context);
-    fetchInitalPendingTasks(callType,context);
+   await fetchInitalPendingTasks(callType,context);
   }
 
 
@@ -4625,7 +4632,7 @@ finish(context);
     print("All activity filters have been reset");
 
     // Notify listeners to update UI
-    notifyListeners();
+    // notifyListeners();
     print("======= RESET COMPLETE =======");
   }
 

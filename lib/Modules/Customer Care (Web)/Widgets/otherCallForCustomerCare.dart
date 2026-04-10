@@ -229,11 +229,35 @@ class OtherCallForCustomerCare extends StatelessWidget {
             sizedBoxHT5,
             Consumer<CustomerCareWebMainProvider>(
                 builder: (context1, provider, child) {
+                  final selectedRole = provider.fetchOtherCallJobRolesList.firstWhere(
+                        (role) => role.isJobRollSelected == true,
+                    orElse: () => JobRolls(
+                      isJobRollSelected: false,
+                      jobRollID: '',
+                      jobRollName: 'No Role',
+                    ),
+                  );
+
+                  String text = '';
+                  if (selectedRole.jobRollName == 'Route') {
+                    text = provider.selectedPhoneOrderRouteId != null && provider.selectedPhoneOrderRouteId!.isNotEmpty
+                        ? 'Route: ${provider.selectedPhoneOrderRouteId}'
+                        : '';
+                  } else {
+                    text = provider.selectedAgents.map((a) => a.agentName).join(', ');
+                  }
+
                   return Align(
                       alignment: Alignment.bottomLeft,
-                      child: Text( provider.selectedAgents.map((a) => a.agentName).join(', ')));
+                      child: Text_Widget(
+                        text: text,
+                        fontSize: font10,
+                        fontweight: wt500,
+                        color: blue3F9D,
+                      ));
                 }
             ),
+
 
 
 
@@ -301,22 +325,36 @@ class OtherCallForCustomerCare extends StatelessWidget {
                             );
                             return;
                           }
-                          if (selectedJobRoll.isJobRollSelected&&selectedJobRoll.jobRollName!='Customer Care'&&value19.selectedAgents.isEmpty ) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text( "Please assign at least one ${selectedJobRoll.jobRollName}."),
-                                backgroundColor: Colors.red,
-                              ),
-                            );
-                            return;
+                          if (selectedJobRoll.isJobRollSelected && selectedJobRoll.jobRollName != 'Customer Care') {
+                            if (selectedJobRoll.jobRollName == 'Route') {
+                              if (value19.selectedPhoneOrderRouteId == null || value19.selectedPhoneOrderRouteId!.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text("Please select a Route."),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                                return;
+                              }
+                            } else if (value19.selectedAgents.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text("Please assign at least one ${selectedJobRoll.jobRollName}."),
+                                  backgroundColor: Colors.red,
+                                ),
+                              );
+                              return;
+                            }
                           }
+
                           // if (jobRoleError == null) {
                           if (value19.messageController.text.isNotEmpty) {
                             final result = await value19.addOtherCallToFirestore(
                               customerId: cusId,
                               remark: value19.remarkForCallOtherCT.text,
                               customerMessage: value19.messageController.text,
-                              routeNumber: route,
+                              routeNumber: selectedJobRoll.jobRollName == 'Route' ? value19.selectedPhoneOrderRouteId : route,
+
                               docId: docId, // NEW: Pass docId for editing
                               context: context,
                             );

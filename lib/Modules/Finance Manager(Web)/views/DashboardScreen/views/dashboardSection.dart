@@ -486,7 +486,7 @@ class Dashboardsection extends StatelessWidget {
                               double amount = snapshot.data ?? 0.0;
                               return AmountCard(
                                 title: region.regionName,
-                                amount: 'AED ${amount.toStringAsFixed(2)}',
+                                amount: 'AED ${amount.toStringAsFixed(4)}',
                               );
                             },
                           );
@@ -496,7 +496,7 @@ class Dashboardsection extends StatelessWidget {
                       Container(
                         child: AmountCard(
                           title: value.selectedRegionName!,
-                          amount: 'AED ${provider.totalSaleAmount?.toStringAsFixed(2) ?? "0.00"}',
+                          amount: 'AED ${provider.totalSaleAmount?.toStringAsFixed(4) ?? "0.00"}',
                         ),
                       );
                     },

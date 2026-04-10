@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -42,12 +43,14 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
     // Fetch agreement ID when screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       print("initState Salesdetailsscreen reached");
-      final provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      final provider =
+          Provider.of<SalesExecutiveProvider>(context, listen: false);
       if (widget.customerData.enquiryId.isNotEmpty) {
         provider.getCustomerAgreement(widget.customerData.enquiryId);
       }
       provider.fetchPetBottleFocStatus(widget.customerData.customerId);
-      provider.fetchPetBottleDiscountByCustomerId(widget.customerData.customerId);
+      provider
+          .fetchPetBottleDiscountByCustomerId(widget.customerData.customerId);
     });
   }
 
@@ -65,6 +68,17 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
         showDeliveryNote ? "Share Delivery Note" : "Share Invoice";
     final String viewLabel =
         showDeliveryNote ? "View Delivery Note" : "View Invoice";
+
+    // Create a combined list of products and pet bottle products for the summary
+    Map<String, dynamic> combinedDisplayMap = {};
+    combinedDisplayMap.addAll(widget.customerData.products);
+    print(widget.customerData.products);
+    widget.customerData.petBottleProducts.forEach((key, value) {
+      if (!combinedDisplayMap.containsKey(key)) {
+        combinedDisplayMap[key] = value;
+      }
+    });
+    var summaryProductsList = combinedDisplayMap.values.toList();
 
     // Check if payment type is ONLY "Coupon" (case-insensitive check)
     final List<dynamic> paymentTypes = widget.customerData.paymentType;
@@ -518,7 +532,8 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                           sizedBoxHT5,
                                           Text_Widget(
                                               text: widget
-                                                  .customerData.serviceDay.join(", "),
+                                                  .customerData.serviceDay
+                                                  .join(", "),
                                               fontSize: font14),
                                         ],
                                       ),
@@ -864,92 +879,93 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                 if (widget.customerData.classification == "Watchman")
                   Consumer<SalesExecutiveProvider>(
                       builder: (context25, saleExPro, child) {
-                        if (saleExPro.approvedFocBottles == 0) return const SizedBox.shrink();
-                      return Container(
-                        width: double.infinity,
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        margin: const EdgeInsets.only(
-                            left: 3, right: 3, bottom: 16, top: 8),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(16),
-                          boxShadow: [
-                            BoxShadow(
-                              color: grey.withOpacity(0.1),
-                              spreadRadius: 0.5,
-                              blurRadius: 1,
-                              offset: const Offset(0, 1),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(
-                              text: "Request Status",
-                              fontSize: font16,
-                              fontweight: wt500,
-                            ),
-                            sizedBoxHT5,
-                            if (widget.customerData.classification == "Watchman")
-                              Consumer<SalesExecutiveProvider>(
-                                  builder: (context25, saleExPro, child) {
-                                return Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text_Widget(
-                                        text:
-                                            "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles",
-                                        color: black1111,
-                                        fontSize: font12),
-                                    Container(
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                          color: saleExPro.focRequestStatus ==
-                                                  "APPROVED"
-                                              ? greenFFE0
-                                              : saleExPro.focRequestStatus ==
-                                                      "PENDING"
-                                                  ? blue9CFE
-                                                  : redEE2E0,
-                                          borderRadius: const BorderRadius.all(
-                                              Radius.circular(80))),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 9, vertical: 7),
-                                      margin: const EdgeInsets.only(
-                                          right: 5, bottom: 5),
-                                      child: Text_Widget(
-                                          text: saleExPro.focRequestStatus,
-                                          color: saleExPro.focRequestStatus ==
-                                                  "APPROVED"
-                                              ? Colors.black87
-                                              : saleExPro.focRequestStatus ==
-                                                      "PENDING"
-                                                  ? Colors.white
-                                                  : redEE2E0,
-                                          fontSize: font13),
-                                    )
-                                  ],
-                                );
-                              }),
-                          ],
-                        ),
-                      );
-                    }
+                    if (saleExPro.approvedFocBottles == 0)
+                      return const SizedBox.shrink();
+                    return Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
+                      margin: const EdgeInsets.only(
+                          left: 3, right: 3, bottom: 16, top: 8),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: grey.withOpacity(0.1),
+                            spreadRadius: 0.5,
+                            blurRadius: 1,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: "Request Status",
+                            fontSize: font16,
+                            fontweight: wt500,
+                          ),
+                          sizedBoxHT5,
+                          if (widget.customerData.classification == "Watchman")
+                            Consumer<SalesExecutiveProvider>(
+                                builder: (context25, saleExPro, child) {
+                              return Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text_Widget(
+                                      text:
+                                          "FOC : ${saleExPro.approvedFocBottles} Five Gallon Bottles",
+                                      color: black1111,
+                                      fontSize: font12),
+                                  Container(
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                        color: saleExPro.focRequestStatus ==
+                                                "APPROVED"
+                                            ? greenFFE0
+                                            : saleExPro.focRequestStatus ==
+                                                    "PENDING"
+                                                ? blue9CFE
+                                                : redEE2E0,
+                                        borderRadius: const BorderRadius.all(
+                                            Radius.circular(80))),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 9, vertical: 7),
+                                    margin: const EdgeInsets.only(
+                                        right: 5, bottom: 5),
+                                    child: Text_Widget(
+                                        text: saleExPro.focRequestStatus,
+                                        color: saleExPro.focRequestStatus ==
+                                                "APPROVED"
+                                            ? Colors.black87
+                                            : saleExPro.focRequestStatus ==
+                                                    "PENDING"
+                                                ? Colors.white
+                                                : redEE2E0,
+                                        fontSize: font13),
+                                  )
+                                ],
+                              );
+                            }),
+                        ],
+                      ),
+                    );
+                  }),
+                Container(
+                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
                   ),
-                  Container(
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
+                  child: CustomerDetailsCoupons(
+                    couponsData: widget.customerData.coupons,
+                  ),
                 ),
-                child: CustomerDetailsCoupons(
-                  couponsData: widget.customerData.coupons,
-                ),
-              ),
-              sizedBoxHT15,
+                sizedBoxHT15,
                 widget.customerData.isExistingCustomer != "YES"
                     ? Column(
                         children: [
@@ -1193,28 +1209,54 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                     dynamic>>
                                                             items = [];
 
-                                                        final bottle = widget.customerData.fiveGallonBottle;
+                                                        final bottle = widget
+                                                            .customerData
+                                                            .fiveGallonBottle;
 
-                                                        final int totalCount = bottle.deposit + bottle.facility;
+                                                        final int totalCount =
+                                                            bottle.deposit +
+                                                                bottle.facility;
 
-                                                        final int totalRedeemedBottles = widget.customerData.couponDetails
-                                                            .fold(0, (sum, coupon) => sum + coupon.redeemedCount);
+                                                        final int
+                                                            totalRedeemedBottles =
+                                                            widget.customerData
+                                                                .couponDetails
+                                                                .fold(
+                                                                    0,
+                                                                    (sum, coupon) =>
+                                                                        sum +
+                                                                        coupon
+                                                                            .redeemedCount);
 
-                                                        final int billableWaterQty =
-                                                        (totalCount - totalRedeemedBottles) < 0
-                                                            ? 0
-                                                            : (totalCount - totalRedeemedBottles);
+                                                        final int
+                                                            billableWaterQty =
+                                                            (totalCount -
+                                                                        totalRedeemedBottles) <
+                                                                    0
+                                                                ? 0
+                                                                : (totalCount -
+                                                                    totalRedeemedBottles);
 
-                                                        final double totalWaterPrice =
-                                                            widget.customerData.customerPrice * billableWaterQty;
+                                                        final double
+                                                            totalWaterPrice =
+                                                            widget.customerData
+                                                                    .customerPrice *
+                                                                billableWaterQty;
 
-                                                        if (billableWaterQty > 0) {
+                                                        if (billableWaterQty >
+                                                            0) {
                                                           items.add({
                                                             'name': 'Water',
                                                             'type': 'Sale',
-                                                            'quantity': billableWaterQty,
-                                                            'rate': widget.customerData.customerPrice.toString(),
-                                                            'amount': totalWaterPrice.toString(),
+                                                            'quantity':
+                                                                billableWaterQty,
+                                                            'rate': widget
+                                                                .customerData
+                                                                .customerPrice
+                                                                .toString(),
+                                                            'amount':
+                                                                totalWaterPrice
+                                                                    .toString(),
                                                           });
                                                         }
 
@@ -1239,60 +1281,76 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                         //       totalWaterPrice
                                                         //           .toString(),
                                                         // });
-                                                        if (widget.customerData
-                                                                .approvedFocBottles >
+                                                        if (((widget.customerData.addedByType=="sales executive".toLowerCase()?
+                                                        widget.customerData.extraApprovedFocCount:widget.customerData.approvedFocBottles) ??
+                                                                0) >
                                                             0) {
                                                           items.add({
                                                             'name': 'FOC Water',
                                                             'type': 'Facility',
-                                                            'quantity': widget
-                                                                .customerData
-                                                                .approvedFocBottles,
+                                                            'quantity':widget.customerData.addedByType=="sales executive".toLowerCase()?
+                                                            widget.customerData.extraApprovedFocCount:widget.customerData.approvedFocBottles,
                                                             // 'rate': '6.5',
                                                             'rate': '0.0',
                                                             'amount': '0.0',
                                                           });
                                                         }
-                                                        if ((widget.customerData
-                                                                    .approvedMarketingFocBottles ??
+                                                        if (((widget.customerData.addedByType=="sales executive".toLowerCase()?
+                                                        widget.customerData.extraRequestedMFOCCount:widget.customerData.approvedMarketingFocBottles) ??
                                                                 0) >
                                                             0) {
                                                           items.add({
                                                             'name':
                                                                 'M-FOC Water',
                                                             'type': 'Facility',
-                                                            'quantity': widget
-                                                                .customerData
-                                                                .approvedMarketingFocBottles,
+                                                            'quantity':widget.customerData.addedByType=="sales executive".toLowerCase()?
+                                                            widget.customerData.extraRequestedMFOCCount:widget.customerData.approvedMarketingFocBottles,
                                                             'rate': '0.0',
                                                             'amount': '0.0',
                                                           });
                                                         }
 
-                                                        if (widget
-                                                            .customerData
-                                                            .products
-                                                            .isNotEmpty) {
-                                                          widget.customerData
-                                                              .products
-                                                              .forEach(
-                                                                  (key, value) {
-                                                            final planType = (value
-                                                                            .plans ==
-                                                                        'Sale' ||
-                                                                    value.plans ==
-                                                                        'Facility')
-                                                                ? value.plans ??
-                                                                    ''
+                                                        // Combine PRODUCTS and PET_BOTTLE_PRODUCTS for PDF
+                                                        Map<String, dynamic> combinedProducts = {};
+                                                        if (widget.customerData.products.isNotEmpty) {
+                                                          combinedProducts.addAll(widget.customerData.products);
+                                                        }
+                                                        if (widget.customerData.petBottleProducts.isNotEmpty) {
+                                                          widget.customerData.petBottleProducts.forEach((key, value) {
+                                                            if (!combinedProducts.containsKey(key)) {
+                                                              combinedProducts[key] = value;
+                                                            }
+                                                          });
+                                                        }
+
+                                                        // Also include the live FOC request products from provider
+                                                        if (provider.petBottleFocProducts != null) {
+                                                          provider.petBottleFocProducts!.forEach((key, value) {
+                                                            var liveFoc = ProductsModel.fromMap(value as Map<String, dynamic>);
+                                                            if (!combinedProducts.containsKey(key)) {
+                                                              combinedProducts[key] = liveFoc;
+                                                            } else {
+                                                              if (liveFoc.focCount > 0) {
+                                                                combinedProducts[key]!.focCount = liveFoc.focCount;
+                                                                combinedProducts[key]!.focApprovalStatus = liveFoc.focApprovalStatus;
+                                                              }
+                                                            }
+                                                          });
+                                                        }
+
+                                                        if (combinedProducts.isNotEmpty) {
+                                                          combinedProducts.forEach((key, value) {
+                                                            final planType = (value.plans == 'Sale' || value.plans == 'Facility')
+                                                                ? value.plans ?? ''
                                                                 : 'Sale';
                                                             final amount = value.plans == 'Facility'
                                                                 ? 0.0
-                                                                : value.price * value.quantity;
+                                                                : (value.price ?? 0.0) * (value.quantity ?? 0);
                                                             final rate = value.plans == 'Facility'
                                                                 ? '0.0'
-                                                                : value.price?.toString();
+                                                                : (value.price ?? 0.0).toString();
 
-                                                            if (value.quantity > 0) {
+                                                            if ((value.quantity ?? 0) > 0) {
                                                               items.add({
                                                                 'name': value.productName,
                                                                 'type': planType,
@@ -1302,7 +1360,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                               });
                                                             }
 
-                                                            if (value.focCount > 0) {
+                                                            if ((value.focCount ?? 0) > 0 && (value.focApprovalStatus == 'APPROVED' || value.focApprovalStatus == 'PENDING')) {
                                                               items.add({
                                                                 'name': value.productName,
                                                                 'type': 'FOC',
@@ -1337,13 +1395,28 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                           });
                                                         }
 
-                                                        double totalAmount = items.fold(
-                                                            0.0,
-                                                            (price, element) =>
-                                                                (price +
-                                                                    double.parse(
-                                                                        element[
-                                                                            'amount'])));
+                                                        // double totalAmount = items.fold(
+                                                        //     0.0,
+                                                        //     (price, element) =>
+                                                        //         (price +
+                                                        //             double.parse(
+                                                        //                 element[
+                                                        //                     'amount'])));
+                                                        final taxCat = widget.customerData.customerTaxCategory ?? '';
+                                                        double totalAmount = items
+                                                            .where((item) =>
+                                                        !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                            (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
+                                                            .fold(0.0, (price, item) {
+                                                          double qty = (item['quantity'] is num)
+                                                              ? item['quantity'].toDouble()
+                                                              : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                          double rate = double.tryParse(item['rate'].toString()) ?? 0;
+                                                          double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                                          double gross = qty * unitPrice;
+                                                          double vat = gross * 0.05;
+                                                          return price + gross + vat;
+                                                        });
                                                         final pdfBytes =
                                                             await InvoicePDFGenerator
                                                                 .generateInvoicePDF(
@@ -1376,10 +1449,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                   .createdAt!),
                                                           serviceDay: widget
                                                               .customerData
-                                                              .serviceDay.join(", "),
+                                                              .serviceDay
+                                                              .join(", "),
                                                           salesExecutive: widget
                                                               .customerData
-                                                              .serviceDay.join(", "),
+                                                              .serviceDay
+                                                              .join(", "),
                                                           paymentType: widget
                                                               .customerData
                                                               .paymentType
@@ -1473,28 +1548,52 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                   try {
                                                     List<Map<String, dynamic>>
                                                         items = [];
-                                                    final bottle = widget.customerData.fiveGallonBottle;
+                                                    final bottle = widget
+                                                        .customerData
+                                                        .fiveGallonBottle;
 
-                                                    final int totalCount = bottle.deposit + bottle.facility;
+                                                    final int totalCount =
+                                                        bottle.deposit +
+                                                            bottle.facility;
 
-                                                    final int totalRedeemedBottles = widget.customerData.couponDetails
-                                                        .fold(0, (sum, coupon) => sum + coupon.redeemedCount);
+                                                    final int
+                                                        totalRedeemedBottles =
+                                                        widget.customerData
+                                                            .couponDetails
+                                                            .fold(
+                                                                0,
+                                                                (sum, coupon) =>
+                                                                    sum +
+                                                                    coupon
+                                                                        .redeemedCount);
 
                                                     final int billableWaterQty =
-                                                    (totalCount - totalRedeemedBottles) < 0
-                                                        ? 0
-                                                        : (totalCount - totalRedeemedBottles);
+                                                        (totalCount -
+                                                                    totalRedeemedBottles) <
+                                                                0
+                                                            ? 0
+                                                            : (totalCount -
+                                                                totalRedeemedBottles);
 
-                                                    final double totalWaterPrice =
-                                                        widget.customerData.customerPrice * billableWaterQty;
+                                                    final double
+                                                        totalWaterPrice = widget
+                                                                .customerData
+                                                                .customerPrice *
+                                                            billableWaterQty;
 
                                                     if (billableWaterQty > 0) {
                                                       items.add({
                                                         'name': 'Water',
                                                         'type': 'Sale',
-                                                        'quantity': billableWaterQty,
-                                                        'rate': widget.customerData.customerPrice.toString(),
-                                                        'amount': totalWaterPrice.toString(),
+                                                        'quantity':
+                                                            billableWaterQty,
+                                                        'rate': widget
+                                                            .customerData
+                                                            .customerPrice
+                                                            .toString(),
+                                                        'amount':
+                                                            totalWaterPrice
+                                                                .toString(),
                                                       });
                                                     }
 
@@ -1518,56 +1617,75 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                     //   'amount': totalWaterPrice
                                                     //       .toString(),
                                                     // });
-                                                    if (widget.customerData
-                                                            .approvedFocBottles >
+                                                    if (((widget.customerData.addedByType=="sales executive"?
+                                                    widget.customerData.extraApprovedFocCount:widget.customerData.approvedFocBottles)??
+                                                            0) >
                                                         0) {
                                                       items.add({
                                                         'name': 'FOC Water',
                                                         'type': 'Facility',
-                                                        'quantity': widget
-                                                            .customerData
-                                                            .approvedFocBottles,
+                                                        'quantity':widget.customerData.addedByType=="sales executive"?
+                                                        widget.customerData.extraApprovedFocCount:widget.customerData.approvedFocBottles,
                                                         // 'rate': '6.5',
                                                         'rate': '0.0',
                                                         'amount': '0.0',
                                                       });
                                                     }
-                                                    if ((widget.customerData
-                                                                .approvedMarketingFocBottles ??
+                                                    if (((widget.customerData.addedByType=="sales executive"?
+                                                    widget.customerData.extraRequestedMFOCCount:widget.customerData.approvedMarketingFocBottles) ??
                                                             0) >
                                                         0) {
                                                       items.add({
                                                         'name': 'M-FOC Water',
                                                         'type': 'Facility',
-                                                        'quantity': widget
-                                                            .customerData
-                                                            .approvedMarketingFocBottles,
+                                                        'quantity': widget.customerData.addedByType=="sales executive"?
+                                                        widget.customerData.extraRequestedMFOCCount:widget.customerData.approvedMarketingFocBottles,
                                                         'rate': '0.0',
                                                         'amount': '0.0',
                                                       });
                                                     }
 
-                                                    if (widget.customerData
-                                                        .products.isNotEmpty) {
-                                                      widget
-                                                          .customerData.products
-                                                          .forEach(
-                                                              (key, value) {
-                                                        final planType = (value
-                                                                        .plans ==
-                                                                    'Sale' ||
-                                                                value.plans ==
-                                                                    'Facility')
+                                                    // Combine PRODUCTS and PET_BOTTLE_PRODUCTS for PDF
+                                                    Map<String, dynamic> combinedProducts = {};
+                                                    if (widget.customerData.products.isNotEmpty) {
+                                                      combinedProducts.addAll(widget.customerData.products);
+                                                    }
+                                                    if (widget.customerData.petBottleProducts.isNotEmpty) {
+                                                      widget.customerData.petBottleProducts.forEach((key, value) {
+                                                        if (!combinedProducts.containsKey(key)) {
+                                                          combinedProducts[key] = value;
+                                                        }
+                                                      });
+                                                    }
+
+                                                    // NEW: Also include the live FOC request products from provider
+                                                    if (provider.petBottleFocProducts != null) {
+                                                      provider.petBottleFocProducts!.forEach((key, value) {
+                                                        var liveFoc = ProductsModel.fromMap(value as Map<String, dynamic>);
+                                                        if (!combinedProducts.containsKey(key)) {
+                                                          combinedProducts[key] = liveFoc;
+                                                        } else {
+                                                          if (liveFoc.focCount > 0) {
+                                                              combinedProducts[key]!.focCount = liveFoc.focCount;
+                                                              combinedProducts[key]!.focApprovalStatus = liveFoc.focApprovalStatus;
+                                                          }
+                                                        }
+                                                      });
+                                                    }
+
+                                                    if (combinedProducts.isNotEmpty) {
+                                                      combinedProducts.forEach((key, value) {
+                                                        final planType = (value.plans == 'Sale' || value.plans == 'Facility')
                                                             ? value.plans ?? ''
                                                             : 'Sale';
                                                         final amount = value.plans == 'Facility'
                                                             ? 0.0
-                                                            : value.price * value.quantity;
+                                                            : (value.price ?? 0.0) * (value.quantity ?? 0);
                                                         final rate = value.plans == 'Facility'
                                                             ? '0.0'
-                                                            : value.price?.toString();
+                                                            : (value.price ?? 0.0).toString();
 
-                                                        if (value.quantity > 0) {
+                                                        if ((value.quantity ?? 0) > 0) {
                                                           items.add({
                                                             'name': value.productName,
                                                             'type': planType,
@@ -1577,7 +1695,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                           });
                                                         }
 
-                                                        if (value.focCount > 0) {
+                                                        if ((value.focCount ?? 0) > 0) {
                                                           items.add({
                                                             'name': value.productName,
                                                             'type': 'FOC',
@@ -1608,15 +1726,29 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                       });
                                                     }
 
-                                                    double totalAmount =
-                                                        items.fold(
-                                                      0.0,
-                                                      (price, element) =>
-                                                          price +
-                                                          double.parse(element[
-                                                              'amount']),
-                                                    );
-
+                                                    // double totalAmount =
+                                                    //     items.fold(
+                                                    //   0.0,
+                                                    //   (price, element) =>
+                                                    //       price +
+                                                    //       double.parse(element[
+                                                    //           'amount']),
+                                                    // );
+                                                    final taxCat = widget.customerData.customerTaxCategory ?? '';
+                                                    double totalAmount = items
+                                                        .where((item) =>
+                                                    !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                        (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
+                                                        .fold(0.0, (price, item) {
+                                                      double qty = (item['quantity'] is num)
+                                                          ? item['quantity'].toDouble()
+                                                          : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                      double rate = double.tryParse(item['rate'].toString()) ?? 0;
+                                                      double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                                      double gross = qty * unitPrice;
+                                                      double vat = gross * 0.05;
+                                                      return price + gross + vat;
+                                                    });
                                                     final pdfBytes =
                                                         await InvoicePDFGenerator
                                                             .generateInvoicePDF(
@@ -1646,10 +1778,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                               .createdAt!),
                                                       serviceDay: widget
                                                           .customerData
-                                                          .serviceDay.join(", "),
+                                                          .serviceDay
+                                                          .join(", "),
                                                       salesExecutive: widget
                                                           .customerData
-                                                          .serviceDay.join(", "),
+                                                          .serviceDay
+                                                          .join(", "),
                                                       paymentType: widget
                                                           .customerData
                                                           .paymentType
@@ -1856,7 +1990,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                   },
                                 ),
 
-                                if (widget.customerData.approvedFocBottles > 0)
+                                if (widget.customerData.addedByType=="sales executive"?((widget.customerData.extraApprovedFocCount??0) > 0):(widget.customerData.approvedFocBottles > 0))
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Row(
@@ -1865,7 +1999,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                       children: [
                                         Text_Widget(
                                           text:
-                                              'FOC Water (${widget.customerData.approvedFocBottles} Item)',
+                                              'FOC Water (${widget.customerData.addedByType=="sales executive"?(widget.customerData.extraApprovedFocCount??0):widget.customerData.approvedFocBottles} Item)',
                                           fontSize: font14,
                                         ),
                                         Text_Widget(
@@ -1876,10 +2010,12 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                       ],
                                     ),
                                   ),
-                                if ((widget.customerData
-                                            .approvedMarketingFocBottles ??
-                                        0) >
-                                    0)
+                                if (
+                                (widget.customerData.addedByType == "sales executive"
+                                    ? (widget.customerData.extraRequestedMFOCCount ?? 0)
+                                    : (widget.customerData.approvedMarketingFocBottles ?? 0)
+                                ) > 0
+                                )
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: 4),
                                     child: Row(
@@ -1888,7 +2024,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                       children: [
                                         Text_Widget(
                                           text:
-                                              'M-FOC Water (${widget.customerData.approvedMarketingFocBottles} Item)',
+                                              'M-FOC Water (${widget.customerData.addedByType == "sales executive"
+                                                  ? (widget.customerData.extraRequestedMFOCCount ?? 0)
+                                                  : (widget.customerData.approvedMarketingFocBottles ?? 0)
+                                              } Item)',
                                           fontSize: font14,
                                         ),
                                         Text_Widget(
@@ -1899,91 +2038,115 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                     ),
                                   ),
                                 sizedBoxHT5,
-                                widget.customerData.products.isNotEmpty
-                                    ? Row(
-                                        children: [
-                                          Container(
-                                            decoration: BoxDecoration(
-                                                color: blueF3FF,
-                                                borderRadius:
-                                                    BorderRadius.circular(26)),
-                                            child: Text_Widget(
-                                              text: 'Other Items',
-                                              fontSize: font10,
-                                              color: blue3F9D,
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    : const SizedBox.shrink(),
+                                 Consumer<SalesExecutiveProvider>(
+                                   builder: (context, salesExPro, child) {
+                                     return (widget.customerData.products.isNotEmpty ||
+                                             widget.customerData.petBottleProducts.isNotEmpty ||
+                                             (salesExPro.petBottleFocProducts != null && salesExPro.petBottleFocProducts!.isNotEmpty))
+                                         ? Row(
+                                             children: [
+                                               Container(
+                                                 decoration: BoxDecoration(
+                                                     color: blueF3FF,
+                                                     borderRadius:
+                                                         BorderRadius.circular(26)),
+                                                 child: Text_Widget(
+                                                   text: 'Other Items',
+                                                   fontSize: font10,
+                                                   color: blue3F9D,
+                                                 ),
+                                               ),
+                                             ],
+                                           )
+                                         : const SizedBox.shrink();
+                                   },
+                                 ),
 
                                 sizedBoxHT5,
-                                ListView.builder(
-                                    shrinkWrap: true,
-                                    itemCount:
-                                        widget.customerData.products.length,
-                                    physics:
-                                        const NeverScrollableScrollPhysics(),
-                                    itemBuilder:
-                                        (BuildContext context55, int index) {
-                                      var productsList = widget
-                                          .customerData.products.values
-                                          .toList();
-                                      var item = productsList[index];
-                                      return Column(
-                                        children: [
-                                          if (item.quantity > 0)
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.only(top: 5),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Expanded(
-                                                    child: Text_Widget(
-                                                      text:
-                                                          "${item.productName}-${item.plans}(${item.quantity})",
-                                                      fontSize: font14,
-                                                    ),
+                                Consumer<SalesExecutiveProvider>(
+                                  builder: (context,value1,child) {
+                                    Map<String, dynamic> combined = {};
+                                    combined.addAll(widget.customerData.products);
+                                    widget.customerData.petBottleProducts.forEach((k, v) {
+                                      if (!combined.containsKey(k)) combined[k] = v;
+                                    });
+                                    if (value1.petBottleFocProducts != null) {
+                                      value1.petBottleFocProducts!.forEach((k, v) {
+                                        var liveFoc = ProductsModel.fromMap(v as Map<String, dynamic>);
+                                        if (!combined.containsKey(k)) {
+                                          combined[k] = liveFoc;
+                                        } else {
+                                          if (liveFoc.focCount > 0) {
+                                            combined[k].focCount = liveFoc.focCount;
+                                            combined[k].focApprovalStatus = liveFoc.focApprovalStatus;
+                                          }
+                                        }
+                                      });
+                                    }
+                                    var list = combined.values.toList();
+
+                                    return ListView.builder(
+                                        shrinkWrap: true,
+                                        itemCount: list.length,
+                                        physics: const NeverScrollableScrollPhysics(),
+                                        itemBuilder: (BuildContext context55, int index) {
+                                          var item = list[index];
+                                          return Column(
+                                            children: [
+                                              if (item.quantity > 0)
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(top: 5),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text_Widget(
+                                                          text:
+                                                              "${item.productName}-${item.plans}(${item.quantity})",
+                                                          fontSize: font14,
+                                                        ),
+                                                      ),
+                                                      Text_Widget(
+                                                        text: item.plans ==
+                                                                'Facility'
+                                                            ? '0.0 AED'
+                                                            : "${(item.price * item.quantity).toStringAsFixed(2)} AED",
+                                                        fontSize: font14,
+                                                      ),
+                                                    ],
                                                   ),
-                                                  Text_Widget(
-                                                    text: item.plans ==
-                                                            'Facility'
-                                                        ? '0.0 AED'
-                                                        : "${(item.price * item.quantity).toStringAsFixed(2)} AED",
-                                                    fontSize: font14,
+                                                ),
+                                              if (item.focCount > 0 && item.focApprovalStatus == 'APPROVED')
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(top: 5),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text_Widget(
+                                                          text:
+                                                              "${item.productName} - FOC(${item.focCount})",
+                                                          fontSize: font14,
+                                                        ),
+                                                      ),
+                                                      Text_Widget(
+                                                        text: "0.0 AED",
+                                                        fontSize: font14,
+                                                      ),
+                                                    ],
                                                   ),
-                                                ],
-                                              ),
-                                            ),
-                                          if (item.focCount > 0)
-                                            Padding(
-                                              padding:
-                                                  const EdgeInsets.only(top: 5),
-                                              child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
-                                                children: [
-                                                  Expanded(
-                                                    child: Text_Widget(
-                                                      text:
-                                                          "${item.productName} - FOC(${item.focCount})",
-                                                      fontSize: font14,
-                                                    ),
-                                                  ),
-                                                  Text_Widget(
-                                                    text: "0.0 AED",
-                                                    fontSize: font14,
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                        ],
-                                      );
-                                    }),
+                                                ),
+                                            ],
+                                          );
+                                        });
+                                  }
+                                ),
                                 // if(widget.customerData.approvedFocBottles>0)
                                 //   Padding(
                                 //     padding: const EdgeInsets.only(bottom: 4),
@@ -2268,12 +2431,18 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
       //     'amount': '0.0',
       //   });
       // }
+
       ///  Combine Facility + FOC + Marketing FOC
-
-      int totalFacilityBottles = (bottle.facility ?? 0) +
-          (widget.customerData.approvedFocBottles ?? 0) +
-          (widget.customerData.approvedMarketingFocBottles ?? 0);
-
+int totalFacilityBottles=0;
+      if (widget.customerData.addedByType == "sales executive") {
+        totalFacilityBottles = (bottle.facility ?? 0) +
+            (widget.customerData.extraRequestedMFOCCount ?? 0) +
+            (widget.customerData.extraApprovedFocCount ?? 0);
+      } else {
+        totalFacilityBottles = (bottle.facility ?? 0) +
+            (widget.customerData.approvedFocBottles ?? 0) +
+            (widget.customerData. approvedMarketingFocBottles?? 0);
+      }
       if (totalFacilityBottles > 0) {
         items.add({
           'name': 'Five Gallon Bottle',
@@ -2286,13 +2455,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
 
       // Accessories
       widget.customerData.products.forEach((key, value) {
-        if(widget.customerData.isExistingCustomer!="YES") {
+        if (widget.customerData.isExistingCustomer != "YES") {
           if (value.productCategory == "Accessories") {
             final planType = value.plans ?? 'Sale';
-            final amount = planType == 'Facility' ? 0.0 : value.price *
-                value.quantity;
-            final rate = planType == 'Facility' ? '0.0' : value.price
-                .toString();
+            final amount =
+                planType == 'Facility' ? 0.0 : value.price * value.quantity;
+            final rate =
+                planType == 'Facility' ? '0.0' : value.price.toString();
 
             items.add({
               'name': value.productName,
@@ -2302,12 +2471,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
               'amount': amount.toString(),
             });
           }
-        }
-        else{
+        } else {
           if (value.productCategory == "Accessories" && value.plans != 'Sale') {
             final planType = value.plans ?? 'Sale';
-            final amount = planType == 'Facility' ? 0.0 : value.price * value.quantity;
-            final rate = planType == 'Facility' ? '0.0' : value.price.toString();
+            final amount =
+                planType == 'Facility' ? 0.0 : value.price * value.quantity;
+            final rate =
+                planType == 'Facility' ? '0.0' : value.price.toString();
 
             items.add({
               'name': value.productName,
@@ -2319,6 +2489,66 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
           }
         }
       });
+
+      // --- Coupons processing (Added) ---
+      double dbCoolerPrice = 0.0;
+      bool foundCoolerPackage = widget.customerData.coupons.values.any((v) {
+        final nameLower = v.name.toLowerCase();
+        return v.couponId == "1774249286458" || 
+            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+      });
+
+      if (foundCoolerPackage) {
+        try {
+          DocumentSnapshot coolerDoc = await FirebaseFirestore.instance.collection('PRODUCTS').doc('1774249286458').get();
+          if (coolerDoc.exists) {
+            Map<String, dynamic> data = coolerDoc.data() as Map<String, dynamic>;
+            Map<String, dynamic> regionPrices = data['PRODUCT_PRICE'] ?? {};
+            String regionName = widget.customerData.region;
+            
+            if (regionPrices.containsKey(regionName)) {
+              dbCoolerPrice = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
+            } else if (regionPrices.isNotEmpty) {
+              dbCoolerPrice = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
+            }
+          }
+        } catch (e) {
+          print("Error fetching live cooler price: $e");
+        }
+      }
+
+      widget.customerData.coupons.forEach((key, value) {
+        final nameLower = value.name.toLowerCase();
+        final isCoolerCoupon = value.couponId == "1774249286458" || 
+            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+        
+        double qty = value.qty.toDouble();
+        if (isCoolerCoupon && qty == 0) qty = 1.0;
+        
+        final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : value.price.toDouble();
+        final double totalAmount = qty * rateValue;
+
+        if (isCoolerCoupon) {
+          if (rateValue > 0) {
+            items.add({
+              'name': "Coupon cooler",
+              'type': 'Sale',
+              'rate': rateValue.toString(),
+              'quantity': qty,
+              'amount': totalAmount.toString(),
+            });
+          }
+        } else {
+          items.add({
+            'name': value.name,
+            'type': 'Purchase',
+            'rate': rateValue.toString(),
+            'quantity': qty,
+            'amount': totalAmount.toString(),
+          });
+        }
+      });
+      // ----------------------------------
 
       // Calculate total amount
       double totalAmount =
@@ -2423,10 +2653,20 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
       //   });
       // }
       /// Combine Facility + FOC + Marketing FOC
-
-      int totalFacilityBottles = (bottle.facility ?? 0) +
-          (widget.customerData.approvedFocBottles ?? 0) +
-          (widget.customerData.approvedMarketingFocBottles ?? 0);
+      print(bottle.facility);
+      print(widget.customerData.approvedFocBottles);
+      print(widget.customerData.approvedMarketingFocBottles);
+      print("widget.customerData.approvedMarketingFocBottles");
+      int totalFacilityBottles = 0;
+      if (widget.customerData.addedByType == "sales executive".toLowerCase()) {
+        totalFacilityBottles = (bottle.facility ?? 0) +
+            (widget.customerData.extraRequestedMFOCCount ?? 0) +
+            (widget.customerData.extraApprovedFocCount ?? 0);
+      } else {
+        totalFacilityBottles = (bottle.facility ?? 0) +
+            (widget.customerData.approvedFocBottles ?? 0) +
+            (widget.customerData. approvedMarketingFocBottles?? 0);
+      }
 
       if (totalFacilityBottles > 0) {
         items.add({
@@ -2439,13 +2679,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
       }
       // Accessories
       widget.customerData.products.forEach((key, value) {
-        if(widget.customerData.isExistingCustomer!="YES"){
+        if (widget.customerData.isExistingCustomer != "YES") {
           if (value.productCategory == "Accessories") {
             final planType = value.plans ?? 'Sale';
-            final amount = planType == 'Facility' ? 0.0 : value.price *
-                value.quantity;
-            final rate = planType == 'Facility' ? '0.0' : value.price
-                .toString();
+            final amount =
+                planType == 'Facility' ? 0.0 : value.price * value.quantity;
+            final rate =
+                planType == 'Facility' ? '0.0' : value.price.toString();
 
             items.add({
               'name': value.productName,
@@ -2455,15 +2695,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
               'amount': amount.toString(),
             });
           }
-
-        }
-        else {
+        } else {
           if (value.productCategory == "Accessories" && value.plans != 'Sale') {
             final planType = value.plans ?? 'Sale';
-            final amount = planType == 'Facility' ? 0.0 : value.price *
-                value.quantity;
-            final rate = planType == 'Facility' ? '0.0' : value.price
-                .toString();
+            final amount =
+                planType == 'Facility' ? 0.0 : value.price * value.quantity;
+            final rate =
+                planType == 'Facility' ? '0.0' : value.price.toString();
 
             items.add({
               'name': value.productName,
@@ -2475,6 +2713,66 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
           }
         }
       });
+
+      // --- Coupons processing (Added) ---
+      double dbCoolerPriceView = 0.0;
+      bool foundCoolerPackageView = widget.customerData.coupons.values.any((v) {
+        final nameLower = v.name.toLowerCase();
+        return v.couponId == "1774249286458" || 
+            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+      });
+
+      if (foundCoolerPackageView) {
+        try {
+          DocumentSnapshot coolerDoc = await FirebaseFirestore.instance.collection('PRODUCTS').doc('1774249286458').get();
+          if (coolerDoc.exists) {
+            Map<String, dynamic> data = coolerDoc.data() as Map<String, dynamic>;
+            Map<String, dynamic> regionPrices = data['PRODUCT_PRICE'] ?? {};
+            String regionName = widget.customerData.region;
+            
+            if (regionPrices.containsKey(regionName)) {
+              dbCoolerPriceView = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
+            } else if (regionPrices.isNotEmpty) {
+              dbCoolerPriceView = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
+            }
+          }
+        } catch (e) {
+          print("Error fetching live cooler price: $e");
+        }
+      }
+
+      widget.customerData.coupons.forEach((key, value) {
+        final nameLower = value.name.toLowerCase();
+        final isCoolerCoupon = value.couponId == "1774249286458" || 
+            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
+        
+        double qty = value.qty.toDouble();
+        if (isCoolerCoupon && qty == 0) qty = 1.0;
+        
+        final double rateValue = (isCoolerCoupon && dbCoolerPriceView > 0) ? dbCoolerPriceView : value.price.toDouble();
+        final double totalAmount = qty * rateValue;
+
+        if (isCoolerCoupon) {
+          if (rateValue > 0) {
+            items.add({
+              'name': "Coupon cooler",
+              'type': 'Sale',
+              'rate': rateValue.toString(),
+              'quantity': qty,
+              'amount': totalAmount.toString(),
+            });
+          }
+        } else {
+          items.add({
+            'name': value.name,
+            'type': 'Purchase',
+            'rate': rateValue.toString(),
+            'quantity': qty,
+            'amount': totalAmount.toString(),
+          });
+        }
+      });
+      // ----------------------------------
 
       // Calculate total amount
       double totalAmount =
@@ -2519,3 +2817,4 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
     }
   }
 }
+

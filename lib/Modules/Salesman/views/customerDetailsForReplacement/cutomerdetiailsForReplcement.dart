@@ -519,7 +519,7 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: "Replacement",
+                        text: customerData.bottleType=='Replacement'?"Replacement":'Quality',
                         fontSize: font16,
                         fontweight: wt600,
                         color: blue3F9D,
@@ -600,7 +600,7 @@ SafeArea(
             Expanded(
               child: PrimaryButton_Widget(
                 height: 34,
-                text: 'Replace',
+                text:customerData.bottleType=='Replacement'? 'Replace':'Quality Issue',
                 fontSize: 13,
                 onPressed: () async {
                   showDialog(
@@ -612,13 +612,15 @@ SafeArea(
                           borderRadius: BorderRadius.circular(12),
                         ),
                         title: Text_Widget(
-                          text: 'Confirm Replace',
+                          text:  customerData.bottleType=='Replacement'?'Confirm Replace':'Confirm Quality Issue',
                           fontSize: font16,
                           fontweight: wt600,
                           color: Colors.black,
                         ),
                         content: Text_Widget(
-                          text: 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?',
+                          text:customerData.bottleType=='Replacement'?
+                          'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?':
+                          'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
                           fontSize: font14,
                           color: grey9B9B,
                         ),
@@ -661,6 +663,7 @@ SafeArea(
                                             routeNumber: customerData.routeNumber,
                                             regionId: customerData.regionId,
                                             routeId: routeId,
+                                            customerData:customerData.toMap(),
                                             context: context,
                                           );
                                         }
@@ -678,6 +681,7 @@ SafeArea(
                                             regionId: customerData.regionId,
                                            staffId: customerData.addedById!,
                                             context: context,
+                                             customerData:customerData.toMap(),
                                           );
                                         }
                                         Navigator.of(context).pop();

@@ -40,7 +40,10 @@ class StatsGrid extends StatelessWidget {
           builder: (context, provider, child) {
             print("UI Coupon Amount: ${provider.totalCouponBookSaleAmount}");
             print(fromWhere);
-            double totalReceivedAmount = (provider.totalSalesByCashAmount + provider.totalSalesByCardAmount) - provider.depositReturnedAmount.abs();
+            double totalReceivedAmount = (provider.totalSalesByCashAmount +
+                provider.totalSalesByCardAmount +
+                provider.couponReceivedCash) -
+                provider.depositReturnedAmount.abs();
             return SingleChildScrollView(
               child: Column(
                 children: [
@@ -199,8 +202,10 @@ class StatsGrid extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
+                          print('$fromWhere KMRFKLRMFERLKFMER ');
                           DateTime firstDate = DateTime(selectedDate.year, selectedDate.month, selectedDate.day);
                           DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
                           if(fromWhere=="BM"){
                             provider.fetchTotalProductsFromTotalSalesForBM(firstDate,endDate,selectedRegionId);
 
@@ -227,7 +232,7 @@ class StatsGrid extends StatelessWidget {
                         },
                         child: TotalAmountCardForHeadCashier(
                             title: "Total Sales Amount",
-                            amount: amountFormat(provider.totalSalesAmount+provider.saleByCouponAmount),
+                            amount: amountFormat(provider.totalSalesAmount),
                             amountColor: blue3F9D),
                       ),
                       InkWell(
@@ -258,7 +263,7 @@ class StatsGrid extends StatelessWidget {
                         },
                         child: TotalAmountCardForHeadCashier(
                             title: "Total Received Amount",
-                            amount: totalReceivedAmount.toStringAsFixed(2),
+                            amount: totalReceivedAmount.toStringAsFixed(4),
                             amountColor: Colors.green),
                       ),
                       InkWell(
@@ -289,7 +294,8 @@ class StatsGrid extends StatelessWidget {
                           color: Color(0xFFFFF7F1),
                           title: 'Sales By Cash',
                           count: provider.totalSalesByCashAmountCount.toString(),
-                          amount: provider.totalSalesByCashAmount.toStringAsFixed(2),
+                          // amount: provider.totalSalesByCashAmount.toStringAsFixed(2),
+                          amount: (provider.totalSalesByCashAmount + provider.couponReceivedCash).toStringAsFixed(4),
                           icon: "assets/finantialManager/salesbycash.png",
                           themeColor: orange770A,
                         ),
@@ -323,7 +329,7 @@ class StatsGrid extends StatelessWidget {
                           color: Color(0xFFE6FAFF),
                           title: 'Sales By Card',
                           count: provider.totalCountByCard.toString(),
-                          amount: provider.totalSalesByCardAmount.toStringAsFixed(2),
+                          amount: provider.totalSalesByCardAmount.toStringAsFixed(4),
                           icon: "assets/finantialManager/salesbycard.png",
                           themeColor: green7100,
                         ),
@@ -360,7 +366,7 @@ class StatsGrid extends StatelessWidget {
                             title: 'Corporate Customers',
                             count: provider.totalSalesByCorporateCustomersCount.toString(),
                             notShowAED: true,
-                            amount: provider.totalSalesByCorporateCustomers.toStringAsFixed(2)),
+                            amount: provider.totalSalesByCorporateCustomers.toStringAsFixed(4)),
                       ),
                       InkWell(
                         onTap: () {
@@ -392,7 +398,7 @@ class StatsGrid extends StatelessWidget {
                             themeColor: red70000,
                             title: 'Bottle Lost',
                             count: provider.totalPenaltyCount.toString(),
-                            amount: provider.totalPenalty.toStringAsFixed(2),
+                            amount: provider.totalPenalty.toStringAsFixed(4),
                             color: Color(0xFFFFF0F0)),
                       ),
                       InkWell(
@@ -425,7 +431,7 @@ class StatsGrid extends StatelessWidget {
                             themeColor: Colors.redAccent,
                             title: 'Shortage',
                             count: provider.shortageCount.toString(),
-                            amount: provider.shortageAmount.toStringAsFixed(2),
+                            amount: provider.shortageAmount.toStringAsFixed(4),
                             color: Color(0xFFFFF5F5)),
                       ),
                       InkWell(
@@ -486,7 +492,7 @@ class StatsGrid extends StatelessWidget {
                           color: Color(0xFFF5F0FF),
                           title: 'Sales By Coupon',
                           count: provider.totalSalesCouponCount.toString(),
-                          amount: provider.totalSalesCouponAmount.toStringAsFixed(2),
+                          amount: provider.totalSalesCouponAmount.toStringAsFixed(4),
                           icon: "assets/finantialManager/couponbooksale.png",
                           themeColor: violet13A2,
                         ),
@@ -525,7 +531,7 @@ class StatsGrid extends StatelessWidget {
                           themeColor: Colors.blueAccent,
                           title: "Sales By Credit",
                           count: provider.salesByCreditCountInfo.toString(),
-                          amount: provider.salesByCreditInfo?.toStringAsFixed(2),
+                          amount: provider.salesByCreditInfo?.toStringAsFixed(4),
                           color: const Color(0xFFEFF6FF),
                         ),
                       ),
@@ -561,7 +567,7 @@ class StatsGrid extends StatelessWidget {
                           themeColor: Colors.blueAccent,
                           title: 'Deposit Returned',
                           count: provider.depositReturnedCount.toString(),
-                          amount: provider.depositReturnedAmount.toStringAsFixed(2),
+                          amount: provider.depositReturnedAmount.toStringAsFixed(4),
                           color: const Color(0xFFEFF6FF), // light background
                           bottleCount: provider.totalDepositReturnBottles.toString(),
                         ),
@@ -597,7 +603,7 @@ class StatsGrid extends StatelessWidget {
                           color: Color(0xFFF5F0FF),
                           title: 'Coupon Book Sale',
                           count: provider.totalCouponBookSaleCount.toString(),
-                          amount: provider.totalCouponBookSaleAmount.toStringAsFixed(2),
+                          amount: provider.totalCouponBookSaleAmount.toStringAsFixed(4),
                           icon: "assets/finantialManager/couponbooksale.png",
                           themeColor: Colors.black,
                           payment: provider.totalCouponsFromData.toString(),

@@ -148,7 +148,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
         ),
         Consumer<SalesExecutiveProvider>(
           builder: (context12, saleExPro, child) {
-            return saleExPro.approveFilterStockTransferList.isNotEmpty&&saleExPro.executiveCouponApprovedList.isNotEmpty?
+            return (saleExPro.approveFilterStockTransferList.isNotEmpty || saleExPro.executiveCouponApprovedList.isNotEmpty) ?
               ListView.builder(
               shrinkWrap: true,
               physics: const ScrollPhysics(),
@@ -338,7 +338,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
-                                  text: "From: ${transfer.addedByType ?? 'N/A'}",
+                                  text: "From: ${transfer.addedByType ?? 'N/A'} - ${transfer.type ?? 'N/A'}",
                                   fontSize: font16,
                                   fontweight: wt500,
                                 ),

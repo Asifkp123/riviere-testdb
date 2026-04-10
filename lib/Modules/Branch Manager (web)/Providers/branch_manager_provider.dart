@@ -29,7 +29,7 @@ import '../../Cashier(Web)/models/cashSettleMentModel.dart';
 import '../../Customer Care (Web)/modalClass/activityModel.dart';
 import '../../Customer Care (Web)/modalClass/modals.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
-import 'package:universal_html/html.dart' as web_file;
+// import 'package:universal_html/html.dart' as web_file;
 
 import '../../Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
 import '../../Finance Manager(Web)/model/modelClass.dart';
@@ -43,7 +43,7 @@ import '../views/CRM/Model/vacationCustomer_model.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:path_provider/path_provider.dart';
 import 'dart:typed_data';
-import 'package:universal_html/html.dart' as html;
+// import 'package:universal_html/html.dart' as html;
 
 class BranchManagerProvider extends ChangeNotifier{
   BranchManagerProvider(){
@@ -1568,17 +1568,17 @@ selectedRouteForVacationCustomer(String route){
 
       /// comment  below code if debugg error in mobile app - also comment import web_file
 
-      var blob = web_file.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          'native');
-
-
-      var anchorElement = web_file.AnchorElement(
-        href: web_file.Url.createObjectUrlFromBlob(blob).toString(),
-      )
-        ..setAttribute("download", "Branch_${from}.xlsx")
-        ..click();
+      // var blob = web_file.Blob(
+      //     [bytes],
+      //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      //     'native');
+      //
+      //
+      // var anchorElement = web_file.AnchorElement(
+      //   href: web_file.Url.createObjectUrlFromBlob(blob).toString(),
+      // )
+      //   ..setAttribute("download", "Branch_${from}.xlsx")
+      //   ..click();
 
       /// comment end
     }
@@ -1961,8 +1961,8 @@ selectedRouteForVacationCustomer(String route){
     resetPendingFilters();
     fetchRegionsForSettlement();
     fetchSettlements(isRefresh: true,);
-    fetchTotalDocCount();
-    setSelectedRouteNo("Select Route");
+    // fetchTotalDocCount();
+    // setSelectedRouteNo("Select Route");
   }
 
 
@@ -2009,16 +2009,18 @@ selectedRouteForVacationCustomer(String route){
     _hasMoreData = true;
     _currentPageIndex = 1;
     searchController.clear();
+    startSettlementDate=null;
+    endSettlementDate=null;
     _settlements.clear();
     _settlementPages.clear();
-    selectedRouteNo = "Select Route";
+    selectedRouteNo =null;
     filterSettlementReportList.clear();
     settlementReportList.clear();
      settlementFromDate = '';
      settlementToDate = '';
     notifyListeners();
   }
-  String selectedRouteNo = "Select Route";
+  String? selectedRouteNo ;
   List<Map<String, dynamic>> _routes = [];
   List<Map<String, dynamic>> get routes => _routes;
 
@@ -2055,7 +2057,7 @@ selectedRouteForVacationCustomer(String route){
 
     _debounceTimer = Timer(const Duration(milliseconds: 500), () {
       fetchSettlements(isRefresh: true);
-      fetchTotalDocCount();
+      // fetchTotalDocCount();
     });
 
     notifyListeners();
@@ -2066,7 +2068,7 @@ selectedRouteForVacationCustomer(String route){
       return CashierSettlement.fromMap(doc.data() as Map<String, dynamic>, doc.id);
     }).toList());
   }
-  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,String? from, String? regionId,}) async {
+  Future<void> fetchSettlementsOld({bool isRefresh = false, int? pageNumber,String? from, String? regionId,}) async {
     // if (_isLoading && !isRefresh) return;
     if (_isLoading) {
       print("Already loading, skipping...");
@@ -2197,6 +2199,164 @@ selectedRouteForVacationCustomer(String route){
       print("Error details: ${e.toString()}");
     } finally {
       _isLoading = false;
+      notifyListeners();
+    }
+  }
+  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,  String from="", String? regionId,}) async {
+    if (isLoading) return;
+    print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
+
+    isLoading = true;
+    notifyListeners();
+
+    if (isRefresh) {
+      print("Refreshing: Clearing settlements and resetting pagination");
+      _settlements.clear();
+      _settlementPages.clear();
+      _lastDocument = null;
+      _hasMoreData = true;
+      _currentPageIndex = 1;
+    }
+
+    if (pageNumber != null && pageNumber <= _settlementPages.length) {
+      print("Using cached page: $pageNumber");
+      _currentPageIndex = pageNumber;
+      _lastDocument = _settlementPages[pageNumber - 1].isNotEmpty
+          ? _settlementPages[pageNumber - 1].last
+          : null;
+      _hasMoreData = pageNumber < (totalDocs / pageSize).ceil();
+      _processFetchedSettlements(_settlementPages[pageNumber - 1]);
+      isLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    try {
+      Query query = _settlementReports;
+
+      String? userRegionId;
+
+      if (from == "head") {
+        print("Search Query From Head  Working........");
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('staffRegionId');
+      } else {
+        print("Search Query From Non Head  Working........");
+        SharedPreferences prefs = await SharedPreferences.getInstance();
+        userRegionId = prefs.getString('regionId');
+      }
+
+      // 1. Region Filter
+
+      if (regionId != null && regionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: regionId);
+      } else if (userRegionId != null && userRegionId.isNotEmpty) {
+        query = query.where('REGION_ID', isEqualTo: userRegionId);
+      }
+
+      // 2. Route Filter
+      if (selectedRouteNo != null && selectedRouteNo!.isNotEmpty) {
+        print("Search Query Filter Rout Working........");
+        print("Search Query Filter Rout Working....$selectedRouteNo....");
+        query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
+      }
+
+
+      // ✅ FILTER CHECKS
+      bool hasSearchQuery = _searchQuery.trim().isNotEmpty;
+      bool hasDateFilter = startSettlementDate != null && endSettlementDate != null;
+
+// ✅ SEARCH (TOP PRIORITY)
+      if (hasSearchQuery) {
+        print("Search Query Working........");
+
+        String searchQuery = _searchQuery.trim();
+        print("Search Query1 Working........");
+        if (searchQuery.isNotEmpty) {
+          searchQuery =_searchQuery;
+          // searchQuery[0].toUpperCase() + searchQuery.substring(1);
+          print("Search Query $searchQuery Working........");
+        }
+
+        query = query
+            .orderBy('CASHIER')
+            .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
+            .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
+        print("Search Query ${query.snapshots().length} Working........");
+      }// ✅ DATE FILTER
+      else if (hasDateFilter) {
+        print("Date Search Working........");
+
+        DateTime startDate = DateTime(
+          startSettlementDate!.year,
+          startSettlementDate!.month,
+          startSettlementDate!.day,
+        );
+
+        DateTime endDate = DateTime(
+          endSettlementDate!.year,
+          endSettlementDate!.month,
+          endSettlementDate!.day,
+          23, 59, 59, 999,
+        );
+
+        query = query
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+      }
+
+
+
+// ✅ DEFAULT
+      if(!hasSearchQuery) {
+        print("DEfault worked");
+        query = query.orderBy('ADDED_DATE', descending: true);
+        if(isRefresh) {
+          AggregateQuerySnapshot snapshotCount = await query.count().get();
+          _totalDocs = snapshotCount.count ?? 0;
+        }
+      }else{
+        if(isRefresh) {
+          _totalDocs = 0;
+        }
+      }
+
+
+      if(!hasSearchQuery) {
+        // 8. Pagination
+        query = query.limit(_pageSize);
+      }
+      if (_lastDocument != null && (pageNumber == null || pageNumber > _settlementPages.length)) {
+        query = query.startAfterDocument(_lastDocument!);
+      }
+
+      print("Executing query...");
+      QuerySnapshot snapshot = await query.get();
+      print("Documents fetched: ${snapshot.docs.length}");
+
+      if (snapshot.docs.isEmpty) {
+        print("No documents found");
+        _hasMoreData = false;
+      } else {
+        _lastDocument = snapshot.docs.last;
+
+        if (pageNumber == null || pageNumber > _settlementPages.length) {
+          _settlementPages.add(snapshot.docs);
+          _currentPageIndex = _settlementPages.length;
+        }
+
+        _processFetchedSettlements(snapshot.docs);
+        _hasMoreData = snapshot.docs.length == _pageSize &&
+            _currentPageIndex < (totalDocs / pageSize).ceil();
+
+
+        print("Current page: $_currentPageIndex, Has more: $_hasMoreData");
+      }
+    } catch (e) {
+      print("Error fetching settlements: $e");
+      print("Error details: ${e.toString()}");
+    } finally {
+      isLoading = false;
       notifyListeners();
     }
   }
@@ -2587,7 +2747,18 @@ selectedRouteForVacationCustomer(String route){
   Future<void> setSettlementFromDate(String date) async {
     settlementFromDate = date;
     notifyListeners();
-  }void setSettlementToDate(String date) {
+  }
+  DateTime? startSettlementDate;
+  DateTime? endSettlementDate;
+  void setFilterToDate(DateTime date){
+    endSettlementDate=date;
+    notifyListeners();
+  }
+  void setFilterFromDate(DateTime date){
+    startSettlementDate=date;
+    notifyListeners();
+  }
+  void setSettlementToDate(String date) {
     settlementToDate = date;
     notifyListeners();
   }
@@ -10037,14 +10208,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -10208,14 +10379,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -10338,14 +10509,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -10468,14 +10639,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -10591,14 +10762,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "allcustomers_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "allcustomers_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -11107,14 +11278,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "customerConsume_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "customerConsume_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -11827,14 +11998,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "deposit_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "deposit_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -11962,15 +12133,15 @@ selectedRouteForVacationCustomer(String route){
         final fileName =
             "new_enquiry_report_${DateFormat('ddMMyyyy_HHmm').format(DateTime.now())}.xlsx";
 
-        final blob = html.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob(
+        //   [bytes],
+        //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        // );
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", fileName)
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
       print('❌ Error generating Excel: $e');
@@ -12309,14 +12480,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "complaint_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "complaint_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -12437,14 +12608,14 @@ selectedRouteForVacationCustomer(String route){
     try {
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
-        final blob = html.Blob([
-          bytes
-        ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", "service_report.xlsx")
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob([
+        //   bytes
+        // ], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", "service_report.xlsx")
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
       } else if (bytes != null) {}
     } catch (e) {
       print('Error generating Excel: $e');
@@ -12789,15 +12960,15 @@ selectedRouteForVacationCustomer(String route){
       final bytes = excel.save();
       if (kIsWeb && bytes != null) {
         final fileName = _getFileName(filterType);
-        final blob = html.Blob(
-          [bytes],
-          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        );
-        final url = html.Url.createObjectUrlFromBlob(blob);
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
-        html.Url.revokeObjectUrl(url);
+        // final blob = html.Blob(
+        //   [bytes],
+        //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        // );
+        // final url = html.Url.createObjectUrlFromBlob(blob);
+        // final anchor = html.AnchorElement(href: url)
+        //   ..setAttribute("download", fileName)
+        //   ..click();
+        // html.Url.revokeObjectUrl(url);
 
         debugPrint('✅ Excel downloaded successfully: $fileName');
       }

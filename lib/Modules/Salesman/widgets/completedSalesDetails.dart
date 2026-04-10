@@ -377,7 +377,7 @@ class _CompletedSalesDetailsScreenState
                 //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 //                 children: [
                 //                   Text_Widget(
-                //                     text: '${item.productName}(${item.quantity})',
+                //                     text: '${item.productName} (${item.quantity})',
                 //                     fontSize: font13,
                 //                   ),
                 //                   Text_Widget(
@@ -454,7 +454,7 @@ class _CompletedSalesDetailsScreenState
                 //                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 //                 children: [
                 //                   Text_Widget(
-                //                     text: '${item.productName}(${item.quantity})',
+                //                     text: '${item.productName} (${item.quantity})',
                 //                     fontSize: font13,
                 //                   ),
                 //                   Text_Widget(
@@ -541,6 +541,13 @@ class _CompletedSalesDetailsScreenState
                                                       salesManPro
                                                           .agreementLoaderAt(
                                                               index, true);
+                                                      // Fetch full products list from agreement (includes hidden billing items like Coupon cooler)
+                                                      final agreementProds = await salesManPro.fetchAgreementProducts(summary.agreementId);
+                                                      if (agreementProds.isNotEmpty) {
+                                                        agreementProds.forEach((pKey, pValue) {
+                                                          summary.products[pKey] = ProductsModel.fromMap(pValue as Map<String, dynamic>);
+                                                        });
+                                                      }
                                                       await ServiceAgreementsPdfExportInDb
                                                           .shareServiceAgreementForCompletedSale(
                                                         agreementType: summary
@@ -636,6 +643,13 @@ class _CompletedSalesDetailsScreenState
                                                       salesManPro
                                                           .viewAgreementLoaderAt(
                                                               index, true);
+                                                      // Fetch full products list from agreement (includes hidden billing items like Coupon cooler)
+                                                      final agreementProdsView = await salesManPro.fetchAgreementProducts(summary.agreementId);
+                                                      if (agreementProdsView.isNotEmpty) {
+                                                        agreementProdsView.forEach((pKey, pValue) {
+                                                          summary.products[pKey] = ProductsModel.fromMap(pValue as Map<String, dynamic>);
+                                                        });
+                                                      }
                                                       final pdfBytes =
                                                           await ServiceAgreementsPdfExportInDb
                                                               .previewServiceAgreementForCompletedSale(
@@ -843,7 +857,8 @@ class _CompletedSalesDetailsScreenState
                                     type.toString().toUpperCase() == "COUPON"))||((summary.fiveGallonBottle.deposit*summary.fiveGallonBottle.depositPrice)==summary.totalBillAmount);
                                     bool agreementType=summary.agreementType=='CANCEL';
 
-                                    return (!agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData))||((summary.fiveGallonBottle.focExtra??0)>0 || (summary.fiveGallonBottle.mFocExtra??0)>0)?
+                                    return (!agreementType &&!isOnlyCouponPayment && salesManPro.shouldShowInvoiceForSaleCompleted(widget.summaryData))
+                                        ||((summary.fiveGallonBottle.focExtra??0)>0 || (summary.fiveGallonBottle.mFocExtra??0)>0 || (summary.mFocBottles>0))?
                                     Container(
                                       margin: const EdgeInsets.only(top: 15,bottom: 10),
                                       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 18),
@@ -1026,7 +1041,7 @@ class _CompletedSalesDetailsScreenState
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text: 'Order Summary',
+                                      text: 'Order Summarys',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),
@@ -1159,83 +1174,8 @@ class _CompletedSalesDetailsScreenState
                                     ),
                                   ),
 
-                                // Pet Bottle FOC Section
-                                Builder(builder: (context) {
-                                  // Use bill's PET_BOTTLE_PRODUCTS if available, else fall back to customer data
-                                  final Map<String, dynamic> focPetBottleMap =
-                                      summary.petBottleProducts.isNotEmpty
-                                          ? summary.petBottleProducts
-                                          : widget.customerData.petBottleProducts;
+                                 // Removed redundant Pet Bottle FOC Section (already listed in products below)
 
-                                  if (focPetBottleMap.isEmpty) {
-                                    return const SizedBox.shrink();
-                                  }
-
-                                  final focEntries = focPetBottleMap.entries
-                                      .where((e) {
-                                    final val = e.value;
-                                    int qty = 0;
-                                    if (val is Map) {
-                                      qty = (val['FOC_QUANTITY'] ?? val['FOC'] ?? 0) as int;
-                                    }
-                                    return qty > 0;
-                                  }).toList();
-
-                                  if (focEntries.isEmpty) {
-                                    return const SizedBox.shrink();
-                                  }
-
-                                  return Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // "FOC Pet Bottles" label badge
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 6, bottom: 4),
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                              decoration: BoxDecoration(
-                                                color: Colors.green.withOpacity(0.1),
-                                                borderRadius: BorderRadius.circular(26),
-                                                border: Border.all(color: Colors.green.withOpacity(0.3)),
-                                              ),
-                                              child: Text_Widget(
-                                                text: 'FOC Pet Bottles',
-                                                fontSize: font10,
-                                                color: Colors.green,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      ...focEntries.map((entry) {
-                                        final String name = entry.key;
-                                        final dynamic val = entry.value;
-                                        int focQty = 0;
-                                        if (val is Map) {
-                                          focQty = (val['FOC_QUANTITY'] ?? val['FOC'] ?? 0) as int;
-                                        }
-                                        return Padding(
-                                          padding: const EdgeInsets.only(bottom: 3),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text_Widget(
-                                                text: '$name ($focQty)',
-                                                fontSize: font13,
-                                              ),
-                                              Text_Widget(
-                                                text: '0.0 AED',
-                                                fontSize: font13,
-                                              ),
-                                            ],
-                                          ),
-                                        );
-                                      }).toList(),
-                                    ],
-                                  );
-                                }),
 
                                 // Pet Bottles Section
                                 summary.products.values
@@ -1300,16 +1240,21 @@ class _CompletedSalesDetailsScreenState
                                                     MainAxisAlignment
                                                         .spaceBetween,
                                                 children: [
-                                                  Text_Widget(
-                                                    text:
-                                                        '${item.productName}(${item.quantity})',
-                                                    fontSize: font13,
-                                                  ),
-                                                  Text_Widget(
-                                                    text:
-                                                        '${item.price * item.quantity} AED',
-                                                    fontSize: font13,
-                                                  )
+                                                   Expanded(
+                                                     child: Text_Widget(
+                                                       text: item.agreementType == "FOC"
+                                                           ? '${item.productName} (${item.quantity}) Foc'
+                                                           : '${item.productName} (${item.quantity})',
+                                                       fontSize: font13,
+                                                     ),
+                                                   ),
+                                                  (item.productName.toLowerCase().contains("cooler") && item.productName.toLowerCase().contains("coupon"))
+                                                      ? const SizedBox.shrink()
+                                                      : Text_Widget(
+                                                          text:
+                                                              '${item.price * item.quantity} AED',
+                                                          fontSize: font13,
+                                                        )
                                                 ],
                                               );
                                             }),
@@ -1471,8 +1416,10 @@ class _CompletedSalesDetailsScreenState
                                                   .toLowerCase()
                                                   .contains("tissue");
 
+                                              bool isCouponCooler = item.productName.toLowerCase().contains("cooler") && item.productName.toLowerCase().contains("coupon");
                                               // Calculate price: Show price for Sale plan, tissue, or Facility (for LOST agreements)
                                               double displayPrice = 0.0;
+                                              if (isCouponCooler) { displayPrice = 0.0; } else
                                               if (summary.agreementType ==
                                                   "LOST") {
                                                 displayPrice = item.plans ==
@@ -1497,16 +1444,17 @@ class _CompletedSalesDetailsScreenState
                                                           .spaceBetween,
                                                   children: [
                                                     Text_Widget(
-                                                      text:
-                                                          '${item.productName}(${item.quantity})',
+                                                      text: item.agreementType == "FOC"
+                                                          ? '${item.productName} (${item.quantity}) Foc'
+                                                          : '${item.productName} (${item.quantity})',
                                                       fontSize: font13,
                                                     ),
-                                                    Text_Widget(
-                                                      text: displayPrice > 0
-                                                          ? '${displayPrice.toStringAsFixed(2)} AED'
-                                                          : "0 AED",
-                                                      fontSize: font13,
-                                                    )
+                                                     isCouponCooler ? const SizedBox.shrink() : Text_Widget(
+                                                       text: displayPrice > 0
+                                                           ? '${displayPrice.toStringAsFixed(2)} AED'
+                                                           : "0 AED",
+                                                       fontSize: font13,
+                                                     )
                                                   ],
                                                 ),
                                               );
@@ -1570,7 +1518,7 @@ class _CompletedSalesDetailsScreenState
                                               children: [
                                                 Text_Widget(
                                                   text:
-                                                      '${item.productName}(${item.quantity})',
+                                                      '${item.productName} (${item.quantity})',
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(
@@ -1589,169 +1537,7 @@ class _CompletedSalesDetailsScreenState
                                   thickness: 1,
                                 ),
                                 sizedBoxHT3,
-                                // // Total Section with VAT Calculation
-                                // Consumer<SalesManProvider>(
-                                //   builder: (context90, salesManPro, child) {
-                                //     // Calculate total deposit amount (NO VAT on deposits)
-                                //     // 1. Five Gallon deposits from agreement
-                                //     double fiveGallonDepositAmount = summary.fiveGallonBottle.deposit *
-                                //         summary.fiveGallonBottle.depositPrice;
-                                //     final int waterByCoupon = summary.couponCount;
-                                //     final int waterByOtherPayment = summary.filledfivegallonbottle - waterByCoupon;
-                                //
-                                //     // 2. Accessories with Deposit plan
-                                //     double accessoriesDepositAmount = summary.products.values
-                                //         .where((item) => item.plans == "Deposit")
-                                //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-                                //
-                                //     // Total deposit amount (excluded from VAT)
-                                //     double totalDepositAmount = fiveGallonDepositAmount + accessoriesDepositAmount;
-                                //
-                                //     // Get the base total
-                                //     double baseTotal = summary.agreementType == "CANCEL"
-                                //         ? summary.agreementPrice
-                                //         : summary.totalBillAmount;
-                                //
-                                //     // Exclude coupon-purchased water from payable amount (already prepaid)
-                                //     // Calculate amount for water purchased with OTHER payment methods
-                                //
-                                //     double waterAmountByOtherPayment = summary.customerPrice * waterByOtherPayment;
-                                //     print(waterAmountByOtherPayment);
-                                //     print("waterAmountByOtherPayment11");
-                                //     // Calculate products amount (pet bottles and accessories sold)
-                                //     double petBottlesAmount = summary.products.values
-                                //         .where((e) => e.productCategory == "Pet Bottles")
-                                //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-                                //
-                                //     double accessoriesSaleAmount = summary.products.values
-                                //         .where((e) => e.productCategory == "Accessories" && e.plans == "Sale")
-                                //         .fold(0.0, (sum, item) => sum + (item.price * item.quantity));
-                                //
-                                //     // ========== COUPON PRICE CALCULATION - ADDED ==========
-                                //     // Calculate total coupon price from couponDataList
-                                //     double totalCouponPrice = 0.0;
-                                //     if (summary.couponDataList.isNotEmpty) {
-                                //       try {
-                                //         summary.couponDataList.values.forEach((coupon) {
-                                //           if (coupon is CouponModel) {
-                                //             totalCouponPrice += (coupon.price * coupon.qty);
-                                //           } else {
-                                //             // Fallback: try to access as dynamic map
-                                //             try {
-                                //               final price = (coupon as dynamic).price ?? 0.0;
-                                //               final qty = (coupon as dynamic).qty ?? 0;
-                                //               totalCouponPrice += (price * qty);
-                                //             } catch (e) {
-                                //               print("Error calculating coupon price: $e");
-                                //             }
-                                //           }
-                                //         });
-                                //       } catch (e) {
-                                //         print("Error processing couponDataList: $e");
-                                //       }
-                                //     }
-                                //     print("totalCouponPrice: $totalCouponPrice");
-                                //     print("couponDataList length: ${summary.couponDataList.length}");
-                                //
-                                //     // Calculate subtotal including coupon prices
-                                //     double subtotalIncludingCoupon = waterAmountByOtherPayment + petBottlesAmount + accessoriesSaleAmount + totalCouponPrice;
-                                //
-                                //     // Taxable amount = Subtotal (including coupon) - All deposits
-                                //     double taxableAmount = subtotalIncludingCoupon - totalDepositAmount;
-                                //
-                                //     double vatAmount = 0.0;
-                                //     double finalTotal = subtotalIncludingCoupon; // Default: no VAT
-                                //
-                                //     // Calculate VAT ONLY on taxable items (excluding deposits)
-                                //     // Only for EXCLUDING customers (or empty/null tax category)
-                                //     if ((customerData.customerTaxCategory == "EXCLUDING" ||
-                                //         (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                //         taxableAmount > 0) {
-                                //       vatAmount = taxableAmount * 0.05; // 5% VAT on non-deposit items only
-                                //       finalTotal = taxableAmount + vatAmount + totalDepositAmount;
-                                //     } else {
-                                //       // If no VAT, finalTotal is subtotal + deposits
-                                //       finalTotal = subtotalIncludingCoupon + totalDepositAmount;
-                                //     }
-                                //
-                                //     return Column(
-                                //       children: [
-                                //         // Show Subtotal and VAT breakdown ONLY for EXCLUDING customers
-                                //         if ((customerData.customerTaxCategory == "EXCLUDING" ||
-                                //             (customerData.customerTaxCategory?.isEmpty ?? true)) &&
-                                //             taxableAmount > 0) ...[
-                                //           Row(
-                                //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                //             children: [
-                                //               Text_Widget(
-                                //                 text: 'Subtotal',
-                                //                 fontSize: font14,
-                                //                 fontweight: wt500,
-                                //               ),
-                                //               Text_Widget(
-                                //                 text: '${subtotalIncludingCoupon.toStringAsFixed(2)} AED',
-                                //                 fontSize: font14,
-                                //                 fontweight: wt500,
-                                //               ),
-                                //             ],
-                                //           ),
-                                //           sizedBoxHT5,
-                                //           Row(
-                                //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                //             children: [
-                                //               Text_Widget(
-                                //                 text: 'VAT (5%)',
-                                //                 fontSize: font14,
-                                //                 fontweight: wt500,
-                                //               ),
-                                //               Text_Widget(
-                                //                 text: '${summary.totalVatAmount.toStringAsFixed(2)} AED',
-                                //                 fontSize: font14,
-                                //                 fontweight: wt500,
-                                //               ),
-                                //             ],
-                                //           ),
-                                //           if (totalDepositAmount > 0) ...[
-                                //             sizedBoxHT5,
-                                //             Row(
-                                //               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                //               children: [
-                                //                 Text_Widget(
-                                //                   text: 'Deposit (No VAT)',
-                                //                   fontSize: font14,
-                                //                   fontweight: wt500,
-                                //                 ),
-                                //                 Text_Widget(
-                                //                   text: '${totalDepositAmount.toStringAsFixed(2)} AED',
-                                //                   fontSize: font14,
-                                //                   fontweight: wt500,
-                                //                 ),
-                                //               ],
-                                //             ),
-                                //           ],
-                                //           sizedBoxHT5,
-                                //         ],
-                                //         // Total - always shown
-                                //         Row(
-                                //           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                //           children: [
-                                //             Text_Widget(
-                                //               text: 'Total ',
-                                //               fontSize: font14,
-                                //               fontweight: wt600,
-                                //             ),
-                                //             Text_Widget(
-                                //               text: '${finalTotal.toStringAsFixed(2)} AED',
-                                //               fontSize: font14,
-                                //               fontweight: wt600,
-                                //             ),
-                                //           ],
-                                //         ),
-                                //       ],
-                                //     );
-                                //   },
-                                // ),
-                                // Total Section with VAT Calculation
+
                                 Consumer<SalesManProvider>(
                                   builder: (context90, salesManPro, child) {
                                     // Calculate total deposit amount (NO VAT on deposits)
@@ -2217,17 +2003,33 @@ class _CompletedSalesDetailsScreenState
                               fetchedCustomerDetails.customerId,
                             );
 
+                            final totalMFocBottle =
+                            await salesmanPro.todayBalanceMarketingFocBottles(
+                              staffRouteId.first,
+                              fetchedCustomerDetails.customerId,
+                            );
+
                             int balanceFoc =
-                                fetchedCustomerDetails.focBottlesCount! -
+                                fetchedCustomerDetails.approvedFocBottles -
                                     totalFocBottle;
+
+                            int balanceMFoc =
+                                fetchedCustomerDetails.approvedMarketingFocBottles! -
+                                    totalMFocBottle;
+
+                            print(' FOC DETAILS $balanceFoc ${fetchedCustomerDetails.focBottlesCount} $totalFocBottle');
+                            print(' MFOC DETAILS $balanceMFoc ${fetchedCustomerDetails.marketingFocBottlesCount} $totalMFocBottle');
+
                             balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
 
                             final updatedCustomerDetails =
                                 fetchedCustomerDetails.copyWith(
                               dsrBottles: balanceDsr,
                               approvedFocBottles: balanceFoc,
+                                  approvedMarketingFocBottles: balanceMFoc
                             );
 
+                            print('${updatedCustomerDetails.approvedFocBottles} KRFKRMFRKMF ');
                             salesExecutivePro.clearQrControllers();
                             salesExecutivePro
                                 .checkStockAvailable(staffRouteId.first);

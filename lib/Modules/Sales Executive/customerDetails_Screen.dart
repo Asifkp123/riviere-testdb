@@ -58,7 +58,7 @@ class CustomerDetailsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Customer Details ',
+        title: 'Customer Details',
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -735,9 +735,21 @@ class CustomerDetailsScreen extends StatelessWidget {
                           builder: (context25, customerPro, child) {
                         return InkWell(
                           onTap: () {
+
+                            DateTime day = DateTime.now();
+                            DateTime firstDate = DateTime(
+                              day.subtract(const Duration(days: 180)).year,
+                              day.subtract(const Duration(days: 180)).month,
+                              day.subtract(const Duration(days: 180)).day,
+                            );
+                            // DateTime firstDate =
+                            //     DateTime(day.year, day.month, day.day);
+                            DateTime endDate = DateTime(
+                                day.year, day.month, day.day, 23, 59, 59, 999);
+                            customerPro.defaultSalesDate(firstDate,endDate);
                             customerPro
-                                .fetchCustomerActivities(data!.customerId);
-                            callNext(CustomerDetailsActivity(), context);
+                                .fetchCustomerActivities(data!.customerId,startDate: firstDate,endDate: endDate);
+                            callNext(CustomerDetailsActivity(customerId:data!.customerId ,from: "SalesExecutive",), context);
 
                             // Navigator.push(
                             //   context,
@@ -777,12 +789,17 @@ class CustomerDetailsScreen extends StatelessWidget {
                         return InkWell(
                           onTap: () {
                             DateTime day = DateTime.now();
-                            DateTime firstDate =
-                                DateTime(day.year, day.month, day.day);
+                            DateTime firstDate = DateTime(
+                              day.subtract(const Duration(days: 180)).year,
+                              day.subtract(const Duration(days: 180)).month,
+                              day.subtract(const Duration(days: 180)).day,
+                            );
+                            // DateTime firstDate =
+                            //     DateTime(day.year, day.month, day.day);
                             DateTime endDate = DateTime(
                                 day.year, day.month, day.day, 23, 59, 59, 999);
-                            customerPro.setSalesFromDate(day);
-                            customerPro.setSalesToDate(day);
+                            customerPro.setSalesFromDate(firstDate);
+                            customerPro.setSalesToDate(endDate);
                             customerPro.fetchSalesForCustomer(
                                 data!.customerId ?? "", firstDate, endDate);
                             callNext(
@@ -1295,8 +1312,8 @@ class CustomerDetailsScreen extends StatelessWidget {
               bool isQualitySelected = selectedComplaints.contains('Quality');
               bool isServiceSelected =
                   selectedComplaints.contains('Service Issue');
-              bool isEquipmentIssueSelected =
-                  selectedComplaints.contains('Equipment Issue');
+              // bool isEquipmentIssueSelected =
+              //     selectedComplaints.contains('Equipment Issue');
               bool isSupportAgentSelected =
                   selectedComplaints.contains('Support Agent');
               bool isOtherSelected = selectedComplaints.contains('Other');
@@ -1342,8 +1359,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                               context, setState, selectedComplaints, 'Quality'),
                           _buildSelectableComplaintType(context, setState,
                               selectedComplaints, 'Service Issue'),
-                          _buildSelectableComplaintType(context, setState,
-                              selectedComplaints, 'Equipment Issue'),
+                          // _buildSelectableComplaintType(context, setState,
+                          //     selectedComplaints, 'Equipment Issue'),
                           _buildSelectableComplaintType(context, setState,
                               selectedComplaints, 'Support Agent'),
                           _buildSelectableComplaintType(context, setState,
@@ -1870,141 +1887,141 @@ class CustomerDetailsScreen extends StatelessWidget {
                         ],
                       ],
 
-                      if (isEquipmentIssueSelected) ...[
-                        sizedBoxHT10,
-                        const Text_Widget(
-                            text: 'Select Equipment Issue Type', fontSize: 11),
-                        sizedBoxHT10,
-                        InkWell(
-                          onTap: () {
-                            setState(() {
-                              selectedBottleType = 'Cooler Problems';
-                              // Clear water quality issues when toggling off
-                              if (selectedBottleType != 'Cooler Problems') {
-                                selectedCoolerProblems.clear();
-                              }
-                            });
-                          },
-                          child: Container(
-                            width: width,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              color: whiteFFFF,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Cooler Problems',
-                                  fontSize: 14,
-                                  fontweight: wt400,
-                                  color: black1111,
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  width: 16,
-                                  height: 16,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: blue3F9D,
-                                      width: 1,
-                                    ),
-                                    shape: BoxShape.circle,
-                                    color:
-                                        selectedBottleType == 'Cooler Problems'
-                                            ? blue3F9D
-                                            : Colors.transparent,
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
-                        sizedBoxHT10,
-                        InkWell(
-                          onTap: () {
-                            setState(() {
-                              selectedBottleType = 'Bottle Dispenser Issues';
-                              // Clear water quality issues when toggling off
-                              if (selectedBottleType !=
-                                  'Bottle Dispenser Issues') {
-                                selectedBottleDispenserIssue.clear();
-                              }
-                            });
-                          },
-                          child: Container(
-                            width: width,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 10),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              color: whiteFFFF,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: 'Bottle Dispenser Issues',
-                                  fontSize: 14,
-                                  fontweight: wt400,
-                                  color: black1111,
-                                ),
-                                const SizedBox(width: 8),
-                                Container(
-                                  width: 16,
-                                  height: 16,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: blue3F9D,
-                                      width: 1,
-                                    ),
-                                    shape: BoxShape.circle,
-                                    color: selectedBottleType ==
-                                            'Bottle Dispenser Issues'
-                                        ? blue3F9D
-                                        : Colors.transparent,
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        // Water Quality specific issues - only show when Water Quality is selected
-                        if (isCoolerProblemsSelected) ...[
-                          sizedBoxHT10,
-                          const Text_Widget(
-                              text: 'Select Cooler Problems', fontSize: 11),
-                          sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState,
-                              selectedCoolerProblems, 'not cooling'),
-                          sizedBoxHT10,
-                          _buildWaterQualityOption(context, setState,
-                              selectedCoolerProblems, 'leakage'),
-                        ],
-                        if (isBottleDispenserSelected) ...[
-                          sizedBoxHT10,
-                          const Text_Widget(
-                              text: 'Select Bottle Dispenser Issues',
-                              fontSize: 11),
-                          sizedBoxHT10,
-                          _buildWaterQualityOption(
-                              context,
-                              setState,
-                              selectedBottleDispenserIssue,
-                              'malfunctioning parts'),
-                          sizedBoxHT10,
-                          _buildWaterQualityOption(
-                              context,
-                              setState,
-                              selectedBottleDispenserIssue,
-                              'not dispensing water'),
-                        ],
-                      ],
+                      // if (isEquipmentIssueSelected) ...[
+                      //   sizedBoxHT10,
+                      //   const Text_Widget(
+                      //       text: 'Select Equipment Issue Type', fontSize: 11),
+                      //   sizedBoxHT10,
+                      //   InkWell(
+                      //     onTap: () {
+                      //       setState(() {
+                      //         selectedBottleType = 'Cooler Problems';
+                      //         // Clear water quality issues when toggling off
+                      //         if (selectedBottleType != 'Cooler Problems') {
+                      //           selectedCoolerProblems.clear();
+                      //         }
+                      //       });
+                      //     },
+                      //     child: Container(
+                      //       width: width,
+                      //       padding: const EdgeInsets.symmetric(
+                      //           horizontal: 10, vertical: 10),
+                      //       decoration: BoxDecoration(
+                      //         borderRadius: BorderRadius.circular(14),
+                      //         color: whiteFFFF,
+                      //       ),
+                      //       child: Row(
+                      //         mainAxisSize: MainAxisSize.min,
+                      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //         children: [
+                      //           Text_Widget(
+                      //             text: 'Cooler Problems',
+                      //             fontSize: 14,
+                      //             fontweight: wt400,
+                      //             color: black1111,
+                      //           ),
+                      //           const SizedBox(width: 8),
+                      //           Container(
+                      //             width: 16,
+                      //             height: 16,
+                      //             decoration: BoxDecoration(
+                      //               border: Border.all(
+                      //                 color: blue3F9D,
+                      //                 width: 1,
+                      //               ),
+                      //               shape: BoxShape.circle,
+                      //               color:
+                      //                   selectedBottleType == 'Cooler Problems'
+                      //                       ? blue3F9D
+                      //                       : Colors.transparent,
+                      //             ),
+                      //           )
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ),
+                      //   sizedBoxHT10,
+                      //   InkWell(
+                      //     onTap: () {
+                      //       setState(() {
+                      //         selectedBottleType = 'Bottle Dispenser Issues';
+                      //         // Clear water quality issues when toggling off
+                      //         if (selectedBottleType !=
+                      //             'Bottle Dispenser Issues') {
+                      //           selectedBottleDispenserIssue.clear();
+                      //         }
+                      //       });
+                      //     },
+                      //     child: Container(
+                      //       width: width,
+                      //       padding: const EdgeInsets.symmetric(
+                      //           horizontal: 10, vertical: 10),
+                      //       decoration: BoxDecoration(
+                      //         borderRadius: BorderRadius.circular(14),
+                      //         color: whiteFFFF,
+                      //       ),
+                      //       child: Row(
+                      //         mainAxisSize: MainAxisSize.min,
+                      //         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      //         children: [
+                      //           Text_Widget(
+                      //             text: 'Bottle Dispenser Issues',
+                      //             fontSize: 14,
+                      //             fontweight: wt400,
+                      //             color: black1111,
+                      //           ),
+                      //           const SizedBox(width: 8),
+                      //           Container(
+                      //             width: 16,
+                      //             height: 16,
+                      //             decoration: BoxDecoration(
+                      //               border: Border.all(
+                      //                 color: blue3F9D,
+                      //                 width: 1,
+                      //               ),
+                      //               shape: BoxShape.circle,
+                      //               color: selectedBottleType ==
+                      //                       'Bottle Dispenser Issues'
+                      //                   ? blue3F9D
+                      //                   : Colors.transparent,
+                      //             ),
+                      //           )
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ),
+                      //
+                      //   // Water Quality specific issues - only show when Water Quality is selected
+                      //   if (isCoolerProblemsSelected) ...[
+                      //     sizedBoxHT10,
+                      //     const Text_Widget(
+                      //         text: 'Select Cooler Problems', fontSize: 11),
+                      //     sizedBoxHT10,
+                      //     _buildWaterQualityOption(context, setState,
+                      //         selectedCoolerProblems, 'not cooling'),
+                      //     sizedBoxHT10,
+                      //     _buildWaterQualityOption(context, setState,
+                      //         selectedCoolerProblems, 'leakage'),
+                      //   ],
+                      //   if (isBottleDispenserSelected) ...[
+                      //     sizedBoxHT10,
+                      //     const Text_Widget(
+                      //         text: 'Select Bottle Dispenser Issues',
+                      //         fontSize: 11),
+                      //     sizedBoxHT10,
+                      //     _buildWaterQualityOption(
+                      //         context,
+                      //         setState,
+                      //         selectedBottleDispenserIssue,
+                      //         'malfunctioning parts'),
+                      //     sizedBoxHT10,
+                      //     _buildWaterQualityOption(
+                      //         context,
+                      //         setState,
+                      //         selectedBottleDispenserIssue,
+                      //         'not dispensing water'),
+                      //   ],
+                      // ],
 
                       if (isSupportAgentSelected) ...[
                         sizedBoxHT10,

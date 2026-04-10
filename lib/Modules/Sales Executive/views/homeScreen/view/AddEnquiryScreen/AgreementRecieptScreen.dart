@@ -146,51 +146,15 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
     print( widget.customerData.creditCustomerStatus == "PENDING"||widget.customerData.creditCustomerStatus == ""?"true":"false");
     print(widget.customerData.creditCustomerStatus);
     print("widget.customerData.creditCustomerStatus");
-    
-    // Filter logic: Show FOC/M-FOC items and hide the regular "Water" item
-    // final List<Map<String, dynamic>> filteredItems = widget.items.where((item) {
-    //   final name = (item['name'] ?? '').toString().toLowerCase();
-    //
-    //   // If it's FOC or M-FOC, show it
-    //   bool isFocType = name.contains('foc') || name.startsWith('m-foc');
-    //   if (isFocType) return true;
-    //
-    //   // If it's the regular literal "Water" item, hide it
-    //   if (name == 'water') return false;
-    //
-    //   // Keep everything else (Accessories, Deposits, etc.)
-    //   return true;
-    // }).toList();
 
-    // Calculate filtered total amount for display consistency
-    // final double filteredTotalAmount = filteredItems.fold<double>(0.0, (sum, item) {
-    //   double quantity = (item['quantity'] is num)
-    //       ? item['quantity'].toDouble()
-    //       : double.tryParse(item['quantity'].toString()) ?? 0;
-    //   double rate = (item['rate'] is num)
-    //       ? item['rate'].toDouble()
-    //       : double.tryParse(item['rate'].toString()) ?? 0;
-    //
-    //   double unitPrice;
-    //   if (widget.customerData.customerTaxCategory == "INCLUDING") {
-    //     unitPrice = rate / 1.05;
-    //   } else {
-    //     unitPrice = rate;
-    //   }
-    //
-    //   double grossAmount = quantity * unitPrice;
-    //   double vatAmount = grossAmount * 0.05;
-    //   return sum + (grossAmount + vatAmount);
-    // });
-
-    // 🔍 DEBUG PRINTS
     print("🔍 DEBUG AgreementRecieptScreen build:");
     print("   selectedIndex: ${provider.selectedIndex}");
     print("   isAccessoryGenerated: ${provider.isAccessoryGenerated}");
     print("   agreementItems.length: ${widget.agreementItems.length}");
+    print("ITEMSdasdasd: ${widget.items}");
     // print("   filteredItems.length: ${filteredItems.length} (from ${widget.items.length})");
     // print("   filteredTotalAmount: $filteredTotalAmount");
-    
+
     return PopScope(
       canPop: false,
       child: Consumer<ServiceAgreementProviderForSE>(
@@ -363,7 +327,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                 ),
                                               ),
                                               Text(
-                                                'TRN: 100264623800003',
+                                                'TRN: 100264623800SSS003',
                                                 style:
                                                 GoogleFonts.inter(
                                                   fontSize: 8,
@@ -853,6 +817,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                 double qty = (item['quantity'] is num)
                                                                     ? item['quantity'].toDouble()
                                                                     : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                if ((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                                    (item['type'] ?? '').toString().toLowerCase() == 'deposit') return false;
                                                                 return qty > 0;
                                                               }).toList().asMap().entries.map((entry) {
                                                                 int index = entry.key;
@@ -1000,7 +966,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                   DataCell(Text('')),
                                                                   DataCell(
                                                                     Text(
-                                                                      widget.items.fold<double>(0.0, (sum, item) {
+                                                                      widget.items.where((item) =>
+                                                                      !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                      ).fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
                                                                             : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -1029,7 +998,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                   DataCell(Text('')),
                                                                   DataCell(
                                                                     Text(
-                                                                      widget.items.fold<double>(0.0, (sum, item) {
+                                                                      widget.items.where((item) =>
+                                                                      !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                      ).fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
                                                                             : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -1058,7 +1030,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                   ),
                                                                   DataCell(
                                                                     Text(
-                                                                      widget.items.fold<double>(0.0, (sum, item) {
+                                                                      widget.items.where((item) =>
+                                                                      !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                      ).fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
                                                                             : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -1136,7 +1111,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                               TextSpan(
 
                                                                 text:
-                                                                widget.items.fold<double>(0.0, (sum, item) {
+                                                                widget.items.where((item) =>
+                                                                !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                                    (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                ).fold<double>(0.0, (sum, item) {
                                                                   double quantity = (item['quantity'] is num)
                                                                       ? item['quantity'].toDouble()
                                                                       : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -1784,6 +1762,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                 double qty = (item['quantity'] is num)
                                                                     ? item['quantity'].toDouble()
                                                                     : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                                if ((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                                    (item['type'] ?? '').toString().toLowerCase() == 'deposit') return false;
                                                                 return qty > 0;
                                                               }).toList().asMap().entries.map((entry) {
                                                                 int index = entry.key;
@@ -2452,7 +2432,10 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                           ),
                                                           TextSpan(
                                                             text:
-                                                            widget.items.fold<double>(0.0, (sum, item) {
+                                                            widget.items.where((item) =>
+                                                            !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                                                (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                            ).fold<double>(0.0, (sum, item) {
                                                               double quantity = (item['quantity'] is num)
                                                                   ? item['quantity'].toDouble()
                                                                   : double.tryParse(item['quantity'].toString()) ?? 0;
@@ -2594,10 +2577,18 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                   (item['quantity'] is num
                                       ? item['quantity'].toDouble()
                                       : double.tryParse(item['quantity'].toString()) ?? 0) > 0);
+                                  // final List<Map<String, dynamic>> filteredItems = widget.items.where((item) {
+                                  //   double qty = (item['quantity'] is num)
+                                  //       ? item['quantity'].toDouble()
+                                  //       : double.tryParse(item['quantity'].toString()) ?? 0;
+                                  //   return qty > 0;
+                                  // }).toList();
                                   final List<Map<String, dynamic>> filteredItems = widget.items.where((item) {
                                     double qty = (item['quantity'] is num)
                                         ? item['quantity'].toDouble()
                                         : double.tryParse(item['quantity'].toString()) ?? 0;
+                                    if ((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
+                                        (item['type'] ?? '').toString().toLowerCase() == 'deposit') return false;
                                     return qty > 0;
                                   }).toList();
                                   if(seProvider.isAccessoryGenerated && hasInvoiceItems){
@@ -3323,18 +3314,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                                     maxLines: 1,
                                   ),
                                 ),
-                                // DataCell(
-                                //   Text(
-                                //     '--',
-                                //     textAlign: TextAlign.center,
-                                //     style: GoogleFonts.inter(
-                                //       fontSize: 7,
-                                //       color: Colors.black,
-                                //       fontWeight: FontWeight.w500,
-                                //     ),
-                                //     maxLines: 1,
-                                //   ),
-                                // ),
+
                                 DataCell(
                                   Text(
                                     item['type'],

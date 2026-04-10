@@ -89,7 +89,7 @@ class PaginationWidget extends StatelessWidget {
                 InkWell(
                   onTap: () {
                     if (currentPage > 1) {
-                      val.fetchPreviousActivity();
+                      val.fetchActivityAtPage(currentPage - 2, mappedType);
                     }
                   },
                   child: Icon(
@@ -113,7 +113,7 @@ class PaginationWidget extends StatelessWidget {
                   onTap: val.isFetching || currentPage >= totalPages
                       ? null
                       : () {
-                    val.fetchNextActivity(mappedType);
+                    val.fetchActivityAtPage(currentPage , mappedType);
                   },
                   child: Icon(
                     Icons.arrow_forward_ios_outlined,

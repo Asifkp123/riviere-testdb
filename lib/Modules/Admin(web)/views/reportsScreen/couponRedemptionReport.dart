@@ -24,14 +24,10 @@ import '../../models/coupon_redemption_model.dart';
 class CouponRedemptionReport extends StatelessWidget {
   CouponRedemptionReport({super.key});
 
-  List<String> generateRoutes() {
-    return List.generate(
-      55,
-      (index) => 'Route-${101 + index}',
-    );
-  }
+
 
   List<String> headingsForCustomerConsumption = [
+    'Sl',
     'Region',
     'Route',
    
@@ -74,205 +70,159 @@ class CouponRedemptionReport extends StatelessWidget {
       );
     }
 
-    return SizedBox(
+    final List<double> colWidths = [];
+    for (var col in columns) {
+      if (col == 'Sl')
+        colWidths.add(60);
+      else if (col == 'Customer Name')
+        colWidths.add(200);
+      else if (col == 'Customer Type' || col == 'Customer Phone' || col == 'Coupon Book Code' || col == 'Redeemed Coupons')
+        colWidths.add(160);
+      else
+        colWidths.add(140);
+    }
+
+    double totalWidth =
+        colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                dataRowMinHeight: 48,
-                dataRowMaxHeight: double.infinity,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              columns: columns
-                  .map(
-                    (column) => DataColumn(
-                  label: Text(
-                    column,
-                    style: const TextStyle(
-                      color: black1111,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                    ),
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
                   ),
                 ),
-              )
-                  .toList(),
-              rows: List.generate(rows.length, (index) {
-
-                final model = rows[index];
-
-                return DataRow(
-                  color: MaterialStateProperty.all(
-                    index.isEven ? Colors.white : whiteF5F5,
-                  ),
-                  cells: [
-
-                    /// Region
-                    DataCell(Text(model.region, style: tableTextStyle)),
-
-                    /// Route
-                    DataCell(Text(model.route, style: tableTextStyle)),
-
-                    /// Customer Name
-                    DataCell(Text(model.customerCategory, style: tableTextStyle)),
-
-                    /// Customer Phone
-                    DataCell(Text(model.customerName, style: tableTextStyle)),
-                    DataCell(Text(model.customerId, style: tableTextStyle)),
-                    DataCell(Text(model.customerPhone, style: tableTextStyle)),
-
-                    /// Coupon Name
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: model.coupons.map((c) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text(
-                              c.couponName,
-                              style: tableTextStyle,
-                            ),
-                          );
-                        }).toList(),
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right:
+                              const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0
+                              ? const BorderSide(
+                                  color: Colors.white, width: 1.5)
+                              : BorderSide.none,
+                        ),
                       ),
-                    ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(columns[index],
+                          style: GoogleFonts.poppins(
+                              color: black1111,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14)),
+                    );
+                  }),
+                ),
+              ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (context, index) {
+                    final model = rows[index];
+                    final rowColor = index.isEven ? clFFFFFF : whiteF5F5;
 
-                    /// Redeemed Count
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: model.coupons.map((c) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            child: Text(
-                              c.redeemedCount.toString(),
-                              style: tableTextStyle,
-                            ),
-                          );
-                        }).toList(),
+                    return IntrinsicHeight(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: const Border(
+                            bottom: BorderSide(color: Colors.white, width: 1.5),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            _buildCellContainer(colWidths[0] + 20, 0, SelectableText(model.serialNumber.toString(), style: tableTextStyle)),
+                            _buildCellContainer(colWidths[1] + 20, 1, SelectableText(model.region, style: tableTextStyle)),
+                            _buildCellContainer(colWidths[2] + 20, 2, SelectableText(model.route, style: tableTextStyle)),
+                            _buildCellContainer(colWidths[3] + 20, 3, SelectableText(model.customerCategory, style: tableTextStyle)),
+                            _buildCellContainer(colWidths[4] + 20, 4, SelectableText(model.customerName, style: tableTextStyle)),
+                            _buildCellContainer(colWidths[5] + 20, 5, SelectableText(model.customerId, style: tableTextStyle)),
+                            _buildCellContainer(colWidths[6] + 20, 6, SelectableText(model.customerPhone, style: tableTextStyle)),
+                            _buildCellContainer(colWidths[7] + 20, 7, Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: model.coupons.map((c) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                  child: SelectableText(
+                                    getCouponShortName(c.couponName),
+                                    style: tableTextStyle,
+                                  ),
+                                );
+                              }).toList(),
+                            )),
+                            _buildCellContainer(colWidths[8] + 20, 8, Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: model.coupons.map((c) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 4),
+                                  child: SelectableText(
+                                    c.redeemedCount.toString(),
+                                    style: tableTextStyle,
+                                  ),
+                                );
+                              }).toList(),
+                            )),
+                          ],
+                        ),
                       ),
-                    ),
-
-
-
-
-                  ],
-                );
-              }),
-            ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-  // Widget _buildDataTable(
-  //     List<String> columns, List<List<String>> rows, BuildContext context) {
-  //   final paginationProvider = Provider.of<PaginationProvider>(context);
-  //   final paginatedRows = paginationProvider.getPaginatedData(rows);
-  //
-  //   final startIndex =
-  //       (paginationProvider.currentPage - 1) * paginationProvider.itemsPerPage;
-  //
-  //   return SizedBox(
-  //     width: double.infinity,
-  //     child: SingleChildScrollView(
-  //       scrollDirection: Axis.horizontal,
-  //       child: ConstrainedBox(
-  //         constraints:
-  //             BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-  //         child: Theme(
-  //           data: Theme.of(context).copyWith(
-  //             dataTableTheme: DataTableThemeData(
-  //               headingTextStyle: const TextStyle(
-  //                 fontSize: 14,
-  //                 fontWeight: FontWeight.w500,
-  //                 color: Colors.white,
-  //               ),
-  //               dataTextStyle: const TextStyle(fontSize: 14),
-  //               horizontalMargin: 12,
-  //               columnSpacing: 20,
-  //               dividerThickness: 0.5,
-  //               headingRowColor: MaterialStateProperty.all(blueF3FF),
-  //             ),
-  //           ),
-  //           child: DataTable(
-  //             border: TableBorder.all(
-  //               color: Colors.white,
-  //               width: 1.5,
-  //             ),
-  //             decoration: const BoxDecoration(
-  //               color: Colors.white,
-  //             ),
-  //             columns: [
-  //               const DataColumn(
-  //                 label: Text(
-  //                   'SL',
-  //                   style: TextStyle(
-  //                       color: black1111,
-  //                       fontSize: 14,
-  //                       fontWeight: FontWeight.w600),
-  //                 ),
-  //               ),
-  //               ...columns.map((column) => DataColumn(
-  //                     label: Text(
-  //                       column,
-  //                       style: const TextStyle(
-  //                           color: black1111,
-  //                           fontSize: 14,
-  //                           fontWeight: FontWeight.w600),
-  //                     ),
-  //                   )),
-  //             ],
-  //             rows: List.generate(
-  //               paginatedRows.length,
-  //               (index) => DataRow(
-  //                 color: MaterialStateProperty.all(
-  //                   index.isEven ? Colors.white : whiteF5F5,
-  //                 ),
-  //                 cells: [
-  //                   DataCell(Text(
-  //                     '${startIndex + index + 1}',
-  //                     style: const TextStyle(
-  //                         color: Color(0xFF545454),
-  //                         fontSize: 14,
-  //                         fontWeight: FontWeight.w600),
-  //                   )),
-  //                   ...paginatedRows[index].map((cell) => DataCell(Text(
-  //                         cell,
-  //                         style: const TextStyle(
-  //                             color: Color(0xFF545454),
-  //                             fontSize: 14,
-  //                             fontWeight: FontWeight.w600),
-  //                       ))),
-  //                 ],
-  //               ),
-  //             ),
-  //           ),
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
+
+  Widget _buildCellContainer(double width, int index, Widget child) {
+    return Container(
+      width: width,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Colors.white, width: 1.5),
+          left: index == 0
+              ? const BorderSide(color: Colors.white, width: 1.5)
+              : BorderSide.none,
+        ),
+      ),
+      alignment: Alignment.centerLeft,
+      child: child,
+    );
+  }
+  String getCouponShortName(String name) {
+    if (name.isEmpty) return "";
+
+    String trimmed = name.trim();
+
+    if (RegExp(r'^[0-9]').hasMatch(trimmed)) {
+      // starts with number → take last letter
+      return trimmed[trimmed.length - 1].toUpperCase();
+    } else {
+      // starts with alphabet → take first letter
+      return trimmed[0].toUpperCase();
+    }
+  }
 
 
   @override
@@ -285,7 +235,7 @@ class CouponRedemptionReport extends StatelessWidget {
       body: Consumer<AdminWebProvider>(
         builder: (context, filterProvider, child) {
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -338,14 +288,13 @@ class CouponRedemptionReport extends StatelessWidget {
               // Filter Chips
 
               Expanded(
-                 child: SingleChildScrollView(
-                  child: Container(  decoration: const BoxDecoration(
+                child: Container(
+                  decoration: const BoxDecoration(
                     color: clFFFFFF,
-
                   ),
-                    child: Column(
-                      children: [
-                        Consumer2<ReportsProvider,AdminProvider>(
+                  child: Column(
+                    children: [
+                      Consumer2<ReportsProvider,AdminProvider>(
                           builder: (ctx,repPro,adminPro,child) {
                             return Padding(
                               padding: const EdgeInsets.symmetric(
@@ -490,20 +439,21 @@ class CouponRedemptionReport extends StatelessWidget {
 
 
                         // Data Table
-                        Consumer<ReportsProvider>(
-                            builder: (ctx,v,child) {
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                child: _buildDataTable(headingsForCustomerConsumption,
-                                    v.filterCouponRedemptionReportList, context),
-                              );
-                            }
+                        Expanded(
+                          child: Consumer<ReportsProvider>(
+                              builder: (ctx,v,child) {
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                  child: _buildDataTable(headingsForCustomerConsumption,
+                                      v.filterCouponRedemptionReportList, context),
+                                );
+                              }
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                                   ),
-               ),
+                ),
+              ),
               Consumer<ReportsProvider>(
                   builder: (context,va,child) {
                     return Padding(

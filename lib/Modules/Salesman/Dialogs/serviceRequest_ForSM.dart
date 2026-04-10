@@ -354,23 +354,31 @@ void showServiceRequestForSMDialog(
                                 ? const Center(child: CircularProgressIndicator())
                                 : PrimaryButton_Widget(
                               onPressed: () async {
+                                print('✅ Button Pressed!');
+
                                 if (_formKey.currentState!.validate()) {
-                                  if( pro.serviceRequestPhotoFile != null){
-                                    pro. setSubmittingRequest(true);
+                                  if (pro.serviceRequestPhotoFile != null) {
+                                    print('📸 Photo found, submitting...');
+                                    pro.setSubmittingRequest(true);
                                     String key = DateTime.now().microsecondsSinceEpoch.toString();
                                     await pro.addServiceRequestSalesman(
                                         context,
                                         customerId,
                                         customerName,
                                         customerPhone,
-                                        customerType,customerRoute,salesmanName,key,customerData
+                                        customerType,
+                                        customerRoute,
+                                        salesmanName,
+                                        key,
+                                        customerData
                                     );
-                                  }else{
+                                    print('✅ Request submitted successfully!');
+                                  } else {
+                                    print('❌ No photo selected');
                                     showSnackbar(context, 'Please upload a photo');
                                   }
-
-
-                                  // Removed finish(context) as it's not standard; dialog is popped in provider
+                                } else {
+                                  print('❌ Form validation failed');
                                 }
                               },
                               text: 'Submit',

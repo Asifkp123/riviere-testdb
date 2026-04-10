@@ -1058,6 +1058,17 @@ print("Adding stock transfer for staff type: $staffType");
               }
 
               unloadedProducts.add(productData);
+            }else if (product['productCategory'] == 'Service') {
+              var productData = {
+                'productName': product['productName'],
+                'productCategory': 'Service',
+                'productId': product['productId'] ?? '',
+                'quantity': product['quantity'],
+                'transferType': 'UNLOADED',
+                'transferId': '',
+              };
+
+              unloadedProducts.add(productData);
             }
             else if (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
                 product['productCategory'] == 'Empty Gallon Damage Bottle') {
@@ -6072,9 +6083,16 @@ print("Adding stock transfer for staff type: $staffType");
         final int foc = (data["FOC_BOTTLES"] ?? 0).toInt();
         final int mfoc = (data["M_FOC_BOTTLES"] ?? 0).toInt();
         final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final String taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+        final double fiveGallonVat =
+        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+
 
         final int netFilled = filled - coupon;
-        double waterLineAmount = netFilled * waterPrice;
+        // double waterLineAmount = netFilled * waterPrice;
+        double waterLineAmount = (taxCategory == "EXCLUDING" && fiveGallonVat > 0)
+            ? fiveGallonVat
+            : netFilled * waterPrice;
 
 // Total = paid + foc + mfoc all under one entry
         final int totalWaterQty = netFilled + foc + mfoc;
@@ -6149,11 +6167,16 @@ print("Adding stock transfer for staff type: $staffType");
           products.forEach((key, value) {
             if (value is Map<String, dynamic>) {
               String? type = value['AGREEMENT_TYPE']?.toString();
+              final double vatAmount =
+              (value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+              final String taxCategory =
+              (data["TAX_CATEGORY"] ?? "").toString();
               if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
                 String productName = value['NAME']?.toString().trim() ?? key;
                 int quantity = value['QUANTITY'] ?? 0;
                 String plan = value['PLAN']?.toString() ?? "";
                 double price = (value['PRICE'] ?? 0).toDouble();
+                final int petfoc = (value["FOC_QUANTITY"] ?? 0).toInt();
                 if (quantity > 0) {
                   productData.putIfAbsent(productName, () => {
                     'totalQuantity': 0,
@@ -6162,14 +6185,19 @@ print("Adding stock transfer for staff type: $staffType");
                     'totalAmount': 0.0,
                   });
                   // Total count
-                  productData[productName]!['totalQuantity'] += quantity;
+                  productData[productName]!['totalQuantity'] += (quantity + petfoc);
                   double itemTotal = 0.0;
                   if (plan == "Facility") {
-                    productData[productName]!['facilityQuantity'] += quantity;
+                    productData[productName]!['facilityQuantity'] += (quantity + petfoc);
                     itemTotal = 0.0;
                   } else {
                     productData[productName]!['normalQuantity'] += quantity;
-                    itemTotal = quantity * price;
+                    productData[productName]!['facilityQuantity'] += petfoc;
+
+                    // itemTotal = quantity * price;
+                    itemTotal = (taxCategory == "EXCLUDING" && vatAmount > 0)
+                        ? vatAmount
+                        : quantity * price;
                   }
 
                   productData[productName]!['totalAmount'] += itemTotal;
@@ -6303,12 +6331,14 @@ print("Adding stock transfer for staff type: $staffType");
   List<ProductStock> petBottleStockList = [];
   List<ProductStock> accessoryStockList = [];
   List<ProductStock> otherStockList = [];
+  List<ProductStock> serviceStockList = [];
   int totalFilledCount = 0;
   int totalEmptyCountt = 0;
   Future<bool> fetchRouteStocks(String routeId,String routeNumber) async {
     petBottleStockList.clear();
     accessoryStockList.clear();
     otherStockList.clear();
+    serviceStockList.clear();
     totalFilledCount = 0;
     totalEmptyCountt = 0;
 print("kksksksksks");
@@ -6374,6 +6404,9 @@ print("kksksksksks");
               otherStockList.add(product);
               print("Others list add");
               break;
+            case "Service":
+              serviceStockList.add(product);
+              break;
             case "Five Gallon Bottle":
               if (productName.contains("Filled")) {
                 totalFilledCount += stock;
@@ -6401,6 +6434,7 @@ print("kksksksksks");
       petBottleStockList = petBottleStockList;
       accessoryStockList = accessoryStockList;
       otherStockList = otherStockList;
+      serviceStockList = serviceStockList;
       notifyListeners();
       return true;
 
@@ -7824,7 +7858,7 @@ bool isDashLoading = false;
   Map<String, Map<String, dynamic>> accessoriesData = {};
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
-
+  Map<String, Map<String, dynamic>> serviceData = {};
   StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
   StreamSubscription<QuerySnapshot>? productsStockSubscription;
   Future<void> fetchCurrentStockStatus() async {
@@ -7889,6 +7923,7 @@ bool isDashLoading = false;
       petBottlesData.clear();
       accessoriesData.clear();
       othersData.clear();
+      serviceData.clear();
 
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
@@ -7913,6 +7948,8 @@ bool isDashLoading = false;
           accessoriesData[productId] = productInfo;
         } else if (productCategory == "Others") {
           othersData[productId] = productInfo;
+        } else if (productCategory == "Service") {
+          serviceData[productId] = productInfo;
         }
       }
 

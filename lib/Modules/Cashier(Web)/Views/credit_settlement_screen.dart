@@ -1356,11 +1356,11 @@ class CreditSettlementScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 8),
-                          if (provider.filterStartDate != null ||
-                              provider.creditSearchController.text.isNotEmpty)
+                          // if (provider.filterStartDate != null ||
+                          //     provider.creditSearchController.text.isNotEmpty)
                             IconButton(
                               onPressed: () => provider.clearFilters(),
-                              icon: Icon(Icons.clear, color: grey5454),
+                              icon: Icon(Icons.refresh, color: Colors.blue),
                               tooltip: "Clear Filters",
                             ),
                         ],
@@ -3274,7 +3274,7 @@ class CreditSettlementScreen extends StatelessWidget {
 class CreditSheet extends StatefulWidget {
   final String regionId;
   final String from;
-  const CreditSheet({super.key, required this.regionId, required this.from});
+  const  CreditSheet({super.key, required this.regionId, required this.from});
 
   @override
   State<CreditSheet> createState() => _CreditSheetState();
@@ -3287,8 +3287,8 @@ class _CreditSheetState extends State<CreditSheet> {
   @override
   void initState() {
     super.initState();
-    fromDate = DateTime.now();
-    toDate = DateTime.now();
+    fromDate = null;
+    toDate = null;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
@@ -3296,14 +3296,11 @@ class _CreditSheetState extends State<CreditSheet> {
   }
 
   Future<void> _loadData() async {
-    if (widget.regionId.isNotEmpty &&
-        fromDate != null &&
-        toDate != null &&
-        mounted) {
+    if (widget.regionId.isNotEmpty && mounted) {
       await context.read<CashierProvider>().fetchCreditSheetData(
             widget.regionId,
-            fromDate!,
-            toDate!,
+            fromDate,
+            toDate,
           );
     }
   }
@@ -3454,16 +3451,10 @@ class _CreditSheetState extends State<CreditSheet> {
                   return GestureDetector(
                     onTap: provider.isDownloadingPdf
                         ? null
-                        :  () {
-                    if (fromDate != null && toDate != null) {
-                      context
-                          .read<CashierProvider>()
-                          .downloadCreditSheetAsPDF(context, fromDate!, toDate!);
-                    } else {
-                      context.read<CashierProvider>().downloadCreditSheetAsPDF(
-                          context, DateTime.now(), DateTime.now());
-                    }
-                  },
+                        : () {
+                            context.read<CashierProvider>().downloadCreditSheetAsPDF(
+                                context, fromDate, toDate);
+                          },
                   child:  provider.isDownloadingPdf?CircularProgressIndicator(color: Colors.blue,):
                   Container(
                     width: 44,
@@ -3493,12 +3484,14 @@ class _CreditSheetState extends State<CreditSheet> {
             Consumer<CashierProvider>(
                 builder: (context, provider, child) {
                 return GestureDetector(
-                  onTap: context.watch<CashierProvider>().isDownloadingExcel
-                      ? null
-                      : () {
-                    context.read<CashierProvider>()
-                        .downloadCreditSheetAsExcel(context, fromDate!, toDate!);
-                  },
+                    onTap: context.watch<CashierProvider>().isDownloadingExcel
+                        ? null
+                        : () {
+                            context
+                                .read<CashierProvider>()
+                                .downloadCreditSheetAsExcel(
+                                    context, fromDate, toDate);
+                          },
                   child: provider.isDownloadingExcel?CircularProgressIndicator(color: Colors.blue,):
                   Container(
                     width: 44,
@@ -3547,7 +3540,7 @@ class _CreditSheetState extends State<CreditSheet> {
                         Text(
                           fromDate != null && toDate != null
                               ? '${DateFormat('dd/MM/yy').format(fromDate!)} - ${DateFormat('dd/MM/yy').format(toDate!)}'
-                              : 'Select Date',
+                              : 'Overall History',
                           style: GoogleFonts.poppins(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -3567,8 +3560,8 @@ class _CreditSheetState extends State<CreditSheet> {
               icon: const Icon(Icons.refresh, color: black1111),
               onPressed: () async {
                 setState(() {
-                  fromDate = DateTime.now();
-                  toDate = DateTime.now();
+                  fromDate = null;
+                  toDate = null;
                 });
                 await _loadData();
               },

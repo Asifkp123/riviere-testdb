@@ -65,6 +65,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../Constants/myColors.dart';
@@ -79,27 +80,30 @@ class ServiceTechProvider with ChangeNotifier {
   final TextEditingController selectedDateController = TextEditingController();
   final TextEditingController selectedTimeController = TextEditingController();
 
-  clearEstimateDateTime(){
+  clearEstimateDateTime() {
     selectedDateController.clear();
     selectedTimeController.clear();
     notifyListeners();
   }
 
   DateTime get selectedDate => _selectedDate;
-  TimeOfDay get selectedTime =>_selectedTime;
+  TimeOfDay get selectedTime => _selectedTime;
 
-  Future<void> selectDate(BuildContext context,String fromWhere) async {
-
+  Future<void> selectDate(BuildContext context, String fromWhere) async {
     final DateTime? picked = await showDatePicker(
       context: context,
       // initialDate: selectedDate,
-      initialDate: fromWhere=="Postponed"?DateTime.now().add(const Duration(days: 1)):DateTime.now(),
+      initialDate: fromWhere == "Postponed"
+          ? DateTime.now().add(const Duration(days: 1))
+          : DateTime.now(),
       lastDate: DateTime(2200),
-      firstDate:fromWhere=="Postponed"?DateTime.now().add(const Duration(days: 1)):DateTime.now(),
+      firstDate: fromWhere == "Postponed"
+          ? DateTime.now().add(const Duration(days: 1))
+          : DateTime.now(),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme:const ColorScheme.light(primary: blue3F9D),
+            colorScheme: const ColorScheme.light(primary: blue3F9D),
           ),
           child: child!,
         );
@@ -124,8 +128,6 @@ class ServiceTechProvider with ChangeNotifier {
   //     notifyListeners();
   //   }
   // }
-
-
 
   Future<void> selectTime(BuildContext context) async {
     final TimeOfDay nowTime = TimeOfDay.now();
@@ -169,21 +171,21 @@ class ServiceTechProvider with ChangeNotifier {
     }
   }
 
-
   fetchEstimateDateTime(ServiceRequestSalesMan request) {
     final DateTime inProgressDate = (request.serviceDate).toDate();
-    selectedDateController.text = DateFormat('dd-MM-yyyy').format(inProgressDate);
+    selectedDateController.text =
+        DateFormat('dd-MM-yyyy').format(inProgressDate);
     selectedTimeController.text = DateFormat('hh:mm a').format(inProgressDate);
     notifyListeners();
   }
 
   Future<void> updateServicePendingDate(
-      String fromWhere,
-      String serialNumber,
-      String requestId,
-      DateTime updatedDateTime,
-      Servicerequestcontrollers servReqPro, // pass provider
-      ) async {
+    String fromWhere,
+    String serialNumber,
+    String requestId,
+    DateTime updatedDateTime,
+    Servicerequestcontrollers servReqPro, // pass provider
+  ) async {
     try {
       // --- Step 1: Update local list first ---
       int index = servReqPro.allServiceRequests
@@ -198,7 +200,7 @@ class ServiceTechProvider with ChangeNotifier {
               Timestamp.fromDate(updatedDateTime);
         }
 
-       notifyListeners();
+        notifyListeners();
       }
 
       await FirebaseFirestore.instance
@@ -278,7 +280,7 @@ class ServiceTechProvider with ChangeNotifier {
   void setCategoryForServiceTechCategory(String category) {
     _selectedCategoryForServiceTech = category;
     _selectedCategoryForServiceTechPageIndex =
-    category == 'Facility' ? 0 : 1;          // keep index in sync
+        category == 'Facility' ? 0 : 1; // keep index in sync
     notifyListeners();
   }
 
@@ -380,5 +382,374 @@ class ServiceTechProvider with ChangeNotifier {
     } catch (e) {
       print('Error: $e');
     }
+  }
+
+////////////Mark Damage/////////////////////
+  ///
+  bool _isDamageMarked = false;
+  bool get isDamageMarked => _isDamageMarked;
+
+  final TextEditingController damageReasonController = TextEditingController();
+
+  void toggleMarkDamage() {
+    _isDamageMarked = !_isDamageMarked;
+    if (!_isDamageMarked) {
+      damageReasonController.clear();
+    }
+    notifyListeners();
+  }
+
+  void setDamageMarked(bool value) {
+    _isDamageMarked = value;
+    notifyListeners();
+  }
+
+  bool _isDamageSubmitting = false;
+  bool get isDamageSubmitting => _isDamageSubmitting;
+
+  void setDamageSubmitting(bool value) {
+    _isDamageSubmitting = value;
+    notifyListeners();
+  }
+
+  /// ── Fields ──
+  List<techProductModel> sparePartsList = [];
+  Map<String, int> _selectedSparePartsQty = {};
+  Map<String, int> get selectedSparePartsQty => _selectedSparePartsQty;
+
+  List<MapEntry<techProductModel, int>> get selectedSpareParts {
+    List<MapEntry<techProductModel, int>> result = [];
+    for (final entry in _selectedSparePartsQty.entries) {
+      try {
+        final product = sparePartsList.firstWhere(
+          (p) => p.productId == entry.key,
+        );
+        result.add(MapEntry(product, entry.value));
+      } catch (_) {}
+    }
+    return result;
+  }
+
+  bool isSparePartsOpen = false;
+  bool isLoadingSpares = false;
+  String? sparePartsError;
+
+  void toggleSparePartsDropdown(BuildContext context) {
+    isSparePartsOpen = !isSparePartsOpen;
+    notifyListeners();
+    if (isSparePartsOpen && sparePartsList.isEmpty) {
+      fetchSpareParts(context);
+    }
+  }
+
+  Future<void> fetchSpareParts(BuildContext context) async {
+    isLoadingSpares = true;
+    sparePartsError = null;
+    notifyListeners();
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final technicianRegionId = prefs.getString('regionId') ?? '';
+
+      final stockSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .where('TYPE', isEqualTo: 'WAREHOUSE')
+          .where('REGION_ID', isEqualTo: technicianRegionId)
+          .limit(1)
+          .get();
+
+      if (stockSnapshot.docs.isEmpty) {
+        sparePartsError = 'No warehouse found for your region.';
+        isLoadingSpares = false;
+        notifyListeners();
+        return;
+      }
+
+      final stockDocId = stockSnapshot.docs.first.id;
+
+      final productsSnapshot = await FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockDocId)
+          .collection('PRODUCTS')
+          .where('PRODUCT_CATEGORY_NAME', isEqualTo: 'Spare Parts')
+          .get();
+
+      sparePartsList = productsSnapshot.docs
+          .map((doc) => techProductModel.fromMap(doc.data()))
+          .toList();
+    } catch (e) {
+      sparePartsError = 'Failed to load spare parts: $e';
+    } finally {
+      isLoadingSpares = false;
+      notifyListeners();
+    }
+  }
+
+  void incrementSparePart(BuildContext context, techProductModel product) {
+    final currentQty = _selectedSparePartsQty[product.productId] ?? 0;
+    if (currentQty >= product.stock) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content:
+              Text('${product.productName} — only ${product.stock} in stock.'),
+          backgroundColor: Colors.red.shade600,
+          behavior: SnackBarBehavior.floating,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        ),
+      );
+      return;
+    }
+    _selectedSparePartsQty[product.productId] = currentQty + 1;
+    notifyListeners();
+  }
+
+  void decrementSparePart(techProductModel product) {
+    final currentQty = _selectedSparePartsQty[product.productId] ?? 0;
+    if (currentQty <= 1) {
+      _selectedSparePartsQty.remove(product.productId);
+    } else {
+      _selectedSparePartsQty[product.productId] = currentQty - 1;
+    }
+    notifyListeners();
+  }
+
+  DateTime? fetchedSaleDate;
+
+  Future<void> fetchSaleDate(String serialNumber) async {
+    fetchedSaleDate = null;
+    notifyListeners();
+
+    try {
+      print('════════════════════════════════');
+      print('🔍 fetchSaleDate CALLED');
+      print('   Input serialNumber : $serialNumber');
+
+      final snap = await FirebaseFirestore.instance
+          .collection('SERIAL_NUMBER')
+          .where('SERIAL_NUMBER', isEqualTo: serialNumber)
+          .limit(1)
+          .get();
+
+      print('   Docs found         : ${snap.docs.length}');
+
+      if (snap.docs.isEmpty) {
+        print('❌ No document found for serialNumber: $serialNumber');
+
+        isSparePartsOpen = false;
+        selectedSpareParts.clear();
+        notifyListeners();
+        print('════════════════════════════════');
+        return;
+      }
+
+      final doc = snap.docs.first;
+      final data = doc.data();
+
+      print('   Doc ID             : ${doc.id}');
+      print('   SALE_DATE (raw)    : ${data['SALE_DATE']}');
+      print('   PRODUCT_NAME       : ${data['PRODUCT_NAME']}');
+
+      final saleDateRaw = data['SALE_DATE'];
+      if (saleDateRaw != null) {
+        fetchedSaleDate = DateTime.tryParse(saleDateRaw.toString());
+        print('   Parsed saleDate    : $fetchedSaleDate');
+      }
+
+      isSparePartsOpen = false;
+      selectedSpareParts.clear();
+
+      print('✅ fetchSaleDate SUCCESS & State Reset Done');
+      print('════════════════════════════════');
+
+      notifyListeners();
+    } catch (e) {
+      print('❌ fetchSaleDate ERROR: $e');
+      print('════════════════════════════════');
+      fetchedSaleDate = null;
+      notifyListeners();
+    }
+  }
+
+  Future<DateTime?> fetchSaleDateAndReturn(String serialNumber) async {
+    try {
+      if (serialNumber.isEmpty) return null;
+
+      final snap = await FirebaseFirestore.instance
+          .collection('SERIAL_NUMBER')
+          .where('SERIAL_NUMBER', isEqualTo: serialNumber)
+          .limit(1)
+          .get();
+
+      if (snap.docs.isEmpty) return null;
+
+      final data = snap.docs.first.data();
+      final saleDateRaw = data['SALE_DATE'];
+
+      if (saleDateRaw != null) {
+        return DateTime.tryParse(saleDateRaw.toString());
+      }
+      return null;
+    } catch (e) {
+      print('Error fetching sale date: $e');
+      return null;
+    }
+  }
+
+  final TextEditingController sparePartsSearchController =
+      TextEditingController();
+  String sparePartsSearchQuery = '';
+
+  List<techProductModel> get filteredSparePartsList {
+    if (sparePartsSearchQuery.isEmpty) return sparePartsList;
+    return sparePartsList
+        .where((p) => p.productName
+            .toLowerCase()
+            .contains(sparePartsSearchQuery.toLowerCase()))
+        .toList();
+  }
+
+  bool isSparePartsRequested = false;
+
+  void setIsSpareRequested(bool value) {
+    isSparePartsRequested = value;
+
+    isSparePartsOpen = false;
+    notifyListeners();
+  }
+
+  void searchSpareParts(String query) {
+    sparePartsSearchQuery = query;
+    notifyListeners();
+  }
+
+  void clearSparePartsSearch() {
+    sparePartsSearchController.clear();
+    sparePartsSearchQuery = '';
+    notifyListeners();
+  }
+
+  // Map<String, int> _selectedSparePartsQty = {};
+  Future<void> loadSavedSpareParts(String serviceRequestId) async {
+    try {
+      print("🔄 loadSavedSpareParts CALLED for: $serviceRequestId");
+
+      // ✅ Always clear first
+      _selectedSparePartsQty = {};
+      _savedSparePartsMap = {};
+      // _selectedSpareParts.clear();
+      notifyListeners();
+
+      final doc = await FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .doc(serviceRequestId)
+          .get();
+
+      final sparePartsList = List<Map<String, dynamic>>.from(
+        doc.data()?['SPARE_PARTS_LIST'] ?? [],
+      );
+
+      print("📋 sparePartsList inside loadSavedSpareParts: $sparePartsList");
+
+      if (sparePartsList.isEmpty) {
+        print("⚠️ sparePartsList is empty — cleared and returning");
+        return;
+      }
+
+      final Map<String, int> loadedQty = {};
+      for (final part in sparePartsList) {
+        final productId = part['PRODUCT_ID'] as String? ?? '';
+        final qty = part['REQUESTED_QUANTITY'] as int? ?? 0;
+        final status = part['SPARE_STATUS'] as String? ?? '';
+
+        if (status != 'Approved') {
+          print("⛔ Skipping ($status) spare: $productId");
+          continue;
+        }
+
+        if (productId.isNotEmpty && qty > 0) {
+          loadedQty[productId] = qty;
+        }
+      }
+
+      _selectedSparePartsQty = loadedQty;
+      _savedSparePartsMap = Map.from(loadedQty);
+      notifyListeners();
+      print("✅ loadSavedSpareParts done — loaded: $loadedQty");
+    } catch (e) {
+      print("❌ loadSavedSpareParts error: $e");
+    }
+  }
+
+  // Store original saved spare parts map (productId → quantity)
+  Map<String, int> _savedSparePartsMap = {};
+
+  void setSavedSpareParts(Map<String, int> saved) {
+    _savedSparePartsMap = Map.from(saved);
+    notifyListeners();
+  }
+
+  bool get hasSparePartsChanged {
+    // _savedSparePartsMap empty aanel selectedQty nokkuka
+    if (_savedSparePartsMap.isEmpty) {
+      return _selectedSparePartsQty.isNotEmpty;
+    }
+
+    if (_selectedSparePartsQty.length != _savedSparePartsMap.length)
+      return true;
+
+    for (final entry in _selectedSparePartsQty.entries) {
+      final savedQty = _savedSparePartsMap[entry.key];
+      if (savedQty == null || savedQty != entry.value) return true;
+    }
+
+    return false;
+  }
+
+  void setSavedSparePartsOnly(Map<String, int> saved) {
+    _savedSparePartsMap = Map.from(saved);
+  }
+
+  void removeSparePart(techProductModel product) {
+    _selectedSparePartsQty.remove(product.productId);
+    notifyListeners();
+  }
+
+  void updateSavedSparePartsSnapshot() {
+    _savedSparePartsMap = Map.from(_selectedSparePartsQty);
+  }
+
+  bool _isSendRequestLoading = false;
+  bool get isSendRequestLoading => _isSendRequestLoading;
+  void setSendRequestLoading(bool val) {
+    _isSendRequestLoading = val;
+    notifyListeners();
+  }
+
+  void resetSparePartsChanged() {
+    _savedSparePartsMap = Map.from(_selectedSparePartsQty);
+    notifyListeners();
+  }
+
+  void clearSparePartsSelection() {
+    _selectedSparePartsQty.clear();
+    notifyListeners();
+  }
+
+  void resetSparePartsState() {
+    _selectedSparePartsQty.clear();
+    sparePartsList.clear();
+    isSparePartsOpen = false;
+    isLoadingSpares = false;
+    sparePartsError = null;
+    sparePartsSearchQuery = '';
+    sparePartsSearchController.clear();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    damageReasonController.dispose();
+    super.dispose();
   }
 }

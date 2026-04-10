@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -50,63 +52,83 @@ class ServiceTechTabAll extends StatelessWidget {
   String userDesignation;
   String userPhoto;
   String selectedStatus;
-   ServiceTechTabAll({super.key,required this.userName,required this.userId,required this.userRouteNumber,
-     required this.userRegion,required this.userPhone,required this.userDesignation,required this.userRegionId,required this.userPhoto,required this.selectedStatus,});
+  ServiceTechTabAll({
+    super.key,
+    required this.userName,
+    required this.userId,
+    required this.userRouteNumber,
+    required this.userRegion,
+    required this.userPhone,
+    required this.userDesignation,
+    required this.userRegionId,
+    required this.userPhoto,
+    required this.selectedStatus,
+  });
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-        backgroundColor: whiteF4F4,
-        body: Consumer<ServiceTechProvider>(
-          builder: (context, value, _) {
-            String selectedCategory = value.selectedCategoryForServiceTech;
-            final selected = value.selectedCategoryForServiceTech;
-            return SizedBox(
-              height: MediaQuery.of(context).size.height, // Constrain to screen height
-              child: Column(
-                children: [
-                  sizedBoxHT12,
-                  ServiceTechTabBar2(
-                    selectedCategory: selected,
-                    onCategorySelected: (category) async {
-                      final serviceRequestPro = Provider.of<Servicerequestcontrollers>(context, listen: false);
-                      final mainPro = Provider.of<MainProvider>(context, listen: false);
-                      value.setCategoryForServiceTechCategory(category);
-                      serviceRequestPro.hideDateFilter();
-                      final now = DateTime.now();
-                      final firstDate = DateTime(now.year, now.month, now.day);
-                      final endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-                      await serviceRequestPro.fetchAllServiceRequests(userRegionId,selectedStatus,category,firstDate,endDate);
-                    },
-                    firstCategory: 'Facility',
-                    secondCategory: 'Sale',
-
-
+      backgroundColor: whiteF4F4,
+      body: Consumer<ServiceTechProvider>(
+        builder: (context, value, _) {
+          String selectedCategory = value.selectedCategoryForServiceTech;
+          final selected = value.selectedCategoryForServiceTech;
+          return SizedBox(
+            height: MediaQuery.of(context)
+                .size
+                .height, // Constrain to screen height
+            child: Column(
+              children: [
+                sizedBoxHT12,
+                ServiceTechTabBar2(
+                  selectedCategory: selected,
+                  onCategorySelected: (category) async {
+                    final serviceRequestPro =
+                        Provider.of<Servicerequestcontrollers>(context,
+                            listen: false);
+                    final mainPro =
+                        Provider.of<MainProvider>(context, listen: false);
+                    value.setCategoryForServiceTechCategory(category);
+                    serviceRequestPro.hideDateFilter();
+                    final now = DateTime.now();
+                    final firstDate = DateTime(now.year, now.month, now.day);
+                    final endDate = firstDate.add(
+                        const Duration(hours: 23, minutes: 59, seconds: 59));
+                    await serviceRequestPro.fetchAllServiceRequests(
+                        userRegionId,
+                        selectedStatus,
+                        category,
+                        firstDate,
+                        endDate);
+                  },
+                  firstCategory: 'Facility',
+                  secondCategory: 'Sale',
+                ),
+                sizedBoxHT8,
+                Expanded(
+                  // Use Expanded to give remaining space to content
+                  child: _getContentForAllSelectedCategoryForServiceTech(
+                    selectedCategory,
+                    context,
+                    userName,
+                    userId,
+                    userPhone,
+                    userRouteNumber,
+                    userRegionId,
+                    userRegion,
+                    userDesignation,
+                    userPhoto,
                   ),
-                  sizedBoxHT8,
-                  Expanded( // Use Expanded to give remaining space to content
-                    child: _getContentForAllSelectedCategoryForServiceTech(
-                      selectedCategory,
-                      context,
-                      userName,
-                      userId,
-                      userPhone,
-                      userRouteNumber,
-                      userRegionId,
-                      userRegion,
-                      userDesignation,
-                      userPhoto,
-                    ),
-                  ),
-                  sizedBoxHT25,
-                ],
-              ),
-            );
-          },
-        ),
-      );
+                ),
+                sizedBoxHT25,
+              ],
+            ),
+          );
+        },
+      ),
+    );
   }
 }
 
@@ -124,7 +146,7 @@ class IssueListScreen extends StatelessWidget {
   Map<String, String> statusImageMap = {
     'PICKED_UP': 'assets/images/pickupVan.png',
     'SERVICE_PENDING': 'assets/images/avg_pace.png',
-    'APPROVAL_WAITING':'assets/images/avg_pace.png',
+    'APPROVAL_WAITING': 'assets/images/avg_pace.png',
     'PENDING': 'assets/images/avg_pace.png',
     'IN_PROGRESS': 'assets/images/loading.png',
     'POSTPONED': 'assets/images/postponedTime.png',
@@ -133,9 +155,10 @@ class IssueListScreen extends StatelessWidget {
     'COMPLETED': 'assets/images/tick.png',
     'STAND_BY': 'assets/images/avg_pace.png',
     'RETURN_PRODUCT_STANDBY': 'assets/images/truck-return.png',
+    'DAMAGE': 'assets/images/pickupVan.png',
   };
 
-   IssueListScreen({
+  IssueListScreen({
     super.key,
     required this.userName,
     required this.userId,
@@ -145,7 +168,6 @@ class IssueListScreen extends StatelessWidget {
     required this.userRegion,
     required this.userDesignation,
     required this.userPhoto,
-
   });
 
   // Map index to destination screen
@@ -160,8 +182,11 @@ class IssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-            userPhoto: userPhoto,request: request,from:'Facility', fromWhere: '',routeId: '',
-
+          userPhoto: userPhoto,
+          request: request,
+          from: 'Facility',
+          fromWhere: '',
+          routeId: '',
         );
       case 'SERVICE_PENDING':
         return FacilityPendingServiceDetailsScreen(
@@ -172,55 +197,68 @@ class IssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-            userPhoto: userPhoto,request:request ,
+          userPhoto: userPhoto,
+          request: request,
         );
       case 'IN_PROGRESS':
         return FacilityInProgressServiceDetailsScreen(
             userName: userName,
+            userId: userId,
+            userPhone: userPhone,
+            userRouteNumber: userRouteNumber,
+            userRegionId: userRegionId,
+            userRegion: userRegion,
+            userDesignation: userDesignation,
+            userPhoto: userPhoto,
+            request: request);
+      case 'POSTPONED':
+        return FacilityPostponedServiceDetailsScreen(
+            userName: userName,
+            userId: userId,
+            userPhone: userPhone,
+            userRouteNumber: userRouteNumber,
+            userRegionId: userRegionId,
+            userRegion: userRegion,
+            userDesignation: userDesignation,
+            userPhoto: userPhoto,
+            request: request);
+      case 'SERVICED':
+        return FacilityServicedServiceDetailsScreen(
+          userName: userName,
           userId: userId,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-            userPhoto: userPhoto,request: request
+          userPhoto: userPhoto,
+          request: request,
         );
-      case 'POSTPONED':
-        return FacilityPostponedServiceDetailsScreen(
-                userName: userName,
-          userId: userId,
-          userPhone: userPhone,
-          userRouteNumber: userRouteNumber,
-          userRegionId: userRegionId,
-          userRegion: userRegion,
-          userDesignation: userDesignation,userPhoto: userPhoto,request: request
-        );
-      case 'SERVICED':
-        return  FacilityServicedServiceDetailsScreen(
-            userName: userName,
-          userId: userId,
-            userPhone: userPhone,
-            userRouteNumber: userRouteNumber,
-            userRegionId: userRegionId,
-            userRegion: userRegion,
-            userDesignation: userDesignation,userPhoto: userPhoto,request: request,);
       case 'RETURNED_FROM_STORE':
-        return  FacilityReturnServiceDetailsScreen(
+        return FacilityReturnServiceDetailsScreen(
           userName: userName,
-          userId:userId,
+          userId: userId,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
           userRegion: userRegion,
-          userDesignation: userDesignation,userPhoto: userPhoto,request: request,);
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,
+          request: request,
+        );
       case 'COMPLETED':
       default:
-        return  FacilityCompletedServiceDetailsScreen(   userName: userName,
+        return FacilityCompletedServiceDetailsScreen(
+          userName: userName,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
           userRegion: userRegion,
-          userDesignation: userDesignation,userPhoto: userPhoto,userId:userId,request: request,);
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,
+          userId: userId,
+          request: request,
+        );
     }
   }
 
@@ -230,7 +268,8 @@ class IssueListScreen extends StatelessWidget {
       backgroundColor: whiteF4F4,
       body: Column(
         children: [
-          Expanded( // Add Expanded to constrain ListView height
+          Expanded(
+            // Add Expanded to constrain ListView height
             child: Consumer<Servicerequestcontrollers>(
               builder: (context, controller, child) {
                 if (controller.isLoading) {
@@ -241,12 +280,17 @@ class IssueListScreen extends StatelessWidget {
                   return Center(child: Text("Error: ${controller.error}"));
                 }
 
-                  if (controller.allServiceRequests.isEmpty) {
-                    return Padding(
-                      padding: const EdgeInsets.only(top: 80),
-                      child: Center(child: Text_Widget(text: "No Service Requests ",fontSize: 16,fontweight: wt400,)),
-                    );
-                  }
+                if (controller.allServiceRequests.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 80),
+                    child: Center(
+                        child: Text_Widget(
+                      text: "No Service Requests ",
+                      fontSize: 16,
+                      fontweight: wt400,
+                    )),
+                  );
+                }
 
                 return ListView.builder(
                   // Remove physics: NeverScrollableScrollPhysics() to allow scrolling
@@ -255,21 +299,75 @@ class IssueListScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final request = controller.allServiceRequests[index];
                     return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 8),
                       child: InkWell(
                         onTap: () async {
-                          final servTech = Provider.of<ServiceTechProvider>(context, listen: false);
-                          final customerDetailsPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+                          final servTech = Provider.of<ServiceTechProvider>(
+                              context,
+                              listen: false);
+                          final serviceReqPro =
+                              Provider.of<Servicerequestcontrollers>(context,
+                                  listen: false);
+                          final customerDetailsPro =
+                              Provider.of<CustomerDetailsProvider>(context,
+                                  listen: false);
+
                           controller.clearSerialNumber();
                           servTech.clearEstimateDateTime();
+
+                          serviceReqPro.setIsSparePartsRequested(false);
+                          serviceReqPro.setSparePartsApproved(false);
+                          serviceReqPro.setSparePartsRejected(false);
+                          serviceReqPro.setCurrentServiceRequestId(
+                              request.serviceRequestId);
+
+                          await servTech
+                              .loadSavedSpareParts(request.serviceRequestId);
+
+                          final spareStatus = await FirebaseFirestore.instance
+                              .collection('SERVICE_REQUEST')
+                              .doc(request.serviceRequestId)
+                              .get()
+                              .then((doc) => doc.data()?['SPARE_STATUS'] ?? '');
+
+                          if (spareStatus == 'Approved' ||
+                              spareStatus == 'Pending') {
+                            serviceReqPro.setIsSparePartsRequested(true);
+                          }
+                          serviceReqPro
+                              .setSparePartsApproved(spareStatus == 'Approved');
+
+                          if (spareStatus == 'Pending') {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.orange,
+                                content: Text(
+                                    'Spare parts request is pending approval.'),
+                              ),
+                            );
+                            return;
+                          }
+
+                          await servTech.fetchSaleDate(request.serialNumber);
 
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => _getDestinationScreen(request),
+                              builder: (context) =>
+                                  _getDestinationScreen(request),
                             ),
-                          );
-                          await customerDetailsPro.weeklyAverageConsumption(request.customerId);
+                          ).then((_) {
+                            if (context.mounted) {
+                              serviceReqPro.setIsSparePartsRequested(false);
+                              serviceReqPro.setSparePartsApproved(false);
+                              serviceReqPro.setSparePartsRejected(false);
+                              serviceReqPro.setCurrentServiceRequestId('');
+                            }
+                          });
+
+                          await customerDetailsPro
+                              .weeklyAverageConsumption(request.customerId);
                         },
                         child: IssueCard(
                           request: request,
@@ -291,10 +389,7 @@ class IssueListScreen extends StatelessWidget {
 class IssueCard extends StatelessWidget {
   final ServiceRequestSalesMan request;
   final Map<String, String> statusImageMap;
-    IssueCard({super.key,
-   required this.request,
-   required this.statusImageMap
-  });
+  IssueCard({super.key, required this.request, required this.statusImageMap});
 
   @override
   Widget build(BuildContext context) {
@@ -303,8 +398,13 @@ class IssueCard extends StatelessWidget {
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
 
-    var height= MediaQuery.of(context).size.height;
-    var width= MediaQuery.of(context).size.width;
+    String formatDate1(Timestamp timestamp) {
+      final date = timestamp.toDate();
+      return DateFormat('dd-MM-yyyy ').format(date);
+    }
+
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -321,7 +421,7 @@ class IssueCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -330,52 +430,69 @@ class IssueCard extends StatelessWidget {
                     // text: request.serviceRequestId,
                     text: request.serialNumber,
                     fontSize: font16,
-                     textOverflow: TextOverflow.ellipsis,
+                    textOverflow: TextOverflow.ellipsis,
                     maxLine: 2,
                     color: blue2C3F,
-                    fontweight: wt600,),
+                    fontweight: wt600,
+                  ),
                 ),
                 Column(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 13, vertical: 6),
                       decoration: BoxDecoration(
-                        color:
-                        request.requestStatus =="SERVICE_PENDING"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="PICKED_UP"?yellowFFCC00.withOpacity(0.06):
-                        request.requestStatus =="IN_PROGRESS"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="POSTPONED"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="STAND_BY"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="RETURN_PRODUCT_STANDBY"?orange9501.withOpacity(0.06)
-                            :greenFCE6,
+                        color: request.requestStatus == "SERVICE_PENDING"
+                            ? orange9501.withOpacity(0.06)
+                            : request.requestStatus == "PICKED_UP"
+                                ? yellowFFCC00.withOpacity(0.06)
+                                : request.requestStatus == "IN_PROGRESS"
+                                    ? orange9501.withOpacity(0.06)
+                                    : request.requestStatus == "POSTPONED"
+                                        ? orange9501.withOpacity(0.06)
+                                        : request.requestStatus == "STAND_BY"
+                                            ? orange9501.withOpacity(0.06)
+                                            : request.requestStatus ==
+                                                    "RETURN_PRODUCT_STANDBY"
+                                                ? orange9501.withOpacity(0.06)
+                                                : request.requestStatus ==
+                                                        "DAMAGE"
+                                                    ? red40000.withOpacity(0.06)
+                                                    : greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: statusOpposite[request.requestStatus]??"",
+                            text: statusOpposite[request.requestStatus] ?? "",
                             fontSize: 12,
                             fontweight: FontWeight.w400,
-                            color: statusColors[request.requestStatus] ?? greenA140,
+                            color: statusColors[request.requestStatus] ??
+                                greenA140,
                           ),
                           sizedBoxWT3,
                           Image.asset(
-                            statusImageMap[request.requestStatus] ?? 'assets/images/default.png',
+                            statusImageMap[request.requestStatus] ??
+                                'assets/images/default.png',
                             scale: 3.5,
-                            color: request.requestStatus == 'PICKED_UP' ? yellowFFCC00 : null,
+                            color: request.requestStatus == 'PICKED_UP'
+                                ? yellowFFCC00
+                                : null,
                           )
                         ],
                       ),
                     ),
-                     const SizedBox(height: 4,),
+                    const SizedBox(
+                      height: 4,
+                    ),
                     Text(
-                      request.statusDate!= null
-                          ? formatDate(request.statusDate)
+                      request.statusDate != null
+                          ? formatDate(request.statusDate!)
                           : "--",
-                      style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
+                      style:
+                          GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     )
-
                   ],
                 )
               ],
@@ -386,17 +503,99 @@ class IssueCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: 100,
-                  width: 100,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image: request.serviceProductImage!=null
-                          ? MemoryImage(request.serviceProductImage!)
-                          : const AssetImage('assets/images/cooler.jpg')
-                      as ImageProvider,
-                      fit: BoxFit.cover,
+                Listener(
+                  onPointerDown: (event) {},
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: true,
+                        builder: (context) {
+                          return Dialog(
+                            backgroundColor: Colors.transparent,
+                            insetPadding: const EdgeInsets.all(16),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Positioned.fill(
+                                  child: BackdropFilter(
+                                    filter:
+                                        ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                                    child: Container(color: Colors.transparent),
+                                  ),
+                                ),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    color: Colors.transparent,
+                                    child: request.serviceProductImage !=
+                                                null &&
+                                            request
+                                                .serviceProductImage!.isNotEmpty
+                                        ? Image.network(
+                                            request.serviceProductImage!,
+                                            fit: BoxFit.contain,
+                                            errorBuilder:
+                                                (context, error, stackTrace) =>
+                                                    Image.asset(
+                                              'assets/images/cooler.jpg',
+                                              fit: BoxFit.contain,
+                                            ),
+                                          )
+                                        : Image.asset(
+                                            'assets/images/cooler.jpg',
+                                            fit: BoxFit.contain,
+                                          ),
+                                  ),
+                                ),
+                                Positioned(
+                                  top: 10,
+                                  right: 10,
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.pop(context),
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color: Colors.black.withOpacity(0.6),
+                                        shape: BoxShape.circle,
+                                      ),
+                                      padding: const EdgeInsets.all(6),
+                                      child: const Icon(
+                                        Icons.close,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(19),
+                      child: SizedBox(
+                        height: 100,
+                        width: 100,
+                        child: request.serviceProductImage != null &&
+                                request.serviceProductImage!.isNotEmpty
+                            ? Image.network(
+                                request.serviceProductImage!,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    Image.asset(
+                                  'assets/images/cooler.jpg',
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            : Image.asset(
+                                'assets/images/cooler.jpg',
+                                fit: BoxFit.cover,
+                              ),
+                      ),
                     ),
                   ),
                 ),
@@ -426,8 +625,50 @@ class IssueCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         formatDate(request.createdDate),
-                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12),
                       ),
+                      const SizedBox(height: 4),
+                      FutureBuilder<DateTime?>(
+                        future: Provider.of<ServiceTechProvider>(context,
+                                listen: false)
+                            .fetchSaleDateAndReturn(request.serialNumber),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const SizedBox.shrink();
+                          }
+                          if (snapshot.hasData && snapshot.data != null) {
+                            return Text(
+                              'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
+                              style: const TextStyle(
+                                  color: Colors.grey, fontSize: 11),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
+                      // Visibility(
+                      //   visible: request.finishServiceBy != null,
+                      //   child: Column(
+                      //     children: [
+                      //       const SizedBox(height: 4),
+                      //       Text(
+                      //         "Finish Service By : ${formatDate1(request.finishServiceBy!)}",
+                      //         style: const TextStyle(
+                      //             color: Colors.red, fontSize: 10),
+                      //       ),
+                      //     ],
+                      //   ),
+                      // )
+                      if (request.finishServiceBy != null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          "Finish Service By : ${formatDate1(request.finishServiceBy!)}",
+                          style:
+                              const TextStyle(color: Colors.red, fontSize: 10),
+                        ),
+                      ]
                     ],
                   ),
                 ),
@@ -582,14 +823,13 @@ class IssueCard extends StatelessWidget {
           // ):const SizedBox(),
 
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 5),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(42),
                 color: const Color.fromARGB(125, 244, 244, 245),
               ),
-              padding:
-              const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
               child: Column(
                 children: [
                   Row(
@@ -603,7 +843,6 @@ class IssueCard extends StatelessWidget {
                               fontweight: wt400,
                               fontSize: font10),
                           sizedBoxHT3,
-
                           Text_Widget(
                             text: request.customerPhone,
                             fontweight: wt400,
@@ -613,71 +852,83 @@ class IssueCard extends StatelessWidget {
                         ],
                       ),
                       Consumer<ServiceTechProvider>(
-                          builder: (context,serValue,child) {
-                            return Expanded(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      whatsappLaunch(number:request.customerPhone, message: '');
-                                    },
-                                    child: Image.asset(
-                                      'assets/whatsAppButton.png',
-                                      scale: 2.50,
-                                    ),
-                                  ),
-                                  sizedBoxWT10,
-                                  InkWell(
-                                    onTap: () {
-                                      launchUrl(Uri.parse("tel:${request.customerPhone}"));
-                                      print('call Button clicked');
-                                    },
-                                    child: Image.asset(
-                                      'assets/callButton.png',
-                                      scale: 2.30,
-                                    ),
-                                  ),
-                                ],
+                          builder: (context, serValue, child) {
+                        return Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  whatsappLaunch(
+                                      number: request.customerPhone,
+                                      message: '');
+                                },
+                                child: Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 2.50,
+                                ),
                               ),
-                            );
-                          }
-                      ),
+                              sizedBoxWT10,
+                              InkWell(
+                                onTap: () {
+                                  launchUrl(Uri.parse(
+                                      "tel:${request.customerPhone}"));
+                                  print('call Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 2.30,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
                     ],
                   ),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width:width/2,
+                        width: width / 2,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
-                                Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
+                                Image.asset(
+                                  "assets/images/location.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(
+                                  width: 2,
+                                ),
                                 Text_Widget(
                                   text: request.region,
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,
                                 ),
-
                               ],
                             ),
 
                             Row(
                               children: [
-                                Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
+                                Image.asset(
+                                  "assets/images/routeimg.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(
+                                  width: 2,
+                                ),
                                 Text_Widget(
                                   text: request.routeno,
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,
                                 ),
-
                               ],
                             ),
                             // Row(
@@ -693,7 +944,6 @@ class IssueCard extends StatelessWidget {
                             //
                             //   ],
                             // ),
-
                           ],
                         ),
                       ),
@@ -708,12 +958,9 @@ class IssueCard extends StatelessWidget {
         ],
       ),
     );
-
   }
 
-
   Timestamp? getRequestDate(ServiceRequestSalesMan request) {
-
     switch (request.requestStatus) {
       case 'PICKED_UP':
         return request.pickedupDate;
@@ -740,6 +987,7 @@ class IssueCard extends StatelessWidget {
     'POSTPONED': orange9501,
     'STAND_BY': orange9501,
     'RETURN_PRODUCT_STANDBY': orange9501,
+    'DAMAGE': red40000,
   };
 
   final statusOpposite = {
@@ -749,9 +997,8 @@ class IssueCard extends StatelessWidget {
     "POSTPONED": "Postponed",
     "SERVICED": "Serviced",
     "RETURNED_FROM_STORE": "Returned",
+    "DAMAGE": "Damage",
   };
-
-
 }
 
 class SalesIssueListScreen extends StatelessWidget {
@@ -762,8 +1009,7 @@ class SalesIssueListScreen extends StatelessWidget {
   final String userRegionId;
   final String userRegion;
   final String userDesignation;
- final String userPhoto;
-
+  final String userPhoto;
 
   Map<String, String> statusImageMap = {
     'PICKED_UP': 'assets/images/pickupVan.png',
@@ -777,8 +1023,9 @@ class SalesIssueListScreen extends StatelessWidget {
     'COMPLETED': 'assets/images/tick.png',
     'STAND_BY': 'assets/images/avg_pace.png',
     'RETURN_PRODUCT_STANDBY': 'assets/images/truck-return.png',
+    'DAMAGE': 'assets/images/pickupVan.png',
   };
-  Widget _getDestinationScreen(int index,ServiceRequestSalesMan request) {
+  Widget _getDestinationScreen(int index, ServiceRequestSalesMan request) {
     switch (request.requestStatus) {
       case 'PICKED_UP':
         return ScanQrScreen(
@@ -789,8 +1036,11 @@ class SalesIssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-          userPhoto: userPhoto,request: request,from:'Sales', fromWhere: '',routeId: '',
-
+          userPhoto: userPhoto,
+          request: request,
+          from: 'Sales',
+          fromWhere: '',
+          routeId: '',
         );
       case 'Awaiting Customer Approval':
         return SalesAwaitApprovalServiceDetailsScreen(
@@ -801,8 +1051,8 @@ class SalesIssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-          userPhoto: userPhoto,request: request,
-
+          userPhoto: userPhoto,
+          request: request,
         );
       case 'SERVICE_PENDING':
         return SalesPendingServiceDetailsScreen(
@@ -818,29 +1068,6 @@ class SalesIssueListScreen extends StatelessWidget {
         );
       case 'IN_PROGRESS':
         return SalesInProgressServiceDetailsScreen(
-            userId: userId,
-            userName: userName,
-            userPhone: userPhone,
-            userRouteNumber: userRouteNumber,
-            userRegionId: userRegionId,
-            userRegion: userRegion,
-            userDesignation: userDesignation,
-            userPhoto: userPhoto,
-          request: request,
-        );
-      case 'POSTPONED':
-        return SalesPostponedServiceDetailsScreen(
-            userId: userId,
-            userName: userName,
-            userPhone: userPhone,
-            userRouteNumber: userRouteNumber,
-            userRegionId: userRegionId,
-            userRegion: userRegion,
-            userDesignation: userDesignation,userPhoto: userPhoto,
-          request: request,
-        );
-      case 'SERVICED':
-        return   SalesServicedServiceDetailsScreen(
           userId: userId,
           userName: userName,
           userPhone: userPhone,
@@ -848,28 +1075,61 @@ class SalesIssueListScreen extends StatelessWidget {
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-          userPhoto: userPhoto,request: request,);
-      case 'RETURNED_FROM_STORE':
-        return SalesReturnServiceDetailsScreen( userId: userId,
+          userPhoto: userPhoto,
+          request: request,
+        );
+      case 'POSTPONED':
+        return SalesPostponedServiceDetailsScreen(
+          userId: userId,
           userName: userName,
           userPhone: userPhone,
           userRouteNumber: userRouteNumber,
           userRegionId: userRegionId,
           userRegion: userRegion,
           userDesignation: userDesignation,
-          userPhoto: userPhoto,request: request,);
+          userPhoto: userPhoto,
+          request: request,
+        );
+      case 'SERVICED':
+        return SalesServicedServiceDetailsScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,
+          request: request,
+        );
+      case 'RETURNED_FROM_STORE':
+        return SalesReturnServiceDetailsScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,
+          request: request,
+        );
       case 6:
       default:
-        return   SalesCompletedServiceDetailsScreen( userId: userId,
-    userName: userName,
-    userPhone: userPhone,
-    userRouteNumber: userRouteNumber,
-    userRegionId: userRegionId,
-    userRegion: userRegion,
-    userDesignation: userDesignation,
-    userPhoto: userPhoto,request: request,);
+        return SalesCompletedServiceDetailsScreen(
+          userId: userId,
+          userName: userName,
+          userPhone: userPhone,
+          userRouteNumber: userRouteNumber,
+          userRegionId: userRegionId,
+          userRegion: userRegion,
+          userDesignation: userDesignation,
+          userPhoto: userPhoto,
+          request: request,
+        );
     }
   }
+
   SalesIssueListScreen({
     super.key,
     required this.userName,
@@ -879,78 +1139,150 @@ class SalesIssueListScreen extends StatelessWidget {
     required this.userRegionId,
     required this.userRegion,
     required this.userDesignation,
-     required this.userPhoto,
-
+    required this.userPhoto,
   });
   @override
   Widget build(BuildContext context) {
-    return  Consumer<Servicerequestcontrollers>(
+    return Consumer<Servicerequestcontrollers>(
         builder: (context, controller, child) {
-          if (controller.isLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (controller.error != null) {
-            return Center(child: Text("Error: ${controller.error}"));
-          }
-
-          if (controller.allServiceRequests.isEmpty) {
-            return Padding(
-              padding: const EdgeInsets.only(top: 80),
-              child: Center(child: Text_Widget(text: "No Service Requests sale",fontSize: 16,fontweight: wt400,)),
-            );
-          }
-
-          return ListView.builder(
-            physics: const ScrollPhysics(),
-            // shrinkWrap: true,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            itemCount: controller.allServiceRequests.length,
-            itemBuilder: (context, index) {
-              final request = controller.allServiceRequests[index];
-              // if (request.products!.isEmpty) {
-              //   return const SizedBox.shrink();
-              // }
-
-              return InkWell(
-                 onTap: () {
-                            Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (context) => _getDestinationScreen(index,request)),
-                            );
-                },
-                child: SalesIssueCard(
-                 request:request,
-                  statusImageMap: statusImageMap,
-                ),
-              );
-            },
-          );
+      if (controller.isLoading) {
+        return const Center(child: CircularProgressIndicator());
       }
-    );
 
+      if (controller.error != null) {
+        return Center(child: Text("Error: ${controller.error}"));
+      }
+
+      if (controller.allServiceRequests.isEmpty) {
+        return Padding(
+          padding: const EdgeInsets.only(top: 80),
+          child: Center(
+              child: Text_Widget(
+            text: "No Service Requests sale",
+            fontSize: 16,
+            fontweight: wt400,
+          )),
+        );
+      }
+
+      return ListView.builder(
+        physics: const ScrollPhysics(),
+        // shrinkWrap: true,
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        itemCount: controller.allServiceRequests.length,
+        itemBuilder: (context, index) {
+          final request = controller.allServiceRequests[index];
+          // if (request.products!.isEmpty) {
+          //   return const SizedBox.shrink();
+          // }
+
+          return InkWell(
+            onTap: () async {
+              final servTech =
+                  Provider.of<ServiceTechProvider>(context, listen: false);
+              final serviceReqPro = Provider.of<Servicerequestcontrollers>(
+                  context,
+                  listen: false);
+              final customerDetailsPro =
+                  Provider.of<CustomerDetailsProvider>(context, listen: false);
+
+              controller.clearSerialNumber();
+              servTech.clearEstimateDateTime();
+
+              // Reset all flags first
+              serviceReqPro.setIsSparePartsRequested(false);
+              serviceReqPro.setSparePartsApproved(false);
+              serviceReqPro.setSparePartsRejected(false);
+
+              await servTech.loadSavedSpareParts(request.serviceRequestId);
+              print(
+                  "📦 selectedSparePartsQty: ${servTech.selectedSparePartsQty}");
+
+              final spareStatus = await FirebaseFirestore.instance
+                  .collection('SERVICE_REQUEST')
+                  .doc(request.serviceRequestId)
+                  .get()
+                  .then((doc) => doc.data()?['SPARE_STATUS'] ?? '');
+
+              print("🔖 SPARE_STATUS: $spareStatus");
+
+              if (spareStatus == 'Pending') {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    backgroundColor: Colors.orange,
+                    content: Text('Spare parts request is pending approval.'),
+                  ),
+                );
+                return;
+              }
+
+              await servTech.fetchSaleDate(request.serialNumber);
+
+              // ✅ Set flags RIGHT HERE - after fetchSaleDate, right before navigation
+              serviceReqPro.setSparePartsApproved(spareStatus == 'Approved');
+              serviceReqPro.setSparePartsRejected(spareStatus == 'Rejected');
+              if (spareStatus == 'Approved' ||
+                  spareStatus == 'Pending' ||
+                  spareStatus == 'Rejected') {
+                serviceReqPro.setIsSparePartsRequested(true);
+              }
+
+              print(
+                  "🔴 isSparePartsRequested: ${serviceReqPro.isSparePartsRequested}");
+              print(
+                  "🔴 isSparePartsFullyRejected: ${serviceReqPro.isSparePartsFullyRejected}");
+              print(
+                  "🔴 isSparePartsApproved: ${serviceReqPro.isSparePartsApproved}");
+
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => _getDestinationScreen(index, request),
+                ),
+              ).then((_) {
+                if (context.mounted) {
+                  serviceReqPro.setIsSparePartsRequested(false);
+                  serviceReqPro.setSparePartsApproved(false);
+                  serviceReqPro.setSparePartsRejected(false);
+                }
+              });
+
+              await customerDetailsPro
+                  .weeklyAverageConsumption(request.customerId);
+            },
+            child: SalesIssueCard(
+              request: request,
+              statusImageMap: statusImageMap,
+            ),
+          );
+        },
+      );
+    });
   }
 }
 
 class SalesIssueCard extends StatelessWidget {
   final ServiceRequestSalesMan request;
   final Map<String, String> statusImageMap;
-   SalesIssueCard({super.key,
+  SalesIssueCard({
+    super.key,
     required this.request,
     required this.statusImageMap,
-
   });
 
   @override
   Widget build(BuildContext context) {
-    print(request.requestStatus+"requesssttt");
+    print(request.requestStatus + "requesssttt");
     String formattedDate = '';
     String formattedTime = '';
-    if (request.requestStatus == "PENDING" || request.requestStatus=="RETURN_PRODUCT_STANDBY" || request.requestStatus=="STAND_BY") {
+    if (request.requestStatus == "PENDING" ||
+        request.requestStatus == "RETURN_PRODUCT_STANDBY" ||
+        request.requestStatus == "STAND_BY") {
       return const SizedBox.shrink();
     }
     if (request.serviceDate is Timestamp) {
-      final DateTime estimatedTime = (request.serviceDate as Timestamp).toDate();
+      final DateTime estimatedTime =
+          (request.serviceDate as Timestamp).toDate();
       formattedDate = DateFormat("dd-MM-yyyy").format(estimatedTime);
       formattedTime = DateFormat("hh:mm a").format(estimatedTime);
     }
@@ -959,8 +1291,8 @@ class SalesIssueCard extends StatelessWidget {
       return DateFormat('dd-MM-yyyy   hh:mm a').format(date);
     }
 
-    var height= MediaQuery.of(context).size.height;
-    var width= MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -978,7 +1310,7 @@ class SalesIssueCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -986,46 +1318,64 @@ class SalesIssueCard extends StatelessWidget {
                   text: request.serialNumber,
                   fontSize: font16,
                   color: blue2C3F,
-                  fontweight: wt600,),
+                  fontweight: wt600,
+                ),
                 Column(
                   children: [
-
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 13, vertical: 6),
                       decoration: BoxDecoration(
-                        color:
-                        request.requestStatus =="SERVICE_PENDING"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="PICKED_UP"?yellowFFCC00.withOpacity(0.06):
-                        request.requestStatus =="IN_PROGRESS"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="POSTPONED"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="STAND_BY"?orange9501.withOpacity(0.06):
-                        request.requestStatus =="RETURN_PRODUCT_STANDBY"?orange9501.withOpacity(0.06)
-                            :greenFCE6,
+                        color: request.requestStatus == "SERVICE_PENDING"
+                            ? orange9501.withOpacity(0.06)
+                            : request.requestStatus == "PICKED_UP"
+                                ? yellowFFCC00.withOpacity(0.06)
+                                : request.requestStatus == "IN_PROGRESS"
+                                    ? orange9501.withOpacity(0.06)
+                                    : request.requestStatus == "POSTPONED"
+                                        ? orange9501.withOpacity(0.06)
+                                        : request.requestStatus == "STAND_BY"
+                                            ? orange9501.withOpacity(0.06)
+                                            : request.requestStatus ==
+                                                    "RETURN_PRODUCT_STANDBY"
+                                                ? orange9501.withOpacity(0.06)
+                                                : request.requestStatus ==
+                                                        "DAMAGE"
+                                                    ? red40000.withOpacity(0.06)
+                                                    : greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
-                      child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: statusOpposite[request.requestStatus]??"",
+                            text: statusOpposite[request.requestStatus] ?? "",
                             fontSize: 12,
                             fontweight: FontWeight.w400,
-                            color: statusColors[request.requestStatus] ?? greenA140,
+                            color: statusColors[request.requestStatus] ??
+                                greenA140,
                           ),
                           sizedBoxWT3,
                           Image.asset(
-                            statusImageMap[request.requestStatus] ?? 'assets/images/default.png',
+                            statusImageMap[request.requestStatus] ??
+                                'assets/images/default.png',
                             scale: 3.5,
-                            color: request.requestStatus == 'PICKED_UP' ? yellowFFCC00 : null,
+                            color: request.requestStatus == 'PICKED_UP'
+                                ? yellowFFCC00
+                                : null,
                           )
                         ],
                       ),
                     ),
-                    const SizedBox(height: 4,),
+                    const SizedBox(
+                      height: 4,
+                    ),
                     Text(
                       getRequestDate(request) != null
                           ? formatDate(getRequestDate(request)!)
                           : "--",
-                      style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
+                      style:
+                          GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     )
                   ],
                 )
@@ -1037,17 +1387,95 @@ class SalesIssueCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  height: 100,
-                  width: 100,
-                  decoration: BoxDecoration(
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      barrierDismissible: true,
+                      builder: (context) {
+                        return Dialog(
+                          backgroundColor: Colors.transparent,
+                          insetPadding: const EdgeInsets.all(16),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Positioned.fill(
+                                child: BackdropFilter(
+                                  filter:
+                                      ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                                  child: Container(color: Colors.transparent),
+                                ),
+                              ),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  color: Colors.transparent,
+                                  child: request.serviceProductImage != null &&
+                                          request
+                                              .serviceProductImage!.isNotEmpty
+                                      ? Image.network(
+                                          request.serviceProductImage!,
+                                          fit: BoxFit.contain,
+                                          errorBuilder:
+                                              (context, error, stackTrace) =>
+                                                  Image.asset(
+                                            'assets/images/cooler.jpg',
+                                            fit: BoxFit.contain,
+                                          ),
+                                        )
+                                      : Image.asset(
+                                          'assets/images/cooler.jpg',
+                                          fit: BoxFit.contain,
+                                        ),
+                                ),
+                              ),
+                              Positioned(
+                                top: 10,
+                                right: 10,
+                                child: GestureDetector(
+                                  onTap: () => Navigator.pop(context),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withOpacity(0.6),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    padding: const EdgeInsets.all(6),
+                                    child: const Icon(
+                                      Icons.close,
+                                      color: Colors.white,
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                  child: ClipRRect(
                     borderRadius: BorderRadius.circular(19),
-                    image: DecorationImage(
-                      image: request.serviceProductImage!=null
-                          ? MemoryImage(request.serviceProductImage!)
-                          : const AssetImage('assets/images/cooler.jpg')
-                      as ImageProvider,
-                      fit: BoxFit.cover,
+                    child: SizedBox(
+                      height: 100,
+                      width: 100,
+                      child: request.serviceProductImage != null &&
+                              request.serviceProductImage!.isNotEmpty
+                          ? Image.network(
+                              request.serviceProductImage!,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) =>
+                                  Image.asset(
+                                'assets/images/cooler.jpg',
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          : Image.asset(
+                              'assets/images/cooler.jpg',
+                              fit: BoxFit.cover,
+                            ),
                     ),
                   ),
                 ),
@@ -1077,7 +1505,28 @@ class SalesIssueCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         formatDate(request.createdDate),
-                        style: const TextStyle(color: Colors.grey, fontSize: 12),
+                        style:
+                            const TextStyle(color: Colors.grey, fontSize: 12),
+                      ),
+                      const SizedBox(height: 4),
+                      FutureBuilder<DateTime?>(
+                        future: Provider.of<ServiceTechProvider>(context,
+                                listen: false)
+                            .fetchSaleDateAndReturn(request.serialNumber),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return const SizedBox.shrink();
+                          }
+                          if (snapshot.hasData && snapshot.data != null) {
+                            return Text(
+                              'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
+                              style: const TextStyle(
+                                  color: Colors.grey, fontSize: 11),
+                            );
+                          }
+                          return const SizedBox.shrink();
+                        },
                       ),
                     ],
                   ),
@@ -1085,171 +1534,243 @@ class SalesIssueCard extends StatelessWidget {
               ],
             ),
           ),
-          request.requestStatus == 'SERVICE_PENDING'?Align(
-            alignment: Alignment.centerRight,
-            child: InkWell(
-              onTap:(){
-                // dateTimeUpdateAlertDialog(context,"SERVICE_PENDING",request.serviceRequestId,request.serialNumber);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                width: width/1.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: blueDBF3,
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Image.asset("assets/images/pendingTime.png",scale: 3.5,),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
+          request.requestStatus == 'SERVICE_PENDING'
+              ? Align(
+                  alignment: Alignment.centerRight,
+                  child: InkWell(
+                    onTap: () {
+                      // dateTimeUpdateAlertDialog(context,"SERVICE_PENDING",request.serviceRequestId,request.serialNumber);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 5),
+                      width: width / 1.5,
                       decoration: BoxDecoration(
-                          color: blue2C3F,
-                          borderRadius: BorderRadius.circular(12)
+                        borderRadius: BorderRadius.circular(15),
+                        color: blueDBF3,
                       ),
-                      child: const Text_Widget(
-                        text: 'Update Service Date & Time',
-                        fontSize: 12,
-                        fontweight: FontWeight.w400,
-                        color: whiteFFFF,
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
-          ):const SizedBox(),
-          request.requestStatus == "IN_PROGRESS"?Align(
-            alignment: Alignment.centerRight,
-            child: InkWell(
-              onTap:(){
-                dateTimeUpdateAlertDialog(context,"IN_PROGRESS",request.serviceRequestId,request.serialNumber);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                width: width/1.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: blueDBF3,
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                     SizedBox(child: Row(
-                      children: [
-                        Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                        Text_Widget(text:formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    SizedBox(child: Row(
-                      children: [
-                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                        const SizedBox(width: 3,),
-                         Text_Widget(text: formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                      decoration: BoxDecoration(
-                        color: blue2C3F,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                    )
-
-                  ],
-                ),
-              ),
-            ),
-          ):const SizedBox(),
-          request.requestStatus == "POSTPONED"?Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                width: width,
-                margin: const EdgeInsets.symmetric(horizontal: 13),
-                padding: const EdgeInsets.symmetric(vertical: 5,horizontal: 6),
-                decoration: BoxDecoration(
-                  color: whiteF4F5,
-                  borderRadius: BorderRadius.circular(42)
-                ),
-                child: const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text_Widget(
-                    text: 'Awaiting required spare parts or materials.',
-                    fontSize: 12,
-                    fontweight: FontWeight.w400,
-                    color: yellowF395,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10,),
-              InkWell(
-                onTap:(){
-                  dateTimeUpdateAlertDialog(context,'POSTPONED',request.serviceRequestId,request.serialNumber);
-                },
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                  width: width/1.5,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    color: blueDBF3,
-                  ),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                       SizedBox(child: Row(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                          Text_Widget(text:formattedDate, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                        ],
-                      )),
-                      SizedBox(child: Row(
-                        children: [
-                          Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                          const SizedBox(width: 3,),
-                           Text_Widget(text:formattedTime, fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                        ],
-                      )),
-                      Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                          decoration: BoxDecoration(
-                            color: blue2C3F,
-                            borderRadius: BorderRadius.circular(12),
+                          Image.asset(
+                            "assets/images/pendingTime.png",
+                            scale: 3.5,
                           ),
-                          child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                      )
-
-                    ],
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 9, vertical: 4),
+                            decoration: BoxDecoration(
+                                color: blue2C3F,
+                                borderRadius: BorderRadius.circular(12)),
+                            child: const Text_Widget(
+                              text: 'Update Service Date & Time',
+                              fontSize: 12,
+                              fontweight: FontWeight.w400,
+                              color: whiteFFFF,
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              const SizedBox(height: 3,),
-            ],
-          ):const SizedBox(),
-
+                )
+              : const SizedBox(),
+          request.requestStatus == "IN_PROGRESS"
+              ? Align(
+                  alignment: Alignment.centerRight,
+                  child: InkWell(
+                    onTap: () {
+                      dateTimeUpdateAlertDialog(context, "IN_PROGRESS",
+                          request.serviceRequestId, request.serialNumber);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 5),
+                      width: width / 1.5,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        color: blueDBF3,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SizedBox(
+                              child: Row(
+                            children: [
+                              Icon(
+                                Icons.calendar_month_outlined,
+                                color: black1111,
+                                size: 20,
+                              ),
+                              Text_Widget(
+                                text: formattedDate,
+                                fontSize: 10,
+                                fontweight: FontWeight.w400,
+                                color: black1111,
+                              )
+                            ],
+                          )),
+                          SizedBox(
+                              child: Row(
+                            children: [
+                              Image.asset(
+                                "assets/images/pendingTime.png",
+                                scale: 3.5,
+                                color: black1111,
+                              ),
+                              const SizedBox(
+                                width: 3,
+                              ),
+                              Text_Widget(
+                                text: formattedTime,
+                                fontSize: 10,
+                                fontweight: FontWeight.w400,
+                                color: black1111,
+                              )
+                            ],
+                          )),
+                          Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 5),
+                              decoration: BoxDecoration(
+                                color: blue2C3F,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Center(
+                                  child: Text_Widget(
+                                text: "Edit",
+                                fontSize: 10,
+                                fontweight: FontWeight.w400,
+                                color: whiteFFFF,
+                              )))
+                        ],
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox(),
+          request.requestStatus == "POSTPONED"
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: width,
+                      margin: const EdgeInsets.symmetric(horizontal: 13),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 5, horizontal: 6),
+                      decoration: BoxDecoration(
+                          color: whiteF4F5,
+                          borderRadius: BorderRadius.circular(42)),
+                      child: const Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text_Widget(
+                          text: 'Awaiting required spare parts or materials.',
+                          fontSize: 12,
+                          fontweight: FontWeight.w400,
+                          color: yellowF395,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    InkWell(
+                      onTap: () {
+                        dateTimeUpdateAlertDialog(context, 'POSTPONED',
+                            request.serviceRequestId, request.serialNumber);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 5),
+                        width: width / 1.5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(15),
+                          color: blueDBF3,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                                child: Row(
+                              children: [
+                                const Icon(
+                                  Icons.calendar_month_outlined,
+                                  color: black1111,
+                                  size: 20,
+                                ),
+                                Text_Widget(
+                                  text: formattedDate,
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111,
+                                )
+                              ],
+                            )),
+                            SizedBox(
+                                child: Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/pendingTime.png",
+                                  scale: 3.5,
+                                  color: black1111,
+                                ),
+                                const SizedBox(
+                                  width: 3,
+                                ),
+                                Text_Widget(
+                                  text: formattedTime,
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: black1111,
+                                )
+                              ],
+                            )),
+                            Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: blue2C3F,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: const Center(
+                                    child: Text_Widget(
+                                  text: "Edit",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: whiteFFFF,
+                                )))
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 3,
+                    ),
+                  ],
+                )
+              : const SizedBox(),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(42),
                 color: const Color.fromARGB(125, 244, 244, 245),
               ),
-              padding:
-              const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
               child: Column(
                 children: [
                   Row(
                     children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                          text: request.customerName,
-                          color: black0000,
-                          fontweight: wt400,
-                          fontSize: font10),
-                      sizedBoxHT3,
-
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                              text: request.customerName,
+                              color: black0000,
+                              fontweight: wt400,
+                              fontSize: font10),
+                          sizedBoxHT3,
                           Text_Widget(
                             text: request.customerPhone,
                             fontweight: wt400,
@@ -1259,71 +1780,84 @@ class SalesIssueCard extends StatelessWidget {
                         ],
                       ),
                       Consumer<ServiceTechProvider>(
-                        builder: (context,serValue,child) {
-                          return Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    whatsappLaunch(number:request.customerPhone, message: '');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 2.50,
-                                  ),
+                          builder: (context, serValue, child) {
+                        return Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  whatsappLaunch(
+                                      number: request.customerPhone,
+                                      message: '');
+                                },
+                                child: Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 2.50,
                                 ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    launchUrl(Uri.parse("tel:${request.customerPhone}"));
-                                    print('call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 2.30,
-                                  ),
+                              ),
+                              sizedBoxWT10,
+                              InkWell(
+                                onTap: () {
+                                  launchUrl(Uri.parse(
+                                      "tel:${request.customerPhone}"));
+                                  print('call Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 2.30,
                                 ),
-                              ],
-                            ),
-                          );
-                        }
-                      ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }),
                     ],
                   ),
                   sizedBoxHT3,
-                  Row(mainAxisAlignment: MainAxisAlignment.start,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width:width/2,
+                        width: width / 2,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Row(
                               children: [
-                                Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
+                                Image.asset(
+                                  "assets/images/location.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(
+                                  width: 2,
+                                ),
                                 Text_Widget(
                                   text: 'Ajman',
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,
                                 ),
-
                               ],
                             ),
 
                             Row(
                               children: [
-                                Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
-                                const SizedBox(width: 2,),
+                                Image.asset(
+                                  "assets/images/routeimg.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(
+                                  width: 2,
+                                ),
                                 Text_Widget(
                                   text: '109',
                                   fontweight: wt400,
                                   fontSize: font10,
                                   color: grey5454,
                                 ),
-
                               ],
                             ),
                             // Row(
@@ -1339,18 +1873,15 @@ class SalesIssueCard extends StatelessWidget {
                             //
                             //   ],
                             // ),
-
                           ],
                         ),
                       ),
-
                     ],
                   ),
                 ],
               ),
             ),
           ),
-
           sizedBoxHT10,
         ],
       ),
@@ -1383,6 +1914,7 @@ class SalesIssueCard extends StatelessWidget {
     'POSTPONED': orange9501,
     'STAND_BY': orange9501,
     'RETURN_PRODUCT_STANDBY': orange9501,
+    'DAMAGE': red40000,
   };
 
   final statusOpposite = {
@@ -1392,50 +1924,58 @@ class SalesIssueCard extends StatelessWidget {
     "POSTPONED": "Postponed",
     "SERVICED": "Serviced",
     "RETURN": "Return",
+    "DAMAGE": "Damage",
   };
 }
 
-Widget _getContentForAllSelectedCategoryForServiceTech(String category,BuildContext context, String userName,
-String userId,
-String userPhone,
-String userRouteNumber,
-String userRegionId,
-String userRegion,
-String userDesignation,
-    String userPhoto,
-    ) {
+Widget _getContentForAllSelectedCategoryForServiceTech(
+  String category,
+  BuildContext context,
+  String userName,
+  String userId,
+  String userPhone,
+  String userRouteNumber,
+  String userRegionId,
+  String userRegion,
+  String userDesignation,
+  String userPhoto,
+) {
   switch (category) {
     case "Facility":
       return IssueListScreen(
-          userName: userName,
+        userName: userName,
         userId: userId,
         userPhone: userPhone,
         userRouteNumber: userRouteNumber,
         userRegionId: userRegionId,
         userRegion: userRegion,
         userDesignation: userDesignation,
-          userPhoto: userPhoto,
+        userPhoto: userPhoto,
       );
     case "Sale":
-      return ComingSoonScreen();
-      // return SalesIssueListScreen(userId: userId,
-      //   userName: userName,
-      //   userPhone: userPhone,
-      //   userRouteNumber: userRouteNumber,
-      //   userRegionId: userRegionId,
-      //   userRegion: userRegion,
-      //   userDesignation: userDesignation,
-      //     userPhoto: userPhoto,
-      // );
+      // return ComingSoonScreen();
+      return SalesIssueListScreen(
+        userId: userId,
+        userName: userName,
+        userPhone: userPhone,
+        userRouteNumber: userRouteNumber,
+        userRegionId: userRegionId,
+        userRegion: userRegion,
+        userDesignation: userDesignation,
+        userPhoto: userPhoto,
+      );
     default:
       return Padding(
         padding: const EdgeInsets.only(top: 80),
-        child:  Center(child: Text_Widget(text: "No Data Available",fontSize: 16,fontweight: wt700,)),
+        child: Center(
+            child: Text_Widget(
+          text: "No Data Available",
+          fontSize: 16,
+          fontweight: wt700,
+        )),
       );
   }
 }
-
-
 
 // class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
 //   String userName;

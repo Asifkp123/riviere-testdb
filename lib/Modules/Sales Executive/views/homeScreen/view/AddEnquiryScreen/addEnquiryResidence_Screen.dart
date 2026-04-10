@@ -83,6 +83,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     print(from + ' FKRFMRF ');
+    print(fromWhere + ' FsdsdsdsdKRFMRF ');
+    print(loginUserType + ' FsdsasasadsdsdKRFMRF ');
     return Form(
       key: formKey,
       child: Column(
@@ -870,13 +872,13 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                       value5.enquiryCustomerWaterPriceCt,
                                   showMandatoryIcon: true,
                                   title: "Bottle Price (AED)",
-                                  onChanged: (value) {
-                                    Future.delayed(Duration(milliseconds: 50),
-                                        () {
-                                      value5.checkAndResetPrice(context, value);
-                                    });
-                                    value5.notifyListeners();
-                                  },
+                                  // onChanged: (value) {
+                                  //   Future.delayed(Duration(milliseconds: 50),
+                                  //       () {
+                                  //     value5.checkAndResetPrice(context, value);
+                                  //   });
+                                  //   value5.notifyListeners();
+                                  // },
                                   validator: (value) {
                                     if (value == null || value.isEmpty) {
                                       return 'Please enter Bottle Price';
@@ -932,7 +934,6 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                 showMandatoryIcon: false,
                                 title: "M-FOC Bottles",
                                 onChanged: (String value) {
-                                  // value4.fetchBottlePriceCalculation(value);
                                   value4.notifyListeners();
                                 },
                                 validator: (value) {
@@ -1801,17 +1802,14 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                             context)
                                                         .showSnackBar(
                                                       const SnackBar(
-                                                        content: Text(
-                                                            'Please select at least one pet bottle product'),
+                                                        content: Text('Please select at least one pet bottle product'),
                                                         behavior:
-                                                            SnackBarBehavior
-                                                                .floating,
-                                                        backgroundColor:
-                                                            Colors.red,
+                                                        SnackBarBehavior.floating,
+                                                        backgroundColor: Colors.red,
                                                       ),
                                                     );
                                                     return;
-                                                  }
+                                                   }
                                                   }
                                                   if (formKey.currentState!
                                                       .validate()) {

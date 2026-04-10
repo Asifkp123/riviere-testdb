@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Cashier(Web)/models/staff.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/casher_controller.dart';
@@ -122,6 +123,21 @@ class _CashierCouponTransferReportPageState
 
                           ],
                         ),
+                        SizedBox(width: 16),
+
+                        // Clear Button
+                        IconButton(
+                          onPressed: (){
+                            provider.clearCouponReportFilter();
+                            // Fetch all data without any filters
+                            provider.fetchCouponTransferReport(
+                              widget.cashierId,
+                              widget.regionId,
+                            );
+                          },
+                          icon: Icon(Icons.replay, color: Color(0xFF3F9DBF)),
+                          tooltip: 'Clear Filters',
+                        ),
                       ],
                     ),
                     SizedBox(height: 20),
@@ -191,7 +207,7 @@ class _CashierCouponTransferReportPageState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Select Date',
+          'Select Date Range',
           style: GoogleFonts.poppins(
             fontSize: 13,
             color: grey5454,
@@ -201,33 +217,64 @@ class _CashierCouponTransferReportPageState
         SizedBox(height: 10),
         InkWell(
           onTap: () async {
-            DateTime? pickedDate = await showDatePicker(
+
+
+            PickerDateRange? pickedRange;
+
+            await showDialog(
+              barrierDismissible: false,
               context: context,
-              initialDate: provider.selectedReportDate ?? DateTime.now(),
-              firstDate: DateTime(2020),
-              lastDate: DateTime.now(),
-              builder: (context, child) {
-                return Theme(
-                  data: Theme.of(context).copyWith(
-                    colorScheme: ColorScheme.light(
-                      primary: blue3F9D,
-                      onPrimary: Colors.white,
-                      surface: Colors.white,
-                      onSurface: Colors.black,
-                    ),
-                  ),
-                  child: child!,
+              builder: (dialogContext) {
+                return StatefulBuilder(
+                  builder: (context, setDialogState) {
+                    return AlertDialog(
+                      title: const Text("Select Date Range"),
+                      content: SizedBox(
+                        width: 300,
+                        height: 350,
+                        child: SfDateRangePicker(
+                          selectionMode: DateRangePickerSelectionMode.range,
+                          initialSelectedRange: provider.startCashierTransferDate != null && provider.endCashierTransferDate != null
+                              ? PickerDateRange(provider.startCashierTransferDate!, provider.endCashierTransferDate!)
+                              : null,
+                          minDate: DateTime(2020),
+                          maxDate: DateTime.now(),
+                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                            setDialogState(() {
+                              pickedRange = args.value;
+                            });
+                          },
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: const Text("Cancel"),
+                        ),
+                        ElevatedButton(
+                          onPressed: (pickedRange != null && pickedRange!.startDate != null)
+                              ? () {
+                            final selectedStart = pickedRange!.startDate!;
+                            final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                            Navigator.pop(dialogContext);
+
+                            provider.startCashierTransferDate = selectedStart;
+                            provider.endCashierTransferDate = selectedEnd;
+                             provider.fetchCouponTransferReport(
+                                  widget.cashierId,
+                                  widget.regionId,
+                                );
+                          }
+                              : null,
+                          child: const Text("OK"),
+                        ),
+                      ],
+                    );
+                  },
                 );
               },
             );
-
-            if (pickedDate != null) {
-              provider.selectReportDate(pickedDate);
-              await provider.fetchCouponTransferReport(
-                widget.cashierId,
-                widget.regionId,
-              );
-            }
           },
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -239,16 +286,17 @@ class _CashierCouponTransferReportPageState
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  provider.selectedReportDate != null
-                      ? DateFormat('dd MMM yyyy')
-                      .format(provider.selectedReportDate!)
-                      : 'Select Date',
-                  style: GoogleFonts.poppins(
-                    fontSize: 13,
-                    color: provider.selectedReportDate != null
-                        ? black1111
-                        : Colors.grey,
+                Expanded(
+                  child: Text( "${DateFormat('dd MMM yyyy')
+                        .format(provider.startCashierTransferDate!)}\n-${provider.endCashierTransferDate==null?"End Date":DateFormat('dd MMM yyyy')
+                        .format(provider.endCashierTransferDate!)}",
+                    style: GoogleFonts.poppins(
+                      fontSize: 13,
+                      color: black1111
+
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                    maxLines: 2,
                   ),
                 ),
                 Icon(

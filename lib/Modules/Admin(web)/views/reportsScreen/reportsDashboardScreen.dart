@@ -46,7 +46,7 @@ class ReportsDashboardScreen extends StatelessWidget {
     // ComingSoonScreen(),
     // ComingSoonScreen(),
 
-    // ServiceReportScreen(),
+    ServiceReportScreen(),
     ComplaintsReportScreen(),
     // AccessoriesTrackingReportScreen(),
     // ComingSoonScreen(),
@@ -59,7 +59,7 @@ class ReportsDashboardScreen extends StatelessWidget {
 
 
     CouponRedemptionReport(),
-    // CouponIssueReport(),
+    CouponIssueReport(),
     DSRClearanceReportScreen(),
     StoreReportScreen(),
     LostAdjustmentReportScreen(),

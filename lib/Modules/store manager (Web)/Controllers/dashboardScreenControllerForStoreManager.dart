@@ -1069,9 +1069,14 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         final int foc = (data["FOC_BOTTLES"] ?? 0).toInt();
         final int mfoc = (data["M_FOC_BOTTLES"] ?? 0).toInt();
         final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final String taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+        final double fiveGallonVat =
+        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
         final int netFilled = filled - coupon;
-        double waterLineAmount = netFilled * waterPrice;
+        double waterLineAmount = (taxCategory == "EXCLUDING" && fiveGallonVat > 0)
+            ? fiveGallonVat
+            : netFilled * waterPrice;
 
 // Total = paid + foc + mfoc all under one entry
         final int totalWaterQty = netFilled + foc + mfoc;
@@ -1138,8 +1143,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         }
 
 // // ❌ REMOVE the old duplicate FOC block below — delete this entirely:
-// // if (data['FOC_BOTTLES'] != null) {
-// //   productQuantities["Filled Five Gallon Bottle"] += focCount;  // was double counting
+// if (data['FOC_BOTTLES'] != null) {
+//   productQuantities["Filled Five Gallon Bottle"] += focCount;  // was double counting
 // // }
 //         // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
 //         //   int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
@@ -1165,34 +1170,39 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                 int quantity = value['QUANTITY'] ?? 0;
                 String plan = value['PLAN']?.toString() ?? "";
                 double price = (value['PRICE'] ?? 0).toDouble();
+                final int petfoc = (value["FOC_QUANTITY"] ?? 0).toInt();
 
                 if (quantity > 0) {
                   productData.putIfAbsent(
                       productName,
-                      () => {
-                            'totalQuantity': 0,
-                            'facilityQuantity': 0,
-                            'normalQuantity': 0,
-                            'totalAmount': 0.0,
-                          });
-                  // Total count
-                  productData[productName]!['totalQuantity'] += quantity;
+                          () => {
+                        'totalQuantity': 0,
+                        'facilityQuantity': 0,
+                        'normalQuantity': 0,
+                        'totalAmount': 0.0,
+                      });
 
-                  // Facility count
+                  // Total count (including FOC)
+                  productData[productName]!['totalQuantity'] += (quantity + petfoc);
+
                   double itemTotal = 0.0;
+                  final double vatAmount =
+                  (value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                  final String taxCategory =
+                  (data["TAX_CATEGORY"] ?? "").toString();
+
                   if (plan == "Facility") {
-                    productData[productName]!['facilityQuantity'] += quantity;
+                    // ✅ Add FOC to facility
+                    productData[productName]!['facilityQuantity'] += (quantity + petfoc);
                     itemTotal = 0.0;
                   } else {
                     productData[productName]!['normalQuantity'] += quantity;
-                    itemTotal = quantity * price;
-                  }
+                    productData[productName]!['facilityQuantity'] += petfoc;
+                    itemTotal = (taxCategory == "EXCLUDING" && vatAmount > 0)
+                        ? vatAmount
+                        : quantity * price;                  }
 
                   productData[productName]!['totalAmount'] += itemTotal;
-                  // productQuantities[productName] =
-                  //     (productQuantities[productName] ?? 0) + quantity;
-                  // productQuantities[productName] =
-                  //     (productQuantities[productName] ?? 0) + quantity;
                 }
               }
             }
@@ -1680,9 +1690,15 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         final int foc = (data["FOC_BOTTLES"] ?? 0).toInt();
         final int mfoc = (data["M_FOC_BOTTLES"] ?? 0).toInt();
         final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
+        final String taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
+        final double fiveGallonVat =
+        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
         final int netFilled = filled - coupon;
-        double waterLineAmount = netFilled * waterPrice;
+        double waterLineAmount =
+        (taxCategory == "EXCLUDING" && fiveGallonVat > 0)
+            ? fiveGallonVat
+            : netFilled * waterPrice;
 
 // Total = paid + foc + mfoc all under one entry
         final int totalWaterQty = netFilled + foc + mfoc;
@@ -1768,11 +1784,13 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           products.forEach((key, value) {
             if (value is Map<String, dynamic>) {
               String? type = value['AGREEMENT_TYPE']?.toString();
+
               if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
                 String productName = value['NAME']?.toString().trim() ?? key;
                 int quantity = value['QUANTITY'] ?? 0;
                 String plan = value['PLAN']?.toString() ?? "";
                 double price = (value['PRICE'] ?? 0).toDouble();
+                final int petfoc = (value["FOC_QUANTITY"] ?? 0).toInt();
 
                 if (quantity > 0) {
                   productData.putIfAbsent(
@@ -1785,15 +1803,23 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
                           });
 
                   // Total count
-                  productData[productName]!['totalQuantity'] += quantity;
+                  productData[productName]!['totalQuantity'] += (quantity + petfoc);
                   double itemTotal = 0.0;
+                  final double vatAmount =
+                  (value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                  final String taxCategory =
+                  (data["TAX_CATEGORY"] ?? "").toString();
+
                   if (plan == "Facility") {
-                    productData[productName]!['facilityQuantity'] += quantity;
+                    productData[productName]!['facilityQuantity'] += (quantity + petfoc);
                     itemTotal = 0.0;
                   } else {
                     productData[productName]!['normalQuantity'] += quantity;
-                    itemTotal = quantity * price;
-                  }
+                    productData[productName]!['facilityQuantity'] += petfoc;
+
+                    itemTotal = (taxCategory == "EXCLUDING" && vatAmount > 0)
+                        ? vatAmount
+                        : quantity * price;                       }
 
                   productData[productName]!['totalAmount'] += itemTotal;
 

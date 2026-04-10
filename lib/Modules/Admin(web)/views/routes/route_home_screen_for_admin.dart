@@ -20,6 +20,7 @@ import '../../../SalesManager/controllers/salesManager/salesManagerMainProvider.
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../controllers/admin_web_controller.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 
@@ -132,182 +133,212 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         /// Region Buttons Section
-                        Expanded(
-                          child: Container(
-                            height: 80,
-                            padding: const EdgeInsets.all(16),
-                            child: Consumer<AdminProvider>(
-                              builder: (context456, value, child) {
-                                final selectedRegion = value.selectedRegions;
-                                var width = MediaQuery.of(context).size.width;
+                        // Expanded(
+                        //   child: Container(
+                        //     height: 80,
+                        //     padding: const EdgeInsets.all(16),
+                        //     child: Consumer<AdminProvider>(
+                        //       builder: (context456, value, child) {
+                        //         final selectedRegion = value.selectedRegions;
+                        //         var width = MediaQuery.of(context).size.width;
+                        //
+                        //         return Row(
+                        //           children: [
+                        //             /// ✅ "All" Button
+                        //             Padding(
+                        //               padding: EdgeInsets.only(right: width / 80),
+                        //               child: InkWell(
+                        //                 onTap: () async {
+                        //                   value.setSelectedLocRegions("All", context);
+                        //                   await value.fetchAdminRoutes();
+                        //                 },
+                        //                 child: Container(
+                        //                   height: 41,
+                        //                   padding: EdgeInsets.symmetric(horizontal: width / 80),
+                        //                   decoration: BoxDecoration(
+                        //                     borderRadius: BorderRadius.circular(30),
+                        //                     boxShadow: const [
+                        //                       BoxShadow(
+                        //                         color: Color(0x1A000000),
+                        //                         offset: Offset(0, 4),
+                        //                         blurRadius: 10,
+                        //                         spreadRadius: -2,
+                        //                       ),
+                        //                       BoxShadow(
+                        //                         color: Color(0x33000000),
+                        //                         offset: Offset(0, 4),
+                        //                         blurRadius: 10,
+                        //                         spreadRadius: -2,
+                        //                       ),
+                        //                     ],
+                        //                     border: Border.all(
+                        //                       color: selectedRegion == "All" ? blue3F9D : grey9B9B,
+                        //                       width: 1,
+                        //                     ),
+                        //                     color: selectedRegion == "All" ? blue3F9D : whiteFFFF,
+                        //                   ),
+                        //                   child: Center(
+                        //                     child: Row(
+                        //                       children: [
+                        //                         Text(
+                        //                           "All",
+                        //                           style: GoogleFonts.poppins(
+                        //                             fontSize: 15,
+                        //                             color: selectedRegion == "All" ? whiteFFFF : grey5454,
+                        //                             fontWeight: wt400,
+                        //                           ),
+                        //                         ),
+                        //                         const SizedBox(width: 8),
+                        //                         Visibility(
+                        //                           visible: selectedRegion == "All",
+                        //                           child: Container(
+                        //                             width: width / 41.23,
+                        //                             height: 22,
+                        //                             padding: const EdgeInsets.symmetric(horizontal: 2),
+                        //                             decoration: BoxDecoration(
+                        //                               borderRadius: BorderRadius.circular(18),
+                        //                               color: const Color(0x26FFFFFF),
+                        //                             ),
+                        //                             child: Center(
+                        //                               child: Text(
+                        //                                 '${value.routeDocCount}',
+                        //                                 style: GoogleFonts.poppins(
+                        //                                   fontSize: 15,
+                        //                                   color: whiteFFFF,
+                        //                                   fontWeight: wt400,
+                        //                                 ),
+                        //                               ),
+                        //                             ),
+                        //                           ),
+                        //                         ),
+                        //                       ],
+                        //                     ),
+                        //                   ),
+                        //                 ),
+                        //               ),
+                        //             ),
+                        //
+                        //             /// ✅ Dynamic Region Buttons
+                        //             Expanded(
+                        //               child: ListView.builder(
+                        //                 scrollDirection: Axis.horizontal,
+                        //                 itemCount: value.allRegionsList.length,
+                        //                 itemBuilder: (context, index) {
+                        //                   final item = value.allRegionsList[index];
+                        //                   final bool isSelected = selectedRegion == item.regionName;
+                        //
+                        //                   return Padding(
+                        //                     padding: EdgeInsets.only(right: width / 80),
+                        //                     child: InkWell(
+                        //                       onTap: () async {
+                        //                         value.clearRoutePagination();
+                        //                         value.setSelectedLocRegions(item.regionName, context);
+                        //                         await value.fetchAdminRoutes();
+                        //                       },
+                        //                       child: Container(
+                        //                         height: 41,
+                        //                         padding: EdgeInsets.symmetric(horizontal: width / 80),
+                        //                         decoration: BoxDecoration(
+                        //                           borderRadius: BorderRadius.circular(30),
+                        //                           boxShadow: const [
+                        //                             BoxShadow(
+                        //                               color: Color(0x1A000000),
+                        //                               offset: Offset(0, 4),
+                        //                               blurRadius: 10,
+                        //                               spreadRadius: -2,
+                        //                             ),
+                        //                             BoxShadow(
+                        //                               color: Color(0x33000000),
+                        //                               offset: Offset(0, 4),
+                        //                               blurRadius: 10,
+                        //                               spreadRadius: -2,
+                        //                             ),
+                        //                           ],
+                        //                           border: Border.all(
+                        //                             color: isSelected ? blue3F9D : grey9B9B,
+                        //                             width: 1,
+                        //                           ),
+                        //                           color: isSelected ? blue3F9D : whiteFFFF,
+                        //                         ),
+                        //                         child: Center(
+                        //                           child: Row(
+                        //                             children: [
+                        //                               Text(
+                        //                                 item.regionName,
+                        //                                 style: GoogleFonts.poppins(
+                        //                                   fontSize: 15,
+                        //                                   color: isSelected ? whiteFFFF : grey5454,
+                        //                                   fontWeight: wt400,
+                        //                                 ),
+                        //                               ),
+                        //                               if (isSelected) ...[
+                        //                                 const SizedBox(width: 8),
+                        //                                 Container(
+                        //                                   width: width / 41.23,
+                        //                                   height: 22,
+                        //                                   padding: const EdgeInsets.symmetric(horizontal: 2),
+                        //                                   decoration: BoxDecoration(
+                        //                                     borderRadius: BorderRadius.circular(18),
+                        //                                     color: const Color(0x26FFFFFF),
+                        //                                   ),
+                        //                                   child: Center(
+                        //                                     child: Text(
+                        //                                       item.routesCount,
+                        //                                       style: GoogleFonts.poppins(
+                        //                                         fontSize: 15,
+                        //                                         color: whiteFFFF,
+                        //                                         fontWeight: wt400,
+                        //                                       ),
+                        //                                     ),
+                        //                                   ),
+                        //                                 ),
+                        //                               ]
+                        //                             ],
+                        //                           ),
+                        //                         ),
+                        //                       ),
+                        //                     ),
+                        //                   );
+                        //                 },
+                        //               ),
+                        //             ),
+                        //           ],
+                        //         );
+                        //       },
+                        //     ),
+                        //   ),
+                        // ),
+                        SizedBox(
+                          width: 250,
+                          height: 45,
+                          child: CustomDropdownWidget(
+                            title: '',
+                            height: 45,
+                            showTitle: false,
+                            borderColor: grey9B9B,
+                            borderRadius: 30,
+                            width: 250,
+                            label: 'Select Region',
+                            textColor: grey5454,
+                            fontSize: 12,
+                            fontWeight: wt400,
+                            selectedValue:
+                            adminProvider.selectedRegions,
+                            onChanged: (val) async {
+                             adminProvider.clearRoutePagination();
+                             adminProvider.setSelectedLocRegions(val!, context);
+                             await adminProvider.fetchAdminRoutes();
 
-                                return Row(
-                                  children: [
-                                    /// ✅ "All" Button
-                                    Padding(
-                                      padding: EdgeInsets.only(right: width / 80),
-                                      child: InkWell(
-                                        onTap: () async {
-                                          value.setSelectedLocRegions("All", context);
-                                          await value.fetchAdminRoutes();
-                                        },
-                                        child: Container(
-                                          height: 41,
-                                          padding: EdgeInsets.symmetric(horizontal: width / 80),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(30),
-                                            boxShadow: const [
-                                              BoxShadow(
-                                                color: Color(0x1A000000),
-                                                offset: Offset(0, 4),
-                                                blurRadius: 10,
-                                                spreadRadius: -2,
-                                              ),
-                                              BoxShadow(
-                                                color: Color(0x33000000),
-                                                offset: Offset(0, 4),
-                                                blurRadius: 10,
-                                                spreadRadius: -2,
-                                              ),
-                                            ],
-                                            border: Border.all(
-                                              color: selectedRegion == "All" ? blue3F9D : grey9B9B,
-                                              width: 1,
-                                            ),
-                                            color: selectedRegion == "All" ? blue3F9D : whiteFFFF,
-                                          ),
-                                          child: Center(
-                                            child: Row(
-                                              children: [
-                                                Text(
-                                                  "All",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 15,
-                                                    color: selectedRegion == "All" ? whiteFFFF : grey5454,
-                                                    fontWeight: wt400,
-                                                  ),
-                                                ),
-                                                const SizedBox(width: 8),
-                                                Visibility(
-                                                  visible: selectedRegion == "All",
-                                                  child: Container(
-                                                    width: width / 41.23,
-                                                    height: 22,
-                                                    padding: const EdgeInsets.symmetric(horizontal: 2),
-                                                    decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.circular(18),
-                                                      color: const Color(0x26FFFFFF),
-                                                    ),
-                                                    child: Center(
-                                                      child: Text(
-                                                        '${value.routeDocCount}',
-                                                        style: GoogleFonts.poppins(
-                                                          fontSize: 15,
-                                                          color: whiteFFFF,
-                                                          fontWeight: wt400,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-
-                                    /// ✅ Dynamic Region Buttons
-                                    Expanded(
-                                      child: ListView.builder(
-                                        scrollDirection: Axis.horizontal,
-                                        itemCount: value.allRegionsList.length,
-                                        itemBuilder: (context, index) {
-                                          final item = value.allRegionsList[index];
-                                          final bool isSelected = selectedRegion == item.regionName;
-
-                                          return Padding(
-                                            padding: EdgeInsets.only(right: width / 80),
-                                            child: InkWell(
-                                              onTap: () async {
-                                                value.clearRoutePagination();
-                                                value.setSelectedLocRegions(item.regionName, context);
-                                                await value.fetchAdminRoutes();
-                                              },
-                                              child: Container(
-                                                height: 41,
-                                                padding: EdgeInsets.symmetric(horizontal: width / 80),
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(30),
-                                                  boxShadow: const [
-                                                    BoxShadow(
-                                                      color: Color(0x1A000000),
-                                                      offset: Offset(0, 4),
-                                                      blurRadius: 10,
-                                                      spreadRadius: -2,
-                                                    ),
-                                                    BoxShadow(
-                                                      color: Color(0x33000000),
-                                                      offset: Offset(0, 4),
-                                                      blurRadius: 10,
-                                                      spreadRadius: -2,
-                                                    ),
-                                                  ],
-                                                  border: Border.all(
-                                                    color: isSelected ? blue3F9D : grey9B9B,
-                                                    width: 1,
-                                                  ),
-                                                  color: isSelected ? blue3F9D : whiteFFFF,
-                                                ),
-                                                child: Center(
-                                                  child: Row(
-                                                    children: [
-                                                      Text(
-                                                        item.regionName,
-                                                        style: GoogleFonts.poppins(
-                                                          fontSize: 15,
-                                                          color: isSelected ? whiteFFFF : grey5454,
-                                                          fontWeight: wt400,
-                                                        ),
-                                                      ),
-                                                      if (isSelected) ...[
-                                                        const SizedBox(width: 8),
-                                                        Container(
-                                                          width: width / 41.23,
-                                                          height: 22,
-                                                          padding: const EdgeInsets.symmetric(horizontal: 2),
-                                                          decoration: BoxDecoration(
-                                                            borderRadius: BorderRadius.circular(18),
-                                                            color: const Color(0x26FFFFFF),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text(
-                                                              item.routesCount,
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 15,
-                                                                color: whiteFFFF,
-                                                                fontWeight: wt400,
-                                                              ),
-                                                            ),
-                                                          ),
-                                                        ),
-                                                      ]
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
+                            },
+                            items:adminProvider.allRegionsList
+                                .map((e) => e.regionName ?? '')
+                                .toList(),
+                            showShadow: true,
                           ),
                         ),
+                        sizedBoxWT10,
                         CustomDropdownButton(
+                          height: 45,
                           width:110,
                           key: ValueKey(adminProvider
                               .selectedRegions),
@@ -365,7 +396,8 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                         sizedBoxWT10,
                         InkWell(
                           onTap: () {
-                            adminProvider.resetAllFilters(context);
+                            adminProvider.deleteRoutesByRegion("1767778309532000");
+                            // adminProvider.resetAllFilters(context);
                           },
                           child: Container(
                             width: 40,
@@ -676,7 +708,8 @@ Widget abuDhabiContent(BuildContext context, String addedBy) {
                                       actions: [
                                         TextButton(
                                           onPressed: () {
-                                            value.deleteRoute(routeData.routID);
+
+                                            value.deleteRoute(routeData.routID,context);
                                             back(context);
                                           },
                                           child: const Text('Delete'),

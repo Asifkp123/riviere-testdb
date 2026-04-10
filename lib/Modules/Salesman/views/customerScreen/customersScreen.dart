@@ -23,7 +23,8 @@ import '../../controllers/customerDetailScreenController.dart';
 
 class CustomersScreen extends StatelessWidget {
   String userId,userName,userPhone,region,regionId,route,fromWhere;
-   CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
+
+  CustomersScreen({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId
      ,required this.route,required this.fromWhere,});
 
   @override
@@ -139,33 +140,63 @@ class CustomersScreen extends StatelessWidget {
               builder: (context2,salesManPro,child) {
               return salesManPro.selectedCategory=="Enquiries"?
                 FloatingActionButton(
-                onPressed: () {
-                  SalesExecutiveProvider provider=Provider.of<SalesExecutiveProvider>(context,listen: false);
-                  if(provider.selectedRoute.isEmpty){
-                    provider.selectedRoute=route;
+                onPressed: () async {
+                  if (salesManPro.isAddEnquiryLoading) return; // ⛔ prevent multiple clicks
+
+                  salesManPro.setAddEnquiryLoading(true);
+                  try {
+                    SalesExecutiveProvider provider = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                    if (provider.selectedRoute.isEmpty) {
+                      provider.selectedRoute = route;
+                    }
+                    salesManPro.checkStockAvailable(route);
+                    // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
+                    await provider.clearAddEnquiryControllers();
+                    provider.selectedRoute = route; // Always use current screen's route
+
+                    // await provider.fetchPetBottlesAndAccessories(region);
+                    // await provider.fetchLocation(provider.selectedRoute, "$regionId|$region");
+                    // await provider.fetchBuildings(region, provider.selectedRoute, '', fromLoc: true);
+                    // await provider.fetchSuppliers();
+                    provider.setSalesManEnquiryRoute(route);
+                    // await provider.fetchWaterPriceByRegion();
+
+                    callNext(
+                        CustomerAddEnquiryScreen(
+                          userId: userId,
+                          userName: userName,
+                          userPhone: userPhone,
+                          region: region,
+                          regionId: regionId,
+                          fromWhere: 'NEW',
+                          enquiryId: '',
+                          route: route,
+                          taskId: '',
+                        ),
+                        context);
+                  } catch (e) {
+                    print(e);
+                  } finally {
+                    salesManPro.setAddEnquiryLoading(false);
                   }
-                  salesManPro.checkStockAvailable(route);
-                  // String formattedRegion = region.toUpperCase().replaceAll(' ', '_');
-                  provider.clearAddEnquiryControllers();
-
-                  provider.fetchPetBottlesAndAccessories(region);
-                  provider.fetchLocation(provider.selectedRoute,region);
-                  provider.fetchBuildings(region,provider.selectedRoute,'',fromLoc: true);
-                  provider.fetchSuppliers();
-                  provider.setSalesManEnquiryRoute(route);
-                  provider.fetchWaterPriceByRegion();
-
-                  callNext(CustomerAddEnquiryScreen(userId: userId, userName: userName, userPhone: userPhone, region: region,
-                    regionId: regionId, fromWhere: 'NEW', enquiryId: '', route: route, taskId: '',), context);
-
                 },
                 backgroundColor: blue3F9D,
                 shape: const CircleBorder(),
-                child: const Icon(
-                  Icons.add,
-                  color: whiteFFFF,
-                  size: 20,
-                ),
+                child:
+                // salesManPro.isAddEnquiryLoading
+                //     ? const SizedBox(
+                //         height: 20,
+                //         width: 20,
+                //         child: CircularProgressIndicator(
+                //           color: Colors.white,
+                //           strokeWidth: 2,
+                //         ))
+                //     :
+                const Icon(
+                        Icons.add,
+                        color: whiteFFFF,
+                        size: 20,
+                      ),
               ):const SizedBox.shrink();
             }
           ),

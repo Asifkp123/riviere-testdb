@@ -450,7 +450,6 @@ class CustomerDetailsProvider with ChangeNotifier {
 
   fetchSalesForCustomer(String customerId, var startDate, var endDate) async {
     customerSalesList.clear();
-    print("djjsnjvnsn : $customerId");
     final billQuerySnapshot = await db.collection("BILLS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
         .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
@@ -462,6 +461,7 @@ class CustomerDetailsProvider with ChangeNotifier {
       for (var element in billQuerySnapshot.docs) {
         Map<String, dynamic>map = element.data();
         customerSalesList.add(ServiceAgreementModelForSalesman.fromMap(map));
+        print(map);
       }
       notifyListeners();
     } else {
@@ -835,10 +835,10 @@ class CustomerDetailsProvider with ChangeNotifier {
   String salesFromDate = "";
   DateTime? salesFromDateTime = DateTime.now();
 
-  defaultSalesDate(DateTime date) {
-    salesFromDateTime = date;
-    salesFromDate = DateFormat('dd-MM-yyyy').format(date);
-    salesFromDate = DateFormat('dd-MM-yyyy').format(date);
+  defaultSalesDate(DateTime startDate,DateTime endDate) {
+    salesFromDateTime = endDate;
+    salesFromDate = DateFormat('dd-MM-yyyy').format(startDate);
+    salesToDate = DateFormat('dd-MM-yyyy').format(endDate);
     notifyListeners();
   }
 
@@ -895,10 +895,14 @@ class CustomerDetailsProvider with ChangeNotifier {
   //   }
   //
   // }
-  Future<void> fetchCustomerActivities(String customerId) async {
+  Future<void> fetchCustomerActivities(String customerId,
+      {DateTime? startDate, DateTime? endDate}) async {
     customerActivityList.clear();
     final querySnapshot = await db.collection("CUSTOMER_LOGS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
+        .where('CREATED_AT', isGreaterThanOrEqualTo: startDate)
+        .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+        .orderBy('CREATED_AT', descending: true)
         .get();
 
     if (querySnapshot.docs.isNotEmpty) {

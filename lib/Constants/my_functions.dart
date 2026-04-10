@@ -57,7 +57,7 @@ void showSnackbar(BuildContext context, String message) {
   messenger.clearSnackBars();
   messenger.showSnackBar(
     SnackBar(
-      content: Text(message),
+      content: Center(child: Text(message)),
       backgroundColor: Colors.red,
       duration: const Duration(seconds: 2),
     ),
@@ -119,7 +119,7 @@ String capitalizeFirstLetter(String text) {
   return text[0].toUpperCase() + text.substring(1).toLowerCase();
 }
 String amountFormat(double totalCollection) {
-  return NumberFormat('#,##0.00').format(totalCollection);
+  return NumberFormat('#,##0.0000').format(totalCollection);
 }
 
 Future<bool?> showExitDialog(BuildContext context) {

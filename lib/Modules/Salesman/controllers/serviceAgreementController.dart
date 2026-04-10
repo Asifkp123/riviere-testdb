@@ -289,6 +289,7 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
   List<ServiceAgreementModelForSalesman>serviceAgreementsBySalesMan=[];
   fetchServiceAgreementsForSalesMan(String userId,String agreementType,var startDate, var endDate) async {
     print("scsdjcsdjcsjdcbjsdbcj$userId");
+    print("scsdjcsdjcsjdcbjsdbcj$agreementType");
     serviceAgreementsBySalesMan.clear();
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID",isEqualTo: userId)
@@ -300,6 +301,8 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
     if(billQuerySnapshot.docs.isNotEmpty){
       serviceAgreementsBySalesMan.clear();
      for(var element in billQuerySnapshot.docs){
+       print(element.id);
+       print("element.id");
        Map<String,dynamic>map=element.data();
        serviceAgreementsBySalesMan.add(ServiceAgreementModelForSalesman.fromMap(map));
 

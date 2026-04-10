@@ -5,7 +5,8 @@ import 'package:provider/provider.dart';
 import '../Controllers/cashierSettlementProvider.dart';
 
 class PaginationForSettlementWidget extends StatelessWidget {
-  const PaginationForSettlementWidget({super.key});
+  final String from;
+  const PaginationForSettlementWidget({super.key,required this.from});
 
   @override
   Widget build(BuildContext context) {
@@ -24,10 +25,10 @@ class PaginationForSettlementWidget extends StatelessWidget {
 
         if (totalPages <= 5) {
           for (int i = 1; i <= totalPages; i++) {
-            pageNumbers.add(_buildPageNumber(context, i, currentPage, provider));
+            pageNumbers.add(_buildPageNumber(context, i, currentPage, provider,from));
           }
         } else {
-          pageNumbers.add(_buildPageNumber(context, 1, currentPage, provider));
+          pageNumbers.add(_buildPageNumber(context, 1, currentPage, provider,from));
 
           if (currentPage > 3) {
             pageNumbers.add(_buildEllipsis());
@@ -38,14 +39,14 @@ class PaginationForSettlementWidget extends StatelessWidget {
 
           for (int i = startPage; i <= endPage; i++) {
             if (i == 1) continue;
-            pageNumbers.add(_buildPageNumber(context, i, currentPage, provider));
+            pageNumbers.add(_buildPageNumber(context, i, currentPage, provider,from));
           }
 
           if (currentPage < totalPages - 2) {
             pageNumbers.add(_buildEllipsis());
           }
 
-          pageNumbers.add(_buildPageNumber(context, totalPages, currentPage, provider));
+          pageNumbers.add(_buildPageNumber(context, totalPages, currentPage, provider,from));
         }
 
         return Container(
@@ -71,7 +72,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
                 onTap: () {
                   if (currentPage > 1 && !provider.isLoading) {
                     provider.loadingArrowDirection = 'previous';
-                    provider.fetchPreviousPage();
+                    provider.fetchSettlements(pageNumber: currentPage-1,from: from);
                   }
                 },
                 child: Icon(
@@ -100,7 +101,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
                 onTap: () {
                   if (currentPage < totalPages && !provider.isLoading) {
                     provider.loadingArrowDirection = 'next';
-                    provider.fetchNextPage();
+                    provider.fetchSettlements(pageNumber: currentPage+1,from: from);
                   }
                 },
                 child: Icon(
@@ -139,7 +140,7 @@ class PaginationForSettlementWidget extends StatelessWidget {
   //     ),
   //   );
   // }
-  Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, CashierSettlementProvider provider) {
+  Widget _buildPageNumber(BuildContext context, int pageNum, int currentPage, CashierSettlementProvider provider,String from) {
     print(pageNum+currentPage);
     bool isSelected = pageNum == currentPage;
 
@@ -148,12 +149,8 @@ class PaginationForSettlementWidget extends StatelessWidget {
       child: InkWell(
         onTap: () {
           if (pageNum != currentPage && !provider.isLoading) {
-            if (pageNum == currentPage - 1) {
-              provider.fetchPreviousPage();
-            } else if (pageNum == currentPage + 1) {
-              provider.fetchNextPage();
-            } else {
-              provider.fetchSettlements(isRefresh: true, pageNumber: pageNum);
+            if (pageNum != currentPage && !provider.isLoading) {
+              provider.fetchSettlements(pageNumber: pageNum,from: from);
             }
           }
         },

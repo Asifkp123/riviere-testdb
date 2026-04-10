@@ -5,11 +5,14 @@ import 'dart:developer';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import '../../../Constants/myColors.dart';
 import '../../../Models/allStoreDetailsModel.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -23,22 +26,23 @@ import 'package:excel/excel.dart' as excelLib;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 // import 'dart:html' as html;
+
 class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
     Future.wait([
-    getAllProductsForCurrentReport(),
-    getAllProducts(),
-    getProductsForInventory(),
-    getRegion(),
-    // getWarehouseApproved();
-
-    getStoreManagerApprovalPendingRoute(),
-    getStoreManagerApprovalPendingExecutive(),
-    // fetchSalesExecutives();
-    // getPendingTransfer();
-    getRouteTransferReports(),
-    fetchProductionUnits(),
+    // getAllProductsForCurrentReport(),
+    // getAllProducts(),
+    // getProductsForInventory(),
+    // getRegion(),
+    // // getWarehouseApproved();
+    //
+    // getStoreManagerApprovalPendingRoute(),
+    // getStoreManagerApprovalPendingExecutive(),
+    // // fetchSalesExecutives();
+    // // getPendingTransfer();
+    // getRouteTransferReports(),
+    // fetchProductionUnits(),
     ]);
   }
 
@@ -1129,7 +1133,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     routeDataList.clear();
     totalRowData = null;
-
+    selectedSalesExecutiveIds = [];
     notifyListeners();
 
     getDeliveryOrder(startDate, startDate);
@@ -1152,7 +1156,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     productDataList.clear();
     productTotalRow = null;
-
+    selectedProductFilters = [];
+    selectedSalesExecutiveIds = [];
+    salesExecutiveIds = [];
     notifyListeners();
 
     // 🔥 Fetch fresh data (today)
@@ -1293,6 +1299,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductClass> warehousePetBottlesList = [];
   List<ProductClass> warehouseFiveGallonList = [];
   List<ProductClass> fiveGallonDamageList = [];
+  List<ProductClass> sparePartsList = [];
 
   List<LoadedClassStoreManager> warehouseLoadedList = [];
   List<UnloadedClassStoreManager> warehouseUnloadedList = [];
@@ -1308,10 +1315,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Check if there are any documents
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
+
           // Convert document to map....
           Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
 
-          // add loadedList inside all product......
+          if (productMap['PRODUCT_ID'] == '1774249286458' ||
+              (productMap['PRODUCT_NAME'] ?? '').toString().toLowerCase().trim() == 'coupon cooler') {
+            continue;
+          }
+
 
           LoadedClassStoreManager loadedProduct = LoadedClassStoreManager(
             productId: productMap['PRODUCT_ID'] ?? '',
@@ -1428,7 +1440,42 @@ class StoreManagerWebProvider with ChangeNotifier {
               );
               fiveGallonDamageList.add(damageProduct);
               unloadedList.add(unloadedProduct);
-
+              break;
+            case 'Spare Parts':
+              ProductClass spareProduct = ProductClass(
+                  productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
+                  productMap['PRODUCT_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                  productMap['PRODUCT_IMAGE'] ?? '',
+                  productMap['PRODUCT_DESCRIPTION'] ?? '',
+                  productMap['ADDED_BY'] ?? '',
+                  productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
+                  regionalPrices
+              );
+              sparePartsList.add(spareProduct);
+              break;
+            case 'Service':
+              ProductClass serviceProduct = ProductClass(
+                  productMap['PRODUCT_ID'] ?? '',
+                  productMap["DOC_ID"] ?? "",
+                  productMap['PRODUCT_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_NAME'] ?? '',
+                  productMap['PRODUCT_CATEGORY_ID'] ?? '',
+                  productMap['PRODUCT_IMAGE'] ?? '',
+                  productMap['PRODUCT_DESCRIPTION'] ?? '',
+                  productMap['ADDED_BY'] ?? '',
+                  productMap['ADDED_BY_NAME'] ?? '',
+                  productMap['ADDED_TIME'] != null
+                      ? (productMap['ADDED_TIME'] as Timestamp).toDate()
+                      : DateTime.now(),
+                  regionalPrices
+              );
+              unloadedList.add(unloadedProduct);
               break;
           }
         }
@@ -1446,7 +1493,132 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   List<StockTransferClass> storeManagerAprovePendingListRoute = [];
   late StreamSubscription<QuerySnapshot> stockTransferSubscription;
+  int _pendingCount = 0;
+  int _closedCount = 0;
 
+  Map<String, int> _routePendingCount = {};
+  Map<String, int> _routeClosedCount = {};
+
+  Map<String, int> _executivePendingCount = {};
+  Map<String, int> _executiveClosedCount = {};
+
+  /// 🔹 Getters
+  int get pendingCount => _pendingCount;
+  int get closedCount => _closedCount;
+
+  Map<String, int> get routePendingCount => _routePendingCount;
+  Map<String, int> get routeClosedCount => _routeClosedCount;
+
+  Map<String, int> get executivePendingCount => _executivePendingCount;
+  Map<String, int> get executiveClosedCount => _executiveClosedCount;
+  Future<void> fetchDailyClosingCounts({
+    required String regionId,
+  }) async {
+    try {
+      DateTime now = DateTime.now();
+
+      /// 🔹 Start of today (12:00 AM)
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+
+      /// 🔹 End of today (11:59:59 PM)
+      DateTime endOfDay = startOfDay
+          .add(const Duration(days: 1))
+          .subtract(const Duration(seconds: 1));
+
+      print("Start: $startOfDay");
+      print("End: $endOfDay");
+
+      Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+      Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+      /// 🔥 Fetch all today's data
+      final snapshot = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .get();
+
+      /// 🔄 Reset values
+      _pendingCount = 0;
+      _closedCount = 0;
+
+      _routePendingCount.clear();
+      _routeClosedCount.clear();
+      _executivePendingCount.clear();
+      _executiveClosedCount.clear();
+
+      /// 🔁 Loop documents
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        String status = (data['STATUS'] ?? "").toString().trim();
+
+        /// ✅ Route ID (safe)
+        String routeId =
+        (data['ADDED_ROUTE_ID'] ?? "UNKNOWN").toString();
+
+        /// ✅ Executive ID (nullable)
+        String? executiveId = data['ADDED_EXECUTIVE_ID'];
+
+        /// 🔍 Debug logs
+        print("---- DOC ${doc.id} ----");
+        print("STATUS => $status");
+        print("ROUTE => $routeId");
+        print("EXECUTIVE => $executiveId");
+
+        /// ✅ Normalize status (important)
+        String normalizedStatus = status.toLowerCase();
+
+        bool isPending = normalizedStatus.contains("pending");
+        bool isClosed = normalizedStatus.contains("clos");
+
+        /// ✅ TOTAL COUNT
+        if (isPending) {
+          _pendingCount++;
+        } else if (isClosed) {
+          _closedCount++;
+        }
+
+        /// ✅ ROUTE COUNT
+        if (isPending) {
+          _routePendingCount[routeId] =
+              (_routePendingCount[routeId] ?? 0) + 1;
+        } else if (isClosed) {
+          _routeClosedCount[routeId] =
+              (_routeClosedCount[routeId] ?? 0) + 1;
+        }
+
+        /// ✅ EXECUTIVE COUNT (skip null)
+        if (executiveId != null && executiveId.toString().isNotEmpty) {
+          if (isPending) {
+            _executivePendingCount[executiveId] =
+                (_executivePendingCount[executiveId] ?? 0) + 1;
+          } else if (isClosed) {
+            _executiveClosedCount[executiveId] =
+                (_executiveClosedCount[executiveId] ?? 0) + 1;
+          }
+        } else {
+          print("⚠️ Missing EXECUTIVE ID in doc: ${doc.id}");
+        }
+      }
+
+      /// ✅ FINAL LOGS
+      print("✅ Total Pending: $_pendingCount");
+      print("✅ Total Closed: $_closedCount");
+
+      print("✅ Route Pending: $_routePendingCount");
+      print("✅ Route Closed: $_routeClosedCount");
+
+      print("✅ Executive Pending: $_executivePendingCount");
+      print("✅ Executive Closed: $_executiveClosedCount");
+
+      notifyListeners();
+
+    } catch (e) {
+      print("❌ Error fetching daily closing counts: $e");
+    }
+  }
   Future<void> getStoreManagerApprovalPendingRoute() async {
     try {
       String regionId = currentStaffDetails?.staffRegionId ?? '';
@@ -3116,6 +3288,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       final agreementsSnapshot = futures[7];
       final unloadedSnapshot = futures[8];
 
+
       // Update pagination state
       hasMoreRoutes = routesSnapshot.docs.isNotEmpty;
       if (hasMoreRoutes) {
@@ -3183,6 +3356,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process STOCKS - Balance
       for (final doc in stocksSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '';
         final balance = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
@@ -3198,6 +3377,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -3218,7 +3401,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process MARK_DAMAGE (with filtering)
       for (final doc in damageSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -3242,6 +3428,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process BILLS - Sales (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
@@ -3331,7 +3522,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SHORTAGE_OR_EXCESS - Shortage (with filtering)
       for (final doc in shortageSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -3353,7 +3547,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SHORTAGE_OR_EXCESS - Excess (with filtering)
       for (final doc in excessSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -3375,6 +3572,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SERVICE_AGREEMENTS (with filtering)
       for (final doc in agreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by admin type
         // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
@@ -3444,6 +3646,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by admin type
         final adminType = data['ADDED_ADMIN_TYPE']?.toString();
         if (adminType == 'SALESMAN') continue;
@@ -4196,6 +4402,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   //   }
   // }
 
+  List<String> selectedProductFilters = [];
+
+  void updateSelectedProductFilters(List<String> selected) {
+    selectedProductFilters = selected;
+    notifyListeners();
+  }
+
+  void clearProductFilters() {
+    selectedProductFilters = [];
+    notifyListeners();
+  }
+
   Future<void> getProductsReport(DateTime fromDate, DateTime toDate,) async {
     isLoadingTable = true;
     lastRouteDocument = null;
@@ -4285,7 +4503,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // From loaded transfers (with filtering)
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4294,7 +4515,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4308,6 +4529,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4316,7 +4541,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4329,7 +4554,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       // From bills (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4383,6 +4611,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4394,7 +4626,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4412,6 +4644,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4423,7 +4659,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4441,6 +4677,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -4455,7 +4695,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             final name = productEntry['NAME']?.toString() ?? '';
             final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
             final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
-
+            final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
             if (name.isEmpty || !productNames.contains(name)) continue;
 
             if (plan == "Sale") {
@@ -4463,11 +4703,25 @@ class StoreManagerWebProvider with ChangeNotifier {
                   (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
               routeDataMap[routeNumber]!['amount_$name'] =
                   (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+              routeDataMap[routeNumber]!['facility_$name'] =
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + foc;
             }
 
-            if (plan == "Facility") {
+            else  if (plan == "Facility") {
               routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + quantity;
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + (quantity + foc);
+            }
+            ///
+            else {
+              //  Any other plan → treat like normal + FOC to facility
+              routeDataMap[routeNumber]!['sales_$name'] =
+                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+
+              routeDataMap[routeNumber]!['facility_$name'] =
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + foc;
+
+              routeDataMap[routeNumber]!['amount_$name'] =
+                  (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
             }
           }
         }
@@ -4597,7 +4851,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4619,7 +4873,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4705,7 +4959,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4734,7 +4988,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -5559,6 +5813,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process STOCKS - Balance
       for (final doc in stocksSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         final routeId = data['TYPE_ID']?.toString() ?? '';
         final balance = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
 
@@ -5571,6 +5831,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process STOCK_TRANSFER - Loaded (with filtering)
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by designation
         final designation = data['ADDED_BY_DESIGNATION']?.toString();
@@ -5589,6 +5854,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process MARK_DAMAGE (with filtering)
       for (final doc in damageSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
@@ -5610,6 +5880,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process BILLS - Sales (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
@@ -5649,6 +5924,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in shortageSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -5670,6 +5950,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in excessSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         // Filter by type
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
@@ -5690,6 +5975,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process SERVICE_AGREEMENTS (with filtering)
       for (final doc in agreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by admin type
         // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
@@ -5736,6 +6026,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process STOCK_TRANSFER - Unloaded (with filtering)
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by admin type
         // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
@@ -6069,6 +6364,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in loadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -6080,7 +6380,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -6098,6 +6398,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in unloadedSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
+
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
@@ -6109,7 +6414,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others') {
+            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -6126,6 +6431,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Process bills (with filtering)
       for (final doc in billsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+
+        if (selectedSalesExecutiveIds.isNotEmpty) {
+          final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+          if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+        }
 
         // Filter by designation
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
@@ -7741,6 +8051,25 @@ class StoreManagerWebProvider with ChangeNotifier {
 
 
 // salesExecutive names for stocktransfer,,,,,,,,
+  List<String> selectedSalesExecutiveIds = [];
+  String? selectedSalesExecutiveId;
+
+  void updateSelectedSalesExecutives(List<String> ids,String from) {
+    selectedSalesExecutiveIds = ids;
+    notifyListeners();
+    from== "products"?
+      getProductsReport(fromDateProducts!, toDateProducts!):
+    getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
+  }
+
+  void clearSalesExecutiveFilter(String from) {
+    selectedSalesExecutiveIds = [];
+    notifyListeners();
+    from == "products"?
+    getProductsReport(fromDateProducts!, toDateProducts!):
+    getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
+  }
+
 
   List<String> salesExecutiveNames = [];
   String selectedExecutiveId = '';
@@ -7752,10 +8081,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   Future<void> fetchSalesExecutives() async {
     try {
       _isLoading = true;
-      notifyListeners();
-
       salesExecutiveNames.clear();
       salesExecutiveIds.clear();
+      notifyListeners();
+
 
       print("Current staff region ID: ${currentStaffDetails?.staffRegionId}");
 
@@ -10726,7 +11055,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<ProductClass> allProducts = [];
   Map<String, Map<String, dynamic>> othersData = {};
   Map<String, Map<String, dynamic>> couponsData = {};
-
+  Map<String, Map<String, dynamic>> sparePartsData = {};
+  Map<String, Map<String, dynamic>> serviceData = {};
   StreamSubscription<QuerySnapshot>? warehouseStockSubscription;
   StreamSubscription<QuerySnapshot>? productsStockSubscription;
   Future<void> fetchCurrentStockStatus() async {
@@ -10801,6 +11131,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       accessoriesData.clear();
       othersData.clear();
       couponsData.clear();
+      sparePartsData.clear();
+      serviceData.clear();
       for (var productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
 
@@ -10840,6 +11172,10 @@ class StoreManagerWebProvider with ChangeNotifier {
           othersData[productId] = productInfo;
         }else if (couponId.isNotEmpty) {
           couponsData[couponId] = productInfo;
+        } else if (productCategory == "Spare Parts") {
+          sparePartsData[productId] = productInfo;
+        }else if (productCategory == "Service") {
+          serviceData[productId] = productInfo;
         }
       }
 
@@ -10850,6 +11186,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   StreamSubscription<QuerySnapshot>? damageStockSubscription;
   Future<void> fetchDamageStock() async {
     try {
+
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
@@ -11588,9 +11925,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 }
 
                 if (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
-                    product['productCategory'] == 'Empty Gallon Damage Bottle') {
+                    product['productCategory'] == 'Empty Gallon Damage Bottle' ||
+                    product['productCategory'] == 'Service') {
 
-                  var damageProductData = {
+                  var serviceOrDamageData = {
                     'productName': product['productName'],
                     'productCategory': product['productCategory'],
                     'productId': productId,
@@ -11602,10 +11940,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                   if (product['productName'] == 'Others' &&
                       product['remark'] != null &&
                       product['remark'].toString().isNotEmpty) {
-                    damageProductData['remark'] = product['remark'].toString();
+                    serviceOrDamageData['remark'] = product['remark'].toString();
                   }
 
-                  unloadedProducts.add(damageProductData);
+                  unloadedProducts.add(serviceOrDamageData);
                 }
               }
             }
@@ -16859,5 +17197,648 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  bool isFetchingStaffCoupons = false;
+  List<Map<String, dynamic>> selectedStaffCoupons = [];
+
+  clearCashierSelection(){
+    isFetchingStaffCoupons = false;
+    selectedStaffCoupons.clear();
+    selectedCashier = null;
+    notifyListeners();
+  }
+
+  Future<void> fetchSelectedStaffCoupons(String staffId) async {
+    if (isFetchingStaffCoupons) return;
+
+    try {
+      isFetchingStaffCoupons = true;
+      selectedStaffCoupons.clear();
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: staffId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Staff stock document not found");
+        isFetchingStaffCoupons = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          int stock = productData['STOCK'] ?? 0;
+          selectedStaffCoupons.add({
+            'name': productData['NAME'] ?? 'Unknown',
+            'stock': stock,
+          });
+        }
+      }
+
+      print("Fetched ${selectedStaffCoupons.length} coupons for staff");
+      isFetchingStaffCoupons = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching staff coupons: $e");
+      isFetchingStaffCoupons = false;
+      notifyListeners();
+    }
+  }
+///coupon transfer report
+
+  Map<String, TextEditingController> couponControllers = {};
+  DateTime? selectedReportDate;
+  String selectedReportCoupon = 'All';
+
+  List<CouponModel> couponList = [];
+
+  List<Map<String, dynamic>> reportCouponList = [];
+  List<Map<String, dynamic>> allReportData = [];
+  List<Map<String, dynamic>> filteredReportData = [];
+  bool isLoadingReport = false;
+  void selectReportDate(DateTime date) {
+    selectedReportDate = date;
+    notifyListeners();
+  }
+
+  void selectReportCoupon(String couponId) {
+    selectedReportCoupon = couponId;
+    notifyListeners();
+  }
+  Future<void> fetchCoupons(String cashierId) async {
+    if (isFetchingCoupons) return;
+
+    try {
+      isFetchingCoupons = true;
+      notifyListeners();
+
+      final stocksQuery = await db
+          .collection("STOCKS")
+          .where("TYPE_ID", isEqualTo: cashierId)
+          .limit(1)
+          .get();
+
+      if (stocksQuery.docs.isEmpty) {
+        print("Cashier stock document not found");
+        couponList.clear();
+        isFetchingCoupons = false;
+        notifyListeners();
+        return;
+      }
+
+      String stockDocId = stocksQuery.docs.first.id;
+      final productsSnapshot = await db
+          .collection("STOCKS")
+          .doc(stockDocId)
+          .collection("PRODUCTS")
+          .get();
+
+      couponList.clear();
+      for (var productDoc in productsSnapshot.docs) {
+        Map<String, dynamic> productData = productDoc.data();
+        String couponId = productData['COUPON_ID'] ?? '';
+        if (couponId.isNotEmpty) {
+          CouponModel coupon = CouponModel.fromJson(productData);
+          couponList.add(coupon);
+        }
+      }
+
+      couponControllers.clear();
+
+      /// ✅ CREATE TEXT CONTROLLERS
+      for (var coupon in couponList) {
+        if (!couponControllers.containsKey(coupon.couponId)) {
+          couponControllers[coupon.couponId] = TextEditingController();
+        }
+      }
+      initializeCouponFocus(couponList.length);
+
+      print("Fetched ${couponList.length} coupons for cashier");
+      isFetchingCoupons = false;
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching coupons: $e");
+      isFetchingCoupons = false;
+      notifyListeners();
+    }
+  }
+
+  void filterReportData() {
+    // STEP 1: FILTER BY TAB, COUPON, AND CASHIER
+    List<Map<String, dynamic>> tempFiltered = allReportData.where((data) {
+      // 1. Tab Match (Type filter like 'Driver', 'Salesman', etc.)
+      bool tabMatch = true;
+      // If you use provider.selectedReportTab logic, add it here.
+
+      // 2. Coupon Match
+      bool couponMatch = selectedReportCoupon == 'All' ||
+          data['couponId'] == selectedReportCoupon;
+
+      // 3. Cashier Match (NEW)
+      // If selectedCashier is null, we show all (true).
+      // Otherwise, check if data['staffId'] matches the selected cashier's ID.
+      bool cashierMatch = selectedCashier == null ||
+          data['staffId'] == selectedCashier!.staffId;
+
+      return tabMatch && couponMatch && cashierMatch;
+    }).toList();
+
+    // STEP 2: GROUP DATA (Grouping by Unique Transaction)
+    // We include staffId in the key to ensure different cashiers aren't merged
+    // if they happen to have the same timestamp.
+    Map<String, Map<String, dynamic>> groupedMap = {};
+
+    for (var item in tempFiltered) {
+      // Unique key: Date + Time + Staff
+      String key = "${item['date']}_${item['time']}_${item['staffId']}";
+
+      if (!groupedMap.containsKey(key)) {
+        groupedMap[key] = {
+          'date': item['date'],
+          'time': item['time'],
+          'particular': item['particular'], // This is usually the Cashier Name
+          'staffId': item['staffId'],
+          'coupons': <String, dynamic>{}
+        };
+      }
+
+      // Add the specific coupon count to the 'coupons' map inside this group
+      // Key is the CouponID, Value is the Count
+      groupedMap[key]!['coupons'][item['couponId']] = item['count'] ?? 0;
+    }
+
+    // STEP 3: ASSIGN GROUPED RESULT
+    filteredReportData = groupedMap.values.toList();
+
+    // Optional: Sort by date/time if needed before notifying
+    // filteredReportData.sort((a, b) => b['date'].compareTo(a['date']));
+
+    notifyListeners();
+  }
+  Future<void> fetchCouponTransferReport(
+      String regionId) async {
+    if (isLoadingReport) return;
+
+    isLoadingReport = true;
+    notifyListeners();
+
+    try {
+      DateTime targetDate = selectedReportDate ?? DateTime.now();
+      DateTime startDate =
+      DateTime(targetDate.year, targetDate.month, targetDate.day);
+      DateTime endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('STOCK_TRANSFER')
+          .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_DATE', descending: true)
+          .get();
+
+      allReportData.clear();
+      Set<String> couponIds = {};
+
+      for (var doc in snapshot.docs) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+        List coupons = data['COUPONS'] ?? [];
+
+        for (var coupon in coupons) {
+          couponIds.add(coupon['couponId']);
+
+          allReportData.add({
+            'date': DateFormat('dd/MM/yyyy')
+                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'time': DateFormat('hh:mm a')
+                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'particular': data['TRANSFER_TO_CASHIER_NAME'] ??
+                data['ADDED_BY_TYPE'] ??
+                'Unknown',
+            'jobRole': data['ADDED_BY_TYPE'] ?? '',
+            'transferToStaffType': data['TRANSFER_TO_STAFF_TYPE'] ?? '',
+            'staffId':
+            data['TRANSFER_TO_STAFF_ID'] ?? data['TRANSFER_TO_CASHIER_ID'],
+            'count': coupon['quantity'],
+            'couponId': coupon['couponId'],
+            'couponName': coupon['couponName'],
+          });
+        }
+      }
+
+      reportCouponList.clear();
+
+      if (couponIds.isNotEmpty) {
+        List<String> couponIdsList = couponIds.toList();
+
+        List<Future<DocumentSnapshot>> futures = [];
+        for (String couponId in couponIdsList) {
+          futures.add(db.collection('COUPONS').doc(couponId).get());
+        }
+
+        List<DocumentSnapshot> couponDocs = await Future.wait(futures);
+
+        for (var couponDoc in couponDocs) {
+          if (couponDoc.exists) {
+            Map<String, dynamic> couponData =
+            couponDoc.data() as Map<String, dynamic>;
+            reportCouponList.add({
+              'couponId': couponDoc.id,
+              'name': couponData['NAME'] ?? '',
+            });
+          }
+        }
+      }
+
+      filterReportData();
+    } catch (e) {
+      print('Error fetching report: $e');
+    } finally {
+      isLoadingReport = false;
+      notifyListeners();
+    }
+  }
+///excel and pdf
+  Future<void> generateCouponDistributionPDF(
+      String regionId,
+      String selectedReportDate,
+      ) async {
+    final processed = await processCouponReport(regionId);
+
+    String regionName = processed["regionName"] ?? "N/A";
+
+    // 1. Map data to Cashiers instead of Routes/Executives
+    // Ensure your processCouponReport returns a "cashiers" key
+    Map<String, Map<String, int>> cashiers =
+    Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
+
+    List<String> couponTypes = List<String>.from(processed["couponTypes"] ?? []);
+    couponTypes.sort();
+
+    final pdf = pw.Document();
+    final boldFont = await PdfGoogleFonts.notoSansBold();
+    final normalFont = await PdfGoogleFonts.notoSansRegular();
+
+    /// ================= TOTAL CALCULATION =================
+    Map<String, int> cashierTotals = {for (var t in couponTypes) t: 0};
+
+    cashiers.forEach((_, data) {
+      for (var type in couponTypes) {
+        cashierTotals[type] = cashierTotals[type]! + (data[type] ?? 0);
+      }
+    });
+
+    final logoBytes = (await rootBundle.load("assets/riviere.png")).buffer.asUint8List();
+    final logoImage = pw.MemoryImage(logoBytes);
+    PdfColor headerBlue = PdfColor.fromInt(0xffAFDDF3);
+
+    /// ================= UI HELPERS =================
+    String getCouponHeader(String name) {
+      if (name.isEmpty) return "";
+      String onlyLetters = name.replaceAll(RegExp(r'[^A-Za-z]'), '');
+      return onlyLetters.isNotEmpty
+          ? onlyLetters.substring(onlyLetters.length - 1).toUpperCase()
+          : name.substring(0, 1).toUpperCase();
+    }
+
+    pw.Widget tableCell(String text, pw.Font font) {
+      return pw.Container(
+        padding: const pw.EdgeInsets.all(4),
+        alignment: pw.Alignment.center,
+        child: pw.Text(
+          text,
+          style: pw.TextStyle(font: font, fontSize: 9),
+        ),
+      );
+    }
+
+    pdf.addPage(
+      pw.MultiPage(
+        pageFormat: PdfPageFormat.a4.landscape.copyWith(
+          marginLeft: 15, marginRight: 15, marginTop: 15, marginBottom: 15,
+        ),
+        build: (context) => [
+          /// ================= TOP HEADER (Kept Exactly Same) =================
+          pw.Container(
+            padding: const pw.EdgeInsets.all(10),
+            decoration: pw.BoxDecoration(
+              color: headerBlue,
+              border: pw.Border.all(width: 1),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text("Date: $selectedReportDate", style: pw.TextStyle(font: normalFont, fontSize: 10)),
+                pw.SizedBox(height: 5),
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(regionName, style: pw.TextStyle(font: boldFont, fontSize: 14)),
+                    pw.Text("COUPON DISTRIBUTION DETAILS", style: pw.TextStyle(font: boldFont, fontSize: 18)),
+                    pw.Container(width: 80, height: 40, child: pw.Image(logoImage, fit: pw.BoxFit.contain)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          pw.SizedBox(height: 25),
+
+          /// ================= CASHIER TABLE (Replaces Route/Exe) =================
+          pw.Table(
+            border: pw.TableBorder.all(),
+            children: [
+              // Header Row
+              pw.TableRow(
+                children: [
+                  tableCell("CASHIER NAME", boldFont),
+                  ...couponTypes.map((e) => tableCell(getCouponHeader(e), boldFont))
+                ],
+              ),
+              // Data Rows
+              ...cashiers.entries.map((entry) {
+                return pw.TableRow(
+                  children: [
+                    tableCell(entry.key, normalFont), // The Cashier's Name
+                    ...couponTypes.map(
+                          (type) => tableCell("${entry.value[type] ?? 0}", normalFont),
+                    )
+                  ],
+                );
+              }),
+              // Total Row
+              pw.TableRow(
+                children: [
+                  tableCell("TOTAL", boldFont),
+                  ...couponTypes.map(
+                        (type) => tableCell("${cashierTotals[type]}", boldFont),
+                  )
+                ],
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    /// ================= SAVE & DOWNLOAD =================
+    final Uint8List bytes = await pdf.save();
+    // final blob = html.Blob([bytes], 'application/pdf');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    // html.AnchorElement(href: url)
+    //   ..setAttribute("download", "Cashier_Coupon_Distribution.pdf")
+    //   ..click();
+    // html.Url.revokeObjectUrl(url);
+  }
+  Future<String> fetchRegionName(String regionId) async {
+    try {
+      QuerySnapshot snapshot = await FirebaseFirestore.instance
+          .collection('REGIONS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .limit(1)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        return (snapshot.docs.first['REGION_NAME'] ?? regionId).toString();
+      }
+    } catch (e) {
+      print("Region fetch error: $e");
+    }
+
+    return regionId; // fallback if not found
+  }
+  Future<Map<String, dynamic>> processCouponReport(String regionId) async {
+    List<Map<String, dynamic>> rawData =
+    await fetchCouponTransferRawData(regionId);
+
+    String regionName = await fetchRegionName(regionId);
+
+    // Grouping by Cashier Name: Map<CashierName, Map<CouponName, Quantity>>
+    Map<String, Map<String, int>> cashierData = {};
+    Set<String> couponTypes = {};
+
+    for (var data in rawData) {
+      /// 1. Extract Cashier Info
+      // Using Name as the key for the PDF display
+      String cashierName = (data['TRANSFER_TO_CASHIER_NAME'] ?? 'Unknown Cashier').toString();
+
+      /// 2. Extract Coupon List
+      List<dynamic> coupons = (data['COUPONS'] as List?) ?? [];
+
+      for (var coupon in coupons) {
+        if (coupon is! Map) continue;
+
+        String couponName = (coupon['couponName'] ?? '').toString();
+        if (couponName.isEmpty) continue;
+
+        int qty = 0;
+        if (coupon['quantity'] is int) {
+          qty = coupon['quantity'];
+        } else {
+          qty = int.tryParse(coupon['quantity'].toString()) ?? 0;
+        }
+
+        // Add to unique coupon set for table columns
+        couponTypes.add(couponName);
+
+        /// 3. Grouping Logic (Strictly Cashier)
+        cashierData.putIfAbsent(cashierName, () => {});
+        cashierData[cashierName]![couponName] =
+            (cashierData[cashierName]![couponName] ?? 0) + qty;
+      }
+    }
+
+    return {
+      "regionName": regionName,
+      "cashiers": cashierData,
+      "couponTypes": couponTypes.toList()..sort(),
+    };
+  }
+  Future<List<Map<String, dynamic>>> fetchCouponTransferRawData(
+      String regionId) async {
+    DateTime targetDate = selectedReportDate ?? DateTime.now();
+    DateTime startDate =
+    DateTime(targetDate.year, targetDate.month, targetDate.day);
+    DateTime endDate =
+    startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+
+    QuerySnapshot snapshot = await FirebaseFirestore.instance
+        .collection('STOCK_TRANSFER')
+        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
+        .where('ADDED_BY_TYPE', isEqualTo:"Store Manager")
+        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        .orderBy('ADDED_DATE', descending: true)
+        .get();
+
+    List<Map<String, dynamic>> result = [];
+
+    for (var doc in snapshot.docs) {
+      result.add(doc.data() as Map<String, dynamic>);
+    }
+
+    return result;
+  }
+
+  Future<void> generateCouponDistributionExcel(
+      String regionId, String date) async {
+    final processed = await processCouponReport(regionId);
+
+    String regionName = processed["regionName"] ?? "";
+
+    // 1. Get Cashier data from processed map
+    Map<String, Map<String, int>> cashiers =
+    Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
+
+    List<String> couponTypes = List<String>.from(processed["couponTypes"]);
+    couponTypes.sort();
+
+    /// ================= TOTAL CALCULATION =================
+    Map<String, int> cashierTotals = {for (var type in couponTypes) type: 0};
+
+    cashiers.forEach((name, data) {
+      for (var type in couponTypes) {
+        cashierTotals[type] = cashierTotals[type]! + (data[type] ?? 0);
+      }
+    });
+
+    /// ================= CREATE EXCEL =================
+    final xlsio.Workbook workbook = xlsio.Workbook();
+    final xlsio.Worksheet sheet = workbook.worksheets[0];
+
+    int row = 1;
+
+    /// ================= REGION + DATE =================
+    sheet.getRangeByIndex(row, 1)
+      ..setText("Region : $regionName")
+      ..cellStyle.bold = true;
+
+    row++;
+
+    sheet.getRangeByIndex(row, 1)
+      ..setText("Date : $date")
+      ..cellStyle.bold = true;
+
+    row += 2;
+
+    /// ================= MAIN HEADER =================
+    // Total columns = Cashier Name Column (1) + Coupon Columns
+    int totalColumns = couponTypes.length + 1;
+
+    final xlsio.Range headerRange = sheet.getRangeByIndex(row, 1, row, totalColumns);
+    headerRange.merge();
+    headerRange.setText("COUPON DISTRIBUTION DETAILS");
+    headerRange.cellStyle.backColor = '#C5D9F1';
+    headerRange.cellStyle.bold = true;
+    headerRange.cellStyle.hAlign = xlsio.HAlignType.center;
+    headerRange.cellStyle.vAlign = xlsio.VAlignType.center;
+    headerRange.cellStyle.fontSize = 14;
+    headerRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.medium;
+
+    row += 2;
+    int tableStartRow = row;
+
+    /// ================= TABLE HEADER (Cashier Name + Coupons) =================
+    sheet.getRangeByIndex(row, 1)
+      ..setText("CASHIER NAME")
+      ..cellStyle.bold = true
+      ..cellStyle.backColor = '#F2F2F2'
+      ..cellStyle.hAlign = xlsio.HAlignType.left;
+
+    for (int i = 0; i < couponTypes.length; i++) {
+      final cell = sheet.getRangeByIndex(row, i + 2);
+      cell.setText(getCouponHeader(couponTypes[i]));
+      cell.cellStyle.bold = true;
+      cell.cellStyle.backColor = '#F2F2F2';
+      cell.cellStyle.hAlign = xlsio.HAlignType.center;
+    }
+
+    row++;
+
+    /// ================= DATA ROWS =================
+    cashiers.forEach((name, data) {
+      sheet.getRangeByIndex(row, 1).setText(name);
+
+      for (int i = 0; i < couponTypes.length; i++) {
+        final cell = sheet.getRangeByIndex(row, i + 2);
+        cell.setNumber((data[couponTypes[i]] ?? 0).toDouble());
+        cell.cellStyle.hAlign = xlsio.HAlignType.center;
+      }
+      row++;
+    });
+
+    /// ================= TOTAL ROW =================
+    sheet.getRangeByIndex(row, 1)
+      ..setText("GRAND TOTAL")
+      ..cellStyle.bold = true
+      ..cellStyle.backColor = '#EBF1DE';
+
+    for (int i = 0; i < couponTypes.length; i++) {
+      final cell = sheet.getRangeByIndex(row, i + 2);
+      cell.setNumber(cashierTotals[couponTypes[i]]!.toDouble());
+      cell.cellStyle.bold = true;
+      cell.cellStyle.backColor = '#EBF1DE';
+      cell.cellStyle.hAlign = xlsio.HAlignType.center;
+    }
+
+    /// ================= BORDERS & STYLING =================
+    final xlsio.Range fullTableRange = sheet.getRangeByIndex(tableStartRow, 1, row, totalColumns);
+    fullTableRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
+
+    // Outer Border
+    fullTableRange.cellStyle.borders.top.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.bottom.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.left.lineStyle = xlsio.LineStyle.medium;
+    fullTableRange.cellStyle.borders.right.lineStyle = xlsio.LineStyle.medium;
+
+    /// ================= COLUMN WIDTHS =================
+    sheet.getRangeByIndex(1, 1).columnWidth = 25; // Cashier name column wider
+    for (int i = 0; i < couponTypes.length; i++) {
+      sheet.getRangeByIndex(1, i + 2).columnWidth = 6; // Coupon columns compact
+    }
+
+    /// ================= SAVE FILE =================
+    final List<int> bytes = workbook.saveAsStream();
+    workbook.dispose();
+
+    // final blob = html.Blob([Uint8List.fromList(bytes)],
+    //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    // final url = html.Url.createObjectUrlFromBlob(blob);
+    //
+    // html.AnchorElement(href: url)
+    //   ..setAttribute("download", "Cashier_Coupon_Report_${date.replaceAll('-', '_')}.xlsx")
+    //   ..click();
+    //
+    // html.Url.revokeObjectUrl(url);
+  }
+  String getCouponHeader(String name) {
+    if (name.isEmpty) return "";
+
+    if (RegExp(r'^[0-9]').hasMatch(name)) {
+      String onlyLetters = name.replaceAll(RegExp(r'[^A-Za-z]'), '');
+
+      if (onlyLetters.isNotEmpty) {
+        return onlyLetters.substring(onlyLetters.length - 1).toUpperCase();
+      }
+      return "";
+    }
+
+    return name.substring(0, 1).toUpperCase();
+  }
 }
 

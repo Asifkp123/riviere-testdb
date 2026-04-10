@@ -221,6 +221,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                           sizedBoxHT15,
                         ],
                       ):
+
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -338,7 +339,7 @@ class SharedBuildingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpanded = provider.isBuildingExpanded(building.name);
+    final isExpanded = provider.isBuildingExpanded(building.key);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 7),
@@ -356,7 +357,10 @@ class SharedBuildingTile extends StatelessWidget {
         children: [
           // Building header (always visible)
           InkWell(
-            onTap: () => provider.toggleBuilding(building.name),
+            onTap: (){
+              provider.toggleBuilding(building.key);
+              // provider.toggleBuilding(building.name);
+            },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
@@ -493,14 +497,14 @@ class SharedFloorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpanded = provider.isFloorExpanded(building.name, floor.name);
+    final isExpanded = provider.isFloorExpanded(building.key, floor.name);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
       child: Column(
         children: [
           // Floor header (always visible)
           InkWell(
-            onTap: () => provider.toggleFloor(building.name, floor.name),
+            onTap: () => provider.toggleFloor(building.key, floor.name),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(

@@ -833,7 +833,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             },
             child: TotalAmountCardForHeadCashier(
                 title: "Total Received Amount",
-                amount: totalReceivedAmount.toStringAsFixed(2),
+                amount: totalReceivedAmount.toStringAsFixed(4),
                 amountColor: Colors.green),
           );
         }),
@@ -872,7 +872,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             color: Color(0xFFFFF7F1),
             title: 'Sales By Cash',
             count: mainprovider.totalSalesByCashAmountCount.toString(),
-            amount: mainprovider.totalSalesByCashAmount.toString(),
+            amount: mainprovider.totalSalesByCashAmount.toStringAsFixed(4),
             icon: "assets/finantialManager/salesbycash.png",
             themeColor: orange770A,
           ),
@@ -911,7 +911,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             color: Color(0xFFE6FAFF),
             title: 'Sales By Card',
             count: mainprovider.totalCountByCard.toString(),
-            amount: mainprovider.totalSalesByCardAmount.toString(),
+            amount: mainprovider.totalSalesByCardAmount.toStringAsFixed(4),
             icon: "assets/finantialManager/salesbycard.png",
             themeColor: green7100,
           ),
@@ -973,7 +973,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
               themeColor: red70000,
               title: 'Bottle Lost',
               count: mainprovider.totalPenaltyCount.toString(),
-              amount: mainprovider.totalPenalty.toString(),
+              amount: mainprovider.totalPenalty.toStringAsFixed(4),
               color: Color(0xFFFFF0F0)),
         ),
 
@@ -989,7 +989,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
               themeColor: Colors.redAccent,
               title: 'Shortage',
               count: mainprovider.shortageCount.toString(),
-              amount: mainprovider.shortageAmount.toString(),
+              amount: mainprovider.shortageAmount.toStringAsFixed(4),
               color: Color(0xFFFFF5F5)),
         ),
         // InkWell(
@@ -1165,7 +1165,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             themeColor: Colors.blueAccent,
             title: 'Deposit Returned',
             count: mainprovider.depositReturnedCount.toString(),
-            amount: mainprovider.depositReturnedAmount.toString(),
+            amount: mainprovider.depositReturnedAmount.toStringAsFixed(4),
             color: const Color(0xFFEFF6FF), // light background
             bottleCount: mainprovider.totalDepositReturnBottles.toString(),
           ),
@@ -1207,7 +1207,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
             themeColor: Colors.blueAccent,
             title: "Sales By Credit",
             count: mainprovider.salesByCreditCountInfo.toString(),
-            amount: mainprovider.salesByCreditInfo.toString(),
+            amount: mainprovider.salesByCreditInfo?.toStringAsFixed(4),
             color: const Color(0xFFEFF6FF),
           ),
         ),

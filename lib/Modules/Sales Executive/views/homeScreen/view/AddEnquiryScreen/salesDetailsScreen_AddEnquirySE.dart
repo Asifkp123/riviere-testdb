@@ -1543,6 +1543,12 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                       SalesExecutiveProvider>(
                                                   builder: (context58,
                                                       salesExePro, child) {
+                                                if (item.productSaleQuantity.text != item.salesCount.toString()) {
+                                                  item.productSaleQuantity.value = TextEditingValue(
+                                                    text: item.salesCount.toString(),
+                                                    selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
+                                                  );
+                                                }
                                                 return Container(
                                                   key: ValueKey(
                                                       'pet_${item.productId}'),
@@ -1559,19 +1565,16 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                   ),
                                                   child: TextFormField(
                                                     key: ValueKey(
-                                                      // 'field_${item.productId}_${item.salesCount}'),
-                                                      'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}',
+                                                      'field_${item.productId}',
                                                     ),
-                                                    initialValue: item
-                                                        .salesCount
-                                                        .toString(),
+                                                    controller: item.productSaleQuantity,
                                                     textAlign:
                                                         TextAlign.center,
                                                     keyboardType:
                                                         TextInputType.number,
                                                     onChanged: (value) async {
                                                       if (value.isEmpty) {
-                                                        return;
+                                                        value = '0';
                                                       }
                                           
                                                       final newCount =
@@ -1668,6 +1671,17 @@ class _SalesDetailsScreen_AddEnquirySEState
                                         ],
                                       ),
                                       sizedBoxHT15,
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: Text_Widget(
+                                          text:
+                                          "${item.price} AED",
+                                          fontSize: font16,
+                                          fontweight: wt500,
+                                          color: blue3F9D,
+                                        ),
+                                      ),
+                                      sizedBoxHT5,
                                       const Divider(
                                         color: grey9B9B,
                                         thickness: 1,
@@ -1893,6 +1907,12 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                         SalesExecutiveProvider>(
                                                     builder: (context58,
                                                         salesExePro, child) {
+                                                  if (item.productSaleQuantity.text != item.salesCount.toString()) {
+                                                    item.productSaleQuantity.value = TextEditingValue(
+                                                      text: item.salesCount.toString(),
+                                                      selection: TextSelection.collapsed(offset: item.salesCount.toString().length),
+                                                    );
+                                                  }
                                                   return Container(
                                                     key: ValueKey(
                                                         'accessories_${item.productId}'),
@@ -1909,65 +1929,157 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                     child: TextFormField(
                                                       key: ValueKey(
-                                                          // 'field_${item.productId}_${item.salesCount}'),
-                                                          'field_${item.productId}_${item.salesCount}_${salesExePro.resetTriggers[item.productId] ?? 0}'),
-                                                      initialValue: item
-                                                          .salesCount
-                                                          .toString(),
+                                                          'field_${item.productId}'),
+                                                      controller: item.productSaleQuantity,
                                                       textAlign:
                                                           TextAlign.center,
                                                       keyboardType:
                                                           TextInputType.number,
+                                                      // onChanged: (value) async {
+                                                      //   if (value.isEmpty) {
+                                                      //     value = '0';
+                                                      //   }
+                                                      //
+                                                      //   final newCount =
+                                                      //       int.tryParse(value);
+                                                      //
+                                                      //   if (newCount == null ||
+                                                      //       newCount < 0) {
+                                                      //     return;
+                                                      //   }
+                                                      //
+                                                      //   // 🔹 Get route ID
+                                                      //   final selectedId =
+                                                      //       await PrefsHelper
+                                                      //           .getSelectedId();
+                                                      //   if (selectedId ==
+                                                      //           null ||
+                                                      //       selectedId
+                                                      //           .isEmpty) {
+                                                      //     showWarningSnackBar(
+                                                      //         context,
+                                                      //         '⚠️ Route ID not found');
+                                                      //     return;
+                                                      //   }
+                                                      //
+                                                      //   // 🔹 Get available stock
+                                                      //   final int stockCount =
+                                                      //       await salesExePro
+                                                      //           .getStockCount(
+                                                      //     selectedId,
+                                                      //     item.productId,
+                                                      //   );
+                                                      //
+                                                      //   // 🔹 Check stock availability
+                                                      //   if (newCount <=
+                                                      //       stockCount) {
+                                                      //     item.salesCount =
+                                                      //         newCount;
+                                                      //     salesExePro
+                                                      //         .calculateOrderTotal(
+                                                      //             context);
+                                                      //     salesExePro
+                                                      //         .clearPaymentSelections();
+                                                      //   } else {
+                                                      //     salesExePro
+                                                      //         .updateValidatedCount(
+                                                      //             item,
+                                                      //             stockCount);
+                                                      //     showWarningSnackBar(
+                                                      //       context,
+                                                      //       '⚠️ Only $stockCount items available in stock',
+                                                      //     );
+                                                      //   }
+                                                      // },
                                                       onChanged: (value) async {
                                                         if (value.isEmpty) {
+                                                          value = '0';
+                                                        }
+
+                                                        final newCount = int.tryParse(value);
+                                                        if (newCount == null || newCount < 0) return;
+
+                                                        final selectedId = await PrefsHelper.getSelectedId();
+                                                        if (selectedId == null || selectedId.isEmpty) {
+                                                          showWarningSnackBar(context, '⚠️ Route ID not found');
                                                           return;
                                                         }
 
-                                                        final newCount =
-                                                            int.tryParse(value);
-
-                                                        if (newCount == null ||
-                                                            newCount < 0) {
-                                                          return;
-                                                        }
-
-                                                        // 🔹 Get route ID
-                                                        final selectedId =
-                                                            await PrefsHelper
-                                                                .getSelectedId();
-                                                        if (selectedId ==
-                                                                null ||
-                                                            selectedId
-                                                                .isEmpty) {
-                                                          showWarningSnackBar(
-                                                              context,
-                                                              '⚠️ Route ID not found');
-                                                          return;
-                                                        }
-
-                                                        // 🔹 Get available stock
-                                                        final int stockCount =
-                                                            await salesExePro
-                                                                .getStockCount(
+                                                        final int stockCount = await salesExePro.getStockCount(
                                                           selectedId,
                                                           item.productId,
                                                         );
 
-                                                        // 🔹 Check stock availability
-                                                        if (newCount <=
-                                                            stockCount) {
-                                                          item.salesCount =
-                                                              newCount;
-                                                          salesExePro
-                                                              .calculateOrderTotal(
-                                                                  context);
-                                                          salesExePro
-                                                              .clearPaymentSelections();
+                                                        if (newCount <= stockCount) {
+                                                          final previousCount = item.salesCount; // 👈 save old count
+                                                          item.salesCount = newCount;
+                                                          salesExePro.calculateOrderTotal(context);
+                                                          salesExePro.clearPaymentSelections();
+
+                                                          // 👇 QR logic: check if this product needs QR scanning
+                                                          String productNameTrimmed = item.productName.trim();
+                                                          List<String> qrRequiredProducts = [
+                                                            "Used Hot & Cool Dispenser",
+                                                            "Fresh Hot & Cool Dispenser"
+                                                          ];
+
+                                                          bool isQRRequired = qrRequiredProducts.any((qrProduct) =>
+                                                              productNameTrimmed
+                                                                  .toLowerCase()
+                                                                  .contains(qrProduct.trim().toLowerCase()));
+
+                                                          if (isQRRequired && newCount > previousCount) {
+                                                            // Only trigger QR when quantity increases
+                                                            int addedCount = newCount - previousCount;
+
+                                                            // Remove excess serial numbers if any were already scanned
+                                                            // (in case user typed a higher then lower number)
+                                                            String productId = item.productId;
+                                                            while (
+                                                            salesExePro.localSerialNumbers
+                                                                .where((s) => s.productId == productId)
+                                                                .length > previousCount
+                                                            ) {
+                                                              for (int i = salesExePro.localSerialNumbers.length - 1; i >= 0; i--) {
+                                                                if (salesExePro.localSerialNumbers[i].productId == productId) {
+                                                                  salesExePro.localSerialNumbers.removeAt(i);
+                                                                  break;
+                                                                }
+                                                              }
+                                                            }
+
+                                                            // Start QR scanning for the added quantity
+                                                            if (!salesExePro.isShowingQRDialog) {
+                                                              // Create a list of `addedCount` entries for this product
+                                                              salesExePro.selectedProductsForQR.clear();
+                                                              for (int i = 0; i < addedCount; i++) {
+                                                                salesExePro.selectedProductsForQR.add(item);
+                                                              }
+                                                              salesExePro.currentQRIndex = 0;
+                                                              salesExePro.isShowingQRDialog = true;
+                                                              salesExePro.notifyListeners();
+
+                                                              if (context.mounted) {
+                                                                await salesExePro.showQRDialog(context, salesExePro.accessoriesList);
+                                                              }
+                                                            }
+                                                          } else if (isQRRequired && newCount < previousCount) {
+                                                            // 👇 If quantity decreased, remove extra serial numbers
+                                                            String productId = item.productId;
+                                                            int serialsToRemove = previousCount - newCount;
+                                                            for (int i = 0; i < serialsToRemove; i++) {
+                                                              for (int j = salesExePro.localSerialNumbers.length - 1; j >= 0; j--) {
+                                                                if (salesExePro.localSerialNumbers[j].productId == productId) {
+                                                                  salesExePro.localSerialNumbers.removeAt(j);
+                                                                  break;
+                                                                }
+                                                              }
+                                                            }
+                                                            salesExePro.notifyListeners();
+                                                          }
+
                                                         } else {
-                                                          salesExePro
-                                                              .updateValidatedCount(
-                                                                  item,
-                                                                  stockCount);
+                                                          salesExePro.updateValidatedCount(item, stockCount);
                                                           showWarningSnackBar(
                                                             context,
                                                             '⚠️ Only $stockCount items available in stock',
@@ -2610,6 +2722,13 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           fontSize: font11,
                                                         ),
                                                       ),
+                                                    const Spacer(),
+
+                                                    Text_Widget(
+                                                      text: "Stock: ${item.stock}",
+                                                      fontSize: font10,
+                                                      color: Colors.grey,
+                                                    ),
                                                   ],
                                                 ),
                                               ],
@@ -2956,7 +3075,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                               ),
 
                                               // Text(
-                                              //   "₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                              //   "${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}AED",
                                               //   style: const TextStyle(
                                               //       fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
                                               // ),
@@ -3653,7 +3772,8 @@ class _SalesDetailsScreen_AddEnquirySEState
                                     //    );
                                     // }
                                     // }
-
+                                    final bool seStockOk = await provider.checkStockAvailabilityForSalesExecutive(context);
+                                    if (!seStockOk) return;
                                     if (!hasValidationErrors) {
                                       if (authPro.fixedOtpList.contains("8590022047")) {
                                         print("ifsectoin,,");
@@ -3797,7 +3917,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                               child: Padding(
                                 padding: const EdgeInsets.only(left: 8.0),
                                 child: Text(
-                                    "${coupon.couponName} (₹${coupon.price})"),
+                                    "${coupon.couponName} (${coupon.price} AED)"),
                               ),
                             ));
                           }
@@ -3821,7 +3941,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                               child: Padding(
                                 padding: const EdgeInsets.only(left: 8.0),
                                 child: Text(
-                                    "${coupon.couponName} (₹${coupon.price})"),
+                                    "${coupon.couponName} (${coupon.price} AED)"),
                               ),
                             ));
                           }
@@ -4005,7 +4125,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                       "${c.couponName} × ${c.redeemedCount}",
                                     ),
                                     subtitle: Text(
-                                      "Total: ₹${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}",
+                                      "Total: ${(c.leafPrice * c.redeemedCount).toStringAsFixed(2)}AED",
                                     ),
                                     trailing: IconButton(
                                       icon: const Icon(Icons.delete,

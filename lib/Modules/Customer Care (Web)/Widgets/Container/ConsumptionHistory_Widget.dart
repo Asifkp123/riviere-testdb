@@ -84,7 +84,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
                         builder: (context1, carePro, activityLogPro, value) {
                         return InkWell(
                           onTap: (){
-                            carePro.fetchInitialConsumptionHistory(activityLogPro.selectedCustomerID);
+                            carePro.fetchInitialConsumptionHistory(activityLogPro.selectedCustomerID,isInitial: true);
                             callNext(ConsumptionHistoryLog(customerId: activityLogPro.selectedCustomerID,), context);
                           },
                           child: Row(
