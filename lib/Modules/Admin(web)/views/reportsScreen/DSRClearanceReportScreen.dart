@@ -23,7 +23,6 @@ import '../../models/adminModels.dart';
 class DSRClearanceReportScreen extends StatelessWidget {
   DSRClearanceReportScreen({super.key});
 
-
   List<String> headingsForCustomerConsumption = [
     'SL',
     'Region',
@@ -48,16 +47,13 @@ class DSRClearanceReportScreen extends StatelessWidget {
   ];
   List<List<String>> convertCustomerReportToRows(
       List<DsrClearanceRequestsModelForAdmin> reports) {
-
     List<List<String>> rows = [];
 
     for (var report in reports) {
-
       List<List<String>> productRows = [];
 
       /// FIVE GALLON BOTTLE
       if (report.fiveGallonBottle.isNotEmpty) {
-
         if ((report.fiveGallonBottle["FACILITY"] ?? 0) > 0) {
           productRows.add([
             "Five Gallon Bottle (Facility)",
@@ -85,15 +81,12 @@ class DSRClearanceReportScreen extends StatelessWidget {
 
       /// PRODUCTS
       report.products.forEach((key, value) {
-        productRows.add([
-          value["NAME"].toString(),
-          value["QUANTITY"].toString()
-        ]);
+        productRows
+            .add([value["NAME"].toString(), value["QUANTITY"].toString()]);
       });
 
       /// ADD ROWS
       for (int i = 0; i < productRows.length; i++) {
-
         if (i == 0) {
           /// FIRST ROW → FULL CUSTOMER DATA
           rows.add([
@@ -121,7 +114,24 @@ class DSRClearanceReportScreen extends StatelessWidget {
         } else {
           /// NEXT ROWS → ONLY PRODUCT DATA
           rows.add([
-            "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
             productRows[i][0],
             productRows[i][1],
           ]);
@@ -131,96 +141,167 @@ class DSRClearanceReportScreen extends StatelessWidget {
 
     return rows;
   }
+
+  Widget _buildCell(double width, int index, Widget child) {
+    return Container(
+      width: width + 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        border: Border(
+          right: const BorderSide(color: Colors.white, width: 1.5),
+          left: index == 0
+              ? const BorderSide(color: Colors.white, width: 1.5)
+              : BorderSide.none,
+        ),
+      ),
+      alignment: Alignment.centerLeft,
+      child: child,
+    );
+  }
+
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
-    bool isWhite = false;
     if (rows.isEmpty) {
       return SizedBox(
         width: double.infinity,
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(20.0),
-            child: Text(
-                'No Data Found!',
-                style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
-            ),
+            child: Text('No Data Found!',
+                style: GoogleFonts.poppins(
+                    color: black1111,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14)),
           ),
         ),
       );
     }
 
-    return SizedBox(
+    final List<double> colWidths = [];
+    for (var col in columns) {
+      if (col == 'SL') colWidths.add(60);
+      else if (col == 'Region') colWidths.add(120);
+      else if (col == 'Route') colWidths.add(100);
+      else if (col == 'Sales Executive') colWidths.add(150);
+      else if (col == 'Executive Remark') colWidths.add(200);
+      else if (col == 'Sales Manager') colWidths.add(150);
+      else if (col == 'Sales Manager Remark') colWidths.add(200);
+      else if (col == 'Customer Type') colWidths.add(140);
+      else if (col == 'Customer Name') colWidths.add(200);
+      else if (col == 'Customer ID') colWidths.add(120);
+      else if (col == 'Phone Number') colWidths.add(150);
+      else if (col == 'Service Day') colWidths.add(120);
+      else if (col == 'DSR Bottles') colWidths.add(100);
+      else if (col == 'Address') colWidths.add(250);
+      else if (col == 'Building Name') colWidths.add(200);
+      else if (col == 'Building Number') colWidths.add(140);
+      else if (col == 'Floor') colWidths.add(100);
+      else if (col == 'Room Number') colWidths.add(120);
+      else if (col == 'Product') colWidths.add(200);
+      else if (col == 'Quantity') colWidths.add(100);
+      else colWidths.add(150);
+    }
+    double totalWidth =
+        colWidths.fold(0.0, (a, b) => a + b) + (columns.length * 20);
+
+    List<Color> rowColors = [];
+    bool isWhite = false;
+    for (int i = 0; i < rows.length; i++) {
+      if (rows[i][0].isNotEmpty) {
+        isWhite = !isWhite;
+      }
+      rowColors.add(isWhite ? clFFFFFF : whiteF7F7);
+    }
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-          BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14),
-                dataTextStyle:  GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w400,fontSize: 15),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                ...columns.map((column) => DataColumn(
-                  label: Text(
-                      column,
-                      style: GoogleFonts.poppins(color: black1111, fontWeight: FontWeight.w600,fontSize: 14)
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
                   ),
-                )),
-              ],
-              rows: List.generate(
-                rows.length,
-                    (index) {
-                  /// If SL column has value → new customer group
-                  if (rows[index][0].isNotEmpty) {
-                    isWhite = !isWhite;
-                  }
-
-                  return DataRow(
-                    color: MaterialStateProperty.all(
-                      isWhite ? clFFFFFF : whiteF7F7,
-                    ),
-                    cells: [
-                      ...rows[index].map(
-                            (cell) => DataCell(
-                          Text(
-                            cell,
-                            style: GoogleFonts.poppins(
-                              color: black1111,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15,
-                            ),
-                          ),
+                ),
+                child: Row(
+                  children: List.generate(columns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(
+                              color: Colors.white, width: 1.5),
+                          left: index == 0
+                              ? const BorderSide(color: Colors.white, width: 1.5)
+                              : BorderSide.none,
                         ),
                       ),
-                    ],
-                  );
-                },
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        columns[index],
+                        style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
               ),
-            ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: rows.length,
+                  itemBuilder: (context, index) {
+                    final rowColor = rowColors[index];
+
+                    return IntrinsicHeight(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: rowColor,
+                          border: const Border(
+                            bottom: BorderSide(color: Colors.white, width: 1.5),
+                          ),
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children:
+                              List.generate(rows[index].length, (cellIndex) {
+                            return _buildCell(
+                              colWidths[cellIndex],
+                              cellIndex,
+                              Text(
+                                rows[index][cellIndex],
+                                style: GoogleFonts.poppins(
+                                  color: black1111,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-
-
-
 
   @override
   Widget build(BuildContext context) {
@@ -229,72 +310,69 @@ class DSRClearanceReportScreen extends StatelessWidget {
       body: Column(
         children: [
           Consumer<DashboardScreenProviderForAdmin>(
-              builder: (context32,sidebarProvider,child) {
-                return Container(
-                  alignment: Alignment.centerLeft,
-                  padding:
-                  const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: cl000000.withValues(alpha: 0.12),
-                        spreadRadius: 0,
-                        blurRadius: 15,
-                        offset: const Offset(1, 4),
-                      ),
-                    ],
+              builder: (context32, sidebarProvider, child) {
+            return Container(
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: cl000000.withValues(alpha: 0.12),
+                    spreadRadius: 0,
+                    blurRadius: 15,
+                    offset: const Offset(1, 4),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      sidebarProvider.isReportSidebarVisible == false
-                          ? Container(
-                        height: 40,
-                        width: 40,
-                        decoration: BoxDecoration(
-                          color: whiteF4F5,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Center(
-                          child: InkWell(
-                              onTap: () {
-                                sidebarProvider
-                                    .toggleReportSidebarVisibility();
-                              },
-                              child: Image.asset(
-                                'assets/arrow-right-double.png',
-                                scale: 4,
-                              )),
-                        ),
-                      )
-                          : const SizedBox(),
-                      sizedBoxWT16,
-                      Text_Widget(
-                        text: "DSR Clearance Report",
-                        fontSize: 22,
-                        fontweight: wt500,
-                      ),
-                    ],
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  sidebarProvider.isReportSidebarVisible == false
+                      ? Container(
+                          height: 40,
+                          width: 40,
+                          decoration: BoxDecoration(
+                            color: whiteF4F5,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Center(
+                            child: InkWell(
+                                onTap: () {
+                                  sidebarProvider
+                                      .toggleReportSidebarVisibility();
+                                },
+                                child: Image.asset(
+                                  'assets/arrow-right-double.png',
+                                  scale: 4,
+                                )),
+                          ),
+                        )
+                      : const SizedBox(),
+                  sizedBoxWT16,
+                  Text_Widget(
+                    text: "DSR Clearance Report",
+                    fontSize: 22,
+                    fontweight: wt500,
                   ),
-                );
-              }
-          ),
+                ],
+              ),
+            );
+          }),
           sizedBoxHT10,
-
           Expanded(
-            child: SingleChildScrollView(
-              child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12),
-                  ),
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(12),
+                  topRight: Radius.circular(12),
                 ),
-                child: Consumer3<AdminWebProvider,AdminProvider,ReportsProvider>(
-                  builder: (context, filterProvider,adminPro,rp, child) {
+              ),
+                child:
+                    Consumer3<AdminWebProvider, AdminProvider, ReportsProvider>(
+                  builder: (context, filterProvider, adminPro, rp, child) {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -313,112 +391,132 @@ class DSRClearanceReportScreen extends StatelessWidget {
                                       runSpacing: 12,
                                       children: [
                                         CustomSearchField(
-                                          controller: rp
-                                              .dsrClearanceSearchQuery,
+                                          controller:
+                                              rp.dsrClearanceSearchQuery,
                                           hintText: 'Search Name, ID, Phone',
                                         ),
                                         CustomFilterButton(
-                                          text: adminPro.fromCustomerReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.fromCustomerReportDate!) : "From Date",
+                                          text: adminPro
+                                                      .fromCustomerReportDate !=
+                                                  null
+                                              ? DateFormat('dd/MM/yyyy').format(
+                                                  adminPro
+                                                      .fromCustomerReportDate!)
+                                              : "From Date",
                                           onTap: () => adminPro
-                                              .selectFromDateCustomerReport(context),
+                                              .selectFromDateCustomerReport(
+                                                  context),
                                           trailingIcon: Icons.calendar_month,
                                           iconColor: const Color(0xff545454),
-                                          width:140,
+                                          width: 140,
                                         ),
                                         CustomFilterButton(
-                                          text:
-                                          adminPro.toCustomerReportDate != null ? DateFormat('dd/MM/yyyy').format(adminPro.toCustomerReportDate!) : "To Date",
+                                          text: adminPro.toCustomerReportDate !=
+                                                  null
+                                              ? DateFormat('dd/MM/yyyy').format(
+                                                  adminPro
+                                                      .toCustomerReportDate!)
+                                              : "To Date",
                                           onTap: () => adminPro
-                                              .selectToDateCustomerReport(context),
+                                              .selectToDateCustomerReport(
+                                                  context),
                                           trailingIcon: Icons.calendar_month,
                                           iconColor: const Color(0xff545454),
-                                          width:130,
+                                          width: 130,
                                         ),
                                         Consumer<AdminProvider>(
-                                          builder: (ctx,ad,child) {
-                                            return CustomDropdownButton(
-                                              options: ad.regionListForRepost,
-                                              initialValue: ad
-                                                  .selectedRegionForCustomerReport,
-                                              hintText: "Region",
-                                              width: 120,
-                                              onSelected: (String value) =>
-                                                  ad.onRegionChanged(value),
-                                            );
-                                          }
-                                        ),
+                                            builder: (ctx, ad, child) {
+                                          print("=== REGION DEBUG ===");
+                                          print(
+                                              "regionListForRepost: ${ad.regionListForRepost}");
+                                          print(
+                                              "regionListForRepost length: ${ad.regionListForRepost.length}");
+                                          print(
+                                              "selectedRegionForCustomerReport: ${ad.selectedRegionForCustomerReport}");
+                                          print("====================");
+
+                                          return CustomDropdownButton(
+                                            options: ad.regionListForRepost,
+                                            initialValue: ad
+                                                .selectedRegionForCustomerReport,
+                                            hintText: "Region",
+                                            width: 120,
+                                            onSelected: (String value) {
+                                              print("Region Selected: $value");
+                                              ad.onRegionChanged(value);
+                                            },
+                                          );
+                                        }),
                                         Consumer<AdminProvider>(
-                                          builder: (ctx,adPro,child) {
-                                            return CustomDropdownButton(
-                                              width:110,
-                                              key: ValueKey(adPro
-                                                  .selectedRegionForCustomerReport),
-                                              onChanged: (v) => adPro
-                                                  .setSelectedRouteForCustomerReport(
-                                                  v ?? 'Route'),
-                                              hintText: "Route",
-                                              options: adPro.getRoutesByRegion(
-                                                  context,
-                                                  adPro
-                                                      .selectedRegionForCustomerReport),
-                                              onSelected: (String? selection) {
-                                                if (selection != null) {
-                                                  adPro
-                                                      .setSelectedRouteForCustomerReport(
-                                                      selection);
-                                                }
-                                              },
-                                            );
-                                          }
-                                        ),
-
-
+                                            builder: (ctx, adPro, child) {
+                                          return CustomDropdownButton(
+                                            width: 110,
+                                            key: ValueKey(adPro
+                                                .selectedRegionForCustomerReport),
+                                            onChanged: (v) => adPro
+                                                .setSelectedRouteForCustomerReport(
+                                                    v ?? 'Route'),
+                                            hintText: "Route",
+                                            options: adPro.getRoutesByRegion(
+                                                context,
+                                                adPro
+                                                    .selectedRegionForCustomerReport),
+                                            onSelected: (String? selection) {
+                                              if (selection != null) {
+                                                adPro
+                                                    .setSelectedRouteForCustomerReport(
+                                                        selection);
+                                              }
+                                            },
+                                          );
+                                        }),
                                       ],
                                     ),
                                   ),
                                   sizedBoxWT12,
                                   Row(
                                     children: [
-                                      SearchButton(
-                                        onTap: (){
-                                          rp.fetchInitialDsrClearance(
-                                            queryText: rp.dsrClearanceSearchQuery.text,
-                                            toDate: adminPro.toCustomerReportDate,
-                                              fromDate: adminPro.fromCustomerReportDate,
-                                            route: adminPro.selectedRouteNoForReport,
-
-                                            regionQuery: adminPro.selectedRegionForCustomerReport
-                                          );
-
-                                        }
-
-                                      ),
+                                      SearchButton(onTap: () {
+                                        rp.fetchInitialDsrClearance(
+                                            queryText:
+                                                rp.dsrClearanceSearchQuery.text,
+                                            toDate:
+                                                adminPro.toCustomerReportDate,
+                                            fromDate:
+                                                adminPro.fromCustomerReportDate,
+                                            route: adminPro
+                                                .selectedRouteNoForReport,
+                                            regionQuery: adminPro
+                                                .selectedRegionForCustomerReport);
+                                      }),
                                       sizedBoxWT12,
-                                      RefreshButton(onTap: (){
+                                      RefreshButton(onTap: () {
                                         rp.clearDsrClearanceFilters(adminPro);
                                       }),
                                       sizedBoxWT12,
                                       ExcelDownloadButton(onTap: () async {
-                                        await   adminPro.  generateDsrClearanceExcel(rp.filterDsrClearanceReportListAdmin);
-
+                                        await adminPro.generateDsrClearanceExcel(
+                                            rp.filterDsrClearanceReportListAdmin);
                                       }),
                                       sizedBoxWT12,
-
                                       InkWell(
                                         onTap: () async {
-                                          await   adminPro.  generateDsrClearancePdf(rp.filterDsrClearanceReportListAdmin);
-                                          },
+                                          await adminPro.generateDsrClearancePdf(
+                                              rp.filterDsrClearanceReportListAdmin);
+                                        },
                                         child: Container(
                                           height: 50,
                                           width: 50,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             color: whiteFFFF,
-                                            border: Border.all(color: Color(0xFF2C3F9D),),
-
+                                            border: Border.all(
+                                              color: Color(0xFF2C3F9D),
+                                            ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: const Color(0xFF000000).withOpacity(0.2),
+                                                color: const Color(0xFF000000)
+                                                    .withOpacity(0.2),
                                                 offset: const Offset(0, 4),
                                                 blurRadius: 4,
                                                 spreadRadius: -1,
@@ -442,48 +540,49 @@ class DSRClearanceReportScreen extends StatelessWidget {
                         sizedBoxHT16,
 
                         // Data Table
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: _buildDataTable(headingsForCustomerConsumption,
-                              convertCustomerReportToRows(rp.filterDsrClearanceReportListAdmin),  context),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: _buildDataTable(
+                                headingsForCustomerConsumption,
+                                convertCustomerReportToRows(
+                                    rp.filterDsrClearanceReportListAdmin),
+                                context),
+                          ),
                         ),
-
-
                       ],
                     );
                   },
                 ),
               ),
-            ),
           ),
           Consumer<ReportsProvider>(builder: (context, va, child) {
             return Padding(
                 padding: const EdgeInsets.all(16),
                 child: va.isLoadingDsrClearanceReport
                     ? const SizedBox(
-                  width: 24,
-                  height: 24,
-                  child: CircularProgressIndicator(
-                    color: blue0DED,
-                    // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                  ),
-                ) : PaginationDsrWidget());
+                        width: 24,
+                        height: 24,
+                        child: CircularProgressIndicator(
+                          color: blue0DED,
+                          // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                        ),
+                      )
+                    : PaginationDsrWidget());
           }),
-
         ],
       ),
     );
   }
-
-
 }
+
 class PaginationDsrWidget extends StatelessWidget {
   const PaginationDsrWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<AdminProvider,ReportsProvider>(
-      builder: (context, provider,rp, child) {
+    return Consumer2<AdminProvider, ReportsProvider>(
+      builder: (context, provider, rp, child) {
         return FirestorePaginationWidget(
           totalDocCount: rp.dsrClearanceReportDocCount,
           pageSize: rp.dsrClearanceReportPageSize,
@@ -492,39 +591,32 @@ class PaginationDsrWidget extends StatelessWidget {
           callType: '',
           onPageSelected: (pageIndex, callType) {
             rp.fetchDsrClearanceAtPage(
-                pageIndex,
-                statusQuery: provider.selectedRouteNoForReport,
-
-                regionQuery: provider.selectedRegionForCustomerReport,
+              pageIndex,
+              statusQuery: provider.selectedRouteNoForReport,
+              regionQuery: provider.selectedRegionForCustomerReport,
               queryText: rp.dsrClearanceSearchQuery.text,
-
               fromDate: provider.fromCustomerReportDate,
-                toDate: provider.toCustomerReportDate,
-
+              toDate: provider.toCustomerReportDate,
             );
           },
           onPreviousPage: () {
             provider.fetchCustomersReportAtPage(
-                rp.dsrClearanceReportCurrentPageIndex - 1,
+              rp.dsrClearanceReportCurrentPageIndex - 1,
               statusQuery: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: rp.dsrClearanceSearchQuery.text,
-
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
-
             );
           },
           onNextPage: (callType) {
             provider.fetchCustomersReportAtPage(
-                rp.dsrClearanceReportCurrentPageIndex + 1,
+              rp.dsrClearanceReportCurrentPageIndex + 1,
               statusQuery: provider.selectedRouteNoForReport,
               regionQuery: provider.selectedRegionForCustomerReport,
               queryText: rp.dsrClearanceSearchQuery.text,
-
               fromDate: provider.fromCustomerReportDate,
               toDate: provider.toCustomerReportDate,
-
             );
           },
           selectedColor: const Color(0xFF3F9DFF),

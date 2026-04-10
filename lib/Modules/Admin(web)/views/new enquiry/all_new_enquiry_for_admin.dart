@@ -51,13 +51,12 @@ Widget allContent(BuildContext context, String selectedCity,) {
 
       adminPro.filteradminEnquiriesList.isEmpty
           ? const Center(child: Text("No enquiries found for this region"))
-          : Consumer<AdminWebProvider>(
-            builder: (context,adWebPro,_) {
-              return ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: adWebPro.filteradminEnquiriesList.length, // Use paginated data length
-                      itemBuilder: (context, index) {
+          : Expanded(
+              child: Consumer<AdminWebProvider>(
+                builder: (context,adWebPro,_) {
+                  return ListView.builder(
+                          itemCount: adWebPro.filteradminEnquiriesList.length, // Use paginated data length
+                          itemBuilder: (context, index) {
               var enquiry = adWebPro.filteradminEnquiriesList[index]; // Use paginated data
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -208,8 +207,9 @@ Widget allContent(BuildContext context, String selectedCity,) {
               );
                       },
                     );
-            }
-          ),
+                }
+              ),
+            ),
     ],
   );
 }
