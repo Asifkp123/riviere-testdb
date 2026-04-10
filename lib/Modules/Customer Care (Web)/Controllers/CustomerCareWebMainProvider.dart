@@ -1725,9 +1725,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             Map<String, dynamic> reg = element.data();
             regionList.add(RegionModel(
                 element.id, reg["REGION_NAME"].toString() ?? "", false));
-            print(regionList.map((e) => e.regionName).toList());
+            // print(regionList.map((e) => e.regionName).toList());
           }
         }
+        print('2222222222222222222');
         notifyListeners();
       },
     );
@@ -1736,7 +1737,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchRoutes(BuildContext context, String selectedRegion) async {
     CustomerCareWebMainProvider pro =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-    await pro.getRoutesByRegionCCForRoute(context, selectedRegion);
+     pro.getRoutesByRegionCCForRoute(context, selectedRegion);
+    print('10010101010101');
   }
 
   bool routesLoading = false;
@@ -2003,6 +2005,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         buildingsList.clear();
         return [];
       }
+      print('131331313131313');
     } catch (error) {
       debugPrint("Error fetching buildings: $error");
       return buildingsList;
@@ -2260,6 +2263,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Print filtered coupon names
       print("Filtered Coupons:");
+      print('202020202020');
     } catch (e) {
       print("Error fetching coupons: $e");
     }
@@ -2321,6 +2325,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } catch (e) {
       print('Error fetching products: $e');
     }
+    print('1828181818118');
     notifyListeners();
   }
 
@@ -5146,7 +5151,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         fiveGallonBottlePrice = 0.0;
         waterPrice = 0.0;
       }
-
+      print('151551551515');
       notifyListeners();
     }, onError: (e) {
       debugPrint('Error listening to five gallon bottle price: $e');
@@ -18491,6 +18496,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       });
 
       print('${couponsListNewForPhoneOrder.length} coupons fetcheddddddd.');
+      print('888888888888888888888');
     } catch (e) {
       print('Error fetching coupon products: $e');
     } finally {
