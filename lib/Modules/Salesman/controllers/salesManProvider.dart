@@ -14028,6 +14028,7 @@ print(focSelectedCountCT.text);
     if (query.docs.isNotEmpty) {
       print("askaksdkdkdk");
       couponsDataList.clear();
+      print("couponcalled22222222222");
 
       for (var element in query.docs) {
         Map<dynamic, dynamic> map = element.data();
@@ -14133,6 +14134,7 @@ print(focSelectedCountCT.text);
       if (stockQuery.docs.isNotEmpty) {
         print("hiiii");
         print("hiiii11111111111111111111111");
+        print("couponcalled11111111111");
         for (var stockDoc in stockQuery.docs) {
           Map<dynamic, dynamic> map = stockDoc.data();
 
@@ -17624,59 +17626,59 @@ print(couponsDataList.map((e) => e.couponName));
   List<CouponPurchaseModel> allCouponsList = [];
   bool _isLoadingAllCoupons = false;
 
-  // Future<void> getAllCoupons() async {
-  //   print("coupons fetch");
-  //
-  //   // Prevent multiple simultaneous calls
-  //   if (_isLoadingAllCoupons) {
-  //     return;
-  //   }
-  //
-  //   // If list is already populated, skip fetching
-  //   if (allCouponsList.isNotEmpty) {
-  //     return;
-  //   }
-  //
-  //   _isLoadingAllCoupons = true;
-  //   final prefs = await SharedPreferences.getInstance();
-  //   String? regionId = prefs.getString('regionId');
-  //   try {
-  //     final snapshot = await FirebaseFirestore.instance
-  //         .collection('COUPONS')
-  //         .where('REGION_ID', isEqualTo: regionId)
-  //         .get();
-  //
-  //     allCouponsList = snapshot.docs.map((doc) {
-  //       final data = doc.data();
-  //
-  //       return CouponPurchaseModel(
-  //         id: doc.id,
-  //         couponId: data['COUPON_ID'] ?? '',
-  //         couponName: data['NAME'] ?? '',
-  //         price: _parsePrice(data['COUPON_PRICE']), // 🔥 FIXED
-  //         leafCount: (data['LEAF_COUNT'] ?? 0).toInt(),
-  //         leafCalculationPrice: _parsePrice(
-  //             data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
-  //         usedLeafCount: data['USED_LEAF_COUNT'] != null
-  //             ? (data['USED_LEAF_COUNT'] as num).toInt()
-  //             : 0,
-  //         currentStock: data['CURRENT_STOCK'] != null
-  //             ? (data['CURRENT_STOCK'] as num).toInt()
-  //             : 0,
-  //         totalLeaf: data['TOTAL_LEAF'] != null
-  //             ? (data['TOTAL_LEAF'] as num).toInt()
-  //             : 0,
-  //       );
-  //     }).toList();
-  //
-  //     print("Coupons Loaded1111111111: ${allCouponsList.length}");
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print("Error fetching coupons: $e");
-  //   } finally {
-  //     _isLoadingAllCoupons = false;
-  //   }
-  // }
+  Future<void> getAllCoupons() async {
+    print("coupons fetch");
+
+    // Prevent multiple simultaneous calls
+    if (_isLoadingAllCoupons) {
+      return;
+    }
+
+    // If list is already populated, skip fetching
+    if (allCouponsList.isNotEmpty) {
+      return;
+    }
+
+    _isLoadingAllCoupons = true;
+    final prefs = await SharedPreferences.getInstance();
+    String? regionId = prefs.getString('regionId');
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('COUPONS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      allCouponsList = snapshot.docs.map((doc) {
+        final data = doc.data();
+
+        return CouponPurchaseModel(
+          id: doc.id,
+          couponId: data['COUPON_ID'] ?? '',
+          couponName: data['NAME'] ?? '',
+          price: _parsePrice(data['COUPON_PRICE']), // 🔥 FIXED
+          leafCount: (data['LEAF_COUNT'] ?? 0).toInt(),
+          leafCalculationPrice: _parsePrice(
+              data['COUPON_LEAF_CALCULATION_PRICE'] ?? data['COUPON_PRICE']),
+          usedLeafCount: data['USED_LEAF_COUNT'] != null
+              ? (data['USED_LEAF_COUNT'] as num).toInt()
+              : 0,
+          currentStock: data['CURRENT_STOCK'] != null
+              ? (data['CURRENT_STOCK'] as num).toInt()
+              : 0,
+          totalLeaf: data['TOTAL_LEAF'] != null
+              ? (data['TOTAL_LEAF'] as num).toInt()
+              : 0,
+        );
+      }).toList();
+
+      print("couponcalled2222222222");
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching coupons: $e");
+    } finally {
+      _isLoadingAllCoupons = false;
+    }
+  }
 
   double _parsePrice(dynamic value) {
     if (value == null) return 0.0;
