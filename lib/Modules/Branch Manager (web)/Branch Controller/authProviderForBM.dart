@@ -335,7 +335,8 @@ class AuthProviderForBM with ChangeNotifier {
       bmDetails = BranchManagerDetails(staffId,staffName,staffPhone,staffRegion);
       bmProvider.fetchRoutesByRegion(staffRegion);
       bmProvider.fetchRegions();
-      salesManPro.fetchCoupons(staffRegionId);
+      ///asif commented coupon
+      // salesManPro.fetchCoupons(staffRegionId);
       bmProvider.getAllProductsForCurrentReport();
       bmProvider.fetchCurrentStockStatus();
       bmProvider.fetchSalesExecutives();

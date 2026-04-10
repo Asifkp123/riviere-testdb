@@ -1490,16 +1490,16 @@ print("hrer reachedddddd calltype= $type");
       final firstPageDocs =
       docs.take(pendingTaskPageSize).toList();
 
-      if (docs.isEmpty) {
+      if (firstPageDocs.isEmpty) {
         pendingTaskList.clear();
         filterpendingTaskList.clear();
         pendingTaskPages.clear();
         pendingTaskCurrentPageIndex = -1;
       } else {
-        pendingTaskPages = [docs];
+        pendingTaskPages = [firstPageDocs];
         pendingTaskCurrentPageIndex = 0;
-        pendingTaskLastDocument = docs.last;
-        processFetchedActivities(docs);
+        pendingTaskLastDocument = firstPageDocs.last;
+        processFetchedActivities(firstPageDocs);
       }
 
       isLoadingFetchpendingTask = false;
@@ -1613,7 +1613,7 @@ print("hrer reachedddddd calltype= $type");
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
       }
 
-      var query = baseQuery.orderBy("CREATED_AT", descending: false).limit(pendingTaskPageSize);
+      var query = baseQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
 
       if (pendingTaskLastDocument != null) {
         print("Fetching after document: ${pendingTaskLastDocument!.id}");

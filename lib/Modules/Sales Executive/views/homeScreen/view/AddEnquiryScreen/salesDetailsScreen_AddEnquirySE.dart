@@ -2722,6 +2722,13 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           fontSize: font11,
                                                         ),
                                                       ),
+                                                    const Spacer(),
+
+                                                    Text_Widget(
+                                                      text: "Stock: ${item.stock}",
+                                                      fontSize: font10,
+                                                      color: Colors.grey,
+                                                    ),
                                                   ],
                                                 ),
                                               ],

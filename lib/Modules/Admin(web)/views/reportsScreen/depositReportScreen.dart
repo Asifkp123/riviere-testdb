@@ -65,113 +65,147 @@ class DepositReportScreen extends StatelessWidget {
       );
     }
 
-    return SizedBox(
+    final List<String> allColumns = ['SL', ...columns];
+    final List<double> colWidths = [];
+    for (var col in allColumns) {
+      if (col == 'SL') colWidths.add(60);
+      else if (col == 'Region') colWidths.add(120);
+      else if (col == 'Route') colWidths.add(100);
+      else if (col == 'Deposit Amount') colWidths.add(150);
+      else if (col == 'Quantity') colWidths.add(100);
+      else if (col == 'Customer Type') colWidths.add(150);
+      else if (col == 'Customer Name') colWidths.add(200);
+      else if (col == 'Customer ID') colWidths.add(120);
+      else if (col == 'Phone Number') colWidths.add(150);
+      else if (col == 'Service Day') colWidths.add(120);
+      else if (col == 'DSR Bottles') colWidths.add(100);
+      else if (col == 'Building Name') colWidths.add(200);
+      else if (col == 'Building Number') colWidths.add(150);
+      else if (col == 'Floor') colWidths.add(100);
+      else if (col == 'Room Number') colWidths.add(120);
+      else if (col == 'Active Date') colWidths.add(150);
+      else colWidths.add(150);
+    }
+
+    double totalWidth = colWidths.fold(0.0, (a, b) => a + b) + (allColumns.length * 20);
+
+    return Container(
       width: double.infinity,
+      color: Colors.white,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints:
-              BoxConstraints(minWidth: MediaQuery.of(context).size.width - 32),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              dataTableTheme: DataTableThemeData(
-                headingTextStyle: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                ),
-                dataTextStyle: const TextStyle(fontSize: 14),
-                horizontalMargin: 12,
-                columnSpacing: 20,
-                dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(blueF3FF),
-              ),
-            ),
-            child: DataTable(
-              border: TableBorder.all(
-                color: Colors.white,
-                width: 1.5,
-              ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-              ),
-              columns: [
-                const DataColumn(
-                  label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600),
+        child: SizedBox(
+          width: totalWidth,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                decoration: const BoxDecoration(
+                  color: blueF3FF,
+                  border: Border(
+                    top: BorderSide(color: Colors.white, width: 1.5),
+                    bottom: BorderSide(color: Colors.white, width: 1.5),
                   ),
                 ),
-                ...columns.map((column) => DataColumn(
-                      label: Text(
-                        column,
+                child: Row(
+                  children: List.generate(allColumns.length, (index) {
+                    return Container(
+                      width: colWidths[index] + 20,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: const BorderSide(color: Colors.white, width: 1.5),
+                          left: index == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                        ),
+                      ),
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        allColumns[index],
                         style: const TextStyle(
                             color: black1111,
                             fontSize: 14,
                             fontWeight: FontWeight.w600),
                       ),
-                    )),
-              ],
-              rows: List.generate(
-                adminPro.filterDepositReportList.length,
-                    (index) {
-                  final model = adminPro.filterDepositReportList[index];
-                  int safeInt(dynamic value) {
-                    if (value == null) return 0;
-                    if (value is int) return value;
-                    if (value is double) return value.toInt();
-                    if (value is String) return int.tryParse(value) ?? 0;
-                    return 0;
-                  }
-                  int depositQty = safeInt(model.fiveGallonBottle?["DEPOSIT"]);
-                  int depositPrice = safeInt(model.fiveGallonBottle?["DEPOSIT_PRICE"]);
-
-                  int totalDepositAmount = depositQty * depositPrice;
-
-                  return DataRow(
-                    color: MaterialStateProperty.all(
-                      index.isEven ? Colors.white : whiteF5F5,
-                    ),
-                    cells: [
-                      // SL number
-                      DataCell(Text(
-                        '${index + 1}',
-                        style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      )),
-                      DataCell(Text(model.region)),
-                      DataCell(Text(model.route)),
-                      DataCell(Text('$totalDepositAmount AED'),),
-                      DataCell(Text(depositQty.toString())),
-                      DataCell(Text(model.customerType)),
-                      DataCell(Text(model.customerName)),
-                      DataCell(Text(model.customerID)),
-                      DataCell(Text(model.customerPhone)),
-                      DataCell(Text(model.serviceDay)),
-                      DataCell(Text(model.dsrBottles.toString())),
-                      DataCell(Text(model.buildingName)),
-                      DataCell(Text(model.buildingNumber)),
-                      DataCell(Text(model.floor)),
-                      DataCell(Text(model.roomNumber)),
-                      DataCell(Text(DateFormat('dd/MM/yyyy').format(model.activeDate!))),
-                    ].map((cell) => DataCell(
-                      Text(
-                        (cell.child as Text).data ?? '',
-                        style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    )).toList(),
-                  );
-                },
+                    );
+                  }),
+                ),
               ),
-            ),
+              Expanded(
+                child: ListView.builder(
+                  itemCount: adminPro.filterDepositReportList.length,
+                  itemExtent: 52,
+                  itemBuilder: (context, index) {
+                    final model = adminPro.filterDepositReportList[index];
+                    int safeInt(dynamic value) {
+                      if (value == null) return 0;
+                      if (value is int) return value;
+                      if (value is double) return value.toInt();
+                      if (value is String) return int.tryParse(value) ?? 0;
+                      return 0;
+                    }
+                    int depositQty = safeInt(model.fiveGallonBottle?["DEPOSIT"]);
+                    int depositPrice = safeInt(model.fiveGallonBottle?["DEPOSIT_PRICE"]);
+                    int totalDepositAmount = depositQty * depositPrice;
+
+                    final rowColor = index.isEven ? Colors.white : whiteF5F5;
+
+                    final List<String> cellValues = [
+                      '${index + 1}',
+                      model.region,
+                      model.route,
+                      '$totalDepositAmount AED',
+                      depositQty.toString(),
+                      model.customerType,
+                      model.customerName,
+                      model.customerID,
+                      model.customerPhone,
+                      model.serviceDay,
+                      model.dsrBottles.toString(),
+                      model.buildingName,
+                      model.buildingNumber,
+                      model.floor,
+                      model.roomNumber,
+                      DateFormat('dd/MM/yyyy').format(model.activeDate ?? DateTime.now()),
+                    ];
+
+                    return Container(
+                      decoration: BoxDecoration(
+                        color: rowColor,
+                        border: const Border(
+                          bottom: BorderSide(color: Colors.white, width: 1.5),
+                        ),
+                      ),
+                      child: Row(
+                        children: List.generate(cellValues.length, (colIndex) {
+                          return Container(
+                            width: colWidths[colIndex] + 20,
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              border: Border(
+                                right: const BorderSide(color: Colors.white, width: 1.5),
+                                left: colIndex == 0 ? const BorderSide(color: Colors.white, width: 1.5) : BorderSide.none,
+                              ),
+                            ),
+                            alignment: Alignment.centerLeft,
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Text(
+                                cellValues[colIndex],
+                                style: const TextStyle(
+                                  color: Color(0xFF545454),
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -683,11 +717,9 @@ class DepositReportScreen extends StatelessWidget {
                 Expanded(
                   child: Consumer<AdminProvider>(
                     builder: (context,adPro,_) {
-                      return SingleChildScrollView(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: _buildDataTable(headingsForDepositReport, adPro.filterDepositReportList, context),
-                        ),
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: _buildDataTable(headingsForDepositReport, adPro.filterDepositReportList, context),
                       );
                     }
                   ),

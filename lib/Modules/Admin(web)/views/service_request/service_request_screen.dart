@@ -1273,9 +1273,23 @@ class ServiceRequestScreen extends StatelessWidget {
                 _triggerFetch(adminPro, adminController);
               }),
               const SizedBox(width: 15),
-              ExcelDownloadButton(
-                onTap: () async {
-                  debugPrint('📊 [Excel Download] Tapped');
+              Consumer<AdminProvider>(
+                builder: (context, adPro, _) {
+                  return adPro.isDownloadingAdminServiceRequestReport
+                      ? const SizedBox(
+                          height: 24,
+                          width: 24,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: blue3F9D,
+                          ),
+                        )
+                      : ExcelDownloadButton(
+                          onTap: () {
+                            debugPrint('📊 [Excel Download] Tapped');
+                            adPro.downloadAdminServiceRequestReportAsExcel();
+                          },
+                        );
                 },
               ),
             ],
@@ -1656,8 +1670,7 @@ class PaginationServiceRequestWidget extends StatelessWidget {
           callType: '',
           onPageSelected: (pageIndex, callType) {
             debugPrint('📄 [Pagination] Selected page: $pageIndex');
-            provider.fetchServiceRequestReportAtPage(
-                pageIndex);
+            provider.fetchServiceRequestReportAtPage(pageIndex);
           },
           onPreviousPage: () {
             final prev = provider.serviceRequestReportCurrentPageIndex - 1;

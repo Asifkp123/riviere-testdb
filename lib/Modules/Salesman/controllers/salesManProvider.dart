@@ -14181,8 +14181,8 @@ print(focSelectedCountCT.text);
             ));
           }
         }
-        print("Coupons Loaded222222222222: ${allCouponsList.length}");
-
+print(couponsDataList.map((e) => e.couponName));
+        print("joooad");
         notifyListeners();
       }
     } catch (e) {
