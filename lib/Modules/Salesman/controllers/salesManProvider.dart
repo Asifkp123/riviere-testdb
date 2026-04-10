@@ -15437,6 +15437,7 @@ print(couponsDataList.map((e) => e.couponName));
         'PLAN': products.plans,
         'CATEGORY': products.productCategory,
         'RETURN_PRODUCT_ID': "1774590579153",
+        'INHAND_PRODUCT_ID': "1747819277742",
       };
       String productKey = "${baseTime}_$index";
       returnProductsMap[productKey] = productMap;
