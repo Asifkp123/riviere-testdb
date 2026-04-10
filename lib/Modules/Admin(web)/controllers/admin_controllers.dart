@@ -4784,7 +4784,26 @@ class AdminProvider with ChangeNotifier {
         "Admin",
       };
 
-      final Set<String> stockRoles = {"Salesman", "Sales Executive", "Driver"};
+      final Set<String> stockRoles = {
+        "Salesman",
+        "Driver"
+            "Store Operator",
+            "Cashier",
+
+            "Head Cashier",
+        "Finance Manager",
+        "Service Technician",
+        "Sales Manager",
+        "Customer Care Manager",
+        "Store Manager",
+        "Branch Manager",
+        "Sales Executive",
+        "General Manager",
+        "Customer Care",
+        "Admin"
+
+
+      };
 
       //
       final regionByName = {
@@ -4902,9 +4921,14 @@ class AdminProvider with ChangeNotifier {
             .doc(staffId)
             .set(adminData, SetOptions(merge: true));
       }
+      print("👉 SELECTED ROLE: $_selectedJobRole");
 
       // create STOCKS for stockRoles
       if (stockRoles.contains(_selectedJobRole)) {
+        print("✅ STOCK BLOCK ENTERED");
+
+        print("📦 PRODUCTS COUNT: ${productsSnapshot.docs.length}");
+        print("🎟️ COUPONS COUNT: ${couponsSnapshot.docs.length}");
         final Map<String, dynamic> stockData = {
           "TYPE": _selectedJobRole,
           "TYPE_NAME": staffNameController.text.trim(),
@@ -4927,6 +4951,7 @@ class AdminProvider with ChangeNotifier {
         }
 
         final stockDocRef = db.collection("STOCKS").doc(staffId);
+        print("📁 STOCK DOC ID: $staffId");
         final batch = db.batch();
         batch.set(stockDocRef, stockData, SetOptions(merge: true));
 
@@ -4940,6 +4965,7 @@ class AdminProvider with ChangeNotifier {
           final p = doc.data();
           final productId = p['PRODUCT_ID']?.toString() ?? '';
           if (productId.isEmpty) continue;
+          print("➡️ ADDING PRODUCT: $productId");
 
           if (currentOps >= batchLimit) {
             currentBatch = db.batch();
@@ -4973,7 +4999,7 @@ class AdminProvider with ChangeNotifier {
 
           final couponId = doc.id;
           final couponMap = doc.data();
-
+          print("🎟️ ADDING COUPON: $couponId");
           final couponDocRef = stockDocRef.collection('PRODUCTS').doc(couponId);
           currentBatch.set(
               couponDocRef,
@@ -4988,8 +5014,10 @@ class AdminProvider with ChangeNotifier {
         }
 
         for (var b in batches) {
+          print("🚀 COMMITTING BATCH...");
           await b.commit();
         }
+        print("✅ STOCKS CREATED SUCCESSFULLY");
       }
 
       filteredStaffList.insert(0, StaffDetailsClass.fromMap(staffDetails));
