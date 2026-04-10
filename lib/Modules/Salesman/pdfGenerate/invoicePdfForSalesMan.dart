@@ -10693,7 +10693,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
                 padding: const pw.EdgeInsets.all(5),
                 child: pw.Text(
                   'Stand By',
-                  style: pw.TextStyle(fontSize: 8, fontWeight: pw.FontWeight.bold),
+                  style: pw.TextStyle(fontSize: 5, fontWeight: pw.FontWeight.bold),
                 ),
               ),
               pw.SizedBox(),
