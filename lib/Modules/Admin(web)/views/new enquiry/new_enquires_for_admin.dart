@@ -22,7 +22,7 @@ import 'dart:math' as math;
 
 class NewEnquiresForAdmin extends StatelessWidget {
   String? from;
-  NewEnquiresForAdmin({super.key,this.from});
+  NewEnquiresForAdmin({super.key, this.from});
 
   List<String> enquiryBy = [
     'Sales Executive',
@@ -69,45 +69,44 @@ class NewEnquiresForAdmin extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
                   children: [
-                    from == "gm"?
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                Navigator.pop(context); // back action
-                              },
-                              child: const Icon(
-                                Icons.arrow_back_ios_new,
-                                size: 20,
+                    from == "gm"
+                        ? Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      Navigator.pop(context); // back action
+                                    },
+                                    child: const Icon(
+                                      Icons.arrow_back_ios_new,
+                                      size: 20,
+                                      color: black1111,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text_Widget(
+                                    text: 'New Enquiry',
+                                    fontSize: 22,
+                                    fontweight: wt500,
+                                    color: black1111,
+                                  ),
+                                ],
+                              ),
+                            ],
+                          )
+                        : Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'New Enquiry',
+                                fontSize: 22,
+                                fontweight: wt500,
                                 color: black1111,
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Text_Widget(
-                              text: 'New Enquiry',
-                              fontSize: 22,
-                              fontweight: wt500,
-                              color: black1111,
-                            ),
-                          ],
-                        ),
-                      ],
-                    ):
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(
-                          text: 'New Enquiry',
-                          fontSize: 22,
-                          fontweight: wt500,
-                          color: black1111,
-                        ),
-                      ],
-                    ),
+                            ],
+                          ),
                     sizedBoxHT10,
                     Container(
                       padding: const EdgeInsets.all(16),
@@ -178,8 +177,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   color: whiteFFFF,
                                   border: Border.all(color: grey9B9B),
-                                  borderRadius:
-                                  BorderRadius.circular(30),
+                                  borderRadius: BorderRadius.circular(30),
                                   boxShadow: const [
                                     BoxShadow(
                                       color: Color(0x1A000000),
@@ -196,16 +194,14 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   ],
                                 ),
                                 child: TextField(
-                                  controller:
-                                  adminController.searchController,
+                                  controller: adminController.searchController,
                                   // onChanged: (value) {
                                   //   adminController.searchEnquiries(value); // Call search function on text change
                                   // },
                                   // textAlign: TextAlign.start,
                                   // textAlignVertical: TextAlignVertical.center,
                                   decoration: InputDecoration(
-                                    contentPadding:
-                                    const EdgeInsets.symmetric(
+                                    contentPadding: const EdgeInsets.symmetric(
                                         vertical: 15),
                                     hintText: "Search here",
                                     hintStyle: TextStyle(
@@ -369,59 +365,60 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                           textColor: grey5454,
                                           fontSize: 16,
                                           fontWeight: wt400,
-                                          selectedValue:
-                                          adminController.selectedCityRegion,
+                                          selectedValue: adminController
+                                              .selectedCityRegion,
                                           onChanged: (val) async {
-                                            selectedCategory.setSelectedCity(val!);
+                                            selectedCategory
+                                                .setSelectedCity(val!);
                                           },
-                                          items:dateProvider.regionsList
+                                          items: dateProvider.regionsList
                                               .map((e) => e.regionName ?? '')
                                               .toList(),
                                           showShadow: true,
                                         ),
                                       ),
                                       sizedBoxWT10,
-                                      Consumer2<AdminWebProvider,AdminProvider>(
-                                        builder: (context1,adWebPro,adPro,_) {
-                                          return SizedBox(
-                                            width: 210,
-                                            height: 50, // Adjust width as needed
-                                            child: CustomAutocompleteForRoute(
-                                              controller: adWebPro.routeController,
-                                              key: ValueKey(adWebPro
-                                                  .selectedCityRegion),
-                                              showTitle: false,
-                                              title: "",
-                                              hintText: "Select Routes",
-                                              hintTextSize: 16,
-                                              options:
-                                              adPro.getRoutesByRegion(
-                                                      context,
-                                                      adWebPro
-                                                          .selectedCityRegion),
-                                              onSelected: (String? selection) {
-                                                if (selection != null) {
-                                                  adWebPro
-                                                      .setSelectedRoute(selection);
-                                                  print(
-                                                      'Selected Route: $selection');
-                                                }
-                                              },
-                                              onChanged: (value) {
-                                                if (value.isEmpty) {
-                                                  adWebPro
-                                                      .setSelectedRoute('');
-                                                  adWebPro.routeController.clear();
-                                                  print('Route cleared');
-                                                }
-                                              },
-                                              borderRadius: 30,
-                                              borderColor: grey9B9B,
-                                              showShadow: true,
-                                            ),
-                                          );
-                                        }
-                                      ),
+                                      Consumer2<AdminWebProvider,
+                                              AdminProvider>(
+                                          builder:
+                                              (context1, adWebPro, adPro, _) {
+                                        return SizedBox(
+                                          width: 210,
+                                          height: 50, // Adjust width as needed
+                                          child: CustomAutocompleteForRoute(
+                                            controller:
+                                                adWebPro.routeController,
+                                            key: ValueKey(
+                                                adWebPro.selectedCityRegion),
+                                            showTitle: false,
+                                            title: "",
+                                            hintText: "Select Routes",
+                                            hintTextSize: 16,
+                                            options: adPro.getRoutesByRegion(
+                                                context,
+                                                adWebPro.selectedCityRegion),
+                                            onSelected: (String? selection) {
+                                              if (selection != null) {
+                                                adWebPro.setSelectedRoute(
+                                                    selection);
+                                                print(
+                                                    'Selected Route: $selection');
+                                              }
+                                            },
+                                            onChanged: (value) {
+                                              if (value.isEmpty) {
+                                                adWebPro.setSelectedRoute('');
+                                                adWebPro.routeController
+                                                    .clear();
+                                                print('Route cleared');
+                                              }
+                                            },
+                                            borderRadius: 30,
+                                            borderColor: grey9B9B,
+                                            showShadow: true,
+                                          ),
+                                        );
+                                      }),
                                       const SizedBox(width: 10),
 
                                       // Enquiry By Dropdown
@@ -445,7 +442,9 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                                 .setSelectedEnquiryBy(val);
                                             await adminController
                                                 .fetchExecutivesByRegion(
-                                                    adminController.selectedCityRegion, val!);
+                                                    adminController
+                                                        .selectedCityRegion,
+                                                    val!);
                                           },
                                           items: const [
                                             'Sales Executive',
@@ -461,19 +460,26 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                         width: 210,
                                         height: 50,
                                         child: CustomDropdownWidget(
-                                            title: '',
+                                          title: '',
                                           showTitle: false,
                                           borderColor: grey9B9B,
-                                          borderRadius: 30, width: 250,
+                                          borderRadius: 30,
+                                          width: 250,
                                           label: 'Search Staff Name',
-                                          textColor: grey5454, fontSize: 16,
+                                          textColor: grey5454,
+                                          fontSize: 16,
                                           fontWeight: wt400,
-                                          selectedValue: adminController.selectedExecutive,
-                                          onChanged: (val) => adminController.setSelectedExecutive(val),
-                                          items: adminController .executiveList.isEmpty ? ['No staff found'] : adminController.executiveList, showShadow: true, ),
-
+                                          selectedValue:
+                                              adminController.selectedExecutive,
+                                          onChanged: (val) => adminController
+                                              .setSelectedExecutive(val),
+                                          items: adminController
+                                                  .executiveList.isEmpty
+                                              ? ['No staff found']
+                                              : adminController.executiveList,
+                                          showShadow: true,
+                                        ),
                                       ),
-
                                     ],
                                   ),
                                 ),
@@ -490,24 +496,23 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   return GestureDetector(
                                     onTap: () {
                                       adWebPro.fetchInitialEnquiriesAlgolia(
-                                          queryText:
-                                              adWebPro.searchController.text,
-                                          fromDate: adWebPro.fromEnquiryDate ??
-                                              DateTime.now().subtract(Duration(
-                                                  hours: DateTime.now().hour,
-                                                  minutes:
-                                                      DateTime.now().minute,
-                                                  seconds:
-                                                      DateTime.now().second)),
-                                          toDate: adWebPro.toEnquiryDate ??
-                                              DateTime.now(),
-                                          regionQuery:
-                                              adWebPro.selectedCityRegion,
-                                          routeQuery: adWebPro.selectedRoute,
-                                          addedByType:
-                                              adWebPro.selectedEnquiryBy,
-                                          statusQuery: 'SAVED',
-                                        salesExecutive: adWebPro.selectedExecutive,
+                                        queryText:
+                                            adWebPro.searchController.text,
+                                        fromDate: adWebPro.fromEnquiryDate ??
+                                            DateTime.now().subtract(Duration(
+                                                hours: DateTime.now().hour,
+                                                minutes: DateTime.now().minute,
+                                                seconds:
+                                                    DateTime.now().second)),
+                                        toDate: adWebPro.toEnquiryDate ??
+                                            DateTime.now(),
+                                        regionQuery:
+                                            adWebPro.selectedCityRegion,
+                                        routeQuery: adWebPro.selectedRoute,
+                                        addedByType: adWebPro.selectedEnquiryBy,
+                                        statusQuery: 'SAVED',
+                                        salesExecutive:
+                                            adWebPro.selectedExecutive,
                                       );
                                       // final fromDate = adminController
                                       //     .fromEnquiryDate ??
@@ -548,14 +553,14 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                   );
                                 }),
                                 const SizedBox(width: 15),
-                                Consumer2<AdminProvider,AdminWebProvider>(
-                                    builder: (context3, adPro,adWebPro, _) {
+                                Consumer2<AdminProvider, AdminWebProvider>(
+                                    builder: (context3, adPro, adWebPro, _) {
                                   return InkWell(
                                     onTap: () {
                                       adWebPro.refresh();
                                       adPro.setSelectedLocRegions(
                                           'All', context);
-                                      adPro.getRoutesByRegion(context,"All");
+                                      adPro.getRoutesByRegion(context, "All");
                                       adWebPro.setSelectedCity("All");
                                     },
                                     child: Container(
@@ -637,12 +642,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     Consumer<AdminWebProvider>(
                         builder: (context2, adWebPro, _) {
                       return Expanded(
-                        child: SingleChildScrollView(
-                          child: Center(
-                            child: allContent(
-                                context, adWebPro.selectedCityRegion),
-                          ),
-                        ),
+                        child: allContent(context, adWebPro.selectedCityRegion),
                       );
                     }),
                     // Expanded(
@@ -700,7 +700,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
   Widget _buildPagination(BuildContext context) {
     return Consumer<PaginationProvider>(
       builder: (context, paginationProvider, child) {
-        final adminController = Provider.of<AdminWebProvider>(context,listen: false);
+        final adminController =
+            Provider.of<AdminWebProvider>(context, listen: false);
         final int totalItems = adminController.enquiryDocCount ?? 0;
         final int itemsPerPage = adminController.enquiryPageSize ?? 10;
         final int totalPages =
@@ -850,15 +851,18 @@ class NewEnquiresForAdmin extends StatelessWidget {
 }
 
 Widget customerCategoryBadge(String text) => Container(
-  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
-  decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(20)),
-  child: Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Image.asset('assets/images/user.png', width: 11,height: 11, color: blue3F9D),
-      sizedBoxWT5,
-      Text(text,
-          style: GoogleFonts.poppins(fontSize: 10, color: blue3F9D, fontWeight: wt500)),
-    ],
-  ),
-);
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7.5),
+      decoration: BoxDecoration(
+          color: blueF3FF, borderRadius: BorderRadius.circular(20)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Image.asset('assets/images/user.png',
+              width: 11, height: 11, color: blue3F9D),
+          sizedBoxWT5,
+          Text(text,
+              style: GoogleFonts.poppins(
+                  fontSize: 10, color: blue3F9D, fontWeight: wt500)),
+        ],
+      ),
+    );

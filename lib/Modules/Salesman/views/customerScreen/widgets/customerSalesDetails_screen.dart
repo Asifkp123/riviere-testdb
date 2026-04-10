@@ -101,12 +101,13 @@ class _CustomerSalesDetailsScreenState
       final salesExePro =
           Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-      salesmanPro.fetchCouponsStaff(widget.userId);
 
       if (salesmanPro.allCouponsList.isEmpty) {
         await salesmanPro.getAllCoupons();
       }
-        await salesmanPro.getFiveGallonProductId();
+      salesmanPro.fetchCouponsStaff(widget.userId);
+
+      await salesmanPro.getFiveGallonProductId();
 
 
 
@@ -118,7 +119,7 @@ class _CustomerSalesDetailsScreenState
         salesExePro.salesPaymentControllers['Coupon']?.clear();
       }
 
-      loadCoupons();
+      // loadCoupons();
       salesExePro.calculateOrderTotal(context);
     });
   }
@@ -2292,6 +2293,7 @@ class _CustomerSalesDetailsScreenState
                               padding: const EdgeInsets.all(7),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
+                                print(item.couponImage);
                                 return GestureDetector(
                                   onLongPress: () {
                                     showEditPriceDialog(context, item);
@@ -2385,9 +2387,8 @@ class _CustomerSalesDetailsScreenState
                                                 borderRadius:
                                                     BorderRadius.circular(8),
                                                 image: DecorationImage(
-                                                  image: AssetImage(couponImages[
-                                                          item.couponId] ??
-                                                      'assets/coupen_Img.png'),
+                                                  // image: AssetImage(couponImages[item.couponId] ?? 'assets/coupen_Img.png'),
+                                                  image: NetworkImage(item.couponImage),
                                                   fit: BoxFit.cover,
                                                 ),
                                               ),
