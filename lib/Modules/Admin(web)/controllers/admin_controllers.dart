@@ -4784,7 +4784,26 @@ class AdminProvider with ChangeNotifier {
         "Admin",
       };
 
-      final Set<String> stockRoles = {"Salesman", "Sales Executive", "Driver"};
+      final Set<String> stockRoles = {
+        "Salesman",
+        "Driver"
+            "Store Operator",
+            "Cashier",
+
+            "Head Cashier",
+        "Finance Manager",
+        "Service Technician",
+        "Sales Manager",
+        "Customer Care Manager",
+        "Store Manager",
+        "Branch Manager",
+        "Sales Executive",
+        "General Manager",
+        "Customer Care",
+        "Admin"
+
+
+      };
 
       //
       final regionByName = {
