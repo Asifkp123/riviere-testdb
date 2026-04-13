@@ -31,18 +31,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
     Future.wait([
-    getAllProductsForCurrentReport(),
-    getAllProducts(),
-    getProductsForInventory(),
-    getRegion(),
-    // getWarehouseApproved();
-
-    getStoreManagerApprovalPendingRoute(),
-    getStoreManagerApprovalPendingExecutive(),
-    // fetchSalesExecutives();
-    // getPendingTransfer();
-    getRouteTransferReports(),
-    fetchProductionUnits(),
+    // getAllProductsForCurrentReport(),
+    // getAllProducts(),
+    // getProductsForInventory(),
+    // getRegion(),
+    // // getWarehouseApproved();
+    //
+    // getStoreManagerApprovalPendingRoute(),
+    // getStoreManagerApprovalPendingExecutive(),
+    // // fetchSalesExecutives();
+    // // getPendingTransfer();
+    // getRouteTransferReports(),
+    // fetchProductionUnits(),
     ]);
   }
 

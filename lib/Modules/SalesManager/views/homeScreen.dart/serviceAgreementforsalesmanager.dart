@@ -42,7 +42,12 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                     itemBuilder: (context58, index) {
                       var item =
                           provider.filterserviceAgreementsBySalesManager[index];
-
+                      for (var item in provider.filterserviceAgreementsBySalesManager) {
+                        print("Item: ${item.agreementType} - has 5gal: ${item.fiveGallonBottle.deposit != 0}");
+                      }print(item.productStatus);
+                      bool showStandByLabel =
+                          item.agreementType.toUpperCase() == "EXTRA" &&
+                              (item.productStatus ?? "").toString().trim() == "Stand By";
                       int originalIndex = provider
                           .serviceAgreementsBySalesManager
                           .indexWhere((originalItem) =>
@@ -75,6 +80,20 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              if (showStandByLabel)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Row(
+                                    children: [
+                                      Text_Widget(
+                                        text: "Stand By ..",
+                                        fontSize: font12h,
+                                        fontweight: FontWeight.bold,
+                                        color: Colors.orange.shade900,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               item.fiveGallonBottle.deposit != 0
                                   ? Row(
                                       mainAxisAlignment:
