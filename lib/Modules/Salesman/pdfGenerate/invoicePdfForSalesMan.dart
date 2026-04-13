@@ -8607,6 +8607,8 @@ class ServiceAgreementsPdfExportInDb {
     bool isLostAdjustment = agreementData.lostProductsNotGiven != null &&
         agreementData.lostProductsNotGiven!.isNotEmpty;
 print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC ${agreementData.fiveGallonBottle.mFocExtra}");
+print(agreementData.agreementType);
+print(agreementData.productStatus);
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
@@ -8874,6 +8876,28 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
                 ),
               ],
             )),
+        if (agreementData.agreementType.toUpperCase() == "EXTRA" &&
+            agreementData.productStatus.toUpperCase() == 'STAND BY')
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(color: PdfColors.white),
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(8),
+                child: pw.Text(
+                  "Stand By ..",
+                  style: pw.TextStyle(
+                    font: fontBold,
+                    fontSize: 9,
+                    color: PdfColors.black,
+                  ),
+                ),
+              ),
+              pw.SizedBox(), // SALE TYPE
+              pw.SizedBox(), // RATE
+              pw.SizedBox(), // QTY
+              pw.SizedBox(), // AMOUNT
+            ],
+          ),
         // Total Row
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: PdfColors.white),
