@@ -27,23 +27,21 @@ class _SplashScreenForStoreManagerState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-    _initializeApp();
+      _initializeApp();
     });
   }
 
   Future<void> _initializeApp() async {
     try {
-      // Initialize providers first so prefetching works
       _storeManagerProvider =
           Provider.of<StoreManagerWebProvider>(context, listen: false);
       _notificationProvider =
           Provider.of<StoreManagerNotificationProvider>(context, listen: false);
 
-      // Start fetching data in the background while showing the splash screen
-      // final Future<void> dataLoading = _prefetchData();
+      _storeManagerProvider?.cancelOngoingOperations();
+      print('🛑 [SPLASH] cancelOngoingOperations called');
 
       await Future.delayed(const Duration(seconds: 1));
-
       if (!mounted) return;
 
       final localPrefs = await SharedPreferences.getInstance();
@@ -51,11 +49,9 @@ class _SplashScreenForStoreManagerState
 
       final savedPhone = localPrefs.getString('staffPhoneNumber');
       final savedRegionId = localPrefs.getString('staffRegionId');
-      final routeIdList = localPrefs.getStringList('staffRouteId');
 
-      final routeId = (routeIdList != null && routeIdList.isNotEmpty)
-          ? routeIdList.first
-          : null;
+      print('🔍 [SPLASH] Saved phone: $savedPhone');
+      print('🔍 [SPLASH] Saved regionId: $savedRegionId');
 
       if (!mounted) return;
 
@@ -63,34 +59,30 @@ class _SplashScreenForStoreManagerState
           savedPhone.isNotEmpty &&
           savedRegionId != null &&
           savedRegionId.isNotEmpty) {
-        // Wait for prefetching to complete if it hasn't already
-        // await dataLoading;
-        await _navigateToHome(savedRegionId, routeId);
-      } else {
-        _navigateToLogin();
-      }
-    } catch (e) {
-      if (mounted) {
-        _navigateToLogin();
-      }
-    }
-  }
+        print(
+            '✅ [SPLASH] Session found → navigating to HomeScreen immediately');
 
-  Future<void> _prefetchData() async {
-    try {
-      // These are non-UI blocking background fetches
-      await Future.wait([
-        _notificationProvider?.fetchLowStockProducts() ?? Future.value(),
-        _storeManagerProvider?.loadSavedStaffDetails() ?? Future.value(),
-      ]);
+        await _navigateToHome(
+          savedRegionId,
+          localPrefs.getStringList('staffRouteId')?.isNotEmpty == true
+              ? localPrefs.getStringList('staffRouteId')!.first
+              : null,
+        );
+
+        _storeManagerProvider?.loadSavedStaffDetails();
+        _notificationProvider?.fetchLowStockProducts();
+      } else {
+        print('ℹ️ [SPLASH] No session → Login screen');
+        _navigateToLogin();
+      }
     } catch (e) {
-      print('Prefetching error: $e');
+      debugPrint("InitializeApp Error: $e");
+      if (mounted) _navigateToLogin();
     }
   }
 
   Future<void> _navigateToHome(String regionId, String? routeId) async {
     if (!mounted) return;
-
     pushAndRemoveUntil(
       HomeScreenForStoreManagerWeb(
         regionId: regionId,
@@ -102,7 +94,6 @@ class _SplashScreenForStoreManagerState
 
   void _navigateToLogin() {
     if (!mounted) return;
-
     pushAndRemoveUntil(const LoginScreenForStoreManager(), context);
   }
 
@@ -111,7 +102,6 @@ class _SplashScreenForStoreManagerState
     _storeManagerProvider = null;
     _notificationProvider = null;
     prefs = null;
-
     super.dispose();
   }
 
