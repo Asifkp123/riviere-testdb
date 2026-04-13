@@ -180,17 +180,18 @@ class FiltersContainer extends StatelessWidget {
                     textColor: grey5454,
                     fontSize: 12,
                     fontWeight: wt400,
-                    selectedValue:
-                    adminCtrl.selectedRegionNameForDSR,
+                    selectedValue: adminCtrl.selectedRegionNameForDSR,
                     onChanged: (val) async {
-                      final selectedRegion = adminCtrl.allRegionsList.firstWhere(
-                            (e) => e.regionName == val,
+                      final selectedRegion =
+                          adminCtrl.allRegionsList.firstWhere(
+                        (e) => e.regionName == val,
                       );
-                      adminCtrl.setSelectedRegionForDSR(selectedRegion.regionID);
-                      adminCtrl.setSelectedRegionNameForDSR(selectedRegion.regionName);
-
+                      adminCtrl
+                          .setSelectedRegionForDSR(selectedRegion.regionID);
+                      adminCtrl.setSelectedRegionNameForDSR(
+                          selectedRegion.regionName);
                     },
-                    items:adminCtrl.allRegionsList
+                    items: adminCtrl.allRegionsList
                         .map((e) => e.regionName ?? '')
                         .toList(),
                     showShadow: true,
@@ -243,8 +244,7 @@ class FiltersContainer extends StatelessWidget {
                           context, adPro.selectedRegionNameForDSR),
                       onSelected: (String? selection) {
                         if (selection != null) {
-                          adPro
-                              .setSelectedRouteForCustomerReport(selection);
+                          adPro.setSelectedRouteForCustomerReport(selection);
                         }
                       },
                       onChanged: (value) {
@@ -321,8 +321,6 @@ class OrdersListView extends StatelessWidget {
         }
 
         return ListView.builder(
-          shrinkWrap: true,
-          physics: const ScrollPhysics(),
           itemCount: value.filterAdminPhoneOrdersList.length,
           itemBuilder: (_, i) {
             final order = value.filterAdminPhoneOrdersList[i];
@@ -610,11 +608,11 @@ class PaginationBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           // ⏮ Go to First
-          _pageBtn(
-            icon: Icons.first_page,
-            enabled: currentIdx > 0,
-            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(0),
-          ),
+          // _pageBtn(
+          //   icon: Icons.first_page,
+          //   enabled: currentIdx > 0,
+          //   onTap: () => adminCtrl.fetchPhoneOrdersAtPage(0),
+          // ),
 
           // ◀ Previous
           _pageBtn(
@@ -637,12 +635,12 @@ class PaginationBar extends StatelessWidget {
             onTap: () => adminCtrl.fetchPhoneOrdersAtPage(currentIdx + 1),
           ),
 
-          // ⏭ Go to Last
-          _pageBtn(
-            icon: Icons.last_page,
-            enabled: currentIdx < totalPages - 1,
-            onTap: () => adminCtrl.fetchPhoneOrdersAtPage(totalPages - 1),
-          ),
+          // // ⏭ Go to Last
+          // _pageBtn(
+          //   icon: Icons.last_page,
+          //   enabled: currentIdx < totalPages - 1,
+          //   onTap: () => adminCtrl.fetchPhoneOrdersAtPage(totalPages - 1),
+          // ),
         ],
       ),
     );
