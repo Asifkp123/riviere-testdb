@@ -3517,10 +3517,10 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                     child: Consumer<SalesManProvider>(
                       builder: (context, salesManPro, child) {
                         final totalCoupons = salesManPro.couponsDataList.length;
-                        // final visibleCount = salesManPro.couponViewMore
-                        //     ? totalCoupons
-                        //     : (totalCoupons > 4 ? 4 : totalCoupons);
-                        final visibleCount =  totalCoupons;
+                        final visibleCount = salesManPro.couponViewMore
+                            ? totalCoupons
+                            : (totalCoupons > 4 ? 4 : totalCoupons);
+                        // final visibleCount =  totalCoupons;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -3561,6 +3561,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         context, item, widget.customerData);
                                   },
                                   onTap: () {
+
+
+
                                     salesManPro.clearSelectedCoupons();
                                     log("cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
 
@@ -3634,34 +3637,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          // Expanded(
-                                          //   flex: 3,
-                                          //   child: FutureBuilder<String>(
-                                          //     future: getCouponAssetImage(
-                                          //       item.couponName,
-                                          //       "",
-                                          //     ),
-                                          //     builder: (context, snapshot) {
-                                          //       String assetPath = 'assets/coupen_Img.png';
-                                          //
-                                          //       if (snapshot.connectionState == ConnectionState.done &&
-                                          //           snapshot.hasData) {
-                                          //         assetPath = snapshot.data!;
-                                          //       }
-                                          //
-                                          //       return Container(
-                                          //         width: double.infinity,
-                                          //         decoration: BoxDecoration(
-                                          //           borderRadius: BorderRadius.circular(8),
-                                          //           image: DecorationImage(
-                                          //             image: AssetImage(assetPath),
-                                          //             fit: BoxFit.cover,
-                                          //           ),
-                                          //         ),
-                                          //       );
-                                          //     },
-                                          //   ),
-                                          // ),
 
                                           Expanded(
                                             flex: 3,
