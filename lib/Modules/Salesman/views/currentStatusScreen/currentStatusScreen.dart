@@ -1,7 +1,7 @@
-  import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -13,19 +13,13 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
-import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
-import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../SalesManager/Widgets/showBottomSheet/showBottomSheetSalesManager.dart';
 import '../../controllers/customerStatusScreenController.dart';
 import '../../controllers/saleReportScreenController.dart';
 import '../CouponPage/SalesmanCouponListingPage.dart';
 import '../salesReportScreen.dart/views/product_wise_sale_screen.dart';
-import 'couponBookReport.dart';
 
 class CurrentStatusScreen extends StatelessWidget {
   String userId;
@@ -474,7 +468,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                           fontweight: wt500,
                                           color: whiteFFFF,
                                         ),
-                                        Spacer(),
+                                        const Spacer(),
                                         const Padding(
                                           padding: EdgeInsets.all(8.0),
                                           child: Icon(Icons.navigate_next_outlined,
@@ -568,8 +562,8 @@ class CurrentStatusScreen extends StatelessWidget {
                                     Container(
                                       height: 40,
                                       width: 40,
-                                      margin: EdgeInsets.only(right: 10),
-                                      padding: EdgeInsets.all(3),
+                                      margin: const EdgeInsets.only(right: 10),
+                                      padding: const EdgeInsets.all(3),
                                       decoration: BoxDecoration(
 
                                         borderRadius: BorderRadius.circular(10),
@@ -582,10 +576,14 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      // child:Image.network(petBottle.productImage)
-                                      child:Image.asset('assets/petBottles/petBottle.png',scale: 3,
-                                        // scale: scales[index]
-                                      ),
+                                      child: CachedNetworkImage(
+                                        imageUrl: petBottle.productImage,
+                                        placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                        errorWidget: (context, url, error) => const Icon(Icons.image_not_supported, size: 20),
+                                      )
+                                      // child:Image.asset('assets/petBottles/petBottle.png',scale: 3,
+                                      //   // scale: scales[index]
+                                      // ),
                                     ),
                                     Text_Widget(
                                       text: petBottle.name,
@@ -631,7 +629,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                     Container(
                                       height: 40,
                                       width: 40,
-                                      margin: EdgeInsets.only(right: 10),
+                                      margin: const EdgeInsets.only(right: 10),
                                       padding: EdgeInsets.all(() {
                                         String name = accessory.name.toLowerCase();
                                         if (name.contains("manual") && name.contains("pump")) return 4.0;
@@ -651,12 +649,17 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image.asset(
-                                        getProductAssetImage(accessory.name, accessory.categoryName),
-                                        fit: BoxFit.contain, // ✅ Changed to contain
-                                        errorBuilder: (context, error, stackTrace) =>
-                                            Icon(Icons.inventory_2, size: 24, color: Colors.grey),
-                                      ),
+                                      child: CachedNetworkImage(
+                                        imageUrl: accessory.productImage,
+                                        placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                        errorWidget: (context, url, error) => const Icon(Icons.image_not_supported, size: 20),
+                                      )
+                                      // child: Image.asset(
+                                      //   getProductAssetImage(accessory.name, accessory.categoryName),
+                                      //   fit: BoxFit.contain, // ✅ Changed to contain
+                                      //   errorBuilder: (context, error, stackTrace) =>
+                                      //       Icon(Icons.inventory_2, size: 24, color: Colors.grey),
+                                      // ),
                                     ),
                                     Text_Widget(
                                       text: accessory.name,
@@ -705,8 +708,8 @@ class CurrentStatusScreen extends StatelessWidget {
                                     Container(
                                       height: 40,
                                       width: 40,
-                                      margin: EdgeInsets.only(right: 10),
-                                      padding: EdgeInsets.all(6),
+                                      margin: const EdgeInsets.only(right: 10),
+                                      padding: const EdgeInsets.all(6),
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(10),
                                         boxShadow: const [
@@ -718,18 +721,23 @@ class CurrentStatusScreen extends StatelessWidget {
                                         ],
                                         color: whiteFFFF,
                                       ),
-                                      child: Image.asset(
-                                        getProductAssetImage(otherItem.name, otherItem.categoryName),
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) =>
-                                            Icon(Icons.inventory_2, size: 24, color: Colors.grey),
-                                      ),
+                                       child: CachedNetworkImage(
+                                        imageUrl: otherItem.productImage,
+                                        placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                        errorWidget: (context, url, error) => const Icon(Icons.image_not_supported, size: 20),
+                                      )
+                                      // child: Image.asset(
+                                      //   getProductAssetImage(otherItem.name, otherItem.categoryName),
+                                      //   fit: BoxFit.cover,
+                                      //   errorBuilder: (context, error, stackTrace) =>
+                                      //       Icon(Icons.inventory_2, size: 24, color: Colors.grey),
+                                      // ),
                                     ),
                                     Text_Widget(
                                       text: otherItem.name,
                                       fontSize: font14,
                                     ),
-                                    Spacer(),
+                                    const Spacer(),
                                     Text_Widget(
                                       text: '${otherItem.stock}',
                                       fontSize: font16,
@@ -806,7 +814,7 @@ class CurrentStatusScreen extends StatelessWidget {
                             },
                           ),
 
-                          SizedBox(height: 20),
+                          const SizedBox(height: 20),
                           Text_Widget(
                             text: 'Coupons',
                             fontSize: font14,
@@ -822,7 +830,7 @@ class CurrentStatusScreen extends StatelessWidget {
                               borderRadius: BorderRadius.circular(15),
                               color: whiteFFFF,
                             ),
-                            child: Center(
+                            child: const Center(
                               child: Text(
                                 'No Coupons Available',
                                 style: TextStyle(color: Colors.grey, fontSize: 14),
@@ -851,7 +859,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                       Container(
                                         height: 40,
                                         width: 50,
-                                        margin: EdgeInsets.only(right: 10),
+                                        margin: const EdgeInsets.only(right: 10),
                                         // padding: EdgeInsets.all(6),
                                         decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(5),
@@ -869,30 +877,31 @@ class CurrentStatusScreen extends StatelessWidget {
                                           builder: (context, snapshot) {
                                             if (snapshot.hasData) {
                                               String assetPath = snapshot.data!;
-                                              // print("Loading coupon asset: $assetPath");
-                                              // return Image.network(
-                                              //   coupon.image,
-                                              //   fit: BoxFit.cover,
-                                              //   errorBuilder: (context, error, stackTrace) {
-                                              //     return Image.asset(
-                                              //       'assets/coupen_Img.png',
-                                              //       fit: BoxFit.cover,
-                                              //     );
-                                              //   },
-                                              // );
-                                              return Image.asset(
-                                                assetPath,
-                                                // fit: BoxFit.cover,
-                                                errorBuilder: (context, error, stackTrace) {
-                                                  // print("❌ Error loading asset: $assetPath");
-                                                  // print("Error details: $error");
-                                                  // print("Stack trace: $stackTrace");
+                                              print("Loading coupon asset: $assetPath");
+                                              return CachedNetworkImage(
+                                                imageUrl: coupon.image,
+                                                fit: BoxFit.cover,
+                                                placeholder: (context, url) => const Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                                                errorWidget: (context, url, error) {
                                                   return Image.asset(
                                                     'assets/coupen_Img.png',
                                                     fit: BoxFit.cover,
                                                   );
                                                 },
                                               );
+                                              // return Image.asset(
+                                              //   assetPath,
+                                              //   // fit: BoxFit.cover,
+                                              //   errorBuilder: (context, error, stackTrace) {
+                                              //     // print("❌ Error loading asset: $assetPath");
+                                              //     // print("Error details: $error");
+                                              //     // print("Stack trace: $stackTrace");
+                                              //     return Image.asset(
+                                              //       'assets/coupen_Img.png',
+                                              //       fit: BoxFit.cover,
+                                              //     );
+                                              //   },
+                                              // );
                                             }
                                             return Image.asset(
                                               'assets/coupen_Img.png',
@@ -911,7 +920,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                               fontSize: font14,
                                               fontweight: wt600,
                                             ),
-                                            SizedBox(height: 4),
+                                            const SizedBox(height: 4),
                                             Row(
                                               children: [
                                                 Text(
@@ -921,7 +930,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                                     color: Colors.grey.shade600,
                                                   ),
                                                 ),
-                                                SizedBox(width: 10),
+                                                const SizedBox(width: 10),
                                                 Text(
                                                   'Leafs: ${coupon.leafCount}',
                                                   style: TextStyle(
@@ -968,10 +977,10 @@ class CurrentStatusScreen extends StatelessWidget {
                   // SizedBox(
                   //   height: 13,
                   // ),
-                  if (provider.isOrderSubmitted) SpecialOrderSection(),
+                  if (provider.isOrderSubmitted) const SpecialOrderSection(),
 
                   ///Special Order Request
-                  SizedBox(
+                  const SizedBox(
                     height: 13,
                   ),
                   // InkWell(
@@ -981,7 +990,7 @@ class CurrentStatusScreen extends StatelessWidget {
                   //     },
                   //     // onTap: () => SpecialOrderDialog(context),
                   //     child: ButtonContainer(ButtonName: 'Special Order Request')),
-                  SizedBox(
+                  const SizedBox(
                     height: 13,
                   ),
 
@@ -1048,7 +1057,7 @@ class StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(8),
+      padding: const EdgeInsets.all(8),
       height: 51,
       decoration: BoxDecoration(
           color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
@@ -1075,7 +1084,7 @@ class StatusCard extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             width: 8,
           ),
           Text_Widget(
@@ -1084,7 +1093,7 @@ class StatusCard extends StatelessWidget {
             fontSize: 13,
             fontweight: FontWeight.w400,
           ),
-          Spacer(),
+          const Spacer(),
           Text_Widget(
             color: black0000,
             text: count.toString(),
@@ -1110,7 +1119,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       height: 65,
       decoration: BoxDecoration(
           color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
@@ -1134,7 +1143,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
               child: Image.asset(iconName),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             width: 8,
           ),
           Text_Widget(
@@ -1143,9 +1152,9 @@ class SpecialOrderStatusCard extends StatelessWidget {
             fontSize: 13,
             fontweight: FontWeight.w400,
           ),
-          Spacer(),
+          const Spacer(),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             height: 40,
             decoration: BoxDecoration(
                 color: greyF4F5, borderRadius: BorderRadius.circular(6)),
@@ -1156,7 +1165,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
                   scale: 4,
                   color: black0000,
                 ),
-                SizedBox(
+                const SizedBox(
                   width: 1,
                 ),
                 Text_Widget(
@@ -1165,7 +1174,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
                   fontSize: 15,
                   fontweight: FontWeight.w600,
                 ),
-                Text('     ')
+                const Text('     ')
               ],
             ),
           ),
@@ -1218,7 +1227,7 @@ class SpecialOrderSection extends StatelessWidget {
               "assets/icons/package-sent.png",
               scale: 4,
             ),
-            Text_Widget(
+            const Text_Widget(
               text: "Special Orders",
               fontSize: 13,
               color: black0000,
@@ -1226,12 +1235,12 @@ class SpecialOrderSection extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(
+        const SizedBox(
           height: 5,
         ),
         Container(
           width: width,
-          padding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
           decoration: BoxDecoration(
             color: blueF3FF,
             borderRadius: BorderRadius.circular(11),
@@ -1243,7 +1252,7 @@ class SpecialOrderSection extends StatelessWidget {
                 runSpacing: 10, // Vertical space between rows
                 children: sValue.submittedOrders.map<Widget>((order) {
                   return Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(5),
@@ -1257,7 +1266,7 @@ class SpecialOrderSection extends StatelessWidget {
                           fontSize: 13,
                           fontweight: FontWeight.w500,
                         ),
-                        SizedBox(width: 5),
+                        const SizedBox(width: 5),
                         Text_Widget(
                           text: order['count'],
                           fontSize: 13,
@@ -1289,7 +1298,7 @@ class ShortageOrderSection extends StatelessWidget {
               "assets/icons/package-sent.png",
               scale: 4,
             ),
-            Text_Widget(
+            const Text_Widget(
               text: "Shortages",
               fontSize: 13,
               color: black0000,
@@ -1297,11 +1306,11 @@ class ShortageOrderSection extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(
+        const SizedBox(
           height: 5,
         ),
         Container(
-          padding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+          padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
           height: 55,
           decoration: BoxDecoration(
               color: redD0CA, borderRadius: BorderRadius.circular(11)),
@@ -1310,10 +1319,10 @@ class ShortageOrderSection extends StatelessWidget {
             children: [
               Container(
                 height: 26,
-                padding: EdgeInsets.symmetric(horizontal: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 5),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(5)),
-                child: Center(
+                child: const Center(
                   child: Row(
                     children: [
                       Text_Widget(
@@ -1333,10 +1342,10 @@ class ShortageOrderSection extends StatelessWidget {
               sizedBoxWT10,
               Container(
                 height: 26,
-                padding: EdgeInsets.symmetric(horizontal: 5),
+                padding: const EdgeInsets.symmetric(horizontal: 5),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(5)),
-                child: Center(
+                child: const Center(
                   child: Row(
                     children: [
                       Text_Widget(
