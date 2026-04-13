@@ -12259,7 +12259,7 @@ class AdminProvider with ChangeNotifier {
 
       await db.collection('CUSTOMERS').doc(customerId).set(customerData);
       print('Customer added successfully');
-      getCustomers();
+      // getCustomers();
       notifyListeners();
     } catch (e) {
       print('Error adding customer: $e');
@@ -12388,7 +12388,7 @@ class AdminProvider with ChangeNotifier {
         ),
       );
 
-      getCustomers();
+      // getCustomers();
       notifyListeners();
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -12529,7 +12529,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> getBuildings() async {
     try {
-      final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
+        final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
 
       if (snapshot.docs.isNotEmpty) {
         _buildingsList.clear();
@@ -21477,20 +21477,22 @@ class AdminProvider with ChangeNotifier {
 
       /// = = = = = = = = = = = = = = = = = STOCK UPDATE FUNCTION = = = = = = = = = = = = = = = = =
       Future<void> updateStock({
-        required String regionId,
+        required String regionIds,  // ✅ CHANGED TO LIST
         required String regionName,
         required String couponId,
         required Map<String, dynamic> couponData,
       }) async {
         try {
-          /// 🔥 GET ALL STOCKS OF THIS REGION
+          final allowedTypes = ["Cashier", "Driver", "Sales Executive", "WAREHOUSE", "Salesman"];
+
+          /// 🔥 GET ALL STOCKS FOR MULTIPLE REGIONS WITH SPECIFIC TYPES
           QuerySnapshot stockSnapshot = await db
               .collection("STOCKS")
-              .where("REGION_ID", isEqualTo: regionId)
+              .where("REGION_ID", isEqualTo: regionIds)  // ✅ USE whereIn FOR MULTIPLE IDs
+              .where("TYPE", whereIn: allowedTypes)
               .get();
-
           if (stockSnapshot.docs.isEmpty) {
-            print("No STOCK found for region: $regionId");
+            print("No STOCK found for region: $regionIds");
             return;
           }
 
@@ -21543,7 +21545,7 @@ class AdminProvider with ChangeNotifier {
 
         /// UPDATE STOCK
         await updateStock(
-          regionId: regionId,
+          regionIds: regionId,
           regionName: regionName,
           couponId: editingCouponId,
           couponData: couponData,
@@ -21552,12 +21554,13 @@ class AdminProvider with ChangeNotifier {
 
       /// = = = = = = = = = = = = = = = = = ADD MODE = = = = = = = = = = = = = = = = =
       else {
-        final couponId = DateTime.now().millisecondsSinceEpoch.toString();
         final selectedRegions = selectedRegionsForProduct;
 
         for (var region in selectedRegions) {
           final regionId = region.regionId;
           final regionName = region.regionName;
+          final couponId = DateTime.now().millisecondsSinceEpoch.toString();
+
 
           final couponPrice =
               double.tryParse(getPriceController(regionId).text) ?? 0.0;
@@ -21595,7 +21598,7 @@ class AdminProvider with ChangeNotifier {
 
           /// UPDATE STOCK (ALL STOCK DOCS IN REGION)
           await updateStock(
-            regionId: regionId,
+            regionIds: regionId,
             regionName: regionName,
             couponId: couponId,
             couponData: couponData,
