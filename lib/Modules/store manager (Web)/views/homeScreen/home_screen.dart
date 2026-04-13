@@ -33,7 +33,7 @@ import '../Vendors/vendorList_Screen.dart';
 class HomeScreenForStoreManagerWeb extends StatelessWidget {
   String? regionId;
   String? routeId;
-  HomeScreenForStoreManagerWeb({super.key, this.regionId,this.routeId});
+  HomeScreenForStoreManagerWeb({super.key, this.regionId, this.routeId});
 
   List<Widget> get sections {
     return [
@@ -46,8 +46,12 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
       const StoreOperatorsScreen(),
       DeliveryOrderReportScreen(),
       const StoreManagerNotificationScreen(),
-      dashBoardScreenManager(regionId: regionId??'',),
-      CouponTransferScreen(regionId: regionId??'',),
+      dashBoardScreenManager(
+        regionId: regionId ?? '',
+      ),
+      CouponTransferScreen(
+        regionId: regionId ?? '',
+      ),
       const DamageReportScreen(),
     ];
   }
@@ -57,7 +61,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     final otherProvider = Provider.of<StoreManagerWebProvider>(context);
-     otherProvider.clearFormFields();
+    otherProvider.clearFormFields();
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
@@ -65,7 +69,9 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Sidebar(regionId: regionId,),
+            Sidebar(
+              regionId: regionId,
+            ),
             sizedBoxWT10,
             // Main Content
             Expanded(
@@ -77,7 +83,8 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(DashboardScreenProviderForStoreManager sidebarProvider, StoreManagerWebProvider otherProvider) {
+  Widget _buildContent(DashboardScreenProviderForStoreManager sidebarProvider,
+      StoreManagerWebProvider otherProvider) {
     switch (sidebarProvider.selectedIndex) {
       case 0:
         if (sidebarProvider.showTransferPreviewForRoute == true) {
@@ -88,22 +95,23 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
             executiveVisible: sidebarProvider.routeVisible,
             executiveName: sidebarProvider.currentExecutiveName,
           );
-        }
-        else if (sidebarProvider.showDailyClosingSecond == true) {
+        } else if (sidebarProvider.showDailyClosingSecond == true) {
           return DailyClosingPageSecond(
-            executive: sidebarProvider.isExecutiveClosing,regionId: regionId,routeID:
-          routeId,executiveName:sidebarProvider.selectedExecutiveName,routenumber: sidebarProvider.routeNo,);
-        }
-        else if (sidebarProvider.showDailyClosing == true) {
+            executive: sidebarProvider.isExecutiveClosing,
+            regionId: regionId,
+            routeID: routeId,
+            executiveName: sidebarProvider.selectedExecutiveName,
+            routenumber: sidebarProvider.routeNo,
+          );
+        } else if (sidebarProvider.showDailyClosing == true) {
           return DailyClosingPageStoreManagerWeb(
             executive: sidebarProvider.isExecutiveClosing,
             regionId: regionId,
             routeID: sidebarProvider.routeId,
-            executiveName:sidebarProvider.selectedExecutiveName,
+            executiveName: sidebarProvider.selectedExecutiveName,
             routenumber: sidebarProvider.routeNo,
             executiveId: sidebarProvider.executiveId,
           );
-
         } else if (sidebarProvider.showRouteBottleStoreWeb == true) {
           return RouteDetailsPageSM(
             routeNumber: sidebarProvider.routeNo,
@@ -113,7 +121,6 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
             executiveId: sidebarProvider.executiveId,
             routeId: sidebarProvider.routeId,
           );
-
         }
         break;
 
@@ -129,7 +136,7 @@ class HomeScreenForStoreManagerWeb extends StatelessWidget {
         break;
 
       case 2:
-        if(sidebarProvider.showTransferPreviewForWareHouse == true){
+        if (sidebarProvider.showTransferPreviewForWareHouse == true) {
           return WareHouseTransferPreviewStoreManager();
         }
         if (sidebarProvider.showInventoryTransfer == true) {

@@ -2153,7 +2153,7 @@ class TicketCard extends StatelessWidget {
           if ((ticket.orderedProducts != null && ticket.orderedProducts!.isNotEmpty) && ticket.fromCustomer == 'YES') ...[
             const SizedBox(height: 6),
             Align(
-              alignment: AlignmentGeometry.centerLeft,
+              alignment: Alignment.centerLeft,
               child: Wrap(
                 spacing: 6,
                 runSpacing: 6,

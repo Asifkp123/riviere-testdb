@@ -1934,4 +1934,63 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       return productsWithStock;
     }
   }
+
+  void resetState() {
+    _selectedIndex = 0;
+    _selectedCity = 'All';
+    _selectedDate = DateTime.now();
+    showRouteBottleStoreWeb = false;
+    showDailyClosing = false;
+    showDailyClosingForRoute = false;
+    showDailyClosingSecond = false;
+    showTransferStatus = false;
+    showTransferStatusForRoute = false;
+    showTransferStatusCopyyyyy = false;
+    showTransferPreview = false;
+    showTransferPreviewForWareHouse = false;
+    showTransferPreviewForRoute = false;
+    showPendingTransferStatus = false;
+    showApprovedTransferStatus = false;
+    showMinimumOrder = false;
+    showMOQ = false;
+    showEditMOQ = false;
+    showSalesByCardHC = false;
+    showSalesByCashHC = false;
+    showPenaltyDetailScreenHC = false;
+    showSalesByOfflineCouponDetailScreenHC = false;
+    showSalesByOnlineCouponDetailScreenHC = false;
+    showCompanyAdjustmentDetailScreenHC = false;
+    showSalesByCreditDetailScreenHC = false;
+    showCorporateCustomersDetailScreenHC = false;
+    showMaintenanceChargeDetailScreenHC = false;
+    showCouponBookSaleDetailScreenHC = false;
+    showCorporateCustomersDetailScreen = false;
+    showCouponBookSaleDetailScreen = false;
+    showTotalSalesAmountDetailScreen = false;
+    showTotalReceivedDetailScreen = false;
+    showCorporateCustomer2DetailScreen = false;
+    showStockTransfer = false;
+    showStoreOperator = false;
+    showInventoryTransfer = false;
+    showDeliveryOrder = false;
+    showHeadCashierTotalReceivedScreen = false;
+    isExecutive = false;
+    isExecutiveClosing = false;
+    routeVisible = false;
+    isExecutivePassCoppyy = false;
+    route = null;
+    selectedExecutiveName = null;
+    selectedDriverName = null;
+    routeNo = null;
+    executiveId = null;
+    driverId = null;
+    routeId = null;
+    regionId = null;
+    executiveName = null;
+    executiveIdForClosing = null;
+    currentRouteNumber = null;
+    currentExecutiveName = null;
+    currentRouteId = null;
+    notifyListeners();
+  }
 }
