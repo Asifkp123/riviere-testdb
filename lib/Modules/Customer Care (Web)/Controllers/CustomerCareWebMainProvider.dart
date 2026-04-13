@@ -1608,7 +1608,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   double enquiryBottlePrice = 0;
   double fiveGallonBottlePrice = 0;
 
-  void fetchBottlePriceCalculation(String bottleCount) {
+  Future<void> fetchBottlePriceCalculation(String bottleCount) async {
     print("fetchBottlePriceCalculation called with: $bottleCount");
     int requiredBottle =
         bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1;
@@ -1716,29 +1716,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   List<RegionModel> regionList = [];
 
-  getRegionsForAddNewCustomer() {
-    db.collection("REGIONS").get().then(
-      (value) {
-        if (value.docs.isNotEmpty) {
-          regionList.clear();
-          for (var element in value.docs) {
-            Map<String, dynamic> reg = element.data();
-            regionList.add(RegionModel(
-                element.id, reg["REGION_NAME"].toString() ?? "", false));
-            // print(regionList.map((e) => e.regionName).toList());
-          }
-        }
-        print('2222222222222222222');
-        notifyListeners();
-      },
-    );
+  Future<void> getRegionsForAddNewCustomer() async{
+    final value = await db.collection("REGIONS").get();
+
+    if (value.docs.isNotEmpty) {
+      regionList.clear();
+
+      for (var element in value.docs) {
+        Map<String, dynamic> reg = element.data();
+
+        regionList.add(
+          RegionModel(
+            element.id,
+            reg["REGION_NAME"]?.toString() ?? "",
+            false,
+          ),
+        );
+      }
+    }
+
+    notifyListeners();
   }
 
   Future<void> fetchRoutes(BuildContext context, String selectedRegion) async {
     CustomerCareWebMainProvider pro =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
      pro.getRoutesByRegionCCForRoute(context, selectedRegion);
-    print('10010101010101');
   }
 
   bool routesLoading = false;
@@ -1752,8 +1755,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context, String region) async {
     try {
       toggleRoutesLoading(true);
-      print("Fetching routes for region: $region");
-      print("1111111111111111111111111111111");
       final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: region) // Use region, not regionName
@@ -1761,22 +1762,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       print("Found ${querySnapshot.docs.length} routes for region $region");
 
-      List<RouteModel> routes = [];
-      for (var doc in querySnapshot.docs) {
-        routes
-            .add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
-      }
-      availableRoutes = routes;
-
-      print(availableRoutes.map((e) => e.routeNo));
-      print("availableRoutes.map((e) => e.routeNo)");
+      availableRoutes = querySnapshot.docs
+          .map((doc) => RouteModel.fromFirestore(
+          doc.data() as Map<String, dynamic>))
+          .toList();
       // return routes;
       toggleRoutesLoading(false);
-      notifyListeners();
     } catch (e) {
       print("Error fetching routes by region: $e");
     }
-    notifyListeners();
   }
 
   Future<List<String>> getRoutesByRegionCC(
@@ -1941,42 +1935,28 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     bool filterByRoute = true,
   }) async {
     try {
-      filteredBuildingsList.clear();
-      buildingsList.clear();
+      // filteredBuildingsList.clear();
+      // buildingsList.clear();
 
       // 🔹 Base query
       var query = db.collection("BUILDINGS").where("REGION", isEqualTo: region);
 
       // 🔹 Apply route filter ONLY when true
-      if (filterByRoute) {
+      if (filterByRoute&& route.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: route);
       }
 
       final QuerySnapshot querySnapshot = await query.get();
-
-      if (querySnapshot.docs.isNotEmpty) {
-        buildingsList = querySnapshot.docs.map((doc) {
+      if (querySnapshot.docs.isEmpty) {
+        return [];
+      }
+      final List<BuildingModel> tempList = querySnapshot.docs.map((doc) {
+        double parseDouble(dynamic value) {
+          if (value is num) return value.toDouble();
+          if (value is String) return double.tryParse(value) ?? 0.0;
+          return 0.0;
+        }
           final data = doc.data() as Map<String, dynamic>;
-
-          double latitude = 0.0;
-          double longitude = 0.0;
-
-          if (data["LATITUDE"] != null) {
-            if (data["LATITUDE"] is num) {
-              latitude = (data["LATITUDE"] as num).toDouble();
-            } else if (data["LATITUDE"] is String) {
-              latitude = double.tryParse(data["LATITUDE"]) ?? 0.0;
-            }
-          }
-
-          if (data["LONGITUDE"] != null) {
-            if (data["LONGITUDE"] is num) {
-              longitude = (data["LONGITUDE"] as num).toDouble();
-            } else if (data["LONGITUDE"] is String) {
-              longitude = double.tryParse(data["LONGITUDE"]) ?? 0.0;
-            }
-          }
-
           String buildingId = data["BUILDING_ID"]?.toString() ?? doc.id;
 
           return BuildingModel(
@@ -1991,24 +1971,22 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
             data["REGION"] ?? "",
             data["REGION_ID"] ?? "",
-            latitude,
-            longitude,
+            parseDouble(data["LATITUDE"]),
+            parseDouble(data["LONGITUDE"]),
             data["SECTION"] ?? "",
           );
         }).toList();
 
-        filteredBuildingsList = buildingsList;
-        notifyListeners();
-        return buildingsList;
-      } else {
-        filteredBuildingsList.clear();
-        buildingsList.clear();
-        return [];
-      }
-      print('131331313131313');
+      buildingsList = tempList;
+      filteredBuildingsList = tempList;
+
+      notifyListeners(); // ✅ only once
+
+      return tempList;
+
     } catch (error) {
       debugPrint("Error fetching buildings: $error");
-      return buildingsList;
+      return [];
     }
   }
 
@@ -2024,7 +2002,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? _selectedRoutes; // Store selected route
 
   String? get selectedRoutes => _selectedRoutes;
-
+void changeRoutId(String routeNumber)  {
+ selectedPhoneOrderRouteId = routeNumber;
+ notifyListeners();
+}
   void setRouteSelection(String selection) {
     routeController.text = selection;
     notifyListeners();
@@ -2262,8 +2243,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners(); // Notify UI of changes
 
       // Print filtered coupon names
-      print("Filtered Coupons:");
-      print('202020202020');
+
     } catch (e) {
       print("Error fetching coupons: $e");
     }
@@ -2339,12 +2319,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void _processProductDocument(Map<String, dynamic> productData) {
     // Update dropdown name lists
-    if (productData['PRODUCT_CATEGORY_NAME'] == 'Accessories') {
-      accessoryProductNames.add(productData['PRODUCT_NAME'] ?? '');
-    }
-    if (productData['PRODUCT_CATEGORY_NAME'] == 'Pet Bottles') {
-      petBottleProductNames.add(productData['PRODUCT_NAME'] ?? '');
-    }
+    final category = productData['PRODUCT_CATEGORY_NAME'] ?? '';
+    final name = productData['PRODUCT_NAME'] ?? '';
 
     // Create ProductClass object
     ProductClass product = ProductClass.fromFirestore(productData);
@@ -2356,9 +2332,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case "Pet Bottles":
         petBottleProducts.add(product);
+        petBottleProductNames.add(name);
         break;
       case "Accessories":
         accessoryProducts.add(product);
+        accessoryProductNames.add(name);
         break;
     }
   }
@@ -5130,34 +5108,36 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   StreamSubscription? _fiveGallonSubscription;
 
   Future<void> fetchFiveGallonBottlePrice(String region) async {
-    print(region);
-    _fiveGallonSubscription?.cancel(); // Cancel previous subscription if any
+    await _fiveGallonSubscription?.cancel(); // Cancel previous subscription if any
 
     _fiveGallonSubscription = db
         .collection("FIVE_GALLON_BOTTLE")
         .doc(region)
         .snapshots()
         .listen((docSnapshot) {
-      if (docSnapshot.exists) {
-        Map<String, dynamic> map = docSnapshot.data() ?? {};
-        print(
-            "5555555555555555555555555555555555555555555555555555555555555555555555dfs");
-        fiveGallonBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
-        waterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
-
-        debugPrint("fiveGallonBottlePrice $fiveGallonBottlePrice");
-        debugPrint("waterPrice $waterPrice");
-      } else {
-        fiveGallonBottlePrice = 0.0;
-        waterPrice = 0.0;
+      if (!docSnapshot.exists) {
+        if (fiveGallonBottlePrice != 0.0 || waterPrice != 0.0) {
+          fiveGallonBottlePrice = 0.0;
+          waterPrice = 0.0;
+          notifyListeners();
+        }
+        return;
       }
-      print('151551551515');
-      notifyListeners();
+        Map<String, dynamic> map = docSnapshot.data() ?? {};
+      final newBottlePrice =
+      (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
+      final newWaterPrice =
+      (map["WATER_PRICE"] as num? ?? 0).toDouble();
+      if (fiveGallonBottlePrice != newBottlePrice ||
+          waterPrice != newWaterPrice) {
+
+        fiveGallonBottlePrice = newBottlePrice;
+        waterPrice = newWaterPrice;
+
+        notifyListeners(); // ✅ only when needed
+      }
+
     }, onError: (e) {
-      debugPrint('Error listening to five gallon bottle price: $e');
-      fiveGallonBottlePrice = 0.0;
-      waterPrice = 0.0;
-      notifyListeners();
     });
   }
 
@@ -14391,34 +14371,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
 
       // Fetch data from Firestore
-      final QuerySnapshot snapshot = await db.collection("JOBROLLS").get();
-      jobRollsList.clear();
+      final snapshot = await db
+          .collection("JOBROLLS")
+          .where("JOBROLL_TITLE", whereIn: [
+        "Sales Manager",
+        "Sales Executive",
+        "Customer Care"
+      ])
+          .get();
 
-      if (snapshot.docs.isNotEmpty) {
-        for (var doc in snapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          if (data['JOBROLL_TITLE'] != null) {
-            String jobRollTitle = data['JOBROLL_TITLE'].toString();
-            // Filter for only Sales Manager and Customer Care
-            if (jobRollTitle == "Sales Manager" ||
-                jobRollTitle == "Sales Executive" ||
-                jobRollTitle == "Customer Care") {
-              JobRolls jobRoll = JobRolls(
-                isJobRollSelected: false,
-                jobRollID: data['JOBROLL_ID'].toString(),
-                jobRollName: jobRollTitle,
-              );
-              jobRollsList.add(jobRoll);
-            }
-          }
-        }
+      jobRollsList = snapshot.docs.map((doc) {
+        final data = doc.data();
+
+        return JobRolls(
+          isJobRollSelected: false,
+          jobRollID: data['JOBROLL_ID']?.toString() ?? '',
+          jobRollName: data['JOBROLL_TITLE']?.toString() ?? '',
+        );
+      }).toList();
         // jobRollsList.forEach((e) {
         //   print(e.jobRollName);
         // });
         print('Fetched ${jobRollsList} job roles');
-      } else {
-        print('No job roles found in Firestore');
-      }
+
     } catch (e) {
       print('Error fetching job roles: $e');
       jobRollsList = [];
@@ -18464,10 +18439,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // }
 
   Future<void> getCoupenProducts(String religion) async {
-    notifyListeners();
-    print(religion);
-    print("religionreligion");
-
     try {
       final snapshot = await db
           .collection('COUPONS')
@@ -18479,8 +18450,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       couponSelections.clear();
 
       for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        print("sdsdasdasdasdasdasdasd");
+        final data = doc.data();
         final coupon = CouponModelNew.fromFirestore(data, doc.id);
 
         couponsListNewForPhoneOrder.add(coupon);
@@ -18489,18 +18459,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           productId: coupon.documentId,
           productName: coupon.name,
         ));
+        couponSelections.add(CouponSelection(coupon));
       }
 
-      couponsListNewForPhoneOrder.forEach((c) {
-        couponSelections.add(CouponSelection(c));
-      });
-
-      print('${couponsListNewForPhoneOrder.length} coupons fetcheddddddd.');
-      print('888888888888888888888');
     } catch (e) {
       print('Error fetching coupon products: $e');
-    } finally {
-      notifyListeners();
     }
   }
 

@@ -12766,31 +12766,26 @@ class AdminProvider with ChangeNotifier {
     jobRollNameController.clear();
   }
 
-  Future<void> getSuppliers() async {
+  Future<void> getSuppliers() async   {
     try {
       final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
 
-      if (snapshot.docs.isNotEmpty) {
+      if (_suppliersList.isNotEmpty) return;
         _suppliersList.clear();
 
-        for (var doc in snapshot.docs) {
+        _suppliersList = snapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
-          _suppliersList.add(SupplierModel(
+
+          return SupplierModel(
             doc.id,
             data['SUPPLIER_NAME'] ?? '',
-          ));
-        }
-
-        print('Fetched ${_suppliersList.length} suppliers');
-      } else {
-        print('No suppliers found in Firestore');
-      }
-      notifyListeners();
+          );
+        }).toList();
     } catch (e) {
       print('Error fetching suppliers: $e');
       _suppliersList = [];
-      notifyListeners();
-    }
+     
+    } notifyListeners();
   }
 
   List<SupplierModel> currentSupplierList = [];
