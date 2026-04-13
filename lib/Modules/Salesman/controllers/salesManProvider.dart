@@ -14254,6 +14254,7 @@ class SalesManProvider extends ChangeNotifier {
         .where("APPROVED_ROUTE_NUMBER", isEqualTo: routeNumber)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        // .limit(1)
         .get();
     if (query.docs.isNotEmpty) {
       Map<dynamic, dynamic> map = query.docs.first.data();
