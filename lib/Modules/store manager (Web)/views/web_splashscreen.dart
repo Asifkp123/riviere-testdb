@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
@@ -39,28 +40,39 @@ class _SplashScreenForStoreManagerState
           Provider.of<StoreManagerNotificationProvider>(context, listen: false);
 
       _storeManagerProvider?.cancelOngoingOperations();
-      print('🛑 [SPLASH] cancelOngoingOperations called');
 
-      await Future.delayed(const Duration(seconds: 1));
+      await Future.delayed(
+          const Duration(seconds: 1)); // Give user a moment to see the logo
       if (!mounted) return;
 
       final localPrefs = await SharedPreferences.getInstance();
-      prefs = localPrefs;
-
       final savedPhone = localPrefs.getString('staffPhoneNumber');
       final savedRegionId = localPrefs.getString('staffRegionId');
-
-      print('🔍 [SPLASH] Saved phone: $savedPhone');
-      print('🔍 [SPLASH] Saved regionId: $savedRegionId');
-
-      if (!mounted) return;
 
       if (savedPhone != null &&
           savedPhone.isNotEmpty &&
           savedRegionId != null &&
           savedRegionId.isNotEmpty) {
+        final startTime = DateTime.now();
+        print('--- ⏱️ [SPLASH] SESSION START at: $startTime ---');
+
+        // Await essential data loading
+        await _storeManagerProvider?.loadSavedStaffDetails();
+
+        // Load notifications (also awaited as they are usually fast)
+        await _notificationProvider?.fetchLowStockProducts();
+
+        // Reset Sidebar to Home
+        final sidebar = Provider.of<DashboardScreenProviderForStoreManager>(
+            context,
+            listen: false);
+        // sidebar.selectedIndex = 0;
+
+        if (!mounted) return;
+
+        final totalDuration = DateTime.now().difference(startTime);
         print(
-            '✅ [SPLASH] Session found → navigating to HomeScreen immediately');
+            '🚀 [NAV] Total Splash Load Time: ${totalDuration.inMilliseconds}ms');
 
         await _navigateToHome(
           savedRegionId,
@@ -68,11 +80,7 @@ class _SplashScreenForStoreManagerState
               ? localPrefs.getStringList('staffRouteId')!.first
               : null,
         );
-
-        _storeManagerProvider?.loadSavedStaffDetails();
-        _notificationProvider?.fetchLowStockProducts();
       } else {
-        print('ℹ️ [SPLASH] No session → Login screen');
         _navigateToLogin();
       }
     } catch (e) {

@@ -8449,18 +8449,110 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // lode previus current user.......
+  // Future<void> loadSavedStaffDetails() async {
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+
+  //     final savedPhone = prefs.getString('staffPhoneNumber');
+  //     final savedRegionId = prefs.getString('staffRegionId');
+
+  //     if (savedPhone == null || savedPhone.isEmpty) {
+  //       print("Phone number is null or empty, user not logged in");
+  //       return;
+  //     }
+
+  //     final staffSnapshot = await db
+  //         .collection('STAFF_DETAILS')
+  //         .where('STAFF_PHONE_NUMBER', isEqualTo: savedPhone)
+  //         .where('STAFF_JOB_ROLE', isEqualTo: "Store Manager")
+  //         .limit(1)
+  //         .get();
+
+  //     if (staffSnapshot.docs.isEmpty) {
+  //       return;
+  //     }
+
+  //     final doc = staffSnapshot.docs.first;
+  //     final staffData = doc.data();
+
+  //     String formatDate(dynamic value) {
+  //       if (value == null) return '';
+  //       if (value is Timestamp) {
+  //         return DateFormat('dd-MM-yyyy').format(value.toDate());
+  //       }
+  //       if (value is String) return value;
+  //       return '';
+  //     }
+
+  //     final addedDate = formatDate(staffData['ADDED_TIME']);
+  //     final vacationFrom = formatDate(staffData['VACATION_FROM']);
+  //     final vacationTo = formatDate(staffData['VACATION_TO']);
+
+  //     final staffDetails = StaffDetailsClass(
+  //       staffData['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
+  //       staffData['SECTION'] ?? '',
+  //       staffData['TRANSFER_TO_ROUTE_ID'] ?? '',
+  //       staffData['STAFF_JOB_ROLE'] ?? '',
+  //       doc.id,
+  //       staffData['STAFF_REGION'] ?? '',
+  //       staffData['STAFF_REGION_ID'] ?? '',
+  //       staffData['STAFF_EMPLOYEE_ID'] ?? '',
+  //       staffData['STAFF_EMIRATES_ID'] ?? '',
+  //       staffData['STAFF_NAME'] ?? '',
+  //       staffData['STAFF_IMAGE'] ?? '',
+  //       staffData['STAFF_PHONE_NUMBER'] ?? '',
+  //       staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+  //       staffData['STAFF_LATITUDE']?.toString() ?? '',
+  //       staffData['STAFF_LONGITUDE']?.toString() ?? '',
+  //       List<String>.from(staffData['STAFF_ROUTE'] ?? []),
+  //       List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
+  //       staffData['ACTIVE_CUSTOMER'] ?? '',
+  //       staffData['VACATION_STATUS'] ?? '',
+  //       addedDate,
+  //       vacationFrom,
+  //       vacationTo,
+  //       staffData['CREDIT_LIMIT'] ?? 0,
+  //       isDeactivated: staffData['isDeactivated'] ?? false,
+  //     );
+
+  //     currentStaffDetails = staffDetails;
+
+  //     await Future.wait([
+  //       prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber),
+  //       prefs.setString('staffRegionId', staffDetails.staffRegionId),
+  //       prefs.setString('staffRegionName', staffDetails.staffRegion),
+  //       prefs.setString('staffName', staffDetails.staffName),
+  //       prefs.setString('staffImage', staffDetails.staffImage),
+  //       prefs.setString('staffId', staffDetails.staffId),
+  //       prefs.setStringList('staffRoute', staffDetails.staffRoute),
+  //       prefs.setStringList('staffRouteId', staffDetails.staffRouteId),
+  //     ]);
+
+  //     await fetchSalesExecutives();
+
+  //     if (!_isLoggedOut) {
+  //       getStoreManagerApprovalPendingRoute();
+  //       getStoreManagerApprovalPendingExecutive();
+  //       getWarehousePending();
+  //     }
+
+  //     notifyListeners();
+  //   } catch (e) {
+  //     print('Error loading saved staff details: $e');
+  //   }
+  // }
+
   Future<void> loadSavedStaffDetails() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-
       final savedPhone = prefs.getString('staffPhoneNumber');
-      final savedRegionId = prefs.getString('staffRegionId');
 
       if (savedPhone == null || savedPhone.isEmpty) {
-        print("Phone number is null or empty, user not logged in");
+        debugPrint("Phone number is null or empty");
         return;
       }
 
+      // 1. Essential Fetch: Get the specific staff document
       final staffSnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_PHONE_NUMBER', isEqualTo: savedPhone)
@@ -8468,27 +8560,22 @@ class StoreManagerWebProvider with ChangeNotifier {
           .limit(1)
           .get();
 
-      if (staffSnapshot.docs.isEmpty) {
-        return;
-      }
+      if (staffSnapshot.docs.isEmpty) return;
 
       final doc = staffSnapshot.docs.first;
       final staffData = doc.data();
 
+      // Internal date formatting helper
       String formatDate(dynamic value) {
         if (value == null) return '';
-        if (value is Timestamp) {
+        if (value is Timestamp)
           return DateFormat('dd-MM-yyyy').format(value.toDate());
-        }
         if (value is String) return value;
         return '';
       }
 
-      final addedDate = formatDate(staffData['ADDED_TIME']);
-      final vacationFrom = formatDate(staffData['VACATION_FROM']);
-      final vacationTo = formatDate(staffData['VACATION_TO']);
-
-      final staffDetails = StaffDetailsClass(
+      // 2. Map the data to your class
+      currentStaffDetails = StaffDetailsClass(
         staffData['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
         staffData['SECTION'] ?? '',
         staffData['TRANSFER_TO_ROUTE_ID'] ?? '',
@@ -8499,7 +8586,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         staffData['STAFF_EMPLOYEE_ID'] ?? '',
         staffData['STAFF_EMIRATES_ID'] ?? '',
         staffData['STAFF_NAME'] ?? '',
-        staffData['STAFF_IMAGE'] ?? '',
+        staffData['STAFF_IMAGE'] ??
+            '', // Verify if this is URL or Base64 in your UI
         staffData['STAFF_PHONE_NUMBER'] ?? '',
         staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
         staffData['STAFF_LATITUDE']?.toString() ?? '',
@@ -8508,37 +8596,46 @@ class StoreManagerWebProvider with ChangeNotifier {
         List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
         staffData['ACTIVE_CUSTOMER'] ?? '',
         staffData['VACATION_STATUS'] ?? '',
-        addedDate,
-        vacationFrom,
-        vacationTo,
+        formatDate(staffData['ADDED_TIME']),
+        formatDate(staffData['VACATION_FROM']),
+        formatDate(staffData['VACATION_TO']),
         staffData['CREDIT_LIMIT'] ?? 0,
         isDeactivated: staffData['isDeactivated'] ?? false,
       );
 
-      currentStaffDetails = staffDetails;
-
+      // 3. Save to SharedPreferences immediately (Parallel)
       await Future.wait([
-        prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber),
-        prefs.setString('staffRegionId', staffDetails.staffRegionId),
-        prefs.setString('staffRegionName', staffDetails.staffRegion),
-        prefs.setString('staffName', staffDetails.staffName),
-        prefs.setString('staffImage', staffDetails.staffImage),
-        prefs.setString('staffId', staffDetails.staffId),
-        prefs.setStringList('staffRoute', staffDetails.staffRoute),
-        prefs.setStringList('staffRouteId', staffDetails.staffRouteId),
+        prefs.setString(
+            'staffPhoneNumber', currentStaffDetails!.staffPhoneNumber),
+        prefs.setString('staffRegionId', currentStaffDetails!.staffRegionId),
+        prefs.setString('staffRegionName', currentStaffDetails!.staffRegion),
+        prefs.setString('staffName', currentStaffDetails!.staffName),
+        prefs.setString('staffImage', currentStaffDetails!.staffImage),
+        prefs.setString('staffId', currentStaffDetails!.staffId),
+        prefs.setStringList('staffRoute', currentStaffDetails!.staffRoute),
+        prefs.setStringList('staffRouteId', currentStaffDetails!.staffRouteId),
       ]);
 
-      await fetchSalesExecutives();
-
+      // 4. THE OPTIMIZATION:
+      // We launch the heavy background queries but we DON'T 'await' them here.
+      // This allows notifyListeners() to trigger and the Splash screen to finish.
       if (!_isLoggedOut) {
-        getStoreManagerApprovalPendingRoute();
-        getStoreManagerApprovalPendingExecutive();
-        getWarehousePending();
+        // These run in the background while the Home Screen starts building
+        Future.wait([
+          fetchSalesExecutives(),
+          Future.microtask(() => getStoreManagerApprovalPendingRoute()),
+          Future.microtask(() => getStoreManagerApprovalPendingExecutive()),
+          Future.microtask(() => getWarehousePending()),
+        ]).then((_) {
+          print(
+              "✅ [LOAD] Background data (Executives/Pending) finished loading.");
+          notifyListeners(); // Refresh UI once background data is ready
+        });
       }
 
-      notifyListeners();
+      notifyListeners(); // Triggered immediately so Splash -> Home transition happens now
     } catch (e) {
-      print('Error loading saved staff details: $e');
+      debugPrint('Error loading saved staff details: $e');
     }
   }
 
@@ -10040,6 +10137,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     noonElectronics.clear();
     remarckController.clear();
     quantityControllers.forEach((_, controller) => controller.clear());
+    needsInitialClear = false;
   }
 
   /// Add inventory...........
@@ -18300,6 +18398,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     currentStaffDetails = null;
     notifyListeners();
     print('🛑 [CANCEL] All ongoing operations cancelled');
+  }
+
+  bool needsInitialClear = true; // Set to true by default
+
+  void setNeedsInitialClear(bool value) {
+    needsInitialClear = value;
+    // No notifyListeners needed here usually as it's a lifecycle flag
   }
 
   void resetState() {
