@@ -3548,7 +3548,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 crossAxisCount: 2,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
-                                childAspectRatio: 0.962,
+                                childAspectRatio: 0.82,
                               ),
                               padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
@@ -3759,69 +3759,137 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   textOverflow: TextOverflow.ellipsis,
                                                   fontSize: font12,
                                                 ),
-
                                                 Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                   children: [
-                                                    Text_Widget(
-                                                      text: "${item.couponPrice} ${item.symbol}",
-                                                      fontSize: font12,
-                                                      fontweight: wt500,
-                                                    ),
-                                                    sizedBoxWT5,
-                                                    if (item.couponOfferPrice > 0)
-                                                      Expanded(
-                                                        child: TextLine_Widget(
-                                                          text: "${item.couponOfferPrice} ${item.symbol}",
-                                                          fontSize: font11,
-                                                        ),
-                                                      ),
-                                                    const Spacer(),
-
-                                                    Text_Widget(
-                                                      text: "Stock: ${item.stock}",
-                                                      fontSize: font10,
-                                                      color: Colors.grey,
-                                                    ),
-                                                  ],
-                                                ),
-                                                if (item.isSelected)
-                                                  Padding(
-                                                    padding: const EdgeInsets.only(top: 4),
-                                                    child: Row(
-                                                      mainAxisAlignment: MainAxisAlignment.end,
+                                                    Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
                                                       children: [
-                                                        IconButton(
-                                                          onPressed: () {
-                                                            salesManPro.decrementSalesCouponQuantity(
-                                                                item.couponId, widget.customerData);
-                                                          },
-                                                          icon: const Icon(Icons.remove_circle_outline,
-                                                              size: 22, color: Colors.red),
-                                                          constraints: const BoxConstraints(),
-                                                          padding: EdgeInsets.zero,
+                                                        Text_Widget(
+                                                          text: "${item.couponPrice} ${item.symbol}",
+                                                          fontSize: font12,
+                                                          fontweight: wt500,
                                                         ),
-                                                        Padding(
-                                                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                                                          child: Text_Widget(
-                                                            text: "${item.selectedQuantity}",
-                                                            fontSize: font14,
-                                                            fontweight: wt600,
-                                                            color: blue3F9D,
-                                                          ),
-                                                        ),
-                                                        IconButton(
-                                                          onPressed: () {
-                                                            salesManPro.incrementSalesCouponQuantity(
-                                                                item.couponId, widget.customerData);
-                                                          },
-                                                          icon: const Icon(Icons.add_circle_outline,
-                                                              size: 22, color: Colors.green),
-                                                          constraints: const BoxConstraints(),
-                                                          padding: EdgeInsets.zero,
+                                                        Text_Widget(
+                                                          text: "Stock: ${item.stock}",
+                                                          fontSize: font10,
+                                                          color: Colors.grey,
                                                         ),
                                                       ],
                                                     ),
-                                                  ),
+                                                    GestureDetector(
+                                                      onTap: () {}, // Prevent card's onTap
+                                                      child: Row(
+                                                        children: [
+                                                          InkWell(
+                                                            onTap: () {
+                                                              if (!item.isSelected) return;
+                                                              salesManPro.decrementSalesCouponQuantity(
+                                                                  item.couponId, widget.customerData);
+                                                              bool hasQRProducts =
+                                                                  salesExecutivePro
+                                                                      .checkForQRRequiredCoupons(
+                                                                          salesManPro
+                                                                              .couponsDataList);
+                                                              if (hasQRProducts) {
+                                                                salesExecutivePro
+                                                                    .startQRScanningProcessForCoupon(
+                                                                  productsList:
+                                                                      salesManPro
+                                                                          .couponsDataList,
+                                                                  context: context,
+                                                                  customerData:
+                                                                      widget.customerData,
+                                                                );
+                                                              }
+                                                              salesManPro
+                                                                  .revalidatePaymentAmounts(
+                                                                      context,
+                                                                      widget.customerData,
+                                                                      widget.fromWhere);
+                                                            },
+                                                            child: const CircleAvatar(
+                                                              radius: 12,
+                                                              backgroundColor: blueF3FF,
+                                                              child: Icon(
+                                                                CupertinoIcons.minus,
+                                                                color: blue3F9D,
+                                                                size: 14,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          Padding(
+                                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                            child: Text_Widget(
+                                                              text: "${item.selectedQuantity}",
+                                                              fontSize: font12,
+                                                              fontweight: wt600,
+                                                              color: blue3F9D,
+                                                            ),
+                                                          ),
+                                                          InkWell(
+                                                            onTap: () async {
+                                                              // If not selected, select it first
+                                                              if (!item.isSelected) {
+                                                                  // Copy logic from card's onTap for consistency
+                                                                  bool hasCoolerCoupon = salesManPro.couponsDataList.any(
+                                                                        (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+                                                                  );
+                                                                  if (hasCoolerCoupon) {
+                                                                    var stockId = await PrefsHelper.getSelectedId();
+                                                                    final int stockCount = await salesManPro.getStockCount(stockId, "1747819277742");
+                                                                    if (1 > stockCount) {
+                                                                      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                                                      return;
+                                                                    }
+                                                                  }
+                                                                  if (item.stock <= 0) {
+                                                                      showWarningSnackBar(context, "No stock available for ${item.couponName}");
+                                                                      return;
+                                                                  }
+                                                                  salesManPro.clearSelectedCoupons();
+                                                                  salesManPro.selectCoupon(item.couponId);
+                                                              } else {
+                                                                  // Standard increment
+                                                                  bool hasCoolerCoupon = salesManPro.couponsDataList.any(
+                                                                        (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+                                                                  );
+                                                                  if (hasCoolerCoupon) {
+                                                                    var stockId = await PrefsHelper.getSelectedId();
+                                                                    final int stockCount = await salesManPro.getStockCount(stockId, "1747819277742");
+                                                                    if (item.selectedQuantity + 1 > stockCount) {
+                                                                      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                                                      return;
+                                                                    }
+                                                                  }
+                                                                  salesManPro.incrementSalesCouponQuantity(item.couponId, widget.customerData);
+                                                              }
+
+                                                              bool hasQRProducts = salesExecutivePro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                              if (hasQRProducts) {
+                                                                salesExecutivePro.startQRScanningProcessForCoupon(
+                                                                  productsList: salesManPro.couponsDataList,
+                                                                  context: context,
+                                                                  customerData: widget.customerData,
+                                                                );
+                                                              }
+                                                              salesManPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
+                                                            },
+                                                            child: const CircleAvatar(
+                                                              radius: 12,
+                                                              backgroundColor: blueF3FF,
+                                                              child: Icon(
+                                                                CupertinoIcons.plus,
+                                                                color: blue3F9D,
+                                                                size: 14,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
 
                                                 // 👇 ADD STOCK HERE
 
