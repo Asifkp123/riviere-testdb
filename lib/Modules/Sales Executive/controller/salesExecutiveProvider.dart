@@ -1919,31 +1919,25 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountedPetBottleList.clear();
       extraAgreementAccessoriesList.clear();
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
+      if (snapshot.docs.isEmpty) return;
       if (snapshot.docs.isNotEmpty) {
-        petBottleList.clear();
-        productsList.clear();
-        accessoriesList.clear();
-        extraAgreementAccessoriesList.clear();
         for (var document in snapshot.docs) {
           Map<String, dynamic> map = document.data() as Map<String, dynamic>;
 
-          double price = 0;
-          double offerPrice = 0;
-          double offPrice = 0;
-          if (map["PRODUCT_PRICE"] != null &&
-              map["PRODUCT_PRICE"][region] != null) {
-            var regionData = map["PRODUCT_PRICE"][region];
-            price = (regionData['PRICE'] ?? 0).toDouble();
-            offerPrice = (regionData['OFFER_PRICE'] ?? 0).toDouble();
-            offPrice = (regionData['OFF_PRICE'] ?? 0).toDouble();
-          }
+          final regionData = map["PRODUCT_PRICE"]?[region];
+
+          final double price = (regionData?['PRICE'] ?? 0).toDouble();
+          final double offerPrice =
+          (regionData?['OFFER_PRICE'] ?? 0).toDouble();
+          final double offPrice =
+          (regionData?['OFF_PRICE'] ?? 0).toDouble();
 
           String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
-
-          productsList.add(ProductModel(
+          final productName = map["PRODUCT_NAME"] ?? "";
+          final product =ProductModel(
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
-            map["PRODUCT_NAME"] ?? "",
+            productName,
             price,
             0,
             false,
@@ -1961,24 +1955,22 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
 
             // or preload a value if needed
-          ));
-        }
+          );
 
-        petBottleList = productsList
-            .where((item) =>
-                item.productCategory == "Pet Bottles" ||
-                item.productName == "Tissue (5pcs)")
-            .toList();
-        accessoriesList = productsList
-            .where((item) =>
-                (item.productCategory == "Accessories" ||
-                    item.productCategory == "Others") &&
-                item.productName != "Tissue (5pcs)")
-            .toList();
-        extraAgreementAccessoriesList = accessoriesList
-            .where((e) => e.productName != "Tissue (5pcs)")
-            .toSet()
-            .toList();
+          productsList.add(product);
+
+          // ✅ Categorize inside loop (faster)
+          if (productCategory == "Pet Bottles" ||
+              productName == "Tissue (5pcs)") {
+            petBottleList.add(product);
+          } else if ((productCategory == "Accessories" ||
+              productCategory == "Others") &&
+              productName != "Tissue (5pcs)") {
+            accessoriesList.add(product);
+          }
+        }
+        extraAgreementAccessoriesList =
+            accessoriesList.toSet().toList();
         existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
           return ExistingProductModel(
             e.productId,
@@ -1996,19 +1988,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             TextEditingController(), // or preload a value if needed
           );
         }).toList();
-
-        for (var element in existingAccessoriesList) {
-          debugPrint(
-              "fdgkshdjfgsdgf productList  category: ${element.productCategory}   productname:${element.productName} ");
-        }
-        log("petBottleList $petBottleList");
         notifyListeners();
-        print('6666666666666666666666666666');
-      } else {
-        petBottleList.clear();
-        productsList.clear();
-        accessoriesList.clear();
-        extraAgreementAccessoriesList.clear();
       }
     } catch (error) {
       debugPrint("Error fetching products: ${productsList.length}");

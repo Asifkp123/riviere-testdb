@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
@@ -27,70 +28,69 @@ class _SplashScreenForStoreManagerState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-    _initializeApp();
+      _initializeApp();
     });
   }
 
   Future<void> _initializeApp() async {
     try {
-      // Initialize providers first so prefetching works
       _storeManagerProvider =
           Provider.of<StoreManagerWebProvider>(context, listen: false);
       _notificationProvider =
           Provider.of<StoreManagerNotificationProvider>(context, listen: false);
 
-      // Start fetching data in the background while showing the splash screen
-      // final Future<void> dataLoading = _prefetchData();
+      _storeManagerProvider?.cancelOngoingOperations();
 
-      await Future.delayed(const Duration(seconds: 1));
-
+      await Future.delayed(
+          const Duration(seconds: 1)); // Give user a moment to see the logo
       if (!mounted) return;
 
       final localPrefs = await SharedPreferences.getInstance();
-      prefs = localPrefs;
-
       final savedPhone = localPrefs.getString('staffPhoneNumber');
       final savedRegionId = localPrefs.getString('staffRegionId');
-      final routeIdList = localPrefs.getStringList('staffRouteId');
-
-      final routeId = (routeIdList != null && routeIdList.isNotEmpty)
-          ? routeIdList.first
-          : null;
-
-      if (!mounted) return;
 
       if (savedPhone != null &&
           savedPhone.isNotEmpty &&
           savedRegionId != null &&
           savedRegionId.isNotEmpty) {
-        // Wait for prefetching to complete if it hasn't already
-        // await dataLoading;
-        await _navigateToHome(savedRegionId, routeId);
+        final startTime = DateTime.now();
+        print('--- ⏱️ [SPLASH] SESSION START at: $startTime ---');
+
+        // Await essential data loading
+        await _storeManagerProvider?.loadSavedStaffDetails();
+
+        // Load notifications (also awaited as they are usually fast)
+        await _notificationProvider?.fetchLowStockProducts();
+
+        // Reset Sidebar to Home
+        final sidebar = Provider.of<DashboardScreenProviderForStoreManager>(
+            context,
+            listen: false);
+        // sidebar.selectedIndex = 0;
+
+        if (!mounted) return;
+
+        final totalDuration = DateTime.now().difference(startTime);
+        print(
+            '🚀 [NAV] Total Splash Load Time: ${totalDuration.inMilliseconds}ms');
+
+        await _navigateToHome(
+          savedRegionId,
+          localPrefs.getStringList('staffRouteId')?.isNotEmpty == true
+              ? localPrefs.getStringList('staffRouteId')!.first
+              : null,
+        );
       } else {
         _navigateToLogin();
       }
     } catch (e) {
-      if (mounted) {
-        _navigateToLogin();
-      }
-    }
-  }
-
-  Future<void> _prefetchData() async {
-    try {
-      // These are non-UI blocking background fetches
-      await Future.wait([
-        _notificationProvider?.fetchLowStockProducts() ?? Future.value(),
-        _storeManagerProvider?.loadSavedStaffDetails() ?? Future.value(),
-      ]);
-    } catch (e) {
-      print('Prefetching error: $e');
+      debugPrint("InitializeApp Error: $e");
+      if (mounted) _navigateToLogin();
     }
   }
 
   Future<void> _navigateToHome(String regionId, String? routeId) async {
     if (!mounted) return;
-
     pushAndRemoveUntil(
       HomeScreenForStoreManagerWeb(
         regionId: regionId,
@@ -102,7 +102,6 @@ class _SplashScreenForStoreManagerState
 
   void _navigateToLogin() {
     if (!mounted) return;
-
     pushAndRemoveUntil(const LoginScreenForStoreManager(), context);
   }
 
@@ -111,7 +110,6 @@ class _SplashScreenForStoreManagerState
     _storeManagerProvider = null;
     _notificationProvider = null;
     prefs = null;
-
     super.dispose();
   }
 

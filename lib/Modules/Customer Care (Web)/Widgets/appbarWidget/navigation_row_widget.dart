@@ -218,31 +218,6 @@ class NavigationRowWidget extends StatelessWidget {
                           icon: "assets/customer_care/add_customer_icon.png",
                           isSelected: selectedPage == "Add Customer",
                           onTap: () async {
-                            await carePro.getRegionsForAddNewCustomer();
-                            if (carePro.regionList.isNotEmpty) {
-                              salesProvider.fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
-                              carePro.getCoupenProducts(carePro.regionList[0].regionName);
-                            }
-                            final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
-                            final adminPro = Provider.of<AdminProvider>(context, listen: false);
-                            mobPro.clearAll();
-                            carePro.fetchAllProducts();
-                            carePro.fetchCoupons();
-                            carePro.changeTab(0);
-                            carePro.cleardata();
-                            carePro.jobrollSelectionFalse();
-                            carePro.fetchRoutes(context, carePro.regionList.first.regionName);
-                            carePro.fetchFiveGallonBottlePrice(carePro.regionList.first.regionName);
-                            await carePro
-                                .getBuldingNameByLocationCCForNew(
-                                carePro.regionList.first.regionName, //_selectedRegion,
-                                '',
-                                '',filterByRoute: false);
-                            carePro.fetchBottlePriceCalculation("0");
-                            carePro.fetchJobRolesForNewConnection();
-                            adminPro.getSuppliers();
-                            mobPro.setIsPrimaryWhatsapp(false);
-                            carePro.getCoupenProducts(carePro.regionList.first.regionName);
                             callNext(const AddNewCustomerScreen(), context);
                           },
                         );

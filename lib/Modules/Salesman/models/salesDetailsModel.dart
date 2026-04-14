@@ -50,6 +50,7 @@ class SummaryDetailsModel {
   double totalVatAmount;
   Map<String, dynamic>? lostProductsNotGiven;
   Map<String, dynamic> petBottleProducts;
+  final String productStatus;
   SummaryDetailsModel({
     required this.billId,
     required this.agreementId,
@@ -73,6 +74,7 @@ class SummaryDetailsModel {
     required this.totalVatAmount,
     this.lostProductsNotGiven,
     this.petBottleProducts = const {},
+    this.productStatus = "Stand By",
 
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
@@ -170,6 +172,7 @@ class SummaryDetailsModel {
         totalVatAmount:safeDouble(map['VAT_AMOUNT']),
       lostProductsNotGiven: map['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>?,
       petBottleProducts: (map['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>?) ?? {},
+      productStatus:  map['PRODUCT_STATUS'] ?? '',
     );
   }
 
@@ -191,6 +194,7 @@ class SummaryDetailsModel {
       'FILLED_FIVE_GALLON_BOTTLE':filledfivegallonbottle,
       'LOST_AMOUNT': totalLostAmount,
       'TOTAL_BILL_AMOUNT': totalBillAmount,
+      'PRODUCT_STATUS': productStatus,
     };
   }
 }

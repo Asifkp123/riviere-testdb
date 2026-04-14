@@ -68,7 +68,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   @override
   void initState() {
     super.initState();
-
+    loadInitialData();
     // CustomerCareWebMainProvider pro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     // pro.fetchRoutes(context,_selectedRegion);
     // pro. fetchFiveGallonBottlePrice(_selectedRegion);
@@ -123,7 +123,40 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   //     }
   //   }
   }
+  Future<void> loadInitialData() async {
+    final carePro = context.read<CustomerCareWebMainProvider>();
+    final mobPro = context.read<MobileNumberProvider>();
+    final adminPro = context.read<AdminProvider>();
+    final salesPro = context.read<SalesExecutiveProvider>();
 
+     await carePro.getRegionsForAddNewCustomer();
+    if (carePro.regionList.isEmpty) return;
+
+      final firstRegion = carePro.regionList.first.regionName;
+    Future(() => carePro.getRoutesByRegionCCForRoute(context, firstRegion));
+      await Future.wait([
+        salesPro.fetchPetBottlesAndAccessories(firstRegion),//products
+        carePro.getCoupenProducts(firstRegion),//coupons
+      ]);
+
+    Future(() => carePro.getBuldingNameByLocationCCForNew(
+        firstRegion, '', '', filterByRoute: false));
+    Future(() => carePro.fetchFiveGallonBottlePrice(firstRegion));
+
+    mobPro.clearAll();
+    // Future(() =>  carePro.fetchCoupons(),);
+    // Future(() =>  carePro.fetchAllProducts(),);
+    await Future.wait([
+      carePro.fetchBottlePriceCalculation("0"),
+      carePro.fetchJobRolesForNewConnection(),
+      adminPro.getSuppliers(),
+    ]);
+
+    carePro.changeTab(0);
+    carePro.cleardata();
+    carePro.jobrollSelectionFalse();
+    mobPro.setIsPrimaryWhatsapp(false);
+  }
   bool isAltPressed = false;
   bool isCtrlPressed = false;
   @override

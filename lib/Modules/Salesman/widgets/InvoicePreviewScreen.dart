@@ -19,6 +19,7 @@ class InvoicePreviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print('InvoicePreviewScreen meta: $meta');
     final bool showHeader = meta?['showHeader'] == 'true';
     return Scaffold(
       backgroundColor: Colors.white,
