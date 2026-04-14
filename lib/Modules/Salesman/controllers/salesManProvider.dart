@@ -1268,7 +1268,10 @@ class SalesManProvider extends ChangeNotifier {
       log("customersSnapshot : ${customersSnapshot.docs.length}");
       log("billQuerySnapshot : ${billQuerySnapshot.docs.length}");
       log("driverSalesSnapshot : ${driverSalesSnapshot.docs.length}");
-
+      print("today: $today");
+      print("section: $section");
+      print("regionId: $regionId");
+      print("routeNumber: $routeNumber");
       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data();
         data['id'] = doc.id;
@@ -6253,6 +6256,7 @@ class SalesManProvider extends ChangeNotifier {
         item.salesCount++;
         selectedPaymentTypes.clear();
         item.isSelected = true;
+        item.productSaleQuantity.text = item.salesCount.toString();
         notifyListeners();
       } else {
         // ⚠️ Reached max available stock
@@ -6272,7 +6276,8 @@ class SalesManProvider extends ChangeNotifier {
 
   ///asif newwww
   Future<void> decrementProduct(
-      BuildContext context, ProductModel item, List<String> stockId) async {
+      BuildContext context, ProductModel item, List<String> stockId)
+  async {
     // 🔒 Prevent multiple simultaneous calls
     if (isUpdatingProduct) return;
 
@@ -6293,6 +6298,7 @@ class SalesManProvider extends ChangeNotifier {
 
       if (item.salesCount > 0) {
         item.salesCount--;
+        item.productSaleQuantity.text = item.salesCount.toString();
       } else {
         showWarningSnackBar(
           context,
@@ -6304,6 +6310,7 @@ class SalesManProvider extends ChangeNotifier {
       if (item.salesCount > availableStock) {
         // ⚠️ Local count higher than available stock
         item.salesCount = availableStock;
+        item.productSaleQuantity.text = item.salesCount.toString();
         showWarningSnackBar(
           context,
           '⚠️ Adjusted to available stock: $availableStock',

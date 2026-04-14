@@ -4,18 +4,14 @@ import 'package:dio/dio.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 
 import '../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/sideBar.dart';
-import 'store_manager_web_controller.dart';
 
 class AuthProviderForStoreManager with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
-  StreamSubscription? _fixedOtpSubscription;
-
   AuthProviderForStoreManager() {
     FirebaseDatabase.instance.databaseURL =
         "https://riviere-a1ff4-default-rtdb.firebaseio.com";
@@ -96,12 +92,8 @@ class AuthProviderForStoreManager with ChangeNotifier {
 
   void fixedOtpChecking() {
     try {
-      // Cancel existing subscription if any
-      _fixedOtpSubscription?.cancel();
-
       fixedOtpList.clear();
-      _fixedOtpSubscription =
-          mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
+      mRoot.child("FIXED_OTP").onValue.listen((databaseEvent) {
         if (databaseEvent.snapshot.exists) {
           fixedOtpList.clear();
           Map<dynamic, dynamic> map = databaseEvent.snapshot.value as Map;
@@ -126,141 +118,114 @@ class AuthProviderForStoreManager with ChangeNotifier {
     _isLoading = true;
     notifyListeners();
 
-    try {
-      if (!_canResendOtp) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-                "Please wait $_otpValidity seconds before requesting new OTP"),
-            backgroundColor: Colors.orange,
-          ),
-        );
-        return;
-      }
+    if (!_canResendOtp) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+              "Please wait $_otpValidity seconds before requesting new OTP"),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
 
-      if (_mobileNumber.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Please enter your mobile number"),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
-      }
+    if (_mobileNumber.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please enter your mobile number"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
 
-      // 🔹 Check if the number exists in AdminUsers collection and has ADMIN designation
-      final QuerySnapshot adminSnapshot = await db
-          .collection("STAFF_DETAILS")
-          .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
-          .where("STAFF_JOB_ROLE", isEqualTo: "Store Manager")
-          .get();
+    // 🔹 Check if the number exists in AdminUsers collection and has ADMIN designation
+    final QuerySnapshot adminSnapshot = await db
+        .collection("STAFF_DETAILS")
+        .where("STAFF_PHONE_NUMBER", isEqualTo: _mobileNumber)
+        .where("STAFF_JOB_ROLE", isEqualTo: "Store Manager")
+        .get();
 
-      if (adminSnapshot.docs.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("Mobile number not found or not an Store Manager"),
-            backgroundColor: Colors.red,
-          ),
-        );
-        return;
-      }
+    if (adminSnapshot.docs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Mobile number not found or not an Store Manager"),
+          backgroundColor: Colors.red,
+        ),
+      );
+      _isLoading = false;
+      notifyListeners();
+      return;
+    }
 
-      if (!fixedOtpList.contains(_mobileNumber)) {
-        // 🔹 Generate OTP
-        String generatedOTP = _generateOTP();
-        _otp = generatedOTP;
-        print("Generated OTP: $_otp"); // Debugging
+    if (!fixedOtpList.contains(_mobileNumber)) {
+      // 🔹 Generate OTP
+      String generatedOTP = _generateOTP();
+      _otp = generatedOTP;
+      print("Generated OTP: $_otp"); // Debugging
 
-        // 🔹 Clear OTP fields
-        otpController.clear();
-        notifyListeners(); // 🔹 Refresh UI
+      // 🔹 Clear OTP fields
+      otpController.clear();
+      notifyListeners(); // 🔹 Refresh UI
 
-        _startTimer();
+      _startTimer();
 
-        try {
-          String apiUrl =
-              'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes&contact_numbers=$_mobileNumber';
+      try {
+        String apiUrl =
+            'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes&contact_numbers=$_mobileNumber';
 
-          final dio = Dio(
-            BaseOptions(
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 10),
+        final dio = Dio();
+        // final response = await dio.get(apiUrl);
+        final response = await dio.get(
+            "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
+        // .get(apiUrl);
+
+        if (response.statusCode == 200) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("OTP sent successfully!"),
+              backgroundColor: Colors.green,
             ),
           );
-          // final response = await dio.get(apiUrl);
-          final response = await dio.get(
-              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
-          // .get(apiUrl);
-
-          if (response.statusCode == 200) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("OTP sent successfully!"),
-                backgroundColor: Colors.green,
-              ),
-            );
-            print("OTP Sent: $generatedOTP");
-          } else {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text("Failed to send OTP"),
-                backgroundColor: Colors.red,
-              ),
-            );
-            print(
-                "Failed to send OTP via API status code: ${response.statusCode}");
-          }
-        } catch (e) {
+          print("OTP Sent: $generatedOTP");
+        } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Error sending OTP: $e"),
+            const SnackBar(
+              content: Text("Failed to send OTP"),
               backgroundColor: Colors.red,
             ),
           );
-          print("Error sending OTP: $e");
+          print("Failed to send OTP via API");
         }
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error sending OTP: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+        print("Error sending OTP: $e");
+      } finally {
+        _isLoading = false;
+        notifyListeners();
       }
-
-      _isOtpSent = true;
-      notifyListeners();
-    } finally {
-      _isLoading = false;
-      notifyListeners();
     }
+
+    _isOtpSent = true;
+    notifyListeners();
   }
 
   // 🔹 Validate OTP & Navigate to Next Screen
 
   bool routeListLoader = false;
   void setRouteListLoader(bool value) {
+    print("🔁 routeListLoader = $value | listeners: $hasListeners");
     routeListLoader = value;
     notifyListeners();
-  }
-
-  /// Call this on logout to fully reset authentication state.
-  void resetState() {
-    _timer?.cancel();
-    _timer = null;
-    _isOtpSent = false;
-    _mobileNumber = '';
-    _otp = '';
-    _isLoading = false;
-    _canResendOtp = true;
-    _otpValidity = 30;
-    routeListLoader = false;
-    mobileController.clear();
-    otpController.clear();
-    notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _timer = null;
-    _fixedOtpSubscription?.cancel();
-    mobileController.dispose();
-    otpController.dispose();
-    super.dispose();
   }
 
   Future<void> login(BuildContext context) async {
@@ -319,35 +284,11 @@ class AuthProviderForStoreManager with ChangeNotifier {
           await Future.delayed(const Duration(milliseconds: 500));
 
           if (context.mounted) {
-            // Verify store manager and load data
-            final storeManagerProvider =
-                Provider.of<StoreManagerWebProvider>(context, listen: false);
-            bool loginSuccess =
-                await storeManagerProvider.checkStoreManger(context);
-
-            if (loginSuccess) {
-              setRouteListLoader(true);
-              await storeManagerProvider.loadSavedStaffDetails();
-              setRouteListLoader(false);
-
-              if (context.mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => HomeScreenForStoreManagerWeb()),
-                );
-              }
-            } else {
-              setRouteListLoader(false);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Failed to verify Store Manager account"),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              }
-            }
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => HomeScreenForStoreManagerWeb()),
+            );
           }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -382,35 +323,11 @@ class AuthProviderForStoreManager with ChangeNotifier {
           await Future.delayed(const Duration(milliseconds: 500));
 
           if (context.mounted) {
-            // Verify store manager and load data
-            final storeManagerProvider =
-                Provider.of<StoreManagerWebProvider>(context, listen: false);
-            bool loginSuccess =
-                await storeManagerProvider.checkStoreManger(context);
-
-            if (loginSuccess) {
-              setRouteListLoader(true);
-              await storeManagerProvider.loadSavedStaffDetails();
-              setRouteListLoader(false);
-
-              if (context.mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => HomeScreenForStoreManagerWeb()),
-                );
-              }
-            } else {
-              setRouteListLoader(false);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Failed to verify Store Manager account"),
-                    backgroundColor: Colors.red,
-                  ),
-                );
-              }
-            }
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => HomeScreenForStoreManagerWeb()),
+            );
           }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -429,9 +346,6 @@ class AuthProviderForStoreManager with ChangeNotifier {
           backgroundColor: Colors.red,
         ),
       );
-    } finally {
-      _isLoading = false;
-      notifyListeners();
     }
   }
 
@@ -576,10 +490,10 @@ class AuthProviderForStoreManager with ChangeNotifier {
   //
   // }
 
-  void resetLoadingState() {
-    _isLoading = false;
-    _isOtpSent = false;
-    notifyListeners();
-    print('🔄 [RESET] Auth loading state reset');
+  @override
+  void dispose() {
+    _timer?.cancel();
+    otpController.dispose();
+    super.dispose();
   }
 }

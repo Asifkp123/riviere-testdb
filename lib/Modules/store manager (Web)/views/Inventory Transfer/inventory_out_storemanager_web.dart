@@ -22,9 +22,20 @@ import '../homeScreen/home_screen.dart';
 class InventoryOutStoremanagerWeb extends StatelessWidget {
   const InventoryOutStoremanagerWeb({super.key});
 
-  Widget _buildInventoryDropdown(BuildContext context, StoreManagerWebProvider provider) {
+  Widget _buildInventoryDropdown(
+      BuildContext context, StoreManagerWebProvider provider) {
     return Consumer<StoreManagerWebProvider>(
       builder: (context1, value, child) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final validUnits = provider.productionUnits
+              .where((unit) => unit.name != "Purchase")
+              .toList();
+          final isValid =
+              validUnits.any((u) => u.name == provider.selectedUnit);
+          if (!isValid && provider.selectedUnit != null) {
+            provider.clearSelectedUnit();
+          }
+        });
         return Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -32,24 +43,52 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton<UnitModel>(
-              value: provider.selectedUnitModel,
-              isExpanded: true,
-              hint: Text(
-                "Select",
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w400,
-                ),
+              child: DropdownButton<UnitModel>(
+            value: provider.productionUnits
+                    .any((u) => u.id == provider.selectedUnitModel?.id)
+                ? provider.selectedUnitModel
+                : null,
+            isExpanded: true,
+            hint: Text(
+              "Select",
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
               ),
-              items: provider.productionUnits
+            ),
+            items: (() {
+              print("------ DROPDOWN DEBUG START ------");
+
+              print("Selected Model: ${provider.selectedUnitModel}");
+              print("Selected ID: ${provider.selectedUnitModel?.id}");
+
+              print("Total Units: ${provider.productionUnits.length}");
+
+              var filtered = provider.productionUnits
                   .where((unit) => unit.name != "Purchase")
-                  .map((unit) {
+                  .toList();
+
+              print(
+                  "Filtered Units Count (without Purchase): ${filtered.length}");
+
+              for (var unit in filtered) {
+                print("Unit => ID: ${unit.id}, Name: ${unit.name}");
+              }
+
+              bool exists =
+                  filtered.any((u) => u.id == provider.selectedUnitModel?.id);
+
+              print("Selected exists in filtered list: $exists");
+
+              print("------ DROPDOWN DEBUG END ------");
+
+              return filtered.map((unit) {
                 return DropdownMenuItem<UnitModel>(
                   value: unit,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 10),
                     child: Text(
                       unit.name,
                       style: const TextStyle(
@@ -60,17 +99,24 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                     ),
                   ),
                 );
-              }).toList(),
+              }).toList();
+            })(),
+            onChanged: (provider.productionUnits.isEmpty)
+                ? null // 🔴 disables dropdown if empty
+                : (UnitModel? newValue) {
+                    print("---- ON CHANGE ----");
+                    print("New Value: $newValue");
 
-              onChanged: (UnitModel? newValue) {
-                if (newValue != null) {
-                  provider.setSelectedUnit(newValue.name);
-                  provider.setSelectedUnitId(newValue.id);
-                }
-              },
-              dropdownColor: Colors.white,
-            ),
-          ),
+                    if (newValue != null) {
+                      print("Selected Name: ${newValue.name}");
+                      print("Selected ID: ${newValue.id}");
+
+                      provider.setSelectedUnit(newValue.name);
+                      provider.setSelectedUnitId(newValue.id);
+                    }
+                  },
+            dropdownColor: Colors.white,
+          )),
         );
       },
     );
@@ -88,11 +134,11 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
           children: [
             // Show Bottles based on selectedUnit
             if (value6.selectedUnit == "Production Unit DXB" ||
-                value6.selectedUnit == "Production Unit AUH"|| value6.selectedUnit == "Production Unit Al Ain") ...[
+                value6.selectedUnit == "Production Unit AUH" ||
+                value6.selectedUnit == "Production Unit Al Ain") ...[
               BottleInputWidget(
                 controller: value6.filledFiveGallonBottle,
                 focusNode: value6.filledFiveGallonFocus,
-
                 onSubmitted: (_) {
                   FocusScope.of(context)
                       .requestFocus(value6.emptyFiveGallonFocus);
@@ -123,7 +169,7 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                     ? value6.emptyFiveGallonList.first.productName
                     : 'Loading...',
                 packageImagePath: 'assets/icons/package-received.png',
-                  bottleType: "EMPTY",
+                bottleType: "EMPTY",
                 // productId: '',
               ),
             ] else if (value6.selectedUnit == "Bottle Manufacturing Unit") ...[
@@ -152,7 +198,6 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                   BottleInputWidget(
                     controller: value6.filledFiveGallonBottle,
                     focusNode: value6.filledFiveGallonFocus,
-
                     onSubmitted: (_) {
                       FocusScope.of(context)
                           .requestFocus(value6.emptyFiveGallonFocus);
@@ -197,7 +242,8 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                     onSubmitted: (_) => FocusScope.of(context).unfocus(),
                     onChanged: (val) {
                       int typed = int.tryParse(val) ?? 0;
-                      int totalDamaged = value6.fiveGallonData['damageRemaining'] ?? 0;
+                      int totalDamaged =
+                          value6.fiveGallonData['damageRemaining'] ?? 0;
 
                       if (totalDamaged == 0) {
                         value6.scrapDamageController.clear();
@@ -212,13 +258,16 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                       }
 
                       if (typed > totalDamaged) {
-                        value6.scrapDamageController.text = totalDamaged.toString();
-                        value6.scrapDamageController.selection = TextSelection.collapsed(
+                        value6.scrapDamageController.text =
+                            totalDamaged.toString();
+                        value6.scrapDamageController.selection =
+                            TextSelection.collapsed(
                           offset: value6.scrapDamageController.text.length,
                         );
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text("Maximum damage bottles is $totalDamaged"),
+                            content:
+                                Text("Maximum damage bottles is $totalDamaged"),
                             backgroundColor: Colors.orange,
                             duration: const Duration(seconds: 2),
                           ),
@@ -233,7 +282,6 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
 
             sizedBoxHT10,
 
-
             if (value6.selectedUnit != "Bottle Manufacturing Unit") ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -245,20 +293,20 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              Consumer<StoreManagerWebProvider>(builder: (context2, value2, child) {
-
+              Consumer<StoreManagerWebProvider>(
+                  builder: (context2, value2, child) {
                 Set<String> fiveGallonProductIds = value2.fiveGallonList
                     .map((product) => product.productId)
                     .toSet();
 
-
                 final filteredProducts = value2.inventoryProducts
                     .where((product) =>
-                !fiveGallonProductIds.contains(product.productId) &&
-                    product.productCategoryName != "Five Gallon Filled Damage Bottle"
-                )
+                        !fiveGallonProductIds.contains(product.productId) &&
+                        product.productCategoryName !=
+                            "Five Gallon Filled Damage Bottle")
                     .toList();
-                if (value2.productFocusNodes.length != filteredProducts.length) {
+                if (value2.productFocusNodes.length !=
+                    filteredProducts.length) {
                   value2.initializeProductFocus(filteredProducts.length);
                 }
                 if (filteredProducts.isEmpty) {
@@ -281,7 +329,6 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: ProductsWidget(
                         focusNode: value2.productFocusNodes[index],
-
                         iconData: Icons.arrow_downward_sharp,
                         productColor: redD0CA,
                         backgroundColor: Colors.white,
@@ -297,7 +344,6 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                             FocusScope.of(context).unfocus();
                           }
                         },
-
                       ),
                     );
                   },
@@ -351,19 +397,23 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
 
                     // Check fields based on selectedUnit
                     if (value6.selectedUnit == "Production Unit DXB" ||
-                        value6.selectedUnit == "Production Unit AUH"|| value6.selectedUnit == "Production Unit Al Ain") {
+                        value6.selectedUnit == "Production Unit AUH" ||
+                        value6.selectedUnit == "Production Unit Al Ain") {
                       if (value6.filledFiveGallonBottle.text.isNotEmpty ||
-                          value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
+                          value6.unloadedEmptyFiveGallonBottleController.text
+                              .isNotEmpty) {
                         hasAtLeastOneValue = true;
                       }
-                    } else if (value6.selectedUnit == "Bottle Manufacturing Unit") {
-                      if (value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty) {
+                    } else if (value6.selectedUnit ==
+                        "Bottle Manufacturing Unit") {
+                      if (value6.unloadedEmptyFiveGallonBottleController.text
+                          .isNotEmpty) {
                         hasAtLeastOneValue = true;
                       }
-                    }
-                    else if (value6.selectedUnit == "Scrap") {
+                    } else if (value6.selectedUnit == "Scrap") {
                       if (value6.filledFiveGallonBottle.text.isNotEmpty ||
-                          value6.unloadedEmptyFiveGallonBottleController.text.isNotEmpty ||
+                          value6.unloadedEmptyFiveGallonBottleController.text
+                              .isNotEmpty ||
                           value6.scrapDamageController.text.isNotEmpty) {
                         hasAtLeastOneValue = true;
                       }
@@ -393,63 +443,80 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
-                      return
-                        AlertBox_ProcessCompletedStoreMnager(
-                          fromStoreManagerInventory: false,
-                          fromStoreManagerStockTransfer: false,
-                          stockTransferScreenForDriver: false,
-                          stockTransfer3ForStoreOperator: false,
-                          stockTransferScreenForSalesExecutive: false,
-                          stockTransferScreenForStoreManagerWeb: false,
-                          stockInventoryTransferScreenForStoreManagerWeb: true,
-                          onConfirm: () async {
-                            SharedPreferences prefs = await SharedPreferences.getInstance();
+                      return AlertBox_ProcessCompletedStoreMnager(
+                        fromStoreManagerInventory: false,
+                        fromStoreManagerStockTransfer: false,
+                        stockTransferScreenForDriver: false,
+                        stockTransfer3ForStoreOperator: false,
+                        stockTransferScreenForSalesExecutive: false,
+                        stockTransferScreenForStoreManagerWeb: false,
+                        stockInventoryTransferScreenForStoreManagerWeb: true,
+                        onConfirm: () async {
+                          SharedPreferences prefs =
+                              await SharedPreferences.getInstance();
 
-                            String? mangerRegionId = prefs.getString('staffRegionId');
+                          String? mangerRegionId =
+                              prefs.getString('staffRegionId');
 
-                            try {
-
-                              if (value6.selectedUnit == "Scrap") {
-                                await Provider.of<StoreManagerWebProvider>(context, listen: false)
-                                    .inventoryOut(context);
-
-                              } if (value6.scrapDamageController.text.trim().isNotEmpty) {
-                                await Provider.of<StoreManagerWebProvider>(context, listen: false)
-                                    .addScrapDamage(context);
-                              }else if (value6.selectedUnit == "Bottle Manufacturing Unit"
-                              ) {
-                                await Provider.of<StoreManagerWebProvider>(context, listen: false)
-                                    .inventoryOut(context);
-                              } else {
-                                await Provider.of<StoreManagerWebProvider>(context, listen: false).inventoryOut(context);
-                                    // add inventory out
-                              }
-
-                              final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-
-                              provider.filledFiveGallonBottle.clear();
-                              provider.emptyFiveGallonBottle.clear();
-                              provider.unloadedEmptyFiveGallonBottleController.clear();
-                              provider.noonElectronics.clear();
-                              provider.remarckController.clear();
-
-                              provider.quantityControllers.forEach((key, controller) {
-                                controller.clear();
-                              });
-
-                              Navigator.pop(context);
-                              callNextReplacement(HomeScreenForStoreManagerWeb(regionId:mangerRegionId,), context);
-
-                            } catch (e) {
-                              print("Error in onConfirm: $e");
-                              Navigator.pop(context);
-
+                          try {
+                            if (value6.selectedUnit == "Scrap") {
+                              await Provider.of<StoreManagerWebProvider>(
+                                      context,
+                                      listen: false)
+                                  .inventoryOut(context);
                             }
-                          },
-                          onCancel: () {
+                            if (value6.scrapDamageController.text
+                                .trim()
+                                .isNotEmpty) {
+                              await Provider.of<StoreManagerWebProvider>(
+                                      context,
+                                      listen: false)
+                                  .addScrapDamage(context);
+                            } else if (value6.selectedUnit ==
+                                "Bottle Manufacturing Unit") {
+                              await Provider.of<StoreManagerWebProvider>(
+                                      context,
+                                      listen: false)
+                                  .inventoryOut(context);
+                            } else {
+                              await Provider.of<StoreManagerWebProvider>(
+                                      context,
+                                      listen: false)
+                                  .inventoryOut(context);
+                              // add inventory out
+                            }
+
+                            final provider =
+                                Provider.of<StoreManagerWebProvider>(context,
+                                    listen: false);
+
+                            provider.filledFiveGallonBottle.clear();
+                            provider.emptyFiveGallonBottle.clear();
+                            provider.unloadedEmptyFiveGallonBottleController
+                                .clear();
+                            provider.noonElectronics.clear();
+                            provider.remarckController.clear();
+
+                            provider.quantityControllers
+                                .forEach((key, controller) {
+                              controller.clear();
+                            });
+
                             Navigator.pop(context);
-                          },
-                        );
+                            callNextReplacement(
+                                HomeScreenForStoreManagerWeb(
+                                  regionId: mangerRegionId,
+                                ),
+                                context);
+                          } catch (e) {
+                            print("Error in onConfirm: $e");
+                            Navigator.pop(context);
+                          }
+                        },
+                        onCancel: () {
+                          Navigator.pop(context);
+                        },
+                      );
                     },
                   );
                 },
@@ -539,95 +606,102 @@ class AlertBox_ProcessCompletedStoreMnager extends StatelessWidget {
     return Consumer<StoreManagerWebProvider>(
       builder: (context1, provider, child) {
         return WillPopScope(
-
           onWillPop: () async => !provider.isLoadingForStock,
           child: AlertDialog(
-            backgroundColor: provider.isLoadingForStock ? Colors.transparent : whiteFFFF,
+            backgroundColor:
+                provider.isLoadingForStock ? Colors.transparent : whiteFFFF,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(15),
             ),
             content: provider.isLoadingForStock
                 ? Center(child: CircularProgressIndicator())
                 : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Align(
-                      alignment: Alignment.topLeft,
-                      child: Text_Widget(
-                        text: 'Process Completed',
-                        fontSize: font16,
-                        fontweight: wt500,
-                      ),
-                    ),
-                    Align(
-                      alignment: Alignment.topLeft,
-                      child: Text_Widget(
-                        text: 'Process successfully completed. Confirm to update inventory records.',
-                        fontSize: font12,
-                        fontweight: wt400,
-                      ),
-                    ),
-                  ],
-                ),
-                sizedBoxHT25,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    // Cancel Button
-                    InkWell(
-                      onTap: provider.isLoadingForStock ? null : onCancel,
-                      child: Container(
-                        height: height / 23,
-                        width: width / 5,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: provider.isLoadingForStock ? greyF4F4.withOpacity(0.5) : greyF4F4,
-                        ),
-                        child: Center(
-                          child: Text_Widget(
-                            text: "Cancel",
-                            fontSize: font14,
-                            fontweight: wt600,
-                            color: provider.isLoadingForStock ? black1111.withOpacity(0.5) : black1111,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Align(
+                            alignment: Alignment.topLeft,
+                            child: Text_Widget(
+                              text: 'Process Completed',
+                              fontSize: font16,
+                              fontweight: wt500,
+                            ),
                           ),
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT10,
-                    // Confirm Button
-                    InkWell(
-                      onTap: provider.isLoadingForStock ? null : onConfirm,
-                      child: Container(
-                        height: height / 23,
-                        width: width / 5,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: provider.isLoadingForStock ? blue3F9D.withOpacity(0.5) : blue3F9D,
-                        ),
-                        child: Center(
-                          child: Text_Widget(
-                            text: "Confirm",
-                            fontSize: font14,
-                            fontweight: wt600,
-                            color: whiteFFFF,
+                          Align(
+                            alignment: Alignment.topLeft,
+                            child: Text_Widget(
+                              text:
+                                  'Process successfully completed. Confirm to update inventory records.',
+                              fontSize: font12,
+                              fontweight: wt400,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
-                    ),
-                  ],
-                )
-              ],
-            ),
+                      sizedBoxHT25,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          // Cancel Button
+                          InkWell(
+                            onTap: provider.isLoadingForStock ? null : onCancel,
+                            child: Container(
+                              height: height / 23,
+                              width: width / 5,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: provider.isLoadingForStock
+                                    ? greyF4F4.withOpacity(0.5)
+                                    : greyF4F4,
+                              ),
+                              child: Center(
+                                child: Text_Widget(
+                                  text: "Cancel",
+                                  fontSize: font14,
+                                  fontweight: wt600,
+                                  color: provider.isLoadingForStock
+                                      ? black1111.withOpacity(0.5)
+                                      : black1111,
+                                ),
+                              ),
+                            ),
+                          ),
+                          sizedBoxWT10,
+                          // Confirm Button
+                          InkWell(
+                            onTap:
+                                provider.isLoadingForStock ? null : onConfirm,
+                            child: Container(
+                              height: height / 23,
+                              width: width / 5,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: provider.isLoadingForStock
+                                    ? blue3F9D.withOpacity(0.5)
+                                    : blue3F9D,
+                              ),
+                              child: Center(
+                                child: Text_Widget(
+                                  text: "Confirm",
+                                  fontSize: font14,
+                                  fontweight: wt600,
+                                  color: whiteFFFF,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
           ),
         );
       },
     );
   }
 }
-
 
 class BottleInputWidget extends StatelessWidget {
   final Color backgroundColor;
@@ -667,7 +741,8 @@ class BottleInputWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    final provider =
+        Provider.of<StoreManagerWebProvider>(context, listen: false);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -685,7 +760,7 @@ class BottleInputWidget extends StatelessWidget {
                   bottleImagePath,
                   scale: 4,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 const SizedBox(width: 5),
                 Expanded(
@@ -718,7 +793,7 @@ class BottleInputWidget extends StatelessWidget {
                   packageImagePath,
                   scale: imageScale,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
@@ -730,7 +805,7 @@ class BottleInputWidget extends StatelessWidget {
                     ),
                     child: TextField(
                       controller: controller,
-                      focusNode:focusNode ,
+                      focusNode: focusNode,
                       textAlign: TextAlign.left,
                       textInputAction: TextInputAction.next,
                       onSubmitted: (value) {
@@ -764,10 +839,11 @@ class BottleInputWidget extends StatelessWidget {
 
                         if (value.isNotEmpty && value.trim().isNotEmpty) {
                           if (bottleType != null) {
-                            provider.checkBottleStockRealTime(bottleType!, value, context);
-                          }
-                          else if (productId != null) {
-                            provider.checkProductStockRealTime(productId!, bottleText, value, context);
+                            provider.checkBottleStockRealTime(
+                                bottleType!, value, context);
+                          } else if (productId != null) {
+                            provider.checkProductStockRealTime(
+                                productId!, bottleText, value, context);
                           }
                         }
                       },
@@ -782,6 +858,7 @@ class BottleInputWidget extends StatelessWidget {
     );
   }
 }
+
 class ProductsWidget extends StatelessWidget {
   final Color backgroundColor;
   final Color quantityBoxColor;
@@ -819,7 +896,8 @@ class ProductsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+    final provider =
+        Provider.of<StoreManagerWebProvider>(context, listen: false);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -870,7 +948,7 @@ class ProductsWidget extends StatelessWidget {
                   packageImagePath,
                   scale: imageScale,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
@@ -883,7 +961,6 @@ class ProductsWidget extends StatelessWidget {
                     child: TextField(
                       controller: controller,
                       focusNode: focusNode,
-
                       textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
@@ -904,7 +981,9 @@ class ProductsWidget extends StatelessWidget {
                         print('Manual tap on field index: $fieldIndex');
 
                         if (fieldIndex != null) {
-                          final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+                          final provider = Provider.of<StoreManagerWebProvider>(
+                              context,
+                              listen: false);
                           provider.setFocusToIndex(fieldIndex!);
                         }
                       },
@@ -916,10 +995,11 @@ class ProductsWidget extends StatelessWidget {
 
                         if (value.isNotEmpty && value.trim().isNotEmpty) {
                           if (bottleType != null) {
-                            provider.checkBottleStockRealTime(bottleType!, value, context);
-                          }
-                          else if (productId != null) {
-                            provider.checkProductStockRealTime(productId!, bottleText, value, context);
+                            provider.checkBottleStockRealTime(
+                                bottleType!, value, context);
+                          } else if (productId != null) {
+                            provider.checkProductStockRealTime(
+                                productId!, bottleText, value, context);
                           }
                         }
                       },
@@ -973,7 +1053,7 @@ class DamageBottleInputWidget extends StatelessWidget {
                   'assets/bottleDamage_Img.png',
                   scale: 4,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 const SizedBox(width: 5),
                 const Expanded(
@@ -1004,7 +1084,7 @@ class DamageBottleInputWidget extends StatelessWidget {
                   packageImagePath,
                   scale: 4,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
@@ -1026,7 +1106,6 @@ class DamageBottleInputWidget extends StatelessWidget {
                           FocusScope.of(context).unfocus();
                         }
                       },
-
                       onChanged: onChanged,
                       decoration: InputDecoration(
                         hintText: 'Quantity',
@@ -1036,8 +1115,7 @@ class DamageBottleInputWidget extends StatelessWidget {
                         ),
                         border: InputBorder.none,
                         isDense: true,
-                        contentPadding:
-                        const EdgeInsets.symmetric(vertical: 6),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
                       ),
                       keyboardType: TextInputType.number,
                       inputFormatters: [
