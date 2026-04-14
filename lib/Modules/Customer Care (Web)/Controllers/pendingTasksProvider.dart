@@ -476,6 +476,7 @@ print("hrer reachedddddd calltype= $type");
 
     // ✅ Convert type (fast)
     final mappedType = typeMap[type] ?? type;
+    selectedCallTypeNotifier.value = mappedType;
     // Apply the filter and fetch data
     applyInitialPendingFilter(mappedType,context);
   }
@@ -1326,6 +1327,8 @@ print("hrer reachedddddd calltype= $type");
 
       // ---------------- BASE QUERY ----------------
       if (callType == "Cancelled") {
+        print(callType);
+        print("callTyp11111111e");
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER")
@@ -2638,7 +2641,8 @@ print("pro.selectedComplaintType");
         continue;
       }
       processedDocIds.add(docs[i].id);
-
+print(processedDocIds);
+print("processedDocIds");
       var doc = docs[i];
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
@@ -2652,7 +2656,9 @@ print("pro.selectedComplaintType");
       if ((selectedCallTypeNotifier.value == "ALL" || selectedCallTypeNotifier.value == "All" || selectedCallTypeNotifier.value == null) &&
           callType.toUpperCase() == "PHONEORDER" &&
           (phoneOrderStatus.toUpperCase() == "CANCELLED" || phoneOrderStatus.toUpperCase() == "RESCHEDULED")) {
-        print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
+      print(phoneOrderStatus.toUpperCase());
+      print(selectedCallTypeNotifier.value);
+       print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
         continue; // Skip this document
       }
 

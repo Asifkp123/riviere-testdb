@@ -3915,7 +3915,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   StreamSubscription? _discountPriceSubscription;
 
   Future<void> fetchDiscountPrice(
-      String status, DateTime startDate, DateTime endDate) async {
+      String status, DateTime startDate, DateTime endDate)
+  async {
     try {
       discountPriceDataList.clear();
       final prefs = await SharedPreferences.getInstance();
@@ -3955,12 +3956,16 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where(dateField, isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+      print("Total docs fetched BEFORE filter: ${discountQuery.docs.length}");
+      for (var doc in discountQuery.docs) {
+        print("DOC ID: ${doc.id} | customerPrice: ${doc.data()['CUSTOMER_PRICE']} | regionWaterPrice: $regionWaterPrice");
+      }
 
       discountPriceDataList = discountQuery.docs
           .map((doc) => DiscountPriceModel.fromMap(doc.data()))
           .where((item) {
         double itemPrice = item.customerPrice ?? 0.0;
-        return itemPrice < regionWaterPrice;
+        return regionWaterPrice < itemPrice;
       }).toList();
 
       print("discountPriceDataList ${discountPriceDataList.length}");
@@ -3978,7 +3983,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .map((doc) => DiscountPriceModel.fromMap(doc.data()))
             .where((item) {
           double itemPrice = item.customerPrice ?? 0.0;
-          return itemPrice < regionWaterPrice;
+          return regionWaterPrice < itemPrice;
         }).toList();
         notifyListeners();
       });
