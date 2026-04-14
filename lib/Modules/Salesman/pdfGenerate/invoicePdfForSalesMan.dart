@@ -3776,6 +3776,15 @@ class AgreementPdfExport {
         item.salesCount.toString(),
       ]);
     }
+    /// coupons
+    for (var item in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
+      tableData.add([
+        item.couponName,
+        '--',
+        "Sale",
+        item.selectedQuantity.toString(),
+      ]);
+    }
     if (salesmanPro.isCancelAgreement == "YES") {
       if (customerData.fiveGallonBottle.deposit != 0) {
         tableData.add([
@@ -5712,7 +5721,7 @@ class CombinedPdfExport {
           'itemName': item.couponName,
           'saleType': "Sale",
           'price': item.couponPrice.toDouble(),
-          'quantity': 1,
+          'quantity': item.selectedQuantity,
         },
       );
     }
@@ -6184,6 +6193,16 @@ class CombinedPdfExport {
         item.price.toStringAsFixed(2),
         item.salesCount.toString(),
         (item.salesCount * item.price).toStringAsFixed(2),
+      ]);
+    }
+    /// coupons
+    for (var item in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
+      tableData.add([
+        item.couponName,
+        "Sale",
+        item.couponPrice.toStringAsFixed(2),
+        item.selectedQuantity.toString(),
+        (item.couponPrice * item.selectedQuantity).toStringAsFixed(2),
       ]);
     }
 

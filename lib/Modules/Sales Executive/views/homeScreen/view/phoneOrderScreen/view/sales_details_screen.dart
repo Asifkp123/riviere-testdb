@@ -4720,13 +4720,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             children: [
                                               Expanded(
                                                 child: Text_Widget(
-                                                  text: item.couponName,
+                                                  text: '${item.couponName} (${item.selectedQuantity})',
                                                   fontSize: font13,
                                                   fontweight: FontWeight.w400,
                                                 ),
                                               ),
                                               Text_Widget(
-                                                text: '${item.couponPrice} AED',
+                                                text: '${(item.couponPrice * item.selectedQuantity).toStringAsFixed(2)} AED',
                                                 fontSize: font13,
                                               )
                                             ],
