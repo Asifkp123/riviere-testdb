@@ -8713,7 +8713,8 @@ print(agreementData.productStatus);
         }
       }
       else{
-        if (item.productCategory == "Accessories" && item.plans == "Facility") {
+        if (item.productCategory == "Accessories" &&
+            (item.plans == "Facility" || item.productName == "Service Cooler")) {
           tableData.add([
             item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName,
             item.plans,
@@ -8726,31 +8727,7 @@ print(agreementData.productStatus);
         }
       }
     }
-    // return pw.Table.fromTextArray(
-    //   border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
-    //   headerDecoration: const pw.BoxDecoration(
-    //     color: PdfColors.white,
-    //   ),
-    //   headerHeight: 20,
-    //   cellHeight: 18,
-    //   cellAlignments: {
-    //     0: pw.Alignment.centerLeft,
-    //     1: pw.Alignment.center,
-    //     2: pw.Alignment.center,
-    //     3: pw.Alignment.center,
-    //   },
-    //   headerStyle: pw.TextStyle(
-    //     color: PdfColors.black,
-    //     fontSize: 8,
-    //     fontWeight: pw.FontWeight.bold,
-    //   ),
-    //   cellStyle: const pw.TextStyle(
-    //     color: PdfColors.black,
-    //     fontSize: 7,
-    //   ),
-    //   data: tableData,
-    // );
-    //
+
     if (agreementType == "Lost" && isLostAdjustment) {
       if (agreementData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {
         var fiveGallonNotGiven = agreementData.lostProductsNotGiven!["FIVE_GALLON"];

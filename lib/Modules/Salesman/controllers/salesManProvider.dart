@@ -1268,7 +1268,10 @@ class SalesManProvider extends ChangeNotifier {
       log("customersSnapshot : ${customersSnapshot.docs.length}");
       log("billQuerySnapshot : ${billQuerySnapshot.docs.length}");
       log("driverSalesSnapshot : ${driverSalesSnapshot.docs.length}");
-
+      print("today: $today");
+      print("section: $section");
+      print("regionId: $regionId");
+      print("routeNumber: $routeNumber");
       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data();
         data['id'] = doc.id;
