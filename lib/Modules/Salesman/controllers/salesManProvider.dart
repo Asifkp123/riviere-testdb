@@ -5920,8 +5920,8 @@ class SalesManProvider extends ChangeNotifier {
     double couponProductsTotal = 0.0;
     for (var coupon in couponsDataList.where((e) => e.isSelected)) {
       print(
-          "DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}");
-      couponProductsTotal += coupon.couponPrice;
+          "DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}, Quantity: ${coupon.selectedQuantity}");
+      couponProductsTotal += (coupon.couponPrice * coupon.selectedQuantity);
     }
     log("5.1.17: couponProductsTotal = $couponProductsTotal");
 
@@ -7166,7 +7166,7 @@ class SalesManProvider extends ChangeNotifier {
       }
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
-          .fold(0.0, (total, product) => total + (product.couponPrice));
+          .fold(0.0, (total, product) => total + (product.couponPrice * product.selectedQuantity));
 
 // Check if couponsDataList has any coupon with "cooler" in the name
       bool hasCoolerCoupon = couponsDataList.any(
@@ -7453,9 +7453,9 @@ class SalesManProvider extends ChangeNotifier {
           final existing = customerCouponList
               .firstWhere((c) => c.couponId == coupon.couponId);
           final int newTotalLeaf =
-              (existing.totalLeaf + coupon.leafCount).toInt();
+              (existing.totalLeaf + (coupon.leafCount * coupon.selectedQuantity)).toInt();
           final int newCurrentStock =
-              (existing.currentStock + coupon.leafCount).toInt();
+              (existing.currentStock + (coupon.leafCount * coupon.selectedQuantity)).toInt();
           updatedTotalLeafMap[coupon.couponId] = newTotalLeaf;
           couponBookDate[coupon.couponId] = {
             'TOTAL_LEAF': newTotalLeaf,
@@ -7463,7 +7463,8 @@ class SalesManProvider extends ChangeNotifier {
           };
         } else {
           // New coupon — store the full map
-          updatedTotalLeafMap[coupon.couponId] = coupon.leafCount.toInt();
+          int totalLeaf = (coupon.leafCount * coupon.selectedQuantity).toInt();
+          updatedTotalLeafMap[coupon.couponId] = totalLeaf;
           couponBookDate[coupon.couponId] = {
             'BOTTLE_COUNT': coupon.numberOfBottles,
             'COUPON_ID': coupon.couponId,
@@ -7472,8 +7473,8 @@ class SalesManProvider extends ChangeNotifier {
             'COUPON_PRICE': coupon.couponPrice,
             'DESCRIPTION': coupon.description,
             'LEAF_COUNT': coupon.leafCount,
-            'TOTAL_LEAF': coupon.leafCount,
-            'CURRENT_STOCK': coupon.leafCount,
+            'TOTAL_LEAF': totalLeaf,
+            'CURRENT_STOCK': totalLeaf,
             'NAME': coupon.couponName,
             'REGION': coupon.region,
             'REGION_ID': coupon.regionId,
@@ -8738,6 +8739,10 @@ class SalesManProvider extends ChangeNotifier {
     String key,
     String taxCategory,
   ) {
+    int quantity = 1;
+    if (item is CouponDetailsModel) {
+      quantity = item.selectedQuantity;
+    }
     return {
       'BILL_ID': "${route}_$key",
       'COUPON_ID': item.couponId,
@@ -8752,9 +8757,9 @@ class SalesManProvider extends ChangeNotifier {
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
       'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
-          ? item.couponPrice * 1
-          : (item.couponPrice * 1) * 1.05,
-      'QUANTITY': 1,
+          ? (item.couponPrice * quantity)
+          : (item.couponPrice * quantity) * 1.05,
+      'QUANTITY': quantity,
       "LEAF_COUNT": item.leafCount,
     };
   }
@@ -14337,6 +14342,7 @@ class SalesManProvider extends ChangeNotifier {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         coupon.isSelected = !coupon.isSelected; // Toggle selection
+        coupon.selectedQuantity = coupon.isSelected ? 1 : 0; // Initialize quantity
 
         // Add/remove from customerCouponList as customer coupon
         if (coupon.isSelected) {
@@ -14357,6 +14363,7 @@ class SalesManProvider extends ChangeNotifier {
                 isCustomerCoupon: true,
                 totalLeaf: coupon.leafCount.toInt(),
                 currentStock: coupon.leafCount.toInt(),
+                selectedQuantity: 1, // Initialize quantity
               ),
             );
           }
@@ -14366,15 +14373,80 @@ class SalesManProvider extends ChangeNotifier {
           );
         }
 
-        break; // Optional: remove if multiple coupons can have same ID
+        break;
       }
     }
     if (selectedCoupons.isNotEmpty) {
-      selectedCoupons.clear(); // Remove all selected coupons
-      paymentControllers["Coupon"]?.clear(); // Clear coupon field
-      numberOfCoupons = 0; // reset internal count if used
+      selectedCoupons.clear();
+      paymentControllers["Coupon"]?.clear();
+      numberOfCoupons = 0;
     }
     notifyListeners();
+  }
+
+  void incrementSalesCouponQuantity(String couponId, CustomerDetailsModel customerData) {
+    for (var coupon in couponsDataList) {
+      if (coupon.couponId == couponId) {
+        if (coupon.selectedQuantity < coupon.stock) {
+          coupon.selectedQuantity++;
+          // Also update selectedCustomerCoupons if it exists there
+          final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+          if (index != -1) {
+            final existing = selectedCustomerCoupons[index];
+            selectedCustomerCoupons[index] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: existing.selectedQuantity + 1,
+            );
+          }
+          salesDetailsGrandTotalSum(customerData);
+          notifyListeners();
+        }
+        break;
+      }
+    }
+  }
+
+  void decrementSalesCouponQuantity(String couponId, CustomerDetailsModel customerData) {
+    for (var coupon in couponsDataList) {
+      if (coupon.couponId == couponId) {
+        if (coupon.selectedQuantity > 1) {
+          coupon.selectedQuantity--;
+          // Also update selectedCustomerCoupons if it exists there
+          final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+          if (index != -1) {
+            final existing = selectedCustomerCoupons[index];
+            selectedCustomerCoupons[index] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: existing.selectedQuantity - 1,
+            );
+          }
+          salesDetailsGrandTotalSum(customerData);
+          notifyListeners();
+        } else if (coupon.selectedQuantity == 1) {
+          // Deselect if quantity reaches 0 (or stays 1 and user clicks again, but here it's decrement buttons)
+          // For now let's just keep it at 1 or use selectCoupon to toggle off.
+        }
+        break;
+      }
+    }
   }
 
   void clearCoupon() {
