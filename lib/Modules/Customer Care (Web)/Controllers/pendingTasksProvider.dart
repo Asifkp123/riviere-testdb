@@ -1459,7 +1459,7 @@ print("hrer reachedddddd calltype= $type");
       final countFuture = baseQuery.count().get();
       // ---------------- FETCH ALL (FOR COUNT) ----------------
       final dataFuture = baseQuery
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("CREATED_AT", descending: false)
           .get();
       final snapshot = await dataFuture;
       List<QueryDocumentSnapshot> docs = snapshot.docs;
@@ -1613,7 +1613,7 @@ print("hrer reachedddddd calltype= $type");
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
       }
 
-      var query = baseQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+      var query = baseQuery.orderBy("CREATED_AT", descending: false).limit(pendingTaskPageSize);
 
       if (pendingTaskLastDocument != null) {
         print("Fetching after document: ${pendingTaskLastDocument!.id}");
@@ -4579,6 +4579,7 @@ finish(context);
   }
   Future<void> resetAndFetchPendingTaskProvider(String callType, BuildContext context)async {
     resetPendingFilters(context);
+    _generateDateRangesForCurrentMonth();
    await fetchInitalPendingTasks(callType,context);
   }
 

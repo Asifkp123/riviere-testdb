@@ -1647,7 +1647,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 child: Center(
                                   child: Text_Widget(
                                     // text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
-                                    text: value.getCustomerValue("CUSTOMER_ID", "-"),
+                                    text: value.getCustomerValue("CUSTOMER_ID", "-",key1: "CUSTOMER_CODE"),
                                     fontSize: font10,
                                     color: blue3F9D,
                                     fontweight: wt600,
@@ -1665,7 +1665,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                               //   ),
                               // ),
                               buildCopyIcon(
-                                textToCopy: widget.CustID,
+                                textToCopy:value.getCustomerValue("CUSTOMER_ID", "-",key1: "CUSTOMER_CODE"),
                                 context: context, // required to show SnackBar
                               ),
                             ],
