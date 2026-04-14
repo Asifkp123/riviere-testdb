@@ -3560,8 +3560,36 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     showEditPriceDialog(
                                         context, item, widget.customerData);
                                   },
-                                  onTap: () {
+                                  onTap: () async {
 
+                                    bool hasCoolerCoupon = salesManPro.couponsDataList.any(
+                                          (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+                                    );
+
+
+                                    if (hasCoolerCoupon) {
+                                      print("Has Cooler Coupon: $hasCoolerCoupon");
+                                      var stockId = '';
+
+                                      stockId = await PrefsHelper
+                                          .getSelectedId();
+                                      final int stockCount =
+                                          await salesManPro.getStockCount(stockId, "1747819277742");
+                                      final int newCount = 1; // When selecting for the first time
+                                      if (newCount > stockCount) {
+                                        showWarningSnackBar(context,
+                                            '⚠️ Only $stockCount items available in stock');
+                                        salesManPro
+                                            .sumOfDsrAndFOC(
+                                            widget.customerData)
+                                            .text =
+                                            salesManPro.dsrReturnCount
+                                                .toString();
+                                        return;
+                                      }
+
+
+                                    }
 
 
                                     salesManPro.clearSelectedCoupons();
@@ -3756,6 +3784,44 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                     ),
                                                   ],
                                                 ),
+                                                if (item.isSelected)
+                                                  Padding(
+                                                    padding: const EdgeInsets.only(top: 4),
+                                                    child: Row(
+                                                      mainAxisAlignment: MainAxisAlignment.end,
+                                                      children: [
+                                                        IconButton(
+                                                          onPressed: () {
+                                                            salesManPro.decrementSalesCouponQuantity(
+                                                                item.couponId, widget.customerData);
+                                                          },
+                                                          icon: const Icon(Icons.remove_circle_outline,
+                                                              size: 22, color: Colors.red),
+                                                          constraints: const BoxConstraints(),
+                                                          padding: EdgeInsets.zero,
+                                                        ),
+                                                        Padding(
+                                                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                                                          child: Text_Widget(
+                                                            text: "${item.selectedQuantity}",
+                                                            fontSize: font14,
+                                                            fontweight: wt600,
+                                                            color: blue3F9D,
+                                                          ),
+                                                        ),
+                                                        IconButton(
+                                                          onPressed: () {
+                                                            salesManPro.incrementSalesCouponQuantity(
+                                                                item.couponId, widget.customerData);
+                                                          },
+                                                          icon: const Icon(Icons.add_circle_outline,
+                                                              size: 22, color: Colors.green),
+                                                          constraints: const BoxConstraints(),
+                                                          padding: EdgeInsets.zero,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
 
                                                 // 👇 ADD STOCK HERE
 
