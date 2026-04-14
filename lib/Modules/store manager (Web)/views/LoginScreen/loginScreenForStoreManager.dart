@@ -36,25 +36,9 @@ class LoginScreenForStoreManager extends StatelessWidget {
   }
 }
 
-class _LoginForm extends StatefulWidget {
-  @override
-  State<_LoginForm> createState() => _LoginFormState();
-}
-
-class _LoginFormState extends State<_LoginForm> {
-  @override
-  void initState() {
-    super.initState();
-    // Reset auth state every time the login screen appears (after logout or restart)
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   if (mounted) {
-    //     final authProvider =
-    //         Provider.of<AuthProviderForStoreManager>(context, listen: false);
-    //     authProvider.resetState();
-    //   }
-    // });
-  }
-
+class _LoginForm extends StatelessWidget {
+  final TextEditingController _mobileController = TextEditingController();
+  final TextEditingController _otpController = TextEditingController();
   @override
   Widget build(BuildContext context) {
     return Consumer<AuthProviderForStoreManager>(
@@ -259,112 +243,34 @@ class _LoginFormState extends State<_LoginForm> {
         width: double.infinity,
         height: 50,
         child: ElevatedButton(
-          onPressed: authProvider.isLoading
-              ? null
-              : () async {
-                  final buttonPressTime = DateTime.now();
-                  print('============================================');
-                  print('🔘 BUTTON PRESSED at: $buttonPressTime');
-                  print(
-                      '📌 Current State - isOtpSent: ${authProvider.isOtpSent}, isLoading: ${authProvider.isLoading}');
-                  print('============================================');
+          onPressed: () async {
+            if (authProvider.isOtpSent) {
+              await authProvider.login(context);
 
-                  if (authProvider.isOtpSent) {
-                    print('➡️ [LOGIN FLOW] Starting login process...');
-                    final loginStartTime = DateTime.now();
+              bool loginSuccess = await value.checkStoreManger(context1);
 
-                    // --- authProvider.login ---
-                    print(
-                        '📞 [LOGIN] Calling authProvider.login() at: $loginStartTime');
-                    await authProvider.login(context);
-                    final loginEndTime = DateTime.now();
-                    final loginDuration =
-                        loginEndTime.difference(loginStartTime);
-                    print('✅ [LOGIN] authProvider.login() completed');
-                    print(
-                        '⏱️ [LOGIN] Time taken: ${loginDuration.inMilliseconds}ms');
+              if (loginSuccess) {
+                authProvider.setRouteListLoader(true);
 
-                    // --- value.checkStoreManger ---
-                    print(
-                        '📞 [CHECK] Calling value.checkStoreManger() at: $loginEndTime');
-                    final checkStartTime = DateTime.now();
-                    bool loginSuccess = await value.checkStoreManger(context1);
-                    final checkEndTime = DateTime.now();
-                    final checkDuration =
-                        checkEndTime.difference(checkStartTime);
-                    print(
-                        '✅ [CHECK] checkStoreManger() completed - loginSuccess: $loginSuccess');
-                    print(
-                        '⏱️ [CHECK] Time taken: ${checkDuration.inMilliseconds}ms');
-
-                    if (loginSuccess) {
-                      print(
-                          '🟢 [SUCCESS] Login successful! Setting route list loader...');
-                      authProvider.setRouteListLoader(true);
-
-                      // --- value.loadSavedStaffDetails ---
-                      print(
-                          '📞 [STAFF] Calling value.loadSavedStaffDetails()...');
-                      final staffStartTime = DateTime.now();
-                      await value.loadSavedStaffDetails();
-                      final staffEndTime = DateTime.now();
-                      final staffDuration =
-                          staffEndTime.difference(staffStartTime);
-                      print('✅ [STAFF] loadSavedStaffDetails() completed');
-                      print(
-                          '⏱️ [STAFF] Time taken: ${staffDuration.inMilliseconds}ms');
-
-                      authProvider.setRouteListLoader(false);
-                      print('🏁 [DONE] Route list loader set to false');
-                    } else {
-                      print(
-                          '🔴 [FAILED] Login failed! Setting route list loader to false...');
-                      authProvider.setRouteListLoader(false);
-                    }
-
-                    final totalDuration =
-                        DateTime.now().difference(buttonPressTime);
-                    print('============================================');
-                    print(
-                        '🏆 [TOTAL LOGIN FLOW] Total time: ${totalDuration.inMilliseconds}ms (${totalDuration.inSeconds}s)');
-                    print('============================================');
-                  } else {
-                    // --- OTP Flow ---
-                    print(
-                        '➡️ [OTP FLOW] OTP not yet sent. Calling authProvider.sendOTP()...');
-                    final otpSendStart = DateTime.now();
-                    print('📤 [OTP] sendOTP() called at: $otpSendStart');
-
-                    authProvider.sendOTP(context);
-
-                    final otpSendEnd = DateTime.now();
-                    final otpCallDuration = otpSendEnd.difference(otpSendStart);
-                    print('✅ [OTP] sendOTP() call returned at: $otpSendEnd');
-                    print(
-                        '⏱️ [OTP] sendOTP() call duration: ${otpCallDuration.inMilliseconds}ms');
-                    print(
-                        'ℹ️ [OTP] Note: Actual OTP delivery depends on network/SMS service');
-                    print(
-                        '⏳ [OTP] Waiting for user to receive OTP and press Login...');
-                    print('============================================');
-                  }
-                },
+                await value.loadSavedStaffDetails();
+                // await value.fetchSalesExecutives();
+                // await value.getStoreManagerApprovalPendingExecutive();
+                authProvider.setRouteListLoader(false);
+                // await value.getRoutesNames();
+              } else {
+                authProvider.setRouteListLoader(false);
+              }
+            } else {
+              authProvider.sendOTP(context);
+            }
+          },
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(0xFF2C4BA6),
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-          child: authProvider.isLoading
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Colors.white,
-                  ),
-                )
-              : Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
-                  style: const TextStyle(fontSize: 18, color: Colors.white)),
+          child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
+              style: const TextStyle(fontSize: 18, color: Colors.white)),
         ),
       );
     });
