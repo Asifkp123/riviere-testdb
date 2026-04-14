@@ -8607,6 +8607,8 @@ class ServiceAgreementsPdfExportInDb {
     bool isLostAdjustment = agreementData.lostProductsNotGiven != null &&
         agreementData.lostProductsNotGiven!.isNotEmpty;
 print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC ${agreementData.fiveGallonBottle.mFocExtra}");
+print(agreementData.agreementType);
+print(agreementData.productStatus);
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
@@ -8711,7 +8713,8 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         }
       }
       else{
-        if (item.productCategory == "Accessories" && item.plans == "Facility") {
+        if (item.productCategory == "Accessories" &&
+            (item.plans == "Facility" || item.productName == "Service Cooler")) {
           tableData.add([
             item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName,
             item.plans,
@@ -8724,31 +8727,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         }
       }
     }
-    // return pw.Table.fromTextArray(
-    //   border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
-    //   headerDecoration: const pw.BoxDecoration(
-    //     color: PdfColors.white,
-    //   ),
-    //   headerHeight: 20,
-    //   cellHeight: 18,
-    //   cellAlignments: {
-    //     0: pw.Alignment.centerLeft,
-    //     1: pw.Alignment.center,
-    //     2: pw.Alignment.center,
-    //     3: pw.Alignment.center,
-    //   },
-    //   headerStyle: pw.TextStyle(
-    //     color: PdfColors.black,
-    //     fontSize: 8,
-    //     fontWeight: pw.FontWeight.bold,
-    //   ),
-    //   cellStyle: const pw.TextStyle(
-    //     color: PdfColors.black,
-    //     fontSize: 7,
-    //   ),
-    //   data: tableData,
-    // );
-    //
+
     if (agreementType == "Lost" && isLostAdjustment) {
       if (agreementData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {
         var fiveGallonNotGiven = agreementData.lostProductsNotGiven!["FIVE_GALLON"];
@@ -8874,6 +8853,28 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
                 ),
               ],
             )),
+        if (agreementData.agreementType.toUpperCase() == "EXTRA" &&
+            agreementData.productStatus.toUpperCase() == 'STAND BY')
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(color: PdfColors.white),
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(8),
+                child: pw.Text(
+                  "Stand By ..",
+                  style: pw.TextStyle(
+                    font: fontBold,
+                    fontSize: 9,
+                    color: PdfColors.black,
+                  ),
+                ),
+              ),
+              pw.SizedBox(), // SALE TYPE
+              pw.SizedBox(), // RATE
+              pw.SizedBox(), // QTY
+              pw.SizedBox(), // AMOUNT
+            ],
+          ),
         // Total Row
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: PdfColors.white),

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -444,16 +446,12 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
                         salesManPro.fetchTotalPaidCreditAmount();
                         break;
                       case 2:
-                        DateTime day = DateTime.now();
-                        DateTime firstDate =
-                        DateTime(day.year, day.month, day.day);
-                        DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                         driverProvider.getDamageDataHome();
                         driverProvider.fetchDriverStatus(widget.routeId);
                         driverProvider.getStaffCoupons(widget.userId);
                         salesManPro.fetchDailyClosingStatus(widget.regionId,widget.route);
                         salesManPro.fetchDashboardData(widget.regionId,widget.route,widget.userId);
-                        print("called9999");
+                        log("called9999");
                         break;
                       case 3:
                         DateTime day = DateTime.now();

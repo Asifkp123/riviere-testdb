@@ -9,6 +9,7 @@ class CouponPurchaseModel {
   final bool isCustomerCoupon;
   final int totalLeaf;
   final int currentStock;
+  final int selectedQuantity;
   CouponPurchaseModel({
     required this.id,
     required this.couponId,
@@ -20,6 +21,7 @@ class CouponPurchaseModel {
     this.isCustomerCoupon = false,
     required this.totalLeaf,
     required this.currentStock,
+    this.selectedQuantity = 0,
   });
 
   factory CouponPurchaseModel.fromDoc(
