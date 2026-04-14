@@ -37,33 +37,32 @@ class _SplashScreenForStoreManagerState
       final savedPhone = localPrefs.getString('staffPhoneNumber');
       final savedRegionId = localPrefs.getString('staffRegionId');
 
-      // If not logged in, go to login immediately
       if (savedPhone == null || savedRegionId == null) {
         _navigateToLogin();
         return;
       }
 
-      // If logged in, start prefetching but DON'T wait for it to finish
-      // before showing the Home UI frame.
       _storeManagerProvider =
           Provider.of<StoreManagerWebProvider>(context, listen: false);
       _notificationProvider =
           Provider.of<StoreManagerNotificationProvider>(context, listen: false);
 
-      // Trigger these and let them run in the background
-      _prefetchData();
+      // 1. WAIT for the data to actually load from Firebase/Local
+      // We use await here to ensure the Provider is populated
+      await _prefetchData();
 
       final routeIdList = localPrefs.getStringList('staffRouteId');
       final routeId =
           (routeIdList?.isNotEmpty ?? false) ? routeIdList!.first : null;
 
-      // Small delay just to show the logo nicely, then go!
-      await Future.delayed(const Duration(milliseconds: 800));
+      // 2. Now that data is ready, a tiny delay for branding
+      await Future.delayed(const Duration(milliseconds: 500));
 
       if (mounted) {
         _navigateToHome(savedRegionId, routeId);
       }
     } catch (e) {
+      print("Init error: $e");
       _navigateToLogin();
     }
   }

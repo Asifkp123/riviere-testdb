@@ -37,8 +37,16 @@ class _RouteStorewebState extends State<RouteStoreweb> {
     if (!kIsWeb) {
       _startDateMonitoring();
     }
-    Provider.of<StoreManagerWebProvider>(context, listen: false)
-        .fetchDailyClosingCounts(regionId: widget.regionId ?? '');
+
+    final provider =
+        Provider.of<StoreManagerWebProvider>(context, listen: false);
+
+    // This fetches the closing counts (pending/closed stats)
+    provider.fetchDailyClosingCounts(regionId: widget.regionId ?? '');
+
+    // ✅ ADD THIS — this populates storeManagerAprovePendingListRoute
+    provider.getStoreManagerApprovalPendingRoute();
+    provider.getStoreManagerApprovalPendingExecutive();
   }
 
   void _startDateMonitoring() {
@@ -617,7 +625,11 @@ class _RouteStorewebState extends State<RouteStoreweb> {
   Widget build(BuildContext context) {
     final provider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
-    final authProvider = Provider.of<AuthProviderForStoreManager>(context);
+    final authProvider = context.watch<AuthProviderForStoreManager>();
+
+    print("🏗️ UI REBUILDING...");
+    print("🔎 Current Loader State: ${authProvider.routeListLoader}");
+    print("🔗 Provider Instance Hash: ${authProvider.hashCode}");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 

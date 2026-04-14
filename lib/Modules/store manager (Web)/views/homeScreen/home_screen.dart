@@ -47,7 +47,7 @@ class _HomeScreenForStoreManagerWebState
   @override
   void initState() {
     super.initState();
-    // ✅ ഒരേ ഒരു തവണ മാത്രം — rebuild-ൽ repeat ആകില്ല
+ 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final otherProvider =

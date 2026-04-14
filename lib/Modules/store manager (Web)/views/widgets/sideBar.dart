@@ -93,6 +93,7 @@ class Sidebar extends StatelessWidget {
                         value.getWarehousePending(),
                         value.getWarehouseApproved(),
                         value.fetchVendors(),
+                        value.fetchProductionUnits(),
                       ]);
                     }),
                 SidebarItem(
