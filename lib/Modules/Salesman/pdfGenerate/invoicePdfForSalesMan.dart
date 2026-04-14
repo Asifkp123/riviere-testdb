@@ -10527,7 +10527,7 @@ print(agreementData.productStatus);
         }
       }
       else {
-        if (item.productCategory == "Accessories" && item.plans == "Facility") {
+        if (item.productCategory == "Accessories" && item.plans == "Facility" && item.productName != "Service Cooler") {
           double accessoryAmount = 0.0;
 
           if (agreementType == "Lost") {
