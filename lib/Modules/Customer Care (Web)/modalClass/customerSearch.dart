@@ -17,6 +17,7 @@ class CustomerSearch {
   final String floorNumber;
   final String roomNumber;
   final List<dynamic>  deliveryDay;
+  final String? customerCode;
 
   CustomerSearch(
       this.custId,
@@ -30,6 +31,7 @@ class CustomerSearch {
       this.floorNumber,
       this.roomNumber,
       this.deliveryDay,
+      this.customerCode,
       );
 
   // Add these methods for JSON conversion
@@ -45,6 +47,7 @@ class CustomerSearch {
     'floorNumber':floorNumber,
     'roomNumber':roomNumber,
     'deliveryDate':deliveryDay,
+    'customerCode':customerCode,
   };
 
   factory CustomerSearch.fromJson(Map<String, dynamic> json) => CustomerSearch(
@@ -58,6 +61,7 @@ class CustomerSearch {
     json['routeNumber'],
     json['floorNumber'],
     json['roomNumber'],
-    json['deliveryDate']
+    json['deliveryDate'],
+    json['customerCode'],
   );
 }

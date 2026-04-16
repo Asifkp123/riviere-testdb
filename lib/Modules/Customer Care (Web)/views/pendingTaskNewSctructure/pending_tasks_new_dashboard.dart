@@ -819,7 +819,7 @@ class TopHeader extends StatelessWidget {
                                               ),
                                               onChanged: (value) {
                                                 value10.selectMonth(value);
-                                                // value10.monthClear();
+                                                value10.monthClear();
                                               },
                                               buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
                                               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),

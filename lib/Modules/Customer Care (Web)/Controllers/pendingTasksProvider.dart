@@ -476,6 +476,7 @@ print("hrer reachedddddd calltype= $type");
 
     // ✅ Convert type (fast)
     final mappedType = typeMap[type] ?? type;
+    selectedCallTypeNotifier.value = mappedType;
     // Apply the filter and fetch data
     applyInitialPendingFilter(mappedType,context);
   }
@@ -1326,6 +1327,8 @@ print("hrer reachedddddd calltype= $type");
 
       // ---------------- BASE QUERY ----------------
       if (callType == "Cancelled") {
+        print(callType);
+        print("callTyp11111111e");
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER")
@@ -1459,7 +1462,7 @@ print("hrer reachedddddd calltype= $type");
       final countFuture = baseQuery.count().get();
       // ---------------- FETCH ALL (FOR COUNT) ----------------
       final dataFuture = baseQuery
-          .orderBy("CREATED_AT", descending: true)
+          .orderBy("CREATED_AT", descending: false)
           .get();
       final snapshot = await dataFuture;
       List<QueryDocumentSnapshot> docs = snapshot.docs;
@@ -1613,7 +1616,7 @@ print("hrer reachedddddd calltype= $type");
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
       }
 
-      var query = baseQuery.orderBy("CREATED_AT", descending: true).limit(pendingTaskPageSize);
+      var query = baseQuery.orderBy("CREATED_AT", descending: false).limit(pendingTaskPageSize);
 
       if (pendingTaskLastDocument != null) {
         print("Fetching after document: ${pendingTaskLastDocument!.id}");
@@ -2638,7 +2641,8 @@ print("pro.selectedComplaintType");
         continue;
       }
       processedDocIds.add(docs[i].id);
-
+print(processedDocIds);
+print("processedDocIds");
       var doc = docs[i];
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
@@ -2652,7 +2656,9 @@ print("pro.selectedComplaintType");
       if ((selectedCallTypeNotifier.value == "ALL" || selectedCallTypeNotifier.value == "All" || selectedCallTypeNotifier.value == null) &&
           callType.toUpperCase() == "PHONEORDER" &&
           (phoneOrderStatus.toUpperCase() == "CANCELLED" || phoneOrderStatus.toUpperCase() == "RESCHEDULED")) {
-        print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
+      print(phoneOrderStatus.toUpperCase());
+      print(selectedCallTypeNotifier.value);
+       print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
         continue; // Skip this document
       }
 
@@ -4579,6 +4585,7 @@ finish(context);
   }
   Future<void> resetAndFetchPendingTaskProvider(String callType, BuildContext context)async {
     resetPendingFilters(context);
+    _generateDateRangesForCurrentMonth();
    await fetchInitalPendingTasks(callType,context);
   }
 

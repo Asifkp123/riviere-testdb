@@ -2290,10 +2290,24 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   return const SizedBox(height: 12,);
                               }
                               ),
+                              const Row(
+                                children: [
+                                  Text(
+                                    "Building Number",
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: Color(0xFF545454),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(
+                                height: 3,
+                              ),
+
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, nValue, child) {
-
-
                                   return KeyboardAutocompleteTextFieldNewForBuildingNumber(
                                     hint: 'Building Number',
                                     nextFocusNode: _customerFormData.floorFocus,
