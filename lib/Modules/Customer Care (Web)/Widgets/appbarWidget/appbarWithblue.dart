@@ -127,7 +127,7 @@ class appbarWithblue extends StatelessWidget {
                                     onTap: () async {
                                       print(' KEMKRNFRJRNF ');
 
-                                    var  customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context))!;
+                                    var  customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerCode??customer.custId,context))!;
                                       salesExePro.weeklyAverageConsumption(customers.first['CUSTOMER_ID'].toString());
                                       // if (carePro.customers  != null) {
                                       //   String? region = carePro.customers .first['REGION']; // Use first customer's region

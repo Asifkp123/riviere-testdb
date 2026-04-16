@@ -952,7 +952,7 @@ class CustomerModel2 {
   final String addedAdminType;
   final num addedByDateMillis;
   final String customerMainNumber;
-  final String customerCode;
+  final String? customerCode;
 
   CustomerModel2({
     required this.customerCategory,
