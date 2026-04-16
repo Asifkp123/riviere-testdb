@@ -708,10 +708,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                               price: item
                                                                   .couponPrice
                                                                   .toDouble(),
-                                                              quantity: 1,
-                                                              amount: item
-                                                                  .couponPrice
-                                                                  .toDouble(),
+                                                              quantity: item.selectedQuantity,
+                                                              amount: item.couponPrice.toDouble() *
+                                                                  item.selectedQuantity,
                                                             ),
                                                           );
                                                         }
@@ -2028,10 +2027,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                               price: item
                                                                   .couponPrice
                                                                   .toDouble(),
-                                                              quantity: 1,
-                                                              amount: item
-                                                                  .couponPrice
-                                                                  .toDouble(),
+                                                              quantity: item.selectedQuantity,
+                                                              amount: item.couponPrice.toDouble() *
+                                                                  item.selectedQuantity,
                                                             ),
                                                           );
                                                         }
@@ -2824,8 +2822,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     saleType: "Sale",
                                                     price: item.couponPrice
                                                         .toDouble(),
-                                                    quantity: 1,
-                                                    amount: item.couponPrice.toDouble(),
+                                                    quantity: item.selectedQuantity,
+                                                    amount: item.couponPrice.toDouble() *
+                                                        item.selectedQuantity,
                                                   ),
                                                 );
                                               }
@@ -4170,9 +4169,9 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     saleType: "Sale",
                                                     price: item.couponPrice
                                                         .toDouble(),
-                                                    quantity: 1,
-                                                    amount: item.couponPrice
-                                                        .toDouble(),
+                                                    quantity: item.selectedQuantity,
+                                                    amount: item.couponPrice.toDouble() *
+                                                        item.selectedQuantity,
                                                   ),
                                                 );
                                               }
@@ -5059,6 +5058,21 @@ class ServiceAgreementContainer extends StatelessWidget {
                       price: item.price,
                       quantity: item.salesCount,
                       amount: item.price * item.salesCount,
+                    ),
+                  );
+                }
+
+                /// coupons
+                for (var item in salesManPro.couponsDataList
+                    .where((item) => item.isSelected)) {
+                  tableItems.add(
+                    SalesTableItem(
+                      itemName: item.couponName,
+                      saleType: "Sale",
+                      price: item.couponPrice.toDouble(),
+                      quantity: item.selectedQuantity,
+                      amount: item.couponPrice.toDouble() *
+                          item.selectedQuantity,
                     ),
                   );
                 }

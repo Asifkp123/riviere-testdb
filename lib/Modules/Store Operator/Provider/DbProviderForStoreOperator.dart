@@ -15,22 +15,21 @@ import '../modals/staffDetails.dart';
 import 'authProviderForStoreOperator.dart';
 import 'package:flutter/material.dart';
 
-
 class DbProviderForStoreOperator with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   DbProviderForStoreOperator() {
     // fetchSalesExecutives();
     Future.wait([
-    getAssignedRoutesForReport(),
-    getAllProducts(),
-    // getAllStaffDetails();
-    // getPendingData();
-    // getApprovedData();
-    getAllProductsNameForReport(),
-    reloadStockTransferDataLists(),
-    getTransferReport(),
-    loadProductNames(),
+      getAssignedRoutesForReport(),
+      getAllProducts(),
+      // getAllStaffDetails();
+      // getPendingData();
+      // getApprovedData();
+      getAllProductsNameForReport(),
+      reloadStockTransferDataLists(),
+      getTransferReport(),
+      loadProductNames(),
     ]);
     // getNotification();
     // getPendingData();
@@ -38,13 +37,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
   }
   Future<void> resetAllStockValues() async {
     try {
-
       print("reseting...................... 0");
       final db = FirebaseFirestore.instance;
-      QuerySnapshot stocksSnapshot = await db
-          .collection('STOCKS')
-          .get();
-      WriteBatch batch =db.batch();
+      QuerySnapshot stocksSnapshot = await db.collection('STOCKS').get();
+      WriteBatch batch = db.batch();
 
       for (QueryDocumentSnapshot doc in stocksSnapshot.docs) {
         Map<String, dynamic> resetData = {
@@ -60,17 +56,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
       await batch.commit();
 
       print('stock values 0 reseted...................');
-
     } catch (e) {
       print('Error: $e');
       throw e;
     }
   }
-  Future<void> handleSubCollectionProducts(DocumentReference parentDoc, WriteBatch batch) async {
+
+  Future<void> handleSubCollectionProducts(
+      DocumentReference parentDoc, WriteBatch batch) async {
     try {
-      QuerySnapshot productsSnapshot = await parentDoc
-          .collection('PRODUCTS')
-          .get();
+      QuerySnapshot productsSnapshot =
+          await parentDoc.collection('PRODUCTS').get();
 
       for (QueryDocumentSnapshot productDoc in productsSnapshot.docs) {
         Map<String, dynamic> productResetData = {
@@ -84,6 +80,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print('Sub collection error: $e');
     }
   }
+
 // for home screen routes ...
   Future<List<RouteModel>> getRouteNumbersByRegion(String regionName) async {
     try {
@@ -96,7 +93,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       List<RouteModel> routes = [];
       for (var doc in querySnapshot.docs) {
-        routes.add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
+        routes
+            .add(RouteModel.fromFirestore(doc.data() as Map<String, dynamic>));
       }
       return routes;
     } catch (e) {
@@ -107,7 +105,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // for stcok transfer route dropdown ...
   List<StaffMember> staffList = [];
-  Future<List<StaffMember>> getDriverAndSalesmanByRoute(String routeName) async {
+  Future<List<StaffMember>> getDriverAndSalesmanByRoute(
+      String routeName) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? operatorRegionId = prefs.getString('operatorRegionId');
 
@@ -116,8 +115,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .collection('STAFF_DETAILS')
           .where('STAFF_ROUTE', arrayContains: routeName.trim())
           .where('STAFF_REGION_ID', isEqualTo: operatorRegionId)
-          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
-          .get();
+          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman']).get();
 
       staffList.clear();
 
@@ -140,8 +138,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
       return [];
     }
   }
-  List<StaffMember> staffListByExecutiveroute = [];
 
+  List<StaffMember> staffListByExecutiveroute = [];
 
   // Future<void> getDriverAndSalesmanByExecutiveName(String execName) async {
   //   print(' Fetching data for executive: $execName');
@@ -248,8 +246,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final qs = await FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
           .where('STAFF_ROUTE', arrayContainsAny: execRoutes.toList())
-          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman'])
-          .get();
+          .where('STAFF_JOB_ROLE', whereIn: ['Driver', 'Salesman']).get();
 
       // print('Matching staff found: ${qs.docs.length}');
       final Set<String> uniqueStaffIdentifiers = {};
@@ -281,11 +278,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-
-
-
-
-
   List<String> assignedRoutes = [];
 
   // Future<void> loadRoutesForRegion(String regionName) async {
@@ -311,8 +303,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // }
 
   Future<void> loadRoutesForRegion(String regionName) async {
-    final List<RouteModel> fetchedRoutes = await getRouteNumbersByRegion(regionName);
-
+    final List<RouteModel> fetchedRoutes =
+        await getRouteNumbersByRegion(regionName);
 
     routeModels = fetchedRoutes;
 
@@ -324,6 +316,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     notifyListeners();
   }
+
   // get route status ...
   Stream<Map<String, String>> watchRouteStatuses(List<String> routeNumbers) {
     if (routeNumbers.isEmpty) {
@@ -332,7 +325,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate =
+        firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
     return FirebaseFirestore.instance
         .collection("STOCK_TRANSFER")
@@ -342,16 +336,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
         .snapshots()
         .map((querySnapshot) {
-      Map<String, String> statusMap = {};
+          Map<String, String> statusMap = {};
 
-      for (var doc in querySnapshot.docs) {
-        String routeNumber = doc.get("ROUTE_NUMBER") ?? "";
-        String status = doc.get("DAILY_CLOSING_STATUS") ?? "";
-        statusMap[routeNumber] = status;
-      }
+          for (var doc in querySnapshot.docs) {
+            String routeNumber = doc.get("ROUTE_NUMBER") ?? "";
+            String status = doc.get("DAILY_CLOSING_STATUS") ?? "";
+            statusMap[routeNumber] = status;
+          }
 
-      return statusMap;
-    });
+          return statusMap;
+        });
   }
 
   // Stream<String> getRouteStatus(String nameOrRoute, {bool isExecutive = false}) {
@@ -416,7 +410,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   //   }
   // }
 
-  Stream<String> getRouteStatus(String nameOrRoute, {bool isExecutive = false}) {
+  Stream<String> getRouteStatus(String nameOrRoute,
+      {bool isExecutive = false}) {
     try {
       Stream<QuerySnapshot> querySnapshotStream;
 
@@ -425,7 +420,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .collection("STOCK_TRANSFER")
             .where("SALES_EXECUTIVE_NAME", isEqualTo: nameOrRoute)
             .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
-            .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+            .where("ADDED_BY_TYPE",
+                whereIn: ['Store Operator', "Store Manager"])
             .orderBy('ADDED_DATE', descending: true)
             .snapshots();
       } else {
@@ -433,7 +429,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .collection("STOCK_TRANSFER")
             .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
             .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: nameOrRoute)
-            .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+            .where("ADDED_BY_TYPE",
+                whereIn: ['Store Operator', "Store Manager"])
             .orderBy('ADDED_DATE', descending: true)
             .snapshots();
       }
@@ -443,7 +440,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       return querySnapshotStream.asyncMap((querySnapshot) async {
         if (querySnapshot.docs.isNotEmpty) {
           DateTime now = DateTime.now();
-
 
           print("Current DateTime for testing: $now");
 
@@ -455,13 +451,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
             print("Document DAILY_CLOSING_STATUS: $dailyClosingStatus");
 
             if (dailyClosingStatus == "Closed") {
-
-              DateTime addedDay = DateTime(addedDate.year, addedDate.month, addedDate.day);
-              DateTime expiryTime = addedDay.add(const Duration(days: 1, hours: 6));
+              DateTime addedDay =
+                  DateTime(addedDate.year, addedDate.month, addedDate.day);
+              DateTime expiryTime =
+                  addedDay.add(const Duration(days: 1, hours: 6));
 
               print("Added Day (date only): $addedDay");
               print("Expiry Time (next day 6 AM): $expiryTime");
-              print("Is current time before expiry? ${now.isBefore(expiryTime)}");
+              print(
+                  "Is current time before expiry? ${now.isBefore(expiryTime)}");
 
               if (now.isBefore(expiryTime)) {
                 print("Returning: $dailyClosingStatus");
@@ -482,7 +480,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection("STOCK_TRANSFER")
               .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId)
               .where("TRANSFER_TO_ROUTE_NUMBER", isEqualTo: nameOrRoute)
-              .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
+              .where("ADDED_BY_TYPE",
+                  whereIn: ['Store Operator', "Store Manager"])
               .orderBy('ADDED_DATE', descending: true)
               .get();
 
@@ -495,11 +494,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
             for (var doc in arraySnapshot.docs) {
               String dailyClosingStatus = doc.get("DAILY_CLOSING_STATUS") ?? "";
-              DateTime addedDate = (doc.get("ADDED_DATE") as Timestamp).toDate();
+              DateTime addedDate =
+                  (doc.get("ADDED_DATE") as Timestamp).toDate();
 
               if (dailyClosingStatus == "Closed") {
-                DateTime addedDay = DateTime(addedDate.year, addedDate.month, addedDate.day);
-                DateTime expiryTime = addedDay.add(const Duration(days: 1, hours: 6));
+                DateTime addedDay =
+                    DateTime(addedDate.year, addedDate.month, addedDate.day);
+                DateTime expiryTime =
+                    addedDay.add(const Duration(days: 1, hours: 6));
 
                 if (now.isBefore(expiryTime)) {
                   return dailyClosingStatus;
@@ -525,7 +527,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-
   Future<void> clearFirebaseCache() async {
     await FirebaseFirestore.instance.terminate();
     await FirebaseFirestore.instance.clearPersistence();
@@ -542,8 +543,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   String get selectedRouteIdFor => selectedRouteId;
   String get selectedRoute => _selectedRoute;
 
-
-  void setSelectedRoute(String route,String routeId) {
+  void setSelectedRoute(String route, String routeId) {
     print("Setting route: $route, routeId: $routeId");
     _selectedRoute = route;
     selectedRouteId = routeId;
@@ -614,7 +614,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       try {
         _selectedExecutiveDetails = executives.firstWhere(
-              (exec) => exec.staffName == name,
+          (exec) => exec.staffName == name,
           orElse: () => throw StateError('Executive not found'),
         );
         print("Executive details found for: $name");
@@ -653,35 +653,35 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   // selection staff type..........
 
-    String _staffType = "Route";
-    String _selectedExecutive = '';
-    StaffDetailsClass? _selectedExecutiveDetails;
+  String _staffType = "Route";
+  String _selectedExecutive = '';
+  StaffDetailsClass? _selectedExecutiveDetails;
 
-    String get staffType => _staffType;
+  String get staffType => _staffType;
 
-    String get selectedExecutive => _selectedExecutive;
+  String get selectedExecutive => _selectedExecutive;
 
-    StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
-    TextEditingController routeController = TextEditingController();
+  StaffDetailsClass? get selectedExecutiveDetails => _selectedExecutiveDetails;
+  TextEditingController routeController = TextEditingController();
 
-    void selectStaffType(String value) {
-      _staffType = value;
-      _selected = '';
-      routeController.clear();
-      _selectedRoute = '';
-      _selectedExecutive = '';
-      _selectedExecutiveDetails = null;
-      notifyListeners();
-    }
+  void selectStaffType(String value) {
+    _staffType = value;
+    _selected = '';
+    routeController.clear();
+    _selectedRoute = '';
+    _selectedExecutive = '';
+    _selectedExecutiveDetails = null;
+    notifyListeners();
+  }
 
-    String _currentRouteNumber = "";
+  String _currentRouteNumber = "";
 
-    String get currentRouteNumber => _currentRouteNumber;
+  String get currentRouteNumber => _currentRouteNumber;
 
-    void setCurrentRouteNumber(String routeNumber) {
-      _currentRouteNumber = routeNumber;
-      notifyListeners();
-    }
+  void setCurrentRouteNumber(String routeNumber) {
+    _currentRouteNumber = routeNumber;
+    notifyListeners();
+  }
 
   // get Products............
 
@@ -704,8 +704,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productId: productMap['PRODUCT_ID'] ?? '',
           productName: productMap['PRODUCT_NAME'] ?? '',
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-          subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
-          subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+          subCategoryId: productMap['SUB_CATEGORY_ID'] ?? '',
+          subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
           productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
@@ -714,8 +714,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           productId: productMap['PRODUCT_ID'] ?? '',
           productName: productMap['PRODUCT_NAME'] ?? '',
           productCategory: productMap['PRODUCT_CATEGORY_NAME'] ?? '',
-          subCategoryId:  productMap['SUB_CATEGORY_ID'] ?? '',
-          subCategoryName:  productMap['SUB_CATEGORY_NAME'] ?? '',
+          subCategoryId: productMap['SUB_CATEGORY_ID'] ?? '',
+          subCategoryName: productMap['SUB_CATEGORY_NAME'] ?? '',
           productImage: productMap['PRODUCT_IMAGE'] ?? '',
           quantity: 0,
         );
@@ -738,9 +738,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> fetchFiveGallonBottles() async {
     try {
-      final snapshot = await db
-          .collection('PRODUCTS')
-          .get();
+      final snapshot = await db.collection('PRODUCTS').get();
 
       final allProducts = snapshot.docs.map((doc) {
         return ProductClass.fromFirestore(doc.data());
@@ -748,14 +746,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       filledFiveGallonList = allProducts
           .where((product) =>
-      product.productName.toLowerCase().contains("filled") &&
-          product.productCategoryName.toLowerCase().contains("five gallon"))
+              product.productName.toLowerCase().contains("filled") &&
+              product.productCategoryName.toLowerCase().contains("five gallon"))
           .toList();
 
       emptyFiveGallonList = allProducts
           .where((product) =>
-      product.productName.toLowerCase().contains("empty") &&
-          product.productCategoryName.toLowerCase().contains("five gallon"))
+              product.productName.toLowerCase().contains("empty") &&
+              product.productCategoryName.toLowerCase().contains("five gallon"))
           .toList();
 
       notifyListeners();
@@ -763,7 +761,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("Error fetching bottles: $e");
     }
   }
-
 
   Future<void> getAllProducts() async {
     try {
@@ -782,8 +779,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           Map<String, dynamic> productMap = doc.data();
 
           Map<String, RegionPrice> regionalPrices =
-          _extractRegionalPrices(productMap);
-
+              _extractRegionalPrices(productMap);
 
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
@@ -873,9 +869,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-
-
-
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
     Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
     Map<String, RegionPrice> regionalPrices = {};
@@ -925,7 +918,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool isApprovedByNull = true;
   Map<String, dynamic>? transferData;
 
-  Future<void> checkApprovedByStatus(String searchValue, {bool isExecutive = false}) async {
+  Future<void> checkApprovedByStatus(String searchValue,
+      {bool isExecutive = false}) async {
     try {
       if (isExecutive) {
         print("Checking approval status for executive: $searchValue");
@@ -937,7 +931,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       if (isExecutive) {
         querySnapshot = await FirebaseFirestore.instance
@@ -961,7 +956,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
           transferData = data;
 
-          if (data.containsKey('APPROVED_USER_TYPE') && data['APPROVED_USER_TYPE'] == 'Driver') {
+          if (data.containsKey('APPROVED_USER_TYPE') &&
+              data['APPROVED_USER_TYPE'] == 'Driver') {
             isDriverApproved = true;
             break;
           }
@@ -989,7 +985,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreOperator() async {
-print("Adding stock transfer for staff type: $staffType");
+    print("Adding stock transfer for staff type: $staffType");
     if (selectedRoute.isEmpty && selectedExecutive.isEmpty) {
       print("ERROR: No route selected!");
       return;
@@ -1002,20 +998,39 @@ print("Adding stock transfer for staff type: $staffType");
       String currentRoute = selectedRoute;
 
       // Generate unique IDs
-      String LdocumentId = DateTime.now().add(Duration(milliseconds: 5)).millisecondsSinceEpoch.toString();
-      String UdocumentId = DateTime.now().add(Duration(milliseconds: 6)).millisecondsSinceEpoch.toString();
-      String loadedTransferId = DateTime.now().add(Duration(milliseconds: 1)).millisecondsSinceEpoch.toString();
-      String unloadedTransferId = DateTime.now().add(Duration(milliseconds: 2)).millisecondsSinceEpoch.toString();
-      String commonId = DateTime.now().add(Duration(milliseconds: 3)).millisecondsSinceEpoch.toString();
-      String stocksDocumentId = (staffType == 'Sales Executive') ? _selectedExecutiveDetails?.staffId ?? '' : selectedRouteId;
+      String LdocumentId = DateTime.now()
+          .add(Duration(milliseconds: 5))
+          .millisecondsSinceEpoch
+          .toString();
+      String UdocumentId = DateTime.now()
+          .add(Duration(milliseconds: 6))
+          .millisecondsSinceEpoch
+          .toString();
+      String loadedTransferId = DateTime.now()
+          .add(Duration(milliseconds: 1))
+          .millisecondsSinceEpoch
+          .toString();
+      String unloadedTransferId = DateTime.now()
+          .add(Duration(milliseconds: 2))
+          .millisecondsSinceEpoch
+          .toString();
+      String commonId = DateTime.now()
+          .add(Duration(milliseconds: 3))
+          .millisecondsSinceEpoch
+          .toString();
+      String stocksDocumentId = (staffType == 'Sales Executive')
+          ? _selectedExecutiveDetails?.staffId ?? ''
+          : selectedRouteId;
       List<Map<String, dynamic>> loadedProducts = [];
       List<Map<String, dynamic>> unloadedProducts = [];
 
       if (stockTransferData?.otherProducts != null) {
-        Map<String, dynamic> otherProducts = stockTransferData!.otherProducts as Map<String, dynamic>;
+        Map<String, dynamic> otherProducts =
+            stockTransferData!.otherProducts as Map<String, dynamic>;
 
         if (otherProducts.containsKey('LOADED')) {
-          List<dynamic> loadedOthersFromUI = otherProducts['LOADED'] as List<dynamic>;
+          List<dynamic> loadedOthersFromUI =
+              otherProducts['LOADED'] as List<dynamic>;
           for (var product in loadedOthersFromUI) {
             if (product is Map && product['productCategory'] == 'Others') {
               var productData = {
@@ -1026,8 +1041,6 @@ print("Adding stock transfer for staff type: $staffType");
                 'transferType': 'LOADED',
                 'transferId': '',
               };
-
-
 
               if (product['remark'] != null &&
                   product['remark'].toString().isNotEmpty) {
@@ -1040,7 +1053,8 @@ print("Adding stock transfer for staff type: $staffType");
         }
 
         if (otherProducts.containsKey('UNLOADED')) {
-          List<dynamic> unloadedOthersFromUI = otherProducts['UNLOADED'] as List<dynamic>;
+          List<dynamic> unloadedOthersFromUI =
+              otherProducts['UNLOADED'] as List<dynamic>;
           for (var product in unloadedOthersFromUI) {
             if (product is Map && product['productCategory'] == 'Others') {
               var productData = {
@@ -1058,7 +1072,7 @@ print("Adding stock transfer for staff type: $staffType");
               }
 
               unloadedProducts.add(productData);
-            }else if (product['productCategory'] == 'Service') {
+            } else if (product['productCategory'] == 'Service') {
               var productData = {
                 'productName': product['productName'],
                 'productCategory': 'Service',
@@ -1069,8 +1083,8 @@ print("Adding stock transfer for staff type: $staffType");
               };
 
               unloadedProducts.add(productData);
-            }
-            else if (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
+            } else if (product['productCategory'] ==
+                    'Five Gallon Filled Damage Bottle' ||
                 product['productCategory'] == 'Empty Gallon Damage Bottle') {
               var productData = {
                 'productName': product['productName'],
@@ -1095,22 +1109,22 @@ print("Adding stock transfer for staff type: $staffType");
 
       List<LoadedClass> loadedProductsWithQuantity = loadingList
           .where((product) =>
-      product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0 &&
-          !(product.productCategory?.toLowerCase() == "others" ||
-              product.subCategoryName?.toLowerCase() == "others" ||
-              (product.productCategory?.toLowerCase() == "accessories" &&
-                  product.subCategoryName?.toLowerCase() == "others")))
+              product.controller.text.isNotEmpty &&
+              int.parse(product.controller.text) > 0 &&
+              !(product.productCategory?.toLowerCase() == "others" ||
+                  product.subCategoryName?.toLowerCase() == "others" ||
+                  (product.productCategory?.toLowerCase() == "accessories" &&
+                      product.subCategoryName?.toLowerCase() == "others")))
           .toList();
 
       List<UnloadedClass> unloadedProductsWithQuantity = unloadedList
           .where((product) =>
-      product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0 &&
-          !(product.productCategory?.toLowerCase() == "others" ||
-              product.subCategoryName?.toLowerCase() == "others" ||
-              (product.productCategory?.toLowerCase() == "accessories" &&
-                  product.subCategoryName?.toLowerCase() == "others")))
+              product.controller.text.isNotEmpty &&
+              int.parse(product.controller.text) > 0 &&
+              !(product.productCategory?.toLowerCase() == "others" ||
+                  product.subCategoryName?.toLowerCase() == "others" ||
+                  (product.productCategory?.toLowerCase() == "accessories" &&
+                      product.subCategoryName?.toLowerCase() == "others")))
           .toList();
 
       for (var product in loadedProductsWithQuantity) {
@@ -1136,27 +1150,29 @@ print("Adding stock transfer for staff type: $staffType");
         };
 
         unloadedProducts.add(productData);
-
       }
 
-
-      bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text.isNotEmpty &&
-          int.tryParse(loadingFiveGallonBottleController.text) != null &&
-          int.parse(loadingFiveGallonBottleController.text) > 0) ||
+      bool hasFiveGallonLoaded = (loadingFiveGallonBottleController
+                  .text.isNotEmpty &&
+              int.tryParse(loadingFiveGallonBottleController.text) != null &&
+              int.parse(loadingFiveGallonBottleController.text) > 0) ||
           (loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
-              int.tryParse(loadedEmptyFiveGallonBottleController.text) != null &&
+              int.tryParse(loadedEmptyFiveGallonBottleController.text) !=
+                  null &&
               int.parse(loadedEmptyFiveGallonBottleController.text) > 0);
 
-      bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleController.text.isNotEmpty &&
-          int.tryParse(unloadedFiveGallonBottleController.text) != null &&
-          int.parse(unloadedFiveGallonBottleController.text) > 0) ||
+      bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleController
+                  .text.isNotEmpty &&
+              int.tryParse(unloadedFiveGallonBottleController.text) != null &&
+              int.parse(unloadedFiveGallonBottleController.text) > 0) ||
           (unloadedEmptyFiveGallonBottleController.text.isNotEmpty &&
-              int.tryParse(unloadedEmptyFiveGallonBottleController.text) != null &&
+              int.tryParse(unloadedEmptyFiveGallonBottleController.text) !=
+                  null &&
               int.parse(unloadedEmptyFiveGallonBottleController.text) > 0);
 
       bool hasLoadedItems = loadedProducts.isNotEmpty || hasFiveGallonLoaded;
-      bool hasUnloadedItems = unloadedProducts.isNotEmpty || hasFiveGallonUnloaded;
-
+      bool hasUnloadedItems =
+          unloadedProducts.isNotEmpty || hasFiveGallonUnloaded;
 
       String transferId = (hasLoadedItems && hasUnloadedItems)
           ? commonId
@@ -1168,24 +1184,31 @@ print("Adding stock transfer for staff type: $staffType");
       for (var product in unloadedProducts) {
         product['transferId'] = transferId;
       }
-    String sentOperatorId = currentStaffDetails?.staffId??'';
+      String sentOperatorId = currentStaffDetails?.staffId ?? '';
       WriteBatch batch = db.batch();
 
       if (hasLoadedItems) {
-        DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER").doc(LdocumentId);
+        DocumentReference loadedTransferRef =
+            db.collection("STOCK_TRANSFER").doc(LdocumentId);
 
         var loadedData = {
-          "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
+          "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
           "ROUTE_ID": currentStaffDetails?.staffRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": transferId,
           "ID": LdocumentId,
-          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
-          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "FILLED_FIVE_GALLON_BOTTLE":
+              int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+              int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonList.isNotEmpty
+              ? filledFiveGallonList.first.productId
+              : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.productId
+              : '',
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_NAME": currentStaffDetails?.staffName,
@@ -1203,15 +1226,17 @@ print("Adding stock transfer for staff type: $staffType");
 
         if (staffType == 'Sales Executive') {
           loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
-          loadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
-        }else{
+          loadedData["TRANSFER_TO_EXECUTIVE_ID"] =
+              _selectedExecutiveDetails?.staffId ?? '';
+        } else {
           loadedData["TRANSFER_TO_ROUTE_NUMBER"] = currentRoute;
           loadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
 
         batch.set(loadedTransferRef, loadedData);
         if (stocksDocumentId.isNotEmpty) {
-          DocumentReference stocksRef = db.collection("STOCKS")
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
               .doc(stocksDocumentId)
               .collection("STOCK_TRANSFER")
               .doc(LdocumentId);
@@ -1219,7 +1244,8 @@ print("Adding stock transfer for staff type: $staffType");
           batch.set(stocksRef, loadedData);
         }
         if (sentOperatorId.isNotEmpty) {
-          DocumentReference stocksRef = db.collection("STOCKS")
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
               .doc(sentOperatorId)
               .collection("STOCK_TRANSFER")
               .doc(LdocumentId);
@@ -1229,23 +1255,34 @@ print("Adding stock transfer for staff type: $staffType");
       }
 
       if (hasUnloadedItems) {
-        DocumentReference unloadedTransferRef = db.collection("STOCK_TRANSFER").doc(UdocumentId);
+        DocumentReference unloadedTransferRef =
+            db.collection("STOCK_TRANSFER").doc(UdocumentId);
 
         var unloadedData = {
-          "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
+          "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
           "ROUTE_ID": currentStaffDetails?.staffRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
           "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
-              (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
-              (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) > 0)
-              ? commonId : unloadedTransferId,
+                  (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) >
+                      0 ||
+                  (int.tryParse(loadedEmptyFiveGallonBottleController.text) ??
+                          0) >
+                      0)
+              ? commonId
+              : unloadedTransferId,
           "ID": UdocumentId,
-          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
-          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonList.isNotEmpty ? filledFiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "FILLED_FIVE_GALLON_BOTTLE":
+              int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+              int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE_ID": filledFiveGallonList.isNotEmpty
+              ? filledFiveGallonList.first.productId
+              : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.productId
+              : '',
           "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -1262,14 +1299,16 @@ print("Adding stock transfer for staff type: $staffType");
 
         if (staffType == 'Sales Executive') {
           unloadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
-          unloadedData["TRANSFER_TO_EXECUTIVE_ID"] = _selectedExecutiveDetails?.staffId ?? '';
-        }else{
+          unloadedData["TRANSFER_TO_EXECUTIVE_ID"] =
+              _selectedExecutiveDetails?.staffId ?? '';
+        } else {
           unloadedData["TRANSFER_TO_ROUTE_NUMBER"] = currentRoute;
           unloadedData["TRANSFER_TO_ROUTE_ID"] = selectedRouteId;
         }
         batch.set(unloadedTransferRef, unloadedData);
         if (stocksDocumentId.isNotEmpty) {
-          DocumentReference stocksRef = db.collection("STOCKS")
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
               .doc(stocksDocumentId)
               .collection("STOCK_TRANSFER")
               .doc(UdocumentId);
@@ -1277,7 +1316,8 @@ print("Adding stock transfer for staff type: $staffType");
           batch.set(stocksRef, unloadedData);
         }
         if (sentOperatorId.isNotEmpty) {
-          DocumentReference stocksRef = db.collection("STOCKS")
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
               .doc(sentOperatorId)
               .collection("STOCK_TRANSFER")
               .doc(UdocumentId);
@@ -1293,14 +1333,17 @@ print("Adding stock transfer for staff type: $staffType");
           await linkDamageItemsToTransfer(
             transferId: transferId,
             transferTo: staffType,
-            executiveId: staffType == 'Sales Executive' ? (_selectedExecutiveDetails?.staffId ?? '') : null,
+            executiveId: staffType == 'Sales Executive'
+                ? (_selectedExecutiveDetails?.staffId ?? '')
+                : null,
             routeNumber: staffType == 'Route' ? currentRoute : null,
             regionId: currentStaffDetails?.staffRegionId,
           );
           print("Linked damage items to unloaded transfer ID: $UdocumentId");
         }
         if (staffType == 'Sales Executive') {
-          await pendingStatusAddExe(_selectedExecutiveDetails?.staffId ?? '', selectedExecutive);
+          await pendingStatusAddExe(
+              _selectedExecutiveDetails?.staffId ?? '', selectedExecutive);
         } else {
           await pendingStatusAddRoute(selectedRouteId, currentRoute);
         }
@@ -1317,10 +1360,8 @@ print("Adding stock transfer for staff type: $staffType");
         await resetSelections();
         clearControllers();
 
-
         isLoadingStock = false;
         notifyListeners();
-
       } catch (e) {
         print("Batch write error: $e");
         isLoadingStock = false;
@@ -1332,6 +1373,7 @@ print("Adding stock transfer for staff type: $staffType");
       notifyListeners();
     }
   }
+
   Future<void> linkDamageItemsToTransfer({
     required String transferId,
     required String transferTo,
@@ -1346,7 +1388,8 @@ print("Adding stock transfer for staff type: $staffType");
 
       final now = DateTime.now();
       final startDate = DateTime(now.year, now.month, now.day);
-      final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final endDate =
+          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       Query damageQuery = FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
@@ -1361,9 +1404,7 @@ print("Adding stock transfer for staff type: $staffType");
         }
         damageQuery = damageQuery.where('ADDED_BY', isEqualTo: executiveId);
         print("Searching damage for Executive: $executiveId");
-
-      }
-      else {
+      } else {
         if (routeNumber == null || routeNumber.isEmpty) {
           print(" ERROR: Route number is required");
           return;
@@ -1423,15 +1464,17 @@ print("Adding stock transfer for staff type: $staffType");
 
       if (updateCount > 0) {
         await damageBatch.commit();
-        print("Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
+        print(
+            "Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
       }
-
     } catch (e) {
       print("Error linking damage items to transfer: $e");
     }
   }
+
   Future<void> resetSelections() async {
-    print("Resetting all selections: executive=$_selectedExecutive, route=$_selectedRoute");
+    print(
+        "Resetting all selections: executive=$_selectedExecutive, route=$_selectedRoute");
 
     // Clear all selection variables
     _selectedRoute = '';
@@ -1451,8 +1494,10 @@ print("Adding stock transfer for staff type: $staffType");
 
     print("After reset: executive=$_selectedExecutive, route=$_selectedRoute");
   }
+
   Future<void> resetSelectionsExe() async {
-    print("Resetting all selections: executive=$_selectedExecutive, route=$_selectedRoute");
+    print(
+        "Resetting all selections: executive=$_selectedExecutive, route=$_selectedRoute");
     _selectedExecutive = '';
     _selectedExecutiveDetails = null;
     notifyListeners();
@@ -1461,6 +1506,7 @@ print("Adding stock transfer for staff type: $staffType");
 
     print("After reset: executive=$_selectedExecutive, route=$_selectedRoute");
   }
+
   void clearControllers() {
     loadingList.forEach((product) => product.controller.clear());
     unloadedList.forEach((product) => product.controller.clear());
@@ -1477,17 +1523,13 @@ print("Adding stock transfer for staff type: $staffType");
     // _selectedExecutiveDetails = null;
     // routeController?.clear();
 
-
     if (stockTransferData != null) {
       _stockTransferData = StockTransferClass(
         fiveGallonBottle: 0,
         emptyFiveGallonBottle: 0,
         unloadedFiveGallonBottle: 0,
         unloadedEmptyFiveGallonBottle: 0,
-        otherProducts: {
-          'LOADED': [],
-          'UNLOADED': []
-        },
+        otherProducts: {'LOADED': [], 'UNLOADED': []},
       );
     }
 
@@ -1500,6 +1542,7 @@ print("Adding stock transfer for staff type: $staffType");
     // Notify listeners to refresh UI
     notifyListeners();
   }
+
   String formatDateClose(dynamic timestamp) {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
@@ -1554,8 +1597,8 @@ print("Adding stock transfer for staff type: $staffType");
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       var querySnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -1678,14 +1721,14 @@ print("Adding stock transfer for staff type: $staffType");
             }
           }
         } else if (transferType == "UNLOADED") {
-          int unloadedFiveGallon = int.tryParse(
-              docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
-          int unloadedEmptyFiveGallon = int.tryParse(
-              docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
+          int unloadedFiveGallon =
+              int.tryParse(docData["FILLED_FIVE_GALLON_BOTTLE"].toString()) ??
+                  0;
+          int unloadedEmptyFiveGallon =
+              int.tryParse(docData["EMPTY_FIVE_GALLON_BOTTLE"].toString()) ?? 0;
 
           totalUnloadedFiveGallon += unloadedFiveGallon;
           totalUnloadedEmptyFiveGallon += unloadedEmptyFiveGallon;
-
 
           // Add to UI lists
           if (unloadedFiveGallon > 0) {
@@ -1784,7 +1827,7 @@ print("Adding stock transfer for staff type: $staffType");
                   } else {
                     // FIXED: If product exists, add its quantity
                     accessoriesUnloadingList[existingProductIndex]
-                    ['quantity'] += quantity;
+                        ['quantity'] += quantity;
 
                     // Update UI unloaded list
                     for (var i = 0; i < unloadedList.length; i++) {
@@ -1984,13 +2027,15 @@ print("Adding stock transfer for staff type: $staffType");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? operatorRegionId = prefs.getString('operatorRegionId');
-      print("Starting update for route: $routeNumber, region: $operatorRegionId");
+      print(
+          "Starting update for route: $routeNumber, region: $operatorRegionId");
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -2000,7 +2045,8 @@ print("Adding stock transfer for staff type: $staffType");
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $operatorRegionId");
+      print(
+          "Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $operatorRegionId");
 
       if (querySnapshot.docs.isNotEmpty) {
         for (DocumentSnapshot doc in querySnapshot.docs) {
@@ -2014,19 +2060,23 @@ print("Adding stock transfer for staff type: $staffType");
             {
               "DAILY_CLOSING_STATUS": "Closed",
               "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
-              "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
-              "DAILY_CLOSING_UPDATED_BY_NAME": currentStaffDetails?.staffName ?? '',
+              "DAILY_CLOSING_UPDATED_BY_TYPE":
+                  currentStaffDetails?.staffJobRole ?? '',
+              "DAILY_CLOSING_UPDATED_BY_NAME":
+                  currentStaffDetails?.staffName ?? '',
             },
           );
           documentsFound++;
         }
       } else {
-        print("No documents found for route: $routeNumber, region: $operatorRegionId");
+        print(
+            "No documents found for route: $routeNumber, region: $operatorRegionId");
       }
 
       if (documentsFound > 0) {
         await batch.commit();
-        print("Batch update completed successfully for $documentsFound documents");
+        print(
+            "Batch update completed successfully for $documentsFound documents");
       } else {
         print("ℹNo documents to update, skipping batch commit");
       }
@@ -2038,17 +2088,21 @@ print("Adding stock transfer for staff type: $staffType");
     }
   }
 
-  Future<void> updateExecutiveStatus(String executiverid,) async {
+  Future<void> updateExecutiveStatus(
+    String executiverid,
+  ) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? operatorRegionId = prefs.getString('operatorRegionId');
-      print("Starting update for route: $executiverid, region: $operatorRegionId");
+      print(
+          "Starting update for route: $executiverid, region: $operatorRegionId");
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -2059,7 +2113,8 @@ print("Adding stock transfer for staff type: $staffType");
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("Found ${querySnapshot.docs.length} documents for executive: $executiverid, region: $operatorRegionId");
+      print(
+          "Found ${querySnapshot.docs.length} documents for executive: $executiverid, region: $operatorRegionId");
 
       if (querySnapshot.docs.isNotEmpty) {
         for (DocumentSnapshot doc in querySnapshot.docs) {
@@ -2069,18 +2124,21 @@ print("Adding stock transfer for staff type: $staffType");
             {
               "DAILY_CLOSING_STATUS": "Closed",
               "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
-              "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
+              "DAILY_CLOSING_UPDATED_BY_TYPE":
+                  currentStaffDetails?.staffJobRole ?? '',
             },
           );
           documentsFound++;
         }
       } else {
-        print("No documents found for executive: $executiverid, region: $operatorRegionId");
+        print(
+            "No documents found for executive: $executiverid, region: $operatorRegionId");
       }
 
       if (documentsFound > 0) {
         await batch.commit();
-        print("Batch update completed successfully for $documentsFound documents");
+        print(
+            "Batch update completed successfully for $documentsFound documents");
       } else {
         print("ℹNo documents to update, skipping batch commit");
       }
@@ -2091,8 +2149,6 @@ print("Adding stock transfer for staff type: $staffType");
       throw e;
     }
   }
-
-
 
   List<Map<String, dynamic>> fiveGallonLoadingListt = [];
   List<Map<String, dynamic>> fiveGallonUnloadingListt = [];
@@ -2111,23 +2167,23 @@ print("Adding stock transfer for staff type: $staffType");
     required List<Map<String, dynamic>> accessoriesUnloadingList,
   }) {
     this.fiveGallonLoadingListt =
-    List<Map<String, dynamic>>.from(fiveGallonLoadingList);
+        List<Map<String, dynamic>>.from(fiveGallonLoadingList);
     this.fiveGallonUnloadingListt =
-    List<Map<String, dynamic>>.from(fiveGallonUnloadingList);
+        List<Map<String, dynamic>>.from(fiveGallonUnloadingList);
 
     this.petBottlesLoadingListt =
-    List<Map<String, dynamic>>.from(petBottlesLoadingList);
+        List<Map<String, dynamic>>.from(petBottlesLoadingList);
     this.petBottlesUnloadingListt =
-    List<Map<String, dynamic>>.from(petBottlesUnloadingList);
+        List<Map<String, dynamic>>.from(petBottlesUnloadingList);
     this.accessoriesLoadingListt =
-    List<Map<String, dynamic>>.from(accessoriesLoadingList);
+        List<Map<String, dynamic>>.from(accessoriesLoadingList);
     this.accessoriesUnloadingListt =
-    List<Map<String, dynamic>>.from(accessoriesUnloadingList);
+        List<Map<String, dynamic>>.from(accessoriesUnloadingList);
 
     _originalLoadedData = {
       'fiveGallon': _calculateTotalFiveGallon(this.fiveGallonLoadingListt),
       'emptyFiveGallon':
-      _calculateTotalEmptyFiveGallon(this.fiveGallonLoadingListt),
+          _calculateTotalEmptyFiveGallon(this.fiveGallonLoadingListt),
       'petBottles': this.petBottlesLoadingListt,
       'accessories': this.accessoriesLoadingListt
     };
@@ -2135,7 +2191,7 @@ print("Adding stock transfer for staff type: $staffType");
     _originalUnloadedData = {
       'fiveGallon': _calculateTotalFiveGallon(this.fiveGallonUnloadingListt),
       'emptyFiveGallon':
-      _calculateTotalEmptyFiveGallon(this.fiveGallonUnloadingListt),
+          _calculateTotalEmptyFiveGallon(this.fiveGallonUnloadingListt),
       'petBottles': this.petBottlesUnloadingListt,
       'accessories': this.accessoriesUnloadingListt
     };
@@ -2224,8 +2280,8 @@ print("Adding stock transfer for staff type: $staffType");
   List<LoadedClass> routeLoadingList = [];
   List<UnloadedClass> routeUnloadedList = [];
 
-
-  Future<void> getStockTransferForRouteStockFromStocks(String routeNumber, String regionId) async {
+  Future<void> getStockTransferForRouteStockFromStocks(
+      String routeNumber, String regionId) async {
     try {
       _stockTransferDataForRoute = StockTransferClass(
         fiveGallonBottle: 0,
@@ -2252,7 +2308,6 @@ print("Adding stock transfer for staff type: $staffType");
       accessoriesBalanceListUIForRoute.clear();
 
       notifyListeners();
-
 
       var querySnapshot = await db
           .collection("STOCKS")
@@ -2346,13 +2401,18 @@ print("Adding stock transfer for staff type: $staffType");
 
           // Process each product
           for (var productDoc in productsSnapshot.docs) {
-            Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+            Map<String, dynamic> productData =
+                productDoc.data() as Map<String, dynamic>;
 
             // print("Product data: $productData");
 
-            String productName = productData["NAME"] ?? productData["PRODUCT_NAME"] ?? "";
-            String productCategory = productData["PRODUCT_CATEGORY_NAME"] ?? productData["CATEGORY"] ?? "";
-            String productId = productData["PRODUCT_ID"] ?? productData["ID"] ?? "";
+            String productName =
+                productData["NAME"] ?? productData["PRODUCT_NAME"] ?? "";
+            String productCategory = productData["PRODUCT_CATEGORY_NAME"] ??
+                productData["CATEGORY"] ??
+                "";
+            String productId =
+                productData["PRODUCT_ID"] ?? productData["ID"] ?? "";
             int stock = productData["STOCK"] ?? productData["QUANTITY"] ?? 0;
 
             // print("Processing product: $productName, Category: $productCategory, Stock: $stock");
@@ -2366,7 +2426,8 @@ print("Adding stock transfer for staff type: $staffType");
               if (productCategory.toLowerCase().contains("pet") ||
                   productCategory.toLowerCase().contains("bottle")) {
                 // Add to pet bottles map
-                petBottleStocks[productName] = (petBottleStocks[productName] ?? 0) + stock;
+                petBottleStocks[productName] =
+                    (petBottleStocks[productName] ?? 0) + stock;
 
                 // Add to UI loading list
                 routeLoadingList.add(LoadedClass(
@@ -2375,8 +2436,7 @@ print("Adding stock transfer for staff type: $staffType");
                     productCategory: "Pet Bottles",
                     quantity: stock,
                     transferType: "LOADED",
-                    transferId: doc.id
-                ));
+                    transferId: doc.id));
 
                 // Add to pet bottles loading list
                 petBottlesLoadingListForRoute.add({
@@ -2386,13 +2446,15 @@ print("Adding stock transfer for staff type: $staffType");
                   'transferType': 'LOADED',
                   'transferId': doc.id
                 });
-
-              } else if (productCategory.toLowerCase().contains("accessories") ||
+              } else if (productCategory
+                      .toLowerCase()
+                      .contains("accessories") ||
                   productCategory.toLowerCase().contains("dispenser") ||
                   productCategory.toLowerCase().contains("pump") ||
                   productCategory.toLowerCase().contains("stand")) {
                 // Add to accessories map
-                accessoriesStocks[productName] = (accessoriesStocks[productName] ?? 0) + stock;
+                accessoriesStocks[productName] =
+                    (accessoriesStocks[productName] ?? 0) + stock;
 
                 // Add to UI loading list
                 routeLoadingList.add(LoadedClass(
@@ -2401,8 +2463,7 @@ print("Adding stock transfer for staff type: $staffType");
                     productCategory: "Accessories",
                     quantity: stock,
                     transferType: "LOADED",
-                    transferId: doc.id
-                ));
+                    transferId: doc.id));
 
                 // Add to accessories loading list
                 accessoriesLoadingListForRoute.add({
@@ -2412,10 +2473,10 @@ print("Adding stock transfer for staff type: $staffType");
                   'transferType': 'LOADED',
                   'transferId': doc.id
                 });
-
               } else {
                 // Handle "Others" category
-                accessoriesStocks[productName] = (accessoriesStocks[productName] ?? 0) + stock;
+                accessoriesStocks[productName] =
+                    (accessoriesStocks[productName] ?? 0) + stock;
 
                 routeLoadingList.add(LoadedClass(
                     productId: productId,
@@ -2423,8 +2484,7 @@ print("Adding stock transfer for staff type: $staffType");
                     productCategory: "Others",
                     quantity: stock,
                     transferType: "LOADED",
-                    transferId: doc.id
-                ));
+                    transferId: doc.id));
 
                 accessoriesLoadingListForRoute.add({
                   'productId': productId,
@@ -2446,8 +2506,11 @@ print("Adding stock transfer for staff type: $staffType");
 
             for (var product in products) {
               if (product is Map<String, dynamic>) {
-                String productName = product["NAME"] ?? product["PRODUCT_NAME"] ?? "";
-                String productCategory = product["PRODUCT_CATEGORY_NAME"] ?? product["CATEGORY"] ?? "";
+                String productName =
+                    product["NAME"] ?? product["PRODUCT_NAME"] ?? "";
+                String productCategory = product["PRODUCT_CATEGORY_NAME"] ??
+                    product["CATEGORY"] ??
+                    "";
                 String productId = product["PRODUCT_ID"] ?? product["ID"] ?? "";
                 int stock = product["STOCK"] ?? product["QUANTITY"] ?? 0;
 
@@ -2457,10 +2520,14 @@ print("Adding stock transfer for staff type: $staffType");
                   // Process same as above...
                   if (productCategory.toLowerCase().contains("pet") ||
                       productCategory.toLowerCase().contains("bottle")) {
-                    petBottleStocks[productName] = (petBottleStocks[productName] ?? 0) + stock;
+                    petBottleStocks[productName] =
+                        (petBottleStocks[productName] ?? 0) + stock;
                     // Add to lists...
-                  } else if (productCategory.toLowerCase().contains("accessories")) {
-                    accessoriesStocks[productName] = (accessoriesStocks[productName] ?? 0) + stock;
+                  } else if (productCategory
+                      .toLowerCase()
+                      .contains("accessories")) {
+                    accessoriesStocks[productName] =
+                        (accessoriesStocks[productName] ?? 0) + stock;
                     // Add to lists...
                   }
                 }
@@ -2491,8 +2558,7 @@ print("Adding stock transfer for staff type: $staffType");
               productName: productName,
               productCategory: "Pet Bottles",
               quantity: stock,
-              transferType: "BALANCE"
-          ));
+              transferType: "BALANCE"));
         }
       });
 
@@ -2511,8 +2577,7 @@ print("Adding stock transfer for staff type: $staffType");
               productName: productName,
               productCategory: "Accessories",
               quantity: stock,
-              transferType: "BALANCE"
-          ));
+              transferType: "BALANCE"));
         }
       });
 
@@ -2554,7 +2619,6 @@ print("Adding stock transfer for staff type: $staffType");
 
       isLoading = false;
       notifyListeners();
-
     } catch (e, stackTrace) {
       isLoading = false;
       notifyListeners();
@@ -2562,7 +2626,6 @@ print("Adding stock transfer for staff type: $staffType");
       print("Stack trace: $stackTrace");
     }
   }
-
 
   bool showLoadedForRoute = true;
   bool showUnloadedForRoute = false;
@@ -2609,7 +2672,7 @@ print("Adding stock transfer for staff type: $staffType");
     _originalLoadedDataForRoute = {
       'fiveGallon': _calculateTotalFiveGallonForRoute(fiveGallonLoadingList),
       'emptyFiveGallon':
-      _calculateTotalEmptyFiveGallonForRoute(fiveGallonLoadingList),
+          _calculateTotalEmptyFiveGallonForRoute(fiveGallonLoadingList),
       'petBottles': petBottlesLoadingList,
       'accessories': accessoriesLoadingList
     };
@@ -2617,7 +2680,7 @@ print("Adding stock transfer for staff type: $staffType");
     _originalUnloadedDataForRoute = {
       'fiveGallon': _calculateTotalFiveGallonForRoute(fiveGallonUnloadingList),
       'emptyFiveGallon':
-      _calculateTotalEmptyFiveGallonForRoute(fiveGallonUnloadingList),
+          _calculateTotalEmptyFiveGallonForRoute(fiveGallonUnloadingList),
       'petBottles': petBottlesUnloadingList,
       'accessories': accessoriesUnloadingList
     };
@@ -2778,7 +2841,6 @@ print("Adding stock transfer for staff type: $staffType");
     return transferIds.toList();
   }
 
-
   Future<void> getProductsForTransfer(String transferId) async {
     try {
       // Clear existing lists
@@ -2896,37 +2958,34 @@ print("Adding stock transfer for staff type: $staffType");
 
     // Sort the list if needed
     result.sort(
-            (a, b) =>
-            (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
+        (a, b) => (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
 
     return result;
   }
 
-  Map<String, dynamic> calculateRemainingInventory(dynamic stockDetails,
+  Map<String, dynamic> calculateRemainingInventory(
+      dynamic stockDetails,
       List<Map<String, dynamic>> loadedPetBottles,
       List<Map<String, dynamic>> unloadedPetBottles,
       List<Map<String, dynamic>> loadedAccessories,
       List<Map<String, dynamic>> unloadedAccessories,
       List<Map<String, dynamic>> loadedOthers,
       List<Map<String, dynamic>> unloadedOthers,
-      [List<Map<String, dynamic>>? unloadedDamage]
-      ) {
+      [List<Map<String, dynamic>>? unloadedDamage]) {
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
 
     int emptyBottlesRemaining = (stockDetails.emptyFiveGallonBottle ?? 0) -
         (stockDetails.unloadedEmptyFiveGallonBottle ?? 0);
 
-
     List<Map<String, dynamic>> remainingPetBottles =
-    calculateProductRemaining(loadedPetBottles, unloadedPetBottles);
-
+        calculateProductRemaining(loadedPetBottles, unloadedPetBottles);
 
     List<Map<String, dynamic>> remainingAccessories =
-    calculateProductRemaining(loadedAccessories, unloadedAccessories);
+        calculateProductRemaining(loadedAccessories, unloadedAccessories);
 
     List<Map<String, dynamic>> remainingOthers =
-    calculateProductRemaining(loadedOthers, unloadedOthers);
+        calculateProductRemaining(loadedOthers, unloadedOthers);
     List<Map<String, dynamic>> remainingDamage = unloadedDamage ?? [];
 
     return {
@@ -2947,7 +3006,8 @@ print("Adding stock transfer for staff type: $staffType");
 
   // home screen route salseExecutive status count fetch.....
 
-  Future<Map<String, int>> getStatusCounts({bool isExecutiveView = false}) async {
+  Future<Map<String, int>> getStatusCounts(
+      {bool isExecutiveView = false}) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? operatorRegionId = prefs.getString('operatorRegionId');
@@ -2977,7 +3037,6 @@ print("Adding stock transfer for staff type: $staffType");
         total++;
         String status = doc.get("DAILY_CLOSING_STATUS") ?? "";
 
-
         // print("Document ID: ${doc.id}, DAILY_CLOSING_STATUS: $status");
 
         if (status == "Pending") {
@@ -3004,7 +3063,6 @@ print("Adding stock transfer for staff type: $staffType");
       };
     }
   }
-
 
   Future<String> _fetchExecutiveStatus(String executiveName) async {
     try {
@@ -3082,7 +3140,6 @@ print("Adding stock transfer for staff type: $staffType");
         }
       }
 
-
       if (isApprovedByDriver) {
         return "Pending";
       } else {
@@ -3093,7 +3150,6 @@ print("Adding stock transfer for staff type: $staffType");
           String docStatus = doc.data()["DAILY_CLOSING_STATUS"] ?? "";
           return docStatus == firstStatus;
         });
-
 
         return allSameStatus ? firstStatus : "";
       }
@@ -3133,8 +3189,8 @@ print("Adding stock transfer for staff type: $staffType");
         String addedDate = '';
         if (data['ADDED_TIME'] != null) {
           if (data['ADDED_TIME'] is Timestamp) {
-            addedDate = DateFormat('dd-MM-yyyy').format(
-                (data['ADDED_TIME'] as Timestamp).toDate());
+            addedDate = DateFormat('dd-MM-yyyy')
+                .format((data['ADDED_TIME'] as Timestamp).toDate());
           } else if (data['ADDED_TIME'] is String) {
             addedDate = data['ADDED_TIME'];
           }
@@ -3144,13 +3200,13 @@ print("Adding stock transfer for staff type: $staffType");
 
         if (data['VACATION_FROM'] != null &&
             data['VACATION_FROM'] is Timestamp) {
-          vacationFrom = DateFormat('dd-MM-yyyy').format(
-              (data['VACATION_FROM'] as Timestamp).toDate());
+          vacationFrom = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_FROM'] as Timestamp).toDate());
         }
 
         if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
-          vacationTo = DateFormat('dd-MM-yyyy').format(
-              (data['VACATION_TO'] as Timestamp).toDate());
+          vacationTo = DateFormat('dd-MM-yyyy')
+              .format((data['VACATION_TO'] as Timestamp).toDate());
         }
 // In SalesManagerMainProvider
         final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
@@ -3178,7 +3234,6 @@ print("Adding stock transfer for staff type: $staffType");
           vacationFrom,
           vacationTo,
           (data['CREDIT_LIMIT'] ?? 0).toDouble(),
-
         );
 
         loginStoreOperatorList.add(operator);
@@ -3198,8 +3253,8 @@ print("Adding stock transfer for staff type: $staffType");
             .where('STATUS', isEqualTo: "ACTIVE")
             .get();
 
-        print("Found ${salesExecSnapshot.docs
-                .length} executives for region $region");
+        print(
+            "Found ${salesExecSnapshot.docs.length} executives for region $region");
 
         List<StaffDetailsClass> salesExecs = [];
 
@@ -3208,8 +3263,8 @@ print("Adding stock transfer for staff type: $staffType");
           String addedDate = '';
           if (data['ADDED_TIME'] != null) {
             if (data['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy').format(
-                  (data['ADDED_TIME'] as Timestamp).toDate());
+              addedDate = DateFormat('dd-MM-yyyy')
+                  .format((data['ADDED_TIME'] as Timestamp).toDate());
             } else if (data['ADDED_TIME'] is String) {
               addedDate = data['ADDED_TIME'];
             }
@@ -3219,15 +3274,14 @@ print("Adding stock transfer for staff type: $staffType");
 
           if (data['VACATION_FROM'] != null &&
               data['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy').format(
-                (data['VACATION_FROM'] as Timestamp).toDate());
+            vacationFrom = DateFormat('dd-MM-yyyy')
+                .format((data['VACATION_FROM'] as Timestamp).toDate());
           }
 
           if (data['VACATION_TO'] != null && data['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy').format(
-                (data['VACATION_TO'] as Timestamp).toDate());
+            vacationTo = DateFormat('dd-MM-yyyy')
+                .format((data['VACATION_TO'] as Timestamp).toDate());
           }
-
 
           final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
           salesExecs.add(StaffDetailsClass(
@@ -3277,7 +3331,8 @@ print("Adding stock transfer for staff type: $staffType");
       String? staffImage = prefs.getString('staffImage');
       String? staffId = prefs.getString('staffId');
       List<String>? savedStaffRoute = prefs.getStringList('staffRoute') ?? [];
-      List<String>? savedStaffRouteId = prefs.getStringList('staffRouteId') ?? [];
+      List<String>? savedStaffRouteId =
+          prefs.getStringList('staffRouteId') ?? [];
 
       print("Saved Phone: $savedPhone");
       print("Saved Region ID: $savedRegionId");
@@ -3320,10 +3375,10 @@ print("Adding stock transfer for staff type: $staffType");
     }
   }
 
-  Future<bool> checkStoreOperatorExists(BuildContext context,
-      String phoneNumber) async {
+  Future<bool> checkStoreOperatorExists(
+      BuildContext context, String phoneNumber) async {
     final authValue =
-    Provider.of<AuthProviderForStoreOperator>(context, listen: false);
+        Provider.of<AuthProviderForStoreOperator>(context, listen: false);
     String enteredPhoneNumber = phoneNumber;
     //authValue.mobileController.text.trim();
 
@@ -3441,10 +3496,9 @@ print("Adding stock transfer for staff type: $staffType");
     List<Map<String, dynamic>> unloadedPetBottles = [];
     List<Map<String, dynamic>> unloadedAccessories = [];
 
-
     if (stockTransferData?.otherProducts != null) {
       Map<String, dynamic> otherProducts =
-      stockTransferData!.otherProducts as Map<String, dynamic>;
+          stockTransferData!.otherProducts as Map<String, dynamic>;
 
       // Extract LOADED products
       if (otherProducts.containsKey('LOADED')) {
@@ -3464,7 +3518,7 @@ print("Adding stock transfer for staff type: $staffType");
       // Extract UNLOADED products
       if (otherProducts.containsKey('UNLOADED')) {
         List<dynamic> unloadedProducts =
-        otherProducts['UNLOADED'] as List<dynamic>;
+            otherProducts['UNLOADED'] as List<dynamic>;
         for (var product in unloadedProducts) {
           if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
@@ -3490,8 +3544,8 @@ print("Adding stock transfer for staff type: $staffType");
     // Update quantities for previously loaded products
     for (var bottle in loadedPetBottles) {
       var matchingItem = loadingList.firstWhere(
-            (item) =>
-        item.productName == bottle['productName'] &&
+        (item) =>
+            item.productName == bottle['productName'] &&
             item.productCategory == 'Pet Bottles',
         orElse: () => loadingList.first,
       );
@@ -3500,8 +3554,8 @@ print("Adding stock transfer for staff type: $staffType");
 
     for (var accessory in loadedAccessories) {
       var matchingItem = loadingList.firstWhere(
-            (item) =>
-        item.productName == accessory['productName'] &&
+        (item) =>
+            item.productName == accessory['productName'] &&
             item.productCategory == 'Accessories',
         orElse: () => loadingList.first,
       );
@@ -3511,8 +3565,8 @@ print("Adding stock transfer for staff type: $staffType");
     // Update quantities for previously unloaded products
     for (var bottle in unloadedPetBottles) {
       var matchingItem = unloadedList.firstWhere(
-            (item) =>
-        item.productName == bottle['productName'] &&
+        (item) =>
+            item.productName == bottle['productName'] &&
             item.productCategory == 'Pet Bottles',
         orElse: () => unloadedList.first,
       );
@@ -3521,8 +3575,8 @@ print("Adding stock transfer for staff type: $staffType");
 
     for (var accessory in unloadedAccessories) {
       var matchingItem = unloadedList.firstWhere(
-            (item) =>
-        item.productName == accessory['productName'] &&
+        (item) =>
+            item.productName == accessory['productName'] &&
             item.productCategory == 'Accessories',
         orElse: () => unloadedList.first,
       );
@@ -3702,54 +3756,56 @@ print("Adding stock transfer for staff type: $staffType");
 
       notificationList.clear();
 
-      db.collection("NOTIFICATIONS")
+      db
+          .collection("NOTIFICATIONS")
           .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"])
           .where("NOTIFICATION_REGION_ID", arrayContainsAny: [regionId])
           .snapshots()
           .listen((snapshot) {
-        try {
-          List<NotificationModel> newList = [];
-          int unseenCount = 0;
+            try {
+              List<NotificationModel> newList = [];
+              int unseenCount = 0;
 
-          for (var doc in snapshot.docs) {
-            final data = doc.data();
+              for (var doc in snapshot.docs) {
+                final data = doc.data();
 
-            final regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
-            if (!regions.contains(regionId)) continue;
+                final regions =
+                    List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+                if (!regions.contains(regionId)) continue;
 
-            final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
-              newList.add(
-                NotificationModel(
-                  doc.id,
-                  data["NOTIFICATION_TITLE"] ?? "",
-                  data["NOTIFICATION_DESCRIPTION"] ?? "",
-                  (data["NOTIFICATION_TIME"] as Timestamp?)?.toDate() ?? DateTime.now(),
-                  ['fg'],
-                ),
-              );
+                final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
+                newList.add(
+                  NotificationModel(
+                    doc.id,
+                    data["NOTIFICATION_TITLE"] ?? "",
+                    data["NOTIFICATION_DESCRIPTION"] ?? "",
+                    (data["NOTIFICATION_TIME"] as Timestamp?)?.toDate() ??
+                        DateTime.now(),
+                    ['fg'],
+                  ),
+                );
 
-              if (!viewedBy.contains(userId)) {
-                unseenCount++;
+                if (!viewedBy.contains(userId)) {
+                  unseenCount++;
+                }
               }
-          }
 
-          newList.sort((a, b) => b.time!.compareTo(a.time!));
+              newList.sort((a, b) => b.time!.compareTo(a.time!));
 
-          notificationList = newList;
-          notificationCount = unseenCount;
+              notificationList = newList;
+              notificationCount = unseenCount;
 
-          notifyListeners();
-        } catch (e, st) {
-          print("Error processing notifications: $e");
-          print(st);
-        }
-      });
+              notifyListeners();
+            } catch (e, st) {
+              print("Error processing notifications: $e");
+              print(st);
+            }
+          });
     } catch (e, st) {
       print("Error setting up notification listener: $e");
       print(st);
     }
   }
-
 
   Future<void> markAllNotificationsAsViewed() async {
     final prefs = await SharedPreferences.getInstance();
@@ -3771,14 +3827,14 @@ print("Adding stock transfer for staff type: $staffType");
       for (var doc in querySnapshot.docs) {
         final data = doc.data();
         final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
-        final regionIds = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+        final regionIds =
+            List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
         if (!regionIds.contains(regionId)) continue;
         if (viewedBy.contains(userId)) continue;
 
         await doc.reference.update({
           "VIEWED_BY": FieldValue.arrayUnion([userId])
         });
-
       }
       notificationCount = 0;
       notifyListeners();
@@ -3786,9 +3842,6 @@ print("Adding stock transfer for staff type: $staffType");
       print("error marking notifications: $e");
     }
   }
-
-
-
 
   /// Transfer Log Pending AND Aproved ...........
 
@@ -3800,7 +3853,6 @@ print("Adding stock transfer for staff type: $staffType");
 
   bool get isLoadingTransferData => _isLoadingTransferData;
 
-
   Future<void> getPendingData() async {
     print("Fetching pending data...");
     if (_isLoadingTransferData) return;
@@ -3811,14 +3863,13 @@ print("Adding stock transfer for staff type: $staffType");
     unloadedOnlyPendingList.clear();
     loadedAndUnloadedPendingList.clear();
 
-
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add( Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate =
+        firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
@@ -3833,7 +3884,7 @@ print("Adding stock transfer for staff type: $staffType");
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =
-      TransferModel.fromJson(doc.data() as Map<String, dynamic>);
+          TransferModel.fromJson(doc.data() as Map<String, dynamic>);
 
       if (transfer.transferType == "LOADED") {
         if (unloadedItems.containsKey(transfer.transferId)) {
@@ -3869,7 +3920,6 @@ print("Adding stock transfer for staff type: $staffType");
   List<TransferModel> loadedAndUnloadedApprovedList = [];
   bool isLoadingApproved = false;
   Future<void> getApprovedData() async {
-
     isLoadingApproved = true;
     notifyListeners();
     loadedOnlyApprovedList.clear();
@@ -3880,8 +3930,8 @@ print("Adding stock transfer for staff type: $staffType");
 
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(
-        const Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate =
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
@@ -3894,13 +3944,13 @@ print("Adding stock transfer for staff type: $staffType");
 
     for (var doc in snapshot.docs) {
       TransferModel transfer =
-      TransferModel.fromJson(doc.data() as Map<String, dynamic>);
+          TransferModel.fromJson(doc.data() as Map<String, dynamic>);
 
       if (transfer.transferType == "LOADED") {
         if (unloadedItems.containsKey(transfer.transferId)) {
           loadedAndUnloadedApprovedList.add(transfer);
-          loadedAndUnloadedApprovedList.add(
-              unloadedItems[transfer.transferId]!);
+          loadedAndUnloadedApprovedList
+              .add(unloadedItems[transfer.transferId]!);
 
           unloadedItems.remove(transfer.transferId);
         } else {
@@ -3944,7 +3994,8 @@ print("Adding stock transfer for staff type: $staffType");
 
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    DateTime endDate =
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     try {
       QuerySnapshot snapshot = await FirebaseFirestore.instance
@@ -3957,13 +4008,15 @@ print("Adding stock transfer for staff type: $staffType");
           .get();
 
       for (var doc in snapshot.docs) {
-        TransferModel transfer = TransferModel.fromJson(doc.data() as Map<String, dynamic>);
+        TransferModel transfer =
+            TransferModel.fromJson(doc.data() as Map<String, dynamic>);
 
         if (transfer.transferType == "LOADED") {
           if (unloadedItems.containsKey(transfer.transferId)) {
             // Found matching unloaded
             loadedAndUnloadedRejectedList.add(transfer);
-            loadedAndUnloadedRejectedList.add(unloadedItems[transfer.transferId]!);
+            loadedAndUnloadedRejectedList
+                .add(unloadedItems[transfer.transferId]!);
             unloadedItems.remove(transfer.transferId);
           } else {
             loadedItems[transfer.transferId!] = transfer;
@@ -3971,7 +4024,8 @@ print("Adding stock transfer for staff type: $staffType");
         } else if (transfer.transferType == "UNLOADED") {
           if (loadedItems.containsKey(transfer.transferId)) {
             // Found matching loaded
-            loadedAndUnloadedRejectedList.add(loadedItems[transfer.transferId]!);
+            loadedAndUnloadedRejectedList
+                .add(loadedItems[transfer.transferId]!);
             loadedAndUnloadedRejectedList.add(transfer);
             loadedItems.remove(transfer.transferId);
           } else {
@@ -3989,7 +4043,6 @@ print("Adding stock transfer for staff type: $staffType");
     isLoadingRejected = false;
     notifyListeners();
   }
-
 
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {
@@ -4009,16 +4062,17 @@ print("Adding stock transfer for staff type: $staffType");
 
 // controllers ........
   TextEditingController loadingFiveGallonBottleController =
-  TextEditingController();
-  TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
+      TextEditingController();
+  TextEditingController loadedEmptyFiveGallonBottleController =
+      TextEditingController();
   TextEditingController othersValue = TextEditingController();
   TextEditingController othersSub = TextEditingController();
 
 // Unloaded Controllers
   TextEditingController unloadedFiveGallonBottleController =
-  TextEditingController();
+      TextEditingController();
   TextEditingController unloadedEmptyFiveGallonBottleController =
-  TextEditingController();
+      TextEditingController();
 
   /// For Reports.................
 
@@ -4043,10 +4097,11 @@ print("Adding stock transfer for staff type: $staffType");
 
     notifyListeners();
   }
+
   Future<void> getAllProductsNameForReport() async {
     try {
       final productData =
-      await FirebaseFirestore.instance.collection("PRODUCTS").get();
+          await FirebaseFirestore.instance.collection("PRODUCTS").get();
       Set<String> uniqueProductNames = {};
 
       for (var doc in productData.docs) {
@@ -4081,7 +4136,6 @@ print("Adding stock transfer for staff type: $staffType");
   // String selectedOptionForReport = 'Routes';
   //
 
-
   /// Report function...................
 
   List<List<String>> tableData = [];
@@ -4104,11 +4158,10 @@ print("Adding stock transfer for staff type: $staffType");
           .collection("STAFF_DETAILS")
           .orderBy("STAFF_NAME")
           .where("STAFF_REGION_ID",
-          isEqualTo: currentStaffDetails?.staffRegionId)
+              isEqualTo: currentStaffDetails?.staffRegionId)
           .get();
       print(
-          "Fetching sales executives for region: ${currentStaffDetails
-              ?.staffRegionId}");
+          "Fetching sales executives for region: ${currentStaffDetails?.staffRegionId}");
 
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
@@ -4129,12 +4182,11 @@ print("Adding stock transfer for staff type: $staffType");
     }
   }
 
-
   // Get assigned routes from Firebase
   Future<void> getAssignedRoutesForReport() async {
     try {
       final routeData =
-      await FirebaseFirestore.instance.collection("ROUTES").get();
+          await FirebaseFirestore.instance.collection("ROUTES").get();
       Set<String> uniqueRoutes = {};
 
       String currentOperatorId = currentStaffDetails?.staffId ?? '';
@@ -4175,7 +4227,7 @@ print("Adding stock transfer for staff type: $staffType");
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> userData =
-        querySnapshot.docs.first.data() as Map<String, dynamic>;
+            querySnapshot.docs.first.data() as Map<String, dynamic>;
 
         await saveUserDataToPrefs(
             userData['staffId'], userData['staffName'], userData['staffPhone']);
@@ -4189,8 +4241,8 @@ print("Adding stock transfer for staff type: $staffType");
     }
   }
 
-  Future<void> saveUserDataToPrefs(String staffId, String staffName,
-      String staffPhone) async {
+  Future<void> saveUserDataToPrefs(
+      String staffId, String staffName, String staffPhone) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
     await prefs.setBool('isLoggedIn', true);
@@ -4210,7 +4262,6 @@ print("Adding stock transfer for staff type: $staffType");
       'userPhone': prefs.getString('userPhone'),
     };
   }
-
 
   List<Map<String, dynamic>> specialOrderItems = [];
   List<SpecialOrderModelClass> specialOrderList = [];
@@ -4290,7 +4341,8 @@ print("Adding stock transfer for staff type: $staffType");
 
       final now = DateTime.now();
       final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final endOfDay =
+          startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       final querySnapshot = await db
           .collection("SPECIAL_ORDER_REQUEST")
@@ -4315,13 +4367,13 @@ print("Adding stock transfer for staff type: $staffType");
           });
         }
 
-
-        final otherProducts = List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
+        final otherProducts =
+            List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
         final mappedProducts = otherProducts.map((p) => {
-          'label': p['productName'],
-          'count': p['quantity'],
-          'icons': 'assets/manual pump.png'
-        });
+              'label': p['productName'],
+              'count': p['quantity'],
+              'icons': 'assets/manual pump.png'
+            });
 
         specialOrderItems.addAll(mappedProducts);
       }
@@ -4353,14 +4405,16 @@ print("Adding stock transfer for staff type: $staffType");
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
       print("regionid $regionId");
       print("route $routeNumber");
 
-      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+      QuerySnapshot querySnapshot = await db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
@@ -4372,7 +4426,8 @@ print("Adding stock transfer for staff type: $staffType");
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+          totalFilledDamage +=
+              (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
         }
 
         if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
@@ -4388,7 +4443,6 @@ print("Adding stock transfer for staff type: $staffType");
 
       print("total damage $totalDamagedBottles");
 
-
       await getStockTransferDamageSum(routeNumber);
 
       notifyListeners();
@@ -4403,12 +4457,14 @@ print("Adding stock transfer for staff type: $staffType");
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
 
-      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+      QuerySnapshot querySnapshot = await db
+          .collection("STOCK_TRANSFER")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
@@ -4425,12 +4481,16 @@ print("Adding stock transfer for staff type: $staffType");
             List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
 
             for (var product in otherProducts) {
-              Map<String, dynamic> productData = product as Map<String, dynamic>;
+              Map<String, dynamic> productData =
+                  product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
-                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
+              if (productData['productCategory'] ==
+                      "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] ==
+                      "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
-                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                  _stockTransferDamageSum +=
+                      (productData['quantity'] as num).toInt();
                 }
               }
             }
@@ -4439,19 +4499,18 @@ print("Adding stock transfer for staff type: $staffType");
         _finalDamagedCount = _totalDamagedCount - _stockTransferDamageSum;
       } else {
         _finalDamagedCount = _totalDamagedCount;
-        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
+        print(
+            "No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
       }
 
       print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
       print("Original Damage Count: $_totalDamagedCount");
       print("Final Damage Count: $_finalDamagedCount");
-
     } catch (e) {
       print("Error fetching stock transfer damage data: $e");
       _finalDamagedCount = _totalDamagedCount;
     }
   }
-
 
   Future<void> getStockTransferDamageSumExe(String executiveId) async {
     try {
@@ -4459,9 +4518,11 @@ print("Adding stock transfer for staff type: $staffType");
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
-      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+      QuerySnapshot querySnapshot = await db
+          .collection("STOCK_TRANSFER")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
@@ -4477,12 +4538,16 @@ print("Adding stock transfer for staff type: $staffType");
             List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
 
             for (var product in otherProducts) {
-              Map<String, dynamic> productData = product as Map<String, dynamic>;
+              Map<String, dynamic> productData =
+                  product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
-                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
+              if (productData['productCategory'] ==
+                      "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] ==
+                      "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
-                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                  _stockTransferDamageSum +=
+                      (productData['quantity'] as num).toInt();
                 }
               }
             }
@@ -4491,20 +4556,18 @@ print("Adding stock transfer for staff type: $staffType");
         _finalDamagedCount = _totalDamagedCount - _stockTransferDamageSum;
       } else {
         _finalDamagedCount = _totalDamagedCount;
-        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
+        print(
+            "No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
       }
 
       print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
       print("Original Damage Count: $_totalDamagedCount");
       print("Final Damage Count: $_finalDamagedCount");
-
     } catch (e) {
       print("Error fetching stock transfer damage data: $e");
       _finalDamagedCount = _totalDamagedCount;
     }
   }
-
-
 
   Future<void> fetchDamageDataForOperatorExe(String executiveId) async {
     try {
@@ -4513,15 +4576,15 @@ print("Adding stock transfer for staff type: $staffType");
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
-
-      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+      QuerySnapshot querySnapshot = await db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ADDED_BY", isEqualTo: executiveId)
           .get();
-
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -4536,21 +4599,17 @@ print("Adding stock transfer for staff type: $staffType");
         }
       }
 
-
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
-
 
       _totalFilledDamage = totalFilledDamage;
       _totalEmptyDamage = totalEmptyDamage;
       _totalDamagedCount = totalDamagedBottles;
-     await getStockTransferDamageSumExe(executiveId);
+      await getStockTransferDamageSumExe(executiveId);
       notifyListeners();
     } catch (e) {
       print("Error fetching damage data for operator: $e");
     }
-
   }
-
 
   List<Map<String, dynamic>> shortageItems = [];
   List<Map<String, dynamic>> excessItems = [];
@@ -4566,7 +4625,8 @@ print("Adding stock transfer for staff type: $staffType");
 
       final now = DateTime.now();
       final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final endOfDay =
+          startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
@@ -4580,12 +4640,13 @@ print("Adding stock transfer for staff type: $staffType");
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final type = data['TYPE'] ?? "Excess";
-        final products = List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
+        final products =
+            List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
 
         final mappedProducts = products.map((p) => {
-          'name': p['productName'],
-          'count': p['quantity'],
-        });
+              'name': p['productName'],
+              'count': p['quantity'],
+            });
 
         if (type == "Shortage") {
           shortageItems.addAll(mappedProducts);
@@ -4595,7 +4656,6 @@ print("Adding stock transfer for staff type: $staffType");
       }
 
       shortageItems.addAll(excessItems);
-
     } catch (error) {
       print("Error fetching excess/shortage data: $error");
     } finally {
@@ -4658,8 +4718,7 @@ print("Adding stock transfer for staff type: $staffType");
 
   Future<void> getExcessShortageDataExe(String executiveId) async {
     try {
-
-      print("route........"+executiveId);
+      print("route........" + executiveId);
       isLoadingExcessShortage = true;
       notifyListeners();
 
@@ -4668,8 +4727,8 @@ print("Adding stock transfer for staff type: $staffType");
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       final db = FirebaseFirestore.instance;
       QuerySnapshot querySnapshot = await db
@@ -4764,30 +4823,26 @@ print("Adding stock transfer for staff type: $staffType");
   Future<List<StockTransferClass>> getTransferReport() async {
     List<StockTransferClass> stockTransfers = [];
     try {
-      DateTime startDate = DateTime(
-          _fromDateForReport.year,
-          _fromDateForReport.month,
-          _fromDateForReport.day,
-          0, 0, 0
-      );
+      DateTime startDate = DateTime(_fromDateForReport.year,
+          _fromDateForReport.month, _fromDateForReport.day, 0, 0, 0);
 
-      DateTime endDate = DateTime(
-          _toDateForReport.year,
-          _toDateForReport.month,
-          _toDateForReport.day,
-          23, 59, 59
-      );
-
+      DateTime endDate = DateTime(_toDateForReport.year, _toDateForReport.month,
+          _toDateForReport.day, 23, 59, 59);
 
       Timestamp startTimestamp = Timestamp.fromDate(startDate);
       Timestamp endTimestamp = Timestamp.fromDate(endDate);
 
-
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: currentStaffDetails?.staffRegionId)
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Store Operator","Driver","Sales Executive"]);
-      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_BY_TYPE', whereIn: [
+        "Store Manager",
+        "Store Operator",
+        "Driver",
+        "Sales Executive"
+      ]);
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
           .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
           .where('TRANSFER_STATUS', isLessThanOrEqualTo: 'Approved');
 
@@ -4798,10 +4853,11 @@ print("Adding stock transfer for staff type: $staffType");
         StockTransferClass transfer = StockTransferClass(
           transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
           executiveName: data['SALES_EXECUTIVE_NAME'],
-          routeNumber: data['ROUTE_NUMBER'] != null ?
-          (data['ROUTE_NUMBER'] is List ?
-          (data['ROUTE_NUMBER'] as List).join(', ') :
-          data['ROUTE_NUMBER'].toString()) : '',
+          routeNumber: data['ROUTE_NUMBER'] != null
+              ? (data['ROUTE_NUMBER'] is List
+                  ? (data['ROUTE_NUMBER'] as List).join(', ')
+                  : data['ROUTE_NUMBER'].toString())
+              : '',
           regionName: data['REGION_NAME'],
           regionId: data['REGION_ID'],
           transferType: data['TRANSFER_TYPE'],
@@ -4835,7 +4891,6 @@ print("Adding stock transfer for staff type: $staffType");
     return stockTransfers;
   }
 
-
   List<List<String>> prepareRouteData(List<StockTransferClass> transfers) {
     List<List<String>> rows = [];
     for (var transfer in transfers) {
@@ -4844,13 +4899,14 @@ print("Adding stock transfer for staff type: $staffType");
               transfer.routeNumber == selectedRouteForReport ||
               transfer.transferToRouteNumber == selectedRouteForReport)) {
         final date = transfer.addedDate != null
-            ? DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
+            ? DateFormat('dd/MM/yyyy')
+                .format(DateTime.parse(transfer.addedDate!))
             : '';
         final time = transfer.addedDate != null
             ? DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!))
             : '';
         final routeName = transfer.transferToRouteNumber != null &&
-            transfer.transferToRouteNumber!.isNotEmpty
+                transfer.transferToRouteNumber!.isNotEmpty
             ? " ${transfer.transferToRouteNumber}"
             : " ${transfer.routeNumber ?? ''}";
 
@@ -4890,7 +4946,8 @@ print("Adding stock transfer for staff type: $staffType");
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products =
+                transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -4938,7 +4995,8 @@ print("Adding stock transfer for staff type: $staffType");
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products =
+                transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -4967,11 +5025,12 @@ print("Adding stock transfer for staff type: $staffType");
           (selectedExecutiveForStock.isEmpty ||
               transfer.executiveName == selectedExecutiveForStock)) {
         final date = transfer.addedDate != null
-            ?
-        DateFormat('dd/MM/yyyy').format(DateTime.parse(transfer.addedDate!))
+            ? DateFormat('dd/MM/yyyy')
+                .format(DateTime.parse(transfer.addedDate!))
             : '';
-        final time = transfer.addedDate != null ?
-        DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!)) : '';
+        final time = transfer.addedDate != null
+            ? DateFormat('hh:mm a').format(DateTime.parse(transfer.addedDate!))
+            : '';
 
         String loadedValue = "0";
         String unloadedValue = "0";
@@ -4992,7 +5051,6 @@ print("Adding stock transfer for staff type: $staffType");
             }
           }
 
-
           if (transfer.emptyFiveGallonBottle != null &&
               transfer.emptyFiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty ||
@@ -5008,11 +5066,10 @@ print("Adding stock transfer for staff type: $staffType");
             }
           }
 
-
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer
-                .otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products =
+                transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -5027,8 +5084,7 @@ print("Adding stock transfer for staff type: $staffType");
               }
             }
           }
-        }
-        else if (transfer.transferType == "UNLOADED") {
+        } else if (transfer.transferType == "UNLOADED") {
           if (transfer.fiveGallonBottle != null &&
               transfer.fiveGallonBottle! > 0) {
             if (selectedProduct.isEmpty ||
@@ -5061,8 +5117,8 @@ print("Adding stock transfer for staff type: $staffType");
 
           if (transfer.otherProducts != null &&
               transfer.otherProducts?['OTHER_PRODUCTS'] != null) {
-            List<dynamic> products = transfer
-                .otherProducts?['OTHER_PRODUCTS'] ?? [];
+            List<dynamic> products =
+                transfer.otherProducts?['OTHER_PRODUCTS'] ?? [];
             for (var product in products) {
               if (selectedProduct.isEmpty ||
                   selectedProduct == product['productName']) {
@@ -5110,9 +5166,11 @@ print("Adding stock transfer for staff type: $staffType");
     notifyListeners();
   }
 
-  Future<void> selectDateForReport(BuildContext context,
-      DateTime initialDate,
-      Function(DateTime) onDateSelected,) async {
+  Future<void> selectDateForReport(
+    BuildContext context,
+    DateTime initialDate,
+    Function(DateTime) onDateSelected,
+  ) async {
     final DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -5147,9 +5205,11 @@ print("Adding stock transfer for staff type: $staffType");
   //   notifyListeners();
   // }
   Future<void> loadRoutesForRegionForReport(String regionName) async {
-    final List<RouteModel> routeModels = await getRouteNumbersByRegion(regionName);
+    final List<RouteModel> routeModels =
+        await getRouteNumbersByRegion(regionName);
 
-    assignedRoutesForReport = routeModels.map((route) => route.routeNo).toList();
+    assignedRoutesForReport =
+        routeModels.map((route) => route.routeNo).toList();
 
     if (assignedRoutesForReport.isEmpty) {
       assignedRoutesForReport = ['No routes found for your region'];
@@ -5157,6 +5217,7 @@ print("Adding stock transfer for staff type: $staffType");
 
     notifyListeners();
   }
+
   List<String> assignedRoutesForReportt = ['Sales Executive', 'Routes'];
   String selectedOptionForReport = 'Routes';
 
@@ -5170,7 +5231,6 @@ print("Adding stock transfer for staff type: $staffType");
       });
     }
   }
-
 
   Future<void> loadProductNames() async {
     try {
@@ -5192,7 +5252,6 @@ print("Adding stock transfer for staff type: $staffType");
         }
       }
 
-
       if (fiveGallonProductName.isNotEmpty) {
         selectedProduct = fiveGallonProductName;
         productController.text = fiveGallonProductName;
@@ -5203,7 +5262,6 @@ print("Adding stock transfer for staff type: $staffType");
       print('Error loading product names: $e');
     }
   }
-
 
   /// Stock transfer new Design and functions ................
   Set<String> _expandedItems = {};
@@ -5230,11 +5288,7 @@ print("Adding stock transfer for staff type: $staffType");
     notifyListeners();
   }
 
-
-
-
-
-/// fetch daily closing report for route.................
+  /// fetch daily closing report for route.................
 
   int totalLoadedCount = 0;
   int totalEmptyCount = 0;
@@ -5258,7 +5312,9 @@ print("Adding stock transfer for staff type: $staffType");
 
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
-  Future<void> fetchDailyFinalClosingCounts({required String routeNumber,}) async {
+  Future<void> fetchDailyFinalClosingCounts({
+    required String routeNumber,
+  }) async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -5304,27 +5360,32 @@ print("Adding stock transfer for staff type: $staffType");
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
         .where("FROM", isEqualTo: "SALESMAN_REPLACE")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
-    customerDamage = customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+    customerDamage =
+        customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ??
+            0;
 
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
     final customerSnapshot = await FirebaseFirestore.instance
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where("ROUTE_NUMBER",isEqualTo: routeNumber)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
         .where("RECENTLY_ADDED", isEqualTo: "YES")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .count()
         .get();
@@ -5334,8 +5395,10 @@ print("Adding stock transfer for staff type: $staffType");
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       if (data['FROM']?.toString() != "SALESMAN_REPLACE") {
-        final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-        final emptyVal = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        final filled =
+            int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        final emptyVal =
+            int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
         damaged += filled + emptyVal;
       }
     }
@@ -5344,7 +5407,8 @@ print("Adding stock transfer for staff type: $staffType");
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
@@ -5377,38 +5441,44 @@ print("Adding stock transfer for staff type: $staffType");
       }
     }
 
-
     final salesSnapshot = await db
         .collection('BILLS')
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER'])
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+        .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
     for (var doc in salesSnapshot.docs) {
       final data = doc.data();
-      final bottles = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final bottles =
+          int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
       sales += bottles;
-      final cancelFoc = int.tryParse(data['CANCEL_FOC_BOTTLES']?.toString() ?? '0') ?? 0;
+      final cancelFoc =
+          int.tryParse(data['CANCEL_FOC_BOTTLES']?.toString() ?? '0') ?? 0;
       cancelFocBottle += cancelFoc;
     }
 
     final agreementSnapshot = await FirebaseFirestore.instance
         .collection('SERVICE_AGREEMENTS')
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-        .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER","SALESMAN"])
+        .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER", "SALESMAN"])
         .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
-      final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+      final fiveGallonBottle =
+          data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
@@ -5450,28 +5520,29 @@ print("Adding stock transfer for staff type: $staffType");
     damagedCount = damaged;
     shortageCount = shortage;
     excessCount = excess;
-    totalSalesCount=sales;
-    newAgreementCount=newAgreement;
+    totalSalesCount = sales;
+    newAgreementCount = newAgreement;
     depositBottlesCount = depositBottles;
-    extraAgreementCount=extraAgreement;
-    returnAgreementCount=returnAgreement;
-    cancelAgreementCount=cancelAgreement;
-    lostAgreementCount=lostAgreement;
-    totalEmptybottleCount=emptybottle;
+    extraAgreementCount = extraAgreement;
+    returnAgreementCount = returnAgreement;
+    cancelAgreementCount = cancelAgreement;
+    lostAgreementCount = lostAgreement;
+    totalEmptybottleCount = emptybottle;
     newCustomerCount = customerCount!;
-
 
     isLoadingDailyClosingRoute = false;
     notifyListeners();
   }
 
-
-  Future<void> fetchDailyFinalClosingCountsExecutive({required String executiveId,}) async {
+  Future<void> fetchDailyFinalClosingCountsExecutive({
+    required String executiveId,
+  }) async {
     isLoadingDailyClosingRoute = true;
     notifyListeners();
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? operatorRegionId = prefs.getString('operatorRegionId');
-    print("Starting update for executive: $executiveId, region: $operatorRegionId");
+    print(
+        "Starting update for executive: $executiveId, region: $operatorRegionId");
 
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
@@ -5511,16 +5582,20 @@ print("Adding stock transfer for staff type: $staffType");
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executiveId)
         .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
-    customerDamage = customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
+    customerDamage =
+        customerDamageSnapshot.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ??
+            0;
 
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executiveId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
@@ -5528,7 +5603,8 @@ print("Adding stock transfer for staff type: $staffType");
         .collection('CUSTOMERS')
         .where("ADDED_BY_ID", isEqualTo: executiveId)
         .where("RECENTLY_ADDED", isEqualTo: "YES")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .count()
         .get();
@@ -5538,8 +5614,10 @@ print("Adding stock transfer for staff type: $staffType");
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       if (data['FROM']?.toString() != "SALES_EXECUTIVE_REPLACE") {
-        final filled = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
-        final emptyVal = int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        final filled =
+            int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+        final emptyVal =
+            int.tryParse(data['EMPTY_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
         damaged += filled + emptyVal;
       }
     }
@@ -5548,7 +5626,8 @@ print("Adding stock transfer for staff type: $staffType");
         .collection('SHORTAGE_OR_EXCESS')
         .where('ADDED_BY', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
@@ -5587,13 +5666,16 @@ print("Adding stock transfer for staff type: $staffType");
         .where('ADDED_BY_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
     for (var doc in salesSnapshot.docs) {
       final data = doc.data();
-      final bottles = int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
+      final bottles =
+          int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE'].toString()) ?? 0;
       sales += bottles;
     }
 
@@ -5601,14 +5683,17 @@ print("Adding stock transfer for staff type: $staffType");
         .collection('SERVICE_AGREEMENTS')
         .where('ADDED_BY_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_BY_DATE',
+            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
     for (var doc in agreementSnapshot.docs) {
       final data = doc.data();
       final type = data['AGREEMENT_TYPE']?.toString().toUpperCase() ?? '';
-      final fiveGallonBottle = data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+      final fiveGallonBottle =
+          data['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
       final totalCount = (fiveGallonBottle?['TOTAL_COUNT'] is num)
           ? (fiveGallonBottle!['TOTAL_COUNT'] as num).toInt()
           : 0;
@@ -5640,21 +5725,19 @@ print("Adding stock transfer for staff type: $staffType");
       }
     }
 
-
-
     totalLoadedCount = loaded;
     totalEmptyCount = empty;
     damagedCount = damaged;
     shortageCount = shortage;
     excessCount = excess;
-    totalSalesCount=sales;
-    newAgreementCount=newAgreement;
+    totalSalesCount = sales;
+    newAgreementCount = newAgreement;
     depositBottlesCount = depositBottles;
-    extraAgreementCount=extraAgreement;
-    returnAgreementCount=returnAgreement;
-    cancelAgreementCount=cancelAgreement;
-    lostAgreementCount=lostAgreement;
-    totalEmptybottleCount=emptybottle;
+    extraAgreementCount = extraAgreement;
+    returnAgreementCount = returnAgreement;
+    cancelAgreementCount = cancelAgreement;
+    lostAgreementCount = lostAgreement;
+    totalEmptybottleCount = emptybottle;
     newCustomerCount = customerCount!;
 
     print("Total Loaded: $totalLoadedCount");
@@ -5668,7 +5751,11 @@ print("Adding stock transfer for staff type: $staffType");
     notifyListeners();
   }
 
-  Future<void> fetchDailyFinalProductsDetails({String? routeNumber, String? executiveId, required String regionId,}) async {
+  Future<void> fetchDailyFinalProductsDetails({
+    String? routeNumber,
+    String? executiveId,
+    required String regionId,
+  }) async {
     print("Regeionid for closing report" + regionId);
     if (routeNumber != null) print("route" + routeNumber);
     if (executiveId != null) print("executiveId" + executiveId);
@@ -5693,7 +5780,8 @@ print("Adding stock transfer for staff type: $staffType");
     query = query
         .where('REGION_ID', isEqualTo: regionId)
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
     final snapshot = await query.get();
@@ -5705,13 +5793,16 @@ print("Adding stock transfer for staff type: $staffType");
         final List<dynamic> products = data['OTHER_PRODUCTS'];
 
         for (var item in products) {
-          final productName = item['productName']?.toString().trim().toUpperCase() ?? 'UNKNOWN';
-          final transferType = item['transferType']?.toString().trim().toUpperCase() ?? '';
+          final productName =
+              item['productName']?.toString().trim().toUpperCase() ?? 'UNKNOWN';
+          final transferType =
+              item['transferType']?.toString().trim().toUpperCase() ?? '';
           final quantityStr = item['quantity']?.toString() ?? '0';
           final quantity = int.tryParse(quantityStr) ?? 0;
 
           if (quantity == 0) {
-            debugPrint("Invalid or zero quantity: $quantityStr for product $productName");
+            debugPrint(
+                "Invalid or zero quantity: $quantityStr for product $productName");
           }
 
           if (transferType == 'LOADED') {
@@ -5856,7 +5947,8 @@ print("Adding stock transfer for staff type: $staffType");
   //     print("Error fetching stock transfer data: $e");
   //   }
   // }
-  Future<void> fetchAllStockTransferData({String? routeNumber, String? executiveId}) async {
+  Future<void> fetchAllStockTransferData(
+      {String? routeNumber, String? executiveId}) async {
     _isLoadingStockTransfer = true;
     notifyListeners();
 
@@ -5876,13 +5968,17 @@ print("Adding stock transfer for staff type: $staffType");
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: operatorRegionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_DATE',
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       if (executiveId != null) {
-        baseQuery = baseQuery.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
+        baseQuery =
+            baseQuery.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
       } else if (routeNumber != null) {
-        baseQuery = baseQuery.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber);
+        baseQuery =
+            baseQuery.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber);
       }
 
       final snapshot = await baseQuery.get();
@@ -5911,8 +6007,10 @@ print("Adding stock transfer for staff type: $staffType");
             .collection('STOCK_TRANSFER')
             .where('ADDED_BY', isEqualTo: executiveId)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_DATE',
+                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
             .get();
 
         for (var doc in extraSnapshot.docs) {
@@ -5934,8 +6032,10 @@ print("Adding stock transfer for staff type: $staffType");
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: operatorRegionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_DATE',
+                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
             .get();
 
         for (var doc in extraSnapshot.docs) {
@@ -5973,6 +6073,7 @@ print("Adding stock transfer for staff type: $staffType");
     _isLoadingStockTransfer = false;
     notifyListeners();
   }
+
   void _calculateAllCounts() {
     totalLoadedCount = 0;
     totalEmptyCount = 0;
@@ -5985,15 +6086,19 @@ print("Adding stock transfer for staff type: $staffType");
       totalEmptybottleCount += transfer.unloadedEmptyFiveGallonBottle ?? 0;
     }
   }
-  int getProductCountFromTransfer(StockTransferClassForReport transfer, String productName, String transferType) {
-    if (productName.toUpperCase() == "FILLED FIVE GALLON BOTTLE" || productName.toUpperCase() == "FILLED 5 GALLON") {
+
+  int getProductCountFromTransfer(StockTransferClassForReport transfer,
+      String productName, String transferType) {
+    if (productName.toUpperCase() == "FILLED FIVE GALLON BOTTLE" ||
+        productName.toUpperCase() == "FILLED 5 GALLON") {
       if (transferType.toUpperCase() == 'LOADED') {
         return transfer.fiveGallonBottle ?? 0;
       } else if (transferType.toUpperCase() == 'UNLOADED') {
         return transfer.fiveGallonBottle ?? 0;
       }
     }
-    if (productName.toUpperCase() == "EMPTY FIVE GALLON BOTTLE" || productName.toUpperCase() == "EMPTY 5 GALLON") {
+    if (productName.toUpperCase() == "EMPTY FIVE GALLON BOTTLE" ||
+        productName.toUpperCase() == "EMPTY 5 GALLON") {
       if (transferType.toUpperCase() == 'LOADED') {
         return transfer.emptyFiveGallonBottle ?? 0;
       } else if (transferType.toUpperCase() == 'UNLOADED') {
@@ -6001,13 +6106,17 @@ print("Adding stock transfer for staff type: $staffType");
       }
     }
     if (transfer.otherProducts != null) {
-      final products = transfer.otherProducts!['OTHER_PRODUCTS'] as List<dynamic>?;
+      final products =
+          transfer.otherProducts!['OTHER_PRODUCTS'] as List<dynamic>?;
       if (products != null) {
         for (var product in products) {
-          final pName = product['productName']?.toString().trim().toUpperCase() ?? '';
-          final pTransferType = product['transferType']?.toString().trim().toUpperCase() ?? '';
+          final pName =
+              product['productName']?.toString().trim().toUpperCase() ?? '';
+          final pTransferType =
+              product['transferType']?.toString().trim().toUpperCase() ?? '';
 
-          if (pName == productName.toUpperCase() && pTransferType == transferType.toUpperCase()) {
+          if (pName == productName.toUpperCase() &&
+              pTransferType == transferType.toUpperCase()) {
             return int.tryParse(product['quantity'].toString()) ?? 0;
           }
         }
@@ -6016,17 +6125,25 @@ print("Adding stock transfer for staff type: $staffType");
 
     return 0;
   }
+
   int getLoadedProductCount(String productName, int documentIndex) {
     if (documentIndex >= loadedTransfers.length) return 0;
-    return getProductCountFromTransfer(loadedTransfers[documentIndex], productName, 'LOADED');
+    return getProductCountFromTransfer(
+        loadedTransfers[documentIndex], productName, 'LOADED');
   }
+
   int getUnloadedProductCount(String productName, int documentIndex) {
     if (documentIndex >= unloadedTransfers.length) return 0;
-    return getProductCountFromTransfer(unloadedTransfers[documentIndex], productName, 'UNLOADED');
+    return getProductCountFromTransfer(
+        unloadedTransfers[documentIndex], productName, 'UNLOADED');
   }
+
   int getTotalProductCount(String productName, String transferType) {
     int total = 0;
-    List<StockTransferClassForReport> transfers = transferType.toUpperCase() == 'LOADED' ? loadedTransfers : unloadedTransfers;
+    List<StockTransferClassForReport> transfers =
+        transferType.toUpperCase() == 'LOADED'
+            ? loadedTransfers
+            : unloadedTransfers;
 
     for (var transfer in transfers) {
       total += getProductCountFromTransfer(transfer, productName, transferType);
@@ -6035,11 +6152,12 @@ print("Adding stock transfer for staff type: $staffType");
     return total;
   }
 
- /// fetch today sales.....
+  /// fetch today sales.....
 
   List<Map<String, dynamic>> salesDataList = [];
 
-  Future<void> fetchSalesData({String? routeNumber, String? executiveId}) async {
+  Future<void> fetchSalesData(
+      {String? routeNumber, String? executiveId}) async {
     try {
       print("started..........................");
       salesDataList.clear();
@@ -6057,15 +6175,17 @@ print("Adding stock transfer for staff type: $staffType");
       } else if (routeNumber != null) {
         query = query
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN','DRIVER']);
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']);
       }
 
       query = query
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_BY_DATE',
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DATE',
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
 
       final snapshot = await query.get();
 
@@ -6085,37 +6205,43 @@ print("Adding stock transfer for staff type: $staffType");
         final double waterPrice = (data["CUSTOMER_PRICE"] ?? 0).toDouble();
         final String taxCategory = (data["TAX_CATEGORY"] ?? "").toString();
         final double fiveGallonVat =
-        (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
-
+            (data["FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
 
         final int netFilled = filled - coupon;
         // double waterLineAmount = netFilled * waterPrice;
-        double waterLineAmount = (taxCategory == "EXCLUDING" && fiveGallonVat > 0)
-            ? fiveGallonVat
-            : netFilled * waterPrice;
+        double waterLineAmount =
+            (taxCategory == "EXCLUDING" && fiveGallonVat > 0)
+                ? fiveGallonVat
+                : netFilled * waterPrice;
 
 // Total = paid + foc + mfoc all under one entry
         final int totalWaterQty = netFilled + foc + mfoc;
 
         if (totalWaterQty > 0 || filled > 0) {
-          productData.putIfAbsent("Filled Five Gallon Bottle", () => {
-            'totalQuantity': 0,
-            'facilityQuantity': 0,
-            'normalQuantity': 0,
-            'totalAmount': 0.0,
-          });
+          productData.putIfAbsent(
+              "Filled Five Gallon Bottle",
+              () => {
+                    'totalQuantity': 0,
+                    'facilityQuantity': 0,
+                    'normalQuantity': 0,
+                    'totalAmount': 0.0,
+                  });
 
           // Total = paid + free
-          productData["Filled Five Gallon Bottle"]!['totalQuantity'] += totalWaterQty;
+          productData["Filled Five Gallon Bottle"]!['totalQuantity'] +=
+              totalWaterQty;
 
           // Normal = paid bottles only
-          productData["Filled Five Gallon Bottle"]!['normalQuantity'] += netFilled;
+          productData["Filled Five Gallon Bottle"]!['normalQuantity'] +=
+              netFilled;
 
           // Facility = foc + mfoc (free bottles)
-          productData["Filled Five Gallon Bottle"]!['facilityQuantity'] += (foc + mfoc);
+          productData["Filled Five Gallon Bottle"]!['facilityQuantity'] +=
+              (foc + mfoc);
 
           // Amount = only paid bottles
-          productData["Filled Five Gallon Bottle"]!['totalAmount'] += waterLineAmount;
+          productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
+              waterLineAmount;
         }
 
 // Coupon bottles — add count + amount back into same entry
@@ -6126,26 +6252,31 @@ print("Adding stock transfer for staff type: $staffType");
 
           for (var couponEntry in couponDetailsList) {
             if (couponEntry is Map<String, dynamic>) {
-              final int redeemedCount = (couponEntry["redeemed_count"] ?? 0) as int;
-              final double couponEntryAmount = (couponEntry["total_amount"] ?? 0).toDouble();
+              final int redeemedCount =
+                  (couponEntry["redeemed_count"] ?? 0) as int;
+              final double couponEntryAmount =
+                  (couponEntry["total_amount"] ?? 0).toDouble();
 
               if (redeemedCount <= 0) continue;
 
-              productData.putIfAbsent("Filled Five Gallon Bottle", () => {
-                'totalQuantity': 0,
-                'facilityQuantity': 0,
-                'normalQuantity': 0,
-                'totalAmount': 0.0,
-              });
+              productData.putIfAbsent(
+                  "Filled Five Gallon Bottle",
+                  () => {
+                        'totalQuantity': 0,
+                        'facilityQuantity': 0,
+                        'normalQuantity': 0,
+                        'totalAmount': 0.0,
+                      });
 
-              productData["Filled Five Gallon Bottle"]!['totalQuantity'] += redeemedCount;
-              productData["Filled Five Gallon Bottle"]!['normalQuantity'] += redeemedCount;
-              productData["Filled Five Gallon Bottle"]!['totalAmount'] += couponEntryAmount;
+              productData["Filled Five Gallon Bottle"]!['totalQuantity'] +=
+                  redeemedCount;
+              productData["Filled Five Gallon Bottle"]!['normalQuantity'] +=
+                  redeemedCount;
+              productData["Filled Five Gallon Bottle"]!['totalAmount'] +=
+                  couponEntryAmount;
             }
           }
         }
-
-
 
         // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
         //   int totalCount = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt();
@@ -6168,9 +6299,9 @@ print("Adding stock transfer for staff type: $staffType");
             if (value is Map<String, dynamic>) {
               String? type = value['AGREEMENT_TYPE']?.toString();
               final double vatAmount =
-              (value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
+                  (value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0).toDouble();
               final String taxCategory =
-              (data["TAX_CATEGORY"] ?? "").toString();
+                  (data["TAX_CATEGORY"] ?? "").toString();
               if (type == 'NEW' || type == 'EXTRA' || type == 'NIL') {
                 String productName = value['NAME']?.toString().trim() ?? key;
                 int quantity = value['QUANTITY'] ?? 0;
@@ -6178,17 +6309,21 @@ print("Adding stock transfer for staff type: $staffType");
                 double price = (value['PRICE'] ?? 0).toDouble();
                 final int petfoc = (value["FOC_QUANTITY"] ?? 0).toInt();
                 if (quantity > 0) {
-                  productData.putIfAbsent(productName, () => {
-                    'totalQuantity': 0,
-                    'facilityQuantity': 0,
-                    'normalQuantity': 0,
-                    'totalAmount': 0.0,
-                  });
+                  productData.putIfAbsent(
+                      productName,
+                      () => {
+                            'totalQuantity': 0,
+                            'facilityQuantity': 0,
+                            'normalQuantity': 0,
+                            'totalAmount': 0.0,
+                          });
                   // Total count
-                  productData[productName]!['totalQuantity'] += (quantity + petfoc);
+                  productData[productName]!['totalQuantity'] +=
+                      (quantity + petfoc);
                   double itemTotal = 0.0;
                   if (plan == "Facility") {
-                    productData[productName]!['facilityQuantity'] += (quantity + petfoc);
+                    productData[productName]!['facilityQuantity'] +=
+                        (quantity + petfoc);
                     itemTotal = 0.0;
                   } else {
                     productData[productName]!['normalQuantity'] += quantity;
@@ -6217,11 +6352,14 @@ print("Adding stock transfer for staff type: $staffType");
               String name = couponValue['NAME']?.toString() ?? couponKey;
               int quantity = couponValue['QUANTITY'] ?? 0;
 
-              if (name.contains("J Coupon- 28+Cooler") || name.contains("U Coupon Cooler - 11")) {
+              if (name.contains("J Coupon- 28+Cooler") ||
+                  name.contains("U Coupon Cooler - 11")) {
                 productQuantities["Fresh Hot & Cool Dispenser"] =
-                    (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) + quantity;
+                    (productQuantities["Fresh Hot & Cool Dispenser"] ?? 0) +
+                        quantity;
 
-                print("COUPON SALE - $name: $quantity added to Fresh Hot & Cool Dispenser");
+                print(
+                    "COUPON SALE - $name: $quantity added to Fresh Hot & Cool Dispenser");
               }
             }
           });
@@ -6244,23 +6382,27 @@ print("Adding stock transfer for staff type: $staffType");
           'totalAmount': value['totalAmount'],
         });
       });
-      salesDataList.sort((a, b) => a['productName'].compareTo(b['productName']));
+      salesDataList
+          .sort((a, b) => a['productName'].compareTo(b['productName']));
 
       notifyListeners();
     } catch (e) {
       print("Error fetching sales data: $e");
     }
   }
+
   int getSalesQuantity(String productName) {
     final product = salesDataList.firstWhere(
-          (item) => item['productName'] == productName,
+      (item) => item['productName'] == productName,
       orElse: () => {'quantity': 0},
     );
     return product['quantity'] ?? 0;
   }
 
-
-  Future<void> fetchDailyFinalProductsDetailsExecutive({required String executiveId, required String regionId,}) async {
+  Future<void> fetchDailyFinalProductsDetailsExecutive({
+    required String executiveId,
+    required String regionId,
+  }) async {
     dailyProductSummaryList.clear();
 
     final now = DateTime.now();
@@ -6274,7 +6416,8 @@ print("Adding stock transfer for staff type: $staffType");
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: regionId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
         .get();
 
@@ -6285,13 +6428,16 @@ print("Adding stock transfer for staff type: $staffType");
         final List<dynamic> products = data['OTHER_PRODUCTS'];
 
         for (var item in products) {
-          final productName = item['productName']?.toString().trim().toUpperCase() ?? 'UNKNOWN';
-          final transferType = item['transferType']?.toString().trim().toUpperCase() ?? '';
+          final productName =
+              item['productName']?.toString().trim().toUpperCase() ?? 'UNKNOWN';
+          final transferType =
+              item['transferType']?.toString().trim().toUpperCase() ?? '';
           final quantityStr = item['quantity']?.toString() ?? '0';
           final quantity = int.tryParse(quantityStr) ?? 0;
 
           if (quantity == 0) {
-            debugPrint("Invalid or zero quantity: $quantityStr for product $productName");
+            debugPrint(
+                "Invalid or zero quantity: $quantityStr for product $productName");
           }
 
           if (transferType == 'LOADED') {
@@ -6321,10 +6467,6 @@ print("Adding stock transfer for staff type: $staffType");
     notifyListeners();
   }
 
-
-
-
-
   DriverStock? _currentDriverStock;
   DriverStock? get currentDriverStock => _currentDriverStock;
 
@@ -6334,14 +6476,14 @@ print("Adding stock transfer for staff type: $staffType");
   List<ProductStock> serviceStockList = [];
   int totalFilledCount = 0;
   int totalEmptyCountt = 0;
-  Future<bool> fetchRouteStocks(String routeId,String routeNumber) async {
+  Future<bool> fetchRouteStocks(String routeId, String routeNumber) async {
     petBottleStockList.clear();
     accessoryStockList.clear();
     otherStockList.clear();
     serviceStockList.clear();
     totalFilledCount = 0;
     totalEmptyCountt = 0;
-print("kksksksksks");
+    print("kksksksksks");
     if (routeId.isEmpty) {
       print("Error: Route ID empty");
       return false;
@@ -6382,13 +6524,16 @@ print("kksksksksks");
       for (var productDoc in productsSnapshot.docs) {
         print("Product doc: $productDoc");
         try {
-          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+          Map<String, dynamic> productData =
+              productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+          String productName =
+              productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
-          print("Product: $productName | Category: $categoryName | Stock: $stock");
+          print(
+              "Product: $productName | Category: $categoryName | Stock: $stock");
           ProductStock product = ProductStock.fromMap(productData);
 
           switch (categoryName) {
@@ -6437,7 +6582,6 @@ print("kksksksksks");
       serviceStockList = serviceStockList;
       notifyListeners();
       return true;
-
     } catch (e, stackTrace) {
       print("Fetch error: $e");
       print("StackTrace: $stackTrace");
@@ -6445,17 +6589,23 @@ print("kksksksksks");
     }
   }
 
-
   /// not able to dailyclosing with out stock clearing .......
-  Future<bool> checkStockValidation(DbProviderForStoreOperator provider, String routeNumber,String routeid) async {
+  Future<bool> checkStockValidation(DbProviderForStoreOperator provider,
+      String routeNumber, String routeid) async {
     await provider.fetchRouteStocks(routeid, routeNumber);
-    bool hasPetBottleStock = provider.petBottleStockList.any((product) => product.stock > 0);
-    bool hasAccessoryStock = provider.accessoryStockList.any((product) => product.stock > 0);
-    bool hasOtherStock = provider.otherStockList.any((product) => product.stock > 0);
-    bool hasFiveGallonStock = provider.totalFilledCount > 0 || provider.totalEmptyCountt > 0;
-    return hasPetBottleStock || hasAccessoryStock || hasOtherStock || hasFiveGallonStock;
+    bool hasPetBottleStock =
+        provider.petBottleStockList.any((product) => product.stock > 0);
+    bool hasAccessoryStock =
+        provider.accessoryStockList.any((product) => product.stock > 0);
+    bool hasOtherStock =
+        provider.otherStockList.any((product) => product.stock > 0);
+    bool hasFiveGallonStock =
+        provider.totalFilledCount > 0 || provider.totalEmptyCountt > 0;
+    return hasPetBottleStock ||
+        hasAccessoryStock ||
+        hasOtherStock ||
+        hasFiveGallonStock;
   }
-
 
   List<ProductStock> petBottleStockListExe = [];
   List<ProductStock> accessoryStockListExe = [];
@@ -6489,7 +6639,8 @@ print("kksksksksks");
       print("Total documents found: ${stockSnapshot.docs.length}");
 
       if (stockSnapshot.docs.isEmpty) {
-        print("No Sales Executive found for REGION_ID: $regionId and TYPE_ID: $staffId");
+        print(
+            "No Sales Executive found for REGION_ID: $regionId and TYPE_ID: $staffId");
         return false;
       }
 
@@ -6514,13 +6665,16 @@ print("kksksksksks");
 
       for (var productDoc in productsSnapshot.docs) {
         try {
-          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+          Map<String, dynamic> productData =
+              productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+          String productName =
+              productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
-          print("Product: $productName | Category: $categoryName | Stock: $stock");
+          print(
+              "Product: $productName | Category: $categoryName | Stock: $stock");
           ProductStock product = ProductStock.fromMap(productData);
 
           switch (categoryName) {
@@ -6683,7 +6837,7 @@ print("kksksksksks");
 
   /// Approvel pending update funciton ..
 
-/// route
+  /// route
   Future<void> addApprovalStatusForRoute(String routeId, String route) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -6698,13 +6852,16 @@ print("kksksksksks");
       // Today's date range
       DateTime now = DateTime.now();
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_ROUTE_ID", isEqualTo: routeId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .where("STATUS", isEqualTo: "Pending")
           .get();
 
@@ -6721,15 +6878,16 @@ print("kksksksksks");
           "STATUS": "Closed",
         });
 
-        print("Route approval status updated for existing document: $existingDocId");
+        print(
+            "Route approval status updated for existing document: $existingDocId");
       } else {
         print("No pending document found for route $routeId today.");
       }
-
     } catch (e) {
       print("Error updating approval status for route: $e");
     }
   }
+
   Future<void> pendingStatusAddRoute(String routeId, String route) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -6741,20 +6899,23 @@ print("kksksksksks");
 
       final db = FirebaseFirestore.instance;
 
-
       DateTime now = DateTime.now();
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_ROUTE_ID", isEqualTo: routeId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       if (existingEntries.docs.isNotEmpty) {
-        print("Daily closing entry already exists for route $route today. Skipping...");
+        print(
+            "Daily closing entry already exists for route $route today. Skipping...");
         return;
       }
 
@@ -6775,9 +6936,7 @@ print("kksksksksks");
 
       await docRef.set(data, SetOptions(merge: true));
       print("Daily closing entry added successfully for route: $route");
-
-    } catch (e) {
-    }
+    } catch (e) {}
   }
 
   /// executive
@@ -6793,13 +6952,16 @@ print("kksksksksks");
       final db = FirebaseFirestore.instance;
       DateTime now = DateTime.now();
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .where("STATUS", isEqualTo: "Pending")
           .get();
 
@@ -6816,15 +6978,16 @@ print("kksksksksks");
           "STATUS": "Closed",
         });
 
-        print("Executive approval status updated for existing document: $existingDocId");
+        print(
+            "Executive approval status updated for existing document: $existingDocId");
       } else {
         print("No pending document found for executive $exeId today.");
       }
-
     } catch (e) {
       print("Error updating approval status for executive: $e");
     }
   }
+
   Future<void> pendingStatusAddExe(String exeId, String exeName) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -6838,17 +7001,21 @@ print("kksksksksks");
 
       DateTime now = DateTime.now();
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       if (existingEntries.docs.isNotEmpty) {
-        print("Daily closing entry already exists for executive $exeId today. Skipping...");
+        print(
+            "Daily closing entry already exists for executive $exeId today. Skipping...");
         return;
       }
       final docRef = db.collection("DAILY_CLOSING").doc(id);
@@ -6872,12 +7039,11 @@ print("kksksksksks");
     }
   }
 
-
-
   Map<String, bool> hasShownStockWarning = {};
   Timer? stockCheckTimer;
 // Bottle stock checking function
-  Future<void> checkBottleStockRealTime(String bottleType, String enteredQuantity, BuildContext context) async {
+  Future<void> checkBottleStockRealTime(
+      String bottleType, String enteredQuantity, BuildContext context) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? operatorRegionId = prefs.getString('operatorRegionId');
@@ -6887,9 +7053,7 @@ print("kksksksksks");
         return;
       }
 
-      if (enteredQuantity.isEmpty || enteredQuantity
-          .trim()
-          .isEmpty) {
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) {
         return;
       }
 
@@ -6897,7 +7061,6 @@ print("kksksksksks");
       if (requestedQuantity <= 0) {
         return;
       }
-
 
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -6916,9 +7079,8 @@ print("kksksksksks");
           .doc(warehouseId)
           .get();
 
-      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<
-          String,
-          dynamic>?;
+      Map<String, dynamic>? warehouseData =
+          warehouseDoc.data() as Map<String, dynamic>?;
 
       int currentStock = 0;
       String bottleName = "";
@@ -6943,9 +7105,9 @@ print("kksksksksks");
             SnackBar(
               content: Text(
                 "Bottle Stock Warning!\n"
-                    "Item: $bottleName\n"
-                    "Current Stock: $currentStock\n"
-                    "Requested Quantity: $requestedQuantity\n",
+                "Item: $bottleName\n"
+                "Current Stock: $currentStock\n"
+                "Requested Quantity: $requestedQuantity\n",
                 // "Shortage: ${requestedQuantity - currentStock}",
                 style: TextStyle(fontSize: 14),
               ),
@@ -6964,9 +7126,9 @@ print("kksksksksks");
     }
   }
 
-
-/// Real-time stock checking function
-  Future<void> checkProductStockRealTime(String productId, String productName, String enteredQuantity, BuildContext context) async {
+  /// Real-time stock checking function
+  Future<void> checkProductStockRealTime(String productId, String productName,
+      String enteredQuantity, BuildContext context) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? operatorRegionId = prefs.getString('operatorRegionId');
@@ -6975,9 +7137,7 @@ print("kksksksksks");
         return;
       }
 
-      if (enteredQuantity.isEmpty || enteredQuantity
-          .trim()
-          .isEmpty) {
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) {
         return;
       }
 
@@ -7006,8 +7166,8 @@ print("kksksksksks");
           .get();
 
       if (productQuery.docs.isNotEmpty) {
-        Map<String, dynamic> productData = productQuery.docs.first
-            .data() as Map<String, dynamic>;
+        Map<String, dynamic> productData =
+            productQuery.docs.first.data() as Map<String, dynamic>;
         int currentStock = productData["STOCK"] ?? 0;
 
         if (currentStock < requestedQuantity) {
@@ -7021,9 +7181,9 @@ print("kksksksksks");
               SnackBar(
                 content: Text(
                   "Stock Warning!\n"
-                      "Product: $productName\n"
-                      "Current Stock: $currentStock\n"
-                      "Requested Quantity: $requestedQuantity\n",
+                  "Product: $productName\n"
+                  "Current Stock: $currentStock\n"
+                  "Requested Quantity: $requestedQuantity\n",
                   // "Shortage: ${requestedQuantity - currentStock}",
                   style: TextStyle(fontSize: 14),
                 ),
@@ -7103,8 +7263,8 @@ print("kksksksksks");
       }
 
       DocumentSnapshot correctStockDoc = stockSnapshot.docs.first;
-print(correctStockDoc.id);
-print("correctStockDoc.id");
+      print(correctStockDoc.id);
+      print("correctStockDoc.id");
       QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
           .doc(correctStockDoc.id)
@@ -7132,11 +7292,14 @@ print("correctStockDoc.id");
 
       for (var productDoc in productsSnapshot.docs) {
         try {
-          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+          Map<String, dynamic> productData =
+              productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String subCategoryName = productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+          String subCategoryName =
+              productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
+          String productName =
+              productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           totalProductsProcessed++;
@@ -7175,12 +7338,12 @@ print("correctStockDoc.id");
 
             default:
               otherStockList.add(product);
-              print("Unknown category '$categoryName' - Added to Others: $productName (Stock: $stock)");
+              print(
+                  "Unknown category '$categoryName' - Added to Others: $productName (Stock: $stock)");
               break;
           }
 
           _populateUnloadedFields(product, categoryName, subCategoryName);
-
         } catch (e) {
           print("Product processing error: $e");
           continue;
@@ -7206,7 +7369,6 @@ print("correctStockDoc.id");
       }
 
       return true;
-
     } catch (e, stackTrace) {
       print("Fetch current stocks error: $e");
       print("StackTrace: $stackTrace");
@@ -7214,16 +7376,19 @@ print("correctStockDoc.id");
     }
   }
 
-  Future<void> fetchAndApplyDamageData(String typeId, String typeName, String staffType) async {
+  Future<void> fetchAndApplyDamageData(
+      String typeId, String typeName, String staffType) async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
 
-      Query query = db.collection("MARK_DAMAGE")
+      Query query = db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("UNLOADED", isEqualTo: "NO")
@@ -7252,7 +7417,8 @@ print("correctStockDoc.id");
           int quantity = (damageItem['quantity'] ?? 0) as int;
 
           if (productId.isNotEmpty) {
-            damageQuantityMap[productId] = (damageQuantityMap[productId] ?? 0) + quantity;
+            damageQuantityMap[productId] =
+                (damageQuantityMap[productId] ?? 0) + quantity;
           }
         }
       }
@@ -7260,23 +7426,25 @@ print("correctStockDoc.id");
       for (var item in unloadedList) {
         if (item.productCategory == "Five Gallon Filled Damage Bottle" ||
             item.productCategory == "Empty Gallon Damage Bottle") {
-
-          item.controller.text = damageQuantityMap[item.productId]?.toString() ?? "0";
+          item.controller.text =
+              damageQuantityMap[item.productId]?.toString() ?? "0";
 
           if (damageQuantityMap.containsKey(item.productId)) {
-            print("Applied damage for ${item.productName} (${item.productId}): ${damageQuantityMap[item.productId]}");
+            print(
+                "Applied damage for ${item.productName} (${item.productId}): ${damageQuantityMap[item.productId]}");
           }
         }
       }
 
       notifyListeners();
-      print("Damage data applied successfully. Total unique damaged products: ${damageQuantityMap.length}");
-
+      print(
+          "Damage data applied successfully. Total unique damaged products: ${damageQuantityMap.length}");
     } catch (e, stackTrace) {
       print("Error fetching damage data: $e");
       print("StackTrace: $stackTrace");
     }
   }
+
   // Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
   //   try {
   //     DateTime day = DateTime.now();
@@ -7331,16 +7499,19 @@ print("correctStockDoc.id");
   //     print("StackTrace: $stackTrace");
   //   }
   // }
-  Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
+  Future<void> fetchSalesmanReplaceDamage(
+      String typeId, String typeName, String staffType) async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
 
-      Query salesmanQuery = db.collection("MARK_DAMAGE")
+      Query salesmanQuery = db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
@@ -7348,14 +7519,16 @@ print("correctStockDoc.id");
           .where("FROM", isEqualTo: "SALESMAN_REPLACE");
 
       if (staffType == "Route") {
-        salesmanQuery = salesmanQuery.where("ROUTE_NUMBER", arrayContains: typeName);
+        salesmanQuery =
+            salesmanQuery.where("ROUTE_NUMBER", arrayContains: typeName);
       } else if (staffType == "Sales Executive") {
         salesmanQuery = salesmanQuery.where("ADDED_BY", isEqualTo: typeId);
       }
 
       QuerySnapshot salesmanSnapshot = await salesmanQuery.get();
 
-      Query executiveQuery = db.collection("MARK_DAMAGE")
+      Query executiveQuery = db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
@@ -7363,7 +7536,8 @@ print("correctStockDoc.id");
           .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE");
 
       if (staffType == "Route") {
-        executiveQuery = executiveQuery.where("ROUTE_NUMBER", arrayContains: typeName);
+        executiveQuery =
+            executiveQuery.where("ROUTE_NUMBER", arrayContains: typeName);
       } else if (staffType == "Sales Executive") {
         executiveQuery = executiveQuery.where("ADDED_BY", isEqualTo: typeId);
       }
@@ -7374,13 +7548,17 @@ print("correctStockDoc.id");
 
       totalBottleLeakCount += salesmanSnapshot.docs.fold<int>(
           0,
-              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
-      );
+          (sum, doc) => sum +
+              ((doc.data()
+                      as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ??
+                  0) as int);
 
       totalBottleLeakCount += executiveSnapshot.docs.fold<int>(
           0,
-              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
-      );
+          (sum, doc) => sum +
+              ((doc.data()
+                      as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ??
+                  0) as int);
 
       print("Salesman Replace count: ${salesmanSnapshot.docs.length}");
       print("Executive Replace count: ${executiveSnapshot.docs.length}");
@@ -7389,28 +7567,27 @@ print("correctStockDoc.id");
       for (var item in unloadedList) {
         if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
             item.productName == "Bottle Leak") {
-
           int currentValue = int.tryParse(item.controller.text) ?? 0;
           int newTotal = currentValue + totalBottleLeakCount;
 
           item.controller.text = newTotal.toString();
           item.quantity = newTotal;
 
-          print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+          print(
+              "Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
           break;
         }
       }
 
       notifyListeners();
-
     } catch (e, stackTrace) {
       print("Error fetching salesman replace damage: $e");
       print("StackTrace: $stackTrace");
     }
   }
 
-
-  void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
+  void _populateUnloadedFields(
+      ProductStock product, String categoryName, String subCategoryName) {
     for (var unloadedItem in unloadedList) {
       if (unloadedItem.productId == product.productId) {
         unloadedItem.controller.text = product.stock.toString();
@@ -7423,8 +7600,7 @@ print("correctStockDoc.id");
   void onCurrentStockButtonPressed(BuildContext context) async {
     if (staffType.isEmpty) {
       print("Please select staff tySpe first");
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text("Please select staff type first"),
         backgroundColor: Colors.red,
         duration: Duration(seconds: 2),
@@ -7432,8 +7608,7 @@ print("correctStockDoc.id");
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),
-          )
-      );
+      ));
       return;
     }
 
@@ -7441,14 +7616,15 @@ print("correctStockDoc.id");
         (staffType == 'Sales Executive' && selectedExecutive.isEmpty)) {
       print("Please select ${staffType.toLowerCase()} first");
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-        content: Text("Please select ${staffType.toLowerCase()} first"),
-        backgroundColor: Colors.red,
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),),
+        SnackBar(
+          content: Text("Please select ${staffType.toLowerCase()} first"),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
       );
       return;
     }
@@ -7473,22 +7649,20 @@ print("correctStockDoc.id");
           ),
         ),
       );
-
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-        content: Text("Failed to load current stocks"),
-        backgroundColor: Colors.red,
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),),
+        SnackBar(
+          content: Text("Failed to load current stocks"),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
       );
-
     }
   }
-
 
   Future<bool> isRouteClosedToday(String routeNumber) async {
     try {
@@ -7496,7 +7670,8 @@ print("correctStockDoc.id");
       String? operatorRegionId = prefs.getString('operatorRegionId');
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       QuerySnapshot result = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
           .where('ADDED_ROUTE_NUMBER', isEqualTo: routeNumber)
@@ -7512,13 +7687,12 @@ print("correctStockDoc.id");
     }
   }
 
-
   Future<bool> isExecutiveClosedToday(String executiveId) async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
-
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot result = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
@@ -7534,14 +7708,141 @@ print("correctStockDoc.id");
     }
   }
 
-
-/// on of closing logic ...............
+  /// on of closing logic ...............
 
   String closedStatus = "Closed";
   String pendingStatus = "Pending";
   String noStatus = "";
 
-  Stream<String> dailyClosingStatusChange({String? routeNo, String? executiveId}) {
+
+  /// 🔹 TOTAL COUNT
+  int _pendingCount = 0;
+  int _closedCount = 0;
+
+  /// 🔹 ROUTE COUNT
+  Map<String, int> _routePendingCount = {};
+  Map<String, int> _routeClosedCount = {};
+
+  /// 🔹 EXECUTIVE COUNT
+  Map<String, int> _executivePendingCount = {};
+  Map<String, int> _executiveClosedCount = {};
+
+  /// 🔹 GETTERS
+  int get pendingCount => _pendingCount;
+  int get closedCount => _closedCount;
+
+  Map<String, int> get routePendingCount => _routePendingCount;
+  Map<String, int> get routeClosedCount => _routeClosedCount;
+
+  Map<String, int> get executivePendingCount => _executivePendingCount;
+  Map<String, int> get executiveClosedCount => _executiveClosedCount;
+  int get executivePendingTotal {
+    return _executivePendingCount.entries
+        .where((e) => e.key  != "UNKNOWN")
+        .length;
+  }
+
+  int get executiveClosedTotal {
+    return _executiveClosedCount.entries
+        .where((e) => e.key  != "UNKNOWN")
+        .length;
+  }
+  int get routePendingTotal {
+    return _routePendingCount.entries
+        .where((e) => e.key != "UNKNOWN")
+        .length; // ✅ count routes (not values)
+  }
+  int get routeClosedTotal {
+    return _routeClosedCount.entries
+        .where((e) => e.key != "UNKNOWN")
+        .length; // ✅ count routes (not values)
+  }
+  /// 🔥 MAIN FUNCTION
+  Future<void> fetchDailyClosingCounts({
+    required String regionId,
+  }) async {
+    try {
+      DateTime now = DateTime.now();
+
+      /// 🔹 Start & End of today
+      DateTime startOfDay = DateTime(now.year, now.month, now.day);
+      DateTime endOfDay = startOfDay
+          .add(const Duration(days: 1))
+          .subtract(const Duration(seconds: 1));
+
+      Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
+      Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+
+      /// 🔥 FIRESTORE QUERY
+      final snapshot = await FirebaseFirestore.instance
+          .collection('DAILY_CLOSING')
+          .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .get();
+
+      /// 🔄 RESET COUNTS
+      _pendingCount = 0;
+      _closedCount = 0;
+
+      _routePendingCount.clear();
+      _routeClosedCount.clear();
+      _executivePendingCount.clear();
+      _executiveClosedCount.clear();
+
+      /// 🔁 LOOP DATA
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        String status = (data['STATUS'] ?? "").toString().trim();
+        String routeId = (data['ADDED_ROUTE_ID'] ?? "UNKNOWN").toString();
+        String? executiveId = data['ADDED_EXECUTIVE_ID'];
+
+        String normalizedStatus = status.toLowerCase();
+
+        bool isPending = normalizedStatus.contains("pending");
+        bool isClosed = normalizedStatus.contains("clos");
+
+        /// ✅ TOTAL COUNT
+        if (isPending) {
+          _pendingCount++;
+        } else if (isClosed) {
+          _closedCount++;
+        }
+
+        /// ✅ ROUTE COUNT
+        if (isPending) {
+          _routePendingCount[routeId] = (_routePendingCount[routeId] ?? 0) + 1;
+        } else if (isClosed) {
+          _routeClosedCount[routeId] = (_routeClosedCount[routeId] ?? 0) + 1;
+        }
+
+        /// ✅ EXECUTIVE COUNT
+        if (executiveId != null && executiveId.isNotEmpty) {
+          if (isPending) {
+            _executivePendingCount[executiveId] =
+                (_executivePendingCount[executiveId] ?? 0) + 1;
+          } else if (isClosed) {
+            _executiveClosedCount[executiveId] =
+                (_executiveClosedCount[executiveId] ?? 0) + 1;
+          }
+        }
+      }
+
+      /// 🔍 DEBUG
+      print("✅ Total Pending: $_pendingCount");
+      print("✅ Total Closed: $_closedCount");
+      print("✅ Route Pending: $_routePendingCount");
+      print("✅ Route Closed: $_routeClosedCount");
+
+      notifyListeners();
+    } catch (e) {
+      print("❌ Error: $e");
+    }
+  }
+
+  Stream<String> dailyClosingStatusChange(
+      {String? routeNo, String? executiveId}) {
     try {
       if (routeNo != null) {
         return FirebaseFirestore.instance
@@ -7588,9 +7889,14 @@ print("correctStockDoc.id");
     }
   }
 
-  Future<void> statusSetting({String? routeId, String? executiveId, String from = "default",}) async {
+  Future<void> statusSetting({
+    String? routeId,
+    String? executiveId,
+    String from = "default",
+  }) async {
     try {
-      print("Updating status for routeId: $routeId, executiveId: $executiveId, from: $from");
+      print(
+          "Updating status for routeId: $routeId, executiveId: $executiveId, from: $from");
       if (from == "closing") {
         if (routeId != null && routeId.isNotEmpty) {
           await db.collection("ROUTES").doc(routeId).set({
@@ -7627,8 +7933,7 @@ print("correctStockDoc.id");
     }
   }
 
-
-/// fetch dashBoard datas.......
+  /// fetch dashBoard datas.......
 
   num totalLoaded = 0;
   num totalUnloaded = 0;
@@ -7637,7 +7942,7 @@ print("correctStockDoc.id");
   num totalEmpty = 0;
   num focBottle = 0;
   num totalEmptyDamaged = 0;
-bool isDashLoading = false;
+  bool isDashLoading = false;
   Future<void> fetchDashboardData() async {
     isDashLoading = true;
     notifyListeners();
@@ -7656,8 +7961,10 @@ bool isDashLoading = false;
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7667,8 +7974,10 @@ bool isDashLoading = false;
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7684,8 +7993,10 @@ bool isDashLoading = false;
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7695,8 +8006,10 @@ bool isDashLoading = false;
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // 6 Damaged bottles empty
@@ -7710,8 +8023,10 @@ bool isDashLoading = false;
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
         db
@@ -7736,16 +8051,19 @@ bool isDashLoading = false;
       debugPrint('Filled Damaged: $totalFilledDamaged');
       debugPrint('Empty Damaged: $totalEmptyDamaged');
       debugPrint('Total Scrapped: $totalScrapped');
-      totalFilledDamaged = (totalFilledDamaged + totalEmptyDamaged) - totalScrapped;
+      totalFilledDamaged =
+          (totalFilledDamaged + totalEmptyDamaged) - totalScrapped;
 
       debugPrint('Final Damage (filled + empty - scrap): $totalFilledDamaged');
       isDashLoading = false;
       notifyListeners();
-      debugPrint('Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');
+      debugPrint(
+          'Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');
     } catch (e) {
       debugPrint('Error fetching dashboard data: $e');
     }
   }
+
   Future<void> fetchDashboardDataStoreManager(String regionId) async {
     isDashLoading = true;
     notifyListeners();
@@ -7764,8 +8082,10 @@ bool isDashLoading = false;
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7775,8 +8095,10 @@ bool isDashLoading = false;
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7784,8 +8106,10 @@ bool isDashLoading = false;
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7793,8 +8117,10 @@ bool isDashLoading = false;
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7804,27 +8130,32 @@ bool isDashLoading = false;
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // 6 Damaged bottles empty
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // foc
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
-
       ]);
 
       num sold = 0;
@@ -7839,12 +8170,12 @@ bool isDashLoading = false;
       totalSold = sold + foc;
       isDashLoading = false;
       notifyListeners();
-      debugPrint('Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');
+      debugPrint(
+          'Loaded: $totalLoaded | Returned: $totalUnloaded | Damaged: $totalFilledDamaged | Sold: $totalSold');
     } catch (e) {
       debugPrint('Error fetching dashboard data: $e');
     }
   }
-
 
   /// fetch current status..........
 
@@ -7871,12 +8202,12 @@ bool isDashLoading = false;
       await warehouseStockSubscription?.cancel();
       await productsStockSubscription?.cancel();
 
-      warehouseStockSubscription = db.collection("STOCKS")
+      warehouseStockSubscription = db
+          .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("REGION_ID", isEqualTo: regionId)
           .snapshots()
           .listen((QuerySnapshot warehouseSnapshot) async {
-
         if (warehouseSnapshot.docs.isEmpty) {
           errorMessage = "Warehouse not found for your region";
           isLoadingCurrent = false;
@@ -7886,11 +8217,13 @@ bool isDashLoading = false;
 
         try {
           String warehouseId = warehouseSnapshot.docs.first.id;
-          Map<String, dynamic> warehouseData = warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+          Map<String, dynamic> warehouseData =
+              warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
 
-          fiveGallonData['filled'] = warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-          fiveGallonData['empty'] = warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-
+          fiveGallonData['filled'] =
+              warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+          fiveGallonData['empty'] =
+              warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
 
           _setupProductsSubscription(warehouseId);
           notifyListeners();
@@ -7905,7 +8238,6 @@ bool isDashLoading = false;
       errorMessage = "";
       isLoadingCurrent = false;
       notifyListeners();
-
     } catch (e) {
       print("Error setting up real-time stock listener: $e");
       errorMessage = "Error setting up stock monitoring: $e";
@@ -7913,20 +8245,22 @@ bool isDashLoading = false;
       notifyListeners();
     }
   }
+
   void _setupProductsSubscription(String warehouseId) {
-    productsStockSubscription = db.collection("STOCKS")
+    productsStockSubscription = db
+        .collection("STOCKS")
         .doc(warehouseId)
         .collection("PRODUCTS")
         .snapshots()
         .listen((QuerySnapshot productsSnapshot) {
-
       petBottlesData.clear();
       accessoriesData.clear();
       othersData.clear();
       serviceData.clear();
 
       for (var productDoc in productsSnapshot.docs) {
-        Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+        Map<String, dynamic> productData =
+            productDoc.data() as Map<String, dynamic>;
 
         String productId = productData['PRODUCT_ID'] ?? '';
         String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
@@ -7953,11 +8287,11 @@ bool isDashLoading = false;
         }
       }
 
-      print("Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+      print(
+          "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
       notifyListeners();
     });
   }
-
 
   /// route wise fetch ,,,,,,,,,,,,,
 
@@ -7987,7 +8321,8 @@ bool isDashLoading = false;
 
       final DateTime now = DateTime.now();
       final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+      final DateTime startOfTomorrow =
+          startOfToday.add(const Duration(days: 1));
 
       for (var routeDoc in routesSnapshot.docs) {
         final routeData = routeDoc.data();
@@ -8002,8 +8337,10 @@ bool isDashLoading = false;
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8014,8 +8351,10 @@ bool isDashLoading = false;
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8024,8 +8363,10 @@ bool isDashLoading = false;
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8036,8 +8377,10 @@ bool isDashLoading = false;
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
           // 5️ Empty damaged bottles
@@ -8045,17 +8388,21 @@ bool isDashLoading = false;
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
-
         ]);
 
         final totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
-        final totalReturned = futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
-        final damageFilled = futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
-        final emptyReturned = futures[3].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalReturned =
+            futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final damageFilled =
+            futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyReturned =
+            futures[3].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
         final emptyDamaged = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
         final totalDamage = (damageFilled + emptyDamaged).toInt();
 
@@ -8071,7 +8418,6 @@ bool isDashLoading = false;
       routeStatsList.sort((a, b) => a.routeNumber.compareTo(b.routeNumber));
 
       debugPrint('Fetched stats for ${routeStatsList.length} routes');
-
     } catch (e) {
       debugPrint('Error fetching route-wise stats: $e');
     }
@@ -8079,6 +8425,7 @@ bool isDashLoading = false;
     isLoading = false;
     notifyListeners();
   }
+
   Future<void> fetchRouteDataForTableManager(String regionId) async {
     isLoading = true;
     notifyListeners();
@@ -8099,7 +8446,8 @@ bool isDashLoading = false;
 
       final DateTime now = DateTime.now();
       final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+      final DateTime startOfTomorrow =
+          startOfToday.add(const Duration(days: 1));
 
       for (var routeDoc in routesSnapshot.docs) {
         final routeData = routeDoc.data();
@@ -8114,8 +8462,10 @@ bool isDashLoading = false;
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8126,8 +8476,10 @@ bool isDashLoading = false;
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8136,8 +8488,10 @@ bool isDashLoading = false;
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8148,8 +8502,10 @@ bool isDashLoading = false;
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
           // 5️ Empty damaged bottles
@@ -8157,17 +8513,21 @@ bool isDashLoading = false;
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE',
+                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+              .where('ADDED_DATE',
+                  isLessThan: Timestamp.fromDate(startOfTomorrow))
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
-
         ]);
 
         final totalLoaded = futures[0].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
-        final totalReturned = futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
-        final damageFilled = futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
-        final emptyReturned = futures[3].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
+        final totalReturned =
+            futures[1].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final damageFilled =
+            futures[2].getSum('FILLED_FIVE_GALLON_BOTTLE') ?? 0;
+        final emptyReturned =
+            futures[3].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
         final emptyDamaged = futures[4].getSum('EMPTY_FIVE_GALLON_BOTTLE') ?? 0;
         final totalDamage = (damageFilled + emptyDamaged).toInt();
 
@@ -8183,7 +8543,6 @@ bool isDashLoading = false;
       routeStatsList.sort((a, b) => a.routeNumber.compareTo(b.routeNumber));
 
       debugPrint('Fetched stats for ${routeStatsList.length} routes');
-
     } catch (e) {
       debugPrint('Error fetching route-wise stats: $e');
     }
@@ -8191,7 +8550,6 @@ bool isDashLoading = false;
     isLoading = false;
     notifyListeners();
   }
-
 
   /// block continue button no stock .....................
   bool isValidating = false;
@@ -8206,7 +8564,7 @@ bool isDashLoading = false;
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
-          .where("REGION_ID", isEqualTo:regionId)
+          .where("REGION_ID", isEqualTo: regionId)
           .get();
 
       if (warehouseQuery.docs.isEmpty) {
@@ -8219,12 +8577,14 @@ bool isDashLoading = false;
           .doc(warehouseId)
           .get();
 
-      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<String, dynamic>?;
+      Map<String, dynamic>? warehouseData =
+          warehouseDoc.data() as Map<String, dynamic>?;
 
-
-      int filledBottleQty = int.tryParse(loadingFiveGallonBottleController.text.trim()) ?? 0;
+      int filledBottleQty =
+          int.tryParse(loadingFiveGallonBottleController.text.trim()) ?? 0;
       if (filledBottleQty > 0) {
-        int filledStock = warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        int filledStock =
+            warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
         if (filledBottleQty > filledStock) {
           stockErrors.add({
             'name': 'Filled 5 Gallon Bottle',
@@ -8235,8 +8595,8 @@ bool isDashLoading = false;
         }
       }
 
-
-      int emptyBottleQty = int.tryParse(loadedEmptyFiveGallonBottleController.text.trim()) ?? 0;
+      int emptyBottleQty =
+          int.tryParse(loadedEmptyFiveGallonBottleController.text.trim()) ?? 0;
       if (emptyBottleQty > 0) {
         int emptyStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
         if (emptyBottleQty > emptyStock) {
@@ -8284,13 +8644,14 @@ bool isDashLoading = false;
       isValidating = false;
       notifyListeners();
       return true;
-
     } catch (e) {
       print("Error in validateAllStocksBeforeContinue: $e");
       return true;
     }
   }
-  void showStockErrorDialog(BuildContext context, List<Map<String, dynamic>> errors) {
+
+  void showStockErrorDialog(
+      BuildContext context, List<Map<String, dynamic>> errors) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -8298,7 +8659,8 @@ bool isDashLoading = false;
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 30),
+            const Icon(Icons.warning_amber_rounded,
+                color: Colors.red, size: 30),
             const SizedBox(width: 10),
             Text(
               'Stock Shortage!',
@@ -8324,50 +8686,69 @@ bool isDashLoading = false;
                 ),
               ),
               const SizedBox(height: 15),
-              ...errors.map((error) => Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.red.shade200),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      error['name'],
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Available:', style: TextStyle(fontSize: 13, color: Colors.black54)),
-                        Text('${error['available']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Entered:', style: TextStyle(fontSize: 13, color: Colors.black54)),
-                        Text('${error['entered']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.red)),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Shortage:', style: TextStyle(fontSize: 13, color: Colors.black54)),
-                        Text('${error['shortage']}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.red.shade700)),
-                      ],
-                    ),
-                  ],
-                ),
-              )).toList(),
+              ...errors
+                  .map((error) => Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade50,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.red.shade200),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              error['name'],
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Available:',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Colors.black54)),
+                                Text('${error['available']}',
+                                    style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Entered:',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Colors.black54)),
+                                Text('${error['entered']}',
+                                    style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.red)),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Shortage:',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Colors.black54)),
+                                Text('${error['shortage']}',
+                                    style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.red.shade700)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ))
+                  .toList(),
             ],
           ),
         ),
@@ -8407,19 +8788,16 @@ bool isDashLoading = false;
 
       DocumentSnapshot stockDoc = stocksSnapshot.docs.first;
 
-      QuerySnapshot products = await stockDoc.reference
-          .collection('PRODUCTS')
-          .get();
+      QuerySnapshot products =
+          await stockDoc.reference.collection('PRODUCTS').get();
 
       for (var product in products.docs) {
         final productData = product.data() as Map<String, dynamic>;
-
 
         // if COUPON_ID exists
         if (productData.containsKey('COUPON_ID') &&
             productData['COUPON_ID'] != null &&
             productData['COUPON_ID'].toString().trim().isNotEmpty) {
-
           print("🚫 Skipping product because COUPON_ID exists");
           continue;
         }
@@ -8438,7 +8816,9 @@ bool isDashLoading = false;
       return productsWithStock;
     }
   }
-  Future<List<Map<String, dynamic>>> checkExecutiveStock(String executiveId) async {
+
+  Future<List<Map<String, dynamic>>> checkExecutiveStock(
+      String executiveId) async {
     List<Map<String, dynamic>> productsWithStock = [];
 
     try {
@@ -8453,9 +8833,8 @@ bool isDashLoading = false;
 
       DocumentSnapshot stockDoc = stocksSnapshot.docs.first;
 
-      QuerySnapshot products = await stockDoc.reference
-          .collection('PRODUCTS')
-          .get();
+      QuerySnapshot products =
+          await stockDoc.reference.collection('PRODUCTS').get();
 
       for (var product in products.docs) {
         final productData = product.data() as Map<String, dynamic>;
@@ -8463,7 +8842,6 @@ bool isDashLoading = false;
         if (productData.containsKey('COUPON_ID') &&
             productData['COUPON_ID'] != null &&
             productData['COUPON_ID'].toString().trim().isNotEmpty) {
-
           print("🚫 Skipping product because COUPON_ID exists");
           continue;
         }
@@ -8483,38 +8861,24 @@ bool isDashLoading = false;
     }
   }
 
-
   /// check the stock closed yesterday ...................
 
-  Future<bool> checkYesterdayStockClosed(
-      BuildContext context,
-      String staffType,
-      String? routeId,
-      String? executiveId
-      )
-  async {
+  Future<bool> checkYesterdayStockClosed(BuildContext context, String staffType,
+      String? routeId, String? executiveId) async {
     try {
-
       DateTime today = DateTime.now();
       DateTime yesterday = today.subtract(Duration(days: 1));
 
-      DateTime yesterdayStart = DateTime(
-          yesterday.year,
-          yesterday.month,
-          yesterday.day,
-          0, 0, 0
-      );
-      DateTime yesterdayEnd = DateTime(
-          yesterday.year,
-          yesterday.month,
-          yesterday.day,
-          23, 59, 59
-      );
+      DateTime yesterdayStart =
+          DateTime(yesterday.year, yesterday.month, yesterday.day, 0, 0, 0);
+      DateTime yesterdayEnd =
+          DateTime(yesterday.year, yesterday.month, yesterday.day, 23, 59, 59);
 
       QuerySnapshot? querySnapshot;
 
-
-      if (staffType == 'Sales Executive' && executiveId != null && executiveId.isNotEmpty) {
+      if (staffType == 'Sales Executive' &&
+          executiveId != null &&
+          executiveId.isNotEmpty) {
         querySnapshot = await db
             .collection('DAILY_CLOSING')
             .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
@@ -8525,7 +8889,6 @@ bool isDashLoading = false;
             .get();
 
         print("Checking yesterday for Executive: $executiveId");
-
       } else if (routeId != null && routeId.isNotEmpty) {
         querySnapshot = await db
             .collection('DAILY_CLOSING')
@@ -8554,9 +8917,9 @@ bool isDashLoading = false;
       if (status != 'Closed') {
         String errorMessage = staffType == 'Sales Executive'
             ? "Yesterday's Executive closing is pending!\n"
-            "Please change the date and complete the closing."
+                "Please change the date and complete the closing."
             : "Yesterday's Route closing is pending!\n"
-            "Please change the date and complete the closing.";
+                "Please change the date and complete the closing.";
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -8581,7 +8944,6 @@ bool isDashLoading = false;
 
       print("Yesterday is closed. Can proceed.");
       return true;
-
     } catch (e) {
       print("Error checking yesterday status: $e");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -8596,11 +8958,10 @@ bool isDashLoading = false;
   }
 
   Future<bool> checkYesterdayStockClosedStaff(
-      BuildContext context, {
-        String? routeId,
-        String? executiveId,
-      })
-  async {
+    BuildContext context, {
+    String? routeId,
+    String? executiveId,
+  }) async {
     try {
       if ((routeId == null || routeId.isEmpty) &&
           (executiveId == null || executiveId.isEmpty)) {
@@ -8611,18 +8972,10 @@ bool isDashLoading = false;
       DateTime today = DateTime.now();
       DateTime yesterday = today.subtract(Duration(days: 1));
 
-      DateTime yesterdayStart = DateTime(
-          yesterday.year,
-          yesterday.month,
-          yesterday.day,
-          0, 0, 0
-      );
-      DateTime yesterdayEnd = DateTime(
-          yesterday.year,
-          yesterday.month,
-          yesterday.day,
-          23, 59, 59
-      );
+      DateTime yesterdayStart =
+          DateTime(yesterday.year, yesterday.month, yesterday.day, 0, 0, 0);
+      DateTime yesterdayEnd =
+          DateTime(yesterday.year, yesterday.month, yesterday.day, 23, 59, 59);
 
       QuerySnapshot? querySnapshot;
 
@@ -8637,7 +8990,6 @@ bool isDashLoading = false;
             .get();
 
         print("✓ Checking yesterday for Executive ID: $executiveId");
-
       } else if (routeId != null && routeId.isNotEmpty) {
         querySnapshot = await FirebaseFirestore.instance
             .collection('DAILY_CLOSING')
@@ -8663,9 +9015,9 @@ bool isDashLoading = false;
       if (status != 'Closed') {
         String errorMessage = executiveId != null
             ? "Yesterday's Executive closing is pending!\n"
-            "Please change the date and complete the closing."
+                "Please change the date and complete the closing."
             : "Yesterday's Route closing is pending!\n"
-            "Please change the date and complete the closing.";
+                "Please change the date and complete the closing.";
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -8690,7 +9042,6 @@ bool isDashLoading = false;
 
       print("Yesterday is closed. Can proceed.");
       return true;
-
     } catch (e) {
       print(" Error checking yesterday status: $e");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -8703,11 +9054,4 @@ bool isDashLoading = false;
       return false;
     }
   }
-
-
-
-
-
-
-
 }

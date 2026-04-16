@@ -32,7 +32,6 @@ class LoginScreenForStoreManager extends StatelessWidget {
           ),
         ),
       ),
-
     );
   }
 }
@@ -41,7 +40,6 @@ class _LoginForm extends StatelessWidget {
   final TextEditingController _mobileController = TextEditingController();
   final TextEditingController _otpController = TextEditingController();
   @override
-
   Widget build(BuildContext context) {
     return Consumer<AuthProviderForStoreManager>(
       builder: (context, authProvider, child) {
@@ -146,9 +144,6 @@ class _LoginForm extends StatelessWidget {
           ),
         );
       },
-
-
-
     );
   }
 
@@ -242,31 +237,44 @@ class _LoginForm extends StatelessWidget {
   }
 
   Widget _buildLoginButton(
-      AuthProviderForStoreManager authProvider, BuildContext context) {
+      AuthProviderForStoreManager authProviderParam, BuildContext context) {
     return Consumer<StoreManagerWebProvider>(builder: (context1, value, child) {
       return SizedBox(
         width: double.infinity,
         height: 50,
         child: ElevatedButton(
           onPressed: () async {
-            if (authProvider.isOtpSent) {
-              await authProvider.login(context);
+            // Fetch providers from context to ensure Hash consistency
+            final auth = context.read<AuthProviderForStoreManager>();
+            final storeManager = context.read<StoreManagerWebProvider>();
 
-              bool loginSuccess = await value.checkStoreManger(context1);
+            if (auth.isOtpSent) {
+              try {
+                // 1. Show Loader
+                auth.setRouteListLoader(true);
+                print("🔁 Loader Started | Hash: ${auth.hashCode}");
 
-              if (loginSuccess) {
-                authProvider.setRouteListLoader(true);
+                await auth.login(context);
+                bool loginSuccess =
+                    await storeManager.checkStoreManger(context1);
 
-                await value.loadSavedStaffDetails();
-                // await value.fetchSalesExecutives();
-                // await value.getStoreManagerApprovalPendingExecutive();
-                authProvider.setRouteListLoader(false);
-                // await value.getRoutesNames();
-              } else {
-                authProvider.setRouteListLoader(false);
+                if (loginSuccess) {
+                  // 2. Wait for data to fully load
+                  // Because we changed the provider to 'Future', this 'await' now works!
+                  await storeManager.loadSavedStaffDetails();
+
+                  // Optional: Force a 1-second delay if you want the user to actually see the GIF
+                  // await Future.delayed(const Duration(seconds: 1));
+                }
+              } catch (e) {
+                print("❌ Login Process Error: $e");
+              } finally {
+                // 3. Hide Loader (This runs no matter what happens above)
+                auth.setRouteListLoader(false);
+                print("🔁 Loader Stopped | Hash: ${auth.hashCode}");
               }
             } else {
-              authProvider.sendOTP(context);
+              await auth.sendOTP(context);
             }
           },
           style: ElevatedButton.styleFrom(
@@ -274,8 +282,10 @@ class _LoginForm extends StatelessWidget {
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-          child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
-              style: const TextStyle(fontSize: 18, color: Colors.white)),
+          child: Text(
+            authProviderParam.isOtpSent ? "Log In" : "Send OTP",
+            style: const TextStyle(fontSize: 18, color: Colors.white),
+          ),
         ),
       );
     });

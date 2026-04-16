@@ -3676,6 +3676,7 @@ class CashierProvider with ChangeNotifier {
 
   setSearchStaffDetailsForHeadCashier(String staffName, String staffType,
       List<dynamic> route, double creditLimit) {
+    print("🔥 HC Route: $route");
     if (staffType == "Executive") {
       searchStaffType = "Sales Executive";
     } else if (staffType == "Driver") {
@@ -3697,6 +3698,7 @@ class CashierProvider with ChangeNotifier {
       String staffType,
       List<dynamic> route,
       double creditLimit) {
+    print("🔥 Selected Staff Route: $route");
     searchStaffType = staffJobRole;
     searchStaffId = staffId;
     searchStaffName = staffName;
@@ -3741,11 +3743,20 @@ class CashierProvider with ChangeNotifier {
     for (var element in querySnapshot.docs) {
       if (!addedDocumentIds.contains(element.id)) {
         Map<String, dynamic> map = element.data();
-        List<String> routes = [];
+        List<String> allRoutes = [];
+
         if (map["STAFF_ROUTE"] is List) {
-          routes = List<String>.from(map["STAFF_ROUTE"]);
+          allRoutes = List<String>.from(map["STAFF_ROUTE"]);
         } else if (map["STAFF_ROUTE"] != null) {
-          routes = [map["STAFF_ROUTE"].toString()];
+          allRoutes = [map["STAFF_ROUTE"].toString()];
+        }
+        List<String> routes = [];
+        if (selectedSearchFilter == "ROUTE") {
+          routes = allRoutes
+              .where((r) => r.toLowerCase() == query.toLowerCase().trim())
+              .toList();
+        } else {
+          routes = allRoutes;
         }
 
         salesExecutiveAndRouteList.add(
@@ -8258,7 +8269,8 @@ selectedReportStaff = 'All';
   }
 
   Future<bool> cashSettledOrNot(
-      String staffId, DateTime startDate, DateTime endDate) async {
+      String staffId, DateTime startDate, DateTime endDate)
+  async {
     // Convert to UTC to match Firestore timestamps
     DateTime utcStart =
         DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0)
@@ -8267,11 +8279,11 @@ selectedReportStaff = 'All';
         DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999)
             .toUtc();
 
-    // print("🔴 cashSettledOrNot staffId: $staffId");
-    // print("🔴 startDate original: $startDate");
-    // print("🔴 endDate original: $endDate");
-    // print("🔴 utcStart: $utcStart");
-    // print("🔴 utcEnd: $utcEnd");
+    print("🔴 cashSettledOrNot staffId: $staffId");
+    print("🔴 startDate original: $startDate");
+    print("🔴 endDate original: $endDate");
+    print("🔴 utcStart: $utcStart");
+    print("🔴 utcEnd: $utcEnd");
 
     final snapshot = await db
         .collection('CASHIER_SETTLEMENT')
@@ -8280,8 +8292,8 @@ selectedReportStaff = 'All';
         .where('ADDED_DATE', isLessThanOrEqualTo: utcEnd)
         .get();
 
-    // print("🔴 snapshot docs count: ${snapshot.docs.length}");
-    // print("🔴 isSettled: ${snapshot.docs.isNotEmpty}");
+    print("🔴 snapshot docs count: ${snapshot.docs.length}");
+    print("🔴 isSettled: ${snapshot.docs.isNotEmpty}");
 
     return snapshot.docs.isNotEmpty;
   }

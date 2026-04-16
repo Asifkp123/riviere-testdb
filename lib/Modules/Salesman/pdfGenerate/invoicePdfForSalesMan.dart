@@ -3776,6 +3776,15 @@ class AgreementPdfExport {
         item.salesCount.toString(),
       ]);
     }
+    /// coupons
+    for (var item in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
+      tableData.add([
+        item.couponName,
+        '--',
+        "Sale",
+        item.selectedQuantity.toString(),
+      ]);
+    }
     if (salesmanPro.isCancelAgreement == "YES") {
       if (customerData.fiveGallonBottle.deposit != 0) {
         tableData.add([
@@ -5712,7 +5721,7 @@ class CombinedPdfExport {
           'itemName': item.couponName,
           'saleType': "Sale",
           'price': item.couponPrice.toDouble(),
-          'quantity': 1,
+          'quantity': item.selectedQuantity,
         },
       );
     }
@@ -6184,6 +6193,16 @@ class CombinedPdfExport {
         item.price.toStringAsFixed(2),
         item.salesCount.toString(),
         (item.salesCount * item.price).toStringAsFixed(2),
+      ]);
+    }
+    /// coupons
+    for (var item in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
+      tableData.add([
+        item.couponName,
+        "Sale",
+        item.couponPrice.toStringAsFixed(2),
+        item.selectedQuantity.toString(),
+        (item.couponPrice * item.selectedQuantity).toStringAsFixed(2),
       ]);
     }
 
@@ -8607,6 +8626,8 @@ class ServiceAgreementsPdfExportInDb {
     bool isLostAdjustment = agreementData.lostProductsNotGiven != null &&
         agreementData.lostProductsNotGiven!.isNotEmpty;
 print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC ${agreementData.fiveGallonBottle.mFocExtra}");
+print(agreementData.agreementType);
+print(agreementData.productStatus);
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
         'Five Gallon',
@@ -8711,7 +8732,8 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         }
       }
       else{
-        if (item.productCategory == "Accessories" && item.plans == "Facility") {
+        if (item.productCategory == "Accessories" &&
+            (item.plans == "Facility" || item.productName == "Service Cooler")) {
           tableData.add([
             item.agreementType == "FOC" ? "${item.productName} Foc" : item.productName,
             item.plans,
@@ -8724,31 +8746,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         }
       }
     }
-    // return pw.Table.fromTextArray(
-    //   border: const pw.TableBorder(horizontalInside: pw.BorderSide(color: PdfColors.grey300)),
-    //   headerDecoration: const pw.BoxDecoration(
-    //     color: PdfColors.white,
-    //   ),
-    //   headerHeight: 20,
-    //   cellHeight: 18,
-    //   cellAlignments: {
-    //     0: pw.Alignment.centerLeft,
-    //     1: pw.Alignment.center,
-    //     2: pw.Alignment.center,
-    //     3: pw.Alignment.center,
-    //   },
-    //   headerStyle: pw.TextStyle(
-    //     color: PdfColors.black,
-    //     fontSize: 8,
-    //     fontWeight: pw.FontWeight.bold,
-    //   ),
-    //   cellStyle: const pw.TextStyle(
-    //     color: PdfColors.black,
-    //     fontSize: 7,
-    //   ),
-    //   data: tableData,
-    // );
-    //
+
     if (agreementType == "Lost" && isLostAdjustment) {
       if (agreementData.lostProductsNotGiven!.containsKey("FIVE_GALLON")) {
         var fiveGallonNotGiven = agreementData.lostProductsNotGiven!["FIVE_GALLON"];
@@ -8874,6 +8872,28 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
                 ),
               ],
             )),
+        if (agreementData.agreementType.toUpperCase() == "EXTRA" &&
+            agreementData.productStatus.toUpperCase() == 'STAND BY')
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(color: PdfColors.white),
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(8),
+                child: pw.Text(
+                  "Stand By ..",
+                  style: pw.TextStyle(
+                    font: fontBold,
+                    fontSize: 9,
+                    color: PdfColors.black,
+                  ),
+                ),
+              ),
+              pw.SizedBox(), // SALE TYPE
+              pw.SizedBox(), // RATE
+              pw.SizedBox(), // QTY
+              pw.SizedBox(), // AMOUNT
+            ],
+          ),
         // Total Row
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: PdfColors.white),
@@ -10431,7 +10451,8 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
       double totalAmount,
       String agreementType) {
     List<List<String>> tableData = [];
-
+    print("Agreement Type in Table: $agreementType");
+    bool hasStandByProduct = agreementData.products.values.any((item) => item.productStatus == "Stand By");
 
     if (agreementData.fiveGallonBottle.deposit != 0) {
       tableData.add([
@@ -10498,19 +10519,6 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         '0.00',
       ]);
     }
-    // for (var item in agreementData.products.values) {
-    //   if (item.productCategory == "Accessories" && item.plans == "Facility") {
-    //     tableData.add([
-    //       item.productName,
-    //       item.plans ?? "",
-    //       agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
-    //       item.quantity.toString(),
-    //       agreementType == "Lost"
-    //           ? (item.price * item.quantity).toStringAsFixed(2)
-    //           : '0.0',
-    //     ]);
-    //   }
-    // }
     for (var item in agreementData.products.values) {
       if (item.productCategory == "Pet Bottles") {
         // tableData.add([
@@ -10538,7 +10546,7 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
         }
       }
       else {
-        if (item.productCategory == "Accessories" && item.plans == "Facility") {
+        if (item.productCategory == "Accessories" && item.plans == "Facility" && item.productName != "Service Cooler") {
           double accessoryAmount = 0.0;
 
           if (agreementType == "Lost") {
@@ -10560,6 +10568,18 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
                 : '0.0',
           ]);
         }
+      }
+    }
+    for (var item in agreementData.products.values) {
+      if (item.productStatus == "Stand By"&&agreementType == "Return") {
+        tableData.add([
+          item.productName,
+          item.plans ?? "",
+          '0',
+          item.quantity.toString(),
+          '0.00',
+        ]);
+
       }
     }
     if (agreementType == "Lost") {
@@ -10685,6 +10705,23 @@ print("iscoming,,,,,,,,,,,,,,,,,,${agreementData.fiveGallonBottle.focExtra} MFOC
                 ),
               ],
             )),
+        if (agreementType == "Extra" && hasStandByProduct)
+          pw.TableRow(
+            decoration: const pw.BoxDecoration(color: PdfColors.white),
+            children: [
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(5),
+                child: pw.Text(
+                  'Stand By',
+                  style: pw.TextStyle(fontSize: 5, fontWeight: pw.FontWeight.bold),
+                ),
+              ),
+              pw.SizedBox(),
+              pw.SizedBox(),
+              pw.SizedBox(),
+              pw.SizedBox(),
+            ],
+          ),
         // Total Row
         pw.TableRow(
           decoration: const pw.BoxDecoration(color: PdfColors.white),

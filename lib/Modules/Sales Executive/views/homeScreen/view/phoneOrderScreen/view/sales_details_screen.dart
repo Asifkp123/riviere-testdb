@@ -85,34 +85,18 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       final salesExecutivePro =
           Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-      await salesmanPro.fetchCouponsStaff(widget.addedById);
+      // await salesmanPro.fetchCouponsStaff(widget.addedById);
       salesmanPro.fetchPetBottlesAndTissue();
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
         salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
 
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
-      loadCoupons();
+      // loadCoupons();
     });
   }
 
-  void loadCoupons() async {
-    print(
-        "${widget.customerData.approvedFocBottles} asdfasdfasd22222222222222222222222 ${(widget.customerData.extraRequestedCount ?? 0)}");
 
-    final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
-    for (var item in salesmanPro.couponsDataList) {
-      print("${item.couponName} - ${item.region}");
-      print("tem.couponName");
-      // String path = await getCouponAssetImage(item.couponName, item.region);
-      // couponImages[item.couponId] = path;
-    }
-    if (mounted) {
-      setState(() {
-        isLoaded = true;
-      });
-    }
-  }
 
   @override
   String getProductAssetImage(String productName, String categoryName) {
@@ -1846,7 +1830,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               fontweight: wt500,
                                               color: blue3F9D,
                                             ),
-                                            Spacer(),
+                                            const Spacer(),
                                             Text_Widget(
                                               text: '3 AED',
                                               fontSize: font16,
@@ -1858,7 +1842,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   salesDetailsProvider
                                                       .unSelect220mlServiceAgree();
                                                 },
-                                                icon: Icon(Icons.close))
+                                                icon: const Icon(Icons.close))
                                           ],
                                         ),
                                         sizedBoxHT20,
@@ -1994,7 +1978,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     ),
                                   ),
                                 )
-                              : SizedBox(),
+                              : const SizedBox(),
                           salesDetailsProvider.is300mlServiceAgreeSelected ==
                                   true
                               ? Padding(
@@ -2019,7 +2003,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               fontweight: wt500,
                                               color: blue3F9D,
                                             ),
-                                            Spacer(),
+                                            const Spacer(),
                                             Text_Widget(
                                               text: '3 AED',
                                               fontSize: font16,
@@ -2031,7 +2015,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   salesDetailsProvider
                                                       .unSelect300mlServiceAgree();
                                                 },
-                                                icon: Icon(Icons.close))
+                                                icon: const Icon(Icons.close))
                                           ],
                                         ),
                                         sizedBoxHT20,
@@ -2167,7 +2151,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     ),
                                   ),
                                 )
-                              : SizedBox(),
+                              : const SizedBox(),
                           salesDetailsProvider.is500mlServiceAgreeSelected ==
                                   true
                               ? Padding(
@@ -2192,7 +2176,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               fontweight: wt500,
                                               color: blue3F9D,
                                             ),
-                                            Spacer(),
+                                            const Spacer(),
                                             Text_Widget(
                                               text: '3 AED',
                                               fontSize: font16,
@@ -2204,7 +2188,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   salesDetailsProvider
                                                       .unSelect500mlServiceAgree();
                                                 },
-                                                icon: Icon(Icons.close))
+                                                icon: const Icon(Icons.close))
                                           ],
                                         ),
                                         sizedBoxHT20,
@@ -2340,7 +2324,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     ),
                                   ),
                                 )
-                              : SizedBox(),
+                              : const SizedBox(),
                           salesDetailsProvider.is1LServiceAgreeSelected == true
                               ? Padding(
                                   padding: const EdgeInsets.only(bottom: 16.0),
@@ -2364,7 +2348,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                               fontweight: wt500,
                                               color: blue3F9D,
                                             ),
-                                            Spacer(),
+                                            const Spacer(),
                                             Text_Widget(
                                               text: '3 AED',
                                               fontSize: font16,
@@ -2376,7 +2360,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   salesDetailsProvider
                                                       .unSelect1LServiceAgree();
                                                 },
-                                                icon: Icon(Icons.close))
+                                                icon: const Icon(Icons.close))
                                           ],
                                         ),
                                         sizedBoxHT20,
@@ -2512,7 +2496,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                     ),
                                   ),
                                 )
-                              : SizedBox(),
+                              : const SizedBox(),
                         ],
                       );
                     },
@@ -3536,7 +3520,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         final visibleCount = salesManPro.couponViewMore
                             ? totalCoupons
                             : (totalCoupons > 4 ? 4 : totalCoupons);
-
+                        // final visibleCount =  totalCoupons;
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -3564,17 +3548,50 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 crossAxisCount: 2,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
-                                childAspectRatio: 0.962,
+                                childAspectRatio: 0.82,
                               ),
                               padding: const EdgeInsets.all(6),
                               itemBuilder: (context, index) {
                                 var item = salesManPro.couponsDataList[index];
+                                print(item.couponName);
+                                print("item.couponNameeeeeeeee");
                                 return GestureDetector(
                                   onLongPress: () {
                                     showEditPriceDialog(
                                         context, item, widget.customerData);
                                   },
-                                  onTap: () {
+                                  onTap: () async {
+
+                                    bool hasCoolerCoupon = salesManPro.couponsDataList.any(
+                                          (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+                                    );
+
+
+                                    if (hasCoolerCoupon) {
+                                      print("Has Cooler Coupon: $hasCoolerCoupon");
+                                      var stockId = '';
+
+                                      stockId = await PrefsHelper
+                                          .getSelectedId();
+                                      final int stockCount =
+                                          await salesManPro.getStockCount(stockId, "1747819277742");
+                                      final int newCount = 1; // When selecting for the first time
+                                      if (newCount > stockCount) {
+                                        showWarningSnackBar(context,
+                                            '⚠️ Only $stockCount items available in stock');
+                                        salesManPro
+                                            .sumOfDsrAndFOC(
+                                            widget.customerData)
+                                            .text =
+                                            salesManPro.dsrReturnCount
+                                                .toString();
+                                        return;
+                                      }
+
+
+                                    }
+
+
                                     salesManPro.clearSelectedCoupons();
                                     log("cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
 
@@ -3648,34 +3665,6 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                         children: [
-                                          // Expanded(
-                                          //   flex: 3,
-                                          //   child: FutureBuilder<String>(
-                                          //     future: getCouponAssetImage(
-                                          //       item.couponName,
-                                          //       "",
-                                          //     ),
-                                          //     builder: (context, snapshot) {
-                                          //       String assetPath = 'assets/coupen_Img.png';
-                                          //
-                                          //       if (snapshot.connectionState == ConnectionState.done &&
-                                          //           snapshot.hasData) {
-                                          //         assetPath = snapshot.data!;
-                                          //       }
-                                          //
-                                          //       return Container(
-                                          //         width: double.infinity,
-                                          //         decoration: BoxDecoration(
-                                          //           borderRadius: BorderRadius.circular(8),
-                                          //           image: DecorationImage(
-                                          //             image: AssetImage(assetPath),
-                                          //             fit: BoxFit.cover,
-                                          //           ),
-                                          //         ),
-                                          //       );
-                                          //     },
-                                          //   ),
-                                          // ),
 
                                           Expanded(
                                             flex: 3,
@@ -3720,41 +3709,190 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           ),
 
                                           const SizedBox(height: 3),
+                                          // Expanded(
+                                          //   flex: 2,
+                                          //   child: Column(
+                                          //     crossAxisAlignment:
+                                          //         CrossAxisAlignment.start,
+                                          //     mainAxisAlignment:
+                                          //         MainAxisAlignment.spaceEvenly,
+                                          //     children: [
+                                          //       Text_Widget(
+                                          //         text: item.couponName,
+                                          //         maxLine: 2,
+                                          //         textOverflow:
+                                          //             TextOverflow.ellipsis,
+                                          //         fontSize: font12,
+                                          //       ),
+                                          //       Row(
+                                          //         children: [
+                                          //           Text_Widget(
+                                          //             text:
+                                          //                 "${item.couponPrice} ${item.symbol}",
+                                          //             fontSize: font12,
+                                          //             fontweight: wt500,
+                                          //           ),
+                                          //           sizedBoxWT5,
+                                          //           if (item.couponOfferPrice >
+                                          //               0)
+                                          //             Expanded(
+                                          //               child: TextLine_Widget(
+                                          //                 text:
+                                          //                     "${item.couponOfferPrice} ${item.symbol}",
+                                          //                 fontSize: font11,
+                                          //               ),
+                                          //             ),
+                                          //         ],
+                                          //       ),
+                                          //     ],
+                                          //   ),
+                                          // ),
                                           Expanded(
                                             flex: 2,
                                             child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.spaceEvenly,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                                               children: [
                                                 Text_Widget(
                                                   text: item.couponName,
                                                   maxLine: 2,
-                                                  textOverflow:
-                                                      TextOverflow.ellipsis,
+                                                  textOverflow: TextOverflow.ellipsis,
                                                   fontSize: font12,
                                                 ),
                                                 Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                   children: [
-                                                    Text_Widget(
-                                                      text:
-                                                          "${item.couponPrice} ${item.symbol}",
-                                                      fontSize: font12,
-                                                      fontweight: wt500,
-                                                    ),
-                                                    sizedBoxWT5,
-                                                    if (item.couponOfferPrice >
-                                                        0)
-                                                      Expanded(
-                                                        child: TextLine_Widget(
-                                                          text:
-                                                              "${item.couponOfferPrice} ${item.symbol}",
-                                                          fontSize: font11,
+                                                    Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: [
+                                                        Text_Widget(
+                                                          text: "${item.couponPrice} ${item.symbol}",
+                                                          fontSize: font12,
+                                                          fontweight: wt500,
                                                         ),
+                                                        Text_Widget(
+                                                          text: "Stock: ${item.stock}",
+                                                          fontSize: font10,
+                                                          color: Colors.grey,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    GestureDetector(
+                                                      onTap: () {}, // Prevent card's onTap
+                                                      child: Row(
+                                                        children: [
+                                                          InkWell(
+                                                            onTap: () {
+                                                              if (!item.isSelected) return;
+                                                              salesManPro.decrementSalesCouponQuantity(
+                                                                  item.couponId, widget.customerData);
+                                                              bool hasQRProducts =
+                                                                  salesExecutivePro
+                                                                      .checkForQRRequiredCoupons(
+                                                                          salesManPro
+                                                                              .couponsDataList);
+                                                              if (hasQRProducts) {
+                                                                salesExecutivePro
+                                                                    .startQRScanningProcessForCoupon(
+                                                                  productsList:
+                                                                      salesManPro
+                                                                          .couponsDataList,
+                                                                  context: context,
+                                                                  customerData:
+                                                                      widget.customerData,
+                                                                );
+                                                              }
+                                                              salesManPro
+                                                                  .revalidatePaymentAmounts(
+                                                                      context,
+                                                                      widget.customerData,
+                                                                      widget.fromWhere);
+                                                            },
+                                                            child: const CircleAvatar(
+                                                              radius: 12,
+                                                              backgroundColor: blueF3FF,
+                                                              child: Icon(
+                                                                CupertinoIcons.minus,
+                                                                color: blue3F9D,
+                                                                size: 14,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          Padding(
+                                                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                            child: Text_Widget(
+                                                              text: "${item.selectedQuantity}",
+                                                              fontSize: font12,
+                                                              fontweight: wt600,
+                                                              color: blue3F9D,
+                                                            ),
+                                                          ),
+                                                          InkWell(
+                                                            onTap: () async {
+                                                              // If not selected, select it first
+                                                              if (!item.isSelected) {
+                                                                  // Copy logic from card's onTap for consistency
+                                                                  bool hasCoolerCoupon = salesManPro.couponsDataList.any(
+                                                                        (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+                                                                  );
+                                                                  if (hasCoolerCoupon) {
+                                                                    var stockId = await PrefsHelper.getSelectedId();
+                                                                    final int stockCount = await salesManPro.getStockCount(stockId, "1747819277742");
+                                                                    if (1 > stockCount) {
+                                                                      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                                                      return;
+                                                                    }
+                                                                  }
+                                                                  if (item.stock <= 0) {
+                                                                      showWarningSnackBar(context, "No stock available for ${item.couponName}");
+                                                                      return;
+                                                                  }
+                                                                  salesManPro.clearSelectedCoupons();
+                                                                  salesManPro.selectCoupon(item.couponId);
+                                                              } else {
+                                                                  // Standard increment
+                                                                  bool hasCoolerCoupon = salesManPro.couponsDataList.any(
+                                                                        (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+                                                                  );
+                                                                  if (hasCoolerCoupon) {
+                                                                    var stockId = await PrefsHelper.getSelectedId();
+                                                                    final int stockCount = await salesManPro.getStockCount(stockId, "1747819277742");
+                                                                    if (item.selectedQuantity + 1 > stockCount) {
+                                                                      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+                                                                      return;
+                                                                    }
+                                                                  }
+                                                                  salesManPro.incrementSalesCouponQuantity(item.couponId, widget.customerData);
+                                                              }
+
+                                                              bool hasQRProducts = salesExecutivePro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                              if (hasQRProducts) {
+                                                                salesExecutivePro.startQRScanningProcessForCoupon(
+                                                                  productsList: salesManPro.couponsDataList,
+                                                                  context: context,
+                                                                  customerData: widget.customerData,
+                                                                );
+                                                              }
+                                                              salesManPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
+                                                            },
+                                                            child: const CircleAvatar(
+                                                              radius: 12,
+                                                              backgroundColor: blueF3FF,
+                                                              child: Icon(
+                                                                CupertinoIcons.plus,
+                                                                color: blue3F9D,
+                                                                size: 14,
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
                                                       ),
+                                                    ),
                                                   ],
                                                 ),
+
+                                                // 👇 ADD STOCK HERE
+
                                               ],
                                             ),
                                           ),
@@ -3766,42 +3904,42 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               },
                             ),
 
-                            if (totalCoupons > 4) ...[
-                              const SizedBox(height: 10),
-                              Container(
-                                width: width,
-                                margin: const EdgeInsets.symmetric(vertical: 4),
-                                child: TextButton.icon(
-                                  style: TextButton.styleFrom(
-                                    backgroundColor:
-                                        blueF3FF, // keep container color visible
-                                    shape: const RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(16),
-                                      ),
-                                    ),
-                                  ),
-                                  onPressed: () {
-                                    salesManPro.couponToggle();
-                                  },
-                                  icon: Icon(
-                                    salesManPro.couponViewMore
-                                        ? Icons.keyboard_arrow_up_outlined
-                                        : Icons.keyboard_arrow_down_outlined,
-                                    color: blue3F9D,
-                                    size: 26,
-                                  ),
-                                  label: Text_Widget(
-                                    text: salesManPro.couponViewMore
-                                        ? 'View Less'
-                                        : 'View More',
-                                    fontSize: font13,
-                                    color: blue3F9D,
-                                    fontweight: wt500,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            // if (totalCoupons > 4) ...[
+                            //   const SizedBox(height: 10),
+                            //   Container(
+                            //     width: width,
+                            //     margin: const EdgeInsets.symmetric(vertical: 4),
+                            //     child: TextButton.icon(
+                            //       style: TextButton.styleFrom(
+                            //         backgroundColor:
+                            //             blueF3FF, // keep container color visible
+                            //         shape: const RoundedRectangleBorder(
+                            //           borderRadius: BorderRadius.all(
+                            //             Radius.circular(16),
+                            //           ),
+                            //         ),
+                            //       ),
+                            //       onPressed: () {
+                            //         salesManPro.couponToggle();
+                            //       },
+                            //       icon: Icon(
+                            //         salesManPro.couponViewMore
+                            //             ? Icons.keyboard_arrow_up_outlined
+                            //             : Icons.keyboard_arrow_down_outlined,
+                            //         color: blue3F9D,
+                            //         size: 26,
+                            //       ),
+                            //       label: Text_Widget(
+                            //         text: salesManPro.couponViewMore
+                            //             ? 'View Less'
+                            //             : 'View More',
+                            //         fontSize: font13,
+                            //         color: blue3F9D,
+                            //         fontweight: wt500,
+                            //       ),
+                            //     ),
+                            //   ),
+                            // ],
                           ],
                         );
                       },
@@ -4582,13 +4720,13 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                             children: [
                                               Expanded(
                                                 child: Text_Widget(
-                                                  text: item.couponName,
+                                                  text: '${item.couponName} (${item.selectedQuantity})',
                                                   fontSize: font13,
                                                   fontweight: FontWeight.w400,
                                                 ),
                                               ),
                                               Text_Widget(
-                                                text: '${item.couponPrice} AED',
+                                                text: '${(item.couponPrice * item.selectedQuantity).toStringAsFixed(2)} AED',
                                                 fontSize: font13,
                                               )
                                             ],
@@ -6326,19 +6464,19 @@ class SalesDetailsBottleServiceAgreement extends StatelessWidget {
                                 fontSize: font12,
                                 color: grey5454,
                               ),
-                              Spacer(),
+                              const Spacer(),
                               IconButton(
                                   onPressed: () {
                                     Navigator.pop(context);
                                   },
-                                  icon: Icon(Icons.close,
+                                  icon: const Icon(Icons.close,
                                       color: Colors.black, size: 16))
                             ],
                           ),
                         ),
                       ),
                       ListView.builder(
-                        physics: NeverScrollableScrollPhysics(),
+                        physics: const NeverScrollableScrollPhysics(),
                         itemCount: bottlename.length,
                         shrinkWrap: true,
                         itemBuilder: (BuildContext context, int index) {
@@ -6356,7 +6494,7 @@ class SalesDetailsBottleServiceAgreement extends StatelessWidget {
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                   vertical: 10, horizontal: 10),
-                              margin: EdgeInsets.symmetric(
+                              margin: const EdgeInsets.symmetric(
                                   horizontal: 16, vertical: 5),
                               width: width / 1.1,
                               decoration: BoxDecoration(
@@ -6371,8 +6509,8 @@ class SalesDetailsBottleServiceAgreement extends StatelessWidget {
                                   Container(
                                     height: height / 19,
                                     width: width / 8,
-                                    margin: EdgeInsets.only(right: 10),
-                                    padding: EdgeInsets.all(6),
+                                    margin: const EdgeInsets.only(right: 10),
+                                    padding: const EdgeInsets.all(6),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(10),
                                       boxShadow: const [
@@ -6390,7 +6528,7 @@ class SalesDetailsBottleServiceAgreement extends StatelessWidget {
                                     text: bottlename[index],
                                     fontSize: font13,
                                   ),
-                                  Spacer(),
+                                  const Spacer(),
                                   Text_Widget(
                                     text: '${bottleAmount[index]} AED',
                                     fontSize: font13,

@@ -27,52 +27,43 @@ class _SplashScreenForStoreManagerState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-    _initializeApp();
+      _initializeApp();
     });
   }
 
   Future<void> _initializeApp() async {
     try {
-      // Initialize providers first so prefetching works
+      final localPrefs = await SharedPreferences.getInstance();
+      final savedPhone = localPrefs.getString('staffPhoneNumber');
+      final savedRegionId = localPrefs.getString('staffRegionId');
+
+      if (savedPhone == null || savedRegionId == null) {
+        _navigateToLogin();
+        return;
+      }
+
       _storeManagerProvider =
           Provider.of<StoreManagerWebProvider>(context, listen: false);
       _notificationProvider =
           Provider.of<StoreManagerNotificationProvider>(context, listen: false);
 
-      // Start fetching data in the background while showing the splash screen
-      final Future<void> dataLoading = _prefetchData();
+      // 1. WAIT for the data to actually load from Firebase/Local
+      // We use await here to ensure the Provider is populated
+      await _prefetchData();
 
-      await Future.delayed(const Duration(seconds: 1));
-
-      if (!mounted) return;
-
-      final localPrefs = await SharedPreferences.getInstance();
-      prefs = localPrefs;
-
-      final savedPhone = localPrefs.getString('staffPhoneNumber');
-      final savedRegionId = localPrefs.getString('staffRegionId');
       final routeIdList = localPrefs.getStringList('staffRouteId');
+      final routeId =
+          (routeIdList?.isNotEmpty ?? false) ? routeIdList!.first : null;
 
-      final routeId = (routeIdList != null && routeIdList.isNotEmpty)
-          ? routeIdList.first
-          : null;
+      // 2. Now that data is ready, a tiny delay for branding
+      await Future.delayed(const Duration(milliseconds: 500));
 
-      if (!mounted) return;
-
-      if (savedPhone != null &&
-          savedPhone.isNotEmpty &&
-          savedRegionId != null &&
-          savedRegionId.isNotEmpty) {
-        // Wait for prefetching to complete if it hasn't already
-        await dataLoading;
-        await _navigateToHome(savedRegionId, routeId);
-      } else {
-        _navigateToLogin();
+      if (mounted) {
+        _navigateToHome(savedRegionId, routeId);
       }
     } catch (e) {
-      if (mounted) {
-        _navigateToLogin();
-      }
+      print("Init error: $e");
+      _navigateToLogin();
     }
   }
 

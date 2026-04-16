@@ -31,18 +31,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
     Future.wait([
-    getAllProductsForCurrentReport(),
-    getAllProducts(),
-    getProductsForInventory(),
-    getRegion(),
-    // getWarehouseApproved();
-
-    getStoreManagerApprovalPendingRoute(),
-    getStoreManagerApprovalPendingExecutive(),
-    // fetchSalesExecutives();
-    // getPendingTransfer();
-    getRouteTransferReports(),
-    fetchProductionUnits(),
+      // getAllProductsForCurrentReport(),
+      // getAllProducts(),
+      // getProductsForInventory(),
+      // getRegion(),
+      // // getWarehouseApproved();
+      //
+      // getStoreManagerApprovalPendingRoute(),
+      // getStoreManagerApprovalPendingExecutive(),
+      // // fetchSalesExecutives();
+      // // getPendingTransfer();
+      // getRouteTransferReports(),
+      // fetchProductionUnits(),
     ]);
   }
 
@@ -75,14 +75,16 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
       print("regionid for damage............. $regionId");
       print("route $routeNumber");
 
-      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+      QuerySnapshot querySnapshot = await db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
@@ -94,7 +96,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
         if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-          totalFilledDamage += (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
+          totalFilledDamage +=
+              (data['FILLED_FIVE_GALLON_BOTTLE'] as num).toInt();
         }
 
         if (data['EMPTY_FIVE_GALLON_BOTTLE'] != null) {
@@ -110,7 +113,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       print("total damage $totalDamagedBottles");
 
-
       await getStockTransferDamageSum(routeNumber);
 
       notifyListeners();
@@ -125,12 +127,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
 
-      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+      QuerySnapshot querySnapshot = await db
+          .collection("STOCK_TRANSFER")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
@@ -147,12 +151,16 @@ class StoreManagerWebProvider with ChangeNotifier {
             List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
 
             for (var product in otherProducts) {
-              Map<String, dynamic> productData = product as Map<String, dynamic>;
+              Map<String, dynamic> productData =
+                  product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
-                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
+              if (productData['productCategory'] ==
+                      "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] ==
+                      "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
-                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                  _stockTransferDamageSum +=
+                      (productData['quantity'] as num).toInt();
                 }
               }
             }
@@ -161,30 +169,33 @@ class StoreManagerWebProvider with ChangeNotifier {
         _finalDamagedCount = _totalDamagedCount - _stockTransferDamageSum;
       } else {
         _finalDamagedCount = _totalDamagedCount;
-        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
+        print(
+            "No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
       }
 
       print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
       print("Original Damage Count: $_totalDamagedCount");
       print("Final Damage Count: $_finalDamagedCount");
-
     } catch (e) {
       print("Error fetching stock transfer damage data: $e");
       _finalDamagedCount = _totalDamagedCount;
     }
   }
+
   Future<void> getStockTransferDamageSumExe(String exeId) async {
     try {
       _stockTransferDamageSum = 0;
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       // SharedPreferences prefs = await SharedPreferences.getInstance();
       // String? regionId = prefs.getString('staffRegionId');
 
-      QuerySnapshot querySnapshot = await db.collection("STOCK_TRANSFER")
+      QuerySnapshot querySnapshot = await db
+          .collection("STOCK_TRANSFER")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("TRANSFER_TYPE", isEqualTo: "UNLOADED")
@@ -200,12 +211,16 @@ class StoreManagerWebProvider with ChangeNotifier {
             List<dynamic> otherProducts = data['OTHER_PRODUCTS'];
 
             for (var product in otherProducts) {
-              Map<String, dynamic> productData = product as Map<String, dynamic>;
+              Map<String, dynamic> productData =
+                  product as Map<String, dynamic>;
 
-              if (productData['productCategory'] == "Five Gallon Filled Damage Bottle" ||
-                  productData['productCategory'] == "Empty Gallon Damage Bottle") {
+              if (productData['productCategory'] ==
+                      "Five Gallon Filled Damage Bottle" ||
+                  productData['productCategory'] ==
+                      "Empty Gallon Damage Bottle") {
                 if (productData['quantity'] != null) {
-                  _stockTransferDamageSum += (productData['quantity'] as num).toInt();
+                  _stockTransferDamageSum +=
+                      (productData['quantity'] as num).toInt();
                 }
               }
             }
@@ -214,20 +229,18 @@ class StoreManagerWebProvider with ChangeNotifier {
         _finalDamagedCount = _totalDamagedCount - _stockTransferDamageSum;
       } else {
         _finalDamagedCount = _totalDamagedCount;
-        print("No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
+        print(
+            "No STOCK_TRANSFER data found. Using original damage count: $_totalDamagedCount");
       }
 
       print("Stock Transfer Damage Sum: $_stockTransferDamageSum");
       print("Original Damage Count: $_totalDamagedCount");
       print("Final Damage Count: $_finalDamagedCount");
-
     } catch (e) {
       print("Error fetching stock transfer damage data: $e");
       _finalDamagedCount = _totalDamagedCount;
     }
   }
-
-
 
   Future<void> fetchDamageDataExe(String exeId) async {
     try {
@@ -237,15 +250,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
-
-      QuerySnapshot querySnapshot = await db.collection("MARK_DAMAGE")
+      QuerySnapshot querySnapshot = await db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("ADDED_BY", isEqualTo: exeId)
           .get();
-
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -260,9 +273,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-
       int totalDamagedBottles = totalFilledDamage + totalEmptyDamage;
-
 
       _totalFilledDamage = totalFilledDamage;
       _totalEmptyDamage = totalEmptyDamage;
@@ -274,11 +285,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
-
-
-
   final Map<String, String> _routeIdMap = {};
+
   /// get routes ...
   Future<void> getRoutes(String regionId) async {
     try {
@@ -315,7 +323,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   Future<bool> loadCurrentStaffDetails() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -341,12 +348,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Get the staff data
       Map<String, dynamic> staffData =
-      staffSnapshot.docs.first.data() as Map<String, dynamic>;
+          staffSnapshot.docs.first.data() as Map<String, dynamic>;
       String addedDate = '';
       if (staffData['ADDED_TIME'] != null) {
         if (staffData['ADDED_TIME'] is Timestamp) {
-          addedDate = DateFormat('dd-MM-yyyy').format(
-              (staffData['ADDED_TIME'] as Timestamp).toDate());
+          addedDate = DateFormat('dd-MM-yyyy')
+              .format((staffData['ADDED_TIME'] as Timestamp).toDate());
         } else if (staffData['ADDED_TIME'] is String) {
           addedDate = staffData['ADDED_TIME'];
         }
@@ -356,14 +363,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       if (staffData['VACATION_FROM'] != null &&
           staffData['VACATION_FROM'] is Timestamp) {
-        vacationFrom = DateFormat('dd-MM-yyyy').format(
-            (staffData['VACATION_FROM'] as Timestamp).toDate());
+        vacationFrom = DateFormat('dd-MM-yyyy')
+            .format((staffData['VACATION_FROM'] as Timestamp).toDate());
       }
 
       if (staffData['VACATION_TO'] != null &&
           staffData['VACATION_TO'] is Timestamp) {
-        vacationTo = DateFormat('dd-MM-yyyy').format(
-            (staffData['VACATION_TO'] as Timestamp).toDate());
+        vacationTo = DateFormat('dd-MM-yyyy')
+            .format((staffData['VACATION_TO'] as Timestamp).toDate());
       }
 // In SalesManagerMainProvider
       // final DateFormat dateFormatter = DateFormat('dd-MM-yyyy');
@@ -404,7 +411,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       return false;
     }
   }
-
 
   String _selectedCategoryyy = "Inventory In";
 
@@ -458,7 +464,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// Inventory Management
 
   final Map<String, TextEditingController> _controllers = {};
-
 
   Map<String, List<Map<String, dynamic>>> get inventoryItems {
     return {
@@ -612,7 +617,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     return _outControllers[controllerId];
   }
 
-
   void setSelectedOutUnit(String? unit) {
     _selectedOutUnit = unit;
     _outControllers.forEach((_, controller) => controller.clear());
@@ -626,7 +630,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     scrapStockSubscription?.cancel();
     super.dispose();
   }
-
 
   /// filter chip for store manager
   String _selectedFilter = 'Inventory In';
@@ -713,7 +716,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   // Temporarily Store Stock Details.. then continue click time pass the data......
 
   StockTransferClassForStoreManager _stockTransferData =
-  StockTransferClassForStoreManager();
+      StockTransferClassForStoreManager();
 
   StockTransferClassForStoreManager get stockTransferData => _stockTransferData;
 
@@ -832,8 +835,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     if (stockTransferData.otherProducts != null) {
       Map<String, dynamic> otherProducts =
-      stockTransferData.otherProducts as Map<String, dynamic>;
-
+          stockTransferData.otherProducts as Map<String, dynamic>;
 
       if (otherProducts.containsKey('LOADED')) {
         List<dynamic> loadedProducts = otherProducts['LOADED'] as List<dynamic>;
@@ -851,9 +853,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-
       if (otherProducts.containsKey('UNLOADED')) {
-        List<dynamic> unloadedProducts = otherProducts['UNLOADED'] as List<dynamic>;
+        List<dynamic> unloadedProducts =
+            otherProducts['UNLOADED'] as List<dynamic>;
         for (var product in unloadedProducts) {
           if (product is Map) {
             String category = product['productCategory']?.toString() ?? '';
@@ -869,7 +871,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-
     for (var item in loadingList) {
       item.controller.text = '0';
     }
@@ -878,11 +879,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       item.controller.text = '0';
     }
 
-
     for (var bottle in loadedPetBottles) {
       var matchingItem = loadingList.firstWhere(
-            (item) =>
-        item.productName == bottle['productName'] &&
+        (item) =>
+            item.productName == bottle['productName'] &&
             item.productCategory == 'Pet Bottles',
         orElse: () => loadingList.first,
       );
@@ -891,30 +891,28 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     for (var accessory in loadedAccessories) {
       var matchingItem = loadingList.firstWhere(
-            (item) =>
-        item.productName == accessory['productName'] &&
+        (item) =>
+            item.productName == accessory['productName'] &&
             item.productCategory == 'Accessories',
         orElse: () => loadingList.first,
       );
       matchingItem.controller.text = (accessory['quantity'] ?? 0).toString();
     }
 
-
     for (var other in loadedOthers) {
       var matchingItem = loadingList.firstWhere(
-            (item) =>
-        item.productName == other['productName'] &&
+        (item) =>
+            item.productName == other['productName'] &&
             item.productCategory == 'Others',
         orElse: () => loadingList.first,
       );
       matchingItem.controller.text = (other['quantity'] ?? 0).toString();
     }
 
-
     for (var bottle in unloadedPetBottles) {
       var matchingItem = unloadedList.firstWhere(
-            (item) =>
-        item.productName == bottle['productName'] &&
+        (item) =>
+            item.productName == bottle['productName'] &&
             item.productCategory == 'Pet Bottles',
         orElse: () => unloadedList.first,
       );
@@ -923,19 +921,18 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     for (var accessory in unloadedAccessories) {
       var matchingItem = unloadedList.firstWhere(
-            (item) =>
-        item.productName == accessory['productName'] &&
+        (item) =>
+            item.productName == accessory['productName'] &&
             item.productCategory == 'Accessories',
         orElse: () => unloadedList.first,
       );
       matchingItem.controller.text = (accessory['quantity'] ?? 0).toString();
     }
 
-
     for (var other in unloadedOthers) {
       var matchingItem = unloadedList.firstWhere(
-            (item) =>
-        item.productName == other['productName'] &&
+        (item) =>
+            item.productName == other['productName'] &&
             item.productCategory == 'Others',
         orElse: () => unloadedList.first,
       );
@@ -944,6 +941,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
   /// for StockTransfer.........................................
   ///
   ///   // get Routes.............
@@ -1051,13 +1049,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       Set<String> uniqueRoutes = {};
       for (var doc in snapshot.docs) {
-        String route = (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']
-            ?.toString() ?? '';
+        String route =
+            (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
+                '';
         if (route.isNotEmpty) uniqueRoutes.add(route);
       }
       for (var doc in snapshot2.docs) {
-        String route = (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']
-            ?.toString() ?? '';
+        String route =
+            (doc.data() as Map<String, dynamic>)['ROUTE_NUMBER']?.toString() ??
+                '';
         if (route.isNotEmpty) uniqueRoutes.add(route);
       }
 
@@ -1083,7 +1083,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     );
   }
 
-
   int get totalPages {
     return (deliveryOrderList.length / itemsPerPage).ceil();
   }
@@ -1094,7 +1093,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   String _staffType = '';
 
@@ -1116,6 +1114,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedRoute = value;
     notifyListeners();
   }
+
   void clearRouteFilters() {
     _selected = '';
     selectedRouteForCurrentReport = '';
@@ -1138,6 +1137,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     getDeliveryOrder(startDate, startDate);
   }
+
   void clearProductsFilters() {
     _selected = '';
     selectedRouteForCurrentReport = '';
@@ -1164,6 +1164,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     // 🔥 Fetch fresh data (today)
     getProductsReport(startDate, startDate);
   }
+
   void clearRouteSelectionTable() {
     _selected = '';
     selectedRouteForCurrentReport = '';
@@ -1177,7 +1178,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   String _selectedRoute = '';
   bool _isRouteSelected = false;
-
 
   String get selectedRouteIdFirst {
     if (selectedRoute.isNotEmpty && _routeIdMap.containsKey(selectedRoute)) {
@@ -1193,11 +1193,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   bool get isRouteSelected => _isRouteSelected;
 
-  void setSelectedRoute(String route,) {
+  void setSelectedRoute(
+    String route,
+  ) {
     _selectedRoute = route;
     _isRouteSelected = true;
     notifyListeners();
   }
+
   String _selectedRouteId = '';
   String get selectedRouteIdSecond => _selectedRouteId;
   void setSelectedRouteId(String routeId) {
@@ -1224,7 +1227,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       product.controller.clear();
     }
 
-
     for (var product in warehouseUnloadedList) {
       product.controller.clear();
     }
@@ -1238,6 +1240,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     clearRouteSelectionStock();
     notifyListeners();
   }
+
   void clearStockTransferData() {
     _stockTransferData = StockTransferClassForStoreManager(
       fiveGallonBottle: 0,
@@ -1251,12 +1254,12 @@ class StoreManagerWebProvider with ChangeNotifier {
     );
     notifyListeners();
   }
+
   void clearExe() {
     selectedExecutive = '';
     selectedExecutiveId = '';
     notifyListeners();
   }
-
 
   // get All pRoducts.......
 
@@ -1277,14 +1280,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       filledFiveGallonList = allProducts
           .where((product) =>
-      product.productName.toLowerCase().contains("filled") &&
-          product.productCategoryName.toLowerCase().contains("five gallon"))
+              product.productName.toLowerCase().contains("filled") &&
+              product.productCategoryName.toLowerCase().contains("five gallon"))
           .toList();
 
       emptyFiveGallonList = allProducts
           .where((product) =>
-      product.productName.toLowerCase().contains("empty") &&
-          product.productCategoryName.toLowerCase().contains("five gallon"))
+              product.productName.toLowerCase().contains("empty") &&
+              product.productCategoryName.toLowerCase().contains("five gallon"))
           .toList();
 
       notifyListeners();
@@ -1315,15 +1318,17 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Check if there are any documents
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
-
           // Convert document to map....
           Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
 
           if (productMap['PRODUCT_ID'] == '1774249286458' ||
-              (productMap['PRODUCT_NAME'] ?? '').toString().toLowerCase().trim() == 'coupon cooler') {
+              (productMap['PRODUCT_NAME'] ?? '')
+                      .toString()
+                      .toLowerCase()
+                      .trim() ==
+                  'coupon cooler') {
             continue;
           }
-
 
           LoadedClassStoreManager loadedProduct = LoadedClassStoreManager(
             productId: productMap['PRODUCT_ID'] ?? '',
@@ -1342,8 +1347,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             productImage: productMap['PRODUCT_IMAGE'] ?? '',
             quantity: 0,
           );
-          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
-              productMap);
+          Map<String, RegionPrice> regionalPrices =
+              _extractRegionalPrices(productMap);
           // Check product category
           switch (productMap['PRODUCT_CATEGORY_NAME']) {
             case 'Accessories':
@@ -1361,8 +1366,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices
-              );
+                  regionalPrices);
               accessoriesList.add(accessoryProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1386,8 +1390,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices
-              );
+                  regionalPrices);
               petBottlesList.add(petBottleProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1411,8 +1414,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices
-              );
+                  regionalPrices);
               fiveGallonList.add(fiveGallonProduct);
               loadingList.add(loadedProduct);
               unloadedList.add(unloadedProduct);
@@ -1455,8 +1457,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices
-              );
+                  regionalPrices);
               sparePartsList.add(spareProduct);
               break;
             case 'Service':
@@ -1473,8 +1474,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                   productMap['ADDED_TIME'] != null
                       ? (productMap['ADDED_TIME'] as Timestamp).toDate()
                       : DateTime.now(),
-                  regionalPrices
-              );
+                  regionalPrices);
               unloadedList.add(unloadedProduct);
               break;
           }
@@ -1487,7 +1487,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error fetching products: $error");
     }
   }
-
 
   // end add functions...................................
 
@@ -1555,8 +1554,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         String status = (data['STATUS'] ?? "").toString().trim();
 
         /// ✅ Route ID (safe)
-        String routeId =
-        (data['ADDED_ROUTE_ID'] ?? "UNKNOWN").toString();
+        String routeId = (data['ADDED_ROUTE_ID'] ?? "UNKNOWN").toString();
 
         /// ✅ Executive ID (nullable)
         String? executiveId = data['ADDED_EXECUTIVE_ID'];
@@ -1582,11 +1580,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         /// ✅ ROUTE COUNT
         if (isPending) {
-          _routePendingCount[routeId] =
-              (_routePendingCount[routeId] ?? 0) + 1;
+          _routePendingCount[routeId] = (_routePendingCount[routeId] ?? 0) + 1;
         } else if (isClosed) {
-          _routeClosedCount[routeId] =
-              (_routeClosedCount[routeId] ?? 0) + 1;
+          _routeClosedCount[routeId] = (_routeClosedCount[routeId] ?? 0) + 1;
         }
 
         /// ✅ EXECUTIVE COUNT (skip null)
@@ -1614,11 +1610,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("✅ Executive Closed: $_executiveClosedCount");
 
       notifyListeners();
-
     } catch (e) {
       print("❌ Error fetching daily closing counts: $e");
     }
   }
+
   Future<void> getStoreManagerApprovalPendingRoute() async {
     try {
       String regionId = currentStaffDetails?.staffRegionId ?? '';
@@ -1628,7 +1624,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot snapshot) {
-          log("Routes Listen Function Started.............................");
+        log("Routes Listen Function Started.............................");
         try {
           storeManagerAprovePendingListRoute = snapshot.docs.map((doc) {
             log("Document Ids: ${doc.id}");
@@ -1725,7 +1721,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   int routePaginationLimit = 6;
   int routeCurrentPage = 0;
   bool isLoadingMoreRoutes = false;
@@ -1770,21 +1765,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-
-
-
   List<dynamic> processProducts(List<dynamic> products, bool isUnload) {
     List<dynamic> processedProducts = [];
 
     for (var product in products) {
       if (product is Map<String, dynamic>) {
-        Map<String, dynamic> processedProduct = Map<String, dynamic>.from(
-            product);
-
+        Map<String, dynamic> processedProduct =
+            Map<String, dynamic>.from(product);
 
         int quantity = product['quantity'] ?? 0;
-
 
         if (isUnload) {
           quantity = -quantity;
@@ -1792,23 +1781,21 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         processedProduct['quantity'] = quantity;
 
-
         if (product['productId'] != null) {
           if (product['productId'] is List) {
             var productIdList = product['productId'] as List;
             processedProduct['productId'] =
-            productIdList.isNotEmpty ? productIdList[0].toString() : '';
+                productIdList.isNotEmpty ? productIdList[0].toString() : '';
           } else {
             processedProduct['productId'] = product['productId'].toString();
           }
         }
 
-
         if (product['productId'] != null) {
           if (product['productId'] is List) {
             var productIdList = product['productId'] as List;
             processedProduct['PRODUCT_ID'] =
-            productIdList.isNotEmpty ? productIdList[0].toString() : '';
+                productIdList.isNotEmpty ? productIdList[0].toString() : '';
           } else {
             processedProduct['PRODUCT_ID'] = product['productId'].toString();
           }
@@ -1822,7 +1809,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     return processedProducts;
   }
-
 
   // get StockTransfer data pending Aprove .............
 
@@ -1936,7 +1922,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void>  getApprovedTransfer() async {
+  Future<void> getApprovedTransfer() async {
     if (isLoadingForApproved) return;
     setApprovedLoading(true);
     try {
@@ -1961,8 +1947,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       try {
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
-        DateTime endDate = firstDate.add(
-            const Duration(hours: 23, seconds: 59, minutes: 59));
+        DateTime endDate =
+            firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
         QuerySnapshot snapshot = await FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
             .where("TRANSFER_STATUS", isEqualTo: "Approved")
@@ -1970,8 +1956,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .orderBy('ADDED_DATE', descending: true)
-            .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
-            .get();
+            .where("ADDED_BY_TYPE",
+                whereIn: ["Store Manager", "Store Operator"]).get();
 
         print("Fetched ${snapshot.docs.length} documents from Firebase");
 
@@ -2031,7 +2017,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             print("Error processing coupon transfer: $e");
           }
         }
-
       } catch (e, stackTrace) {
         print("Error fetching documents from Firebase: $e");
         print("Stack trace: $stackTrace");
@@ -2085,7 +2070,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (isLoadingForRejected) return;
     setRejectedLoading(true);
     try {
-      print("Fetching rejected transfer data...${currentStaffDetails?.staffRegionId}");
+      print(
+          "Fetching rejected transfer data...${currentStaffDetails?.staffRegionId}");
 
       try {
         loadedOnlyRejectedList.clear();
@@ -2106,7 +2092,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         DateTime day = DateTime.now();
         DateTime firstDate = DateTime(day.year, day.month, day.day);
         DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+            firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
         QuerySnapshot snapshot = await FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
@@ -2115,10 +2101,11 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .orderBy('ADDED_DATE', descending: true)
-            .where("ADDED_BY_TYPE", whereIn: ["Store Manager", "Store Operator"])
-            .get();
+            .where("ADDED_BY_TYPE",
+                whereIn: ["Store Manager", "Store Operator"]).get();
 
-        print("Fetched ${snapshot.docs.length} rejected documents from Firebase");
+        print(
+            "Fetched ${snapshot.docs.length} rejected documents from Firebase");
 
         for (var doc in snapshot.docs) {
           try {
@@ -2128,9 +2115,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             if (transfer.transferType == "LOADED") {
               if (unloadedItems.containsKey(transfer.transferId)) {
-                print("Found matching UNLOADED item for ${transfer.transferId}");
+                print(
+                    "Found matching UNLOADED item for ${transfer.transferId}");
                 loadedAndUnloadedRejectedList.add(transfer);
-                loadedAndUnloadedRejectedList.add(unloadedItems[transfer.transferId]!);
+                loadedAndUnloadedRejectedList
+                    .add(unloadedItems[transfer.transferId]!);
                 unloadedItems.remove(transfer.transferId);
               } else {
                 print("Adding to loadedItems: ${transfer.transferId}");
@@ -2139,7 +2128,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             } else if (transfer.transferType == "UNLOADED") {
               if (loadedItems.containsKey(transfer.transferId)) {
                 print("Found matching LOADED item for ${transfer.transferId}");
-                loadedAndUnloadedRejectedList.add(loadedItems[transfer.transferId]!);
+                loadedAndUnloadedRejectedList
+                    .add(loadedItems[transfer.transferId]!);
                 loadedAndUnloadedRejectedList.add(transfer);
                 loadedItems.remove(transfer.transferId);
               } else {
@@ -2172,7 +2162,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             print("Error processing coupon transfer: $e");
           }
         }
-
       } catch (e, stackTrace) {
         print("Error fetching rejected documents from Firebase: $e");
         print("Stack trace: $stackTrace");
@@ -2184,9 +2173,11 @@ class StoreManagerWebProvider with ChangeNotifier {
         print("loadedOnlyRejectedList count: ${loadedOnlyRejectedList.length}");
 
         unloadedOnlyRejectedList.addAll(unloadedItems.values);
-        print("unloadedOnlyRejectedList count: ${unloadedOnlyRejectedList.length}");
+        print(
+            "unloadedOnlyRejectedList count: ${unloadedOnlyRejectedList.length}");
 
-        print("loadedAndUnloadedRejectedList count: ${loadedAndUnloadedRejectedList.length}");
+        print(
+            "loadedAndUnloadedRejectedList count: ${loadedAndUnloadedRejectedList.length}");
       } catch (e, stackTrace) {
         print("Error adding rejected items to lists: $e");
         print("Stack trace: $stackTrace");
@@ -2210,7 +2201,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   List<DeliveryOrder> deliveryOrderList = [];
   DeliveryOrder? totalRow;
   DateTime? _selectedDate;
@@ -2221,24 +2211,26 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedDate = date;
     notifyListeners();
   }
-  void clearSelectedDateTable(String from) {
 
-    if(from == "route"){
+  void clearSelectedDateTable(String from) {
+    if (from == "route") {
       _selectedDate = null;
       DateTime today = DateTime.now();
-      getDeliveryOrder(today,today);
-    } else if(from == "product"){
+      getDeliveryOrder(today, today);
+    } else if (from == "product") {
       _selectedDate = null;
       DateTime today = DateTime.now();
-      getProductsReport(today,today);
+      getProductsReport(today, today);
     }
 
     notifyListeners();
   }
+
   void clearSelectedDateTablePro() {
     _selectedDate = null;
     notifyListeners();
   }
+
   void applyDateReportFilters() {
     print(
         "Applying filters: selectedDate=$selectedDate, selectedForStock=$selectedForStock");
@@ -2246,12 +2238,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // Filter deliveryOrderList based on selectedForStock (date is already filtered by getDeliveryOrder)
     deliveryOrderList = deliveryOrderList.where((order) {
-      bool matchesRoute = selectedForStock.isEmpty ||
-          order.route == selectedForStock;
+      bool matchesRoute =
+          selectedForStock.isEmpty || order.route == selectedForStock;
       bool matchesDate = selectedDate != null
           ? order.date.year == selectedDate!.year &&
-          order.date.month == selectedDate!.month &&
-          order.date.day == selectedDate!.day
+              order.date.month == selectedDate!.month &&
+              order.date.day == selectedDate!.day
           : true;
 
       return matchesRoute && matchesDate;
@@ -2333,12 +2325,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // Filter deliveryOrderList based on selectedForStock and selectedDate
     deliveryOrderList = deliveryOrderList.where((order) {
-      bool matchesRoute = selectedForStock.isEmpty ||
-          order.route == selectedForStock;
+      bool matchesRoute =
+          selectedForStock.isEmpty || order.route == selectedForStock;
       bool matchesDate = selectedDate != null
           ? order.date.year == selectedDate!.year &&
-          order.date.month == selectedDate!.month &&
-          order.date.day == selectedDate!.day
+              order.date.month == selectedDate!.month &&
+              order.date.day == selectedDate!.day
           : true;
 
       return matchesRoute && matchesDate;
@@ -2698,7 +2690,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     print("Error in getDeliveryOrder: $e");
   //   }
   // }
-
 
   /// delivery report funtions.........
 
@@ -3164,7 +3155,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      debugPrint("Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+      debugPrint(
+          "Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       routeDataList.clear();
       totalRowData = null;
 
@@ -3176,15 +3168,16 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final regionId = currentStaffDetails!.staffRegionId;
-      final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-      final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      final firstDate =
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDate =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       Query routesQuery = FirebaseFirestore.instance
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
           .orderBy('ROUTE_NO');
 
       if (selectedForStock.isNotEmpty) {
-
         routesQuery =
             routesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
       } else {
@@ -3195,7 +3188,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       final futures = await Future.wait([
         // [0] Routes
         routesQuery.get(),
-
 
         // FirebaseFirestore.instance
         //     .collection('STOCKS')
@@ -3288,7 +3280,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       final agreementsSnapshot = futures[7];
       final unloadedSnapshot = futures[8];
 
-
       // Update pagination state
       hasMoreRoutes = routesSnapshot.docs.isNotEmpty;
       if (hasMoreRoutes) {
@@ -3363,7 +3354,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '';
-        final balance = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final balance =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         totalBalance += balance;
 
@@ -3385,8 +3377,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
 
-        final loadCount = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final loadCount =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final emptyCount =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         totalLoadSum += loadCount;
         totalEmpty += emptyCount;
@@ -3409,8 +3403,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
 
-        final damage = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final damageEmpty = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final damage =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final damageEmpty =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         final totalDamage = damage + damageEmpty;
         damageSum += totalDamage;
 
@@ -3438,11 +3434,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final designation = data['ADDED_BY_DESIGNATION']?.toString();
         // if (designation == 'SALES EXECUTIVE') continue;
 
-        final int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final int filled =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         final int couponCount = (data["COUPON_COUNT"] as num?)?.toInt() ?? 0;
         final int foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
         final int mfoc = (data['M_FOC_BOTTLES'] as num?)?.toInt() ?? 0;
-        final double waterPrice = (data["CUSTOMER_PRICE"] as num?)?.toDouble() ?? 0.0;
+        final double waterPrice =
+            (data["CUSTOMER_PRICE"] as num?)?.toDouble() ?? 0.0;
         final int netFilled = filled - couponCount;
 
         double waterAmount = netFilled * waterPrice;
@@ -3454,16 +3452,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (data["PAYMENT_TYPE"] != null &&
             (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
-
           final List<dynamic> couponDetailsList =
               (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
 
           for (var couponEntry in couponDetailsList) {
             if (couponEntry is Map<String, dynamic>) {
               final int redeemedCount =
-              (couponEntry["redeemed_count"] ?? 0) as int;
+                  (couponEntry["redeemed_count"] ?? 0) as int;
               final double entryAmount =
-              (couponEntry["total_amount"] ?? 0).toDouble();
+                  (couponEntry["total_amount"] ?? 0).toDouble();
 
               couponRedeemedQty += redeemedCount;
               couponAmount += entryAmount;
@@ -3471,10 +3468,10 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
         }
 
-       // Add coupon qty into total
+        // Add coupon qty into total
         totalQty += couponRedeemedQty;
 
-       // Add coupon amount into total amount
+        // Add coupon amount into total amount
         double totalWaterAmount = waterAmount + couponAmount;
 
         totalSalesSum += totalQty;
@@ -3505,7 +3502,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (agreementType == "NEW" || agreementType == "EXTRA") {
             final deposit = (bottleData["DEPOSIT"] as num?)?.toDouble() ?? 0.0;
-            final depositPrice = (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
+            final depositPrice =
+                (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
             final depositAmount = deposit * depositPrice;
 
             totalDepositCountSum += deposit;
@@ -3530,7 +3528,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
 
-        final missing = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final missing =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         missingSum += missing;
 
         String? routeNumber;
@@ -3555,7 +3554,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
 
-        final excess = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final excess =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         excessSum += excess;
 
         String? routeNumber;
@@ -3591,7 +3591,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           bottles = (bottleData['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
         }
 
-        final returnAmount = -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
+        final returnAmount =
+            -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
 
         // Update totals
         switch (agreementType) {
@@ -3654,7 +3655,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final adminType = data['ADDED_ADMIN_TYPE']?.toString();
         if (adminType == 'SALESMAN') continue;
 
-        final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final emptyCount =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         emptyUnloadedSum += emptyCount;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
@@ -3692,23 +3694,25 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       isLoadingTable = false;
       notifyListeners();
-
     } catch (e) {
       print("Error in getDeliveryOrder: $e");
       isLoadingTable = false;
       notifyListeners();
     }
   }
+
   Map<String, dynamic>? exportTotalRowData;
   List<Map<String, dynamic>> exportRouteDataList = [];
-  bool isLoadingExport =false;
-  Future<void> getDeliveryOrderForExport(DateTime fromDate, DateTime toDate) async {
+  bool isLoadingExport = false;
+  Future<void> getDeliveryOrderForExport(
+      DateTime fromDate, DateTime toDate) async {
     isLoadingExport = true;
 
     notifyListeners();
 
     try {
-      debugPrint("Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+      debugPrint(
+          "Fetching data for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       exportRouteDataList.clear();
       exportTotalRowData = null;
 
@@ -3720,19 +3724,18 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final regionId = currentStaffDetails!.staffRegionId;
-      final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-      final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      final firstDate =
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDate =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       Query routesQuery = FirebaseFirestore.instance
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId);
-
-
 
       // Fetch all data in parallel
       final futures = await Future.wait([
         // [0] Routes
         routesQuery.get(),
-
 
         // [1] Balance from STOCKS
         FirebaseFirestore.instance
@@ -3816,8 +3819,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       final agreementsSnapshot = futures[7];
       final unloadedSnapshot = futures[8];
 
-
-
       // Initialize route data map
       final routeDataMap = <String, Map<String, dynamic>>{};
       final routeIdToNumber = <String, String>{};
@@ -3879,7 +3880,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in stocksSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final routeId = data['TYPE_ID']?.toString() ?? '';
-        final balance = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+        final balance =
+            (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
 
         totalBalance += balance;
 
@@ -3897,8 +3899,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         final designation = data['ADDED_BY_DESIGNATION']?.toString();
         if (designation == 'SALES EXECUTIVE') continue;
 
-        final loadCount = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final loadCount =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final emptyCount =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         totalLoadSum += loadCount;
         totalEmpty += emptyCount;
@@ -3918,7 +3922,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final addedByType = data['ADDED_BY_TYPE']?.toString();
         if (addedByType == 'Sales Executive') continue;
 
-        final damage = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final damage =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         damageSum += damage;
 
         String? routeNumber;
@@ -3954,11 +3959,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         //   routeDataMap[routeNumber]!['totalSales'] += totalSaleWithFoc;
         //   routeDataMap[routeNumber]!['totalSalesAmount'] += billAmount;
         // }
-        final int filled = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final int filled =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         final int couponCount = (data["COUPON_COUNT"] as num?)?.toInt() ?? 0;
         final int foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
         final int mfoc = (data['M_FOC_BOTTLES'] as num?)?.toInt() ?? 0;
-        final double waterPrice = (data["CUSTOMER_PRICE"] as num?)?.toDouble() ?? 0.0;
+        final double waterPrice =
+            (data["CUSTOMER_PRICE"] as num?)?.toDouble() ?? 0.0;
         final int netFilled = filled - couponCount;
 
         double waterAmount = netFilled * waterPrice;
@@ -3970,16 +3977,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (data["PAYMENT_TYPE"] != null &&
             (data["PAYMENT_TYPE"] as List).contains("COUPON")) {
-
           final List<dynamic> couponDetailsList =
               (data["COUPON_DETAILS"] as List<dynamic>?) ?? [];
 
           for (var couponEntry in couponDetailsList) {
             if (couponEntry is Map<String, dynamic>) {
               final int redeemedCount =
-              (couponEntry["redeemed_count"] ?? 0) as int;
+                  (couponEntry["redeemed_count"] ?? 0) as int;
               final double entryAmount =
-              (couponEntry["total_amount"] ?? 0).toDouble();
+                  (couponEntry["total_amount"] ?? 0).toDouble();
 
               couponRedeemedQty += redeemedCount;
               couponAmount += entryAmount;
@@ -4010,7 +4016,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (agreementType == "NEW" || agreementType == "EXTRA") {
             final deposit = (bottleData["DEPOSIT"] as num?)?.toDouble() ?? 0.0;
-            final depositPrice = (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
+            final depositPrice =
+                (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
             final depositAmount = deposit * depositPrice;
 
             totalDepositCountSum += deposit;
@@ -4032,7 +4039,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final addedByType = data['ADDED_BY_TYPE']?.toString();
         if (addedByType == 'Sales Executive') continue;
 
-        final missing = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final missing =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         missingSum += missing;
 
         String? routeNumber;
@@ -4054,7 +4062,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final addedByType = data['ADDED_BY_TYPE']?.toString();
         if (addedByType == 'Sales Executive') continue;
 
-        final excess = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final excess =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         excessSum += excess;
 
         String? routeNumber;
@@ -4085,7 +4094,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           bottles = (bottleData['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
         }
 
-        final returnAmount = -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
+        final returnAmount =
+            -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
 
         // Update totals
         switch (agreementType) {
@@ -4144,7 +4154,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final adminType = data['ADDED_ADMIN_TYPE']?.toString();
         if (adminType == 'SALESMAN') continue;
 
-        final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final emptyCount =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         emptyUnloadedSum += emptyCount;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
@@ -4182,7 +4193,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       isLoadingExport = false;
       notifyListeners();
-
     } catch (e) {
       print("Error in getDeliveryOrder: $e");
       isLoadingExport = false;
@@ -4414,14 +4424,18 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> getProductsReport(DateTime fromDate, DateTime toDate,) async {
+  Future<void> getProductsReport(
+    DateTime fromDate,
+    DateTime toDate,
+  ) async {
     isLoadingTable = true;
     lastRouteDocument = null;
     hasMoreRoutes = true;
     notifyListeners();
 
     try {
-      print("Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+      print(
+          "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       productDataList.clear();
       productTotalRow = null;
       productNames.clear();
@@ -4434,8 +4448,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final regionId = currentStaffDetails!.staffRegionId;
-      final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-      final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      final firstDate =
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDate =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       Query routesQuery = FirebaseFirestore.instance
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
@@ -4449,7 +4465,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         //  ONLY paginate when NO filter
         routesQuery = routesQuery.limit(10);
       }
-
 
       // Fetch all data in parallel
       final futures = await Future.wait([
@@ -4515,7 +4530,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4541,7 +4558,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4587,8 +4606,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         routeDataMap[routeNumber] = {
           'routeName': routeNumber,
-          ...{ for (var p in productNames) 'issued_$p' : 0 },
-          ...{ for (var p in productNames) 'return_$p' : 0 },
+          ...{for (var p in productNames) 'issued_$p': 0},
+          ...{for (var p in productNames) 'return_$p': 0},
           ...Map.fromIterable(
             productNames,
             key: (p) => 'sales_$p',
@@ -4620,13 +4639,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4653,13 +4675,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4686,7 +4711,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
@@ -4694,34 +4720,44 @@ class StoreManagerWebProvider with ChangeNotifier {
             final plan = productEntry['PLAN']?.toString() ?? '';
             final name = productEntry['NAME']?.toString() ?? '';
             final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
+                    ?.toDouble() ??
+                0.0;
             final int foc = (productEntry['FOC_QUANTITY'] ?? 0).toInt();
             if (name.isEmpty || !productNames.contains(name)) continue;
 
             if (plan == "Sale") {
               routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
+                      quantity;
               routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
+                          0.0) +
+                      amount;
               routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + foc;
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
+                      foc;
+            } else if (plan == "Facility") {
+              routeDataMap[routeNumber]!['facility_$name'] =
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
+                      (quantity + foc);
             }
 
-            else  if (plan == "Facility") {
-              routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + (quantity + foc);
-            }
             ///
             else {
               //  Any other plan → treat like normal + FOC to facility
               routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
+                      quantity;
 
               routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + foc;
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
+                      foc;
 
               routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
+                          0.0) +
+                      amount;
             }
           }
         }
@@ -4742,7 +4778,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           returnTotal += routeData['return_$product'] as int? ?? 0;
           salesTotal += routeData['sales_$product'] as int? ?? 0;
           facilityTotal += routeData['facility_$product'] as int? ?? 0;
-          amountTotal += (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
+          amountTotal +=
+              (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
         }
 
         totals['issued_$product'] = issuedTotal;
@@ -4755,27 +4792,32 @@ class StoreManagerWebProvider with ChangeNotifier {
       productDataList = routeDataMap.values.toList();
       productTotalRow = totals;
 
-      print("Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
+      print(
+          "Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
 
       isLoadingTable = false;
       notifyListeners();
-
     } catch (e) {
       print("Error in getProductsReport: $e");
       isLoadingTable = false;
       notifyListeners();
     }
   }
+
   List<Map<String, dynamic>> exportProductDataList = [];
   Map<String, dynamic>? exportProductTotalRow;
-  bool isLoadingExcel= false;
-  Future<void> getProductsReportForExport(DateTime fromDate, DateTime toDate,) async {
+  bool isLoadingExcel = false;
+  Future<void> getProductsReportForExport(
+    DateTime fromDate,
+    DateTime toDate,
+  ) async {
     isLoadingExcel = true;
 
     notifyListeners();
 
     try {
-      print("Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
+      print(
+          "Fetching products report for region: ${currentStaffDetails!.staffRegionId}, date: $selectedDate");
       exportProductDataList.clear();
       exportProductTotalRow = null;
 
@@ -4787,12 +4829,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       final regionId = currentStaffDetails!.staffRegionId;
-      final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-      final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      final firstDate =
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDate =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       Query routesQuery = FirebaseFirestore.instance
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId);
-
 
       // Fetch all data in parallel
       final futures = await Future.wait([
@@ -4834,8 +4877,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       final unloadedSnapshot = futures[2];
       final billsSnapshot = futures[3];
 
-
-
       // Collect unique product names
       final uniqueProducts = <String>{};
 
@@ -4851,7 +4892,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4873,7 +4916,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
@@ -4953,13 +4998,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -4982,13 +5030,16 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
@@ -5011,7 +5062,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
@@ -5019,20 +5071,26 @@ class StoreManagerWebProvider with ChangeNotifier {
             final plan = productEntry['PLAN']?.toString() ?? '';
             final name = productEntry['NAME']?.toString() ?? '';
             final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
+                    ?.toDouble() ??
+                0.0;
 
             if (name.isEmpty || !productNames.contains(name)) continue;
 
             if (plan == "Sale") {
               routeDataMap[routeNumber]!['sales_$name'] =
-                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+                  (routeDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
+                      quantity;
               routeDataMap[routeNumber]!['amount_$name'] =
-                  (routeDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+                  (routeDataMap[routeNumber]!['amount_$name'] as double? ??
+                          0.0) +
+                      amount;
             }
 
             if (plan == "Facility") {
               routeDataMap[routeNumber]!['facility_$name'] =
-                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + quantity;
+                  (routeDataMap[routeNumber]!['facility_$name'] as int? ?? 0) +
+                      quantity;
             }
           }
         }
@@ -5053,7 +5111,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           returnTotal += routeData['return_$product'] as int? ?? 0;
           salesTotal += routeData['sales_$product'] as int? ?? 0;
           facilityTotal += routeData['facility_$product'] as int? ?? 0;
-          amountTotal += (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
+          amountTotal +=
+              (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
         }
 
         totals['issued_$product'] = issuedTotal;
@@ -5065,17 +5124,18 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       exportProductDataList = routeDataMap.values.toList();
       exportProductTotalRow = totals;
-      print("Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
+      print(
+          "Products report fetched. Routes: ${productDataList.length}, Products: ${productNames.length}");
 
       isLoadingExcel = false;
       notifyListeners();
-
     } catch (e) {
       print("Error in getProductsReport: $e");
       isLoadingExcel = false;
       notifyListeners();
     }
   }
+
   ///pdf and excel
   Future<void> generateProductsReportPdf() async {
     final pdf = pw.Document();
@@ -5098,7 +5158,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         pageFormat: PdfPageFormat.a4.landscape,
         margin: const pw.EdgeInsets.all(20),
         build: (context) {
-
           List<pw.TableRow> rows = [];
 
           // 🔥 HEADER ROW
@@ -5135,19 +5194,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           // 🔥 LOOP PRODUCTS
           for (final product in filteredProducts) {
-
-            pw.TableRow buildRow(
-                String label,
-                String keyPrefix,
+            pw.TableRow buildRow(String label, String keyPrefix,
                 {bool isAmount = false}) {
-
               return pw.TableRow(
                 children: [
                   pw.Padding(
                     padding: const pw.EdgeInsets.all(6),
                     child: pw.Text(
-                      "$product - $label",  // ONE LINE
-                      maxLines: 2,          // Wrap if too long
+                      "$product - $label", // ONE LINE
+                      maxLines: 2, // Wrap if too long
                       style: pw.TextStyle(
                         fontWeight: pw.FontWeight.bold,
                         fontSize: 8,
@@ -5182,7 +5237,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           }
 
           return [
-
             pw.Center(
               child: pw.Text(
                 'PRODUCTS DELIVERY REPORT',
@@ -5192,15 +5246,14 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ),
               ),
             ),
-
             pw.SizedBox(height: 20),
-
             pw.Table(
               border: pw.TableBorder.all(width: 0.5),
 
               //  FIXED WIDTH FOR PRODUCT COLUMN
               columnWidths: {
-                0: const pw.FixedColumnWidth(150), // FIXED SIZE (adjust if needed)
+                0: const pw.FixedColumnWidth(
+                    150), // FIXED SIZE (adjust if needed)
                 for (int i = 1; i <= exportProductDataList.length; i++)
                   i: const pw.FlexColumnWidth(),
               },
@@ -5211,7 +5264,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         },
       ),
     );
-
 
     final bytes = await pdf.save();
     // final blob = html.Blob([bytes]);
@@ -5226,6 +5278,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     //
     // html.Url.revokeObjectUrl(url);
   }
+
   Future<void> generateProductsReportExcel() async {
     var excel = excelLib.Excel.createExcel();
     excelLib.Sheet sheet = excel['Sheet1'];
@@ -5346,6 +5399,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     //
     // html.Url.revokeObjectUrl(url);
   }
+
   // Future<void> loadMoreRoutesTable() async {
   //   if (isLoadingMore || !hasMoreRoutes || lastRouteDocument == null) return;
   //
@@ -5656,15 +5710,18 @@ class StoreManagerWebProvider with ChangeNotifier {
       final fromDate = fromDateProducts ?? DateTime.now();
       final toDate = toDateProducts ?? fromDate;
 
-      final firstDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
-      final endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+      final firstDate =
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 0, 0, 0);
+      final endDate =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       final regionId = currentStaffDetails!.staffRegionId;
 
       // Fetch more routes
 
       Query moreRoutesQuery = FirebaseFirestore.instance
           .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId) .orderBy('ROUTE_NO');
+          .where('REGION_ID', isEqualTo: regionId)
+          .orderBy('ROUTE_NO');
       // .orderBy('ROUTE_NO');
 
       if (selectedForStock.isNotEmpty) {
@@ -5672,9 +5729,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             moreRoutesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
       }
 
-      moreRoutesQuery = moreRoutesQuery
-          .startAfterDocument(lastRouteDocument!)
-          .limit(10);
+      moreRoutesQuery =
+          moreRoutesQuery.startAfterDocument(lastRouteDocument!).limit(10);
 
       final moreRoutesSnapshot = await moreRoutesQuery.get();
 
@@ -5820,7 +5876,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         final routeId = data['TYPE_ID']?.toString() ?? '';
-        final balance = (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
+        final balance =
+            (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] as num?)?.toInt() ?? 0;
 
         final routeNumber = routeIdToNumber[routeId];
         if (routeNumber != null) {
@@ -5841,8 +5898,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         final designation = data['ADDED_BY_DESIGNATION']?.toString();
         if (designation == 'SALESMAN') continue;
 
-        final loadCount = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
-        final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final loadCount =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final emptyCount =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
@@ -5864,7 +5923,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
 
-        final damage = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final damage =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         String? routeNumber;
         final routeNumberField = data['ROUTE_NUMBER'];
@@ -5892,7 +5952,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         final sales = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
         final foc = (data['FOC_BOTTLES'] as num?)?.toInt() ?? 0;
-        final billAmount = (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+        final billAmount =
+            (data['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ??
+                0.0;
         final totalSaleWithFoc = sales + foc;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
@@ -5909,10 +5971,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           if (agreementType == "NEW" || agreementType == "EXTRA") {
             final deposit = (bottleData["DEPOSIT"] as num?)?.toDouble() ?? 0.0;
-            final depositPrice = (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
+            final depositPrice =
+                (bottleData["DEPOSIT_PRICE"] as num?)?.toDouble() ?? 0.0;
             final depositAmount = deposit * depositPrice;
 
-            if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
+            if (routeNumber != null &&
+                newRouteDataMap.containsKey(routeNumber)) {
               newRouteDataMap[routeNumber]!['depositCount'] += deposit;
               newRouteDataMap[routeNumber]!['depositAmount'] += depositAmount;
             }
@@ -5933,7 +5997,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
 
-        final missing = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final missing =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         String? routeNumber;
         final routeNumberField = data['ROUTE_NUMBER'];
@@ -5959,7 +6024,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final addedByType = data['ADDED_BY_TYPE']?.toString();
         // if (addedByType == 'Sales Executive') continue;
 
-        final excess = (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final excess =
+            (data['FILLED_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         String? routeNumber;
         final routeNumberField = data['ROUTE_NUMBER'];
@@ -5994,9 +6060,11 @@ class StoreManagerWebProvider with ChangeNotifier {
           bottles = (bottleData['TOTAL_COUNT'] as num?)?.toInt() ?? 0;
         }
 
-        final returnAmount = -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
+        final returnAmount =
+            -((data['TOTAL_PRICE'] as num?)?.toDouble() ?? 0.0);
 
-        if (routeNumber.isNotEmpty && newRouteDataMap.containsKey(routeNumber)) {
+        if (routeNumber.isNotEmpty &&
+            newRouteDataMap.containsKey(routeNumber)) {
           switch (agreementType) {
             case 'NEW':
               newRouteDataMap[routeNumber]!['newAgreements'] += bottles;
@@ -6009,12 +6077,14 @@ class StoreManagerWebProvider with ChangeNotifier {
             case 'RETURN':
               newRouteDataMap[routeNumber]!['returnAgreements'] += bottles;
               newRouteDataMap[routeNumber]!['depositReturnCount'] += bottles;
-              newRouteDataMap[routeNumber]!['depositReturnAmount'] += returnAmount;
+              newRouteDataMap[routeNumber]!['depositReturnAmount'] +=
+                  returnAmount;
               break;
             case 'CANCEL':
               newRouteDataMap[routeNumber]!['cancelAgreements'] += bottles;
               newRouteDataMap[routeNumber]!['depositReturnCount'] += bottles;
-              newRouteDataMap[routeNumber]!['depositReturnAmount'] += returnAmount;
+              newRouteDataMap[routeNumber]!['depositReturnAmount'] +=
+                  returnAmount;
               break;
             case 'LOST':
               newRouteDataMap[routeNumber]!['lostAgreements'] += bottles;
@@ -6036,7 +6106,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // final adminType = data['ADDED_ADMIN_TYPE']?.toString();
         // if (adminType == 'SALES EXECUTIVE') continue;
 
-        final emptyCount = (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
+        final emptyCount =
+            (data['EMPTY_FIVE_GALLON_BOTTLE'] as num?)?.toInt() ?? 0;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
         if (routeNumber != null && newRouteDataMap.containsKey(routeNumber)) {
@@ -6050,7 +6121,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       isLoadingMore = false;
       notifyListeners();
-
     } catch (e) {
       print("Error loading more routes: $e");
       isLoadingMore = false;
@@ -6245,17 +6315,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final firstDate = DateTime(
-          fromDateProducts!.year,
-          fromDateProducts!.month,
-          fromDateProducts!.day,
-          0, 0, 0);
+      final firstDate = DateTime(fromDateProducts!.year,
+          fromDateProducts!.month, fromDateProducts!.day, 0, 0, 0);
 
-      final endDate = DateTime(
-          toDateProducts!.year,
-          toDateProducts!.month,
-          toDateProducts!.day,
-          23, 59, 59);
+      final endDate = DateTime(toDateProducts!.year, toDateProducts!.month,
+          toDateProducts!.day, 23, 59, 59);
       final regionId = currentStaffDetails!.staffRegionId;
 
       Query moreRoutesQuery = FirebaseFirestore.instance
@@ -6268,9 +6332,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             moreRoutesQuery.where('ROUTE_NO', isEqualTo: selectedForStock);
       }
 
-      moreRoutesQuery = moreRoutesQuery
-          .startAfterDocument(lastRouteDocument!)
-          .limit(10);
+      moreRoutesQuery =
+          moreRoutesQuery.startAfterDocument(lastRouteDocument!).limit(10);
 
       final moreRoutesSnapshot = await moreRoutesQuery.get();
 
@@ -6374,20 +6437,24 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber))
+          continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
               if (productName.isNotEmpty) {
                 final key = 'issued_$productName';
                 newRouteDataMap[routeNumber]![key] =
-                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) +
+                        quantity;
               }
             }
           }
@@ -6408,20 +6475,24 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber))
+          continue;
 
         final otherProducts = data['OTHER_PRODUCTS'];
         if (otherProducts is List) {
           for (final product in otherProducts) {
             final category = product['productCategory']?.toString() ?? '';
-            if (category == 'Accessories' || category == 'Others'|| category == 'Pet Bottles') {
+            if (category == 'Accessories' ||
+                category == 'Others' ||
+                category == 'Pet Bottles') {
               final productName = product['productName']?.toString() ?? '';
               final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
 
               if (productName.isNotEmpty) {
                 final key = 'return_$productName';
                 newRouteDataMap[routeNumber]![key] =
-                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) +
+                        quantity;
               }
             }
           }
@@ -6442,7 +6513,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         // if (designation == 'SALES EXECUTIVE') continue;
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
@@ -6450,20 +6522,27 @@ class StoreManagerWebProvider with ChangeNotifier {
             final plan = productEntry['PLAN']?.toString() ?? '';
             final name = productEntry['NAME']?.toString() ?? '';
             final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
-            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)?.toDouble() ?? 0.0;
+            final amount = (productEntry['PRODUCT_VAT_AMOUNT_TOTAL'] as num?)
+                    ?.toDouble() ??
+                0.0;
 
             if (name.isEmpty || !productNames.contains(name)) continue;
 
             if (plan == "Sale") {
               newRouteDataMap[routeNumber]!['sales_$name'] =
-                  (newRouteDataMap[routeNumber]!['sales_$name'] as int? ?? 0) + quantity;
+                  (newRouteDataMap[routeNumber]!['sales_$name'] as int? ?? 0) +
+                      quantity;
               newRouteDataMap[routeNumber]!['amount_$name'] =
-                  (newRouteDataMap[routeNumber]!['amount_$name'] as double? ?? 0.0) + amount;
+                  (newRouteDataMap[routeNumber]!['amount_$name'] as double? ??
+                          0.0) +
+                      amount;
             }
 
             if (plan == "Facility") {
               newRouteDataMap[routeNumber]!['facility_$name'] =
-                  (newRouteDataMap[routeNumber]!['facility_$name'] as int? ?? 0) + quantity;
+                  (newRouteDataMap[routeNumber]!['facility_$name'] as int? ??
+                          0) +
+                      quantity;
             }
           }
         }
@@ -6488,7 +6567,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           returnTotal += routeData['return_$product'] as int? ?? 0;
           salesTotal += routeData['sales_$product'] as int? ?? 0;
           facilityTotal += routeData['facility_$product'] as int? ?? 0;
-          amountTotal += (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
+          amountTotal +=
+              (routeData['amount_$product'] as num?)?.toDouble() ?? 0.0;
         }
 
         totals['issued_$product'] = issuedTotal;
@@ -6502,7 +6582,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       isLoadingMore = false;
       notifyListeners();
-
     } catch (e) {
       print("Error loading more product routes: $e");
       isLoadingMore = false;
@@ -6536,18 +6615,16 @@ class StoreManagerWebProvider with ChangeNotifier {
       'Excess',
     ];
 
-
     sheet.appendRow(headers);
 
     for (int i = 0; i < headers.length; i++) {
-      var cell = sheet
-          .cell(excelLib.CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
+      var cell = sheet.cell(
+          excelLib.CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 0));
       cell.cellStyle = excelLib.CellStyle(
         bold: true,
         horizontalAlign: excelLib.HorizontalAlign.Center,
       );
     }
-
 
     for (var route in exportRouteDataList) {
       sheet.appendRow([
@@ -6573,27 +6650,48 @@ class StoreManagerWebProvider with ChangeNotifier {
       ]);
     }
 
-
     if (exportRouteDataList.isNotEmpty) {
       final calculatedTotal = {
-        'totalLoad': exportRouteDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
-        'balance': exportRouteDataList.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
-        'damage': exportRouteDataList.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
-        'totalSales': exportRouteDataList.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
-        'totalSalesAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
-        'empty': exportRouteDataList.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
-        'emptyUnloaded': exportRouteDataList.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
-        'newAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
-        'extraAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
-        'depositCount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
-        'depositAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
-        'returnAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
-        'depositReturnCount': exportRouteDataList.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
-        'depositReturnAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
-        'cancelAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
-        'lostAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
-        'missing': exportRouteDataList.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
-        'excess': exportRouteDataList.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+        'totalLoad': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+        'balance': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+        'damage': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+        'totalSales': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+        'totalSalesAmount': exportRouteDataList.fold(
+            0.0,
+            (sum, route) =>
+                sum + (route['totalSalesAmount'] as double? ?? 0.0)),
+        'empty': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+        'emptyUnloaded': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
+        'newAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+        'extraAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+        'depositCount': exportRouteDataList.fold(0.0,
+            (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
+        'depositAmount': exportRouteDataList.fold(0.0,
+            (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
+        'returnAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+        'depositReturnCount': exportRouteDataList.fold(0,
+            (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+        'depositReturnAmount': exportRouteDataList.fold(
+            0.0,
+            (sum, route) =>
+                sum + (route['depositReturnAmount'] as double? ?? 0.0)),
+        'cancelAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+        'lostAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
+        'missing': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+        'excess': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
       };
       int totalRowIndex = sheet.maxRows;
 
@@ -6634,11 +6732,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-
     for (int i = 0; i < headers.length; i++) {
       sheet.setColWidth(i, 18);
     }
-
 
     // final bytes = excel.encode();
     //   final blob = html.Blob([bytes]);
@@ -6647,7 +6743,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     //     ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
     //     ..click(); html.Url.revokeObjectUrl(url);
   }
-
 
   Future<void> generateDeliveryReportPdf() async {
     final pdf = pw.Document();
@@ -6676,7 +6771,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     List<List<String>> data = [];
 
-
     for (var route in exportRouteDataList) {
       data.add([
         route['routeName']?.toString() ?? '',
@@ -6701,27 +6795,48 @@ class StoreManagerWebProvider with ChangeNotifier {
       ]);
     }
 
-
     if (exportRouteDataList.isNotEmpty) {
       final calculatedTotal = {
-        'totalLoad': exportRouteDataList.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
-        'balance': exportRouteDataList.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
-        'damage': exportRouteDataList.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
-        'totalSales': exportRouteDataList.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
-        'totalSalesAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
-        'empty': exportRouteDataList.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
-        'emptyUnloaded': exportRouteDataList.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
-        'newAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
-        'extraAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
-        'depositCount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
-        'depositAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
-        'returnAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
-        'depositReturnCount': exportRouteDataList.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
-        'depositReturnAmount': exportRouteDataList.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
-        'cancelAgreements': exportRouteDataList.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
-        'lostAgreements': routeDataList.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
-        'missing': exportRouteDataList.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
-        'excess': exportRouteDataList.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+        'totalLoad': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+        'balance': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+        'damage': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+        'totalSales': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+        'totalSalesAmount': exportRouteDataList.fold(
+            0.0,
+            (sum, route) =>
+                sum + (route['totalSalesAmount'] as double? ?? 0.0)),
+        'empty': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+        'emptyUnloaded': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
+        'newAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+        'extraAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+        'depositCount': exportRouteDataList.fold(0.0,
+            (sum, route) => sum + (route['depositCount'] as double? ?? 0.0)),
+        'depositAmount': exportRouteDataList.fold(0.0,
+            (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
+        'returnAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+        'depositReturnCount': exportRouteDataList.fold(0,
+            (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+        'depositReturnAmount': exportRouteDataList.fold(
+            0.0,
+            (sum, route) =>
+                sum + (route['depositReturnAmount'] as double? ?? 0.0)),
+        'cancelAgreements': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+        'lostAgreements': routeDataList.fold(
+            0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
+        'missing': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+        'excess': exportRouteDataList.fold(
+            0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
       };
 
       data.add([
@@ -6747,13 +6862,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       ]);
     }
 
-
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a3.landscape,
         margin: const pw.EdgeInsets.all(20),
         build: (context) => [
-
           pw.Text(
             'DELIVERY REPORT',
             style: pw.TextStyle(
@@ -6762,7 +6875,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             ),
           ),
           pw.SizedBox(height: 15),
-
           pw.Table(
             border: pw.TableBorder.all(width: 0.5),
             columnWidths: {
@@ -6771,7 +6883,6 @@ class StoreManagerWebProvider with ChangeNotifier {
                 i: const pw.FlexColumnWidth(1),
             },
             children: [
-
               pw.TableRow(
                 decoration: pw.BoxDecoration(color: PdfColors.grey300),
                 children: headers.map((header) {
@@ -6788,7 +6899,6 @@ class StoreManagerWebProvider with ChangeNotifier {
                   );
                 }).toList(),
               ),
-
               ...List.generate(data.length, (index) {
                 final row = data[index];
                 final isTotalRow = row[0] == 'Total';
@@ -6797,10 +6907,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                   decoration: isTotalRow
                       ? pw.BoxDecoration(color: PdfColors.grey400)
                       : pw.BoxDecoration(
-                    color: index % 2 == 0
-                        ? PdfColors.white
-                        : PdfColors.grey100,
-                  ),
+                          color: index % 2 == 0
+                              ? PdfColors.white
+                              : PdfColors.grey100,
+                        ),
                   children: row.map((cell) {
                     return pw.Padding(
                       padding: const pw.EdgeInsets.all(5),
@@ -6837,7 +6947,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     // html.Url.revokeObjectUrl(url);
   }
 
-
   String formatDate(dynamic timestamp) {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
@@ -6853,7 +6962,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
     return 'No Time';
   }
-
 
   List<Map<String, dynamic>> calculateProductRemaining(
       List<Map<String, dynamic>> loadedProducts,
@@ -6875,9 +6983,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       };
     }
 
-
     for (var product in unloadedProducts) {
-
       String productName = product['productName'] ?? 'Unknown';
       int unloadedQty = product['quantity'] ?? 0;
 
@@ -6885,7 +6991,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         int currentQty = productMap[productName]!['quantity'] ?? 0;
         productMap[productName]!['quantity'] = currentQty - unloadedQty;
       } else {
-
         productMap[productName] = {
           'productName': productName,
           'quantity': -unloadedQty,
@@ -6894,30 +6999,26 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-
     productMap.removeWhere((key, value) => (value['quantity'] ?? 0) <= 0);
 
     List<Map<String, dynamic>> result = productMap.values.toList();
 
     // Sort the list if needed
     result.sort(
-            (a, b) =>
-            (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
+        (a, b) => (a['productName'] ?? '').compareTo(b['productName'] ?? ''));
 
     return result;
   }
 
-
-  Map<String, dynamic> calculateRemainingInventory(dynamic stockDetails,
+  Map<String, dynamic> calculateRemainingInventory(
+      dynamic stockDetails,
       List<Map<String, dynamic>> loadedPetBottles,
       List<Map<String, dynamic>> unloadedPetBottles,
       List<Map<String, dynamic>> loadedAccessories,
       List<Map<String, dynamic>> unloadedAccessories,
       List<Map<String, dynamic>> loadedOthers,
       List<Map<String, dynamic>> unloadedOthers,
-      [List<Map<String, dynamic>>? unloadedDamage]
-      ) {
-
+      [List<Map<String, dynamic>>? unloadedDamage]) {
     int filledBottlesRemaining = (stockDetails.fiveGallonBottle ?? 0) -
         (stockDetails.unloadedFiveGallonBottle ?? 0);
 
@@ -6926,14 +7027,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // 2. Calculate pet bottle remaining quantities
     List<Map<String, dynamic>> remainingPetBottles =
-    calculateProductRemaining(loadedPetBottles, unloadedPetBottles);
+        calculateProductRemaining(loadedPetBottles, unloadedPetBottles);
 
     // 3. Calculate accessories remaining quantities
     List<Map<String, dynamic>> remainingAccessories =
-    calculateProductRemaining(loadedAccessories, unloadedAccessories);
+        calculateProductRemaining(loadedAccessories, unloadedAccessories);
 
     List<Map<String, dynamic>> remainingOthers =
-    calculateProductRemaining(loadedOthers, unloadedOthers);
+        calculateProductRemaining(loadedOthers, unloadedOthers);
     List<Map<String, dynamic>> remainingDamage = unloadedDamage ?? [];
     // Return all calculated values in a structured format
     return {
@@ -6956,20 +7057,23 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  TextEditingController loadingFiveGallonBottleController = TextEditingController();
-  TextEditingController loadedEmptyFiveGallonBottleController = TextEditingController();
+  TextEditingController loadingFiveGallonBottleController =
+      TextEditingController();
+  TextEditingController loadedEmptyFiveGallonBottleController =
+      TextEditingController();
 
 // Unloaded Controllers
-  TextEditingController unloadedFiveGallonBottleController = TextEditingController();
-  TextEditingController unloadedEmptyFiveGallonBottleController = TextEditingController();
-  TextEditingController unloadedEmptyFiveGallon2BottleController = TextEditingController();
-
+  TextEditingController unloadedFiveGallonBottleController =
+      TextEditingController();
+  TextEditingController unloadedEmptyFiveGallonBottleController =
+      TextEditingController();
+  TextEditingController unloadedEmptyFiveGallon2BottleController =
+      TextEditingController();
 
   TextEditingController remarckController = TextEditingController();
   TextEditingController filledFiveGallonBottle = TextEditingController();
   TextEditingController emptyFiveGallonBottle = TextEditingController();
   TextEditingController noonElectronics = TextEditingController();
-
 
   /// inventory tranfer functions....................
   ///focus
@@ -6985,6 +7089,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       List.generate(additional, (_) => FocusNode()),
     );
   }
+
   ///
   List<ProductClass> inventoryProducts = [];
   Map<String, TextEditingController> quantityControllers = {};
@@ -6999,8 +7104,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
           Map<String, dynamic> productMap = doc.data() as Map<String, dynamic>;
-          Map<String, RegionPrice> regionalPrices = _extractRegionalPrices(
-              productMap);
+          Map<String, RegionPrice> regionalPrices =
+              _extractRegionalPrices(productMap);
 
           ProductClass product = ProductClass(
             productMap['PRODUCT_ID'] ?? '',
@@ -7029,7 +7134,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error fetching products: $error");
     }
   }
-
 
   Map<String, RegionPrice> _extractRegionalPrices(Map<String, dynamic> data) {
     Map<String, dynamic> regionsMap = data["REGIONAL_PRICES"] ?? {};
@@ -7065,12 +7169,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     emptyFiveGallonBottle.clear();
     remarckController.clear();
 
-
     quantityControllers.forEach((key, controller) {
       controller.clear();
     });
   }
-
 
   void clearRemark() {
     remarckController.clear();
@@ -7082,7 +7184,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     emptyFiveGallonBottle.clear();
     notifyListeners();
   }
-
 
   // get region Names
 
@@ -7097,13 +7198,16 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       QuerySnapshot querySnapshot = await db.collection("REGIONS").get();
       if (querySnapshot.docs.isNotEmpty) {
-        regionsList = querySnapshot.docs.map((doc) {
-          Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          return {
-            "REGION_ID": data["REGION_ID"]?.toString() ?? '',
-            "REGION_NAME": data["REGION_NAME"] ?? ''
-          };
-        }).where((region) => region["REGION_NAME"]!.isNotEmpty).toList();
+        regionsList = querySnapshot.docs
+            .map((doc) {
+              Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+              return {
+                "REGION_ID": data["REGION_ID"]?.toString() ?? '',
+                "REGION_NAME": data["REGION_NAME"] ?? ''
+              };
+            })
+            .where((region) => region["REGION_NAME"]!.isNotEmpty)
+            .toList();
       }
     } catch (e) {
       print("Error fetching regions: $e");
@@ -7119,7 +7223,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         regionData.map((region) => region["REGION_NAME"].toString()).toList();
     notifyListeners();
   }
-
 
   void selectTypee(String regionName) {
     selectedRegion = regionName;
@@ -7140,7 +7243,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   // get warehouse pending ..........
 
   List<TransferModel2> loadedOnlyPendingListForInventory = [];
@@ -7150,42 +7252,49 @@ class StoreManagerWebProvider with ChangeNotifier {
   late StreamSubscription<QuerySnapshot> warehousePendingSubscription;
 
   // Top-level function for processing data in background isolate
-  Map<String, List<Map<String, dynamic>>> processWarehousePendingData(List<Map<String, dynamic>> docsData) {
+  Map<String, List<Map<String, dynamic>>> processWarehousePendingData(
+      List<Map<String, dynamic>> docsData) {
     Map<String, TransferModel2> loadedItemsForInventory = {};
     Map<String, TransferModel2> unloadedItemsForInventory = {};
     List<TransferModel2> loadedAndUnloadedListForInventory = [];
-  
+
     for (var docData in docsData) {
       try {
         if (docData['ROUTE_NUMBER'] is String) {
           docData['ROUTE_NUMBER'] = [docData['ROUTE_NUMBER']];
         }
-  
+
         if (docData['PARTICIPANTS'] is String) {
           docData['PARTICIPANTS'] = [docData['PARTICIPANTS']];
         }
-  
+
         if (docData['OTHER_PRODUCTS'] is String) {
           docData['OTHER_PRODUCTS'] = [docData['OTHER_PRODUCTS']];
         }
-  
+
         TransferModel2 transferForInventory = TransferModel2.fromJson(docData);
-  
+
         if (transferForInventory.transferType == "LOADED") {
-          if (unloadedItemsForInventory.containsKey(transferForInventory.transferId)) {
+          if (unloadedItemsForInventory
+              .containsKey(transferForInventory.transferId)) {
             loadedAndUnloadedListForInventory.add(transferForInventory);
-            loadedAndUnloadedListForInventory.add(unloadedItemsForInventory[transferForInventory.transferId]!);
+            loadedAndUnloadedListForInventory.add(
+                unloadedItemsForInventory[transferForInventory.transferId]!);
             unloadedItemsForInventory.remove(transferForInventory.transferId);
           } else {
-            loadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
+            loadedItemsForInventory[transferForInventory.transferId!] =
+                transferForInventory;
           }
         } else if (transferForInventory.transferType == "UNLOADED") {
-          if (loadedItemsForInventory.containsKey(transferForInventory.transferId)) {
-            loadedAndUnloadedListForInventory.add(loadedItemsForInventory[transferForInventory.transferId]!);
+          if (loadedItemsForInventory
+              .containsKey(transferForInventory.transferId)) {
+            loadedAndUnloadedListForInventory
+                .add(loadedItemsForInventory[transferForInventory.transferId]!);
             loadedAndUnloadedListForInventory.add(transferForInventory);
             loadedItemsForInventory.remove(transferForInventory.transferId);
           } else {
-            unloadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
+            unloadedItemsForInventory[transferForInventory.transferId!] =
+                transferForInventory;
           }
         }
       } catch (e, stackTrace) {
@@ -7193,11 +7302,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         print("Stack trace: $stackTrace");
       }
     }
-  
+
     return {
-      'loadedOnly': loadedItemsForInventory.values.map((e) => e.toJson()).toList(),
-      'unloadedOnly': unloadedItemsForInventory.values.map((e) => e.toJson()).toList(),
-      'loadedAndUnloaded': loadedAndUnloadedListForInventory.map((e) => e.toJson()).toList(),
+      'loadedOnly':
+          loadedItemsForInventory.values.map((e) => e.toJson()).toList(),
+      'unloadedOnly':
+          unloadedItemsForInventory.values.map((e) => e.toJson()).toList(),
+      'loadedAndUnloaded':
+          loadedAndUnloadedListForInventory.map((e) => e.toJson()).toList(),
     };
   }
 
@@ -7310,8 +7422,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             } else {
               loadedItemsForInventory[transferId!] = transfer;
             }
-          } 
-          else if (transfer.transferType == "UNLOADED") {
+          } else if (transfer.transferType == "UNLOADED") {
             if (loadedItemsForInventory.containsKey(transferId)) {
               loadedAndUnloadedApprovedListForInventory
                   .add(loadedItemsForInventory[transferId]!);
@@ -7328,8 +7439,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       loadedOnlyApprovedListForInventory.addAll(loadedItemsForInventory.values);
-      unloadedOnlyApprovedListForInventory.addAll(unloadedItemsForInventory.values);
-
+      unloadedOnlyApprovedListForInventory
+          .addAll(unloadedItemsForInventory.values);
     } catch (e) {
       print('Error in getWarehouseApproved: $e');
     } finally {
@@ -7370,7 +7481,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("TRANSFER_STATUS", isEqualTo: "Rejected")
           .where("ADDED_BY_TYPE", isEqualTo: "Store Manager")
           .where("TYPE", isEqualTo: "wareHouse")
-          .where("PARTICIPANTS", arrayContains: currentStaffDetails?.staffRegionId)
+          .where("PARTICIPANTS",
+              arrayContains: currentStaffDetails?.staffRegionId)
           .orderBy('ADDED_DATE', descending: true)
           .get();
 
@@ -7389,33 +7501,41 @@ class StoreManagerWebProvider with ChangeNotifier {
           docData = _convertTimestampFields(docData);
 
           // Create transfer model from document
-          TransferModel2 transferForInventory = TransferModel2.fromJson(docData);
+          TransferModel2 transferForInventory =
+              TransferModel2.fromJson(docData);
 
           // Process based on transfer type
           if (transferForInventory.transferType == "LOADED") {
-            if (unloadedItemsForInventory.containsKey(transferForInventory.transferId)) {
+            if (unloadedItemsForInventory
+                .containsKey(transferForInventory.transferId)) {
               // Found matching unloaded transfer
-              loadedAndUnloadedRejectedListForInventory.add(transferForInventory);
               loadedAndUnloadedRejectedListForInventory
-                  .add(unloadedItemsForInventory[transferForInventory.transferId]!);
+                  .add(transferForInventory);
+              loadedAndUnloadedRejectedListForInventory.add(
+                  unloadedItemsForInventory[transferForInventory.transferId]!);
               unloadedItemsForInventory.remove(transferForInventory.transferId);
             } else {
               // Store loaded transfer for later matching
-              loadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
+              loadedItemsForInventory[transferForInventory.transferId!] =
+                  transferForInventory;
             }
           } else if (transferForInventory.transferType == "UNLOADED") {
-            if (loadedItemsForInventory.containsKey(transferForInventory.transferId)) {
+            if (loadedItemsForInventory
+                .containsKey(transferForInventory.transferId)) {
               // Found matching loaded transfer
+              loadedAndUnloadedRejectedListForInventory.add(
+                  loadedItemsForInventory[transferForInventory.transferId]!);
               loadedAndUnloadedRejectedListForInventory
-                  .add(loadedItemsForInventory[transferForInventory.transferId]!);
-              loadedAndUnloadedRejectedListForInventory.add(transferForInventory);
+                  .add(transferForInventory);
               loadedItemsForInventory.remove(transferForInventory.transferId);
             } else {
               // Store unloaded transfer for later matching
-              unloadedItemsForInventory[transferForInventory.transferId!] = transferForInventory;
+              unloadedItemsForInventory[transferForInventory.transferId!] =
+                  transferForInventory;
             }
           } else {
-            print('⚠️ Unknown Transfer Type: ${transferForInventory.transferType}');
+            print(
+                '⚠️ Unknown Transfer Type: ${transferForInventory.transferType}');
           }
         } catch (e, stackTrace) {
           print('Error processing individual rejected document: $e');
@@ -7425,8 +7545,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Add remaining single items to their respective lists
       loadedOnlyRejectedListForInventory.addAll(loadedItemsForInventory.values);
-      unloadedOnlyRejectedListForInventory.addAll(unloadedItemsForInventory.values);
-
+      unloadedOnlyRejectedListForInventory
+          .addAll(unloadedItemsForInventory.values);
     } catch (e, stackTrace) {
       print('🔥 Critical Error in getWarehouseRejected:');
       print('Error: $e');
@@ -7435,8 +7555,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-
 
 // Helper method to convert Timestamp fields
   Map<String, dynamic> _convertTimestampFields(Map<String, dynamic> docData) {
@@ -7453,12 +7571,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     return convertedData;
   }
 
-
   List<TransferModel2> transfers = [];
 
-
   /// get function for the operator Aproval for pending Stocks......
-
 
   void processDocuments(List<QueryDocumentSnapshot> docs, Set processedIds) {
     for (var doc in docs) {
@@ -7503,13 +7618,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   /// get function for the operator Aproval for pending Stocks  Executive ......
 
-
 // FOR ITEM PASSING another page .....
 
   StockTransferClass? selectedRoutee;
   StockTransferClass? selectedExecutiveName;
   bool isLoadingRoute = false;
-
 
   void setSelectedExecutiveName(StockTransferClass executive) async {
     isLoadingRoute = true;
@@ -7538,7 +7651,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   StockTransferClass? originalLoadedData;
   StockTransferClass? originalUnloadedData;
 
-
   void setSelectedRouteee(StockTransferClass route) async {
     isLoadingRoute = true;
     selectedRoutee = route;
@@ -7562,7 +7674,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   Future<void> fetchStockDataFromStocksCollectionFixed(
       StockTransferClass selectedObject) async {
@@ -7597,9 +7708,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (stocksSnapshot.docs.isEmpty) {
         // print(" No stocks found for Region: $regionId, Route: $routeNumber");
 
-        QuerySnapshot allStocks = await FirebaseFirestore.instance
-            .collection("STOCKS")
-            .get();
+        QuerySnapshot allStocks =
+            await FirebaseFirestore.instance.collection("STOCKS").get();
         for (var doc in allStocks.docs) {
           var data = doc.data() as Map<String, dynamic>;
           // print("  - Doc ID: ${doc.id}");
@@ -7619,7 +7729,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       // print("  - FILLED_FIVE_GALLON_BOTTLE_STOCK: ${stockData['FILLED_FIVE_GALLON_BOTTLE_STOCK']}");
       // print("  - EMPTY_FIVE_GALLON_BOTTLE_STOCK: ${stockData['EMPTY_FIVE_GALLON_BOTTLE_STOCK']}");
 
-
       // print(" Fetching PRODUCTS subcollection...");
 
       QuerySnapshot productsSnapshot = await FirebaseFirestore.instance
@@ -7633,9 +7742,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> productsList = [];
 
       for (var productDoc in productsSnapshot.docs) {
-        Map<String, dynamic> productData = productDoc.data() as Map<
-            String,
-            dynamic>;
+        Map<String, dynamic> productData =
+            productDoc.data() as Map<String, dynamic>;
 
         print(
             "  Product: ${productData['NAME']} - Stock: ${productData['STOCK']}");
@@ -7713,9 +7821,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       // print("TransferId: $transferId");
 
       // First check if data exists in cached lists
-      StockTransferClass? existingRoute = storeManagerAprovePendingListRoute
-          .firstWhere(
-            (route) => route.transferId == transferId,
+      StockTransferClass? existingRoute =
+          storeManagerAprovePendingListRoute.firstWhere(
+        (route) => route.transferId == transferId,
         orElse: () => StockTransferClass(otherProducts: {}),
       );
 
@@ -7728,9 +7836,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      existingRoute = storeManagerAprovePendingListExecutive
-          .firstWhere(
-            (exec) => exec.transferId == transferId,
+      existingRoute = storeManagerAprovePendingListExecutive.firstWhere(
+        (exec) => exec.transferId == transferId,
         orElse: () => StockTransferClass(otherProducts: {}),
       );
 
@@ -7753,9 +7860,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
-  void calculateAndUpdateInventory(StockTransferClass loaded,
-      StockTransferClass unloaded) {
+  void calculateAndUpdateInventory(
+      StockTransferClass loaded, StockTransferClass unloaded) {
     // Extract loaded products
     // print("LOADED DATA: ${loaded.otherProducts}");
     // print("UNLOADED DATA: ${unloaded.otherProducts}");
@@ -7802,12 +7908,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // Calculate remaining inventory
     Map<String, List<Map<String, dynamic>>> remainingInventory =
-    calculateRemainingInventoryy(
-        loadedPetBottles,
-        unloadedPetBottles,
-        loadedAccessories,
-        unloadedAccessories
-    );
+        calculateRemainingInventoryy(loadedPetBottles, unloadedPetBottles,
+            loadedAccessories, unloadedAccessories);
 
     // Handle the null values and type conversion
     int loadedFiveGallon = loaded.fiveGallonBottle ?? 0;
@@ -7891,7 +7993,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
 
-
     // Same for accessories
     for (var product in loadedAccessories) {
       String productName = product['productName'] ?? '';
@@ -7916,12 +8017,12 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     // Convert maps back to lists
-    List<Map<String, dynamic>> remainingPetBottles =
-    petBottlesMap.values.where((item) => (item['quantity'] as int) > 0)
+    List<Map<String, dynamic>> remainingPetBottles = petBottlesMap.values
+        .where((item) => (item['quantity'] as int) > 0)
         .toList();
 
-    List<Map<String, dynamic>> remainingAccessories =
-    accessoriesMap.values.where((item) => (item['quantity'] as int) > 0)
+    List<Map<String, dynamic>> remainingAccessories = accessoriesMap.values
+        .where((item) => (item['quantity'] as int) > 0)
         .toList();
 
     return {
@@ -7930,10 +8031,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     };
   }
 
-
   // update Closed Status ..........
 
-  Future<void> closedStockTranferRoute(String routeNumber,) async {
+  Future<void> closedStockTranferRoute(
+    String routeNumber,
+  ) async {
     try {
       await loadSavedStaffDetails();
 
@@ -7944,8 +8046,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Starting update for route: $routeNumber, region: $staffRegionId");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -7965,14 +8067,15 @@ class StoreManagerWebProvider with ChangeNotifier {
             {
               "DAILY_CLOSING_STATUS": "Closed",
               "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
-              "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails
-                  ?.staffJobRole ?? '',
+              "DAILY_CLOSING_UPDATED_BY_TYPE":
+                  currentStaffDetails?.staffJobRole ?? '',
             },
           );
           documentsFound++;
         }
       } else {
-        print("No documents found for route: $routeNumber, region: $staffRegionId");
+        print(
+            "No documents found for route: $routeNumber, region: $staffRegionId");
       }
 
       if (documentsFound > 0) {
@@ -7990,7 +8093,9 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // executive closing function ...
-  Future<void> closedStockTranferExecutive(String executiveId,) async {
+  Future<void> closedStockTranferExecutive(
+    String executiveId,
+  ) async {
     print('clikedddddddddddddddddddddddddddddddddddddd');
     try {
       await loadSavedStaffDetails();
@@ -8003,8 +8108,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-          const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -8024,8 +8129,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             {
               "DAILY_CLOSING_STATUS": "Closed",
               "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
-              "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails
-                  ?.staffJobRole ?? '',
+              "DAILY_CLOSING_UPDATED_BY_TYPE":
+                  currentStaffDetails?.staffJobRole ?? '',
             },
           );
           documentsFound++;
@@ -8049,27 +8154,25 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
 // salesExecutive names for stocktransfer,,,,,,,,
   List<String> selectedSalesExecutiveIds = [];
   String? selectedSalesExecutiveId;
 
-  void updateSelectedSalesExecutives(List<String> ids,String from) {
+  void updateSelectedSalesExecutives(List<String> ids, String from) {
     selectedSalesExecutiveIds = ids;
     notifyListeners();
-    from== "products"?
-      getProductsReport(fromDateProducts!, toDateProducts!):
-    getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
+    from == "products"
+        ? getProductsReport(fromDateProducts!, toDateProducts!)
+        : getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
   }
 
   void clearSalesExecutiveFilter(String from) {
     selectedSalesExecutiveIds = [];
     notifyListeners();
-    from == "products"?
-    getProductsReport(fromDateProducts!, toDateProducts!):
-    getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
+    from == "products"
+        ? getProductsReport(fromDateProducts!, toDateProducts!)
+        : getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
   }
-
 
   List<String> salesExecutiveNames = [];
   String selectedExecutiveId = '';
@@ -8085,7 +8188,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       salesExecutiveIds.clear();
       notifyListeners();
 
-
       print("Current staff region ID: ${currentStaffDetails?.staffRegionId}");
 
       // Make sure currentStaffDetails is not null before proceeding
@@ -8094,10 +8196,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      var snapshot = await FirebaseFirestore.instance.collection(
-          "STAFF_DETAILS")
-          .where(
-          "STAFF_REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
+      var snapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID",
+              isEqualTo: currentStaffDetails!.staffRegionId)
           .get();
 
       print("Query returned ${snapshot.docs.length} documents");
@@ -8105,7 +8207,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
-
 
           if (data["STAFF_JOB_ROLE"]?.toString() == "Sales Executive") {
             String staffName = data["STAFF_NAME"]?.toString() ?? '';
@@ -8156,7 +8257,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedTabIndex = index;
     notifyListeners();
   }
-
 
   // save logined user details ...............
 
@@ -8243,7 +8343,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   // lode previus current user.......
   Future<void> loadSavedStaffDetails() async {
     try {
-
       final prefs = await SharedPreferences.getInstance();
 
       final savedPhone = prefs.getString('staffPhoneNumber');
@@ -8370,8 +8469,13 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   Future<List<List<String>>> getInventoryInOutReports(
-      String status, {String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false,})
-  async {
+    String status, {
+    String? productId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool isNextPage = false,
+    bool isJump = false,
+  }) async {
     try {
       isLoadingInventoryReports = true;
       inventoryInRows.clear();
@@ -8391,13 +8495,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       if (toDate != null) {
-        queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        queryToDate =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       } else if (fromDate == null) {
         queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
       } else {
         return [];
       }
-
 
       Query query = db
           .collection('STOCK_TRANSFER')
@@ -8445,14 +8549,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<List<String>> rows = [];
       int docIndex = 0;
 
-
       String? selectedProductName;
       String? selectedProductType;
       bool hasAddedRowForDoc = false;
       if (productId != null) {
         try {
           final product = allProducts.firstWhere(
-                (product) => product.productId == productId,
+            (product) => product.productId == productId,
           );
           selectedProductName = product.productName;
 
@@ -8475,13 +8578,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
         bool passesDateFilter = true;
         if (fromDate != null) {
-          DateTime fromDateStart = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          DateTime fromDateStart =
+              DateTime(fromDate.year, fromDate.month, fromDate.day);
           if (documentDate.isBefore(fromDateStart)) {
             passesDateFilter = false;
           }
         }
         if (toDate != null && passesDateFilter) {
-          DateTime toDateEnd = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          DateTime toDateEnd =
+              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
           if (documentDate.isAfter(toDateEnd)) {
             passesDateFilter = false;
           }
@@ -8547,19 +8652,35 @@ class StoreManagerWebProvider with ChangeNotifier {
         String? originalProductId = productId;
         int rowsAddedForThisDoc = 0;
         if (emptyBottles > 0) {
-
-          if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
-            rows.add([dateStr, timeStr, particulars, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', docIndex.toString()]);
+          if (selectedProductName == null ||
+              selectedProductType == 'EMPTY_BOTTLE') {
+            rows.add([
+              dateStr,
+              timeStr,
+              particulars,
+              'Empty 5 Gallon Bottle',
+              emptyBottles.toString(),
+              '0',
+              docIndex.toString()
+            ]);
             hasAddedRowForDoc = true;
           } else {
             print('Skipped Empty Bottle - Filter Type: $selectedProductType');
           }
         }
 
-
         if (filledBottles > 0) {
-          if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
-            rows.add([dateStr, timeStr, particulars, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', docIndex.toString()]);
+          if (selectedProductName == null ||
+              selectedProductType == 'FILLED_BOTTLE') {
+            rows.add([
+              dateStr,
+              timeStr,
+              particulars,
+              'Filled 5 Gallon Bottle',
+              filledBottles.toString(),
+              '0',
+              docIndex.toString()
+            ]);
             hasAddedRowForDoc = true;
           } else {
             print('Skipped Filled Bottle - Filter Type: $selectedProductType');
@@ -8569,7 +8690,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           List<dynamic> products = data['OTHER_PRODUCTS'];
           for (var product in products) {
             String currentProductId = product['productId'] ?? '';
-            if (originalProductId == null || originalProductId == currentProductId) {
+            if (originalProductId == null ||
+                originalProductId == currentProductId) {
               String productName = product['productName'] ?? 'Unknown Product';
               rows.add([
                 dateStr,
@@ -8581,8 +8703,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 docIndex.toString()
               ]);
               rowsAddedForThisDoc++;
-            } else {
-            }
+            } else {}
           }
         }
       }
@@ -8593,7 +8714,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
       notifyListeners();
       return rows;
-
     } catch (e) {
       print('ERROR in getInventoryInOutReports: $e');
       print('Stack trace: ${StackTrace.current}');
@@ -8603,7 +8723,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Set isLoadingInventoryReports = false");
     }
   }
-
 
   // Future<List<List<String>>> getInventoryInOutReports(
   //     String status, {String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false,}) async {
@@ -8824,10 +8943,11 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       final countSnapshot = await db
           .collection('STOCK_TRANSFER')
-      // .where('ADDED_BY_TYPE', whereIn: ["Store Manager", 'Store Operator'])
+          // .where('ADDED_BY_TYPE', whereIn: ["Store Manager", 'Store Operator'])
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -8844,7 +8964,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       print('Error getting document count: $e');
     }
   }
-
 
   // Routes.....
 
@@ -8865,10 +8984,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isPreviousPage = false,
   }) async {
     try {
-    
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffRegionId = prefs.getString('staffRegionId');
-  
+
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO', isEqualTo: "Route")
@@ -8876,33 +8994,32 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: staffRegionId)
           .orderBy('ADDED_DATE', descending: true)
           .limit(pageSizeRoute);
-  
+
       QuerySnapshot snapshot = await query.get();
-  
+
       // Convert snapshot to simple maps
       final docs = snapshot.docs.map((d) => d.data()).toList();
-  
+
       final params = {
         "docs": docs,
         "productId": productId,
-        "allProducts": allProducts.map((p) => {
-          "id": p.productId,
-          "name": p.productName
-        }).toList()
+        "allProducts": allProducts
+            .map((p) => {"id": p.productId, "name": p.productName})
+            .toList()
       };
-  
+
       final rows = await compute(_processRouteReports, params);
-  
+
       routeRows
         ..clear()
         ..addAll(rows);
-  
+
       filteredRouteRows
         ..clear()
         ..addAll(rows);
-  
+
       notifyListeners();
-  
+
       return rows;
     } catch (e) {
       print('Error fetching route reports: $e');
@@ -8911,7 +9028,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   List<List<String>> _processRouteReports(Map<String, dynamic> params) {
-
     final List docs = params["docs"];
     final String? productId = params["productId"];
     final List allProducts = params["allProducts"];
@@ -8920,16 +9036,12 @@ class StoreManagerWebProvider with ChangeNotifier {
     int docIndex = 0;
 
     for (var data in docs) {
-
-      DateTime addedDate =
-          (data['ADDED_DATE'] as Timestamp).toDate();
+      DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
 
       docIndex++;
 
-      String formattedDate =
-          DateFormat('yyyy/MM/dd').format(addedDate);
-      String formattedTime =
-          DateFormat('hh:mm a').format(addedDate);
+      String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
+      String formattedTime = DateFormat('hh:mm a').format(addedDate);
 
       String routeNumber = '';
 
@@ -8940,8 +9052,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             routeNumber = routeList[0].toString();
           }
         } else {
-          routeNumber =
-              data['TRANSFER_TO_ROUTE_NUMBER'].toString();
+          routeNumber = data['TRANSFER_TO_ROUTE_NUMBER'].toString();
         }
       }
 
@@ -8981,20 +9092,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         int quantity = product['quantity'] ?? 0;
 
         if (quantity > 0) {
-          String productTransferType =
-              product['transferType'] ?? transferType;
+          String productTransferType = product['transferType'] ?? transferType;
 
           rows.add([
             formattedDate,
             formattedTime,
             routeNumber,
             product['productName'] ?? 'Unknown Product',
-            productTransferType == 'LOADED'
-                ? quantity.toString()
-                : '0',
-            productTransferType == 'UNLOADED'
-                ? quantity.toString()
-                : '0',
+            productTransferType == 'LOADED' ? quantity.toString() : '0',
+            productTransferType == 'UNLOADED' ? quantity.toString() : '0',
             "0",
             docIndex.toString()
           ]);
@@ -9033,8 +9139,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     if (fromDateCurrentReportRoute != null &&
-        toDateCurrentReportRoute != null) {
-    }
+        toDateCurrentReportRoute != null) {}
 
     if (selectedRouteProduct != null && selectedRouteProduct!.isNotEmpty) {
       String productId = selectedRouteProduct!;
@@ -9051,8 +9156,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (productName != null) {
         // print("DEBUG: Product name found: $productName");
 
-        bool isFiveGallonBottleProduct = productName.toLowerCase().contains("five gallon") ||
-            productName.toLowerCase().contains("5 gallon");
+        bool isFiveGallonBottleProduct =
+            productName.toLowerCase().contains("five gallon") ||
+                productName.toLowerCase().contains("5 gallon");
         bool isFilledBottle = productName.toLowerCase().contains("filled");
         bool isEmptyBottle = productName.toLowerCase().contains("empty");
 
@@ -9066,10 +9172,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (isFilledBottle) {
                 return productNameInRow.contains('filled') &&
-                    (productNameInRow.contains('gallon') || productNameInRow.contains('5'));
+                    (productNameInRow.contains('gallon') ||
+                        productNameInRow.contains('5'));
               } else if (isEmptyBottle) {
                 return productNameInRow.contains('empty') &&
-                    (productNameInRow.contains('gallon') || productNameInRow.contains('5'));
+                    (productNameInRow.contains('gallon') ||
+                        productNameInRow.contains('5'));
               }
             }
             return false;
@@ -9078,7 +9186,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           filteredRows = filteredRows.where((row) {
             if (row.length > 3) {
               String productNameInRow = row[3];
-              return productNameInRow.toLowerCase() == productName!.toLowerCase();
+              return productNameInRow.toLowerCase() ==
+                  productName!.toLowerCase();
             }
             return false;
           }).toList();
@@ -9110,8 +9219,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  })
-  async {
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     print("regionId: $staffRegionId");
@@ -9132,7 +9240,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       if (toDate != null) {
-        queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        queryToDate =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       } else if (fromDate == null) {
         queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
       } else {
@@ -9246,8 +9355,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
-
   void applyExecutiveReportFilters() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -9260,25 +9367,20 @@ class StoreManagerWebProvider with ChangeNotifier {
       filteredRows = filteredRows.where((row) {
         if (row.length > 2) {
           String executiveInRow = row[2].toString().toLowerCase();
-          String selectedExecutive = selectedExecutiveForCurrentReport!.toLowerCase();
+          String selectedExecutive =
+              selectedExecutiveForCurrentReport!.toLowerCase();
           bool matches = executiveInRow.contains(selectedExecutive);
           return matches;
         }
         return false;
       }).toList();
-
     }
     if (fromDateExecutiveReport != null && toDateExecutiveReport != null) {
+      final fromDate = DateTime(fromDateExecutiveReport!.year,
+          fromDateExecutiveReport!.month, fromDateExecutiveReport!.day);
 
-      final fromDate = DateTime(
-          fromDateExecutiveReport!.year,
-          fromDateExecutiveReport!.month,
-          fromDateExecutiveReport!.day);
-
-      final toDate = DateTime(
-          toDateExecutiveReport!.year,
-          toDateExecutiveReport!.month,
-          toDateExecutiveReport!.day, 23, 59, 59);
+      final toDate = DateTime(toDateExecutiveReport!.year,
+          toDateExecutiveReport!.month, toDateExecutiveReport!.day, 23, 59, 59);
 
       filteredRows = filteredRows.where((row) {
         if (row.isEmpty || row[0].isEmpty) return false;
@@ -9294,7 +9396,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               final rowDate = DateTime(year, month, day);
 
               bool isInRange = (rowDate.isAtSameMomentAs(fromDate) ||
-                  rowDate.isAfter(fromDate)) &&
+                      rowDate.isAfter(fromDate)) &&
                   (rowDate.isAtSameMomentAs(toDate) ||
                       rowDate.isBefore(toDate));
               return isInRange;
@@ -9305,9 +9407,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
         return false;
       }).toList();
-
     }
-    if (selectedSalesExecutiveProduct != null && selectedSalesExecutiveProduct!.isNotEmpty) {
+    if (selectedSalesExecutiveProduct != null &&
+        selectedSalesExecutiveProduct!.isNotEmpty) {
       String productId = selectedSalesExecutiveProduct!;
 
       String? productName;
@@ -9319,9 +9421,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       if (productName != null) {
-        bool isFiveGallonBottleProduct = productName.toLowerCase().contains("five gallon") ||
-            productName.toLowerCase().contains("5 gallon") ||
-            productName.toLowerCase().contains("5-gallon");
+        bool isFiveGallonBottleProduct =
+            productName.toLowerCase().contains("five gallon") ||
+                productName.toLowerCase().contains("5 gallon") ||
+                productName.toLowerCase().contains("5-gallon");
         bool isFilledBottle = productName.toLowerCase().contains("filled");
         bool isEmptyBottle = productName.toLowerCase().contains("empty");
         if (isFiveGallonBottleProduct) {
@@ -9331,10 +9434,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (isFilledBottle) {
                 return productNameInRow.contains('filled') &&
-                    (productNameInRow.contains('gallon') || productNameInRow.contains('5'));
+                    (productNameInRow.contains('gallon') ||
+                        productNameInRow.contains('5'));
               } else if (isEmptyBottle) {
                 return productNameInRow.contains('empty') &&
-                    (productNameInRow.contains('gallon') || productNameInRow.contains('5'));
+                    (productNameInRow.contains('gallon') ||
+                        productNameInRow.contains('5'));
               }
             }
             return false;
@@ -9343,19 +9448,18 @@ class StoreManagerWebProvider with ChangeNotifier {
           filteredRows = filteredRows.where((row) {
             if (row.length > 3) {
               String productNameInRow = row[3];
-              return productNameInRow.toLowerCase() == productName!.toLowerCase();
+              return productNameInRow.toLowerCase() ==
+                  productName!.toLowerCase();
             }
             return false;
           }).toList();
         }
-
       }
     }
 
     this.filteredExecutiveRows = filteredRows;
     notifyListeners();
   }
-
 
 // ware house.........
   Future<List<List<String>>> getWareHouseTransferReports({
@@ -9365,8 +9469,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  })
-  async {
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     bool isFiveGallonBottleProduct = false;
@@ -9377,17 +9480,16 @@ class StoreManagerWebProvider with ChangeNotifier {
       String productName = '';
       try {
         final selectedProduct = allProducts.firstWhere(
-              (product) => product.productId == productId,
+          (product) => product.productId == productId,
         );
         productName = selectedProduct.productName.toLowerCase();
       } catch (e) {
         productName = '';
       }
 
-      isFiveGallonBottleProduct =
-          productName.contains("five gallon") ||
-              productName.contains("5 gallon") ||
-              productName.contains("5-gallon");
+      isFiveGallonBottleProduct = productName.contains("five gallon") ||
+          productName.contains("5 gallon") ||
+          productName.contains("5-gallon");
 
       isFilledBottle = productName.contains("filled");
       isEmptyBottle = productName.contains("empty");
@@ -9428,14 +9530,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime addedDate = data['ADDED_DATE'] is Timestamp
           ? (data['ADDED_DATE'] as Timestamp).toDate()
-          : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString()) ?? DateTime.now();
+          : DateTime.tryParse(data['ADDED_DATE']?.toString() ??
+                  DateTime.now().toString()) ??
+              DateTime.now();
 
       if (fromDate != null && addedDate.isBefore(fromDate)) {
         continue;
       }
 
       if (toDate != null) {
-        DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        DateTime endDate =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
         if (addedDate.isAfter(endDate)) {
           continue;
         }
@@ -9487,7 +9592,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         for (var product in otherProducts) {
           String productID = product['productId'] ?? '';
 
-          if (productId != null && !isFiveGallonBottleProduct && productId != productID) {
+          if (productId != null &&
+              !isFiveGallonBottleProduct &&
+              productId != productID) {
             continue;
           }
 
@@ -9530,8 +9637,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'Inventory Out') {
+    } else if (currentFilter == 'Inventory Out') {
       String? productIdFilter = selectedProductInventoryOut;
       DateTime? fromDateFilter = fromDateCurrentReportInventoryOut;
       DateTime? toDateFilter = toDateCurrentReportInventoryOut;
@@ -9540,22 +9646,19 @@ class StoreManagerWebProvider with ChangeNotifier {
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'Route') {
+    } else if (currentFilter == 'Route') {
       String? productIdFilter = selectedRouteProduct;
       getRouteTransferReports(
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'SalesExecutive') {
+    } else if (currentFilter == 'SalesExecutive') {
       String? productIdFilter = selectedSalesExecutiveProduct;
       getExecutiveTransferReports(
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'Warehouse') {
+    } else if (currentFilter == 'Warehouse') {
       String? productIdFilter = selectedWarehouseProduct;
       DateTime? fromDateFilter = fromDateCurrentReportWareHouse;
       DateTime? toDateFilter = toDateCurrentReportWareHouse;
@@ -9563,21 +9666,18 @@ class StoreManagerWebProvider with ChangeNotifier {
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'All') {
-      getInventoryInOutReports(
-          'Inventory In', fromDate: fromDateFilter, toDate: toDateFilter);
-      getInventoryInOutReports(
-          'Inventory Out', fromDate: fromDateFilter, toDate: toDateFilter);
+    } else if (currentFilter == 'All') {
+      getInventoryInOutReports('Inventory In',
+          fromDate: fromDateFilter, toDate: toDateFilter);
+      getInventoryInOutReports('Inventory Out',
+          fromDate: fromDateFilter, toDate: toDateFilter);
     }
   }
-
 
 // filltter ...............
 
   // drop down Route ....
   String? selectedRouteForCurrentReport;
-
 
   void setSelectedRouteForCurrentReport(String route) {
     selectedRouteForCurrentReport = route;
@@ -9616,7 +9716,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   String? selectedRouteProduct;
 
   void setSelectedRouteProduct(String productId) {
@@ -9647,7 +9746,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   // date picker .................
 
   DateTime? fromDateCurrentReportInventoryIn;
@@ -9673,6 +9771,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     toDateCurrentReportRoute = date;
     notifyListeners();
   }
+
   void setAllTransferFromDate(DateTime date) {
     transferAlReporFromDate = date;
     notifyListeners();
@@ -9680,7 +9779,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   void setAllTransferToDate(DateTime date) {
     transferAlReporToDate = date;
-    if(transferAlReporFromDate!=null&&transferAlReporToDate!=null){
+    if (transferAlReporFromDate != null && transferAlReporToDate != null) {
       print(' printsssss here ');
       allStoretransferWithDateFilter();
     }
@@ -9731,7 +9830,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   void clearDateFiltersCurrentReportInventoryOut() {
     fromDateCurrentReportInventoryOut = null;
     toDateCurrentReportInventoryOut = null;
@@ -9751,8 +9849,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   void clearAllTransferDateFilters() {
-    transferAlReporFromDate= null;
-    transferAlReporToDate= null;
+    transferAlReporFromDate = null;
+    transferAlReporToDate = null;
     notifyListeners();
   }
 
@@ -9760,15 +9858,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     fromDateExecutiveReport = null;
     toDateExecutiveReport = null;
     notifyListeners();
+  }
 
-  }  void clearDate() {
+  void clearDate() {
     fromDateExecutiveReport = null;
     toDateExecutiveReport = null;
     fromDateCurrentReportRoute = null;
     toDateCurrentReportRoute = null;
     notifyListeners();
   }
-
 
   void clearDateFiltersCurrentReportInventoryIn() {
     fromDateCurrentReportInventoryIn = null;
@@ -9796,7 +9894,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     selectedProductAllTransfer = null;
     notifyListeners();
   }
-
 
   Future<void> getAllProductsForCurrentReport() async {
     try {
@@ -9831,11 +9928,14 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
-  TextEditingController loadedFiveGallonBottleWareHouseController = TextEditingController();
-  TextEditingController unloadedFiveGallonBottleWareHouseController = TextEditingController();
-  TextEditingController unloadedEmptyFiveGallonBottleWareHouseController = TextEditingController();
-  TextEditingController loadedEmptyFiveGallonBottleWareHouseController = TextEditingController();
+  TextEditingController loadedFiveGallonBottleWareHouseController =
+      TextEditingController();
+  TextEditingController unloadedFiveGallonBottleWareHouseController =
+      TextEditingController();
+  TextEditingController unloadedEmptyFiveGallonBottleWareHouseController =
+      TextEditingController();
+  TextEditingController loadedEmptyFiveGallonBottleWareHouseController =
+      TextEditingController();
 
   void clearFormFields() {
     filledFiveGallonBottle.clear();
@@ -9856,15 +9956,14 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addInventory(BuildContext context,) async {
+  Future<void> addInventory(
+    BuildContext context,
+  ) async {
     setLoadingForStock(true);
     print("starting...........................");
     try {
       loadCurrentStaffDetails();
-      String documentId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String documentId = DateTime.now().millisecondsSinceEpoch.toString();
 
       List<Map<String, dynamic>> productList = [];
       List<Map<String, dynamic>> couponList = [];
@@ -9874,9 +9973,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         // print("Product: ${product.productName} | ID: $productId | Quantity: '$quantity'");
 
-        if (quantity.isNotEmpty && quantity
-            .trim()
-            .isNotEmpty) {
+        if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
           try {
             int quantityToAdd = int.parse(quantity.trim());
             if (quantityToAdd > 0) {
@@ -9886,8 +9983,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 "quantity": quantityToAdd,
                 "productCategory": product.productCategoryName
               });
-              print(" Added to productList: ${product
-                  .productName} - $quantityToAdd");
+              print(
+                  " Added to productList: ${product.productName} - $quantityToAdd");
             }
           } catch (e) {
             print(" Error parsing quantity for ${product.productName}: $e");
@@ -9900,7 +9997,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           selectedUnit == "Production Unit AUH" ||
           selectedUnit == "Production Unit Al Ain") {
         for (var coupon in regionCoupons) {
-          String quantity = couponQuantityControllers[coupon.couponId]?.text ?? "";
+          String quantity =
+              couponQuantityControllers[coupon.couponId]?.text ?? "";
           if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
             try {
               int quantityToAdd = int.parse(quantity.trim());
@@ -9921,18 +10019,22 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
       // print("Final productList count: ${productList.length}");
 
-
-      int filledFiveGallonCount = int.tryParse(filledFiveGallonBottle.text) ??
-          0;
-      int emptyFiveGallonCount = int.tryParse(
-          unloadedEmptyFiveGallonBottleController.text) ?? 0;
+      int filledFiveGallonCount =
+          int.tryParse(filledFiveGallonBottle.text) ?? 0;
+      int emptyFiveGallonCount =
+          int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
 
       // print("Filled bottles: $filledFiveGallonCount");
       // print("Empty bottles: $emptyFiveGallonCount");
 
-      if (productList.isNotEmpty || couponList.isNotEmpty || filledFiveGallonCount > 0 || emptyFiveGallonCount > 0) {
-        await FirebaseFirestore.instance.collection("STOCK_TRANSFER").doc(
-            documentId).set({
+      if (productList.isNotEmpty ||
+          couponList.isNotEmpty ||
+          filledFiveGallonCount > 0 ||
+          emptyFiveGallonCount > 0) {
+        await FirebaseFirestore.instance
+            .collection("STOCK_TRANSFER")
+            .doc(documentId)
+            .set({
           "ID": documentId,
           "ADDED_DATE": DateTime.now(),
           "ADDED_BY": currentStaffDetails?.staffId,
@@ -9947,10 +10049,17 @@ class StoreManagerWebProvider with ChangeNotifier {
           "REMARKS": remarckController.text,
           "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
-          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.productId
+              : '',
           if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
-          ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
+          ...((selectedUnit == "Purchase")
+              ? {
+                  "PURCHASE_FROM": noonElectronics.text,
+                }
+              : {}),
         });
         //
         // print("Stock transfer record created successfully");
@@ -9965,8 +10074,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         if (warehouseQuery.docs.isEmpty) {
           print(
-              "No matching WAREHOUSE found for REGION_ID: ${currentStaffDetails
-                  ?.staffRegionId}");
+              "No matching WAREHOUSE found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
           throw Exception(
               "Warehouse not found for your region. Please contact admin.");
         }
@@ -9992,10 +10100,17 @@ class StoreManagerWebProvider with ChangeNotifier {
           "REMARKS": remarckController.text,
           "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
           "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
-          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.productId
+              : '',
           if (couponList.isNotEmpty) "TRANSFER_TYPE": "COUPON",
-          ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
+          ...((selectedUnit == "Purchase")
+              ? {
+                  "PURCHASE_FROM": noonElectronics.text,
+                }
+              : {}),
         });
         // print("Processing warehouse: $warehouseId for region: ${currentStaffDetails?.staffRegionId}");
 
@@ -10007,48 +10122,47 @@ class StoreManagerWebProvider with ChangeNotifier {
           String productName = product["productName"];
 
           // print("Updating product: $productId with quantity: $quantityToAdd");
-          productUpdateFutures.add(
-              FirebaseFirestore.instance
+          productUpdateFutures.add(FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("PRODUCTS")
+              .where("PRODUCT_ID", isEqualTo: productId)
+              .get()
+              .then((productQuery) async {
+            if (productQuery.docs.isNotEmpty) {
+              String existingDocId = productQuery.docs.first.id;
+              // print("Found existing product document: $existingDocId");
+              await db
                   .collection("STOCKS")
                   .doc(warehouseId)
                   .collection("PRODUCTS")
-                  .where("PRODUCT_ID", isEqualTo: productId)
-                  .get()
-                  .then((productQuery) async {
-                if (productQuery.docs.isNotEmpty) {
-                  String existingDocId = productQuery.docs.first.id;
-                  // print("Found existing product document: $existingDocId");
-                  await db.collection("STOCKS")
-                      .doc(warehouseId)
-                      .collection("PRODUCTS")
-                      .doc(existingDocId)
-                      .update({
-                    "STOCK": FieldValue.increment(quantityToAdd),
-                    "TOTAL_STOCK": FieldValue.increment(quantityToAdd),
-                    "LAST_UPDATE": Timestamp.now()
-                  });
+                  .doc(existingDocId)
+                  .update({
+                "STOCK": FieldValue.increment(quantityToAdd),
+                "TOTAL_STOCK": FieldValue.increment(quantityToAdd),
+                "LAST_UPDATE": Timestamp.now()
+              });
 
-                  // print("Product $productId stock updated successfully. Added quantity: $quantityToAdd");
-                } else {
-                  print(
-                      "ERROR: Product $productId not found in STOCKS subcollection!");
-                  print(
-                      "This product should have been added during region creation.");
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                            "Warning: Product $productName not found in warehouse. Please contact admin."),
-                        backgroundColor: Colors.orange,
-                      ),
-                    );
-                  }
-                }
-              }).catchError((e) {
-                print("Error updating product $productId in STOCKS: $e");
-                throw e;
-              })
-          );
+              // print("Product $productId stock updated successfully. Added quantity: $quantityToAdd");
+            } else {
+              print(
+                  "ERROR: Product $productId not found in STOCKS subcollection!");
+              print(
+                  "This product should have been added during region creation.");
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                        "Warning: Product $productName not found in warehouse. Please contact admin."),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              }
+            }
+          }).catchError((e) {
+            print("Error updating product $productId in STOCKS: $e");
+            throw e;
+          }));
         }
 
         for (var coupon in couponList) {
@@ -10056,54 +10170,58 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantityToAdd = coupon["quantity"];
           String couponName = coupon["couponName"];
 
-          productUpdateFutures.add(
-              FirebaseFirestore.instance
+          productUpdateFutures.add(FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("PRODUCTS")
+              .where("COUPON_ID", isEqualTo: couponId)
+              .get()
+              .then((couponQuery) async {
+            if (couponQuery.docs.isNotEmpty) {
+              String existingDocId = couponQuery.docs.first.id;
+              await db
                   .collection("STOCKS")
                   .doc(warehouseId)
                   .collection("PRODUCTS")
-                  .where("COUPON_ID", isEqualTo: couponId)
-                  .get()
-                  .then((couponQuery) async {
-                if (couponQuery.docs.isNotEmpty) {
-                  String existingDocId = couponQuery.docs.first.id;
-                  await db.collection("STOCKS")
-                      .doc(warehouseId)
-                      .collection("PRODUCTS")
-                      .doc(existingDocId)
-                      .update({
-                    "STOCK": FieldValue.increment(quantityToAdd),
-                    "LAST_UPDATE": Timestamp.now()
-                  });
-                  print("Coupon $couponName stock updated successfully. Added: $quantityToAdd");
-                } else {
-                  print("ERROR: Coupon $couponId not found in PRODUCTS subcollection!");
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Warning: Coupon $couponName not found in warehouse."),
-                        backgroundColor: Colors.orange,
-                      ),
-                    );
-                  }
-                }
-              }).catchError((e) {
-                print("Error updating coupon $couponId: $e");
-                throw e;
-              })
-          );
+                  .doc(existingDocId)
+                  .update({
+                "STOCK": FieldValue.increment(quantityToAdd),
+                "LAST_UPDATE": Timestamp.now()
+              });
+              print(
+                  "Coupon $couponName stock updated successfully. Added: $quantityToAdd");
+            } else {
+              print(
+                  "ERROR: Coupon $couponId not found in PRODUCTS subcollection!");
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                        "Warning: Coupon $couponName not found in warehouse."),
+                    backgroundColor: Colors.orange,
+                  ),
+                );
+              }
+            }
+          }).catchError((e) {
+            print("Error updating coupon $couponId: $e");
+            throw e;
+          }));
         }
 
         await Future.wait(productUpdateFutures);
         if (filledFiveGallonCount > 0) {
-          await FirebaseFirestore.instance.collection("STOCKS")
+          await FirebaseFirestore.instance
+              .collection("STOCKS")
               .doc(warehouseId)
               .update({
-            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledFiveGallonCount),
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(filledFiveGallonCount),
             "TOTAL_FILLED_STOCK": FieldValue.increment(filledFiveGallonCount),
             "LAST_UPDATED": Timestamp.now()
           });
-          String? filledBottleProductId = findProductIdByName(
-              fiveGallonList, "filled");
+          String? filledBottleProductId =
+              findProductIdByName(fiveGallonList, "filled");
 
           if (filledBottleProductId != null) {
             print("Found filled bottle product ID: $filledBottleProductId");
@@ -10141,16 +10259,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         if (emptyFiveGallonCount > 0) {
-          await db.collection("STOCKS")
-              .doc(warehouseId)
-              .update({
-            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyFiveGallonCount),
-
+          await db.collection("STOCKS").doc(warehouseId).update({
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(emptyFiveGallonCount),
             "LAST_UPDATED": Timestamp.now()
           });
 
-          String? emptyBottleProductId = findProductIdByName(
-              emptyFiveGallonList, "empty");
+          String? emptyBottleProductId =
+              findProductIdByName(emptyFiveGallonList, "empty");
 
           if (emptyBottleProductId != null) {
             print("Found empty bottle product ID: $emptyBottleProductId");
@@ -10221,14 +10337,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   /// for filled and empty gallon fetching is eny position and eny id .....
 
-  String? findProductIdByName(List<ProductClass> productList,
-      String searchPattern) {
+  String? findProductIdByName(
+      List<ProductClass> productList, String searchPattern) {
     for (ProductClass product in productList) {
-
-      if (product.productName.toLowerCase().contains(
-          searchPattern.toLowerCase())) {
-        print("Found product: ${product.productName} with ID: ${product
-            .productId}");
+      if (product.productName
+          .toLowerCase()
+          .contains(searchPattern.toLowerCase())) {
+        print(
+            "Found product: ${product.productName} with ID: ${product.productId}");
         return product.productId;
       }
     }
@@ -10243,10 +10359,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     try {
       loadCurrentStaffDetails();
-      String documentId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String documentId = DateTime.now().millisecondsSinceEpoch.toString();
 
       List<Map<String, dynamic>> productList = [];
 
@@ -10254,9 +10367,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         String productId = product.productId;
         String quantity = quantityControllers[productId]?.text ?? "";
 
-        if (quantity.isNotEmpty && quantity
-            .trim()
-            .isNotEmpty) {
+        if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
           try {
             int quantityToReduce = int.parse(quantity.trim());
             if (quantityToReduce > 0) {
@@ -10266,8 +10377,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 "quantity": quantityToReduce,
                 "productCategory": product.productCategoryName
               });
-              print("Added to productList for OUT: ${product
-                  .productName} - $quantityToReduce");
+              print(
+                  "Added to productList for OUT: ${product.productName} - $quantityToReduce");
             }
           } catch (e) {
             print("Error parsing quantity for ${product.productName}: $e");
@@ -10275,10 +10386,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      int filledFiveGallonCount = int.tryParse(filledFiveGallonBottle.text) ??
-          0;
-      int emptyFiveGallonCount = int.tryParse(
-          unloadedEmptyFiveGallonBottleController.text) ?? 0;
+      int filledFiveGallonCount =
+          int.tryParse(filledFiveGallonBottle.text) ?? 0;
+      int emptyFiveGallonCount =
+          int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0;
       int scrapDamageCount = int.tryParse(scrapDamageController.text) ?? 0;
       if (productList.isEmpty &&
           filledFiveGallonCount == 0 &&
@@ -10302,19 +10413,24 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       if (warehouseQuery.docs.isEmpty) {
-        print("No matching WAREHOUSE found for REGION_ID: ${currentStaffDetails
-            ?.staffRegionId}");
+        print(
+            "No matching WAREHOUSE found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
         throw Exception(
             "Warehouse not found for your region. Please contact admin.");
       }
 
       String warehouseId = warehouseQuery.docs.first.id;
       print(
-          "Processing warehouse: $warehouseId for region: ${currentStaffDetails
-              ?.staffRegionId}");
+          "Processing warehouse: $warehouseId for region: ${currentStaffDetails?.staffRegionId}");
 
       bool isUnitValid = false;
-      List<String> validUnits = ["Production Unit AUH", "Production Unit DXB",'Purchase','Scrap',"Bottle Manufacturing Unit"];
+      List<String> validUnits = [
+        "Production Unit AUH",
+        "Production Unit DXB",
+        'Purchase',
+        'Scrap',
+        "Bottle Manufacturing Unit"
+      ];
 
       if (validUnits.contains(selectedUnit)) {
         isUnitValid = true;
@@ -10341,36 +10457,33 @@ class StoreManagerWebProvider with ChangeNotifier {
         int quantityToReduce = product["quantity"];
         String productName = product["productName"];
 
-        stockValidationFutures.add(
-            FirebaseFirestore.instance
-                .collection("STOCKS")
-                .doc(warehouseId)
-                .collection("PRODUCTS")
-                .where("PRODUCT_ID", isEqualTo: productId)
-                .get()
-                .then((productQuery) {
-              if (productQuery.docs.isEmpty) {
-                throw Exception("Product $productName not found in warehouse.");
-              }
+        stockValidationFutures.add(FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(warehouseId)
+            .collection("PRODUCTS")
+            .where("PRODUCT_ID", isEqualTo: productId)
+            .get()
+            .then((productQuery) {
+          if (productQuery.docs.isEmpty) {
+            throw Exception("Product $productName not found in warehouse.");
+          }
 
-              Map<String, dynamic> productData = productQuery.docs.first
-                  .data();
-              int currentStock = productData["STOCK"] ?? 0;
+          Map<String, dynamic> productData = productQuery.docs.first.data();
+          int currentStock = productData["STOCK"] ?? 0;
 
-              if (currentStock < quantityToReduce) {
-                throw Exception(
-                    "$productName current stock ($currentStock) is insufficient for the requirement ($quantityToReduce).");
-              }
+          if (currentStock < quantityToReduce) {
+            throw Exception(
+                "$productName current stock ($currentStock) is insufficient for the requirement ($quantityToReduce).");
+          }
 
-              return {
-                "productId": productId,
-                "productName": productName,
-                "quantityToReduce": quantityToReduce,
-                "currentStock": currentStock,
-                "docId": productQuery.docs.first.id
-              };
-            })
-        );
+          return {
+            "productId": productId,
+            "productName": productName,
+            "quantityToReduce": quantityToReduce,
+            "currentStock": currentStock,
+            "docId": productQuery.docs.first.id
+          };
+        }));
       }
 
       // Execute all stock validations in parallel
@@ -10396,11 +10509,10 @@ class StoreManagerWebProvider with ChangeNotifier {
             .doc(warehouseId)
             .get();
 
-        Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<
-            String,
-            dynamic>?;
-        int currentFilledStock = warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ??
-            0;
+        Map<String, dynamic>? warehouseData =
+            warehouseDoc.data() as Map<String, dynamic>?;
+        int currentFilledStock =
+            warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
 
         if (currentFilledStock < filledFiveGallonCount) {
           if (context.mounted) {
@@ -10423,11 +10535,10 @@ class StoreManagerWebProvider with ChangeNotifier {
             .doc(warehouseId)
             .get();
 
-        Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<
-            String,
-            dynamic>?;
-        int currentEmptyStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ??
-            0;
+        Map<String, dynamic>? warehouseData =
+            warehouseDoc.data() as Map<String, dynamic>?;
+        int currentEmptyStock =
+            warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
 
         if (currentEmptyStock < emptyFiveGallonCount) {
           if (context.mounted) {
@@ -10444,8 +10555,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // Step 8: Create stock transfer record
-      await FirebaseFirestore.instance.collection("STOCK_TRANSFER").doc(
-          documentId).set({
+      await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .doc(documentId)
+          .set({
         "ID": documentId,
         "ADDED_DATE": DateTime.now(),
         "ADDED_BY": currentStaffDetails?.staffId,
@@ -10459,10 +10572,17 @@ class StoreManagerWebProvider with ChangeNotifier {
         "REMARKS": remarckController.text,
         "FILLED_FIVE_GALLON_BOTTLE": filledFiveGallonCount,
         "EMPTY_FIVE_GALLON_BOTTLE": emptyFiveGallonCount,
-        "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+        "FILLED_FIVE_GALLON_BOTTLE_ID":
+            fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+        "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+            ? emptyFiveGallonList.first.productId
+            : '',
         "TRANSFER_TYPE": "INVENTORY_OUT",
-        ...((selectedUnit == "Purchase") ? {"PURCHASE_FROM": noonElectronics.text,} : {}),
+        ...((selectedUnit == "Purchase")
+            ? {
+                "PURCHASE_FROM": noonElectronics.text,
+              }
+            : {}),
       });
 
       print("Stock transfer OUT record created successfully");
@@ -10475,24 +10595,22 @@ class StoreManagerWebProvider with ChangeNotifier {
         int quantityToReduce = validatedProduct["quantityToReduce"];
         String docId = validatedProduct["docId"];
 
-        stockUpdateFutures.add(
-            FirebaseFirestore.instance
-                .collection("STOCKS")
-                .doc(warehouseId)
-                .collection("PRODUCTS")
-                .doc(docId)
-                .update({
-              "STOCK": FieldValue.increment(-quantityToReduce),
-              "TOTAL_STOCK": FieldValue.increment(-quantityToReduce),
-              "LAST_UPDATE": Timestamp.now()
-            }).then((_) {
-              print(
-                  "Product $productId stock DECREMENTED successfully. Reduced quantity: $quantityToReduce");
-            }).catchError((e) {
-              print("Error updating product $productId in STOCKS: $e");
-              throw e;
-            })
-        );
+        stockUpdateFutures.add(FirebaseFirestore.instance
+            .collection("STOCKS")
+            .doc(warehouseId)
+            .collection("PRODUCTS")
+            .doc(docId)
+            .update({
+          "STOCK": FieldValue.increment(-quantityToReduce),
+          "TOTAL_STOCK": FieldValue.increment(-quantityToReduce),
+          "LAST_UPDATE": Timestamp.now()
+        }).then((_) {
+          print(
+              "Product $productId stock DECREMENTED successfully. Reduced quantity: $quantityToReduce");
+        }).catchError((e) {
+          print("Error updating product $productId in STOCKS: $e");
+          throw e;
+        }));
       }
 
       // Execute all stock updates in parallel
@@ -10500,16 +10618,18 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Step 10: Update filled five gallon bottles (DECREMENT)
       if (filledFiveGallonCount > 0) {
-        await FirebaseFirestore.instance.collection("STOCKS")
+        await FirebaseFirestore.instance
+            .collection("STOCKS")
             .doc(warehouseId)
             .update({
-          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-filledFiveGallonCount),
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+              FieldValue.increment(-filledFiveGallonCount),
           "TOTAL_FILLED_STOCK": FieldValue.increment(-filledFiveGallonCount),
           "LAST_UPDATED": Timestamp.now()
         });
 
-        String? filledBottleProductId = findProductIdByName(
-            fiveGallonList, "filled");
+        String? filledBottleProductId =
+            findProductIdByName(fiveGallonList, "filled");
 
         if (filledBottleProductId != null) {
           QuerySnapshot filledBottleQuery = await FirebaseFirestore.instance
@@ -10537,15 +10657,17 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       if (emptyFiveGallonCount > 0) {
-        await FirebaseFirestore.instance.collection("STOCKS")
+        await FirebaseFirestore.instance
+            .collection("STOCKS")
             .doc(warehouseId)
             .update({
-          "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-emptyFiveGallonCount),
+          "EMPTY_FIVE_GALLON_BOTTLE_STOCK":
+              FieldValue.increment(-emptyFiveGallonCount),
           "LAST_UPDATED": Timestamp.now()
         });
 
-        String? emptyBottleProductId = findProductIdByName(
-            emptyFiveGallonList, "empty");
+        String? emptyBottleProductId =
+            findProductIdByName(emptyFiveGallonList, "empty");
 
         if (emptyBottleProductId != null) {
           QuerySnapshot emptyBottleQuery = await FirebaseFirestore.instance
@@ -10602,19 +10724,15 @@ class StoreManagerWebProvider with ChangeNotifier {
   Map<String, bool> hasShownStockWarning = {};
   Timer? stockCheckTimer;
 
-
   Future<void> checkProductStockRealTime(String productId, String productName,
-      String enteredQuantity, BuildContext context)
-  async {
+      String enteredQuantity, BuildContext context) async {
     try {
       String warningKey = "${productId}_${enteredQuantity}";
       if (hasShownStockWarning[warningKey] == true) {
         return;
       }
 
-      if (enteredQuantity.isEmpty || enteredQuantity
-          .trim()
-          .isEmpty) {
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) {
         return;
       }
 
@@ -10645,8 +10763,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       if (productQuery.docs.isNotEmpty) {
-        Map<String, dynamic> productData = productQuery.docs.first
-            .data() as Map<String, dynamic>;
+        Map<String, dynamic> productData =
+            productQuery.docs.first.data() as Map<String, dynamic>;
         int currentStock = productData["STOCK"] ?? 0;
 
         if (currentStock < requestedQuantity) {
@@ -10660,9 +10778,9 @@ class StoreManagerWebProvider with ChangeNotifier {
               SnackBar(
                 content: Text(
                   "Stock Warning!\n"
-                      "Product: $productName\n"
-                      "Current Stock: $currentStock\n"
-                      "Requested Quantity: $requestedQuantity\n",
+                  "Product: $productName\n"
+                  "Current Stock: $currentStock\n"
+                  "Requested Quantity: $requestedQuantity\n",
                   // "Shortage: ${requestedQuantity - currentStock}",
                   style: const TextStyle(fontSize: 14),
                 ),
@@ -10683,7 +10801,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
 // Bottle stock checking function
-  Future<void> checkBottleStockRealTime(String bottleType, String enteredQuantity, BuildContext context) async {
+  Future<void> checkBottleStockRealTime(
+      String bottleType, String enteredQuantity, BuildContext context) async {
     try {
       String warningKey = "${bottleType}_${enteredQuantity}";
 
@@ -10691,9 +10810,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-      if (enteredQuantity.isEmpty || enteredQuantity
-          .trim()
-          .isEmpty) {
+      if (enteredQuantity.isEmpty || enteredQuantity.trim().isEmpty) {
         return;
       }
 
@@ -10721,9 +10838,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .doc(warehouseId)
           .get();
 
-      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<
-          String,
-          dynamic>?;
+      Map<String, dynamic>? warehouseData =
+          warehouseDoc.data() as Map<String, dynamic>?;
 
       int currentStock = 0;
       String bottleName = "";
@@ -10748,9 +10864,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             SnackBar(
               content: Text(
                 "Bottle Stock Warning!\n"
-                    "Item: $bottleName\n"
-                    "Current Stock: $currentStock\n"
-                    "Requested Quantity: $requestedQuantity\n",
+                "Item: $bottleName\n"
+                "Current Stock: $currentStock\n"
+                "Requested Quantity: $requestedQuantity\n",
                 // "Shortage: ${requestedQuantity - currentStock}",
                 style: const TextStyle(fontSize: 14),
               ),
@@ -10769,7 +10885,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   /// add StcockTranfer WareHouse.....
 
   Future<void> addStockTranferStoreManagerWareHouse() async {
@@ -10781,30 +10896,24 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-
-      String loadedDocumentId = DateTime
-          .now()
+      String loadedDocumentId = DateTime.now()
           .add(const Duration(milliseconds: 5))
           .millisecondsSinceEpoch
           .toString();
-      String unloadedDocumentId = DateTime
-          .now()
+      String unloadedDocumentId = DateTime.now()
           .add(const Duration(milliseconds: 6))
           .millisecondsSinceEpoch
           .toString();
 
-      String loadedTransferIdWareHouse = DateTime
-          .now()
+      String loadedTransferIdWareHouse = DateTime.now()
           .add(const Duration(milliseconds: 1))
           .millisecondsSinceEpoch
           .toString();
-      String unloadedTransferIdWareHouse = DateTime
-          .now()
+      String unloadedTransferIdWareHouse = DateTime.now()
           .add(const Duration(milliseconds: 2))
           .millisecondsSinceEpoch
           .toString();
-      String commonIdWareHouse = DateTime
-          .now()
+      String commonIdWareHouse = DateTime.now()
           .add(const Duration(milliseconds: 3))
           .millisecondsSinceEpoch
           .toString();
@@ -10814,8 +10923,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> unloadedProductsWareHouse = [];
 
       // Get selected region ID
-      String selectedRegionId = regionData
-          .firstWhere((region) => region["REGION_NAME"] == selectedRegion,
+      String selectedRegionId = regionData.firstWhere(
+          (region) => region["REGION_NAME"] == selectedRegion,
           orElse: () => {"REGION_ID": ""})["REGION_ID"];
 
       // Prepare participants array
@@ -10823,50 +10932,51 @@ class StoreManagerWebProvider with ChangeNotifier {
         currentStaffDetails?.staffRegionId ?? '',
         selectedRegionId
       ];
-      String snetRegionId =selectedRegionId;
+      String snetRegionId = selectedRegionId;
       // Check loaded products
-      List<
-          LoadedClassStoreManager> loadedProductsWithQuantity = warehouseLoadedList
-          .where((product) =>
-      product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0)
-          .toList();
+      List<LoadedClassStoreManager> loadedProductsWithQuantity =
+          warehouseLoadedList
+              .where((product) =>
+                  product.controller.text.isNotEmpty &&
+                  int.parse(product.controller.text) > 0)
+              .toList();
 
       // Check unloaded products
-      List<
-          UnloadedClassStoreManager> unloadedProductsWithQuantity = warehouseUnloadedList
-          .where((product) =>
-      product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0)
-          .toList();
-      bool hasFiveGallonLoaded = (loadedFiveGallonBottleWareHouseController.text
-          .isNotEmpty &&
-          int.tryParse(loadedFiveGallonBottleWareHouseController.text) !=
-              null &&
-          int.parse(loadedFiveGallonBottleWareHouseController.text) > 0) ||
+      List<UnloadedClassStoreManager> unloadedProductsWithQuantity =
+          warehouseUnloadedList
+              .where((product) =>
+                  product.controller.text.isNotEmpty &&
+                  int.parse(product.controller.text) > 0)
+              .toList();
+      bool hasFiveGallonLoaded = (loadedFiveGallonBottleWareHouseController
+                  .text.isNotEmpty &&
+              int.tryParse(loadedFiveGallonBottleWareHouseController.text) !=
+                  null &&
+              int.parse(loadedFiveGallonBottleWareHouseController.text) > 0) ||
           (loadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty &&
               int.tryParse(
-                  loadedEmptyFiveGallonBottleWareHouseController.text) !=
+                      loadedEmptyFiveGallonBottleWareHouseController.text) !=
                   null &&
               int.parse(loadedEmptyFiveGallonBottleWareHouseController.text) >
                   0);
 
       bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleWareHouseController
-          .text.isNotEmpty &&
-          int.tryParse(unloadedFiveGallonBottleWareHouseController.text) !=
-              null &&
-          int.parse(unloadedFiveGallonBottleWareHouseController.text) > 0) ||
+                  .text.isNotEmpty &&
+              int.tryParse(unloadedFiveGallonBottleWareHouseController.text) !=
+                  null &&
+              int.parse(unloadedFiveGallonBottleWareHouseController.text) >
+                  0) ||
           (unloadedEmptyFiveGallonBottleWareHouseController.text.isNotEmpty &&
               int.tryParse(
-                  unloadedEmptyFiveGallonBottleWareHouseController.text) !=
+                      unloadedEmptyFiveGallonBottleWareHouseController.text) !=
                   null &&
               int.parse(unloadedEmptyFiveGallonBottleWareHouseController.text) >
                   0);
 
-      bool hasLoadedItems = loadedProductsWithQuantity.isNotEmpty ||
-          hasFiveGallonLoaded;
-      bool hasUnloadedItems = unloadedProductsWithQuantity.isNotEmpty ||
-          hasFiveGallonUnloaded;
+      bool hasLoadedItems =
+          loadedProductsWithQuantity.isNotEmpty || hasFiveGallonLoaded;
+      bool hasUnloadedItems =
+          unloadedProductsWithQuantity.isNotEmpty || hasFiveGallonUnloaded;
 
       if (!hasLoadedItems && !hasUnloadedItems) {
         print("No items to transfer. Please add quantities.");
@@ -10874,11 +10984,11 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       String transferId = (loadedProductsWithQuantity.isNotEmpty &&
-          unloadedProductsWithQuantity.isNotEmpty)
+              unloadedProductsWithQuantity.isNotEmpty)
           ? commonIdWareHouse
           : (loadedProductsWithQuantity.isNotEmpty
-          ? loadedTransferIdWareHouse
-          : unloadedTransferIdWareHouse);
+              ? loadedTransferIdWareHouse
+              : unloadedTransferIdWareHouse);
 
       // Add loaded products
       if (loadedProductsWithQuantity.isNotEmpty) {
@@ -10908,13 +11018,12 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-
       // Firestore instance
       WriteBatch batch = db.batch();
 
       if (hasLoadedItems) {
         DocumentReference loadedDocRef =
-        db.collection("STOCK_TRANSFER").doc(loadedDocumentId);
+            db.collection("STOCK_TRANSFER").doc(loadedDocumentId);
 
         final loadedDataMap = {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
@@ -10923,12 +11032,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": transferId,
           "ID": loadedDocumentId,
-          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.productId
+              : '',
           "FILLED_FIVE_GALLON_BOTTLE":
-          int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE":
-          int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text) ?? 0,
+              int.tryParse(loadedFiveGallonBottleWareHouseController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(
+                  loadedEmptyFiveGallonBottleWareHouseController.text) ??
+              0,
           "OTHER_PRODUCTS": loadedProductsWareHouse,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -10950,7 +11063,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         final stocksDocSnap = await db
             .collection("STOCKS")
-            .where("REGION_ID", isEqualTo: currentStaffDetails?.staffRegionId ?? '')
+            .where("REGION_ID",
+                isEqualTo: currentStaffDetails?.staffRegionId ?? '')
             .where("TYPE_NAME", isEqualTo: "WAREHOUSE")
             .get();
 
@@ -10963,9 +11077,9 @@ class StoreManagerWebProvider with ChangeNotifier {
               .doc(loadedDocumentId);
 
           batch.set(stocksRef, loadedDataMap);
-        }
-        else {
-          print(" STOCKS document not found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
+        } else {
+          print(
+              " STOCKS document not found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
         }
 
         final stocksDocSnapTranferTo = await db
@@ -10983,18 +11097,16 @@ class StoreManagerWebProvider with ChangeNotifier {
               .doc(loadedDocumentId);
 
           batch.set(stocksRef, loadedDataMap);
-        }
-        else {
-          print(" STOCKS document not found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
+        } else {
+          print(
+              " STOCKS document not found for REGION_ID: ${currentStaffDetails?.staffRegionId}");
         }
       }
 
-
-
       // Add unloaded products document
       if (hasUnloadedItems) {
-        DocumentReference unloadedDocRef = db.collection("STOCK_TRANSFER").doc(
-            unloadedDocumentId);
+        DocumentReference unloadedDocRef =
+            db.collection("STOCK_TRANSFER").doc(unloadedDocumentId);
         batch.set(unloadedDocRef, {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute ?? [],
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
@@ -11003,9 +11115,10 @@ class StoreManagerWebProvider with ChangeNotifier {
           "TRANSFER_ID": transferId,
           "ID": unloadedDocumentId,
           "FILLED_FIVE_GALLON_BOTTLE":
-          int.tryParse(unloadedFiveGallonBottleWareHouseController.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE":
-          int.tryParse(unloadedEmptyFiveGallonBottleWareHouseController.text) ??
+              int.tryParse(unloadedFiveGallonBottleWareHouseController.text) ??
+                  0,
+          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(
+                  unloadedEmptyFiveGallonBottleWareHouseController.text) ??
               0,
           "OTHER_PRODUCTS": unloadedProductsWareHouse,
           "ADDED_BY": currentStaffDetails?.staffId,
@@ -11024,7 +11137,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         });
       }
 
-
       try {
         await batch.commit();
         clearSelection();
@@ -11039,7 +11151,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Unexpected error in stock transfer: $e");
     }
   }
-
 
   /// fetch current status..........
 
@@ -11069,16 +11180,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         throw Exception("Staff region ID not found");
       }
 
-
       await warehouseStockSubscription?.cancel();
       await productsStockSubscription?.cancel();
 
-      warehouseStockSubscription = db.collection("STOCKS")
+      warehouseStockSubscription = db
+          .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
           .where("REGION_ID", isEqualTo: currentStaffDetails!.staffRegionId)
           .snapshots()
           .listen((QuerySnapshot warehouseSnapshot) async {
-
         if (warehouseSnapshot.docs.isEmpty) {
           errorMessage = "Warehouse not found for your region";
           isLoadingCurrent = false;
@@ -11088,10 +11198,13 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         try {
           String warehouseId = warehouseSnapshot.docs.first.id;
-          Map<String, dynamic> warehouseData = warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+          Map<String, dynamic> warehouseData =
+              warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
 
-          fiveGallonData['filled'] = warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
-          fiveGallonData['empty'] = warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+          fiveGallonData['filled'] =
+              warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
+          fiveGallonData['empty'] =
+              warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
 
           Future.wait([
             fetchScrapStock(),
@@ -11100,7 +11213,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           notifyListeners();
 
           _setupProductsSubscription(warehouseId);
-
         } catch (e) {
           print("Error processing warehouse stock data: $e");
           errorMessage = "Error processing warehouse stock data: $e";
@@ -11112,7 +11224,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       errorMessage = "";
       isLoadingCurrent = false;
       notifyListeners();
-
     } catch (e) {
       print("Error setting up real-time stock listener: $e");
       errorMessage = "Error setting up stock monitoring: $e";
@@ -11120,13 +11231,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void _setupProductsSubscription(String warehouseId) {
-    productsStockSubscription = db.collection("STOCKS")
+    productsStockSubscription = db
+        .collection("STOCKS")
         .doc(warehouseId)
         .collection("PRODUCTS")
         .snapshots()
         .listen((QuerySnapshot productsSnapshot) {
-
       petBottlesData.clear();
       accessoriesData.clear();
       othersData.clear();
@@ -11134,7 +11246,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       sparePartsData.clear();
       serviceData.clear();
       for (var productDoc in productsSnapshot.docs) {
-        Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+        Map<String, dynamic> productData =
+            productDoc.data() as Map<String, dynamic>;
 
         String productId = productData['PRODUCT_ID'] ?? '';
         String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
@@ -11170,26 +11283,28 @@ class StoreManagerWebProvider with ChangeNotifier {
           accessoriesData[productId] = productInfo;
         } else if (productCategory == "Others") {
           othersData[productId] = productInfo;
-        }else if (couponId.isNotEmpty) {
+        } else if (couponId.isNotEmpty) {
           couponsData[couponId] = productInfo;
         } else if (productCategory == "Spare Parts") {
           sparePartsData[productId] = productInfo;
-        }else if (productCategory == "Service") {
+        } else if (productCategory == "Service") {
           serviceData[productId] = productInfo;
         }
       }
 
-      print("Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
+      print(
+          "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
       notifyListeners();
     });
   }
+
   StreamSubscription<QuerySnapshot>? damageStockSubscription;
   Future<void> fetchDamageStock() async {
     try {
-
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       damageStockSubscription?.cancel();
 
@@ -11199,7 +11314,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('UNLOADED', isEqualTo: "YES")
           .snapshots()
           .listen((QuerySnapshot damageSnapshot) {
-
         try {
           int totalDamagedFilled = 0;
           int totalDamagedEmpty = 0;
@@ -11207,16 +11321,19 @@ class StoreManagerWebProvider with ChangeNotifier {
           for (final damageDoc in damageSnapshot.docs) {
             final damageData = damageDoc.data() as Map<String, dynamic>;
 
-            final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            final damagedFilledQty =
+                (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
             totalDamagedFilled += damagedFilledQty;
 
-            final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            final damagedEmptyQty =
+                (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
             totalDamagedEmpty += damagedEmptyQty;
           }
 
           fiveGallonData['damaged'] = totalDamagedFilled + totalDamagedEmpty;
           int scrapped = fiveGallonData['scrapped'] ?? 0;
-          fiveGallonData['damageRemaining'] = fiveGallonData['damaged']! - scrapped;
+          fiveGallonData['damageRemaining'] =
+              fiveGallonData['damaged']! - scrapped;
 
           print("Damage: ${fiveGallonData['damaged']}");
           print("Scrapped: $scrapped");
@@ -11224,14 +11341,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
           print("Damage Stock Updated: ${fiveGallonData['damaged']}");
           notifyListeners();
-
         } catch (e) {
           print("Error processing damage stock: $e");
           fiveGallonData['damaged'] = 0;
           notifyListeners();
         }
       });
-
     } catch (e) {
       print("Error setting up damage stock listener: $e");
       fiveGallonData['damaged'] = 0;
@@ -11280,10 +11395,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       node.dispose();
     }
 
-    productFocusNodes =
-        List.generate(productCount, (_) => FocusNode());
-
+    productFocusNodes = List.generate(productCount, (_) => FocusNode());
   }
+
   void disposeFocus() {
     filledFiveGallonFocus.dispose();
     emptyFiveGallonFocus.dispose();
@@ -11291,6 +11405,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       node.dispose();
     }
   }
+
   ///
   String? _selectedUnit;
   List<UnitModel> _productionUnits = [];
@@ -11307,13 +11422,14 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedUnitId = null;
     notifyListeners();
   }
+
   void setSelectedUnit(String? value) {
     _selectedUnit = value;
 
     if (value != null) {
       try {
         final selectedUnitModel = _productionUnits.firstWhere(
-              (unit) => unit.name == value,
+          (unit) => unit.name == value,
         );
         _selectedUnitId = selectedUnitModel.id;
       } catch (e) {
@@ -11344,10 +11460,9 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> fetchProductionUnits() async {
     try {
-      QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection("PRODUCTION_UNIT")
-          .get();
-
+      QuerySnapshot snapshot =
+          await FirebaseFirestore.instance.collection("PRODUCTION_UNIT").get();
+print('72139879870984894981474284298948');
       _productionUnits = snapshot.docs
           .map((doc) => UnitModel.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
@@ -11361,10 +11476,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// add purchase............
   Future<void> addPurchase(BuildContext context) async {
     try {
-      String docId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
 
       Map<String, dynamic> purchaseData = {
         "ID": docId,
@@ -11376,7 +11488,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         "REMARKS": remarckController.text,
         "PURCHASE_FROM": noonElectronics.text,
       };
-
 
       await FirebaseFirestore.instance
           .collection('PURCHASE')
@@ -11397,10 +11508,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// ADD bottle manufacturing....
   Future<void> addBottleManufacturing(BuildContext context) async {
     try {
-      String docId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
 
       Map<String, dynamic> purchaseData = {
         "ID": docId,
@@ -11410,10 +11518,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         "REGION_NAME": currentStaffDetails?.staffRegion,
         "REGION_ID": currentStaffDetails?.staffRegionId,
         "REMARKS": remarckController.text,
-        "EMPTY_FIVE_GALLON_BOTTLE": unloadedEmptyFiveGallonBottleController
-            .text,
+        "EMPTY_FIVE_GALLON_BOTTLE":
+            unloadedEmptyFiveGallonBottleController.text,
       };
-
 
       await FirebaseFirestore.instance
           .collection('BOTTLE_MANUFACTURING')
@@ -11447,10 +11554,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var doc in transferDocs.docs) {
         var data = doc.data() as Map<String, dynamic>;
 
-        await Future.wait([
-          updateSenderStock(data),
-          updateReceiverStock(data)
-        ]);
+        await Future.wait([updateSenderStock(data), updateReceiverStock(data)]);
 
         await doc.reference.update({
           "TRANSFER_STATUS": "Approved",
@@ -11470,8 +11574,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<String?> getProductId(String warehouseId, String productName,
-      String categoryName) async {
+  Future<String?> getProductId(
+      String warehouseId, String productName, String categoryName) async {
     try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -11508,14 +11612,13 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
       if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
-
         WriteBatch batch = FirebaseFirestore.instance.batch();
-        DocumentReference warehouseRef = FirebaseFirestore.instance
-            .collection("STOCKS")
-            .doc(warehouseId);
+        DocumentReference warehouseRef =
+            FirebaseFirestore.instance.collection("STOCKS").doc(warehouseId);
 
         batch.update(warehouseRef, {
-          "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-filledBottles),
+          "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+              FieldValue.increment(-filledBottles),
           "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(-emptyBottles),
           "TOTAL_FILLED_STOCK": FieldValue.increment(-filledBottles),
           "LAST_UPDATED": Timestamp.now()
@@ -11524,80 +11627,81 @@ class StoreManagerWebProvider with ChangeNotifier {
         List<Future> productFutures = [];
 
         if (filledBottles > 0) {
-          productFutures.add(
-              getProductId(warehouseId, ProductConstants.FILLED_FIVE_GALLON_NAME, ProductConstants.FIVE_GALLON_CATEGORY)
-                  .then((filledProductId) async {
-                if (filledProductId != null) {
-                  QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
-                      .collection("STOCKS")
-                      .doc(warehouseId)
-                      .collection("PRODUCTS")
-                      .where("PRODUCT_ID", isEqualTo: filledProductId)
-                      .get();
+          productFutures.add(getProductId(
+                  warehouseId,
+                  ProductConstants.FILLED_FIVE_GALLON_NAME,
+                  ProductConstants.FIVE_GALLON_CATEGORY)
+              .then((filledProductId) async {
+            if (filledProductId != null) {
+              QuerySnapshot filledProductQuery = await FirebaseFirestore
+                  .instance
+                  .collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .where("PRODUCT_ID", isEqualTo: filledProductId)
+                  .get();
 
-                  if (filledProductQuery.docs.isNotEmpty) {
-                    batch.update(filledProductQuery.docs.first.reference, {
-                      "STOCK": FieldValue.increment(-filledBottles),
-                      "TOTAL_STOCK": FieldValue.increment(-filledBottles),
-                      "LAST_UPDATE": Timestamp.now()
-                    });
-                    print("Filled bottle stock decremented by $filledBottles");
-                  }
-                } else {
-                  print("Filled bottle product ID not found in sender warehouse");
-                }
-              })
-          );
+              if (filledProductQuery.docs.isNotEmpty) {
+                batch.update(filledProductQuery.docs.first.reference, {
+                  "STOCK": FieldValue.increment(-filledBottles),
+                  "TOTAL_STOCK": FieldValue.increment(-filledBottles),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+                print("Filled bottle stock decremented by $filledBottles");
+              }
+            } else {
+              print("Filled bottle product ID not found in sender warehouse");
+            }
+          }));
         }
 
         if (emptyBottles > 0) {
-          productFutures.add(
-              getProductId(warehouseId, ProductConstants.EMPTY_FIVE_GALLON_NAME, ProductConstants.FIVE_GALLON_CATEGORY)
-                  .then((emptyProductId) async {
-                if (emptyProductId != null) {
-                  QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
-                      .collection("STOCKS")
-                      .doc(warehouseId)
-                      .collection("PRODUCTS")
-                      .where("PRODUCT_ID", isEqualTo: emptyProductId)
-                      .get();
+          productFutures.add(getProductId(
+                  warehouseId,
+                  ProductConstants.EMPTY_FIVE_GALLON_NAME,
+                  ProductConstants.FIVE_GALLON_CATEGORY)
+              .then((emptyProductId) async {
+            if (emptyProductId != null) {
+              QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
+                  .collection("STOCKS")
+                  .doc(warehouseId)
+                  .collection("PRODUCTS")
+                  .where("PRODUCT_ID", isEqualTo: emptyProductId)
+                  .get();
 
-                  if (emptyProductQuery.docs.isNotEmpty) {
-                    batch.update(emptyProductQuery.docs.first.reference, {
-                      "STOCK": FieldValue.increment(-emptyBottles),
-                      "TOTAL_STOCK": FieldValue.increment(-emptyBottles),
-                      "LAST_UPDATE": Timestamp.now()
-                    });
-                    print("Empty bottle stock decremented by $emptyBottles");
-                  }
-                } else {
-                  print("Empty bottle product ID not found in sender warehouse");
-                }
-              })
-          );
+              if (emptyProductQuery.docs.isNotEmpty) {
+                batch.update(emptyProductQuery.docs.first.reference, {
+                  "STOCK": FieldValue.increment(-emptyBottles),
+                  "TOTAL_STOCK": FieldValue.increment(-emptyBottles),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+                print("Empty bottle stock decremented by $emptyBottles");
+              }
+            } else {
+              print("Empty bottle product ID not found in sender warehouse");
+            }
+          }));
         }
 
         for (var product in otherProducts) {
           String productId = product["productId"];
           int quantity = product["quantity"];
 
-          productFutures.add(
-              FirebaseFirestore.instance
-                  .collection("STOCKS")
-                  .doc(warehouseId)
-                  .collection("PRODUCTS")
-                  .where("PRODUCT_ID", isEqualTo: productId)
-                  .get()
-                  .then((productQuery) {
-                if (productQuery.docs.isNotEmpty) {
-                  batch.update(productQuery.docs.first.reference, {
-                    "STOCK": FieldValue.increment(-quantity),
-                    "TOTAL_STOCK": FieldValue.increment(-quantity),
-                    "LAST_UPDATE": Timestamp.now()
-                  });
-                }
-              })
-          );
+          productFutures.add(FirebaseFirestore.instance
+              .collection("STOCKS")
+              .doc(warehouseId)
+              .collection("PRODUCTS")
+              .where("PRODUCT_ID", isEqualTo: productId)
+              .get()
+              .then((productQuery) {
+            if (productQuery.docs.isNotEmpty) {
+              batch.update(productQuery.docs.first.reference, {
+                "STOCK": FieldValue.increment(-quantity),
+                "TOTAL_STOCK": FieldValue.increment(-quantity),
+                "LAST_UPDATE": Timestamp.now()
+              });
+            }
+          }));
         }
 
         await Future.wait(productFutures);
@@ -11632,13 +11736,14 @@ class StoreManagerWebProvider with ChangeNotifier {
           WriteBatch batch = FirebaseFirestore.instance.batch();
 
           // Main collection update
-          DocumentReference warehouseRef = FirebaseFirestore.instance
-              .collection("STOCKS")
-              .doc(warehouseId);
+          DocumentReference warehouseRef =
+              FirebaseFirestore.instance.collection("STOCKS").doc(warehouseId);
 
           batch.update(warehouseRef, {
-            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledBottles),
-            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyBottles),
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(filledBottles),
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(emptyBottles),
             "TOTAL_FILLED_STOCK": FieldValue.increment(filledBottles),
             "LAST_UPDATED": Timestamp.now()
           });
@@ -11646,80 +11751,84 @@ class StoreManagerWebProvider with ChangeNotifier {
           List<Future> productFutures = [];
 
           if (filledBottles > 0) {
-            productFutures.add(
-                getProductId(warehouseId, ProductConstants.FILLED_FIVE_GALLON_NAME, ProductConstants.FIVE_GALLON_CATEGORY)
-                    .then((filledProductId) async {
-                  if (filledProductId != null) {
-                    QuerySnapshot filledProductQuery = await FirebaseFirestore.instance
-                        .collection("STOCKS")
-                        .doc(warehouseId)
-                        .collection("PRODUCTS")
-                        .where("PRODUCT_ID", isEqualTo: filledProductId)
-                        .get();
+            productFutures.add(getProductId(
+                    warehouseId,
+                    ProductConstants.FILLED_FIVE_GALLON_NAME,
+                    ProductConstants.FIVE_GALLON_CATEGORY)
+                .then((filledProductId) async {
+              if (filledProductId != null) {
+                QuerySnapshot filledProductQuery = await FirebaseFirestore
+                    .instance
+                    .collection("STOCKS")
+                    .doc(warehouseId)
+                    .collection("PRODUCTS")
+                    .where("PRODUCT_ID", isEqualTo: filledProductId)
+                    .get();
 
-                    if (filledProductQuery.docs.isNotEmpty) {
-                      batch.update(filledProductQuery.docs.first.reference, {
-                        "STOCK": FieldValue.increment(filledBottles),
-                        "TOTAL_STOCK": FieldValue.increment(filledBottles),
-                        "LAST_UPDATE": Timestamp.now()
-                      });
-                      print("Filled bottle stock incremented by $filledBottles");
-                    }
-                  } else {
-                    print("Filled bottle product not found in receiver warehouse - need to create");
-                  }
-                })
-            );
+                if (filledProductQuery.docs.isNotEmpty) {
+                  batch.update(filledProductQuery.docs.first.reference, {
+                    "STOCK": FieldValue.increment(filledBottles),
+                    "TOTAL_STOCK": FieldValue.increment(filledBottles),
+                    "LAST_UPDATE": Timestamp.now()
+                  });
+                  print("Filled bottle stock incremented by $filledBottles");
+                }
+              } else {
+                print(
+                    "Filled bottle product not found in receiver warehouse - need to create");
+              }
+            }));
           }
 
           if (emptyBottles > 0) {
-            productFutures.add(
-                getProductId(warehouseId, ProductConstants.EMPTY_FIVE_GALLON_NAME, ProductConstants.FIVE_GALLON_CATEGORY)
-                    .then((emptyProductId) async {
-                  if (emptyProductId != null) {
-                    QuerySnapshot emptyProductQuery = await FirebaseFirestore.instance
-                        .collection("STOCKS")
-                        .doc(warehouseId)
-                        .collection("PRODUCTS")
-                        .where("PRODUCT_ID", isEqualTo: emptyProductId)
-                        .get();
+            productFutures.add(getProductId(
+                    warehouseId,
+                    ProductConstants.EMPTY_FIVE_GALLON_NAME,
+                    ProductConstants.FIVE_GALLON_CATEGORY)
+                .then((emptyProductId) async {
+              if (emptyProductId != null) {
+                QuerySnapshot emptyProductQuery = await FirebaseFirestore
+                    .instance
+                    .collection("STOCKS")
+                    .doc(warehouseId)
+                    .collection("PRODUCTS")
+                    .where("PRODUCT_ID", isEqualTo: emptyProductId)
+                    .get();
 
-                    if (emptyProductQuery.docs.isNotEmpty) {
-                      batch.update(emptyProductQuery.docs.first.reference, {
-                        "STOCK": FieldValue.increment(emptyBottles),
-                        "TOTAL_STOCK": FieldValue.increment(emptyBottles),
-                        "LAST_UPDATE": Timestamp.now()
-                      });
-                      print("Empty bottle stock incremented by $emptyBottles");
-                    }
-                  } else {
-                    print("Empty bottle product not found in receiver warehouse - need to create");
-                  }
-                })
-            );
+                if (emptyProductQuery.docs.isNotEmpty) {
+                  batch.update(emptyProductQuery.docs.first.reference, {
+                    "STOCK": FieldValue.increment(emptyBottles),
+                    "TOTAL_STOCK": FieldValue.increment(emptyBottles),
+                    "LAST_UPDATE": Timestamp.now()
+                  });
+                  print("Empty bottle stock incremented by $emptyBottles");
+                }
+              } else {
+                print(
+                    "Empty bottle product not found in receiver warehouse - need to create");
+              }
+            }));
           }
 
           for (var product in otherProducts) {
             String productId = product["productId"];
             int quantity = product["quantity"];
 
-            productFutures.add(
-                FirebaseFirestore.instance
-                    .collection("STOCKS")
-                    .doc(warehouseId)
-                    .collection("PRODUCTS")
-                    .where("PRODUCT_ID", isEqualTo: productId)
-                    .get()
-                    .then((productQuery) {
-                  if (productQuery.docs.isNotEmpty) {
-                    batch.update(productQuery.docs.first.reference, {
-                      "STOCK": FieldValue.increment(quantity),
-                      "TOTAL_STOCK": FieldValue.increment(quantity),
-                      "LAST_UPDATE": Timestamp.now()
-                    });
-                  }
-                })
-            );
+            productFutures.add(FirebaseFirestore.instance
+                .collection("STOCKS")
+                .doc(warehouseId)
+                .collection("PRODUCTS")
+                .where("PRODUCT_ID", isEqualTo: productId)
+                .get()
+                .then((productQuery) {
+              if (productQuery.docs.isNotEmpty) {
+                batch.update(productQuery.docs.first.reference, {
+                  "STOCK": FieldValue.increment(quantity),
+                  "TOTAL_STOCK": FieldValue.increment(quantity),
+                  "LAST_UPDATE": Timestamp.now()
+                });
+              }
+            }));
           }
           await Future.wait(productFutures);
           await batch.commit();
@@ -11727,7 +11836,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
   }
-
 
   Future<void> cancelTransfer(TransferModel2 transferItem) async {
     try {
@@ -11751,13 +11859,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       }, SetOptions(merge: true));
       //
 
-
       transferItem.transferStatus = "Rejected";
 
       // Remove from active lists
-      loadedOnlyPendingList.removeWhere((e) => e.transferId == transferItem.transferId);
-      loadedAndUnloadedListForInventory.removeWhere((e) => e.transferId == transferItem.transferId);
-      loadedAndUnloadedList.removeWhere((e) => e.transferId == transferItem.transferId);
+      loadedOnlyPendingList
+          .removeWhere((e) => e.transferId == transferItem.transferId);
+      loadedAndUnloadedListForInventory
+          .removeWhere((e) => e.transferId == transferItem.transferId);
+      loadedAndUnloadedList
+          .removeWhere((e) => e.transferId == transferItem.transferId);
 
       await getWarehousePending();
       await getWarehouseApproved();
@@ -11775,8 +11885,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     _selectedRouteId = '';
     notifyListeners();
   }
-  /// add Stock transfer.....
 
+  /// add Stock transfer.....
 
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreManager() async {
@@ -11789,8 +11899,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
       bool staffLoaded = await loadCurrentStaffDetails();
       if (!staffLoaded) {
-        print(
-            "Staff details erorror .");
+        print("Staff details erorror .");
         isLoadingStock = false;
         notifyListeners();
         return;
@@ -11800,75 +11909,72 @@ class StoreManagerWebProvider with ChangeNotifier {
       String currentRouteId = this.selectedRouteIdSecond.isNotEmpty
           ? this.selectedRouteIdSecond
           : this.selectedRouteIdFirst;
-      String LdocumentId = DateTime
-          .now()
+      String LdocumentId = DateTime.now()
           .add(const Duration(milliseconds: 5))
           .millisecondsSinceEpoch
           .toString();
-      String UdocumentId = DateTime
-          .now()
+      String UdocumentId = DateTime.now()
           .add(const Duration(milliseconds: 6))
           .millisecondsSinceEpoch
           .toString();
-      String loadedTransferId = DateTime
-          .now()
+      String loadedTransferId = DateTime.now()
           .add(const Duration(milliseconds: 1))
           .millisecondsSinceEpoch
           .toString();
-      String unloadedTransferId = DateTime
-          .now()
+      String unloadedTransferId = DateTime.now()
           .add(const Duration(milliseconds: 2))
           .millisecondsSinceEpoch
           .toString();
-      String commonId = DateTime
-          .now()
+      String commonId = DateTime.now()
           .add(const Duration(milliseconds: 3))
           .millisecondsSinceEpoch
           .toString();
-      String operatorId = currentStaffDetails?.staffId ??'';
-      String stocksDocumentId = (staffType == 'Sales Executive') ? selectedExecutiveId : currentRouteId;
+      String operatorId = currentStaffDetails?.staffId ?? '';
+      String stocksDocumentId = (staffType == 'Sales Executive')
+          ? selectedExecutiveId
+          : currentRouteId;
       List<Map<String, dynamic>> loadedProducts = [];
       List<Map<String, dynamic>> unloadedProducts = [];
 
-
       List<LoadedClassStoreManager> loadedProductsWithQuantity = loadingList
           .where((product) =>
-      product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0 &&
-          product.productCategory != "Five Gallon Bottle")
+              product.controller.text.isNotEmpty &&
+              int.parse(product.controller.text) > 0 &&
+              product.productCategory != "Five Gallon Bottle")
           .toList();
 
-      List<UnloadedClassStoreManager> unloadedProductsWithQuantity = unloadedList
-          .where((product) =>
-      product.controller.text.isNotEmpty &&
-          int.parse(product.controller.text) > 0 &&
-          product.productCategory != "Five Gallon Bottle")
-          .toList();
+      List<UnloadedClassStoreManager> unloadedProductsWithQuantity =
+          unloadedList
+              .where((product) =>
+                  product.controller.text.isNotEmpty &&
+                  int.parse(product.controller.text) > 0 &&
+                  product.productCategory != "Five Gallon Bottle")
+              .toList();
 
       // Check five gallon bottles loaded
-      bool hasFiveGallonLoaded = (loadingFiveGallonBottleController.text
-          .isNotEmpty &&
-          int.tryParse(loadingFiveGallonBottleController.text) != null &&
-          int.parse(loadingFiveGallonBottleController.text) > 0) ||
+      bool hasFiveGallonLoaded = (loadingFiveGallonBottleController
+                  .text.isNotEmpty &&
+              int.tryParse(loadingFiveGallonBottleController.text) != null &&
+              int.parse(loadingFiveGallonBottleController.text) > 0) ||
           (loadedEmptyFiveGallonBottleController.text.isNotEmpty &&
               int.tryParse(loadedEmptyFiveGallonBottleController.text) !=
                   null &&
               int.parse(loadedEmptyFiveGallonBottleController.text) > 0);
 
       // Check five gallon bottles unloaded
-      bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleController.text
-          .isNotEmpty &&
-          int.tryParse(unloadedFiveGallonBottleController.text) != null &&
-          int.parse(unloadedFiveGallonBottleController.text) > 0) ||
+      bool hasFiveGallonUnloaded = (unloadedFiveGallonBottleController
+                  .text.isNotEmpty &&
+              int.tryParse(unloadedFiveGallonBottleController.text) != null &&
+              int.parse(unloadedFiveGallonBottleController.text) > 0) ||
           (unloadedEmptyFiveGallonBottleController.text.isNotEmpty &&
               int.tryParse(unloadedEmptyFiveGallonBottleController.text) !=
                   null &&
               int.parse(unloadedEmptyFiveGallonBottleController.text) > 0);
 
-      bool hasLoadedItems = loadedProductsWithQuantity.isNotEmpty ||
-          hasFiveGallonLoaded;
-      bool hasUnloadedItems = unloadedProductsWithQuantity.isNotEmpty ||
-          hasFiveGallonUnloaded;
+      bool hasLoadedItems =
+          loadedProductsWithQuantity.isNotEmpty || hasFiveGallonLoaded;
+      bool hasUnloadedItems =
+          unloadedProductsWithQuantity.isNotEmpty || hasFiveGallonUnloaded;
 
       String transferId = (hasLoadedItems && hasUnloadedItems)
           ? commonId
@@ -11886,7 +11992,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           });
         }
       }
-
 
       if (hasUnloadedItems) {
         for (var product in unloadedProductsWithQuantity) {
@@ -11908,14 +12013,15 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         if (stockTransferData.otherProducts != null) {
-          Map<String, dynamic> otherProducts = stockTransferData.otherProducts as Map<String, dynamic>;
+          Map<String, dynamic> otherProducts =
+              stockTransferData.otherProducts as Map<String, dynamic>;
 
           if (otherProducts.containsKey('UNLOADED')) {
-            List<dynamic> unloadedOthersFromUI = otherProducts['UNLOADED'] as List<dynamic>;
+            List<dynamic> unloadedOthersFromUI =
+                otherProducts['UNLOADED'] as List<dynamic>;
 
-            Set<String> addedProductIds = unloadedProducts
-                .map((p) => p['productId'].toString())
-                .toSet();
+            Set<String> addedProductIds =
+                unloadedProducts.map((p) => p['productId'].toString()).toSet();
 
             for (var product in unloadedOthersFromUI) {
               if (product is Map) {
@@ -11924,10 +12030,11 @@ class StoreManagerWebProvider with ChangeNotifier {
                   continue;
                 }
 
-                if (product['productCategory'] == 'Five Gallon Filled Damage Bottle' ||
-                    product['productCategory'] == 'Empty Gallon Damage Bottle' ||
+                if (product['productCategory'] ==
+                        'Five Gallon Filled Damage Bottle' ||
+                    product['productCategory'] ==
+                        'Empty Gallon Damage Bottle' ||
                     product['productCategory'] == 'Service') {
-
                   var serviceOrDamageData = {
                     'productName': product['productName'],
                     'productCategory': product['productCategory'],
@@ -11940,7 +12047,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   if (product['productName'] == 'Others' &&
                       product['remark'] != null &&
                       product['remark'].toString().isNotEmpty) {
-                    serviceOrDamageData['remark'] = product['remark'].toString();
+                    serviceOrDamageData['remark'] =
+                        product['remark'].toString();
                   }
 
                   unloadedProducts.add(serviceOrDamageData);
@@ -11953,27 +12061,33 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       WriteBatch batch = db.batch();
       if (hasLoadedItems) {
-        DocumentReference loadedTransferRef = db.collection("STOCK_TRANSFER")
-            .doc(LdocumentId);
+        DocumentReference loadedTransferRef =
+            db.collection("STOCK_TRANSFER").doc(LdocumentId);
 
         var loadedDataMap = {
-          "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
+          "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
           "ROUTE_ID": currentStaffDetails?.staffRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion,
           "REGION_ID": currentStaffDetails?.staffRegionId,
           "TRANSFER_TYPE": "LOADED",
           "TRANSFER_ID": (unloadedProductsWithQuantity.isNotEmpty ||
-              (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) >
-                  0 ||
-              (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ??
-                  0) > 0) ? commonId : loadedTransferId,
+                  (int.tryParse(unloadedFiveGallonBottleController.text) ?? 0) >
+                      0 ||
+                  (int.tryParse(unloadedEmptyFiveGallonBottleController.text) ??
+                          0) >
+                      0)
+              ? commonId
+              : loadedTransferId,
           "ID": LdocumentId,
-          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(
-              loadingFiveGallonBottleController.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(
-              loadedEmptyFiveGallonBottleController.text) ?? 0,
-          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "FILLED_FIVE_GALLON_BOTTLE":
+              int.tryParse(loadingFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+              int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE_ID":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.productId
+              : '',
           "OTHER_PRODUCTS": loadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -11987,8 +12101,10 @@ class StoreManagerWebProvider with ChangeNotifier {
           "APPROVED_DATE": '',
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
-          if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
-          if (staffType == 'Sales Executive') "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
+          if (staffType == 'Sales Executive')
+            "SALES_EXECUTIVE_NAME": selectedExecutive,
+          if (staffType == 'Sales Executive')
+            "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
         };
@@ -11996,7 +12112,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         batch.set(loadedTransferRef, loadedDataMap);
 
         if (stocksDocumentId.isNotEmpty) {
-          DocumentReference stocksRef = db.collection("STOCKS")
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
               .doc(stocksDocumentId)
               .collection("STOCK_TRANSFER")
               .doc(LdocumentId);
@@ -12004,7 +12121,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           batch.set(stocksRef, loadedDataMap);
         }
         if (operatorId.isNotEmpty) {
-          DocumentReference stocksRef = db.collection("STOCKS")
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
               .doc(operatorId)
               .collection("STOCK_TRANSFER")
               .doc(LdocumentId);
@@ -12014,26 +12132,33 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       if (hasUnloadedItems) {
-        DocumentReference unloadedTransferRef = db.collection("STOCK_TRANSFER")
-            .doc(UdocumentId);
+        DocumentReference unloadedTransferRef =
+            db.collection("STOCK_TRANSFER").doc(UdocumentId);
 
         var unloadedDataMap = {
-          "ROUTE_NUMBER":  currentStaffDetails?.staffRoute,
+          "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
           "ROUTE_ID": currentStaffDetails?.staffRouteId,
           "REGION_NAME": currentStaffDetails?.staffRegion ?? '',
           "REGION_ID": currentStaffDetails?.staffRegionId ?? '',
           "TRANSFER_TYPE": "UNLOADED",
-          "FILLED_FIVE_GALLON_BOTTLE_ID": fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty ? emptyFiveGallonList.first.productId : '',
+          "FILLED_FIVE_GALLON_BOTTLE_ID":
+              fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
+          "EMPTY_FIVE_GALLON_BOTTLE_ID": emptyFiveGallonList.isNotEmpty
+              ? emptyFiveGallonList.first.productId
+              : '',
           "TRANSFER_ID": (loadedProductsWithQuantity.isNotEmpty ||
-              (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) > 0 ||
-              (int.tryParse(loadedEmptyFiveGallonBottleController.text) ?? 0) >
-                  0) ? commonId : unloadedTransferId,
+                  (int.tryParse(loadingFiveGallonBottleController.text) ?? 0) >
+                      0 ||
+                  (int.tryParse(loadedEmptyFiveGallonBottleController.text) ??
+                          0) >
+                      0)
+              ? commonId
+              : unloadedTransferId,
           "ID": UdocumentId,
-          "FILLED_FIVE_GALLON_BOTTLE": int.tryParse(
-              unloadedFiveGallonBottleController.text) ?? 0,
-          "EMPTY_FIVE_GALLON_BOTTLE": int.tryParse(
-              unloadedEmptyFiveGallonBottleController.text) ?? 0,
+          "FILLED_FIVE_GALLON_BOTTLE":
+              int.tryParse(unloadedFiveGallonBottleController.text) ?? 0,
+          "EMPTY_FIVE_GALLON_BOTTLE":
+              int.tryParse(unloadedEmptyFiveGallonBottleController.text) ?? 0,
           "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
@@ -12046,8 +12171,10 @@ class StoreManagerWebProvider with ChangeNotifier {
           "APPROVED_DATE": '',
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
-          if (staffType == 'Sales Executive') "SALES_EXECUTIVE_NAME": selectedExecutive,
-          if (staffType == 'Sales Executive') "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
+          if (staffType == 'Sales Executive')
+            "SALES_EXECUTIVE_NAME": selectedExecutive,
+          if (staffType == 'Sales Executive')
+            "TRANSFER_TO_EXECUTIVE_ID": selectedExecutiveId,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_NUMBER": currentRoute,
           if (staffType == 'Route') "TRANSFER_TO_ROUTE_ID": currentRouteId,
         };
@@ -12055,7 +12182,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         batch.set(unloadedTransferRef, unloadedDataMap);
 
         if (stocksDocumentId.isNotEmpty) {
-          DocumentReference stocksRef = db.collection("STOCKS")
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
               .doc(stocksDocumentId)
               .collection("STOCK_TRANSFER")
               .doc(UdocumentId);
@@ -12063,7 +12191,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           batch.set(stocksRef, unloadedDataMap);
         }
         if (operatorId.isNotEmpty) {
-          DocumentReference stocksRef = db.collection("STOCKS")
+          DocumentReference stocksRef = db
+              .collection("STOCKS")
               .doc(operatorId)
               .collection("STOCK_TRANSFER")
               .doc(UdocumentId);
@@ -12078,12 +12207,12 @@ class StoreManagerWebProvider with ChangeNotifier {
           await linkDamageItemsToTransfer(
             transferId: transferId,
             transferTo: staffType,
-            executiveId: staffType == 'Sales Executive' ? selectedExecutiveId : null,
+            executiveId:
+                staffType == 'Sales Executive' ? selectedExecutiveId : null,
             routeNumber: staffType == 'Route' ? currentRoute : null,
             regionId: currentStaffDetails?.staffRegionId,
           );
         }
-
 
         clearSelection();
         if (staffType == 'Sales Executive') {
@@ -12130,7 +12259,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       final now = DateTime.now();
       final startDate = DateTime(now.year, now.month, now.day);
-      final endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final endDate =
+          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       Query damageQuery = FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
@@ -12139,16 +12269,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('UNLOADED', isEqualTo: 'NO');
 
       if (transferTo == 'Sales Executive') {
-
         if (executiveId == null || executiveId.isEmpty) {
           print("ERROR: Executive ID is required");
           return;
         }
         damageQuery = damageQuery.where('ADDED_BY', isEqualTo: executiveId);
         // print("Searching damage for Executive: $executiveId");
-
       } else {
-
         if (regionId == null || regionId.isEmpty) {
           print("ERROR: Region ID is required");
           return;
@@ -12188,7 +12315,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         return;
       }
 
-
       WriteBatch damageBatch = FirebaseFirestore.instance.batch();
       int updateCount = 0;
 
@@ -12204,18 +12330,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       if (updateCount > 0) {
         await damageBatch.commit();
-        print("Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
+        print(
+            "Successfully linked $updateCount damage document(s) to TRANSFER_ID: $transferId");
       }
-
     } catch (e) {
       print("Error linking damage items to transfer: $e");
     }
   }
+
   /// incremet and decrement....... Driver
   bool isApprovingDriverStoreManager = false;
   bool isCancellingDriverStoreManager = false;
 
-  Future<void> updateDriverApproval(String transferId, BuildContext context) async {
+  Future<void> updateDriverApproval(
+      String transferId, BuildContext context) async {
     try {
       isApprovingDriverStoreManager = true;
       notifyListeners();
@@ -12232,11 +12360,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         String transferType = data["TRANSFER_TYPE"] ?? "";
 
         if (transferType == "LOADED") {
-          parallelOperations.add(updateStoreManagerStock(data, isDecrement: true));
+          parallelOperations
+              .add(updateStoreManagerStock(data, isDecrement: true));
           parallelOperations.add(updateDriverStock(data, isDecrement: false));
         } else if (transferType == "UNLOADED") {
           parallelOperations.add(updateDriverStock(data, isDecrement: true));
-          parallelOperations.add(updateStoreManagerStock(data, isDecrement: false));
+          parallelOperations
+              .add(updateStoreManagerStock(data, isDecrement: false));
 
           // NEW LOGIC:  damage products for UNLOADED transfers
           parallelOperations.add(handleDamageProducts(data));
@@ -12245,7 +12375,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       await Future.wait(parallelOperations);
 
-      final driverProvider = Provider.of<DriverProvider>(context, listen: false);
+      final driverProvider =
+          Provider.of<DriverProvider>(context, listen: false);
       await driverProvider.getStockTransferPending();
 
       isApprovingDriverStoreManager = false;
@@ -12258,7 +12389,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> updateStoreManagerStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
+
+  Future<void> updateStoreManagerStock(Map<String, dynamic> transferData,
+      {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
 
@@ -12281,14 +12414,14 @@ class StoreManagerWebProvider with ChangeNotifier {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
-          batchOperations.add(
-              db.collection("STOCKS").doc(stockId).update({
-                "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
-                "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
-                "TOTAL_FILLED_STOCK": FieldValue.increment(filledIncrement),
-                "LAST_UPDATED": Timestamp.now()
-              })
-          );
+          batchOperations.add(db.collection("STOCKS").doc(stockId).update({
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(filledIncrement),
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(emptyIncrement),
+            "TOTAL_FILLED_STOCK": FieldValue.increment(filledIncrement),
+            "LAST_UPDATED": Timestamp.now()
+          }));
 
           if (filledBottles > 0) {
             batchOperations.add(_updateProductStock(
@@ -12297,8 +12430,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 filledIncrement,
                 "Store Manager",
-                transferData["TRANSFER_TYPE"] ?? ""
-            ));
+                transferData["TRANSFER_TYPE"] ?? ""));
           }
 
           if (emptyBottles > 0) {
@@ -12308,8 +12440,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ProductConstants.FIVE_GALLON_CATEGORY,
                 emptyIncrement,
                 "Store Manager",
-                transferData["TRANSFER_TYPE"] ?? ""
-            ));
+                transferData["TRANSFER_TYPE"] ?? ""));
           }
         }
 
@@ -12321,12 +12452,12 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantityIncrement = isDecrement ? -quantity : quantity;
 
           if (productCategory != "Five Gallon Filled Damage Bottle") {
-            batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,'LOADED',"Driver"));
+            batchOperations.add(_updateOtherProductStock(
+                stockId, productId, quantityIncrement, 'LOADED', "Driver"));
           }
         }
 
         await Future.wait(batchOperations);
-
       } else {
         print("Could not find Store Manager stock");
       }
@@ -12334,7 +12465,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Store Manager stock update error: $e");
     }
   }
-  Future<void> updateDriverStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
+
+  Future<void> updateDriverStock(Map<String, dynamic> transferData,
+      {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
       String routeNumber = transferData['TRANSFER_TO_ROUTE_NUMBER'] is List
@@ -12354,7 +12487,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         int filledBottles = transferData["FILLED_FIVE_GALLON_BOTTLE"] ?? 0;
         int emptyBottles = transferData["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0;
 
-
         List<Future<void>> batchOperations = [];
         List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
 
@@ -12362,22 +12494,22 @@ class StoreManagerWebProvider with ChangeNotifier {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
 
-
           Map<String, dynamic> stockUpdateData = {
-            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
-            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(filledIncrement),
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(emptyIncrement),
             "LAST_UPDATED": Timestamp.now()
           };
 
           if (transferType == "LOADED" && filledIncrement > 0) {
-            stockUpdateData["TOTAL_FILLED_STOCK"] = FieldValue.increment(filledIncrement);
+            stockUpdateData["TOTAL_FILLED_STOCK"] =
+                FieldValue.increment(filledIncrement);
           }
-
 
           // Main stock update
           batchOperations.add(
-              db.collection("STOCKS").doc(stockId).update(stockUpdateData)
-          );
+              db.collection("STOCKS").doc(stockId).update(stockUpdateData));
 
           if (filledBottles > 0) {
             batchOperations.add(_updateProductStock(
@@ -12409,14 +12541,15 @@ class StoreManagerWebProvider with ChangeNotifier {
           String productCategory = product["productCategory"] ?? "";
           int quantityIncrement = isDecrement ? -quantity : quantity;
 
-          if (transferType == "UNLOADED" && productCategory == "Five Gallon Filled Damage Bottle") {
+          if (transferType == "UNLOADED" &&
+              productCategory == "Five Gallon Filled Damage Bottle") {
             continue;
           }
-          batchOperations.add(_updateOtherProductStock(stockId, productId, quantityIncrement,transferType,"Driver"));
+          batchOperations.add(_updateOtherProductStock(
+              stockId, productId, quantityIncrement, transferType, "Driver"));
         }
 
         await Future.wait(batchOperations);
-
       } else {
         print("Could not find Driver stock");
       }
@@ -12424,9 +12557,17 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Driver stock update error: $e");
     }
   }
-  Future<void> _updateProductStock(String stockId, String productName, String productCategory, int increment, String stockType, String transferType) async {
+
+  Future<void> _updateProductStock(
+      String stockId,
+      String productName,
+      String productCategory,
+      int increment,
+      String stockType,
+      String transferType) async {
     try {
-      String? productId = await getProductId(stockId, productName, productCategory);
+      String? productId =
+          await getProductId(stockId, productName, productCategory);
 
       if (productId != null) {
         QuerySnapshot productQuery = await db
@@ -12458,7 +12599,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Product stock update error for $productName: $e");
     }
   }
-  Future<void> _updateOtherProductStock(String stockId, String productId, int quantityIncrement, String transferType,String stockType) async {
+
+  Future<void> _updateOtherProductStock(String stockId, String productId,
+      int quantityIncrement, String transferType, String stockType) async {
     try {
       QuerySnapshot productQuery = await db
           .collection("STOCKS")
@@ -12473,11 +12616,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           "LAST_UPDATE": Timestamp.now()
         };
 
-
         if (!(transferType == "UNLOADED" && stockType == "Driver")) {
           updateData["TOTAL_STOCK"] = FieldValue.increment(quantityIncrement);
         }
-
 
         await productQuery.docs.first.reference.update(updateData);
       } else {
@@ -12487,8 +12628,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Other product stock update error: $e");
     }
   }
-
-
 
   /// NEW METHOD: Handle damage products ......
   Future<void> handleDamageProducts(Map<String, dynamic> transferData) async {
@@ -12517,19 +12656,27 @@ class StoreManagerWebProvider with ChangeNotifier {
         List<Future<void>> damageOperations = [];
 
         /// Update damage products in Driver stock (only STOCK field increment)...........
-        damageOperations.add(updateDamageProductsInDriverStock(damageProducts, regionId, routeNumber));
+        damageOperations.add(updateDamageProductsInDriverStock(
+            damageProducts, regionId, routeNumber));
+
         /// Update damage products in Store Manager stock (STOCK and TOTAL_STOCK increment).......
-        damageOperations.add(updateDamageProductsInStoreManagerStock(damageProducts, regionId));
+        damageOperations.add(
+            updateDamageProductsInStoreManagerStock(damageProducts, regionId));
 
         await Future.wait(damageOperations);
-        print("Damage products handled successfully: ${damageProducts.length} products");
+        print(
+            "Damage products handled successfully: ${damageProducts.length} products");
       }
     } catch (e) {
       print("Damage products handling error: $e");
     }
   }
+
   /// NEW METHOD: Update damage products in Driver stock.......
-  Future<void> updateDamageProductsInDriverStock(List<Map<String, dynamic>> damageProducts, String regionId, String routeNumber) async {
+  Future<void> updateDamageProductsInDriverStock(
+      List<Map<String, dynamic>> damageProducts,
+      String regionId,
+      String routeNumber) async {
     try {
       QuerySnapshot routeStock = await db
           .collection("STOCKS")
@@ -12547,7 +12694,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = product["quantity"];
           String productName = product["productName"];
 
-          batchOperations.add(_updateDamageProductStockForDriver(stockId, productId, quantity, productName));
+          batchOperations.add(_updateDamageProductStockForDriver(
+              stockId, productId, quantity, productName));
         }
 
         await Future.wait(batchOperations);
@@ -12559,8 +12707,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Driver damage products update error: $e");
     }
   }
+
   /// NEW METHOD: Driver only STOCK field increment ...........
-  Future<void> _updateDamageProductStockForDriver(String stockId, String productId, int quantity, String productName) async {
+  Future<void> _updateDamageProductStockForDriver(String stockId,
+      String productId, int quantity, String productName) async {
     try {
       QuerySnapshot productQuery = await db
           .collection("STOCKS")
@@ -12577,14 +12727,18 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         await productQuery.docs.first.reference.update(updateData);
       } else {
-        print("Damage product '$productName' (ID: $productId) not found in Driver stock - needs to be created");
+        print(
+            "Damage product '$productName' (ID: $productId) not found in Driver stock - needs to be created");
       }
     } catch (e) {
-      print("Driver damage product stock update error for '$productName' (ID: $productId): $e");
+      print(
+          "Driver damage product stock update error for '$productName' (ID: $productId): $e");
     }
   }
+
   /// NEW METHOD: Update damage products in Store Manager stock......
-  Future<void> updateDamageProductsInStoreManagerStock(List<Map<String, dynamic>> damageProducts, String regionId) async {
+  Future<void> updateDamageProductsInStoreManagerStock(
+      List<Map<String, dynamic>> damageProducts, String regionId) async {
     try {
       QuerySnapshot storeManagerStock = await db
           .collection("STOCKS")
@@ -12601,7 +12755,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = product["quantity"];
           String productName = product["productName"];
 
-          batchOperations.add(_updateDamageProductStock(stockId, productId, quantity, "Store Manager", productName));
+          batchOperations.add(_updateDamageProductStock(
+              stockId, productId, quantity, "Store Manager", productName));
         }
 
         await Future.wait(batchOperations);
@@ -12613,8 +12768,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Store Manager damage products update error: $e");
     }
   }
+
   /// NEW METHOD: Update stock increment storeManager........
-  Future<void> _updateDamageProductStock(String stockId, String productId, int quantity, String stockType, String productName) async {
+  Future<void> _updateDamageProductStock(String stockId, String productId,
+      int quantity, String stockType, String productName) async {
     try {
       QuerySnapshot productQuery = await db
           .collection("STOCKS")
@@ -12633,19 +12790,19 @@ class StoreManagerWebProvider with ChangeNotifier {
         await productQuery.docs.first.reference.update(updateData);
         // print("Damage product '$productName' (ID: $productId) incremented by $quantity in $stockType stock");
       } else {
-        print("Damage product '$productName' (ID: $productId) not found in $stockType stock - needs to be created");
+        print(
+            "Damage product '$productName' (ID: $productId) not found in $stockType stock - needs to be created");
       }
     } catch (e) {
-      print("Damage product stock update error for '$productName' (ID: $productId): $e");
+      print(
+          "Damage product stock update error for '$productName' (ID: $productId): $e");
     }
   }
-
 
   Future<void> cancelRouteTransfer(String transferId) async {
     try {
       isCancellingDriverStoreManager = true;
       notifyListeners();
-
 
       QuerySnapshot transferDocs = await db
           .collection("STOCK_TRANSFER")
@@ -12671,13 +12828,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   /// incremet and decrement....... Executive....
 
   bool isApprovingExecutiveStoreManager = false;
   bool isCancellingExecutiveStoreManager = false;
 
-  Future<void> updateExecutiveApproval(String transferId, BuildContext context) async {
+  Future<void> updateExecutiveApproval(
+      String transferId, BuildContext context) async {
     try {
       isApprovingExecutiveStoreManager = true;
       notifyListeners();
@@ -12696,15 +12853,17 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (transferType == "LOADED") {
           operations.add(updateStoreManagerStock(data, isDecrement: true));
           operations.add(updateExecutiveStock(data, isDecrement: false));
-          print("LOADED transfer processed - Manager decreased, Executive increased");
-
+          print(
+              "LOADED transfer processed - Manager decreased, Executive increased");
         } else if (transferType == "UNLOADED") {
           operations.add(updateExecutiveStock(data, isDecrement: true));
           operations.add(updateStoreManagerStock(data, isDecrement: false));
+
           /// NEW LOGIC: damage products for UNLOADED transfers ....
           operations.add(handleDamageProductsForExecutive(data));
 
-          print("UNLOADED transfer processed - Executive decreased, Manager increased");
+          print(
+              "UNLOADED transfer processed - Executive decreased, Manager increased");
         }
       }
 
@@ -12720,7 +12879,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  Future<void> updateExecutiveStock(Map<String, dynamic> transferData, {required bool isDecrement}) async {
+
+  Future<void> updateExecutiveStock(Map<String, dynamic> transferData,
+      {required bool isDecrement}) async {
     try {
       String regionId = transferData["REGION_ID"];
       String executiveId = transferData["APPROVED_BY"];
@@ -12733,7 +12894,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("TYPE_ID", isEqualTo: executiveId)
           .get();
 
-      print("Executive stock query returned ${executiveStock.docs.length} documents");
+      print(
+          "Executive stock query returned ${executiveStock.docs.length} documents");
 
       if (executiveStock.docs.isNotEmpty) {
         String stockId = executiveStock.docs.first.id;
@@ -12746,20 +12908,21 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (filledBottles > 0 || emptyBottles > 0 || otherProducts.isNotEmpty) {
           int filledIncrement = isDecrement ? -filledBottles : filledBottles;
           int emptyIncrement = isDecrement ? -emptyBottles : emptyBottles;
-          DocumentReference mainStockRef = FirebaseFirestore.instance
-              .collection("STOCKS")
-              .doc(stockId);
+          DocumentReference mainStockRef =
+              FirebaseFirestore.instance.collection("STOCKS").doc(stockId);
 
           // Main stock update with new fields
           Map<String, dynamic> stockUpdateData = {
-            "FILLED_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(filledIncrement),
-            "EMPTY_FIVE_GALLON_BOTTLE_STOCK": FieldValue.increment(emptyIncrement),
+            "FILLED_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(filledIncrement),
+            "EMPTY_FIVE_GALLON_BOTTLE_STOCK":
+                FieldValue.increment(emptyIncrement),
             "LAST_UPDATED": Timestamp.now()
           };
 
-
           if (transferType == "LOADED" && filledIncrement > 0) {
-            stockUpdateData["TOTAL_FILLED_STOCK"] = FieldValue.increment(filledIncrement);
+            stockUpdateData["TOTAL_FILLED_STOCK"] =
+                FieldValue.increment(filledIncrement);
           }
 
           batch.update(mainStockRef, stockUpdateData);
@@ -12783,25 +12946,27 @@ class StoreManagerWebProvider with ChangeNotifier {
             String? filledProductId = await getProductId(
                 stockId,
                 ProductConstants.FILLED_FIVE_GALLON_NAME,
-                ProductConstants.FIVE_GALLON_CATEGORY
-            );
+                ProductConstants.FIVE_GALLON_CATEGORY);
 
-            if (filledProductId != null && productMap.containsKey(filledProductId)) {
+            if (filledProductId != null &&
+                productMap.containsKey(filledProductId)) {
               Map<String, dynamic> productUpdateData = {
                 "STOCK": FieldValue.increment(filledIncrement),
                 "LAST_UPDATE": Timestamp.now()
               };
 
-
               if (!(transferType == "UNLOADED" && isDecrement)) {
-                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(filledIncrement);
+                productUpdateData["TOTAL_STOCK"] =
+                    FieldValue.increment(filledIncrement);
               }
 
-              batch.update(productMap[filledProductId]!.reference, productUpdateData);
+              batch.update(
+                  productMap[filledProductId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
               // print("$operation $filledBottles filled bottles ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
-              print("Filled bottle product not found in Executive stock - needs to be created");
+              print(
+                  "Filled bottle product not found in Executive stock - needs to be created");
             }
           }
 
@@ -12809,24 +12974,28 @@ class StoreManagerWebProvider with ChangeNotifier {
             String? emptyProductId = await getProductId(
                 stockId,
                 ProductConstants.EMPTY_FIVE_GALLON_NAME,
-                ProductConstants.FIVE_GALLON_CATEGORY
-            );
+                ProductConstants.FIVE_GALLON_CATEGORY);
 
-            if (emptyProductId != null && productMap.containsKey(emptyProductId)) {
+            if (emptyProductId != null &&
+                productMap.containsKey(emptyProductId)) {
               Map<String, dynamic> productUpdateData = {
                 "STOCK": FieldValue.increment(emptyIncrement),
                 "LAST_UPDATE": Timestamp.now()
               };
 
               if (!(transferType == "UNLOADED" && isDecrement)) {
-                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(emptyIncrement);
+                productUpdateData["TOTAL_STOCK"] =
+                    FieldValue.increment(emptyIncrement);
               }
 
-              batch.update(productMap[emptyProductId]!.reference, productUpdateData);
+              batch.update(
+                  productMap[emptyProductId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
-              print("$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Executive stock");
+              print(
+                  "$operation $emptyBottles empty bottles ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
-              print("Empty bottle product not found in Executive stock - needs to be created");
+              print(
+                  "Empty bottle product not found in Executive stock - needs to be created");
             }
           }
 
@@ -12837,7 +13006,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             int quantityIncrement = isDecrement ? -quantity : quantity;
             String productCategory = product["productCategory"] ?? "";
 
-            if (transferType == "UNLOADED" && productCategory == "Five Gallon Filled Damage Bottle") {
+            if (transferType == "UNLOADED" &&
+                productCategory == "Five Gallon Filled Damage Bottle") {
               continue;
             }
             if (productMap.containsKey(productId)) {
@@ -12846,23 +13016,26 @@ class StoreManagerWebProvider with ChangeNotifier {
                 "LAST_UPDATE": Timestamp.now()
               };
 
-
               if (!(transferType == "UNLOADED" && isDecrement)) {
-                productUpdateData["TOTAL_STOCK"] = FieldValue.increment(quantityIncrement);
+                productUpdateData["TOTAL_STOCK"] =
+                    FieldValue.increment(quantityIncrement);
               }
 
               batch.update(productMap[productId]!.reference, productUpdateData);
               String operation = isDecrement ? "Reduced" : "Added";
-              print("$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Executive stock");
+              print(
+                  "$operation $quantity of ${product["productName"]} ${isDecrement ? 'from' : 'to'} Executive stock");
             } else {
-              print("${product["productName"]} not found in Executive stock - needs to be created");
+              print(
+                  "${product["productName"]} not found in Executive stock - needs to be created");
             }
           }
 
           await batch.commit();
         }
       } else {
-        print("Could not find Executive stock for region: $regionId, executiveId: $executiveId");
+        print(
+            "Could not find Executive stock for region: $regionId, executiveId: $executiveId");
       }
     } catch (e) {
       print("Executive stock update error: $e");
@@ -12870,7 +13043,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   /// NEW METHOD: Handle damage products for Executive ........
-  Future<void> handleDamageProductsForExecutive(Map<String, dynamic> transferData) async {
+  Future<void> handleDamageProductsForExecutive(
+      Map<String, dynamic> transferData) async {
     try {
       List<dynamic> otherProducts = transferData["OTHER_PRODUCTS"] ?? [];
       String regionId = transferData["REGION_ID"];
@@ -12894,8 +13068,10 @@ class StoreManagerWebProvider with ChangeNotifier {
         List<Future<void>> damageOperations = [];
 
         /// Update damage products in Executive stock only STOCK field increment.........
-        damageOperations.add(updateDamageProductsInExecutiveStock(damageProducts, regionId, executiveId));
-        damageOperations.add(updateDamageProductsInStoreManagerStock(damageProducts, regionId));
+        damageOperations.add(updateDamageProductsInExecutiveStock(
+            damageProducts, regionId, executiveId));
+        damageOperations.add(
+            updateDamageProductsInStoreManagerStock(damageProducts, regionId));
 
         await Future.wait(damageOperations);
         // print("Executive damage products handled successfully: ${damageProducts.length} products");
@@ -12904,8 +13080,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Executive damage products handling error: $e");
     }
   }
+
   /// NEW METHOD: Update damage products in Executive stock.....
-  Future<void> updateDamageProductsInExecutiveStock(List<Map<String, dynamic>> damageProducts, String regionId, String executiveId) async {
+  Future<void> updateDamageProductsInExecutiveStock(
+      List<Map<String, dynamic>> damageProducts,
+      String regionId,
+      String executiveId) async {
     try {
       QuerySnapshot executiveStock = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -12923,7 +13103,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = product["quantity"];
           String productName = product["productName"];
 
-          batchOperations.add(_updateDamageProductStockForExecutive(stockId, productId, quantity, productName));
+          batchOperations.add(_updateDamageProductStockForExecutive(
+              stockId, productId, quantity, productName));
         }
 
         await Future.wait(batchOperations);
@@ -12935,8 +13116,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Executive damage products update error: $e");
     }
   }
+
   /// NEW METHOD: Executive damage products only STOCK field increment ....
-  Future<void> _updateDamageProductStockForExecutive(String stockId, String productId, int quantity, String productName) async {
+  Future<void> _updateDamageProductStockForExecutive(String stockId,
+      String productId, int quantity, String productName) async {
     try {
       QuerySnapshot productQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
@@ -12953,20 +13136,19 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         await productQuery.docs.first.reference.update(updateData);
       } else {
-        print("Damage product '$productName' (ID: $productId) not found in Executive stock - needs to be created");
+        print(
+            "Damage product '$productName' (ID: $productId) not found in Executive stock - needs to be created");
       }
     } catch (e) {
-      print("Executive damage product stock update error for '$productName' (ID: $productId): $e");
+      print(
+          "Executive damage product stock update error for '$productName' (ID: $productId): $e");
     }
   }
-
-
 
   Future<void> cancelRouteTransferExecutive(String transferId) async {
     try {
       isCancellingExecutiveStoreManager = true;
       notifyListeners();
-
 
       QuerySnapshot transferDocs = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -12992,7 +13174,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   /// fetch route stocks ........
 
@@ -13037,7 +13218,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DocumentSnapshot? correctDriverDoc = stockSnapshot.docs.first;
 
-      print("Driver found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
+      print(
+          "Driver found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
 
       // print("Products fetch ...");
 
@@ -13051,10 +13233,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       for (var productDoc in productsSnapshot.docs) {
         try {
-          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+          Map<String, dynamic> productData =
+              productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+          String productName =
+              productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           // print("Product: $productName | Category: $categoryName | Stock: $stock");
@@ -13083,14 +13267,13 @@ class StoreManagerWebProvider with ChangeNotifier {
               }
               break;
             default:
-            // otherStockList.add(product);
+              // otherStockList.add(product);
               print("Unknown category '$categoryName' - Others add");
               break;
           }
         } catch (e) {
           print("Product processing error: $e");
           continue;
-
         }
       }
 
@@ -13104,7 +13287,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       isClickedLoading = false;
       notifyListeners();
       return true;
-
     } catch (e, stackTrace) {
       print("Fetch error: $e");
       print("StackTrace: $stackTrace");
@@ -13137,7 +13319,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       QuerySnapshot stockSnapshot = await FirebaseFirestore.instance
           .collection("STOCKS")
-          .where('TYPE', isEqualTo:"Sales Executive")
+          .where('TYPE', isEqualTo: "Sales Executive")
           .where('TYPE_ID', isEqualTo: executivId)
           .where('REGION_ID', isEqualTo: staffRegionId)
           .get();
@@ -13151,7 +13333,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DocumentSnapshot? correctDriverDoc = stockSnapshot.docs.first;
 
-      print("executive found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
+      print(
+          "executive found: ${(correctDriverDoc.data() as Map<String, dynamic>)['TYPE_NAME']}");
 
       print("Products fetch ...${correctDriverDoc.id}");
 
@@ -13165,13 +13348,16 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       for (var productDoc in productsSnapshot.docs) {
         try {
-          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+          Map<String, dynamic> productData =
+              productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+          String productName =
+              productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
-          print("Product: $productName | Category: $categoryName | Stock: $stock");
+          print(
+              "Product: $productName | Category: $categoryName | Stock: $stock");
           ProductStock product = ProductStock.fromMap(productData);
 
           switch (categoryName) {
@@ -13197,7 +13383,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               }
               break;
             default:
-            // otherStockList.add(product);
+              // otherStockList.add(product);
               print("Unknown category '$categoryName' - Others add");
               break;
           }
@@ -13217,7 +13403,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       isClickedLoading = false;
       notifyListeners();
       return true;
-
     } catch (e, stackTrace) {
       print("Fetch error: $e");
       print("StackTrace: $stackTrace");
@@ -13226,17 +13411,20 @@ class StoreManagerWebProvider with ChangeNotifier {
       return false;
     }
   }
+
   bool isUpdating = false;
   void setUpdatingState(bool value) {
     isUpdating = value;
     notifyListeners();
   }
+
   Future<void> dailyClosingRoute({required String routeNumber}) async {
     isUpdating = true;
     notifyListeners();
     try {
       if (currentStaffDetails == null) {
-        print("ERROR: currentStaffDetails is null. Loading staff details... for route");
+        print(
+            "ERROR: currentStaffDetails is null. Loading staff details... for route");
         await loadSavedStaffDetails();
 
         if (currentStaffDetails == null) {
@@ -13255,18 +13443,21 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       final querySnapshot = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
           .where('ADDED_ROUTE_NUMBER', isEqualTo: routeNumber)
-          .where('STATUS', whereIn:["Approval Pending",'Pending'] )
-          .where('ADDED_BY_REGION_ID', isEqualTo: currentStaffDetails!.staffRegionId)
+          .where('STATUS', whereIn: ["Approval Pending", 'Pending'])
+          .where('ADDED_BY_REGION_ID',
+              isEqualTo: currentStaffDetails!.staffRegionId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
-      print("Debug: Found ${querySnapshot.docs.length} documents for routeId: $routeNumber");
+      print(
+          "Debug: Found ${querySnapshot.docs.length} documents for routeId: $routeNumber");
 
       if (querySnapshot.docs.isEmpty) {
         print("Error: No document found with ADDED_ROUTE_ID: $routeNumber and "
@@ -13291,13 +13482,13 @@ class StoreManagerWebProvider with ChangeNotifier {
         };
 
         await docRef.update(updateData);
-        print("Route Daily Closing updated successfully for document ID: ${docSnapshot.id}");
+        print(
+            "Route Daily Closing updated successfully for document ID: ${docSnapshot.id}");
       }
 
       isUpdating = false;
       notifyListeners();
       print("All route documents updated for route ID: $routeNumber");
-
     } catch (e, stackTrace) {
       print("Error updating Route Daily Closing: $e");
       print("Stack trace: $stackTrace");
@@ -13331,20 +13522,22 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       final querySnapshot = await db
           .collection('DAILY_CLOSING')
           .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-          .where('STATUS', whereIn:["Approval Pending",'Pending'])
-          .get();
+          .where('STATUS', whereIn: ["Approval Pending", 'Pending']).get();
 
-      print("Debug: Found ${querySnapshot.docs.length} documents for executiveId: $executiveId");
+      print(
+          "Debug: Found ${querySnapshot.docs.length} documents for executiveId: $executiveId");
 
       if (querySnapshot.docs.isEmpty) {
-        print("Error: No document found with ADDED_EXECUTIVE_ID: $executiveId for today");
+        print(
+            "Error: No document found with ADDED_EXECUTIVE_ID: $executiveId for today");
         return;
       }
 
@@ -13363,13 +13556,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           'CLOSED_BY_DATE': FieldValue.serverTimestamp(),
           'STATUS': 'Closed',
         });
-        print("Executive Daily Closing updated successfully for document ID: ${docSnapshot.id}");
+        print(
+            "Executive Daily Closing updated successfully for document ID: ${docSnapshot.id}");
       }
 
       isUpdating = false;
       notifyListeners();
       print("All matching documents updated for executive ID: $executiveId");
-
     } catch (e, stackTrace) {
       print("Error updating Executive Daily Closing: $e");
       print("Stack trace: $stackTrace");
@@ -13382,20 +13575,23 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       final db = FirebaseFirestore.instance;
 
-
       DateTime now = DateTime.now();
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_ROUTE_ID", isEqualTo: routeId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       if (existingEntries.docs.isNotEmpty) {
-        print("Daily closing entry already exists for route $route today. Skipping...");
+        print(
+            "Daily closing entry already exists for route $route today. Skipping...");
         return;
       }
 
@@ -13407,7 +13603,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         "ADDED_BY_REGION_ID": currentStaffDetails!.staffRegionId,
         "ADDED_BY_ID": currentStaffDetails!.staffId,
         "ADDED_NAME": currentStaffDetails!.staffName,
-        "ADDED_BY_PHONE":  currentStaffDetails!.staffPhoneNumber,
+        "ADDED_BY_PHONE": currentStaffDetails!.staffPhoneNumber,
         "ADDED_DATE": Timestamp.now(),
         "STATUS": "Pending",
         "ADDED_ROUTE_ID": routeId,
@@ -13415,27 +13611,30 @@ class StoreManagerWebProvider with ChangeNotifier {
       };
       await docRef.set(data, SetOptions(merge: true));
       print("Daily closing entry added successfully for route: $route");
-
-    } catch (e) {
-    }
+    } catch (e) {}
   }
+
   Future<void> pendingStatusAddExe(String exeId, String exeName) async {
     try {
       String id = DateTime.now().millisecondsSinceEpoch.toString();
 
       DateTime now = DateTime.now();
       DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      DateTime endOfDay =
+          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
 
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where("ADDED_DATE",
+              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
           .get();
 
       if (existingEntries.docs.isNotEmpty) {
-        print("Daily closing entry already exists for executive $exeId today. Skipping...");
+        print(
+            "Daily closing entry already exists for executive $exeId today. Skipping...");
         return;
       }
       final docRef = db.collection("DAILY_CLOSING").doc(id);
@@ -13443,7 +13642,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         "ADDED_BY_REGION_ID": currentStaffDetails!.staffRegionId,
         "ADDED_BY_ID": currentStaffDetails!.staffId,
         "ADDED_NAME": currentStaffDetails!.staffName,
-        "ADDED_BY_PHONE":  currentStaffDetails!.staffPhoneNumber,
+        "ADDED_BY_PHONE": currentStaffDetails!.staffPhoneNumber,
         "ADDED_DATE": Timestamp.now(),
         "ADDED_EXECUTIVE_ID": exeId,
         "STATUS": "Pending",
@@ -13459,10 +13658,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   var outputTimeFormate = DateFormat("h:mm a");
   List<List<String>> allRows = [];
-  List<AllStoreDetailModel> allStoreTransferList=[];
+  List<AllStoreDetailModel> allStoreTransferList = [];
   DocumentSnapshot? lastDocument;
   bool hasMore = true;
-  bool loaderBool=false;
+  bool loaderBool = false;
   List<DocumentSnapshot> pageSnapshots = [];
 
   // Future<void> fetchAllStoreTransferReport({bool isNextPage = false, bool isJump = false}) async {
@@ -13619,8 +13818,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
     String? productId,
-  })
-  async {
+  }) async {
     if (loaderBool || !hasMore) return;
 
     loaderBool = true;
@@ -13642,7 +13840,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     } else if (fromDate == null) {
       queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
     } else {
-      queryToDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 23, 59, 59);
+      queryToDate =
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 23, 59, 59);
     }
 
     if (productId != null && !isNextPage && !isJump) {
@@ -13668,7 +13867,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         .where('REGION_ID', isEqualTo: staffRegionId)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-        .where('INVENTORY_STATUS', whereIn: ["Inventory In", 'Inventory Out', "OUT"])
+        .where('INVENTORY_STATUS',
+            whereIn: ["Inventory In", 'Inventory Out', "OUT"])
         .orderBy('ADDED_DATE', descending: true)
         .limit(5);
 
@@ -13707,15 +13907,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (productId != null) {
         try {
           final product = allProducts.firstWhere(
-                (product) => product.productId == productId,
+            (product) => product.productId == productId,
           );
           selectedProductName = product.productName;
 
-          isFiveGallonBottleProduct = selectedProductName.toLowerCase().contains("five gallon") ||
-              selectedProductName.toLowerCase().contains("5 gallon");
+          isFiveGallonBottleProduct =
+              selectedProductName.toLowerCase().contains("five gallon") ||
+                  selectedProductName.toLowerCase().contains("5 gallon");
           isFilledBottle = selectedProductName.toLowerCase().contains("filled");
           isEmptyBottle = selectedProductName.toLowerCase().contains("empty");
-
         } catch (e) {
           print('Error finding product: $e');
           selectedProductName = null;
@@ -13782,11 +13982,13 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   // Top-level function for compute() to process store transfer documents in background isolate
-  Map<String, dynamic> _processStoreTransferDocuments(Map<String, dynamic> params) {
+  Map<String, dynamic> _processStoreTransferDocuments(
+      Map<String, dynamic> params) {
     final List<dynamic> docs = params['docs'] ?? [];
     final List<dynamic> inventoryDocs = params['inventoryDocs'] ?? [];
     final String? productId = params['productId'];
-    final bool isFiveGallonBottleProduct = params['isFiveGallonBottleProduct'] ?? false;
+    final bool isFiveGallonBottleProduct =
+        params['isFiveGallonBottleProduct'] ?? false;
     final bool isFilledBottle = params['isFilledBottle'] ?? false;
     final bool isEmptyBottle = params['isEmptyBottle'] ?? false;
 
@@ -13870,7 +14072,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             'transferType': transferType,
             'inventryIn': inventryIn,
             'inventryOut': inventryOut,
-            'balance': transferType == 'UNLOADED' ? filledBottles.toString() : (-filledBottles).toString(),
+            'balance': transferType == 'UNLOADED'
+                ? filledBottles.toString()
+                : (-filledBottles).toString(),
           });
           tempRows.add([
             '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
@@ -13883,7 +14087,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+      if (dataMap.containsKey('OTHER_PRODUCTS') &&
+          dataMap['OTHER_PRODUCTS'] is List) {
         List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
 
         for (var product in otherProducts) {
@@ -13896,7 +14101,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             if (productId == null) {
               shouldAddOtherProduct = true;
-            } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
+            } else if (!isFiveGallonBottleProduct &&
+                productIdFromData == productId) {
               shouldAddOtherProduct = true;
             }
 
@@ -13957,7 +14163,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           String inventryOut = '0';
           if (inventoryStatus == 'Inventory In') {
             inventryIn = emptyBottles.toString();
-          } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+          } else if (inventoryStatus == 'Inventory Out' ||
+              inventoryStatus == 'OUT') {
             inventryOut = emptyBottles.toString();
           }
 
@@ -13968,7 +14175,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             'transferType': inventoryStatus,
             'inventryIn': inventryIn,
             'inventryOut': inventryOut,
-            'balance': inventoryStatus == 'Inventory In' ? emptyBottles.toString() : (-emptyBottles).toString(),
+            'balance': inventoryStatus == 'Inventory In'
+                ? emptyBottles.toString()
+                : (-emptyBottles).toString(),
           });
 
           tempRows.add([
@@ -13996,7 +14205,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           String inventryOut = '0';
           if (inventoryStatus == 'Inventory In') {
             inventryIn = filledBottles.toString();
-          } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+          } else if (inventoryStatus == 'Inventory Out' ||
+              inventoryStatus == 'OUT') {
             inventryOut = filledBottles.toString();
           }
 
@@ -14007,7 +14217,9 @@ class StoreManagerWebProvider with ChangeNotifier {
             'transferType': inventoryStatus,
             'inventryIn': inventryIn,
             'inventryOut': inventryOut,
-            'balance': inventoryStatus == 'Inventory In' ? filledBottles.toString() : (-filledBottles).toString(),
+            'balance': inventoryStatus == 'Inventory In'
+                ? filledBottles.toString()
+                : (-filledBottles).toString(),
           });
 
           tempRows.add([
@@ -14021,7 +14233,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+      if (dataMap.containsKey('OTHER_PRODUCTS') &&
+          dataMap['OTHER_PRODUCTS'] is List) {
         List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
 
         for (var product in otherProducts) {
@@ -14034,7 +14247,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             if (productId == null) {
               shouldAddOtherProduct = true;
-            } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
+            } else if (!isFiveGallonBottleProduct &&
+                productIdFromData == productId) {
               shouldAddOtherProduct = true;
             }
 
@@ -14044,7 +14258,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
               if (inventoryStatus == 'Inventory In') {
                 inventryIn = quantity;
-              } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+              } else if (inventoryStatus == 'Inventory Out' ||
+                  inventoryStatus == 'OUT') {
                 inventryOut = quantity;
               }
 
@@ -14055,7 +14270,9 @@ class StoreManagerWebProvider with ChangeNotifier {
                 'transferType': inventoryStatus,
                 'inventryIn': inventryIn,
                 'inventryOut': inventryOut,
-                'balance': inventoryStatus == 'Inventory In' ? quantity : (-int.parse(quantity)).toString(),
+                'balance': inventoryStatus == 'Inventory In'
+                    ? quantity
+                    : (-int.parse(quantity)).toString(),
               });
 
               tempRows.add([
@@ -14077,8 +14294,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       'rows': tempRows,
     };
   }
-
-
 
   // Future<void> fetchAllStoreTransferReport({bool isNextPage = false, bool isJump = false, DateTime? fromDate, DateTime? toDate, String? productId,}) async {
   //   if (loaderBool || !hasMore) return;
@@ -14500,8 +14715,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   //   }
   // }
 
-  Future<void> fetchAllStoreTransferReportByProduct(String productId, String productName) async {
-    print('Fetching All Store Transfer Report for product: $productName (ID: $productId)');
+  Future<void> fetchAllStoreTransferReportByProduct(
+      String productId, String productName) async {
+    print(
+        'Fetching All Store Transfer Report for product: $productName (ID: $productId)');
 
     allStoreTransferList.clear();
     allRows.clear();
@@ -14565,11 +14782,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     if (page >= 1 && page <= totalPageStoremanager) {
       currentPage = page;
       lastDocument = page == 1 ? null : pageSnapshots[page - 2];
-      switch(selectedFilter){
+      switch (selectedFilter) {
         case 'All':
           fetchAllStoreTransferReport(isNextPage: true);
           break;
-
       }
       notifyListeners();
     }
@@ -14592,21 +14808,25 @@ class StoreManagerWebProvider with ChangeNotifier {
       transferAlReporFromDate!.year,
       transferAlReporFromDate!.month,
       transferAlReporFromDate!.day,
-      0, 0, 0,
+      0,
+      0,
+      0,
     );
 
     DateTime endDate = DateTime(
       transferAlReporToDate!.year,
       transferAlReporToDate!.month,
       transferAlReporToDate!.day,
-      23, 59, 59,
+      23,
+      59,
+      59,
     );
 
     try {
       final value = await db
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager",'Store Operator'])
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", 'Store Operator'])
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
@@ -14711,7 +14931,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   // Future<void> fetchAllStoreTransferReportByProduct(String filterProductId, String productName) async {
   //   print('Fetching Store Transfer Reports by Product ID: $filterProductId, Name: $productName');
   //   allStoreTransferList.clear();
@@ -14809,9 +15028,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     print('$staffRegionId JKFERKFERF ');
 
-    db.collection('STOCK_TRANSFER')
-        .where('REGION_ID',isEqualTo: staffRegionId)
-        .where('ROUTE_NUMBER',isEqualTo: RoutID)
+    db
+        .collection('STOCK_TRANSFER')
+        .where('REGION_ID', isEqualTo: staffRegionId)
+        .where('ROUTE_NUMBER', isEqualTo: RoutID)
         .orderBy('ADDED_DATE', descending: true)
         .limit(20)
         .get()
@@ -14823,20 +15043,22 @@ class StoreManagerWebProvider with ChangeNotifier {
           String noOfItemsIn = '0';
           String noOfItemsOut = '0';
 
-          final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
+          final inventoryStatus =
+              dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
           if (inventoryStatus == 'INVENTORY IN') {
-            noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+            noOfItemsIn =
+                dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
           } else if (inventoryStatus == 'OUT') {
-            noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+            noOfItemsOut =
+                dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
           }
 
           final int inCount = int.tryParse(noOfItemsIn) ?? 0;
           final int outCount = int.tryParse(noOfItemsOut) ?? 0;
-          String balance ='0';
-          if(inCount>0&&outCount>0){
+          String balance = '0';
+          if (inCount > 0 && outCount > 0) {
             balance = (inCount - outCount).toString();
           }
-
 
           allStoreTransferList.add(
             AllStoreDetailModel(
@@ -14847,9 +15069,10 @@ class StoreManagerWebProvider with ChangeNotifier {
                 dataMap['ADDED_BY_TYPE'] ?? '',
                 dataMap['TRANSFER_TYPE'] ?? '',
                 noOfItemsIn,
-                noOfItemsOut,'0'
-              // balance,
-            ),
+                noOfItemsOut,
+                '0'
+                // balance,
+                ),
           );
 
           print('Loaded Store Transfer Entry: ${allStoreTransferList.length}');
@@ -14861,7 +15084,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             item.particulars,
             item.inventryIn,
             item.inventryOut,
-            '0',            // item.balance,
+            '0', // item.balance,
           ]);
         }
 
@@ -14876,8 +15099,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     });
   }
 
-  int totalPageStoremanager=0;
-  int perPageLimit=5;
+  int totalPageStoremanager = 0;
+  int perPageLimit = 5;
   Future<void> calculateTotalPagesInvetry(String status) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
@@ -14885,8 +15108,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-      final countSnapshot = await  db
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      final countSnapshot = await db
           .collection('STOCK_TRANSFER')
           .where('INVENTORY_STATUS', isEqualTo: status)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -14944,6 +15168,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void jumpToPageForInventoryReports(int page) {
     if (page >= 1 && page <= totalPageStoremanager) {
       currentPage = page;
@@ -14951,12 +15176,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       switch (selectedFilter) {
         case 'Inventory In':
           lastInventoryReportDoc =
-          page == 1 ? null : inventoryInPageSnapshots[page - 2];
+              page == 1 ? null : inventoryInPageSnapshots[page - 2];
           getInventoryInOutReports('Inventory In', isNextPage: true);
           break;
         case 'Inventory Out':
           lastInventoryReportDoc =
-          page == 1 ? null : inventoryOutPageSnapshots[page - 2];
+              page == 1 ? null : inventoryOutPageSnapshots[page - 2];
           getInventoryInOutReports('Inventory Out', isNextPage: true);
           break;
       }
@@ -14964,7 +15189,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   int currentPageWareHouse = 1;
   int totalPageWareHouse = 1;
@@ -14989,13 +15213,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       getWareHouseTransferReports(isPreviousPage: true);
     }
   }
+
   bool isWareHousePaginationReady = false;
   int pageSize = 10;
   Future<void> calculateTotalPagesWareHouseReports() async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_TYPE', isEqualTo: 'Store Manager')
@@ -15009,14 +15235,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       totalPageWareHouse = (totalDocs! / pageSize).ceil();
       isWareHousePaginationReady = true;
-      print('🏷️ Total warehouse docs: $totalDocs → Pages: $totalPageWareHouse');
+      print(
+          '🏷️ Total warehouse docs: $totalDocs → Pages: $totalPageWareHouse');
 
       notifyListeners();
     } catch (e) {
       print('❌ Error counting warehouse reports: $e');
     }
   }
-
 
   int currentPageRoute = 1;
   int totalPageRoute = 1; // update this after each fetch
@@ -15054,7 +15280,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       String? staffRegionId = prefs.getString('staffRegionId');
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -15068,7 +15295,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       totalPageRoute = (totalDocs! / pageSizeRoute).ceil();
       isRoutePaginationReady = true;
 
-      print('📦 Total Route Transfer docs: $totalDocs → Pages: $totalPageRoute');
+      print(
+          '📦 Total Route Transfer docs: $totalDocs → Pages: $totalPageRoute');
 
       notifyListeners();
     } catch (e, stack) {
@@ -15114,7 +15342,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -15128,7 +15357,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       totalPageExecutive = (totalDocs! / pageSizeExecutive).ceil();
       isExecutivePaginationReady = true;
 
-      print('📦 Total Executive Transfer docs: $totalDocs → Pages: $totalPageExecutive');
+      print(
+          '📦 Total Executive Transfer docs: $totalDocs → Pages: $totalPageExecutive');
 
       notifyListeners();
     } catch (e, stack) {
@@ -15146,12 +15376,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
     fetchAllStoreTransferReport(); // or a related function
   }
+
   void setCurrentPageWareHouse(int page) {
     currentPageWareHouse = page;
     notifyListeners();
-    getWareHouseTransferReports(isNextPage: false); // Reload warehouse data for selected page
+    getWareHouseTransferReports(
+        isNextPage: false); // Reload warehouse data for selected page
   }
-
 
   String warehouseDocId = "";
 
@@ -15211,7 +15442,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   //
   //   return categoryMap;
   // }
-  Future<Map<String, List<Map<String, dynamic>>>> fetchMinimumStockGroupedByCategory() async {
+  Future<Map<String, List<Map<String, dynamic>>>>
+      fetchMinimumStockGroupedByCategory() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString('staffRegionId');
 
@@ -15238,7 +15470,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         for (var doc in productSnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          String categoryName = data["PRODUCT_CATEGORY_NAME"] ?? "Uncategorized";
+          String categoryName =
+              data["PRODUCT_CATEGORY_NAME"] ?? "Uncategorized";
 
           if (hiddenCategories.contains(categoryName)) {
             continue;
@@ -15270,6 +15503,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     return categoryMap;
   }
+
   Future<void> updateChangedMOQsToFirestore() async {
     try {
       for (final key in moqControllers.keys) {
@@ -15296,7 +15530,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                 .doc(warehouseDocId)
                 .collection("PRODUCTS")
                 .doc(productId)
-                .set({"MINIMUM_STOCK": int.tryParse(newValue) ?? 0}, SetOptions(merge: true));
+                .set({"MINIMUM_STOCK": int.tryParse(newValue) ?? 0},
+                    SetOptions(merge: true));
 
             print("✅ Updated $productId with new MOQ: $newValue");
           } catch (e) {
@@ -15317,9 +15552,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     productPaths.clear();
     initialValues.clear();
   }
-
-
-
 
   bool allTabLoading = false;
   bool inventoryInLoading = false;
@@ -15344,7 +15576,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     inventoryInLoading = value;
     notifyListeners();
   }
-
 
   List<FocusNode> focusNodes = [];
   int currentFocusIndex = 0;
@@ -15373,7 +15604,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         focusNodes.add(FocusNode());
       }
     } else {
-      print('Warning: loadingList is empty, no focus nodes created for products.');
+      print(
+          'Warning: loadingList is empty, no focus nodes created for products.');
     }
 
     for (int i = 0; i < focusNodes.length; i++) {
@@ -15387,7 +15619,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     isInitialized = true;
-
 
     if (focusNodes.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -15412,7 +15643,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         focusNodesUnloading.add(FocusNode());
       }
     } else {
-      print('Warning: unloadedList is empty, no focus nodes created for products.');
+      print(
+          'Warning: unloadedList is empty, no focus nodes created for products.');
     }
 
     for (int i = 0; i < focusNodesUnloading.length; i++) {
@@ -15420,7 +15652,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       focusNodesUnloading[i].addListener(() {
         if (focusNodesUnloading[i].hasFocus) {
           currentFocusIndexUnloading = i;
-
         }
       });
     }
@@ -15525,6 +15756,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
     return null;
   }
+
   int getCurrentFocusIndex() {
     return currentFocusIndex;
   }
@@ -15551,14 +15783,32 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   int getFocusIndexForSection(String section, int index) {
     int baseIndex = 2; // After Filled and Empty Gallons
-    final petBottles = loadingList.where((item) => item.productCategory == "Pet Bottles").toList();
-    final hotCoolDispensers = loadingList.where((item) => item.subCategoryName == "Hot&CoolDispenser").toList();
-    final miniDispensers = loadingList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
-    final manualPumps = loadingList.where((item) => item.subCategoryName == "ManualPump").toList();
-    final bottleRacks = loadingList.where((item) => item.subCategoryName == "BottleRack").toList();
-    final tissues = loadingList.where((item) => item.subCategoryName ==  "Cup holder",).toList();
-    final others = loadingList.where((item) => item.subCategoryName == "Others").toList();
-    final serviced = loadingList.where((item) => item.subCategoryName == "Serviced Hot and Cool Dispenser").toList();
+    final petBottles = loadingList
+        .where((item) => item.productCategory == "Pet Bottles")
+        .toList();
+    final hotCoolDispensers = loadingList
+        .where((item) => item.subCategoryName == "Hot&CoolDispenser")
+        .toList();
+    final miniDispensers = loadingList
+        .where((item) => item.subCategoryName == "MiniWaterDispenser")
+        .toList();
+    final manualPumps = loadingList
+        .where((item) => item.subCategoryName == "ManualPump")
+        .toList();
+    final bottleRacks = loadingList
+        .where((item) => item.subCategoryName == "BottleRack")
+        .toList();
+    final tissues = loadingList
+        .where(
+          (item) => item.subCategoryName == "Cup holder",
+        )
+        .toList();
+    final others =
+        loadingList.where((item) => item.subCategoryName == "Others").toList();
+    final serviced = loadingList
+        .where(
+            (item) => item.subCategoryName == "Serviced Hot and Cool Dispenser")
+        .toList();
 
     if (section == "PetBottles") {
       return baseIndex + index;
@@ -15591,17 +15841,38 @@ class StoreManagerWebProvider with ChangeNotifier {
     baseIndex += serviced.length;
     return -1; // Invalid section
   }
+
   int getFocusIndexForSectionUnloading(String section, int index) {
     int baseIndex = 2;
-    final damageBottles = unloadedList.where((item) => item.productCategory == "Five Gallon Filled Damage Bottle").toList();
-    final petBottles = unloadedList.where((item) => item.productCategory == "Pet Bottles").toList();
-    final hotCoolDispensers = unloadedList.where((item) => item.subCategoryName == "Hot&CoolDispenser").toList();
-    final miniDispensers = unloadedList.where((item) => item.subCategoryName == "MiniWaterDispenser").toList();
-    final manualPumps = unloadedList.where((item) => item.subCategoryName == "ManualPump").toList();
-    final bottleRacks = unloadedList.where((item) => item.subCategoryName == "BottleRack").toList();
-    final tissues = unloadedList.where((item) => item.subCategoryName ==  "Cup holder").toList();
-    final others = unloadedList.where((item) => item.subCategoryName == "Others").toList();
-    final serviced = loadingList.where((item) => item.subCategoryName ==  "Serviced Hot and Cool Dispenser",).toList();
+    final damageBottles = unloadedList
+        .where((item) =>
+            item.productCategory == "Five Gallon Filled Damage Bottle")
+        .toList();
+    final petBottles = unloadedList
+        .where((item) => item.productCategory == "Pet Bottles")
+        .toList();
+    final hotCoolDispensers = unloadedList
+        .where((item) => item.subCategoryName == "Hot&CoolDispenser")
+        .toList();
+    final miniDispensers = unloadedList
+        .where((item) => item.subCategoryName == "MiniWaterDispenser")
+        .toList();
+    final manualPumps = unloadedList
+        .where((item) => item.subCategoryName == "ManualPump")
+        .toList();
+    final bottleRacks = unloadedList
+        .where((item) => item.subCategoryName == "BottleRack")
+        .toList();
+    final tissues = unloadedList
+        .where((item) => item.subCategoryName == "Cup holder")
+        .toList();
+    final others =
+        unloadedList.where((item) => item.subCategoryName == "Others").toList();
+    final serviced = loadingList
+        .where(
+          (item) => item.subCategoryName == "Serviced Hot and Cool Dispenser",
+        )
+        .toList();
 
     if (section == "Five Gallon Filled Damage Bottle") {
       return baseIndex + index;
@@ -15640,7 +15911,6 @@ class StoreManagerWebProvider with ChangeNotifier {
   }
 
   void handleEnterKeyUnloading({required int fieldIndex}) {
-
     int nextIndex = fieldIndex + 1;
 
     if (nextIndex < focusNodesUnloading.length) {
@@ -15661,7 +15931,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Region ID: $operatorRegionId");
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
       QuerySnapshot result = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
           .where('ADDED_ROUTE_NUMBER', isEqualTo: routeNumber)
@@ -15677,13 +15948,12 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   Future<bool> isExecutiveClosedToday(String executiveId) async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot result = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
@@ -15709,20 +15979,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     if (staffType.isEmpty) {
       print("Please select staff type first");
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text("Please select staff type first"),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 2),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          )
-      );
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: const Text("Please select staff type first"),
+        backgroundColor: Colors.red,
+        duration: const Duration(seconds: 2),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ));
       return;
     }
-
 
     if ((staffType == 'Route' && selectedRouteForCurrentReport!.isEmpty) ||
         (staffType == 'Sales Executive' && selectedExecutive.isEmpty)) {
@@ -15735,7 +16002,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
-          ),),
+          ),
+        ),
       );
       return;
     }
@@ -15760,7 +16028,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           ),
         ),
       );
-
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -15770,11 +16037,12 @@ class StoreManagerWebProvider with ChangeNotifier {
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
-          ),),
+          ),
+        ),
       );
-
     }
   }
+
   Future<bool> fetchCurrentStocks(BuildContext context) async {
     if (staffType.isEmpty) {
       print("Error: Staff type not selected");
@@ -15792,7 +16060,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         return false;
       }
 
-
       if (selectedRouteIdSecond.isNotEmpty) {
         typeId = selectedRouteIdSecond;
       } else if (selectedRouteIdFirst.isNotEmpty) {
@@ -15801,7 +16068,6 @@ class StoreManagerWebProvider with ChangeNotifier {
         typeId = routeToUse;
       }
       typeName = routeToUse;
-
     } else if (staffType == 'Sales Executive') {
       if (selectedExecutiveId.isEmpty || selectedExecutive.isEmpty) {
         print("Error: Executive not selected");
@@ -15873,11 +16139,14 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       for (var productDoc in productsSnapshot.docs) {
         try {
-          Map<String, dynamic> productData = productDoc.data() as Map<String, dynamic>;
+          Map<String, dynamic> productData =
+              productDoc.data() as Map<String, dynamic>;
 
           String categoryName = productData['PRODUCT_CATEGORY_NAME'] ?? '';
-          String subCategoryName = productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
-          String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
+          String subCategoryName =
+              productData['PRODUCT_SUB_CATEGORY_NAME'] ?? '';
+          String productName =
+              productData['NAME'] ?? productData['PRODUCT_NAME'];
           int stock = productData['STOCK'] ?? 0;
 
           totalProductsProcessed++;
@@ -15916,12 +16185,12 @@ class StoreManagerWebProvider with ChangeNotifier {
 
             default:
               otherStockList.add(product);
-              print("Unknown category '$categoryName' - Added to Others: $productName (Stock: $stock)");
+              print(
+                  "Unknown category '$categoryName' - Added to Others: $productName (Stock: $stock)");
               break;
           }
 
           _populateUnloadedFields(product, categoryName, subCategoryName);
-
         } catch (e) {
           print("Product processing error: $e");
           continue;
@@ -15947,7 +16216,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       return true;
-
     } catch (e, stackTrace) {
       print("Fetch current stocks error: $e");
       print("StackTrace: $stackTrace");
@@ -15955,21 +16223,23 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> fetchAndApplyDamageDataForManager(String typeId, String typeName, String staffType) async {
+  Future<void> fetchAndApplyDamageDataForManager(
+      String typeId, String typeName, String staffType) async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
 
-      Query query = db.collection("MARK_DAMAGE")
+      Query query = db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("UNLOADED", isEqualTo: "NO")
           .where("REGION_ID", isEqualTo: regionId);
-
 
       if (staffType == "Route") {
         query = query
@@ -15994,7 +16264,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           int quantity = (damageItem['quantity'] ?? 0) as int;
 
           if (productId.isNotEmpty) {
-            damageQuantityMap[productId] = (damageQuantityMap[productId] ?? 0) + quantity;
+            damageQuantityMap[productId] =
+                (damageQuantityMap[productId] ?? 0) + quantity;
           }
         }
       }
@@ -16002,23 +16273,25 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var item in unloadedList) {
         if (item.productCategory == "Five Gallon Filled Damage Bottle" ||
             item.productCategory == "Empty Gallon Damage Bottle") {
-
-          item.controller.text = damageQuantityMap[item.productId]?.toString() ?? "0";
+          item.controller.text =
+              damageQuantityMap[item.productId]?.toString() ?? "0";
 
           if (damageQuantityMap.containsKey(item.productId)) {
-            print("Applied damage for ${item.productName} (${item.productId}): ${damageQuantityMap[item.productId]}");
+            print(
+                "Applied damage for ${item.productName} (${item.productId}): ${damageQuantityMap[item.productId]}");
           }
         }
       }
 
       notifyListeners();
-      print("Damage data applied successfully. Total unique damaged products: ${damageQuantityMap.length}");
-
+      print(
+          "Damage data applied successfully. Total unique damaged products: ${damageQuantityMap.length}");
     } catch (e, stackTrace) {
       print("Error fetching damage data: $e");
       print("StackTrace: $stackTrace");
     }
   }
+
   // Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
   //   try {
   //     DateTime day = DateTime.now();
@@ -16073,15 +16346,18 @@ class StoreManagerWebProvider with ChangeNotifier {
   //     print("StackTrace: $stackTrace");
   //   }
   // }
-  Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
+  Future<void> fetchSalesmanReplaceDamage(
+      String typeId, String typeName, String staffType) async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('staffRegionId');
-      Query salesmanQuery = db.collection("MARK_DAMAGE")
+      Query salesmanQuery = db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
@@ -16089,14 +16365,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("FROM", isEqualTo: "SALESMAN_REPLACE");
 
       if (staffType == "Route") {
-        salesmanQuery = salesmanQuery.where("ROUTE_NUMBER", arrayContains: typeName);
+        salesmanQuery =
+            salesmanQuery.where("ROUTE_NUMBER", arrayContains: typeName);
       } else if (staffType == "Sales Executive") {
         salesmanQuery = salesmanQuery.where("ADDED_BY", isEqualTo: typeId);
       }
 
       QuerySnapshot salesmanSnapshot = await salesmanQuery.get();
 
-      Query executiveQuery = db.collection("MARK_DAMAGE")
+      Query executiveQuery = db
+          .collection("MARK_DAMAGE")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
@@ -16104,7 +16382,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE");
 
       if (staffType == "Route") {
-        executiveQuery = executiveQuery.where("ROUTE_NUMBER", arrayContains: typeName);
+        executiveQuery =
+            executiveQuery.where("ROUTE_NUMBER", arrayContains: typeName);
       } else if (staffType == "Sales Executive") {
         executiveQuery = executiveQuery.where("ADDED_BY", isEqualTo: typeId);
       }
@@ -16115,13 +16394,17 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       totalBottleLeakCount += salesmanSnapshot.docs.fold<int>(
           0,
-              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
-      );
+          (sum, doc) => sum +
+              ((doc.data()
+                      as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ??
+                  0) as int);
 
       totalBottleLeakCount += executiveSnapshot.docs.fold<int>(
           0,
-              (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
-      );
+          (sum, doc) => sum +
+              ((doc.data()
+                      as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ??
+                  0) as int);
 
       print("Salesman Replace count: ${salesmanSnapshot.docs.length}");
       print("Executive Replace count: ${executiveSnapshot.docs.length}");
@@ -16130,26 +16413,27 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (var item in unloadedList) {
         if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
             item.productName == "Bottle Leak") {
-
           int currentValue = int.tryParse(item.controller.text) ?? 0;
           int newTotal = currentValue + totalBottleLeakCount;
 
           item.controller.text = newTotal.toString();
           item.quantity = newTotal;
 
-          print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
+          print(
+              "Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
           break;
         }
       }
 
       notifyListeners();
-
     } catch (e, stackTrace) {
       print("Error fetching salesman replace damage: $e");
       print("StackTrace: $stackTrace");
     }
   }
-  void _populateUnloadedFields(ProductStock product, String categoryName, String subCategoryName) {
+
+  void _populateUnloadedFields(
+      ProductStock product, String categoryName, String subCategoryName) {
     for (var unloadedItem in unloadedList) {
       if (unloadedItem.productId == product.productId) {
         unloadedItem.controller.text = product.stock.toString();
@@ -16159,11 +16443,14 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
-
-  Future<void> statusSetting({String? routeId, String? executiveId, String from = "default",}) async {
+  Future<void> statusSetting({
+    String? routeId,
+    String? executiveId,
+    String from = "default",
+  }) async {
     try {
-      print("Updating status for routeId: $routeId, executiveId: $executiveId, from: $from");
+      print(
+          "Updating status for routeId: $routeId, executiveId: $executiveId, from: $from");
       if (from == "closing") {
         if (routeId != null && routeId.isNotEmpty) {
           await db.collection("ROUTES").doc(routeId).set({
@@ -16200,8 +16487,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
-
   /// block continue button no stock .....................
   bool isValidating = false;
   Future<bool> validateAllStocksBeforeContinue(BuildContext context) async {
@@ -16215,7 +16500,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
-          .where("REGION_ID", isEqualTo:regionId)
+          .where("REGION_ID", isEqualTo: regionId)
           .get();
 
       if (warehouseQuery.docs.isEmpty) {
@@ -16228,12 +16513,14 @@ class StoreManagerWebProvider with ChangeNotifier {
           .doc(warehouseId)
           .get();
 
-      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<String, dynamic>?;
+      Map<String, dynamic>? warehouseData =
+          warehouseDoc.data() as Map<String, dynamic>?;
 
-
-      int filledBottleQty = int.tryParse(loadingFiveGallonBottleController.text.trim()) ?? 0;
+      int filledBottleQty =
+          int.tryParse(loadingFiveGallonBottleController.text.trim()) ?? 0;
       if (filledBottleQty > 0) {
-        int filledStock = warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        int filledStock =
+            warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
         if (filledBottleQty > filledStock) {
           stockErrors.add({
             'name': 'Filled 5 Gallon Bottle',
@@ -16244,8 +16531,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-
-      int emptyBottleQty = int.tryParse(loadedEmptyFiveGallonBottleController.text.trim()) ?? 0;
+      int emptyBottleQty =
+          int.tryParse(loadedEmptyFiveGallonBottleController.text.trim()) ?? 0;
       if (emptyBottleQty > 0) {
         int emptyStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
         if (emptyBottleQty > emptyStock) {
@@ -16293,13 +16580,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       isValidating = false;
       notifyListeners();
       return true;
-
     } catch (e) {
       print("Error in validateAllStocksBeforeContinue: $e");
       return true;
     }
   }
-  Future<bool> validateAllStocksBeforeContinueWareHouse(BuildContext context) async {
+
+  Future<bool> validateAllStocksBeforeContinueWareHouse(
+      BuildContext context) async {
     try {
       isValidating = true;
       notifyListeners();
@@ -16310,7 +16598,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       QuerySnapshot warehouseQuery = await FirebaseFirestore.instance
           .collection("STOCKS")
           .where("TYPE", isEqualTo: "WAREHOUSE")
-          .where("REGION_ID", isEqualTo:regionId)
+          .where("REGION_ID", isEqualTo: regionId)
           .get();
 
       if (warehouseQuery.docs.isEmpty) {
@@ -16323,12 +16611,15 @@ class StoreManagerWebProvider with ChangeNotifier {
           .doc(warehouseId)
           .get();
 
-      Map<String, dynamic>? warehouseData = warehouseDoc.data() as Map<String, dynamic>?;
+      Map<String, dynamic>? warehouseData =
+          warehouseDoc.data() as Map<String, dynamic>?;
 
-
-      int filledBottleQty = int.tryParse(loadedFiveGallonBottleWareHouseController.text.trim()) ?? 0;
+      int filledBottleQty =
+          int.tryParse(loadedFiveGallonBottleWareHouseController.text.trim()) ??
+              0;
       if (filledBottleQty > 0) {
-        int filledStock = warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
+        int filledStock =
+            warehouseData?["FILLED_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
         if (filledBottleQty > filledStock) {
           stockErrors.add({
             'name': 'Filled 5 Gallon Bottle',
@@ -16339,8 +16630,9 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-
-      int emptyBottleQty = int.tryParse(loadedEmptyFiveGallonBottleWareHouseController.text.trim()) ?? 0;
+      int emptyBottleQty = int.tryParse(
+              loadedEmptyFiveGallonBottleWareHouseController.text.trim()) ??
+          0;
       if (emptyBottleQty > 0) {
         int emptyStock = warehouseData?["EMPTY_FIVE_GALLON_BOTTLE_STOCK"] ?? 0;
         if (emptyBottleQty > emptyStock) {
@@ -16388,13 +16680,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       isValidating = false;
       notifyListeners();
       return true;
-
     } catch (e) {
       print("Error in validateAllStocksBeforeContinue: $e");
       return true;
     }
   }
-  void showStockErrorDialog(BuildContext context, List<Map<String, dynamic>> errors) {
+
+  void showStockErrorDialog(
+      BuildContext context, List<Map<String, dynamic>> errors) {
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -16402,7 +16695,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
         title: Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, color: Colors.red, size: 30),
+            const Icon(Icons.warning_amber_rounded,
+                color: Colors.red, size: 30),
             const SizedBox(width: 10),
             Text(
               'Stock Shortage!',
@@ -16428,50 +16722,69 @@ class StoreManagerWebProvider with ChangeNotifier {
                 ),
               ),
               const SizedBox(height: 15),
-              ...errors.map((error) => Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: Colors.red.shade200),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      error['name'],
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Available:', style: TextStyle(fontSize: 13, color: Colors.black54)),
-                        Text('${error['available']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Entered:', style: TextStyle(fontSize: 13, color: Colors.black54)),
-                        Text('${error['entered']}', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.red)),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('Shortage:', style: TextStyle(fontSize: 13, color: Colors.black54)),
-                        Text('${error['shortage']}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.red.shade700)),
-                      ],
-                    ),
-                  ],
-                ),
-              )).toList(),
+              ...errors
+                  .map((error) => Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.shade50,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.red.shade200),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              error['name'],
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Available:',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Colors.black54)),
+                                Text('${error['available']}',
+                                    style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600)),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Entered:',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Colors.black54)),
+                                Text('${error['entered']}',
+                                    style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.red)),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text('Shortage:',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Colors.black54)),
+                                Text('${error['shortage']}',
+                                    style: TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.red.shade700)),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ))
+                  .toList(),
             ],
           ),
         ),
@@ -16497,10 +16810,11 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   bool isLoadingAddVendor = false;
 
-  Future<void> addVendors(BuildContext context,String from,String editedId) async {
+  Future<void> addVendors(
+      BuildContext context, String from, String editedId) async {
     isLoadingAddVendor = true;
     notifyListeners();
-    try{
+    try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
       String? staffName = prefs.getString('staffName');
@@ -16508,48 +16822,47 @@ class StoreManagerWebProvider with ChangeNotifier {
       String? staffPhone = prefs.getString('staffPhoneNumber');
 
       String id = DateTime.now().millisecondsSinceEpoch.toString();
-      Map<String,dynamic> map = Map();
+      Map<String, dynamic> map = Map();
 
-      if(from != 'edit'){
-        map["ADDED_BY_ID"] = staffID??"";
-        map["ADDED_BY_NAME"] = staffName??"";
-        map["ADDED_BY_PHONE"] = staffPhone??"";
+      if (from != 'edit') {
+        map["ADDED_BY_ID"] = staffID ?? "";
+        map["ADDED_BY_NAME"] = staffName ?? "";
+        map["ADDED_BY_PHONE"] = staffPhone ?? "";
         map["ADDED_DATE"] = DateTime.now();
         map["VENDOR_ID"] = id;
-      }
-      else{
-        map["EDITED_BY_ID"] = staffID??"";
-        map["EDITED_BY_NAME"] = staffName??"";
-        map["EDITED_BY_PHONE"] = staffPhone??"";
+      } else {
+        map["EDITED_BY_ID"] = staffID ?? "";
+        map["EDITED_BY_NAME"] = staffName ?? "";
+        map["EDITED_BY_PHONE"] = staffPhone ?? "";
         map["EDITED_DATE"] = DateTime.now();
       }
-      map["VENDOR_NAME"] = vendorNameController.text.trim()??"";
-      map["DESCRIPTION"] = vendorDescriptionController.text.trim()??"";
+      map["VENDOR_NAME"] = vendorNameController.text.trim() ?? "";
+      map["DESCRIPTION"] = vendorDescriptionController.text.trim() ?? "";
 
-      if(from != 'edit') {
+      if (from != 'edit') {
         db.collection("VENDORS").doc(id).set(map, SetOptions(merge: true));
-      }
-      else{
-        db.collection("VENDORS").doc(editedId).set(map, SetOptions(merge: true));
+      } else {
+        db
+            .collection("VENDORS")
+            .doc(editedId)
+            .set(map, SetOptions(merge: true));
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-              from != 'edit'?
-              "Vendor Added Successfully":"Vendor Edited Successfully"),
+          content: Text(from != 'edit'
+              ? "Vendor Added Successfully"
+              : "Vendor Edited Successfully"),
           backgroundColor: Colors.green,
         ),
       );
-    }
-    catch(e){
+    } catch (e) {
       isLoadingAddVendor = false;
       notifyListeners();
       print("failed to add vendors: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-              "Failed To Add Vendor"),
+          content: Text("Failed To Add Vendor"),
           backgroundColor: Colors.green,
         ),
       );
@@ -16560,16 +16873,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void clearVendors(){
+  void clearVendors() {
     vendorNameController.clear();
     vendorDescriptionController.clear();
     notifyListeners();
   }
 
-
-  List<VendorModel>vendorModelList = [];
+  List<VendorModel> vendorModelList = [];
   bool isVendorsListLoader = false;
-  List<String>vendorsNameList = [];
+  List<String> vendorsNameList = [];
 
   Future<void> fetchVendors() async {
     isVendorsListLoader = true;
@@ -16594,7 +16906,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .map((vendor) => vendor.vendorName ?? '')
           .where((name) => name.isNotEmpty)
           .toList();
-
     } catch (e) {
       isVendorsListLoader = false;
       debugPrint("Failed to fetch vendors: $e");
@@ -16603,14 +16914,14 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void fetchToEditVendor(VendorModel model){
+  void fetchToEditVendor(VendorModel model) {
     vendorNameController.text = model.vendorName;
     vendorDescriptionController.text = model.description;
     notifyListeners();
   }
 
-  void deleteVendor(String vendorId,BuildContext context){
-    try{
+  void deleteVendor(String vendorId, BuildContext context) {
+    try {
       db.collection("VENDORS").doc(vendorId).delete();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -16618,15 +16929,13 @@ class StoreManagerWebProvider with ChangeNotifier {
           backgroundColor: Colors.green,
         ),
       );
-    }
-    catch(e){
+    } catch (e) {
       debugPrint("failed to delete vendor : $e");
     }
     finish(context);
     fetchVendors();
     notifyListeners();
   }
-
 
   /// FETCH COUPONS FOR INVENTORY,,,,,,,,,,,,,,,,
   ///coupon focus
@@ -16639,17 +16948,18 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
     return FocusNode(); // safe fallback
   }
+
   void initializeCouponFocus(int count) {
     // Dispose old nodes first
     for (var node in couponFocusNodes) {
       node.dispose();
     }
 
-    couponFocusNodes =
-        List.generate(count, (index) => FocusNode());
+    couponFocusNodes = List.generate(count, (index) => FocusNode());
 
     currentCouponFocusIndex = -1;
   }
+
   void handleCouponEnterKey({required int fieldIndex}) {
     int nextIndex = fieldIndex + 1;
 
@@ -16660,6 +16970,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       FocusManager.instance.primaryFocus?.unfocus();
     }
   }
+
   List<CouponModel> regionCoupons = [];
   List<CouponModel> couponTransferList = [];
   Map<String, TextEditingController> couponQuantityControllers = {};
@@ -16682,9 +16993,9 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .get();
 
-
       List<CouponModel> fetchedData = couponSnapshot.docs
-          .map((doc) => CouponModel.fromJson(doc.data() as Map<String, dynamic>))
+          .map(
+              (doc) => CouponModel.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
 
       regionCoupons = fetchedData;
@@ -16693,8 +17004,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       /// ✅ CREATE TEXT CONTROLLERS
       for (var coupon in regionCoupons) {
         if (!couponQuantityControllers.containsKey(coupon.couponId)) {
-          couponQuantityControllers[coupon.couponId] =
-              TextEditingController();
+          couponQuantityControllers[coupon.couponId] = TextEditingController();
         }
       }
 
@@ -16711,7 +17021,6 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-
   /// the coupon transfer all funtions ..........
 
   List<CashierModel> cashierList = [];
@@ -16722,6 +17031,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     isCouponTransferSubmitting = value;
     notifyListeners();
   }
+
   Future<void> fetchCashiersForRegion() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -16737,7 +17047,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       cashierList = cashierSnapshot.docs
-          .map((doc) => CashierModel.fromJson(doc.data() as Map<String, dynamic>))
+          .map((doc) =>
+              CashierModel.fromJson(doc.data() as Map<String, dynamic>))
           .toList();
 
       notifyListeners();
@@ -16745,9 +17056,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error fetching cashiers: $e");
     }
   }
-  Future<void> checkCouponStockRealTime(
-      String couponId, String couponName, String enteredQuantity, BuildContext context)
-  async {
+
+  Future<void> checkCouponStockRealTime(String couponId, String couponName,
+      String enteredQuantity, BuildContext context) async {
     try {
       String warningKey = "${couponId}_${enteredQuantity}";
       if (hasCouponStockWarning[warningKey] == true) {
@@ -16786,7 +17097,8 @@ class StoreManagerWebProvider with ChangeNotifier {
           .get();
 
       if (couponQuery.docs.isNotEmpty) {
-        Map<String, dynamic> couponData = couponQuery.docs.first.data() as Map<String, dynamic>;
+        Map<String, dynamic> couponData =
+            couponQuery.docs.first.data() as Map<String, dynamic>;
         int currentStock = couponData["STOCK"] ?? 0;
 
         if (currentStock < requestedQuantity) {
@@ -16800,9 +17112,9 @@ class StoreManagerWebProvider with ChangeNotifier {
               SnackBar(
                 content: Text(
                   "Stock Warning!\n"
-                      "Coupon: $couponName\n"
-                      "Current Stock: $currentStock\n"
-                      "Requested Quantity: $requestedQuantity\n",
+                  "Coupon: $couponName\n"
+                  "Current Stock: $currentStock\n"
+                  "Requested Quantity: $requestedQuantity\n",
                   style: const TextStyle(fontSize: 14),
                 ),
                 backgroundColor: Colors.orange,
@@ -16820,6 +17132,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Error in checkCouponStockRealTime: $e");
     }
   }
+
   Future<bool> validateCouponStocksBeforeSubmit(BuildContext context) async {
     try {
       isValidating = true;
@@ -16844,7 +17157,10 @@ class StoreManagerWebProvider with ChangeNotifier {
       String warehouseId = warehouseQuery.docs.first.id;
 
       for (var coupon in couponTransferList) {
-        int enteredQty = int.tryParse(couponQuantityControllers[coupon.couponId]?.text.trim() ?? '') ?? 0;
+        int enteredQty = int.tryParse(
+                couponQuantityControllers[coupon.couponId]?.text.trim() ??
+                    '') ??
+            0;
 
         if (enteredQty > 0) {
           QuerySnapshot couponQuery = await FirebaseFirestore.instance
@@ -16887,6 +17203,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       return true;
     }
   }
+
   Future<void> submitCouponTransfer(BuildContext context) async {
     try {
       if (selectedCashier == null) {
@@ -16902,7 +17219,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       List<Map<String, dynamic>> couponList = [];
 
       for (var coupon in couponTransferList) {
-        String quantity = couponQuantityControllers[coupon.couponId]?.text ?? "";
+        String quantity =
+            couponQuantityControllers[coupon.couponId]?.text ?? "";
         if (quantity.isNotEmpty && quantity.trim().isNotEmpty) {
           int quantityToTransfer = int.parse(quantity.trim());
           if (quantityToTransfer > 0) {
@@ -16928,7 +17246,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       String documentId = DateTime.now().millisecondsSinceEpoch.toString();
 
-      await FirebaseFirestore.instance.collection("STOCK_TRANSFER").doc(documentId).set({
+      await FirebaseFirestore.instance
+          .collection("STOCK_TRANSFER")
+          .doc(documentId)
+          .set({
         "ID": documentId,
         "ADDED_DATE": DateTime.now(),
         "ADDED_BY": currentStaffDetails?.staffId,
@@ -17004,6 +17325,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     }
   }
+
   void clearCouponTransferData() {
     selectedCashier = null;
     couponQuantityControllers.forEach((key, controller) {
@@ -17014,35 +17336,22 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   /// check the stock closed yesterday ...................
 
-  Future<bool> checkYesterdayStockClosed(
-      BuildContext context,
-      String staffType,
-      String? routeId,
-      String? executiveId
-      )
-  async {
+  Future<bool> checkYesterdayStockClosed(BuildContext context, String staffType,
+      String? routeId, String? executiveId) async {
     try {
-
       DateTime today = DateTime.now();
       DateTime yesterday = today.subtract(Duration(days: 1));
 
-      DateTime yesterdayStart = DateTime(
-          yesterday.year,
-          yesterday.month,
-          yesterday.day,
-          0, 0, 0
-      );
-      DateTime yesterdayEnd = DateTime(
-          yesterday.year,
-          yesterday.month,
-          yesterday.day,
-          23, 59, 59
-      );
+      DateTime yesterdayStart =
+          DateTime(yesterday.year, yesterday.month, yesterday.day, 0, 0, 0);
+      DateTime yesterdayEnd =
+          DateTime(yesterday.year, yesterday.month, yesterday.day, 23, 59, 59);
 
       QuerySnapshot? querySnapshot;
 
-
-      if (staffType == 'Sales Executive' && executiveId != null && executiveId.isNotEmpty) {
+      if (staffType == 'Sales Executive' &&
+          executiveId != null &&
+          executiveId.isNotEmpty) {
         querySnapshot = await db
             .collection('DAILY_CLOSING')
             .where('ADDED_EXECUTIVE_ID', isEqualTo: executiveId)
@@ -17053,7 +17362,6 @@ class StoreManagerWebProvider with ChangeNotifier {
             .get();
 
         print("Checking yesterday for Executive: $executiveId");
-
       } else if (routeId != null && routeId.isNotEmpty) {
         querySnapshot = await db
             .collection('DAILY_CLOSING')
@@ -17082,9 +17390,9 @@ class StoreManagerWebProvider with ChangeNotifier {
       if (status != 'Closed') {
         String errorMessage = staffType == 'Sales Executive'
             ? "Yesterday's Executive closing is pending!\n"
-            "Please change the date and complete the closing."
+                "Please change the date and complete the closing."
             : "Yesterday's Route closing is pending!\n"
-            "Please change the date and complete the closing.";
+                "Please change the date and complete the closing.";
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -17109,7 +17417,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       print("Yesterday is closed. Can proceed.");
       return true;
-
     } catch (e) {
       print("Error checking yesterday status: $e");
       ScaffoldMessenger.of(context).showSnackBar(
@@ -17121,7 +17428,6 @@ class StoreManagerWebProvider with ChangeNotifier {
       );
       return false;
     }
-
   }
 
   /// ADD SCRAP............
@@ -17166,6 +17472,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       print(" Error adding scrap: $e");
     }
   }
+
   StreamSubscription? scrapStockSubscription;
   Future<void> fetchScrapStock() async {
     try {
@@ -17179,7 +17486,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionId)
           .snapshots()
           .listen((snapshot) {
-
         int totalScrapped = 0;
         for (final doc in snapshot.docs) {
           totalScrapped += (doc.data()['SCRAPPED_COUNT'] ?? 0) as int;
@@ -17191,7 +17497,6 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         notifyListeners();
       });
-
     } catch (e) {
       print("Error fetching scrap: $e");
     }
@@ -17200,7 +17505,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   bool isFetchingStaffCoupons = false;
   List<Map<String, dynamic>> selectedStaffCoupons = [];
 
-  clearCashierSelection(){
+  clearCashierSelection() {
     isFetchingStaffCoupons = false;
     selectedStaffCoupons.clear();
     selectedCashier = null;
@@ -17256,7 +17561,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-///coupon transfer report
+
+  ///coupon transfer report
 
   Map<String, TextEditingController> couponControllers = {};
   DateTime? selectedReportDate;
@@ -17277,6 +17583,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     selectedReportCoupon = couponId;
     notifyListeners();
   }
+
   Future<void> fetchCoupons(String cashierId) async {
     if (isFetchingCoupons) return;
 
@@ -17387,8 +17694,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     notifyListeners();
   }
-  Future<void> fetchCouponTransferReport(
-      String regionId) async {
+
+  Future<void> fetchCouponTransferReport(String regionId) async {
     if (isLoadingReport) return;
 
     isLoadingReport = true;
@@ -17397,8 +17704,9 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       DateTime targetDate = selectedReportDate ?? DateTime.now();
       DateTime startDate =
-      DateTime(targetDate.year, targetDate.month, targetDate.day);
-      DateTime endDate = startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+          DateTime(targetDate.year, targetDate.month, targetDate.day);
+      DateTime endDate =
+          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -17431,7 +17739,7 @@ class StoreManagerWebProvider with ChangeNotifier {
             'jobRole': data['ADDED_BY_TYPE'] ?? '',
             'transferToStaffType': data['TRANSFER_TO_STAFF_TYPE'] ?? '',
             'staffId':
-            data['TRANSFER_TO_STAFF_ID'] ?? data['TRANSFER_TO_CASHIER_ID'],
+                data['TRANSFER_TO_STAFF_ID'] ?? data['TRANSFER_TO_CASHIER_ID'],
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
             'couponName': coupon['couponName'],
@@ -17454,7 +17762,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         for (var couponDoc in couponDocs) {
           if (couponDoc.exists) {
             Map<String, dynamic> couponData =
-            couponDoc.data() as Map<String, dynamic>;
+                couponDoc.data() as Map<String, dynamic>;
             reportCouponList.add({
               'couponId': couponDoc.id,
               'name': couponData['NAME'] ?? '',
@@ -17471,11 +17779,12 @@ class StoreManagerWebProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-///excel and pdf
+
+  ///excel and pdf
   Future<void> generateCouponDistributionPDF(
-      String regionId,
-      String selectedReportDate,
-      ) async {
+    String regionId,
+    String selectedReportDate,
+  ) async {
     final processed = await processCouponReport(regionId);
 
     String regionName = processed["regionName"] ?? "N/A";
@@ -17483,9 +17792,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     // 1. Map data to Cashiers instead of Routes/Executives
     // Ensure your processCouponReport returns a "cashiers" key
     Map<String, Map<String, int>> cashiers =
-    Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
+        Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
 
-    List<String> couponTypes = List<String>.from(processed["couponTypes"] ?? []);
+    List<String> couponTypes =
+        List<String>.from(processed["couponTypes"] ?? []);
     couponTypes.sort();
 
     final pdf = pw.Document();
@@ -17501,7 +17811,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
     });
 
-    final logoBytes = (await rootBundle.load("assets/riviere.png")).buffer.asUint8List();
+    final logoBytes =
+        (await rootBundle.load("assets/riviere.png")).buffer.asUint8List();
     final logoImage = pw.MemoryImage(logoBytes);
     PdfColor headerBlue = PdfColor.fromInt(0xffAFDDF3);
 
@@ -17528,7 +17839,10 @@ class StoreManagerWebProvider with ChangeNotifier {
     pdf.addPage(
       pw.MultiPage(
         pageFormat: PdfPageFormat.a4.landscape.copyWith(
-          marginLeft: 15, marginRight: 15, marginTop: 15, marginBottom: 15,
+          marginLeft: 15,
+          marginRight: 15,
+          marginTop: 15,
+          marginBottom: 15,
         ),
         build: (context) => [
           /// ================= TOP HEADER (Kept Exactly Same) =================
@@ -17541,14 +17855,20 @@ class StoreManagerWebProvider with ChangeNotifier {
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
-                pw.Text("Date: $selectedReportDate", style: pw.TextStyle(font: normalFont, fontSize: 10)),
+                pw.Text("Date: $selectedReportDate",
+                    style: pw.TextStyle(font: normalFont, fontSize: 10)),
                 pw.SizedBox(height: 5),
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    pw.Text(regionName, style: pw.TextStyle(font: boldFont, fontSize: 14)),
-                    pw.Text("COUPON DISTRIBUTION DETAILS", style: pw.TextStyle(font: boldFont, fontSize: 18)),
-                    pw.Container(width: 80, height: 40, child: pw.Image(logoImage, fit: pw.BoxFit.contain)),
+                    pw.Text(regionName,
+                        style: pw.TextStyle(font: boldFont, fontSize: 14)),
+                    pw.Text("COUPON DISTRIBUTION DETAILS",
+                        style: pw.TextStyle(font: boldFont, fontSize: 18)),
+                    pw.Container(
+                        width: 80,
+                        height: 40,
+                        child: pw.Image(logoImage, fit: pw.BoxFit.contain)),
                   ],
                 ),
               ],
@@ -17565,7 +17885,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               pw.TableRow(
                 children: [
                   tableCell("CASHIER NAME", boldFont),
-                  ...couponTypes.map((e) => tableCell(getCouponHeader(e), boldFont))
+                  ...couponTypes
+                      .map((e) => tableCell(getCouponHeader(e), boldFont))
                 ],
               ),
               // Data Rows
@@ -17574,7 +17895,8 @@ class StoreManagerWebProvider with ChangeNotifier {
                   children: [
                     tableCell(entry.key, normalFont), // The Cashier's Name
                     ...couponTypes.map(
-                          (type) => tableCell("${entry.value[type] ?? 0}", normalFont),
+                      (type) =>
+                          tableCell("${entry.value[type] ?? 0}", normalFont),
                     )
                   ],
                 );
@@ -17584,7 +17906,7 @@ class StoreManagerWebProvider with ChangeNotifier {
                 children: [
                   tableCell("TOTAL", boldFont),
                   ...couponTypes.map(
-                        (type) => tableCell("${cashierTotals[type]}", boldFont),
+                    (type) => tableCell("${cashierTotals[type]}", boldFont),
                   )
                 ],
               ),
@@ -17603,6 +17925,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     //   ..click();
     // html.Url.revokeObjectUrl(url);
   }
+
   Future<String> fetchRegionName(String regionId) async {
     try {
       QuerySnapshot snapshot = await FirebaseFirestore.instance
@@ -17620,9 +17943,10 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     return regionId; // fallback if not found
   }
+
   Future<Map<String, dynamic>> processCouponReport(String regionId) async {
     List<Map<String, dynamic>> rawData =
-    await fetchCouponTransferRawData(regionId);
+        await fetchCouponTransferRawData(regionId);
 
     String regionName = await fetchRegionName(regionId);
 
@@ -17633,7 +17957,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     for (var data in rawData) {
       /// 1. Extract Cashier Info
       // Using Name as the key for the PDF display
-      String cashierName = (data['TRANSFER_TO_CASHIER_NAME'] ?? 'Unknown Cashier').toString();
+      String cashierName =
+          (data['TRANSFER_TO_CASHIER_NAME'] ?? 'Unknown Cashier').toString();
 
       /// 2. Extract Coupon List
       List<dynamic> coupons = (data['COUPONS'] as List?) ?? [];
@@ -17667,18 +17992,19 @@ class StoreManagerWebProvider with ChangeNotifier {
       "couponTypes": couponTypes.toList()..sort(),
     };
   }
+
   Future<List<Map<String, dynamic>>> fetchCouponTransferRawData(
       String regionId) async {
     DateTime targetDate = selectedReportDate ?? DateTime.now();
     DateTime startDate =
-    DateTime(targetDate.year, targetDate.month, targetDate.day);
+        DateTime(targetDate.year, targetDate.month, targetDate.day);
     DateTime endDate =
-    startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
-        .where('ADDED_BY_TYPE', isEqualTo:"Store Manager")
+        .where('ADDED_BY_TYPE', isEqualTo: "Store Manager")
         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
         .where('REGION_ID', isEqualTo: regionId)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
@@ -17703,7 +18029,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // 1. Get Cashier data from processed map
     Map<String, Map<String, int>> cashiers =
-    Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
+        Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
 
     List<String> couponTypes = List<String>.from(processed["couponTypes"]);
     couponTypes.sort();
@@ -17740,7 +18066,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     // Total columns = Cashier Name Column (1) + Coupon Columns
     int totalColumns = couponTypes.length + 1;
 
-    final xlsio.Range headerRange = sheet.getRangeByIndex(row, 1, row, totalColumns);
+    final xlsio.Range headerRange =
+        sheet.getRangeByIndex(row, 1, row, totalColumns);
     headerRange.merge();
     headerRange.setText("COUPON DISTRIBUTION DETAILS");
     headerRange.cellStyle.backColor = '#C5D9F1';
@@ -17797,7 +18124,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     /// ================= BORDERS & STYLING =================
-    final xlsio.Range fullTableRange = sheet.getRangeByIndex(tableStartRow, 1, row, totalColumns);
+    final xlsio.Range fullTableRange =
+        sheet.getRangeByIndex(tableStartRow, 1, row, totalColumns);
     fullTableRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
     // Outer Border
@@ -17826,6 +18154,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     //
     // html.Url.revokeObjectUrl(url);
   }
+
   String getCouponHeader(String name) {
     if (name.isEmpty) return "";
 
@@ -17841,4 +18170,3 @@ class StoreManagerWebProvider with ChangeNotifier {
     return name.substring(0, 1).toUpperCase();
   }
 }
-

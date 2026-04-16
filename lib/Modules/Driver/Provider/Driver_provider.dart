@@ -1946,8 +1946,7 @@ class DriverProvider with ChangeNotifier {
       String? regionId,
       String? routeNumber,
       String? transferToRouteNumber,
-      String? from})
-  async {
+      String? from}) async {
     print("╔══════════════════════════════════════════════════════════════╗");
     print("║         incrementReceiverStockDriver STARTED                 ║");
     print("╚══════════════════════════════════════════════════════════════╝");
@@ -2159,7 +2158,6 @@ class DriverProvider with ChangeNotifier {
 
       // UNLOADED stock processing
       for (final d in unloadedSnapshot.docs) {
-
         final data = d.data() as Map<String, dynamic>;
         final transferId = data['TRANSFER_ID'];
         final filledQty = (data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
@@ -2224,11 +2222,15 @@ class DriverProvider with ChangeNotifier {
         }
         print("════ UNLOAD DOC: ${d.id} ════");
         print("   TRANSFER_ID          : $transferId");
-        print("   FILLED_FIVE_GALLON   : ${data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0}");
-        print("   EMPTY_FIVE_GALLON    : ${data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0}");
+        print(
+            "   FILLED_FIVE_GALLON   : ${data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0}");
+        print(
+            "   EMPTY_FIVE_GALLON    : ${data['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0}");
         print("   ADDED_DATE           : ${data['ADDED_DATE']}");
-        print("  UNLOAD - EMPTY_BOTTLE_ID: '$currentEmptyBottleId', qty: $emptyQty");
-        print("  unloadedStock[emptyBottle] running: ${unloadedStock[currentEmptyBottleId]}");
+        print(
+            "  UNLOAD - EMPTY_BOTTLE_ID: '$currentEmptyBottleId', qty: $emptyQty");
+        print(
+            "  unloadedStock[emptyBottle] running: ${unloadedStock[currentEmptyBottleId]}");
       }
 
       // SENT stock processing
@@ -2330,7 +2332,8 @@ class DriverProvider with ChangeNotifier {
           print("   unloaded : $unloaded");
           print("   sent     : $sent");
           print("   damaged  : $damaged");
-          print("   loaded - (unloaded+sent+damaged) = $loaded - ${unloaded+sent+damaged} = ${loaded - (unloaded + sent + damaged)}");
+          print(
+              "   loaded - (unloaded+sent+damaged) = $loaded - ${unloaded + sent + damaged} = ${loaded - (unloaded + sent + damaged)}");
         }
       }
 
@@ -2371,7 +2374,8 @@ class DriverProvider with ChangeNotifier {
         print("Filled Qty: $filledQty");
         print("Return Qty: $returnQty");
         print("FOC: $focQty, Marketing FOC: $marketingFocQty");
-        print("Extra Approved FOC (Deduction): ${(salesData['EXTRA_APPROVED_FOC_COUNT'] ?? 0)}");
+        print(
+            "Extra Approved FOC (Deduction): ${(salesData['EXTRA_APPROVED_FOC_COUNT'] ?? 0)}");
         // ═══════════════════════════════════════════════════════════
         // 🔍 EMPTY BOTTLE RUNNING TOTAL DEBUG (after each sales doc)
         // ═══════════════════════════════════════════════════════════
@@ -2382,6 +2386,7 @@ class DriverProvider with ChangeNotifier {
         print("│  RETURN_BOTTLES     (this doc) : $returnQty");
         print("│  salesReturnBottles RUNNING    : $salesReturnBottles");
         print("└──────────────────────────────────────────────────────");
+
         /// Extra Approved FOC
         final extraFoc = (salesData['EXTRA_APPROVED_FOC_COUNT'] ?? 0) as int;
         totalFocDeduction += extraFoc;
@@ -2406,8 +2411,10 @@ class DriverProvider with ChangeNotifier {
             final quantity = (productData['QUANTITY'] ?? 0) as int;
             final focCount = (productData['FOC'] ?? 0) as int;
             final totalQty = quantity + focCount;
-            final agreementType = (productData['AGREEMENT_TYPE'] ?? '') as String;
-            final returnProductId = (productData['RETURN_PRODUCT_ID'] ?? '') as String;
+            final agreementType =
+                (productData['AGREEMENT_TYPE'] ?? '') as String;
+            final returnProductId =
+                (productData['RETURN_PRODUCT_ID'] ?? '') as String;
 
             if (productId.isNotEmpty) {
               String targetProductId = productId;
@@ -2438,7 +2445,6 @@ class DriverProvider with ChangeNotifier {
                   print(
                       "$agreementType - Incremented $totalQty for $targetProductId");
                   break;
-
               }
             }
           }
@@ -2481,29 +2487,35 @@ class DriverProvider with ChangeNotifier {
         // 🔍 PRE-CALCULATION EMPTY BOTTLE FINAL DEBUG
         // ═══════════════════════════════════════════════════════════
         print("📌 ALL SALES DOCS PROCESSED — FINAL TOTALS:");
-        print("   salesReturnBottles (total RETURN_BOTTLES)   : $salesReturnBottles");
+        print(
+            "   salesReturnBottles (total RETURN_BOTTLES)   : $salesReturnBottles");
         print("   focBottles         (total FOC + M_FOC)      : $focBottles");
-        print("   totalFocDeduction  (EXTRA_APPROVED_FOC sum) : $totalFocDeduction");
-        print("   initialEmptyStock  (loaded-unloaded-sent)   : $initialEmptyStock");
-        print("   FORMULA: $initialEmptyStock + $salesReturnBottles - $totalFocDeduction");
-        print("   EXPECTED RESULT: ${initialEmptyStock + salesReturnBottles - totalFocDeduction}");
+        print(
+            "   totalFocDeduction  (EXTRA_APPROVED_FOC sum) : $totalFocDeduction");
+        print(
+            "   initialEmptyStock  (loaded-unloaded-sent)   : $initialEmptyStock");
+        print(
+            "   FORMULA: $initialEmptyStock + $salesReturnBottles - $totalFocDeduction");
+        print(
+            "   EXPECTED RESULT: ${initialEmptyStock + salesReturnBottles - totalFocDeduction}");
         finalStock[emptyBottleId] = (finalStock[emptyBottleId] ?? 0) +
             salesReturnBottles -
             totalFocDeduction;
-        print("1. Initial Stock (Loaded - Unloaded - Sent - Damage): $initialEmptyStock");
+        print(
+            "1. Initial Stock (Loaded - Unloaded - Sent - Damage): $initialEmptyStock");
         print("2. Total Return Bottles from Sales (+): $salesReturnBottles");
 
         print("4. Extra Approved FOC Deduction (-): $totalFocDeduction");
         print("----------------------------------------------------------");
-        print("FORMULA: $initialEmptyStock + $salesReturnBottles - $totalFocDeduction");
+        print(
+            "FORMULA: $initialEmptyStock + $salesReturnBottles - $totalFocDeduction");
         print("FINAL EMPTY BOTTLE STOCK: ${finalStock[emptyBottleId]}");
         print("══════════════════════════════════════════════════════════");
         print(
             "Final empty bottle stock for $emptyBottleId: ${finalStock[emptyBottleId]} (after adding $salesReturnBottles returns) $totalFocDeduction FOC REDUCTION");
-
       }
 
-        // PRODUCTS: AGREEMENT_TYPE based
+      // PRODUCTS: AGREEMENT_TYPE based
       for (final entry in salesProducts.entries) {
         final productId = entry.key;
         final calculatedQuantity = entry.value;
@@ -2608,9 +2620,9 @@ class DriverProvider with ChangeNotifier {
           print(
               "SERVICE_RETURN (loaded exists): $productId → ${finalStock[productId]}");
         } else {
-          finalStock[productId] =
-              (finalStock[productId] ?? 0) + returnQuantity;
-          print("SERVICE_RETURN (not loaded): $productId → ${finalStock[productId]}");
+          finalStock[productId] = (finalStock[productId] ?? 0) + returnQuantity;
+          print(
+              "SERVICE_RETURN (not loaded): $productId → ${finalStock[productId]}");
         }
       }
 
@@ -7201,7 +7213,7 @@ class DriverProvider with ChangeNotifier {
       DateTime lastUpdated = driverData["LAST_UPDATED"] is Timestamp
           ? (driverData["LAST_UPDATED"] as Timestamp).toDate()
           : DateTime.now();
-
+      // GetOptions options = const GetOptions(source: Source.serverAndCache);
       QuerySnapshot productsSnapshot = await db
           .collection("STOCKS")
           .doc(routeId)
@@ -7221,7 +7233,9 @@ class DriverProvider with ChangeNotifier {
           switch (item.categoryName) {
             case "Pet Bottles":
               petBottles.add(item);
-              print(petBottles.map((e) => e.name,));
+              print(petBottles.map(
+                (e) => e.name,
+              ));
               break;
             case "Accessories":
               accessories.add(item);
@@ -7253,7 +7267,7 @@ class DriverProvider with ChangeNotifier {
         accessories: accessories,
         others: others,
         coupons: coupons,
-        serviceCoolers:serviceCoolers,
+        serviceCoolers: serviceCoolers,
         lastUpdated: lastUpdated,
       );
     } catch (e, stackTrace) {
@@ -7942,11 +7956,11 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<BuildingsData> fetchSharedPendingBuildings(
-      DateTime startDate,
-      DateTime endDate,
-      String routeNumber,
-      String regionId,
-      ) async {
+    DateTime startDate,
+    DateTime endDate,
+    String routeNumber,
+    String regionId,
+  ) async {
     isBuildingLoad = true;
     notifyListeners();
 
@@ -8021,7 +8035,8 @@ class DriverProvider with ChangeNotifier {
         return BuildingsData(buildings: {});
       }
 
-      print("📍 Processed ${buildingIds.length} buildings, ${sections.length} sections ${dsShareTypeMap}");
+      print(
+          "📍 Processed ${buildingIds.length} buildings, ${sections.length} sections ${dsShareTypeMap}");
 
       // ---------- LOAD PARTIAL ASSIGNMENT CUSTOMER IDs ----------
       for (var dsDoc in driverSalesSnapshot.docs) {
@@ -8058,7 +8073,6 @@ class DriverProvider with ChangeNotifier {
           data['id'] = doc.id;
           return data;
         }).toList();
-
       } else if (buildingIds.length <= 10) {
         final customerSnapshot = await db
             .collection('CUSTOMERS')
@@ -8077,11 +8091,11 @@ class DriverProvider with ChangeNotifier {
           final section = data["SECTION"]?.toString().trim() ?? "";
           return sections.isEmpty || sectionsSet.contains(section);
         }).toList();
-
       } else {
         List<Future<QuerySnapshot>> customerFutures = [];
         for (int i = 0; i < buildingIds.length; i += 10) {
-          final chunk = buildingIds.sublist(i, math.min(i + 10, buildingIds.length));
+          final chunk =
+              buildingIds.sublist(i, math.min(i + 10, buildingIds.length));
 
           customerFutures.add(db
               .collection('CUSTOMERS')
@@ -8142,10 +8156,11 @@ class DriverProvider with ChangeNotifier {
           } else {
             shareTypeByBuilding[buildingId] = shareType;
             selectedIdsByBuilding[buildingId] =
-            shareType == "PARTIAL" ? selectedIds : [];
+                shareType == "PARTIAL" ? selectedIds : [];
           }
 
-          print("🏢 Building $buildingId: ShareType=${shareTypeByBuilding[buildingId]}, SelectedIds=${selectedIdsByBuilding[buildingId]}");
+          print(
+              "🏢 Building $buildingId: ShareType=${shareTypeByBuilding[buildingId]}, SelectedIds=${selectedIdsByBuilding[buildingId]}");
         }
       }
 
@@ -8158,14 +8173,17 @@ class DriverProvider with ChangeNotifier {
 
       for (var customer in allCustomers) {
         final customerId = customer["CUSTOMER_ID"]?.toString().trim() ?? "";
-        final customerBuildingId = customer["BUILDING_ID"]?.toString().trim() ?? "";
+        final customerBuildingId =
+            customer["BUILDING_ID"]?.toString().trim() ?? "";
 
         if (customerId.isEmpty || customerBuildingId.isEmpty) continue;
         if (billedCustomerIds.contains(customerId)) continue;
         if (addedCustomerIds.contains(customerId)) continue;
 
-        final buildingShareType = shareTypeByBuilding[customerBuildingId] ?? "FULL";
-        final buildingSelectedIds = selectedIdsByBuilding[customerBuildingId] ?? [];
+        final buildingShareType =
+            shareTypeByBuilding[customerBuildingId] ?? "FULL";
+        final buildingSelectedIds =
+            selectedIdsByBuilding[customerBuildingId] ?? [];
 
         bool shouldAdd = false;
 
@@ -8471,24 +8489,27 @@ class DriverProvider with ChangeNotifier {
   }
 
   bool isBuildingExpanded(String buildingKey) {
-    return filterSharedBuildingsData?.buildings[buildingKey]?.isExpanded ?? false;
+    return filterSharedBuildingsData?.buildings[buildingKey]?.isExpanded ??
+        false;
   }
 
   void toggleBuilding(String buildingKey) {
     if (filterSharedBuildingsData == null) return;
 
-    final building = filterSharedBuildingsData!.buildings[buildingKey]; // ✅ now finds it
+    final building =
+        filterSharedBuildingsData!.buildings[buildingKey]; // ✅ now finds it
     if (building == null) return;
 
     final updatedBuilding = building.copyWith(isExpanded: !building.isExpanded);
 
-    final newBuildings = Map<String, Building>.from(filterSharedBuildingsData!.buildings);
+    final newBuildings =
+        Map<String, Building>.from(filterSharedBuildingsData!.buildings);
     newBuildings[buildingKey] = updatedBuilding;
-    filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: newBuildings);
+    filterSharedBuildingsData =
+        filterSharedBuildingsData!.copyWith(buildings: newBuildings);
 
     notifyListeners();
   }
-
 
 // ✅ Updated provider methods (just rename param for clarity)
   void toggleFloor(String buildingKey, String floorName) {
@@ -8507,16 +8528,19 @@ class DriverProvider with ChangeNotifier {
     updatedFloors[floorName] = updatedFloor;
 
     final updatedBuilding = building.copyWith(floors: updatedFloors);
-    final updatedBuildings = Map<String, Building>.from(filterSharedBuildingsData!.buildings);
+    final updatedBuildings =
+        Map<String, Building>.from(filterSharedBuildingsData!.buildings);
     updatedBuildings[buildingKey] = updatedBuilding;
 
-    filterSharedBuildingsData = filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
+    filterSharedBuildingsData =
+        filterSharedBuildingsData!.copyWith(buildings: updatedBuildings);
     notifyListeners();
   }
 
   bool isFloorExpanded(String buildingKey, String floorName) {
     return filterSharedBuildingsData
-        ?.buildings[buildingKey]?.floors[floorName]?.floorExpanded ?? false;
+            ?.buildings[buildingKey]?.floors[floorName]?.floorExpanded ??
+        false;
   }
 
   searchCustomerOrBuildingsFromShared(String searchQuery) {
@@ -9514,15 +9538,15 @@ class DriverProvider with ChangeNotifier {
   /// for salesMen replace clik time add the damage.........
 
   bool isReplacing = false;
-  Future<void> addReplacementDamageAdd(
-      {required int count,
-      required String ticketId,
-      required String routeNumber,
-      required String regionId,
-      required String routeId,
-      required Map<String, dynamic> customerData,
-      required BuildContext context,
-      }) async {
+  Future<void> addReplacementDamageAdd({
+    required int count,
+    required String ticketId,
+    required String routeNumber,
+    required String regionId,
+    required String routeId,
+    required Map<String, dynamic> customerData,
+    required BuildContext context,
+  }) async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9546,7 +9570,7 @@ class DriverProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE": count,
         "FILLED_FIVE_GALLON_BOTTLE_ID":
             fiveGallonList.isNotEmpty ? fiveGallonList.first.productId : '',
-        "CUSTOMER_DATA":customerData,
+        "CUSTOMER_DATA": customerData,
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
@@ -9564,15 +9588,15 @@ class DriverProvider with ChangeNotifier {
     }
   }
 
-  Future<void> addReplacementDamageAddExecutive(
-      {required int count,
-      required String ticketId,
-      required String routeNumber,
-      required String regionId,
-      required String staffId,
-      required BuildContext context,
-      required Map<String, dynamic> customerData,
-      }) async {
+  Future<void> addReplacementDamageAddExecutive({
+    required int count,
+    required String ticketId,
+    required String routeNumber,
+    required String regionId,
+    required String staffId,
+    required BuildContext context,
+    required Map<String, dynamic> customerData,
+  }) async {
     try {
       final salesManProvider =
           Provider.of<SalesManProvider>(context, listen: false);
@@ -9597,7 +9621,7 @@ class DriverProvider with ChangeNotifier {
         "FILLED_FIVE_GALLON_BOTTLE_ID": value.fiveGallonList.isNotEmpty
             ? value.fiveGallonList.first.productId
             : '',
-        "CUSTOMER_DATA":customerData,
+        "CUSTOMER_DATA": customerData,
       };
 
       await db.collection("MARK_DAMAGE").doc(id).set(damageData);
@@ -10244,6 +10268,11 @@ class DriverProvider with ChangeNotifier {
           .where("ADDED_BY_TYPE", isEqualTo: "Driver")
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        log("No damage data found for today.");
+        return;
+      }
 
       for (var doc in querySnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -11698,8 +11727,7 @@ class DriverProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentDriverId,
-  )
-  async {
+  ) async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -11773,7 +11801,7 @@ class DriverProvider with ChangeNotifier {
         stockBatch,
         cashierId,
         transfer.regionId!,
-         currentDriverId,
+        currentDriverId,
         transfer.coupons as List,
       );
 
@@ -11815,8 +11843,7 @@ class DriverProvider with ChangeNotifier {
     BuildContext context,
     TransferModel transfer,
     String currentDriverId,
-  )
-  async {
+  ) async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -11907,13 +11934,12 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> updateCashierStockForDriver(
-      WriteBatch batch,
-      String cashierId,
-      String regionId,
-      String driverId,
-      List coupons,
-      )
-  async {
+    WriteBatch batch,
+    String cashierId,
+    String regionId,
+    String driverId,
+    List coupons,
+  ) async {
     final receivedSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
@@ -11958,7 +11984,8 @@ class DriverProvider with ChangeNotifier {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          loadingSentTotals[couponId] = (loadingSentTotals[couponId] ?? 0) + quantity;
+          loadingSentTotals[couponId] =
+              (loadingSentTotals[couponId] ?? 0) + quantity;
         }
       }
     }
@@ -11969,15 +11996,16 @@ class DriverProvider with ChangeNotifier {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          unloadingReceivedTotals[couponId] = (unloadingReceivedTotals[couponId] ?? 0) + quantity;
+          unloadingReceivedTotals[couponId] =
+              (unloadingReceivedTotals[couponId] ?? 0) + quantity;
         }
       }
     }
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived       = receivedTotals[couponId] ?? 0;
-      int totalSent           = loadingSentTotals[couponId] ?? 0;
+      int totalReceived = receivedTotals[couponId] ?? 0;
+      int totalSent = loadingSentTotals[couponId] ?? 0;
       int totalUnloadReceived = unloadingReceivedTotals[couponId] ?? 0;
 
       int currentStock = totalReceived + totalUnloadReceived - totalSent;
@@ -12000,12 +12028,11 @@ class DriverProvider with ChangeNotifier {
   }
 
   Future<void> updateDriverStock(
-      WriteBatch batch,
-      String driverId,
-      String regionId,
-      List coupons,
-      ) async {
-
+    WriteBatch batch,
+    String driverId,
+    String regionId,
+    List coupons,
+  ) async {
     final loadingSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_STAFF_ID', isEqualTo: driverId)
@@ -12042,7 +12069,8 @@ class DriverProvider with ChangeNotifier {
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          unloadingTotals[couponId] = (unloadingTotals[couponId] ?? 0) + quantity;
+          unloadingTotals[couponId] =
+              (unloadingTotals[couponId] ?? 0) + quantity;
         }
       }
     }
@@ -12057,11 +12085,14 @@ class DriverProvider with ChangeNotifier {
     Map<String, int> soldTotals = {};
     for (var billDoc in billsSnapshot.docs) {
       Map<String, dynamic> billData = billDoc.data();
-      if (billData.containsKey('COUPON_DATA') && billData['COUPON_DATA'] != null) {
-        Map<String, dynamic> couponData = billData['COUPON_DATA'] as Map<String, dynamic>;
+      if (billData.containsKey('COUPON_DATA') &&
+          billData['COUPON_DATA'] != null) {
+        Map<String, dynamic> couponData =
+            billData['COUPON_DATA'] as Map<String, dynamic>;
         couponData.forEach((couponName, couponDetails) {
           if (couponDetails is Map) {
-            String couponId = couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+            String couponId =
+                couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
             int quantity = couponDetails['QUANTITY'] ?? 0;
             if (couponId.isNotEmpty && quantity > 0) {
               soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
@@ -12073,9 +12104,9 @@ class DriverProvider with ChangeNotifier {
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived  = receivedTotals[couponId] ?? 0;
-      int totalUnloaded  = unloadingTotals[couponId] ?? 0;
-      int totalSold      = soldTotals[couponId] ?? 0;
+      int totalReceived = receivedTotals[couponId] ?? 0;
+      int totalUnloaded = unloadingTotals[couponId] ?? 0;
+      int totalSold = soldTotals[couponId] ?? 0;
 
       // LOADING received - UNLOADING returned - SOLD
       int finalStock = totalReceived - totalUnloaded - totalSold;

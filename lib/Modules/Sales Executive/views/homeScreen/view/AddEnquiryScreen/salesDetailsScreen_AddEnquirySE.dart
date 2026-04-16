@@ -2722,6 +2722,13 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           fontSize: font11,
                                                         ),
                                                       ),
+                                                    const Spacer(),
+
+                                                    Text_Widget(
+                                                      text: "Stock: ${item.stock}",
+                                                      fontSize: font10,
+                                                      color: Colors.grey,
+                                                    ),
                                                   ],
                                                 ),
                                               ],
@@ -4376,6 +4383,19 @@ Widget buildPaymentCheckbox(BuildContext context, String paymentType) {
             onChanged: (bool? value) {
               if (paymentType == 'Coupon') provider.clearSelectedCouponsList();
               provider.setSelectedPaymentType(paymentType);
+              if (!value! && provider.salesPaymentType.length > 1) {
+                provider.checkGrandTotalAmount(
+                  paymentType,
+                  context,
+                );
+              }
+              if (paymentType == 'Coupon') {
+                provider.calculateOrderTotal(context);
+                provider.checkGrandTotalAmount(
+                  paymentType,
+                  context,
+                );
+              }
             },
           ),
         ),

@@ -15,9 +15,276 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'otpScreen.dart';
 
 class Getotpscreen extends StatelessWidget {
+  Getotpscreen({
+    super.key,
+  });
 
-   Getotpscreen({super.key,});
+  final formKey = GlobalKey<FormState>();
 
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Container(
+            height: height,
+            width: width,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/CustomerApp/Register.png'),
+                fit: BoxFit.fill,
+              ),
+            ),
+            child: Form(
+              key: formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  sizedBoxHT45,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // InkWell(
+                      //   onTap: () {
+                      //     finish(context);
+                      //   },
+                      //   child: Container(
+                      //     padding: const EdgeInsets.all(8),
+                      //     decoration: const BoxDecoration(
+                      //         shape: BoxShape.circle, color: clFFFFFF),
+                      //     child: const Icon(
+                      //       Icons.arrow_back_ios_new,
+                      //       size: 18,
+                      //       color: cl000000,
+                      //     ),
+                      //   ),
+                      // ),
+                      Image.asset(
+                          "assets/CustomerApp/customerAppHomeTopRiviereIcon.png",
+                          height: 21),
+                      const SizedBox(),
+                    ],
+                  ),
+                  sizedBoxHT25,
+                  Text(
+                    'Login',
+                    style: GoogleFonts.poppins(
+                      fontSize: 24,
+                      fontWeight: wt700,
+                      color: black0000,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Enter your details to proceed',
+                    style: GoogleFonts.poppins(
+                      fontSize: font14,
+                      color: grey9B9B,
+                      fontWeight: wt400,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const _FieldLabel(label: 'Phone Number', required: false),
+                  const SizedBox(height: 6),
+                  Consumer<LoginProvider>(builder: (context, value, child) {
+                    return _OutlinedTextField(
+                      controller: value.mobileNumberController,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(10),
+                      ],
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your phone number';
+                        } else if (value.length != 10) {
+                          return 'Phone number must be 10 digits long';
+                        }
+                        return null;
+                      },
+                    );
+                  }),
+                  const SizedBox(height: 28),
+                  Consumer<LoginProvider>(builder: (context, value, child) {
+                    return value.showLoading
+                        ? const Center(
+                            child: CircularProgressIndicator(color: blue2C3F))
+                        : SizedBox(
+                            width: double.infinity,
+                            height: 52,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                if (value.showLoading) {
+                                  return;
+                                }
+                                if (formKey.currentState!.validate()) {
+                                  value.getOtpApi(
+                                      value.mobileNumberController.text,
+                                      '',
+                                      '',
+                                      context);
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: blue2C3F,
+                                foregroundColor: whiteFFFF,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                'Get OTP',
+                                style: GoogleFonts.poppins(
+                                  fontSize: font16,
+                                  fontWeight: wt600,
+                                  color: whiteFFFF,
+                                ),
+                              ),
+                            ),
+                          );
+                  }),
+                  const SizedBox(height: 20),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'Are you new user? ',
+                              style: GoogleFonts.poppins(
+                                fontSize: font14,
+                                color: grey9B9B,
+                                fontWeight: wt400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          callNext(RegistrationscreenForCA(), context);
+                        },
+                        child: Text(
+                          'Register',
+                          style: GoogleFonts.poppins(
+                            fontSize: font14,
+                            fontWeight: wt600,
+                            color: blue2C3F,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  final String label;
+  final bool required;
+
+  const _FieldLabel({required this.label, this.required = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return RichText(
+      text: TextSpan(
+        children: [
+          TextSpan(
+            text: label,
+            style: GoogleFonts.poppins(
+              fontSize: font14,
+              fontWeight: wt400,
+              color: const Color(0xff6D6D6D),
+            ),
+          ),
+          if (required)
+            TextSpan(
+              text: ' *',
+              style: GoogleFonts.poppins(
+                fontSize: font14,
+                fontWeight: wt400,
+                color: Colors.red,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OutlinedTextField extends StatelessWidget {
+  final TextEditingController? controller;
+  final TextInputType? keyboardType;
+  final List<TextInputFormatter>? inputFormatters;
+  final String? Function(String?)? validator;
+  final ValueChanged<String>? onChanged;
+  final String? hintText;
+
+  const _OutlinedTextField({
+    this.controller,
+    this.keyboardType,
+    this.inputFormatters,
+    this.validator,
+    this.onChanged,
+    this.hintText,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      keyboardType: keyboardType ?? TextInputType.text,
+      inputFormatters: inputFormatters,
+      validator: validator,
+      onChanged: onChanged,
+      style: GoogleFonts.poppins(
+        fontSize: font14,
+        color: black0000,
+        fontWeight: wt400,
+      ),
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: GoogleFonts.poppins(
+          fontSize: font14,
+          color: grey9B9B,
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        filled: true,
+        fillColor: whiteFFFF,
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xffE7E7E7), width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Color(0xffE7E7E7), width: 1.2),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: const BorderSide(color: Colors.red, width: 1.2),
+        ),
+      ),
+    );
+  }
+}
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -177,7 +444,7 @@ class Getotpscreen extends StatelessWidget {
       ),
     );
   }
-}
+
 
 class CustomTextFormField_Widget extends StatelessWidget {
   final TextEditingController? controller;

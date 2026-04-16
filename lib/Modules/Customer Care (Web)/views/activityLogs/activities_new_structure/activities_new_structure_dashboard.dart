@@ -576,7 +576,7 @@ class TopHeader extends StatelessWidget {
                                 value: carePro.selectedWeek ?? "Select Week",
                                 onChanged: (value) {
                                   carePro.selectCusWeekDate(value);
-                                  carePro.weekClear();
+                                  // carePro.weekClear();
                                 },
                                 buttonStyleData: ButtonStyleData(width: width / 8),
                                 dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
@@ -710,6 +710,7 @@ class TopHeader extends StatelessWidget {
 
                               // sizedBoxWT5,
                               buildDropdownField(
+                                isSearchable: true,
                                 'Select region',
                                 carePro.activityRegionList.map((e) => e.regionName).toList(),
                                 carePro.selectedActivityRegion,
@@ -802,20 +803,20 @@ class TopHeader extends StatelessWidget {
                               const SizedBox(width: 10),
 
                               // Agent Filter
-                              buildDropdownFieldService(
-                                label: 'Agent',
-                                items: ['Agent'] + carePro.agentsList.map((agent) => agent.agentName).toList(),
-                                selectedValueNotifier: ValueNotifier<String>(
-                                  carePro.selectedAgentFilter ?? 'Agent',
-                                ),
-                                onChanged: (String? value) {
-                                  carePro.setAgentFilter(value == 'Agent' ? null : value);
-                                },
-                                width: 140,
-                                height: 40,
-                                fontSize: width / 125,
-                                iconSize: 16,
-                              ),
+                              // buildDropdownFieldService(
+                              //   label: 'Agent',
+                              //   items: ['Agent'] + carePro.agentsList.map((agent) => agent.agentName).toList(),
+                              //   selectedValueNotifier: ValueNotifier<String>(
+                              //     carePro.selectedAgentFilter ?? 'Agent',
+                              //   ),
+                              //   onChanged: (String? value) {
+                              //     carePro.setAgentFilter(value == 'Agent' ? null : value);
+                              //   },
+                              //   width: 140,
+                              //   height: 40,
+                              //   fontSize: width / 125,
+                              //   iconSize: 16,
+                              // ),
                             ],
                           ),
                         ],

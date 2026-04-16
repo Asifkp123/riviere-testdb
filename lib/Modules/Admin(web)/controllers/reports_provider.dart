@@ -24,14 +24,14 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import 'package:excel/excel.dart' as excelLib;
+
 class ReportsProvider with ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
+  ///
+  ///
 
-///
-///
-
-///missing adjustment report section
+  ///missing adjustment report section
 
   String _selectedRouteNoForReport = 'Route';
 
@@ -41,30 +41,33 @@ class ReportsProvider with ChangeNotifier {
     _selectedRouteNoForReport = route;
     notifyListeners();
   }
+
   String selectProduct = '';
   void setSelectedProduct(String route) {
     selectProduct = route;
     notifyListeners();
   }
-  String selectedMissingAdjustFilter='';
+
+  String selectedMissingAdjustFilter = '';
 
   void setSelectedMissingAdjustFilter(String filter) {
     selectedMissingAdjustFilter = filter;
     notifyListeners();
   }
+
   static final SearchClient _missingAdjustmentClient = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: 'a4a74ccf07dedd80cf6644c1bea31f34',
   );
 
-  int missingAdjustmentPageSize = 10;
+  int missingAdjustmentPageSize = 50;
   int missingAdjustmentCurrentPageIndex = 0;
   int missingAdjustmentTotalPages = 0;
   int missingAdjustmentDocCount = 0;
   bool isUsingMissingAdjustmentAlgolia = false;
   bool isLoadingMissingAdjustment = false;
-TextEditingController missingAdjustSearchController=TextEditingController();
-TextEditingController quantityController=TextEditingController();
+  TextEditingController missingAdjustSearchController = TextEditingController();
+  TextEditingController quantityController = TextEditingController();
   List<MissingAdjustmentModel> missingAdjustmentList = [];
   List<MissingAdjustmentModel> filterMissingAdjustmentList = [];
 
@@ -79,7 +82,6 @@ TextEditingController quantityController=TextEditingController();
     String? approvalStatus,
     DateTime? fromDate,
     DateTime? toDate,
-
   }) {
     return [
       queryText,
@@ -95,7 +97,8 @@ TextEditingController quantityController=TextEditingController();
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
-  void _processFetchedDataForMissingAdjustment(List<MissingAdjustmentModel> results) {
+  void _processFetchedDataForMissingAdjustment(
+      List<MissingAdjustmentModel> results) {
     missingAdjustmentList = results;
     filterMissingAdjustmentList = List<MissingAdjustmentModel>.from(results);
     notifyListeners();
@@ -103,9 +106,9 @@ TextEditingController quantityController=TextEditingController();
 
 // New method to assign serial numbers based on actual document count
   void assignMissingAdjustmentSerialNumbers(
-      List<MissingAdjustmentModel> list, {
-        int start = 1,
-      }) {
+    List<MissingAdjustmentModel> list, {
+    int start = 1,
+  }) {
     int serialCounter = start;
 
     for (var report in list) {
@@ -113,6 +116,7 @@ TextEditingController quantityController=TextEditingController();
       serialCounter++;
     }
   }
+
   Future<void> fetchInitialMissingAdjustment({
     String? queryText,
     String? regionQuery,
@@ -138,8 +142,8 @@ TextEditingController quantityController=TextEditingController();
           productCategory: productCategory,
           quantity: quantity,
           staff: staff,
-          approvalStatus: '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")'
-      );
+          approvalStatus:
+              '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")');
 
       if (!hasFilters) {
         isUsingMissingAdjustmentAlgolia = false;
@@ -162,7 +166,8 @@ TextEditingController quantityController=TextEditingController();
           productCategory: productCategory,
           quantity: quantity,
           staff: staff,
-          approvalStatus: '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
+          approvalStatus:
+              '(APPROVAL_STATUS:"APPROVED" OR APPROVAL_STATUS:"REJECT")',
           page: 0,
         );
 
@@ -176,17 +181,17 @@ TextEditingController quantityController=TextEditingController();
   }
 
   Future<void> fetchMissingAdjustmentAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-        String? productCategory,
-        String? quantity,
-        String? staff,
-        String? status,
-      }) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? productCategory,
+    String? quantity,
+    String? staff,
+    String? status,
+  }) async {
     if (!isUsingMissingAdjustmentAlgolia) return;
     if (pageIndex < 0 || pageIndex >= missingAdjustmentTotalPages) return;
 
@@ -216,7 +221,6 @@ TextEditingController quantityController=TextEditingController();
     }
   }
 
-
   Future<List<MissingAdjustmentModel>> searchAllMissingAdjustments({
     String? queryText,
     String? regionQuery,
@@ -238,9 +242,13 @@ TextEditingController quantityController=TextEditingController();
       }
 
       final filterableFields = <String, dynamic>{
-        'REGION_NAME': (regionQuery != null && regionQuery != "Region") ? regionQuery : null,
-        'ROUTE_NUMBER': (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
-        'ADDED_BY_NAME': (staff != null && staff != "Staff Name") ? staff : null,
+        'REGION_NAME': (regionQuery != null && regionQuery != "Region")
+            ? regionQuery
+            : null,
+        'ROUTE_NUMBER':
+            (routeQuery != null && routeQuery != "Route") ? routeQuery : null,
+        'ADDED_BY_NAME':
+            (staff != null && staff != "Staff Name") ? staff : null,
       };
 
       if (fromDate != null && toDate != null) {
@@ -273,16 +281,19 @@ TextEditingController quantityController=TextEditingController();
       final filters = filtersList.join(' AND ');
 
       if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
-        debugPrint("⚠️ No filters and no queryText — skipping Missing Adjustment Algolia request.");
+        debugPrint(
+            "⚠️ No filters and no queryText — skipping Missing Adjustment Algolia request.");
         return [];
       }
 
-      debugPrint("📌 Final Filters sent to Missing Adjustment Algolia: $filters");
+      debugPrint(
+          "📌 Final Filters sent to Missing Adjustment Algolia: $filters");
 
       final searchParams = SearchForHits(
         indexName: 'missing adjustment report search',
         query: queryText?.trim() ?? "",
-        hitsPerPage: 1000, // fetch enough to calculate total customers with COUPON_DATA
+        hitsPerPage:
+            1000, // fetch enough to calculate total customers with COUPON_DATA
         page: 0,
         filters: filters,
       );
@@ -301,7 +312,6 @@ TextEditingController quantityController=TextEditingController();
 
         if (mapped['OTHER_PRODUCTS'] != null &&
             mapped['OTHER_PRODUCTS'].isNotEmpty) {
-
           rawList.add(
             MissingAdjustmentModel.fromMap(mapped),
           );
@@ -315,7 +325,7 @@ TextEditingController quantityController=TextEditingController();
           (missingAdjustmentDocCount / missingAdjustmentPageSize).ceil();
       final startIndex = page * missingAdjustmentPageSize;
       final endIndex =
-      ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
+          ((page + 1) * missingAdjustmentPageSize).clamp(0, rawList.length);
       final pageCustomerIds = uniqueShortageIds.sublist(
           startIndex.clamp(0, uniqueShortageIds.length),
           endIndex.clamp(0, uniqueShortageIds.length));
@@ -352,8 +362,6 @@ TextEditingController quantityController=TextEditingController();
     }
   }
 
-
-
   void refreshMissingAdjustmentReport(AdminProvider adminPro) {
     _selectedRouteNoForReport = '';
     selectedMissingAdjustFilter = '';
@@ -373,6 +381,7 @@ TextEditingController quantityController=TextEditingController();
     isUsingMissingAdjustmentAlgolia = false;
     notifyListeners();
   }
+
   void refreshMissingAdjustmentReportBM(BranchManagerProvider adminPro) {
     _selectedRouteNoForReport = '';
     selectedMissingAdjustFilter = '';
@@ -392,13 +401,14 @@ TextEditingController quantityController=TextEditingController();
     isUsingMissingAdjustmentAlgolia = false;
     notifyListeners();
   }
-/// coupon customers report section
+
+  /// coupon customers report section
 
   static final SearchClient _couponCustomerClient = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
   );
-  int couponCustomerPageSize = 10;
+  int couponCustomerPageSize = 100;
   int couponCustomerCurrentPageIndex = 0;
   int couponCustomerTotalPages = 0;
   int couponCustomerDocCount = 0;
@@ -406,11 +416,11 @@ TextEditingController quantityController=TextEditingController();
   bool isUsingCouponCustomerAlgolia = false;
   bool isLoadingCouponCustomer = false;
 
-  TextEditingController couponCustomerSearchController = TextEditingController();
+  TextEditingController couponCustomerSearchController =
+      TextEditingController();
 
   List<CouponCustomersModel> couponCustomerList = [];
   List<CouponCustomersModel> filterCouponCustomerList = [];
-
 
   bool hasCouponCustomerActiveFilters({
     String? queryText,
@@ -430,7 +440,6 @@ TextEditingController quantityController=TextEditingController();
 
   void _processFetchedDataForCouponCustomers(
       List<CouponCustomersModel> results) {
-
     final Map<String, List<CouponCustomersModel>> customerMap = {};
 
     // 1️⃣ Group by customerId
@@ -468,7 +477,6 @@ TextEditingController quantityController=TextEditingController();
 
     notifyListeners();
   }
-
 
   Future<void> fetchInitialCouponCustomers({
     String? queryText,
@@ -518,13 +526,13 @@ TextEditingController quantityController=TextEditingController();
   }
 
   Future<void> fetchCouponCustomerAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingCouponCustomerAlgolia) return;
     if (pageIndex < 0 || pageIndex >= couponCustomerTotalPages) return;
 
@@ -560,10 +568,14 @@ TextEditingController quantityController=TextEditingController();
     try {
       List<String> filtersList = [];
 
-      if (regionQuery != null && regionQuery != "Region" && regionQuery.isNotEmpty) {
+      if (regionQuery != null &&
+          regionQuery != "Region" &&
+          regionQuery.isNotEmpty) {
         filtersList.add('REGION:"$regionQuery"');
       }
-      if (routeQuery != null && routeQuery != "Route" && routeQuery.isNotEmpty) {
+      if (routeQuery != null &&
+          routeQuery != "Route" &&
+          routeQuery.isNotEmpty) {
         filtersList.add('ROUTE_NUMBER:"$routeQuery"');
       }
 
@@ -576,14 +588,16 @@ TextEditingController quantityController=TextEditingController();
       final filters = filtersList.join(' AND ');
 
       if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
-        debugPrint("⚠️ No filters and no queryText — skipping Algolia request.");
+        debugPrint(
+            "⚠️ No filters and no queryText — skipping Algolia request.");
         return [];
       }
 
       final searchParams = SearchForHits(
         indexName: 'bills filter',
         query: queryText?.trim() ?? "",
-        hitsPerPage: 1000, // fetch enough to calculate total customers with COUPON_DATA
+        hitsPerPage:
+            1000, // fetch enough to calculate total customers with COUPON_DATA
         page: 0,
         filters: filters,
       );
@@ -615,7 +629,7 @@ TextEditingController quantityController=TextEditingController();
       // Page-wise selection
       final startIndex = page * couponCustomerPageSize;
       final endIndex =
-      ((page + 1) * couponCustomerPageSize).clamp(0, rawList.length);
+          ((page + 1) * couponCustomerPageSize).clamp(0, rawList.length);
 
       final pageCustomerIds = uniqueCustomerIds.sublist(
           startIndex.clamp(0, uniqueCustomerIds.length),
@@ -649,9 +663,6 @@ TextEditingController quantityController=TextEditingController();
     }
   }
 
-
-
-
   void refreshCouponCustomerReport(AdminProvider adminPro) {
     _selectedRouteNoForReport = '';
     selectedMissingAdjustFilter = '';
@@ -668,6 +679,7 @@ TextEditingController quantityController=TextEditingController();
     isUsingCouponCustomerAlgolia = false;
     notifyListeners();
   }
+
   void refreshCouponCustomerReportBM(BranchManagerProvider adminPro) {
     _selectedRouteNoForReport = '';
     selectedMissingAdjustFilter = '';
@@ -685,12 +697,11 @@ TextEditingController quantityController=TextEditingController();
     notifyListeners();
   }
 
-
   bool _isDownloadingCustomerCsv = false;
 
   Future<void> downloadFilteredCustomerConsumptionAsCsvWeb(
-      List<CouponCustomersModel> filterCouponCustomerList,
-      ) async {
+    List<CouponCustomersModel> filterCouponCustomerList,
+  ) async {
     if (_isDownloadingCustomerCsv) {
       debugPrint('⏳ Download already in progress...');
       return;
@@ -718,7 +729,8 @@ TextEditingController quantityController=TextEditingController();
       // Utility to escape CSV fields (wrap in quotes if needed and escape internal quotes)
       String escapeCsvField(String? v) {
         if (v == null) return '';
-        final needsQuotes = v.contains(',') || v.contains('\n') || v.contains('"');
+        final needsQuotes =
+            v.contains(',') || v.contains('\n') || v.contains('"');
         var escaped = v.replaceAll('"', '""');
         return needsQuotes ? '"$escaped"' : escaped;
       }
@@ -728,7 +740,8 @@ TextEditingController quantityController=TextEditingController();
 
       // Title row (optional)
       buffer.writeln('Customer Consumption Report');
-      buffer.writeln('Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}');
+      buffer
+          .writeln('Date: ${DateFormat('dd/MM/yyyy').format(DateTime.now())}');
       buffer.writeln(); // empty row
 
       // Header row
@@ -779,22 +792,17 @@ TextEditingController quantityController=TextEditingController();
     }
   }
 
-
-
-
-
-
   ///date filter
   DateTime? fromDate;
   DateTime? toDate;
 
   /// Helper to show a date picker
   Future<DateTime?> pickDate(
-      BuildContext context, {
-        required DateTime initialDate,
-        DateTime? firstDate,
-        DateTime? lastDate,
-      }) async {
+    BuildContext context, {
+    required DateTime initialDate,
+    DateTime? firstDate,
+    DateTime? lastDate,
+  }) async {
     return await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -813,10 +821,9 @@ TextEditingController quantityController=TextEditingController();
     if (picked == null) return;
 
     final normalizedFrom =
-    DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
+        DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
 
-    if (toDate != null &&
-        normalizedFrom.isAfter(toDate!)) {
+    if (toDate != null && normalizedFrom.isAfter(toDate!)) {
       _showError(context, 'From date cannot be after To date');
       return;
     }
@@ -834,10 +841,9 @@ TextEditingController quantityController=TextEditingController();
     if (picked == null) return;
 
     final normalizedTo =
-    DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
+        DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
 
-    if (fromDate != null &&
-        normalizedTo.isBefore(fromDate!)) {
+    if (fromDate != null && normalizedTo.isBefore(fromDate!)) {
       _showError(context, 'To date cannot be before From date');
       return;
     }
@@ -852,24 +858,22 @@ TextEditingController quantityController=TextEditingController();
       SnackBar(content: Text(message)),
     );
   }
+
   Future<void> downloadFilteredMissingAdjustmentAsExcelWeb(
-      List<MissingAdjustmentModel> missingList,
-      DateTime? fromMissingDate,
-      DateTime? toMissingDate,
-      ) async {
+    List<MissingAdjustmentModel> missingList,
+    DateTime? fromMissingDate,
+    DateTime? toMissingDate,
+  ) async {
     final excel = Excel.createExcel();
     final sheet = excel['Sheet1'];
 
     // 🧾 Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Missing Adjustment Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Missing Adjustment Report';
 
     // 📅 Date Range
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromMissingDate != null && toMissingDate != null ? '${DateFormat('dd/MM/yyyy').format(fromMissingDate)} - ${DateFormat('dd/MM/yyyy').format(toMissingDate)}' : '-'}';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value =
+        'Date Range: ${fromMissingDate != null && toMissingDate != null ? '${DateFormat('dd/MM/yyyy').format(fromMissingDate)} - ${DateFormat('dd/MM/yyyy').format(toMissingDate)}' : '-'}';
 
     // 🏷️ Headers
     final headers = [
@@ -919,8 +923,7 @@ TextEditingController quantityController=TextEditingController();
             .value = missing.routeNumbers.join(', ');
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-            .value =
-            DateFormat('dd/MM/yyyy hh:mm a').format(missing.addedDate);
+            .value = DateFormat('dd/MM/yyyy hh:mm a').format(missing.addedDate);
         sheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
             .value = missing.addedByName;
@@ -955,8 +958,9 @@ TextEditingController quantityController=TextEditingController();
               .value = missing.routeNumbers.join(', ');
           sheet
               .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-              .value =
-              DateFormat('dd/MM/yyyy hh:mm a').format(missing.addedDate);
+              .value = DateFormat(
+                  'dd/MM/yyyy hh:mm a')
+              .format(missing.addedDate);
           sheet
               .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
               .value = missing.addedByName;
@@ -1002,15 +1006,16 @@ TextEditingController quantityController=TextEditingController();
       debugPrint('❌ Error generating Excel: $e');
     }
   }
-///
-///lost adjustment report
+
+  ///
+  ///lost adjustment report
   TextEditingController lostAdjustmentSearchController =
-  TextEditingController();
+      TextEditingController();
 
   List<LostAdjustmentCustomerReportModel> lostAdjustmentReportList = [];
   List<LostAdjustmentCustomerReportModel> filteredLostAdjustmentReportList = [];
 
-  int lostAdjustmentPageSize = 10;
+  int lostAdjustmentPageSize = 100;
   int lostAdjustmentCurrentPageIndex = 0;
   int lostAdjustmentTotalPages = 0;
   int lostAdjustmentDocCount = 0;
@@ -1019,9 +1024,7 @@ TextEditingController quantityController=TextEditingController();
   bool isLoadingLostAdjustment = false;
 
   static final SearchClient _lostAdjustmentClient = SearchClient(
-    appId: 'Z1LKBOALVV',
-    apiKey:  'a636b6e723c7180ead590d0fc1ef3bc9'
-  );
+      appId: 'Z1LKBOALVV', apiKey: 'a636b6e723c7180ead590d0fc1ef3bc9');
 
   bool hasLostAdjustmentActiveFilters({
     String? queryText,
@@ -1044,12 +1047,14 @@ TextEditingController quantityController=TextEditingController();
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
   void assignLostSerialNumbers(List<LostAdjustmentCustomerReportModel> list,
       {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNo = start + i;
     }
   }
+
   Future<List<LostAdjustmentCustomerReportModel>> searchLostAdjustment({
     String? queryText,
     String? regionQuery,
@@ -1061,112 +1066,110 @@ TextEditingController quantityController=TextEditingController();
     DateTime? toDate,
     int page = 0,
   }) async {
-try{
-    debugPrint('🔍 ===== searchLostAdjustment START =====');
-    final filterableFields = <String, dynamic?>{
-      'FROM':"LOST_ADJUSTMENT",
-      'CALLED_STATUS': "Completed",
-      'CALL_TYPE': "LostAdjustment",
-      'REGION': (regionQuery != null && regionQuery != "Region")
-          ? regionQuery
-          : null,
-      'CUSTOMER_CATEGORY':
-      (customerTypeQuery != null && customerTypeQuery != "Customer Type")
-          ? customerTypeQuery
-          : null,
-      'ROUTE': (routeNumber != null &&
-          routeNumber.trim().isNotEmpty &&
-          routeNumber != "Route")
-          ? routeNumber
-          : null,
-      'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
-          ? null
-          : deliveryDay,
-      // Sales Executive or Sales Man merged logic
-      'ADDED_BY_NAME': (() {
-        if (staff != null &&
-            staff != "Staff" &&
-            staff.trim().isNotEmpty) {
-          return staff;
+    try {
+      debugPrint('🔍 ===== searchLostAdjustment START =====');
+      final filterableFields = <String, dynamic?>{
+        'FROM': "LOST_ADJUSTMENT",
+        'CALLED_STATUS': "Completed",
+        'CALL_TYPE': "LostAdjustment",
+        'REGION': (regionQuery != null && regionQuery != "Region")
+            ? regionQuery
+            : null,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery != null && customerTypeQuery != "Customer Type")
+                ? customerTypeQuery
+                : null,
+        'ROUTE': (routeNumber != null &&
+                routeNumber.trim().isNotEmpty &&
+                routeNumber != "Route")
+            ? routeNumber
+            : null,
+        'DELIVERY_DAY': (deliveryDay == null || deliveryDay == "Service Day")
+            ? null
+            : deliveryDay,
+        // Sales Executive or Sales Man merged logic
+        'ADDED_BY_NAME': (() {
+          if (staff != null && staff != "Staff" && staff.trim().isNotEmpty) {
+            return staff;
+          }
+          return null;
+        })(),
+      };
+
+      List<String> filtersList = [];
+      filterableFields.forEach((key, value) {
+        if (value != null && value.trim().isNotEmpty) {
+          filtersList.add('$key:"$value"');
         }
-        return null;
-      })(),
-    };
-
-    List<String> filtersList = [];
-    filterableFields.forEach((key, value) {
-      if (value != null && value.trim().isNotEmpty) {
-        filtersList.add('$key:"$value"');
+      });
+      if (fromDate != null && toDate != null) {
+        final from = fromDate.millisecondsSinceEpoch;
+        final to = toDate.millisecondsSinceEpoch;
+        filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
       }
-    });
-    if (fromDate != null && toDate != null) {
-      final from = fromDate.millisecondsSinceEpoch;
-      final to = toDate.millisecondsSinceEpoch;
-      filtersList.add('CREATED_AT >= $from AND CREATED_AT <= $to');
-    }
-    final filters = filtersList.join(' AND ');
+      final filters = filtersList.join(' AND ');
 
-    if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
-      print(
-          "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
+      if (filters.isEmpty && (queryText == null || queryText.trim().isEmpty)) {
+        print(
+            "⚠️ No filters and no queryText — skipping Algolia shifted customers request.");
+        return [];
+      }
+
+      print("📌 Final Filters sent to shifted customers Algolia: $filters");
+      debugPrint(filters);
+
+      final params = SearchForHits(
+        indexName: 'shifted customer report search',
+        query: queryText?.trim() ?? '',
+        hitsPerPage: lostAdjustmentPageSize,
+        page: page,
+        filters: filters,
+      );
+
+      final response = await _lostAdjustmentClient.search(
+        searchMethodParams: SearchMethodParams(requests: [params]),
+      );
+
+      final result = response.results.first;
+      final hits = result['hits'] as List;
+
+      lostAdjustmentDocCount = result['nbHits'];
+      lostAdjustmentTotalPages = result['nbPages'];
+      lostAdjustmentCurrentPageIndex = result['page'];
+      // 🔥 FILTER ONLY DOCUMENTS THAT HAVE LOST_PRODUCTS_NOT_GIVEN MAP
+      final filteredHits = hits.where((hit) {
+        final map = Map<String, dynamic>.from(hit as Map);
+
+        if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) {
+          return false;
+        }
+
+        final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
+
+        if (lostMap == null) return false;
+
+        if (lostMap is Map && lostMap.isEmpty) return false;
+
+        return true;
+      }).toList();
+
+      /// 🔥 Convert to Model
+      return filteredHits
+          .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
+                Map<String, dynamic>.from(hit as Map),
+              ))
+          .toList();
+    } catch (e, st) {
+      print("❌ Algolia ShiftedCustomer search error: $e\n$st");
       return [];
     }
-
-    print("📌 Final Filters sent to shifted customers Algolia: $filters");
-    debugPrint(filters);
-
-    final params = SearchForHits(
-      indexName: 'shifted customer report search',
-      query: queryText?.trim() ?? '',
-      hitsPerPage: lostAdjustmentPageSize,
-      page: page,
-      filters: filters,
-    );
-
-    final response = await _lostAdjustmentClient.search(
-      searchMethodParams: SearchMethodParams(requests: [params]),
-    );
-
-    final result = response.results.first;
-    final hits = result['hits'] as List;
-
-    lostAdjustmentDocCount = result['nbHits'];
-    lostAdjustmentTotalPages = result['nbPages'];
-    lostAdjustmentCurrentPageIndex = result['page'];
-    // 🔥 FILTER ONLY DOCUMENTS THAT HAVE LOST_PRODUCTS_NOT_GIVEN MAP
-    final filteredHits = hits.where((hit) {
-      final map = Map<String, dynamic>.from(hit as Map);
-
-      if (!map.containsKey('LOST_PRODUCTS_NOT_GIVEN')) {
-        return false;
-      }
-
-      final lostMap = map['LOST_PRODUCTS_NOT_GIVEN'];
-
-      if (lostMap == null) return false;
-
-      if (lostMap is Map && lostMap.isEmpty) return false;
-
-      return true;
-    }).toList();
-
-    /// 🔥 Convert to Model
-    return filteredHits
-        .map((hit) => LostAdjustmentCustomerReportModel.fromMap(
-      Map<String, dynamic>.from(hit as Map),
-    ))
-        .toList();
-} catch (e, st) {
-  print("❌ Algolia ShiftedCustomer search error: $e\n$st");
-  return [];
-}
   }
 
   void _processFetchedDataForLostAdjustment(
       List<LostAdjustmentCustomerReportModel> results) {
     lostAdjustmentReportList = results;
     filteredLostAdjustmentReportList =
-    List<LostAdjustmentCustomerReportModel>.from(results);
+        List<LostAdjustmentCustomerReportModel>.from(results);
     notifyListeners();
   }
 
@@ -1182,87 +1185,86 @@ try{
   }) async {
     isLoadingLostAdjustment = true;
     notifyListeners();
-    try{
-    final hasFilters = hasLostAdjustmentActiveFilters(
-      queryText: queryText,
-      regionQuery: regionQuery,
-      deliveryDay: deliveryDay,
-      staff: staff,
-      customerTypeQuery: customerTypeQuery,
-      routeNumber: routeNumber,
-      fromDate: fromDate,
-      toDate: toDate,
-    );
-    if (!hasFilters) {
-      isUsingLostAdjustmentAlgolia = false;
-      lostAdjustmentReportList.clear();
-      filteredLostAdjustmentReportList.clear();
-      lostAdjustmentCurrentPageIndex = 0;
-      lostAdjustmentTotalPages = 0;
-      lostAdjustmentDocCount = 0;
-    } else {
-      isUsingLostAdjustmentAlgolia = true;
-      lostAdjustmentCurrentPageIndex = 0;
-      final results = await searchLostAdjustment(
-        staff: staff,
-        deliveryDay: deliveryDay,
+    try {
+      final hasFilters = hasLostAdjustmentActiveFilters(
         queryText: queryText,
         regionQuery: regionQuery,
+        deliveryDay: deliveryDay,
+        staff: staff,
         customerTypeQuery: customerTypeQuery,
         routeNumber: routeNumber,
         fromDate: fromDate,
         toDate: toDate,
-        page: 0,
       );
-      assignLostSerialNumbers(results,
-          start:
-          lostAdjustmentCurrentPageIndex * lostAdjustmentPageSize + 1);
-      _processFetchedDataForLostAdjustment(results);
-    }
+      if (!hasFilters) {
+        isUsingLostAdjustmentAlgolia = false;
+        lostAdjustmentReportList.clear();
+        filteredLostAdjustmentReportList.clear();
+        lostAdjustmentCurrentPageIndex = 0;
+        lostAdjustmentTotalPages = 0;
+        lostAdjustmentDocCount = 0;
+      } else {
+        isUsingLostAdjustmentAlgolia = true;
+        lostAdjustmentCurrentPageIndex = 0;
+        final results = await searchLostAdjustment(
+          staff: staff,
+          deliveryDay: deliveryDay,
+          queryText: queryText,
+          regionQuery: regionQuery,
+          customerTypeQuery: customerTypeQuery,
+          routeNumber: routeNumber,
+          fromDate: fromDate,
+          toDate: toDate,
+          page: 0,
+        );
+        assignLostSerialNumbers(results,
+            start: lostAdjustmentCurrentPageIndex * lostAdjustmentPageSize + 1);
+        _processFetchedDataForLostAdjustment(results);
+      }
     } finally {
       isLoadingLostAdjustment = false;
       notifyListeners();
     }
   }
+
   Future<void> fetchLostAdjustmentReportAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? customerTypeQuery,
-        String? routeNumber,
-        String? deliveryDay,
-        String? staff,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    String? deliveryDay,
+    String? staff,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingLostAdjustmentAlgolia) return;
     if (pageIndex < 0 || pageIndex >= lostAdjustmentTotalPages) return;
 
     isLoadingLostAdjustment = true;
     notifyListeners();
     try {
-    final results = await searchLostAdjustment(
-      page: pageIndex,
-      queryText: queryText,
-      staff: staff,
-      deliveryDay: deliveryDay,
-      regionQuery: regionQuery,
-      customerTypeQuery: customerTypeQuery,
-      routeNumber: routeNumber,
-      fromDate: fromDate,
-      toDate: toDate,
-    );
+      final results = await searchLostAdjustment(
+        page: pageIndex,
+        queryText: queryText,
+        staff: staff,
+        deliveryDay: deliveryDay,
+        regionQuery: regionQuery,
+        customerTypeQuery: customerTypeQuery,
+        routeNumber: routeNumber,
+        fromDate: fromDate,
+        toDate: toDate,
+      );
 
-    assignLostSerialNumbers(results,
-        start: pageIndex * lostAdjustmentPageSize + 1);
-    lostAdjustmentCurrentPageIndex = pageIndex;
-    _processFetchedDataForLostAdjustment(results);
+      assignLostSerialNumbers(results,
+          start: pageIndex * lostAdjustmentPageSize + 1);
+      lostAdjustmentCurrentPageIndex = pageIndex;
+      _processFetchedDataForLostAdjustment(results);
     } finally {
       isLoadingLostAdjustment = false;
       notifyListeners();
     }
   }
-
 
   void refreshLostAdjustmentReport(AdminProvider adPro) {
     adPro.selectedCustomerTypeForReport = '';
@@ -1284,27 +1286,30 @@ try{
     isUsingLostAdjustmentAlgolia = false;
     notifyListeners();
   }
-///dsr clearance report
+
+  ///dsr clearance report
   ///dsr clearence
 
-  int dsrClearanceReportPageSize = 30;
+  int dsrClearanceReportPageSize = 100;
   int dsrClearanceReportCurrentPageIndex = 0;
   int dsrClearanceReportTotalPages = 0;
   int dsrClearanceReportDocCount = 0;
 
   bool isLoadingDsrClearanceReport = false;
   bool isUsingAlgoliaForDsrClearanceReport = false;
-  List<DsrClearanceRequestsModelForAdmin> dsrClearanceReportListAdmin=[];
-  List<DsrClearanceRequestsModelForAdmin> filterDsrClearanceReportListAdmin=[];
+  List<DsrClearanceRequestsModelForAdmin> dsrClearanceReportListAdmin = [];
+  List<DsrClearanceRequestsModelForAdmin> filterDsrClearanceReportListAdmin =
+      [];
   TextEditingController dsrClearanceSearchQuery = TextEditingController();
 
   void _processFetchedDataForDsrClearance(
       List<DsrClearanceRequestsModelForAdmin> results) {
     dsrClearanceReportListAdmin = results;
     filterDsrClearanceReportListAdmin =
-    List<DsrClearanceRequestsModelForAdmin>.from(results);
+        List<DsrClearanceRequestsModelForAdmin>.from(results);
     notifyListeners();
   }
+
   bool hasActiveDsrClearanceFilters({
     String? queryText,
     String? regionQuery,
@@ -1320,7 +1325,9 @@ try{
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
-  void assignSerialNumbersDsrReport(List<DsrClearanceRequestsModelForAdmin> list,
+
+  void assignSerialNumbersDsrReport(
+      List<DsrClearanceRequestsModelForAdmin> list,
       {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNumber = start + i;
@@ -1378,14 +1385,15 @@ try{
       notifyListeners();
     }
   }
+
   Future<void> fetchDsrClearanceAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? statusQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? statusQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingAlgoliaForDsrClearanceReport) return;
 
     if (pageIndex < 0 || pageIndex >= dsrClearanceReportTotalPages) return;
@@ -1403,7 +1411,6 @@ try{
         toDate: toDate,
       );
 
-
       dsrClearanceReportCurrentPageIndex = pageIndex;
       assignSerialNumbersDsrReport(
         results,
@@ -1418,6 +1425,7 @@ try{
       notifyListeners();
     }
   }
+
   static final SearchClient _dsrClearanceClient = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: '3bcd351950942b0e9a651040b7cb2a11',
@@ -1432,8 +1440,9 @@ try{
   }) async {
     try {
       final filterableFields = {
-        'STATUS':"DSR_CLEARED",
-        'ROUTE_NUMBER':statusQuery!=null||statusQuery!="Route"?statusQuery:null,
+        'STATUS': "DSR_CLEARED",
+        'ROUTE_NUMBER':
+            statusQuery != null || statusQuery != "Route" ? statusQuery : null,
       };
 
       List<String> filtersList = [];
@@ -1450,6 +1459,7 @@ try{
           filtersList.add('REGION:"$regionQuery"');
         }
       }
+
       /// Date Filter
       if (fromDate != null && toDate != null) {
         filtersList.add(
@@ -1484,33 +1494,33 @@ try{
 
       return hits
           .map((hit) => DsrClearanceRequestsModelForAdmin.fromMap(
-          Map<String, dynamic>.from(hit as Map)))
+              Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e) {
       print("Algolia search error dsr clearance: $e");
       return [];
     }
   }
+
   void clearDsrClearanceFilters(AdminProvider provider) {
     dsrClearanceReportListAdmin.clear();
     filterDsrClearanceReportListAdmin.clear();
-    dsrClearanceReportCurrentPageIndex=0;
-    dsrClearanceReportPageSize=30;
+    dsrClearanceReportCurrentPageIndex = 0;
+    dsrClearanceReportPageSize = 30;
     dsrClearanceSearchQuery.clear();
-    provider.toCustomerReportDate=null;
-    provider.fromCustomerReportDate=null;
+    provider.toCustomerReportDate = null;
+    provider.fromCustomerReportDate = null;
     provider.selectedRegionForCustomerReport = 'Region';
     // selectedRegionForDSR = "All";
     // _toDate=null;
     // _fromDate=null;
     // selectedDsrStatus = "REQUESTED";
 
-
-
     notifyListeners();
   }
-///coupon redemption report
-  int couponRedemptionReportPageSize = 30;
+
+  ///coupon redemption report
+  int couponRedemptionReportPageSize = 50;
 
   int couponRedemptionReportCurrentPageIndex = 0;
   int couponRedemptionReportTotalPages = 0;
@@ -1520,28 +1530,28 @@ try{
   bool isUsingAlgoliaForCouponRedemptionReport = false;
 
   TextEditingController couponRedemptionReportSearchQuery =
-  TextEditingController();
+      TextEditingController();
 
   List<CouponRedemptionReportModel> couponRedemptionReportList = [];
   List<CouponRedemptionReportModel> filterCouponRedemptionReportList = [];
   void assignSerialNumbersCouponRedemptionReport(
       List<CouponRedemptionReportModel> list,
-      {int start = 1}
-      ) {
+      {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNumber = start + i;
     }
   }
+
   void _processFetchedDataForCouponRedemptionReport(
       List<CouponRedemptionReportModel> results) {
-
     couponRedemptionReportList = results;
 
     filterCouponRedemptionReportList =
-    List<CouponRedemptionReportModel>.from(results);
+        List<CouponRedemptionReportModel>.from(results);
 
     notifyListeners();
   }
+
   bool hasActiveCouponRedemptionFilters({
     String? queryText,
     String? regionQuery,
@@ -1550,7 +1560,6 @@ try{
     DateTime? fromDate,
     DateTime? toDate,
   }) {
-
     return (queryText != null && queryText.trim().isNotEmpty) ||
         (regionQuery != null && regionQuery != "Region") ||
         (routeQuery != null && routeQuery != "Route") ||
@@ -1566,12 +1575,10 @@ try{
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
-
     isLoadingCouponRedemptionReport = true;
     notifyListeners();
 
     try {
-
       final hasFilters = hasActiveCouponRedemptionFilters(
         queryText: queryText,
         regionQuery: regionQuery,
@@ -1582,7 +1589,6 @@ try{
       );
 
       if (!hasFilters) {
-
         isUsingAlgoliaForCouponRedemptionReport = false;
 
         couponRedemptionReportList.clear();
@@ -1591,9 +1597,7 @@ try{
         couponRedemptionReportCurrentPageIndex = 0;
         couponRedemptionReportTotalPages = 0;
         couponRedemptionReportDocCount = 0;
-
       } else {
-
         isUsingAlgoliaForCouponRedemptionReport = true;
         couponRedemptionReportCurrentPageIndex = 0;
 
@@ -1611,27 +1615,23 @@ try{
 
         _processFetchedDataForCouponRedemptionReport(results);
       }
-
     } catch (e, st) {
       print("Error in fetchInitialCouponRedemptionReport: $e\n$st");
     } finally {
-
       isLoadingCouponRedemptionReport = false;
       notifyListeners();
-
     }
   }
 
   Future<void> fetchCouponRedemptionReportAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? customerCategory,
-        String? regionQuery,
-        String? routeQuery,
-        DateTime? fromDate,
-        DateTime? toDate,
-      }) async {
-
+    int pageIndex, {
+    String? queryText,
+    String? customerCategory,
+    String? regionQuery,
+    String? routeQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingAlgoliaForCouponRedemptionReport) return;
 
     if (pageIndex < 0 || pageIndex >= couponRedemptionReportTotalPages) return;
@@ -1640,7 +1640,6 @@ try{
     notifyListeners();
 
     try {
-
       final results = await searchCouponRedemptionReport(
         page: pageIndex,
         queryText: queryText,
@@ -1659,16 +1658,11 @@ try{
       couponRedemptionReportCurrentPageIndex = pageIndex;
 
       _processFetchedDataForCouponRedemptionReport(results);
-
     } catch (e) {
-
       print("Error fetching Coupon Redemption report page $pageIndex: $e");
-
     } finally {
-
       isLoadingCouponRedemptionReport = false;
       notifyListeners();
-
     }
   }
 
@@ -1685,17 +1679,17 @@ try{
     DateTime? toDate,
     int page = 0,
   }) async {
-
     try {
-
       final filterableFields = {
         'ROUTE_NUMBER':
-        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
-
-        'REGION':
-        (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
         'CUSTOMER_CATEGORY':
-        (customerCategory == null || customerCategory == "Customer Type") ? null : customerCategory,
+            (customerCategory == null || customerCategory == "Customer Type")
+                ? null
+                : customerCategory,
       };
 
       List<String> filtersList = [];
@@ -1714,7 +1708,7 @@ try{
       if (fromDate != null && toDate != null) {
         filtersList.add(
           'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-              'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
         );
       }
 
@@ -1726,9 +1720,7 @@ try{
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null &&
-          (queryText == null || queryText.trim().isEmpty)) {
-
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
         print("No filters and no queryText — skipping Algolia request.");
         return [];
       }
@@ -1743,8 +1735,7 @@ try{
         filters: filters,
       );
 
-      SearchResponses response =
-      await _customerConsumptionReport.search(
+      SearchResponses response = await _customerConsumptionReport.search(
         searchMethodParams: SearchMethodParams(
           requests: [searchParams],
         ),
@@ -1759,7 +1750,6 @@ try{
 
       List<CouponRedemptionReportModel> results = [];
       for (var hit in hits) {
-
         final data = Map<String, dynamic>.from(hit as Map);
 
         final model = CouponRedemptionReportModel.fromMap(data);
@@ -1770,11 +1760,8 @@ try{
         results.add(model);
       }
       return results;
-
     } catch (e, st) {
-
-      debugPrint(
-          "Algolia search error for CouponRedemptionReport: $e\n$st");
+      debugPrint("Algolia search error for CouponRedemptionReport: $e\n$st");
 
       return [];
     }

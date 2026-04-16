@@ -297,6 +297,8 @@ String userId;
                             ),
                             subtitle: Text("ID: ${item.docId}"),
                             onTap: () async {
+
+                              print("🔥 BEFORE PASS ROUTE: ${item.routeNumber}");
                               DateTime day = DateTime.now();
                               DateTime firstDate = DateTime(day.year, day.month, day.day);
                               DateTime endDate = DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
@@ -395,7 +397,10 @@ String userId;
                                         cashierPro.searchedSalesMansList.first.staffId,
                                         cashierPro.searchedSalesMansList.first.staffPhone,
                                         "ROUTE",
-                                        item.routeNumber,cashierPro.searchedSalesMansList.first.creditLimit);
+                                        item.routeNumber
+                                            .where((r) => r.contains(cashierPro.searchRouteOrSeCt.text))
+                                            .toList(),
+                                        cashierPro.searchedSalesMansList.first.creditLimit);
                                     cashierPro.clearRouteBool();
                                     Navigator.of(context).pop(); // Close loading dialog
                                     callNext(

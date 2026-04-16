@@ -906,58 +906,58 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       children: [
                                         InkWell(
                                           onTap: () async {
-                                            final carePro = context.read<
-                                                CustomerCareWebMainProvider>();
-                                            final mobPro = context
-                                                .read<MobileNumberProvider>();
-                                            final adminPro =
-                                                context.read<AdminProvider>();
-                                            final salesPro = context
-                                                .read<SalesExecutiveProvider>();
-
-                                            // Fetch regions first
-                                            await carePro
-                                                .getRegionsForAddNewCustomer();
-
-                                            if (carePro.regionList.isNotEmpty) {
-                                              final firstRegion = carePro
-                                                  .regionList.first.regionName;
-
-                                              // Batch initial data fetching
-                                              salesPro
-                                                  .fetchPetBottlesAndAccessories(
-                                                      firstRegion);
-                                              carePro.getCoupenProducts(
-                                                  firstRegion);
-                                              carePro.fetchRoutes(
-                                                  context, firstRegion);
-
-                                              await carePro
-                                                  .getBuldingNameByLocationCCForNew(
-                                                      firstRegion, '', '',
-                                                      filterByRoute: false);
-
-                                              carePro
-                                                  .fetchFiveGallonBottlePrice(
-                                                      firstRegion);
-                                              carePro.getCoupenProducts(
-                                                  firstRegion);
-                                            }
-
-                                            // Reset and fetch general data
-                                            mobPro.clearAll();
-                                            carePro.fetchAllProducts();
-                                            carePro.fetchCoupons();
-                                            carePro.changeTab(0);
-                                            carePro.cleardata();
-                                            carePro.jobrollSelectionFalse();
-                                            carePro.fetchBottlePriceCalculation(
-                                                "0");
-                                            carePro
-                                                .fetchJobRolesForNewConnection();
-
-                                            adminPro.getSuppliers();
-                                            mobPro.setIsPrimaryWhatsapp(false);
+                                            // final carePro = context.read<
+                                            //     CustomerCareWebMainProvider>();
+                                            // final mobPro = context
+                                            //     .read<MobileNumberProvider>();
+                                            // final adminPro =
+                                            //     context.read<AdminProvider>();
+                                            // final salesPro = context
+                                            //     .read<SalesExecutiveProvider>();
+                                            //
+                                            // // Fetch regions first
+                                            //  carePro
+                                            //     .getRegionsForAddNewCustomer();
+                                            //
+                                            // if (carePro.regionList.isNotEmpty) {
+                                            //   final firstRegion = carePro
+                                            //       .regionList.first.regionName;
+                                            //
+                                            //   // Batch initial data fetching
+                                            //   salesPro
+                                            //       .fetchPetBottlesAndAccessories(
+                                            //           firstRegion);
+                                            //   carePro.getCoupenProducts(
+                                            //       firstRegion);
+                                            //   carePro.fetchRoutes(
+                                            //       context, firstRegion);
+                                            //
+                                            //   await carePro
+                                            //       .getBuldingNameByLocationCCForNew(
+                                            //           firstRegion, '', '',
+                                            //           filterByRoute: false);
+                                            //
+                                            //   carePro
+                                            //       .fetchFiveGallonBottlePrice(
+                                            //           firstRegion);
+                                            //   carePro.getCoupenProducts(
+                                            //       firstRegion);
+                                            // }
+                                            //
+                                            // // Reset and fetch general data
+                                            // mobPro.clearAll();
+                                            // carePro.fetchAllProducts();
+                                            // carePro.fetchCoupons();
+                                            // carePro.changeTab(0);
+                                            // carePro.cleardata();
+                                            // carePro.jobrollSelectionFalse();
+                                            // carePro.fetchBottlePriceCalculation(
+                                            //     "0");
+                                            // carePro
+                                            //     .fetchJobRolesForNewConnection();
+                                            //
+                                            // adminPro.getSuppliers();
+                                            // mobPro.setIsPrimaryWhatsapp(false);
 
                                             if (context.mounted) {
                                               callNext(
@@ -1256,7 +1256,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                 onTap: () async {
                                   handleSearch(
                                       context,
-                                      customer.customerPhone,
+                                      customer.customerCode??customer.custId,
                                       context
                                           .read<CustomerCareWebMainProvider>(),
                                       context.read<ActivityLogsProvider>(),
@@ -1312,7 +1312,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
-                                                  text: customer.custId,
+                                                  text:customer.customerCode?? customer.custId,
                                                   fontSize: font12,
                                                   fontweight: wt500,
                                                   color: blue3F9D,

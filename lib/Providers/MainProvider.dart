@@ -2831,7 +2831,8 @@ class MainProvider with ChangeNotifier {
     String agreementType,
     DateTime startDate,
     DateTime endDate,
-  ) async {
+  )
+  async {
     currentRegionId = addedByRegionId;
     currentStartDate = startDate;
     currentEndDate = endDate;
@@ -2969,6 +2970,7 @@ class MainProvider with ChangeNotifier {
             trn: safeString(map['TRN_NUMBER']),
             focBottles: safeInt(map["FOC_BOTTLES"]),
             addedById: map['ADDED_BY_ID'] ?? '',
+            productStatus: safeString(map["PRODUCT_STATUS"]),
           ));
           } catch (e) {
             log("Error parsing service agreement: $e");

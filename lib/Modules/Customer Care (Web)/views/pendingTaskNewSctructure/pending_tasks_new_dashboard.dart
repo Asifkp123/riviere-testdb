@@ -730,7 +730,7 @@ class TopHeader extends StatelessWidget {
                                               value: value10.selectedWeek,
                                               onChanged: (value) {
                                                 value10.selectCusWeekDate(value);
-                                                value10.weekClear();
+                                                // value10.weekClear();
                                               },
                                               buttonStyleData: ButtonStyleData(width: width / 8),
                                               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
@@ -813,9 +813,9 @@ class TopHeader extends StatelessWidget {
                                                   ),
                                                 );
                                               }).toList(),
-                                              value: value10.selectedActivityMonth,
+                                              value: value10.selectedMonth,
                                               style: GoogleFonts.poppins(
-                                                  color: value10.selectedActivityMonth =="Select Month" ? const Color(0xFF545454):Colors.black
+                                                  color: value10.selectedMonth =="Select Month" ? const Color(0xFF545454):Colors.black
                                               ),
                                               onChanged: (value) {
                                                 value10.selectMonth(value);
@@ -846,7 +846,7 @@ class TopHeader extends StatelessWidget {
                                                     child: Text(
                                                       item,
                                                       style: GoogleFonts.poppins(
-                                                        color: value10.selectedActivityMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
+                                                        color: value10.selectedMonth == "Select Month" ? const Color(0xFF545454) : Colors.black,
                                                         fontWeight: FontWeight.w500,
                                                         fontSize: width / 125,
                                                       ),
@@ -871,7 +871,7 @@ class TopHeader extends StatelessWidget {
                                     // sizedBoxWT5,
                                     Consumer<PendingTasksProvider>(
                                       builder: (context, value100, child) {
-                                        return buildDropdownField(
+                                        return buildDropdownField(isSearchable: true,
                                             'Region',
                                             value100.regionModelList.map((e) => e.regionName).toList(),
                                             value100.selectedPendingTaskRegion,
@@ -893,6 +893,7 @@ class TopHeader extends StatelessWidget {
                                     Consumer<PendingTasksProvider>(
                                       builder: (context, value123, child) {
                                         return buildDropdownField(
+                                          isSearchable: true,
                                             'Route',
                                             value123.routeList,
                                             value123.selectedPendingTaskRoute,

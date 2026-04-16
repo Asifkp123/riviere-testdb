@@ -243,7 +243,9 @@ class PendingTasksProvider with ChangeNotifier {
   String? get selectedDateRange => _selectedDateRange;
 
   void _generateDateRangesForCurrentMonth() {
-    DateTime now = DateTime.now();
+
+      DateTime now = fromDate??DateTime.now();
+
     int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
 
     dateRanges = [];
@@ -274,6 +276,7 @@ class PendingTasksProvider with ChangeNotifier {
 
     }
 
+    _generateDateRangesForCurrentMonth();
     // showSelectedDate1=formatter.format(startDate!);
     // showSelectedDate2=formatter.format(endDate!);
 
@@ -473,8 +476,9 @@ print("hrer reachedddddd calltype= $type");
 
     // ✅ Convert type (fast)
     final mappedType = typeMap[type] ?? type;
+    selectedCallTypeNotifier.value = mappedType;
     // Apply the filter and fetch data
-    await   applyInitialPendingFilter(mappedType,context);
+    applyInitialPendingFilter(mappedType,context);
   }
 
 
@@ -1308,8 +1312,6 @@ print("hrer reachedddddd calltype= $type");
       String callType,
       BuildContext context,
       ) async {
-    print("Started applyInitialPendingFilter calltype = $callType");
-
     isLoadingFetchpendingTask = true;
     notifyListeners();
 
@@ -1325,6 +1327,8 @@ print("hrer reachedddddd calltype= $type");
 
       // ---------------- BASE QUERY ----------------
       if (callType == "Cancelled") {
+        print(callType);
+        print("callTyp11111111e");
         baseQuery = db
             .collection("CUSTOMER_CARE_LOGS")
             .where("CALL_TYPE", isEqualTo: "PHONEORDER")
@@ -1405,7 +1409,12 @@ print("hrer reachedddddd calltype= $type");
         );
         isPendingTskFilterActive = true;
       }
-
+      if(selectedAgentFilter!=null&&selectedAgentFilter!="Agent"){
+      baseQuery=baseQuery.where(
+        'ADDED_BY_NAME', isEqualTo: selectedAgentFilter
+        );
+         isPendingTskFilterActive = true;
+      }
       if (selectedPendingTaskRegion.value != null &&
           selectedPendingTaskRegion.value != "Select Region") {
         baseQuery = baseQuery.where(
@@ -1450,18 +1459,17 @@ print("hrer reachedddddd calltype= $type");
         );
         isPendingTskFilterActive = true;
       }
-
+      final countFuture = baseQuery.count().get();
       // ---------------- FETCH ALL (FOR COUNT) ----------------
-      final fullSnap = await baseQuery
+      final dataFuture = baseQuery
           .orderBy("CREATED_AT", descending: false)
           .get();
-
-      List<QueryDocumentSnapshot> filteredDocs =
-          fullSnap.docs;
+      final snapshot = await dataFuture;
+      List<QueryDocumentSnapshot> docs = snapshot.docs;
 
       // ---------------- CLIENT FILTERS ----------------
       if (callType == "PHONEORDER") {
-        filteredDocs = filteredDocs.where((doc) {
+        docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
           final status = data["PHONE_ORDER_STATUS"];
           return status != "CANCELLED" &&
@@ -1470,7 +1478,7 @@ print("hrer reachedddddd calltype= $type");
       }
 
       if (callType == "CALL_BACK") {
-        filteredDocs = filteredDocs.where((doc) {
+        docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
           if (!data.containsKey("SPECIFIED_ASSIGNED_ID"))
             return true;
@@ -1480,27 +1488,34 @@ print("hrer reachedddddd calltype= $type");
       }
 
       // ---------------- FINAL COUNT ----------------
-      pendingTaskDocCount = filteredDocs.length;
 
       // ---------------- FIRST PAGE ----------------
       final firstPageDocs =
-      filteredDocs.take(pendingTaskPageSize).toList();
+      docs.take(pendingTaskPageSize).toList();
 
       if (firstPageDocs.isEmpty) {
-        pendingTaskPages.clear();
         pendingTaskList.clear();
         filterpendingTaskList.clear();
+        pendingTaskPages.clear();
         pendingTaskCurrentPageIndex = -1;
-        return;
+      } else {
+        pendingTaskPages = [firstPageDocs];
+        pendingTaskCurrentPageIndex = 0;
+        pendingTaskLastDocument = firstPageDocs.last;
+        processFetchedActivities(firstPageDocs);
       }
 
-      pendingTaskPages = [firstPageDocs];
-      pendingTaskCurrentPageIndex = 0;
-      pendingTaskLastDocument = firstPageDocs.last;
-      processFetchedActivities(firstPageDocs);
+      isLoadingFetchpendingTask = false;
+      notifyListeners();
+
+      // ---------------- BACKGROUND COUNT ----------------
+      final countSnapshot = await countFuture;
+
+      pendingTaskDocCount = countSnapshot.count ?? 0;
+
+      notifyListeners(); // update count later
     } catch (e) {
       print("Error fetching initial pending tasks: $e");
-    } finally {
       isLoadingFetchpendingTask = false;
       notifyListeners();
     }
@@ -2626,7 +2641,8 @@ print("pro.selectedComplaintType");
         continue;
       }
       processedDocIds.add(docs[i].id);
-
+print(processedDocIds);
+print("processedDocIds");
       var doc = docs[i];
       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
@@ -2640,7 +2656,9 @@ print("pro.selectedComplaintType");
       if ((selectedCallTypeNotifier.value == "ALL" || selectedCallTypeNotifier.value == "All" || selectedCallTypeNotifier.value == null) &&
           callType.toUpperCase() == "PHONEORDER" &&
           (phoneOrderStatus.toUpperCase() == "CANCELLED" || phoneOrderStatus.toUpperCase() == "RESCHEDULED")) {
-        print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
+      print(phoneOrderStatus.toUpperCase());
+      print(selectedCallTypeNotifier.value);
+       print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
         continue; // Skip this document
       }
 
@@ -4567,6 +4585,7 @@ finish(context);
   }
   Future<void> resetAndFetchPendingTaskProvider(String callType, BuildContext context)async {
     resetPendingFilters(context);
+    _generateDateRangesForCurrentMonth();
    await fetchInitalPendingTasks(callType,context);
   }
 

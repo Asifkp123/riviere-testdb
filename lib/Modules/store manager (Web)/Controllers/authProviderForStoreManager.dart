@@ -13,9 +13,8 @@ class AuthProviderForStoreManager with ChangeNotifier {
   final TextEditingController mobileController = TextEditingController();
   TextEditingController otpController = TextEditingController();
   AuthProviderForStoreManager() {
-
-
-    FirebaseDatabase.instance.databaseURL = "https://riviere-a1ff4-default-rtdb.firebaseio.com";
+    FirebaseDatabase.instance.databaseURL =
+        "https://riviere-a1ff4-default-rtdb.firebaseio.com";
     fixedOtpChecking();
   }
   bool _isOtpSent = false;
@@ -71,7 +70,9 @@ class AuthProviderForStoreManager with ChangeNotifier {
     final Random random = Random();
     return (100000 + random.nextInt(900000)).toString(); // 6-digit OTP
   }
+
   final DatabaseReference mRoot = FirebaseDatabase.instance.ref();
+
   /// for fixed otp
   List<String> fixedOtpList = [];
   // void fixedOtpChecking() {
@@ -109,8 +110,6 @@ class AuthProviderForStoreManager with ChangeNotifier {
       print("Error in fixedOtpChecking: $e");
     }
   }
-
-
 
   // Modified sendOTP method
   Future<void> sendOTP(BuildContext context) async {
@@ -163,7 +162,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
       return;
     }
 
-    if(!fixedOtpList.contains(_mobileNumber)){
+    if (!fixedOtpList.contains(_mobileNumber)) {
       // 🔹 Generate OTP
       String generatedOTP = _generateOTP();
       _otp = generatedOTP;
@@ -181,8 +180,8 @@ class AuthProviderForStoreManager with ChangeNotifier {
 
         final dio = Dio();
         // final response = await dio.get(apiUrl);
-        final response = await dio
-            .get("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
+        final response = await dio.get(
+            "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
         // .get(apiUrl);
 
         if (response.statusCode == 200) {
@@ -223,7 +222,8 @@ class AuthProviderForStoreManager with ChangeNotifier {
   // 🔹 Validate OTP & Navigate to Next Screen
 
   bool routeListLoader = false;
-  void setRouteListLoader(bool value){
+  void setRouteListLoader(bool value) {
+    print("🔁 routeListLoader = $value | listeners: $hasListeners");
     routeListLoader = value;
     notifyListeners();
   }
@@ -253,10 +253,10 @@ class AuthProviderForStoreManager with ChangeNotifier {
 
     try {
       if (fixedOtpList.contains(_mobileNumber)) {
-
         // ⚡ Fetch only the specific OTP instead of the entire node
         final DataSnapshot snapshot =
-            (await mRoot.child("FIXED_OTP").child(_mobileNumber).once()).snapshot;
+            (await mRoot.child("FIXED_OTP").child(_mobileNumber).once())
+                .snapshot;
 
         String? correctOtp;
 
@@ -348,12 +348,6 @@ class AuthProviderForStoreManager with ChangeNotifier {
       );
     }
   }
-
-
-
-
-
-
 
   // Future<void> login(BuildContext context) async {
   //   if (_mobileNumber.isEmpty) {

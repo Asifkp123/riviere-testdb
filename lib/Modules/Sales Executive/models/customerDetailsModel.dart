@@ -90,6 +90,7 @@ class CustomerDetailsModel {
    int? extraApprovedFocCount;
    int? extraRequestedMFOCCount;
   final Map<String, dynamic> petBottleProducts;
+  final String? productStatus;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -178,6 +179,7 @@ class CustomerDetailsModel {
     this.extraApprovedFocCount,
     this.extraRequestedMFOCCount,
     this.petBottleProducts = const {},
+    this.productStatus,
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -909,6 +911,7 @@ class CustomerDetailsModel {
       extraApprovedFocCount: (map['EXTRA_APPROVED_FOC_COUNT'] as num?)?.toInt() ?? 0,
       extraRequestedMFOCCount: (map['EXTRA_MFOC_REQUESTED'] as num?)?.toInt() ?? 0,
       petBottleProducts: petBottleProducts,
+      productStatus: map['PRODUCT_STATUS'] ?? '',
     );
   }
 
@@ -1009,6 +1012,7 @@ class CustomerDetailsModel {
       'EXTRA_APPROVED_FOC_COUNT': extraApprovedFocCount ?? 0,
       'EXTRA_MFOC_REQUESTED': extraRequestedMFOCCount ?? 0,
       'PET_BOTTLE_PRODUCTS': petBottleProducts,
+      'PRODUCT_STATUS': productStatus,
     };
   }
 }
@@ -1091,7 +1095,7 @@ class ProductsModel {
   String focApprovalStatus;
   final int salesQty;
   final int facilityQty;
-
+  String productStatus;
   ProductsModel({
     required this.productId,
     required this.productName,
@@ -1109,6 +1113,7 @@ class ProductsModel {
     this.focApprovalStatus = '',
     this.salesQty = 0,
     this.facilityQty = 0,
+    this.productStatus = '',
   });
 
   factory ProductsModel.fromMap(Map<String, dynamic> map) {
@@ -1129,6 +1134,7 @@ class ProductsModel {
       salesQty: (map['SALE_QUANTITY'] ?? 0).toInt(),
       facilityQty: (map['FACILITY_QUANTITY'] ?? 0).toInt(),
       originalPrice: (map['ORIGINAL_PRICE'] as num? ?? 0).toDouble(),
+      productStatus: map['PRODUCT_STATUS'] as String? ?? '',
     );
   }
 
