@@ -1256,7 +1256,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                 onTap: () async {
                                   handleSearch(
                                       context,
-                                      customer.customerPhone,
+                                      customer.customerCode??customer.custId,
                                       context
                                           .read<CustomerCareWebMainProvider>(),
                                       context.read<ActivityLogsProvider>(),
@@ -1312,7 +1312,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                   CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
-                                                  text: customer.custId,
+                                                  text:customer.customerCode?? customer.custId,
                                                   fontSize: font12,
                                                   fontweight: wt500,
                                                   color: blue3F9D,
