@@ -1252,7 +1252,7 @@ class TopHeader extends StatelessWidget {
                                                 : Colors.black),
                                         onChanged: (value) {
                                           value10.selectMonth(value);
-                                          // value10.monthClear();
+                                           value10.monthClear();
                                         },
                                         buttonStyleData: ButtonStyleData(
                                             height: height / 5,

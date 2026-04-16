@@ -1012,6 +1012,7 @@ class TopHeader extends StatelessWidget {
                             children: [
                               // sizedBoxWT5,
                               buildDropdownField(
+                                isSearchable: true,
                                 'Select region',
                                 carePro.activityRegionList
                                     .map((e) => e.regionName)

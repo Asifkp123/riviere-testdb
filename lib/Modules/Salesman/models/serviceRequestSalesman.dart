@@ -273,6 +273,7 @@ class ServiceRequestSalesMan {
   final String trn;
   final Timestamp? finishServiceBy;
   final String? spareStatus;
+  final String customerMessage;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -322,6 +323,7 @@ class ServiceRequestSalesMan {
     required this.trn, // Optional
     this.finishServiceBy,
     this.spareStatus,
+    required this.customerMessage,
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -425,6 +427,7 @@ class ServiceRequestSalesMan {
       trn: data['TRN_NUMBER'] ?? '',
       finishServiceBy: data['FINISH_SERVICE_BY'],
       spareStatus: data['SPARE_STATUS'] ?? '',
+      customerMessage: data['CUSTOMER_MESSAGE'] ?? '',
     );
   }
 
@@ -474,6 +477,7 @@ class ServiceRequestSalesMan {
       'STATUS_DATE': statusDate,
       'FINISH_SERVICE_BY': finishServiceBy,
       'SPARE_STATUS': spareStatus,
+      'CUSTOMER_MESSAGE': customerMessage,
     };
   }
 }

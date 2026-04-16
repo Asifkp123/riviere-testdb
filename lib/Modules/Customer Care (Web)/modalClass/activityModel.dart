@@ -952,6 +952,7 @@ class CustomerModel2 {
   final String addedAdminType;
   final num addedByDateMillis;
   final String customerMainNumber;
+  final String? customerCode;
 
   CustomerModel2({
     required this.customerCategory,
@@ -988,6 +989,7 @@ class CustomerModel2 {
     required this.addedAdminType,
     required this.addedByDateMillis,
     required this.customerMainNumber,
+    required this.customerCode,
   });
 }
 

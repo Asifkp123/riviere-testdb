@@ -395,6 +395,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         postponedReason: customerData['POSTPONED_REASON'] ?? "",
         statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',
+        customerMessage: '',
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,
@@ -614,6 +615,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         postponedReason: customerData['POSTPONED_REASON'] ?? "",
         statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',
+        customerMessage: '',
       );
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: Colors.green,
