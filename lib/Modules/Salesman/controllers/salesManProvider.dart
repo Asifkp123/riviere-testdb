@@ -14972,6 +14972,8 @@ class SalesManProvider extends ChangeNotifier {
     print(regionId);
     print(userId);
     print("userId1111");
+    print(routeNumber);
+    print(fromWhere);
     ticketPendingTasks.clear();
 
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
@@ -15043,6 +15045,8 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var snap in snapshots) {
       for (var doc in snap.docs) {
+        print(doc.id);
+        print("doc.id124444");
         tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
       }
     }

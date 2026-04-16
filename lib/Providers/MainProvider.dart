@@ -3600,6 +3600,7 @@ class MainProvider with ChangeNotifier {
           postponedReason: productData['POSTPONED_REASON'] ?? "",
           statusDate: productData['STATUS_DATE'] ?? Timestamp.now(),
           trn: productData['TRN_NUMBER'] ?? '',
+          customerMessage: productData['CUSTOMER_MESSAGE'] ?? '',
         );
 
         // Add the new product to the listServiceRequestSalesMan
