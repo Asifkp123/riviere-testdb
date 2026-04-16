@@ -556,7 +556,6 @@ class _MyAppState extends State<MyApp> {
             //servicetechnician
             //Driver
             //Riviere
-
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
