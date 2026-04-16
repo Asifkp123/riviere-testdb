@@ -1497,6 +1497,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -1592,24 +1593,72 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         fontweight: wt600,
                         color: black1111,
                       ),
-                      InkWell(
-                        onTap: _toggleDropdown,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: "View Less",
-                              fontSize: font11,
-                              fontweight: wt500,
-                              color: blue3F9D,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          InkWell(
+                            onTap: _toggleDropdown,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                  text: "View Less",
+                                  fontSize: font11,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                                const Icon(
+                                  Icons.keyboard_arrow_up,
+                                  color: blue3F9D,
+                                  size: 12,
+                                ),
+                              ],
                             ),
-                            const Icon(
-                              Icons.keyboard_arrow_up,
-                              color: blue3F9D,
-                              size: 12,
+                          ),
+                          const SizedBox(height: 5),
+                          InkWell(
+                            onTap: () {
+                              final customerCode = value.getCustomerValue('', '', key1: 'CUSTOMER_CODE');
+                              final customerId = value.getCustomerValue('CUSTOMER_ID', '-');
+
+                              String customerDetails =
+                                  "Customer Code : ${customerCode.isNotEmpty ? customerCode : '-'}\n"
+                                  "Name : ${value.getCustomerValue('CUSTOMER_NAME', '-')}\n"
+                                  "Number : ${phoneNumbers.isNotEmpty ? phoneNumbers.join(', ') : '-'}\n"
+                                  "Route : ${value.getCustomerValue('ROUTE_NUMBER', '-')}\n"
+                                  "Location : ${value.getCustomerValue('BUILDING_LOCATION', '-') == '-'
+                                  ? value.getCustomerValue('LOCATION', '-')
+                                  : value.getCustomerValue('BUILDING_LOCATION', '-')}\n"
+                                  "Building : ${value.getCustomerValue('BUILDING_NAME', '-')}\n"
+                                  "Building Numer : ${value.getCustomerValue('BUILDING_NUMBER', '-')}\n"
+                                  "Floor : ${value.getCustomerValue('FLOOR', '-')}\n"
+                                  "Room : ${value.getCustomerValue('ROOM_NUMBER', '-')}\n"
+                                  "Service Day : ${value.getCustomerValue('DELIVERY_DAY', '-')}\n"
+                                  "Customer ID : ${customerId.isNotEmpty ? customerId : '-'}";
+
+                              Clipboard.setData(ClipboardData(text: customerDetails));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Customer details copied to clipboard'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.copy, size: 12, color: blue3F9D),
+                                const SizedBox(width: 2),
+                                Text_Widget(
+                                  text: "Copy",
+                                  fontSize: font11,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -2137,11 +2186,13 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                           Row(
                             children: [
-                              Text_Widget(
-                                text: salesManName,
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
+                              Expanded(
+                                child: Text_Widget(
+                                  text: salesManName,
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
                               ),
                               sizedBoxWT5,
                               if(salesManName != "No Name" && salesManName != "Loading..." && salesManName != "Error" && salesManName != "-")
@@ -2488,24 +2539,65 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         fontweight: wt600,
                         color: black1111,
                       ),
-                      InkWell(
-                        onTap: _toggleDropdown,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: "View More",
-                              fontSize: font11,
-                              fontweight: wt500,
-                              color: blue3F9D,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          InkWell(
+                            onTap: _toggleDropdown,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                  text: "View More",
+                                  fontSize: font11,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                                const Icon(
+                                  Icons.keyboard_arrow_down,
+                                  color: blue3F9D,
+                                  size: 12,
+                                ),
+                              ],
                             ),
-                            const Icon(
-                              Icons.keyboard_arrow_down,
-                              color: blue3F9D,
-                              size: 12,
+                          ),
+                          const SizedBox(height: 5),
+                          InkWell(
+                            onTap: () {
+                              String customerDetails = "Customer Code : ${value.getCustomerValue('CUSTOMER_ID', '-', key1: 'CUSTOMER_CODE')}\n"
+                                  "Name : ${value.getCustomerValue('CUSTOMER_NAME', '-')}\n"
+                                  "Number : ${phoneNumbers.isNotEmpty ? phoneNumbers.join(', ') : '-'}\n"
+                                  "Route : ${value.getCustomerValue('ROUTE_NUMBER', '-')}\n"
+                                  "Location : ${value.getCustomerValue('BUILDING_LOCATION', '-') == '-' ? value.getCustomerValue('LOCATION', '-') : value.getCustomerValue('BUILDING_LOCATION', '-')}\n"
+                                  "Building : ${value.getCustomerValue('BUILDING_NAME', '-')}\n"
+                                  "Building Numer : ${value.getCustomerValue('BUILDING_NUMBER', '-')}\n"
+                                  "Floor : ${value.getCustomerValue('FLOOR', '-')}\n"
+                                  "Room : ${value.getCustomerValue('ROOM_NUMBER', '-')}\n"
+                                  "Service Day : ${value.getCustomerValue('DELIVERY_DAY', '-')}";
+
+                              Clipboard.setData(ClipboardData(text: customerDetails));
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Customer details copied to clipboard'),
+                                  duration: Duration(seconds: 2),
+                                ),
+                              );
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(Icons.copy, size: 12, color: blue3F9D),
+                                const SizedBox(width: 2),
+                                Text_Widget(
+                                  text: "Copy",
+                                  fontSize: font11,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -2744,14 +2836,16 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           ),
                           Row(
                             children: [
-                              SizedBox(
-                                // width: width/10,
-                                child: Text_Widget(
-                                  text: value.getCustomerValue("BUILDING_LOCATION", "-")=="-"?
-                                  value.getCustomerValue("LOCATION", "-"):value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: blue8ED0,
+                              Expanded(
+                                child: SizedBox(
+                                  // width: width/10,
+                                  child: Text_Widget(
+                                    text: value.getCustomerValue("BUILDING_LOCATION", "-")=="-"?
+                                    value.getCustomerValue("LOCATION", "-"):value.getCustomerValue("BUILDING_LOCATION", "-"),
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: blue8ED0,
+                                  ),
                                 ),
                               ),
                               sizedBoxWT5,
@@ -2939,9 +3033,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         ],
                       ),
                         ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                           Text_Widget(
                             text: "Customer Price",
                             fontSize: font13,
@@ -3089,6 +3184,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           sizedBoxHT45,
                         ],
                       ),
+                    ),
 
 
                   ],

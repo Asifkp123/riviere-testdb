@@ -20,6 +20,9 @@ import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvide
 
 import '../../views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import '../../views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
+import '../Container/Information_TransparentContainer.dart';
+import '../Container/Offers_TransparentContainer.dart';
+import '../Container/waterCombinations_TransparentContainer.dart';
 
 class NavigationRowWidget extends StatelessWidget {
   final Color backgroundColor;
@@ -88,7 +91,8 @@ class NavigationRowWidget extends StatelessWidget {
                 color: Colors.white,
               ):SizedBox(),
               from == 'home'? SizedBox(
-                width: MediaQuery.of(context).size.width * 0.18,
+                // width: MediaQuery.of(context).size.width * 0.18,
+                width :20
               ): SizedBox(
                 // width: MediaQuery.of(context).size.width * 0.10,
               ),
@@ -256,6 +260,124 @@ class NavigationRowWidget extends StatelessWidget {
                       isSelected: selectedPage == "Call Logs",
                       onTap: () {
                         callNext(CallLoggs(fromWhere: 'home'), context);
+                      },
+                    ),
+                    // Water Combinations
+                    _buildNavigationItem(
+                      from: from ?? 'home',
+                      context: context,
+                      label: "Water Combinations",
+                      icon: "assets/customer_care/watercombination_image.png",
+                      isSelected: selectedPage == "Water Combinations",
+                      onTap: () {
+                        context
+                            .read<CustomerCareWebMainProvider>()
+                            .getOffersForCC();
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.5),
+                          transitionDuration:
+                          const Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return const Align(
+                              alignment: Alignment.bottomCenter,
+                              child:
+                              waterCombinations_TransparentContainer(),
+                            );
+                          },
+                          transitionBuilder:
+                              (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position: Tween(
+                                  begin: const Offset(0, 1),
+                                  end: const Offset(0, 0))
+                                  .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
+                      },
+                    ),  // Call Logs
+                    _buildNavigationItem(
+                      from: from ?? 'home',
+                      context: context,
+                      label: "Offers",
+                      icon: "assets/icons/offers.png",
+                      isSelected: selectedPage == "Offers",
+                      onTap: () {
+                        context
+                            .read<CustomerCareWebMainProvider>()
+                            .getOffersForCC();
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.5),
+                          transitionDuration:
+                          const Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return const Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Offers_TransparentContainer(),
+                            );
+                          },
+                          transitionBuilder:
+                              (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position: Tween(
+                                  begin: const Offset(0, 1),
+                                  end: const Offset(0, 0))
+                                  .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
+
+                        // showDialog(
+                        //   context: context,
+                        //   builder: (context) {
+                        //     return Information_TransparentContainer();
+                        //   },
+                        // );
+                      },
+                    ),
+                    // notification
+                    _buildNavigationItem(
+                      from: from ?? 'home',
+                      context: context,
+                      label: "Notification",
+                      icon: "assets/storeManager/notification-01.png",
+                      isSelected: selectedPage == "Notification",
+                      onTap: () async {
+                        await context
+                            .read<CustomerCareWebMainProvider>()
+                            .fetchNotifications();
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.5),
+                          transitionDuration:
+                          const Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return const Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Information_TransparentContainer(),
+                            );
+                          },
+                          transitionBuilder:
+                              (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position: Tween(
+                                  begin: const Offset(0, 1),
+                                  end: const Offset(0, 0))
+                                  .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
                       },
                     ),
                   ],
