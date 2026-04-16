@@ -6434,8 +6434,12 @@ void changeRoutId(String routeNumber)  {
     final List<Map<String, dynamic>> jsonList =
         recentSearches.map((search) => search.toJson()).toList();
     await prefs.setString('recent_searches', jsonEncode(jsonList));
-    print(recentSearches);
+    for(CustomerSearch i in recentSearches){
+      print(i.custId);
+    }
+
     print(r"ecentSearches");
+    print(r"/////////////////////////////////////////////////////////////////////////////////////////");
   }
 
 // Load recent searches from shared preferences
@@ -6887,7 +6891,7 @@ void changeRoutId(String routeNumber)  {
           customerName: data['CUSTOMER_NAME'] ?? '-',
           bachelorStatus: data['BACHELOR'] ?? '-',
           customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
-customerCode: data["CUSTOMER_CODE"]??'-',
+customerCode: data["CUSTOMER_CODE"]?.toString(),
           customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ??
               data['CUSTOMER_WHATSAP']?.toString() ??
               "",
@@ -6908,7 +6912,10 @@ customerCode: data["CUSTOMER_CODE"]??'-',
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
           customerRegion: data['REGION'] ?? '-',
           customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
-          customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+          customerDeliveryDay: data['DELIVERY_DAY'] == null ? []
+            : data['DELIVERY_DAY'] is List
+            ? data['DELIVERY_DAY']
+                : [data['DELIVERY_DAY'].toString()],
           customerFloor: data['FLOOR']?.toString() ?? '-',
           customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
           customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
@@ -6922,7 +6929,7 @@ customerCode: data["CUSTOMER_CODE"]??'-',
               (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
                   DateTime.now(),
 
-          customerId: data['CUSTOMER_ID'],
+          customerId: data['CUSTOMER_ID']?.toString() ?? '-',
           customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
           addedById: data['ADDED_BY_ID']?.toString() ?? '-',
           addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
