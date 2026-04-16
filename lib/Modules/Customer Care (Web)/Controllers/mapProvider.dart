@@ -188,95 +188,147 @@ class MapProvider with ChangeNotifier {
     }
   }
 
-  Future<void> updateSelectedLocation(LatLng location) async {
-    if (location.latitude == null || location.longitude == null) {
-      debugPrint('Invalid location: $location');
-      // Don't overwrite existing address if it's valid
-      if (_address.isEmpty || _address == 'Unknown address' || _address == 'Error retrieving address') {
-        _address = 'Invalid location';
-      }
-      _selectedLocation = location;
-      _markers = {};
-      notifyListeners();
-      return;
-    }
+  // Future<void> updateSelectedLocation(LatLng location) async {
+  //   if (location.latitude == null || location.longitude == null) {
+  //     debugPrint('Invalid location: $location');
+  //     // Don't overwrite existing address if it's valid
+  //     if (_address.isEmpty || _address == 'Unknown address' || _address == 'Error retrieving address') {
+  //       _address = 'Invalid location';
+  //     }
+  //     _selectedLocation = location;
+  //     _markers = {};
+  //     notifyListeners();
+  //     return;
+  //   }
 
-    // Don't overwrite existing valid address with reverse geocoding
-    final hadValidAddress = _address.isNotEmpty && 
-                           _address != 'Unknown address' && 
-                           _address != 'Error retrieving address' &&
-                           _address != 'Invalid location';
+  //   // Don't overwrite existing valid address with reverse geocoding
+  //   final hadValidAddress = _address.isNotEmpty && 
+  //                          _address != 'Unknown address' && 
+  //                          _address != 'Error retrieving address' &&
+  //                          _address != 'Invalid location';
     
-    if (hadValidAddress) {
-      debugPrint('Skipping reverse geocoding - address already set: $_address');
-      _selectedLocation = location;
-      _markers = {
-        Marker(
-          markerId: const MarkerId('selected_location'),
-          position: location,
-          draggable: true,
-          onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
-          infoWindow: InfoWindow(
-            title: 'Selected Location',
-            snippet: _address.isNotEmpty ? _address : 'No address available',
-          ),
-        ),
-      };
-      notifyListeners();
-      return;
-    }
+  //   if (hadValidAddress) {
+  //     debugPrint('Skipping reverse geocoding - address already set: $_address');
+  //     _selectedLocation = location;
+  //     _markers = {
+  //       Marker(
+  //         markerId: const MarkerId('selected_location'),
+  //         position: location,
+  //         draggable: true,
+  //         onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
+  //         infoWindow: InfoWindow(
+  //           title: 'Selected Location',
+  //           snippet: _address.isNotEmpty ? _address : 'No address available',
+  //         ),
+  //       ),
+  //     };
+  //     notifyListeners();
+  //     return;
+  //   }
 
-    debugPrint('Processing location: ${location.latitude}, ${location.longitude}');
+  //   debugPrint('Processing location: ${location.latitude}, ${location.longitude}');
 
-    try {
-      final url =
-          'https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.latitude}&lon=${location.longitude}&zoom=18&addressdetails=1';
-      final response = await http.get(Uri.parse(url));
-      debugPrint('Nominatim response: ${response.statusCode}');
+  //   try {
+  //     final url =
+  //         'https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.latitude}&lon=${location.longitude}&zoom=18&addressdetails=1';
+  //     final response = await http.get(Uri.parse(url));
+  //     debugPrint('Nominatim response: ${response.statusCode}');
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        debugPrint('Nominatim details: $data');
+  //     if (response.statusCode == 200) {
+  //       final data = jsonDecode(response.body);
+  //       debugPrint('Nominatim details: $data');
 
-        if (data['address'] != null) {
-          _address = data['name'];
-          // _address = [
-          //   if (address['sublocality'] != null) address['sublocality'],
-          //   if (address['city'] != null) address['city'],
-          //   if (address['postcode'] != null) address['postcode'],
-          //   if (address['country'] != null) address['country'],
-          // ].where((e) => e != null && e.isNotEmpty).join(', ');
-          if (_address.isEmpty) {
-            _address = data['display_name'] ?? 'Unknown address';
-          }
-        } else {
-          _address = 'Unknown address';
-          debugPrint('No valid address found');
+  //       if (data['address'] != null) {
+  //         _address = data['name'];
+  //         // _address = [
+  //         //   if (address['sublocality'] != null) address['sublocality'],
+  //         //   if (address['city'] != null) address['city'],
+  //         //   if (address['postcode'] != null) address['postcode'],
+  //         //   if (address['country'] != null) address['country'],
+  //         // ].where((e) => e != null && e.isNotEmpty).join(', ');
+  //         if (_address.isEmpty) {
+  //           _address = data['display_name'] ?? 'Unknown address';
+  //         }
+  //       } else {
+  //         _address = 'Unknown address';
+  //         debugPrint('No valid address found');
+  //       }
+  //     } else {
+  //       _address = 'Unknown address';
+  //       debugPrint('Nominatim request failed: ${response.statusCode}');
+  //     }
+  //   } catch (e, stackTrace) {
+  //     debugPrint('Error in Nominatim geocoding: $e\n$stackTrace');
+  //     _address = 'Error retrieving address';
+  //   }
+
+  //   _selectedLocation = location;
+  //   _markers = {
+  //     Marker(
+  //       markerId: const MarkerId('selected_location'),
+  //       position: location,
+  //       draggable: true,
+  //       onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
+  //       infoWindow: InfoWindow(
+  //         title: 'Selected Location',
+  //         snippet: _address.isNotEmpty ? _address : 'No address available',
+  //       ),
+  //     ),
+  //   };
+  //   notifyListeners();
+  // }
+
+Future<void> updateSelectedLocation(LatLng location) async {
+  if (location.latitude == null || location.longitude == null) {
+    _address = 'Invalid location';
+    _selectedLocation = location;
+    _markers = {};
+    notifyListeners();
+    return;
+  }
+
+  // ✅ REMOVED the hadValidAddress block — always geocode on tap
+
+  debugPrint('Processing location: ${location.latitude}, ${location.longitude}');
+
+  try {
+    final url =
+        'https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.latitude}&lon=${location.longitude}&zoom=18&addressdetails=1';
+    final response = await http.get(Uri.parse(url));
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      if (data['address'] != null) {
+        _address = data['name'];
+        if (_address.isEmpty) {
+          _address = data['display_name'] ?? 'Unknown address';
         }
       } else {
         _address = 'Unknown address';
-        debugPrint('Nominatim request failed: ${response.statusCode}');
       }
-    } catch (e, stackTrace) {
-      debugPrint('Error in Nominatim geocoding: $e\n$stackTrace');
-      _address = 'Error retrieving address';
+    } else {
+      _address = 'Unknown address';
     }
-
-    _selectedLocation = location;
-    _markers = {
-      Marker(
-        markerId: const MarkerId('selected_location'),
-        position: location,
-        draggable: true,
-        onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
-        infoWindow: InfoWindow(
-          title: 'Selected Location',
-          snippet: _address.isNotEmpty ? _address : 'No address available',
-        ),
-      ),
-    };
-    notifyListeners();
+  } catch (e) {
+    _address = 'Error retrieving address';
   }
+
+  _selectedLocation = location;
+  _markers = {
+    Marker(
+      markerId: const MarkerId('selected_location'),
+      position: location,
+      draggable: true,
+      onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
+      infoWindow: InfoWindow(
+        title: 'Selected Location',
+        snippet: _address.isNotEmpty ? _address : 'No address available',
+      ),
+    ),
+  };
+  notifyListeners();
+}
+
 
   Future<LatLng?> _manualGeocode(String query) async {
     try {
