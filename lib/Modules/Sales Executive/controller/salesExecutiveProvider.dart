@@ -5915,7 +5915,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final response = await http
           .post(
             url,
-            headers: {"Content-Type": "application/json"},
+            headers: {"Content-Type": "application/json", "Accept-Encoding": "gzip"},
             body: jsonEncode(requestBody),
           )
           .timeout(const Duration(seconds: 30));
