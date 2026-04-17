@@ -26,6 +26,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
+import '../../../Services/PrefsHelper.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../utils/api_urls.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -2924,33 +2925,61 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  Future<int> getStockCount(String stockId, String productId) async {
-    print('$stockId $productId Product ID');
-    try {
-      final docRef = FirebaseFirestore.instance
-          .collection('STOCKS')
-          .doc(stockId)
-          .collection('PRODUCTS')
-          .doc(productId);
+    Future<int> getStockCount(String stockId, String productId) async {
+      print('$stockId $productId Product ID');
+      try {
+        final docRef = FirebaseFirestore.instance
+            .collection('STOCKS')
+            .doc(stockId)
+            .collection('PRODUCTS')
+            .doc(productId);
 
-      final docSnapshot = await docRef.get();
+        final docSnapshot = await docRef.get();
 
-      if (docSnapshot.exists) {
-        final data = docSnapshot.data();
-        if (data != null && data.containsKey('STOCK')) {
-          final stockValue = (data['STOCK'] ?? 0);
-          if (stockValue is num) {
-            return stockValue.toInt();
+        if (docSnapshot.exists) {
+          final data = docSnapshot.data();
+          if (data != null && data.containsKey('STOCK')) {
+            final stockValue = (data['STOCK'] ?? 0);
+            if (stockValue is num) {
+              return stockValue.toInt();
+            }
           }
         }
+        return 0;
+      } catch (e) {
+        print('Error getting stock count: $e');
+        return 0;
       }
-      return 0;
-    } catch (e) {
-      print('Error getting stock count: $e');
-      return 0;
     }
-  }
 
+
+  Future<bool> checkCouponStock(BuildContext context, CouponDetailsModel item, int requiredQty) async {
+
+    // ✅ Step 1: Check if THIS specific coupon contains 'cooler'
+    bool isCoolerCoupon = item.couponName.toLowerCase().contains('cooler');
+
+    if (isCoolerCoupon) {
+      // ✅ Step 2: Check cooler machine stock
+      final String coolerStockId = await PrefsHelper.getSelectedId();
+      final int coolerStockCount = await getStockCount(coolerStockId, "1747819277742");
+
+      if (requiredQty > coolerStockCount) {
+        showWarningSnackBar(context, '⚠️ Only $coolerStockCount cooler items available in stock');
+        return false;
+      }
+    }
+
+    // ✅ Step 3: Check coupon product stock from DB (both cooler & normal coupons)
+    final String couponStockId = await PrefsHelper.getSelectedIdForCoupon();
+    final int couponStockCount = await getStockCount(couponStockId, item.couponId);
+
+    if (requiredQty > couponStockCount) {
+      showWarningSnackBar(context, '⚠️ Only $couponStockCount items available for ${item.couponName}');
+      return false;
+    }
+
+    return true; // ✅ All checks passed
+  }
   final Map<String, int> resetTriggers = {};
 
   void updateValidatedCount(ProductModel item, int availableStock) {

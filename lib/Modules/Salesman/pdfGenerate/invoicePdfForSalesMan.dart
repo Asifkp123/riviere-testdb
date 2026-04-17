@@ -2956,7 +2956,7 @@ class InvoicePdfExport {
       itemsList.add({
         'name': coupon.couponName,
         'type': 'Sale',
-        'quantity': 1,
+        'quantity': coupon.selectedQuantity,
       });
     }
 
@@ -3163,7 +3163,7 @@ class InvoicePdfExport {
         'itemName': item.couponName,
         'saleType': 'Sale',
         'price': item.couponPrice.toDouble(),
-        'quantity': 1,
+        'quantity': item.selectedQuantity,
       });
     }
 
@@ -5486,7 +5486,7 @@ class CombinedPdfExport {
       itemsList.add({
         'name': coupon.couponName,
         'type': 'Sale',
-        'quantity': 1,
+        'quantity': coupon.selectedQuantity,
       });
     }
 
