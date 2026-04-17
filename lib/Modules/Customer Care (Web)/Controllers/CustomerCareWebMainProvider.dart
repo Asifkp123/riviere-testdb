@@ -232,7 +232,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> selectCategoryListing() async {
     // thisPage.value = 'listing';
-    _selectedCategory = 'Phone Orders';
+    _selectedCategory = 'All';
     // _currentPage = 1;
 
     // Execute fetch action for the selected category
@@ -485,6 +485,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int selectedTabIndex = 0;
 
   final List<Map<String, dynamic>> tabOptions = [
+    {
+      'label': 'All',
+      'Image': 'assets/icons/all.png',
+      'tab': 'ALL',
+      'action': (CustomerCareWebMainProvider carePro) {
+        // carePro.fetchActivityRegions();
+        carePro.fetchTicketCounts();
+        carePro.fetchInitalActivities("ALL");
+        carePro.fetchAllActivitiesTicketRaisedCount();
+      }, // Replace with actual function
+    },
     {
       'label': 'Tickets Raised',
       'Image': 'assets/icons/ticketRaiseBlackColor.png',
@@ -8582,19 +8593,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // 🔹 Build main query
       dynamic query;
-      if (callType == "Pending" || callType == "") {
+      if(callType != "ALL") {
+        if (callType == "Pending" || callType == "") {
+          query = baseCollection
+              .orderBy("CREATED_AT", descending: true)
+              .limit(activityPageSize);
+        } else if (callType == "MARK VACATION") {
+          query = baseCollection
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+              .orderBy("CREATED_AT", descending: true)
+              .limit(activityPageSize);
+        } else {
+          query = baseCollection
+              .where("CALL_TYPE", isEqualTo: callType)
+              .orderBy("CREATED_AT", descending: true)
+              .limit(activityPageSize);
+        }
+      }
+      else{
         query = baseCollection
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityPageSize);
-      } else if (callType == "MARK VACATION") {
-        query = baseCollection
-            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityPageSize);
-      } else {
-        query = baseCollection
-            .where("CALL_TYPE", isEqualTo: callType)
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
       }
@@ -8888,7 +8906,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 // You might want to add a function to re-fetch initial data after resetting
   void resetAndFetchActivities(String type) {
-    if (type == "Phone Orders") {
+    if (type == "All") {
+      type = "ALL";
+    }
+    else if (type == "Phone Orders") {
       type = "PHONEORDER";
     } else if (type == "Tickets Raised") {
       type = "TICKET";
@@ -8981,16 +9002,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           db.collection("CUSTOMER_CARE_LOGS");
 
       // Apply call type filter
-      if (callType == "Pending") {
-        // No additional filter for pending
-      } else if (callType == "MARK VACATION") {
-        query = query
-            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
-      } else if (callType == "PRODUCT RETURN") {
-        query = query.where("CALL_TYPE", isEqualTo: "PRODUCT RETURN");
-      } else {
-        query = query.where("CALL_TYPE", isEqualTo: callType);
+      if(callType != "ALL") {
+        if (callType == "Pending") {
+          // No additional filter for pending
+        } else if (callType == "MARK VACATION") {
+          query = query
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+        } else if (callType == "PRODUCT RETURN") {
+          query = query.where("CALL_TYPE", isEqualTo: "PRODUCT RETURN");
+        } else {
+          query = query.where("CALL_TYPE", isEqualTo: callType);
+        }
       }
 
       // Apply search filter
@@ -22993,6 +23016,179 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int other_PendingCount = 0;
 
   int vacationCount = 0;
+// ── Variables ──
+  int allActivities_ResolvedCount = 0;
+  int allActivities_PendingCount = 0;
+  int allActivities_RequestedCount = 0;
+  int allActivities_RescheduledCount = 0;
+  int allActivities_ActiveCount = 0;
+  int allActivities_CancelledCount = 0;
+  int allActivities_VacationCount = 0;
+  int allActivities_TotalPhoneOrderCount = 0;
+  int allActivities_TotalReturnProductCount = 0;
+  int allActivities_TotalNewConnectionCount = 0;
+
+  Future<void> fetchAllActivitiesCount() async {
+    // Reset all variables
+    allActivities_ResolvedCount = allActivities_PendingCount =
+        allActivities_RequestedCount = allActivities_RescheduledCount =
+        allActivities_ActiveCount = allActivities_CancelledCount =
+        allActivities_VacationCount = allActivities_TotalPhoneOrderCount =
+        allActivities_TotalReturnProductCount = allActivities_TotalNewConnectionCount =
+        ticketRaised_ResolvedCount = ticketRaised_PendingCount =
+        ticketRaised_RequestedCount = phoneOrders_DeliveredCount =
+        phoneOrders_PendingCount = phoneOrders_CancelledCount =
+        phoneOrders_RecheduledCount = locationShifted_VerifiedCount =
+        locationShifted_PendingCount = newCustomer_ActiveCount =
+        newCustomer_PendingCount = serviceRequest_ResolvedCount =
+        serviceRequest_PendingCount = returnProduct_CompletedCount =
+        returnProduct_PendingCount = returnProduct_AllCount =
+        newConnection_CompletedCount = newConnection_PendingCount =
+        newConnection_AllCount = other_CompletedCount =
+        other_PendingCount = vacationCount = 0;
+
+    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+
+    final results = await Future.wait([
+      // [0] TICKET
+      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'REQUESTED').count().get(),
+
+      // [3] PHONEORDER
+      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled').count().get(),
+
+      // [7] SHIFT_LOCATION
+      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'COMPLETED').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'PENDING').count().get(),
+
+      // [9] NEW CUSTOMER
+      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+
+      // [11] SERVICE_REQUEST
+      collection.where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+
+      // [13] PRODUCT RETURN
+      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("RETURN_STATUS", isEqualTo: 'COMPLETED').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("RETURN_STATUS", isEqualTo: 'PENDING').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .count().get(),
+
+      // [16] NEW_CONNECTION
+      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .count().get(),
+
+      // [19] OTHERCALL
+      collection.where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED').count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING').count().get(),
+
+      // [21] MARK VACATION
+      collection.where("CALL_TYPE", isEqualTo: 'MARK VACATION')
+          .count().get(),
+    ]);
+
+    // ── Per-category variables ──
+    ticketRaised_ResolvedCount  = results[0].count ?? 0;
+    ticketRaised_PendingCount   = results[1].count ?? 0;
+    ticketRaised_RequestedCount = results[2].count ?? 0;
+
+    phoneOrders_DeliveredCount  = results[3].count ?? 0;
+    phoneOrders_PendingCount    = results[4].count ?? 0;
+    phoneOrders_CancelledCount  = results[5].count ?? 0;
+    phoneOrders_RecheduledCount = results[6].count ?? 0;
+
+    locationShifted_VerifiedCount = results[7].count ?? 0;
+    locationShifted_PendingCount  = results[8].count ?? 0;
+
+    newCustomer_ActiveCount  = results[9].count ?? 0;
+    newCustomer_PendingCount = results[10].count ?? 0;
+
+    serviceRequest_ResolvedCount = results[11].count ?? 0;
+    serviceRequest_PendingCount  = results[12].count ?? 0;
+
+    returnProduct_CompletedCount = results[13].count ?? 0;
+    returnProduct_PendingCount   = results[14].count ?? 0;
+    returnProduct_AllCount       = results[15].count ?? 0;
+
+    newConnection_CompletedCount = results[16].count ?? 0;
+    newConnection_PendingCount   = results[17].count ?? 0;
+    newConnection_AllCount       = results[18].count ?? 0;
+
+    other_CompletedCount = results[19].count ?? 0;
+    other_PendingCount   = results[20].count ?? 0;
+
+    vacationCount = results[21].count ?? 0;
+
+    // ── Aggregated "All" variables (sum across all categories) ──
+    allActivities_ResolvedCount =
+        ticketRaised_ResolvedCount       // TICKET COMPLETED
+            + phoneOrders_DeliveredCount       // PHONEORDER COMPLETED
+            + locationShifted_VerifiedCount    // SHIFT_LOCATION COMPLETED
+            + serviceRequest_ResolvedCount     // SERVICE_REQUEST COMPLETED
+            + returnProduct_CompletedCount     // PRODUCT RETURN COMPLETED
+            + newConnection_CompletedCount     // NEW_CONNECTION COMPLETED
+            + other_CompletedCount;            // OTHERCALL COMPLETED
+
+    allActivities_PendingCount =
+        ticketRaised_PendingCount        // TICKET PENDING
+            + phoneOrders_PendingCount         // PHONEORDER PENDING
+            + locationShifted_PendingCount     // SHIFT_LOCATION PENDING
+            + newCustomer_PendingCount         // NEW CUSTOMER PENDING
+            + serviceRequest_PendingCount      // SERVICE_REQUEST PENDING
+            + returnProduct_PendingCount       // PRODUCT RETURN PENDING
+            + newConnection_PendingCount       // NEW_CONNECTION PENDING
+            + other_PendingCount;              // OTHERCALL PENDING
+
+    allActivities_RequestedCount =
+        ticketRaised_RequestedCount;     // TICKET REQUESTED
+
+    allActivities_RescheduledCount =
+        phoneOrders_RecheduledCount;     // PHONEORDER Rescheduled
+
+    allActivities_ActiveCount =
+        newCustomer_ActiveCount;         // NEW CUSTOMER ACTIVE
+
+    allActivities_CancelledCount =
+        phoneOrders_CancelledCount;      // PHONEORDER CANCELLED
+
+    allActivities_VacationCount =
+        vacationCount;                   // MARK VACATION
+
+    allActivities_TotalPhoneOrderCount =
+        phoneOrders_DeliveredCount + phoneOrders_PendingCount + phoneOrders_CancelledCount;
+
+    allActivities_TotalReturnProductCount = returnProduct_AllCount;
+
+    allActivities_TotalNewConnectionCount = newConnection_AllCount;
+
+    notifyListeners();
+  }
 
   Future<void> fetchAllActivitiesTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
@@ -23780,7 +23976,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   ///****************** NEW ACTIVITIES STRUCTURE**************************///
-  String _selectedCategory = 'Phone Order';
+  String _selectedCategory = 'All';
   int _currentActivitiesPage = 1;
   int _totalPages = 10;
   String _searchActivitiesQuery = '';
@@ -23820,7 +24016,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _selectedCategory = category;
     _currentActivitiesPage = 1;
     switch (category) {
-      case 'Tickets Raised':
+      case 'All':
+        // fetchActivityRegions();
+        fetchInitalActivities("ALL");
+        Future.microtask(() {
+          fetchTicketCounts();
+          fetchAllActivitiesTicketRaisedCount();
+        });
+        break;
+        case 'Tickets Raised':
         // fetchActivityRegions();
         fetchInitalActivities("TICKET");
         Future.microtask(() {
