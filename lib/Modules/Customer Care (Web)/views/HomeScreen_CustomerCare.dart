@@ -1023,12 +1023,12 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 .read<
                                                     ServiceAgreementProvider>()
                                                 .fetchCountOfTotalAgreements(
-                                                    "NEW", 'home', context);
+                                                    "ALL", 'home', context);
                                             context
                                                 .read<
                                                     ServiceAgreementProvider>()
                                                 .fetchInitalPendingTasks(
-                                                    "NEW", 'home', context);
+                                                    "ALL", 'home', context);
                                             context
                                                 .read<
                                                     ServiceAgreementProvider>()

@@ -202,9 +202,15 @@ class ServiceAgreementProvider with ChangeNotifier {
       String userID = prefs.getString('id') ?? 'Unknown';
       print("User ID: $userID");
 
-      var query = db
-          .collection("SERVICE_AGREEMENTS")
-          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      dynamic query;
+      if(callType !='ALL') {
+        query = db
+            .collection("SERVICE_AGREEMENTS")
+            .where("AGREEMENT_TYPE", isEqualTo: callType);
+      }
+      else{
+        query = db.collection("SERVICE_AGREEMENTS");
+      }
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
 
       if (pendingSearchController.text.isNotEmpty) {
@@ -642,9 +648,15 @@ class ServiceAgreementProvider with ChangeNotifier {
     //   print("Applied route filter: ${selectedPendingTaskRoute.value}");
     // }
     ///
-    var query = db
-        .collection("SERVICE_AGREEMENTS")
-        .where("AGREEMENT_TYPE", isEqualTo: callType);
+    dynamic query;
+    if(callType !='ALL') {
+      query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: callType);
+    }
+    else{
+      query = db.collection("SERVICE_AGREEMENTS");
+    }
     // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
     // print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
@@ -742,9 +754,15 @@ class ServiceAgreementProvider with ChangeNotifier {
 
     try {
       // Base query
-      var query = db
-          .collection("SERVICE_AGREEMENTS")
-          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      dynamic query;
+      if(callType !='ALL') {
+        query = db
+            .collection("SERVICE_AGREEMENTS")
+            .where("AGREEMENT_TYPE", isEqualTo: callType);
+      }
+      else{
+        query = db.collection("SERVICE_AGREEMENTS");
+      }
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
@@ -894,6 +912,10 @@ class ServiceAgreementProvider with ChangeNotifier {
 
     tabOptions.clear();
     tabOptions.addAll([
+      {
+        'label': 'All',
+        'action': (BuildContext ctx, String source) => executeTabActionImmediate("All", source, ctx),
+      },
       {
         'label': 'New',
         'action': (BuildContext ctx, String source) => executeTabActionImmediate("New", source, ctx),
