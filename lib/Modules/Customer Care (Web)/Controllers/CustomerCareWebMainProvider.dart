@@ -1725,7 +1725,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   List<RegionModel> regionList = [];
 
-  Future<void> getRegionsForAddNewCustomer() async{
+  Future<void> getRegionsForAddNewCustomer() async {
     final value = await db.collection("REGIONS").get();
 
     if (value.docs.isNotEmpty) {
@@ -1750,7 +1750,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchRoutes(BuildContext context, String selectedRegion) async {
     CustomerCareWebMainProvider pro =
         Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-     pro.getRoutesByRegionCCForRoute(context, selectedRegion);
+    pro.getRoutesByRegionCCForRoute(context, selectedRegion);
   }
 
   bool routesLoading = false;
@@ -1772,8 +1772,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("Found ${querySnapshot.docs.length} routes for region $region");
 
       availableRoutes = querySnapshot.docs
-          .map((doc) => RouteModel.fromFirestore(
-          doc.data() as Map<String, dynamic>))
+          .map((doc) =>
+              RouteModel.fromFirestore(doc.data() as Map<String, dynamic>))
           .toList();
       // return routes;
       toggleRoutesLoading(false);
@@ -1951,7 +1951,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       var query = db.collection("BUILDINGS").where("REGION", isEqualTo: region);
 
       // 🔹 Apply route filter ONLY when true
-      if (filterByRoute&& route.isNotEmpty) {
+      if (filterByRoute && route.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: route);
       }
 
@@ -1965,26 +1965,27 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (value is String) return double.tryParse(value) ?? 0.0;
           return 0.0;
         }
-          final data = doc.data() as Map<String, dynamic>;
-          String buildingId = data["BUILDING_ID"]?.toString() ?? doc.id;
 
-          return BuildingModel(
-            buildingId,
-            data["BUILDING_NAME"] ?? "",
-            data["BUILDING_NUMBER"] ?? "",
-            data["ROUTE_NUMBER"] ?? "",
-            data["BUILDING_LOCATION"] ?? "",
-            data["LOCATION"] ?? "",
-            data["DELIVERY_DAY"] is List
-                ? data["DELIVERY_DAY"]
-                : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
-            data["REGION"] ?? "",
-            data["REGION_ID"] ?? "",
-            parseDouble(data["LATITUDE"]),
-            parseDouble(data["LONGITUDE"]),
-            data["SECTION"] ?? "",
-          );
-        }).toList();
+        final data = doc.data() as Map<String, dynamic>;
+        String buildingId = data["BUILDING_ID"]?.toString() ?? doc.id;
+
+        return BuildingModel(
+          buildingId,
+          data["BUILDING_NAME"] ?? "",
+          data["BUILDING_NUMBER"] ?? "",
+          data["ROUTE_NUMBER"] ?? "",
+          data["BUILDING_LOCATION"] ?? "",
+          data["LOCATION"] ?? "",
+          data["DELIVERY_DAY"] is List
+              ? data["DELIVERY_DAY"]
+              : (data["DELIVERY_DAY"] != null ? [data["DELIVERY_DAY"]] : []),
+          data["REGION"] ?? "",
+          data["REGION_ID"] ?? "",
+          parseDouble(data["LATITUDE"]),
+          parseDouble(data["LONGITUDE"]),
+          data["SECTION"] ?? "",
+        );
+      }).toList();
 
       buildingsList = tempList;
       filteredBuildingsList = tempList;
@@ -1992,7 +1993,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners(); // ✅ only once
 
       return tempList;
-
     } catch (error) {
       debugPrint("Error fetching buildings: $error");
       return [];
@@ -2011,10 +2011,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? _selectedRoutes; // Store selected route
 
   String? get selectedRoutes => _selectedRoutes;
-void changeRoutId(String routeNumber)  {
- selectedPhoneOrderRouteId = routeNumber;
- notifyListeners();
-}
+  void changeRoutId(String routeNumber) {
+    selectedPhoneOrderRouteId = routeNumber;
+    notifyListeners();
+  }
+
   void setRouteSelection(String selection) {
     routeController.text = selection;
     notifyListeners();
@@ -2252,7 +2253,6 @@ void changeRoutId(String routeNumber)  {
       notifyListeners(); // Notify UI of changes
 
       // Print filtered coupon names
-
     } catch (e) {
       print("Error fetching coupons: $e");
     }
@@ -4533,6 +4533,10 @@ void changeRoutId(String routeNumber)  {
           print("Added to CUSTOMER_CARE_LOGS");
           map["CUSTOMER_ID"] = connectionAddedBy;
           map["ROUTE"] = _selectedRoutes ?? "";
+
+          map["CALL_TYPE_STATUS"] = "PENDING";
+          map["DOC_ID"] = id;
+          map["id"] = id;
           await db
               .collection("CUSTOMER_CARE_LOGS")
               .doc(id)
@@ -5041,6 +5045,10 @@ void changeRoutId(String routeNumber)  {
           print("Added to CUSTOMER_CARE_LOGS");
           // map["CUSTOMER_ID"] = connectionAddedBy;
           map["ROUTE"] = _selectedRoutes ?? "";
+
+          map["CALL_TYPE_STATUS"] = "PENDING";
+          map["DOC_ID"] = id;
+          map["id"] = id;
           await db
               .collection("CUSTOMER_CARE_LOGS")
               .doc(id)
@@ -5117,7 +5125,8 @@ void changeRoutId(String routeNumber)  {
   StreamSubscription? _fiveGallonSubscription;
 
   Future<void> fetchFiveGallonBottlePrice(String region) async {
-    await _fiveGallonSubscription?.cancel(); // Cancel previous subscription if any
+    await _fiveGallonSubscription
+        ?.cancel(); // Cancel previous subscription if any
 
     _fiveGallonSubscription = db
         .collection("FIVE_GALLON_BOTTLE")
@@ -5132,22 +5141,17 @@ void changeRoutId(String routeNumber)  {
         }
         return;
       }
-        Map<String, dynamic> map = docSnapshot.data() ?? {};
-      final newBottlePrice =
-      (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
-      final newWaterPrice =
-      (map["WATER_PRICE"] as num? ?? 0).toDouble();
+      Map<String, dynamic> map = docSnapshot.data() ?? {};
+      final newBottlePrice = (map["BOTTLE_PRICE"] as num? ?? 0).toDouble();
+      final newWaterPrice = (map["WATER_PRICE"] as num? ?? 0).toDouble();
       if (fiveGallonBottlePrice != newBottlePrice ||
           waterPrice != newWaterPrice) {
-
         fiveGallonBottlePrice = newBottlePrice;
         waterPrice = newWaterPrice;
 
         notifyListeners(); // ✅ only when needed
       }
-
-    }, onError: (e) {
-    });
+    }, onError: (e) {});
   }
 
 // Helper function to generate trigrams
@@ -6443,12 +6447,13 @@ void changeRoutId(String routeNumber)  {
     final List<Map<String, dynamic>> jsonList =
         recentSearches.map((search) => search.toJson()).toList();
     await prefs.setString('recent_searches', jsonEncode(jsonList));
-    for(CustomerSearch i in recentSearches){
+    for (CustomerSearch i in recentSearches) {
       print(i.custId);
     }
 
     print(r"ecentSearches");
-    print(r"/////////////////////////////////////////////////////////////////////////////////////////");
+    print(
+        r"/////////////////////////////////////////////////////////////////////////////////////////");
   }
 
 // Load recent searches from shared preferences
@@ -6728,7 +6733,7 @@ void changeRoutId(String routeNumber)  {
         print("Firestore data: $data");
 
         CustomerModel2 customer = CustomerModel2(
-          customerCode: data['CUSTOMER_CODE']??'-',
+          customerCode: data['CUSTOMER_CODE'] ?? '-',
           customerCategory: data['CUSTOMER_CATEGORY']?.toString() ?? '-',
           customerName: data['CUSTOMER_NAME']?.toString() ?? '-',
           bachelorStatus: data['BACHELOR']?.toString() ?? '-',
@@ -6864,8 +6869,7 @@ void changeRoutId(String routeNumber)  {
     return {};
   }
 
-  Future<List<Map<String, dynamic>>?>
-  fetchCustomerDetailsForExistingCus(
+  Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCus(
       String cusID) async {
     try {
       errorMessage = '';
@@ -6900,7 +6904,7 @@ void changeRoutId(String routeNumber)  {
           customerName: data['CUSTOMER_NAME'] ?? '-',
           bachelorStatus: data['BACHELOR'] ?? '-',
           customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
-customerCode: data["CUSTOMER_CODE"]?.toString(),
+          customerCode: data["CUSTOMER_CODE"]?.toString(),
           customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ??
               data['CUSTOMER_WHATSAP']?.toString() ??
               "",
@@ -6921,10 +6925,11 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
           customerRegion: data['REGION'] ?? '-',
           customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
-          customerDeliveryDay: data['DELIVERY_DAY'] == null ? []
-            : data['DELIVERY_DAY'] is List
-            ? data['DELIVERY_DAY']
-                : [data['DELIVERY_DAY'].toString()],
+          customerDeliveryDay: data['DELIVERY_DAY'] == null
+              ? []
+              : data['DELIVERY_DAY'] is List
+                  ? data['DELIVERY_DAY']
+                  : [data['DELIVERY_DAY'].toString()],
           customerFloor: data['FLOOR']?.toString() ?? '-',
           customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
           customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
@@ -6958,20 +6963,20 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
         print("reached here1111");
 
         CustomerSearch search = CustomerSearch(
-            customer.customerId,
-            customer.customerName,
-            customer.customerMainNumber ?? "",
-            customer.customerRegion,
-            customer.customerMainRoad,
-            customer.customerBuildingName,
-            customer.customerBuildingNumber,
-            // Already a String
-            customer.customerRoute,
-            customer.customerFloor,
-            // Already a String
-            customer.customerRoomNo,
-            customer.customerDeliveryDay,
-            customer.customerCode,
+          customer.customerId,
+          customer.customerName,
+          customer.customerMainNumber ?? "",
+          customer.customerRegion,
+          customer.customerMainRoad,
+          customer.customerBuildingName,
+          customer.customerBuildingNumber,
+          // Already a String
+          customer.customerRoute,
+          customer.customerFloor,
+          // Already a String
+          customer.customerRoomNo,
+          customer.customerDeliveryDay,
+          customer.customerCode,
         );
         print("reached here");
 
@@ -7663,7 +7668,7 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
       return defaultValue;
     }
 
-    dynamic rawValue = data[key1]??data[key];
+    dynamic rawValue = data[key1] ?? data[key];
     if (rawValue == null) {
       return defaultValue;
     }
@@ -8283,7 +8288,7 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
   String? get selectedDateRange => _selectedDateRange;
 
   void _generateDateRangesForCurrentMonth() {
-    DateTime now = fromDate??DateTime.now();
+    DateTime now = fromDate ?? DateTime.now();
     int daysInMonth = DateTime(now.year, now.month + 1, 0).day;
 
     dateRanges = [];
@@ -8447,7 +8452,7 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
     notifyListeners();
   }
 
-  Future <void> fetchActivityRegions() async{
+  Future<void> fetchActivityRegions() async {
     print("asdasd");
     db.collection("REGIONS").get().then((snapshot) {
       if (snapshot.docs.isNotEmpty) {
@@ -8464,7 +8469,9 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
       notifyListeners();
     });
   }
+
   String? _lastFetchedRegion;
+
   /// Fetch routes based on the selected region
   Future<void> fetchRoutesByRegion(String regionName) async {
     if (regionName.isEmpty) {
@@ -8473,7 +8480,6 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
     }
     if (_lastFetchedRegion == regionName && routeList.isNotEmpty) return;
     try {
-
       final querySnapshot = await db
           .collection("ROUTES")
           .where("REGION_NAME", isEqualTo: regionName)
@@ -8571,8 +8577,7 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
       } else {
-        collectionRef =
-            baseCollection.where("CALL_TYPE", isEqualTo: callType);
+        collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
       }
 
       // 🔹 Build main query
@@ -8610,7 +8615,6 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
         filterActivityList.clear();
         print("No documents found for CALL_TYPE: $callType");
       }
-
     } catch (e) {
       print("Unable to fetch the activities: $e");
     } finally {
@@ -8622,9 +8626,9 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
     // 🟢 RUN COUNT AFTER LOADER STOPS (true background)
     _fetchActivityCountInBackground(callType, baseCollection);
   }
+
   void _fetchActivityCountInBackground(
       String callType, CollectionReference baseCollection) async {
-
     try {
       dynamic collectionRef;
 
@@ -8635,8 +8639,7 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
       } else {
-        collectionRef =
-            baseCollection.where("CALL_TYPE", isEqualTo: callType);
+        collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
       }
 
       final snapshot = await collectionRef.count().get();
@@ -13208,7 +13211,6 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
     notifyListeners();
   }
 
-
   Future<void> pickTicketImage(
       BuildContext context, String from, String docID, int index) async {
     print(from);
@@ -14027,7 +14029,7 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
         'SERVICE_REQUEST_DATE': selectedServiceRequestDate,
       };
 
-      // Handle image upload to Firebase Storage 
+      // Handle image upload to Firebase Storage
       if (compressedImage != null) {
         ticketData['image'] = Blob(compressedImage!);
       }
@@ -14422,14 +14424,8 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
       notifyListeners();
 
       // Fetch data from Firestore
-      final snapshot = await db
-          .collection("JOBROLLS")
-          .where("JOBROLL_TITLE", whereIn: [
-        "Sales Manager",
-        "Sales Executive",
-        "Customer Care"
-      ])
-          .get();
+      final snapshot = await db.collection("JOBROLLS").where("JOBROLL_TITLE",
+          whereIn: ["Sales Manager", "Sales Executive", "Customer Care"]).get();
 
       jobRollsList = snapshot.docs.map((doc) {
         final data = doc.data();
@@ -14440,11 +14436,10 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
           jobRollName: data['JOBROLL_TITLE']?.toString() ?? '',
         );
       }).toList();
-        // jobRollsList.forEach((e) {
-        //   print(e.jobRollName);
-        // });
-        print('Fetched ${jobRollsList} job roles');
-
+      // jobRollsList.forEach((e) {
+      //   print(e.jobRollName);
+      // });
+      print('Fetched ${jobRollsList} job roles');
     } catch (e) {
       print('Error fetching job roles: $e');
       jobRollsList = [];
@@ -18598,7 +18593,6 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
         ));
         couponSelections.add(CouponSelection(coupon));
       }
-
     } catch (e) {
       print('Error fetching coupon products: $e');
     }
@@ -24019,23 +24013,21 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
         toDate: toDate,
       );
 
+      isUsingAlgolia = true;
+      customersCurrentPageIndex = 0;
 
-        isUsingAlgolia = true;
-        customersCurrentPageIndex = 0;
-
-        final results = await searchAllCustomers(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          statusQuery: statusQuery,
-          routeNumber: routeNumber,
-          fromDate: fromDate,
-          toDate: toDate,
-          page: 0,
-        );
-        assignSerialNumbers(results,
-            start: customersCurrentPageIndex * customersPageSize + 1);
-        _processFetchedDataForCustomers(results);
-
+      final results = await searchAllCustomers(
+        queryText: queryText,
+        regionQuery: regionQuery,
+        statusQuery: statusQuery,
+        routeNumber: routeNumber,
+        fromDate: fromDate,
+        toDate: toDate,
+        page: 0,
+      );
+      assignSerialNumbers(results,
+          start: customersCurrentPageIndex * customersPageSize + 1);
+      _processFetchedDataForCustomers(results);
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
     } finally {
@@ -24164,7 +24156,6 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
         toDate: toDate,
       );
 
-
       // 🔹 Step 4: Main Algolia search
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
@@ -24205,10 +24196,7 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
         return CustomerReportModel.fromMap(map);
       }).toList();
 
-
-             _fetchStatusCounts(filters, queryText);
-
-
+      _fetchStatusCounts(filters, queryText);
 
       return customersList;
     } catch (e, st) {
@@ -24218,6 +24206,7 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
       return [];
     }
   }
+
   String? buildAlgoliaFilters({
     String? regionQuery,
     String? statusQuery,
@@ -24241,7 +24230,8 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
 
     if (fromDate != null && toDate != null) {
       final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
-      final end = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      final end =
+          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
 
       filters.add(
         'ADDED_DATE >= ${start.millisecondsSinceEpoch} AND ADDED_DATE <= ${end.millisecondsSinceEpoch}',
@@ -24250,7 +24240,9 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
 
     return filters.isEmpty ? null : filters.join(' AND ');
   }
-  Future<void> _fetchStatusCounts(String? baseFilters, String? queryText) async {
+
+  Future<void> _fetchStatusCounts(
+      String? baseFilters, String? queryText) async {
     final statuses = ['ACTIVE', 'VACATION', 'INACTIVE'];
 
     final futures = statuses.map((status) {
@@ -24284,8 +24276,8 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
 
     customerCounts = counts;
     notifyListeners();
-
   }
+
   ///get building by region
   List<BuildingNewModel> buildingList = [];
   BuildingNewModel? selectedBuilding;

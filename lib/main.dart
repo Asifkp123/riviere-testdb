@@ -215,7 +215,7 @@ void main() async {
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
     FirebaseFirestore.instance.settings =
-        const Settings(persistenceEnabled: false);
+    const Settings(persistenceEnabled: true);
   }
 
   runApp(MultiProvider(providers: [
