@@ -4,6 +4,7 @@ class ServiceAgreementModelForSalesman {
   String agreementId;
   String billId;
   String customerId;
+  String customerCode;
   String customerName;
   String customerPhone;
   String agreementType;
@@ -35,6 +36,7 @@ class ServiceAgreementModelForSalesman {
     required this.agreementId,
     required this.billId,
     required this.customerId,
+    required this.customerCode,
     required this.customerName,
     required this.customerPhone,
     required this.agreementType,
@@ -87,6 +89,7 @@ class ServiceAgreementModelForSalesman {
       agreementId: agreementId,
       billId: order.enquiryId,
       customerId: order.customerId,
+      customerCode: order.customerCode,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
       agreementType: agreementType,
@@ -142,6 +145,7 @@ class ServiceAgreementModelForSalesman {
     return ServiceAgreementModelForSalesman(
       billId: map["BILL_ID"] ?? '',
       customerId: map["CUSTOMER_ID"] ?? '',
+      customerCode: map["CUSTOMER_CODE"] ?? '',
       customerName: map["CUSTOMER_NAME"] ?? '',
       customerPhone: map["CUSTOMER_PHONE"] ?? '',
       agreementType: map["AGREEMENT_TYPE"] ?? '',

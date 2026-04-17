@@ -118,7 +118,6 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                     : 'Delivery Note';
           }
 
-
           return Scaffold(
               backgroundColor: whiteF7F7,
               appBar: Appbar_Widget(
@@ -587,9 +586,13 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                             tableItems = [];
 
                                                         // Calculate water quantity excluding coupon payments
-                                                        int waterQuantityForInvoice = salesManPro.dsrSaleCount;
+                                                        int waterQuantityForInvoice =
+                                                            salesManPro
+                                                                .dsrSaleCount;
 
-                                                        if (salesManPro.selectedPaymentTypes.contains(
+                                                        if (salesManPro
+                                                            .selectedPaymentTypes
+                                                            .contains(
                                                                 "Coupon")) {
                                                           // Calculate total coupon units from multi-coupon list
                                                           int totalCouponUnits =
@@ -700,21 +703,27 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                           );
                                                         }
 
-                                                        for (var item in salesManPro.couponsDataList.where((item) => item.isSelected)) {
+                                                        for (var item in salesManPro
+                                                            .couponsDataList
+                                                            .where((item) => item
+                                                                .isSelected)) {
                                                           tableItems.add(
                                                             SalesTableItem(
-                                                              itemName: item.couponName,
+                                                              itemName: item
+                                                                  .couponName,
                                                               saleType: "Sale",
                                                               price: item
                                                                   .couponPrice
                                                                   .toDouble(),
-                                                              quantity: item.selectedQuantity,
-                                                              amount: item.couponPrice.toDouble() *
+                                                              quantity: item
+                                                                  .selectedQuantity,
+                                                              amount: item
+                                                                      .couponPrice
+                                                                      .toDouble() *
                                                                   item.selectedQuantity,
                                                             ),
                                                           );
                                                         }
-
 
                                                         if (salesManPro.fiveGallonLostFacility != 0 ||
                                                             salesManPro
@@ -821,13 +830,14 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                             );
                                                           }
                                                         }
-                                                      tableItems = tableItems
-                                                          .where((item) =>
-                                                              item.quantity > 0)
-                                                          .toList();
-                                                      double
-                                                          invoiceTotalAmount =
-                                                          tableItems.fold(
+                                                        tableItems = tableItems
+                                                            .where((item) =>
+                                                                item.quantity >
+                                                                0)
+                                                            .toList();
+                                                        double
+                                                            invoiceTotalAmount =
+                                                            tableItems.fold(
                                                                 0.0,
                                                                 (price, item) =>
                                                                     price +
@@ -2027,8 +2037,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                               price: item
                                                                   .couponPrice
                                                                   .toDouble(),
-                                                              quantity: item.selectedQuantity,
-                                                              amount: item.couponPrice.toDouble() *
+                                                              quantity: item
+                                                                  .selectedQuantity,
+                                                              amount: item
+                                                                      .couponPrice
+                                                                      .toDouble() *
                                                                   item.selectedQuantity,
                                                             ),
                                                           );
@@ -2060,7 +2073,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                         }
                                                         tableItems = tableItems
                                                             .where((item) =>
-                                                                item.quantity > 0)
+                                                                item.quantity >
+                                                                0)
                                                             .toList();
                                                         double
                                                             invoiceTotalAmount =
@@ -2660,7 +2674,8 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                             child: Consumer<SalesManProvider>(
                                                 builder: (context53,
                                                     salesManPro, child) {
-                                              List<SalesTableItem> tableItems =[];
+                                              List<SalesTableItem> tableItems =
+                                                  [];
                                               // Calculate water quantity excluding coupon payments
                                               int waterQuantityForInvoice =
                                                   salesManPro.dsrSaleCount;
@@ -2815,15 +2830,18 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                   .couponsDataList
                                                   .where((item) =>
                                                       item.isSelected)) {
-                                                print("DEBUG UI: Adding Coupon to Table: ${item.couponName}, Price: ${item.couponPrice}");
+                                                print(
+                                                    "DEBUG UI: Adding Coupon to Table: ${item.couponName}, Price: ${item.couponPrice}");
                                                 tableItems.add(
                                                   SalesTableItem(
                                                     itemName: item.couponName,
                                                     saleType: "Sale",
                                                     price: item.couponPrice
                                                         .toDouble(),
-                                                    quantity: item.selectedQuantity,
-                                                    amount: item.couponPrice.toDouble() *
+                                                    quantity:
+                                                        item.selectedQuantity,
+                                                    amount: item.couponPrice
+                                                            .toDouble() *
                                                         item.selectedQuantity,
                                                   ),
                                                 );
@@ -4169,8 +4187,10 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                                     saleType: "Sale",
                                                     price: item.couponPrice
                                                         .toDouble(),
-                                                    quantity: item.selectedQuantity,
-                                                    amount: item.couponPrice.toDouble() *
+                                                    quantity:
+                                                        item.selectedQuantity,
+                                                    amount: item.couponPrice
+                                                            .toDouble() *
                                                         item.selectedQuantity,
                                                   ),
                                                 );
@@ -4386,85 +4406,98 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
                                       ),
                                     )),
 
-                    // salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
-                  (salesmanPro.isAgreementGenerated &&
-                              salesmanPro.shouldShowInvoice() &&
-                              !(salesmanPro.selectedPaymentTypes.length == 1 &&
-                                  salesmanPro.selectedPaymentTypes
-                                      .contains("Coupon"))) ||
-                          ((widget.customerData.extraRequestedCount ?? 0) > 0 ||
-                              (widget.customerData.extraRequestedMFOCCount ??
-                                      0) >
-                                  0) ||
-                          (salesmanPro.isAgreementGenerated &&
-                              salesmanPro.lostFocQuantity > 0) ||
-                          salesmanPro.isCoolerAdded
-                      ? Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 15.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CustomIconButton(
-                            index: 1,
-                            onTap: () {
-                              provider.updateIndexforinvoice(1);
-                            },
-                            icon: Icons.keyboard_arrow_left,
-                          ),
-                          sizedBoxWT15,
-                          CustomIconButton(
-                            index: 0,
-                            onTap: () {
-                              provider.updateIndexforinvoice(0);
-                            },
-                            icon: Icons.keyboard_arrow_right,
-                          ),
-                        ],
-                      ),
-                    )
-                      : const SizedBox.shrink(),
-                  ],
-                );
-              }
-            ),
-          ),
-        ),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: SafeArea(
-            child: SizedBox(
-              height: 50,
-              child:Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15.0,),
-                child: Row(
-                  children: [
-                    Consumer2<SalesManProvider, ServiceAgreementProviderForSE>(
-                      builder: (ctx, salesmanPro, agreementPro, _) {
-                        final bool showDeliveryNote = !(widget.customerData.creditCustomerStatus == "PENDING" ||
-                            (widget.customerData.creditCustomerStatus?.isEmpty ?? true));
-                        // agreementPro.isGeneratePdf= false;
-                        if (agreementPro.isGeneratePdf) {
-                          return const Expanded(
-                            child: Center(
-                              child: SizedBox(
-                                width: 24,
-                                height: 24,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: blue0DED,
+                        // salesmanPro.isAgreementGenerated &&salesmanPro.shouldShowInvoice()?
+                        (salesmanPro.isAgreementGenerated &&
+                                    salesmanPro.shouldShowInvoice() &&
+                                    !(salesmanPro.selectedPaymentTypes.length ==
+                                            1 &&
+                                        salesmanPro.selectedPaymentTypes
+                                            .contains("Coupon"))) ||
+                                ((widget.customerData.extraRequestedCount ??
+                                            0) >
+                                        0 ||
+                                    (widget.customerData
+                                                .extraRequestedMFOCCount ??
+                                            0) >
+                                        0) ||
+                                (salesmanPro.isAgreementGenerated &&
+                                    salesmanPro.lostFocQuantity > 0) ||
+                                salesmanPro.isCoolerAdded
+                            ? Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 15.0),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    CustomIconButton(
+                                      index: 1,
+                                      onTap: () {
+                                        provider.updateIndexforinvoice(1);
+                                      },
+                                      icon: Icons.keyboard_arrow_left,
+                                    ),
+                                    sizedBoxWT15,
+                                    CustomIconButton(
+                                      index: 0,
+                                      onTap: () {
+                                        provider.updateIndexforinvoice(0);
+                                      },
+                                      icon: Icons.keyboard_arrow_right,
+                                    ),
+                                  ],
                                 ),
-                              ),
-                            ),
-                          );
-                        }
-                        return Expanded(
-                          child: SecondaryButton_Widget(
-                            text: "Share",
-                            onPressed:() => runOnce((){
-                              agreementPro.isLoadingPdf(true);
-                              // final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
-                              final isOnlyCouponPayment = salesmanPro.selectedPaymentTypes.isNotEmpty &&
-                                  salesmanPro.selectedPaymentTypes.every((p) => p == "Coupon");
+                              )
+                            : const SizedBox.shrink(),
+                      ],
+                    );
+                  }),
+                ),
+              ),
+              bottomNavigationBar: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: SafeArea(
+                  child: SizedBox(
+                    height: 50,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 15.0,
+                      ),
+                      child: Row(
+                        children: [
+                          Consumer2<SalesManProvider,
+                              ServiceAgreementProviderForSE>(
+                            builder: (ctx, salesmanPro, agreementPro, _) {
+                              final bool showDeliveryNote =
+                                  !(widget.customerData.creditCustomerStatus ==
+                                          "PENDING" ||
+                                      (widget.customerData.creditCustomerStatus
+                                              ?.isEmpty ??
+                                          true));
+                              // agreementPro.isGeneratePdf= false;
+                              if (agreementPro.isGeneratePdf) {
+                                return const Expanded(
+                                  child: Center(
+                                    child: SizedBox(
+                                      width: 24,
+                                      height: 24,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2.5,
+                                        color: blue0DED,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                              return Expanded(
+                                child: SecondaryButton_Widget(
+                                  text: "Share",
+                                  onPressed: () => runOnce(() {
+                                    agreementPro.isLoadingPdf(true);
+                                    // final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
+                                    final isOnlyCouponPayment = salesmanPro
+                                            .selectedPaymentTypes.isNotEmpty &&
+                                        salesmanPro.selectedPaymentTypes
+                                            .every((p) => p == "Coupon");
 
                                     final combined =
                                         salesmanPro.isAgreementGenerated &&
@@ -4803,7 +4836,9 @@ class ServiceAgreementContainer extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        customerData.customerId,
+                        customerData.customerCode.isNotEmpty
+                            ? customerData.customerCode
+                            : customerData.customerId,
                         style: GoogleFonts.inter(
                           fontSize: 8.5,
                           color: Colors.black,
@@ -5071,8 +5106,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                       saleType: "Sale",
                       price: item.couponPrice.toDouble(),
                       quantity: item.selectedQuantity,
-                      amount: item.couponPrice.toDouble() *
-                          item.selectedQuantity,
+                      amount:
+                          item.couponPrice.toDouble() * item.selectedQuantity,
                     ),
                   );
                 }
