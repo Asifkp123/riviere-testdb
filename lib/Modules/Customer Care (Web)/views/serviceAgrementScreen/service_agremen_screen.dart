@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/all_service_agreementScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancelServiceAgreementScreen_new.dart';
 
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancel_service_agreement_screen.dart';
@@ -719,6 +720,8 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
 
   Widget _buildTabContent(String selectedLabel, String fromWhere) {
     switch (selectedLabel) {
+      case "All":
+        return AllServiceAgreementScreen(key: const ValueKey('all'), fromWhere: fromWhere);
       case "New":
         return NewServiceAgreementScreen(
             key: const ValueKey('new'), fromWhere: fromWhere);

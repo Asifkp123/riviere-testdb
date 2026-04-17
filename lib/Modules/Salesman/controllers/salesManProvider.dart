@@ -26,6 +26,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
+import '../../../Services/PrefsHelper.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../utils/api_urls.dart';
 import '../../Admin(web)/models/adminModels.dart';
@@ -5289,16 +5290,15 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<bool> checkStockAvailability(BuildContext context) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final routeID = prefs.getStringList('routeId');
+      final selectedId = await PrefsHelper.getSelectedId();
 
       final stocksQuery = await FirebaseFirestore.instance
           .collection('STOCKS')
-          .where('TYPE_ID', isEqualTo: routeID?.first)
+          .where('TYPE_ID', isEqualTo: selectedId)
           .get();
 
       if (stocksQuery.docs.isEmpty) {
-        log("No stock document found for routeID: ${routeID?.first}");
+        log("No stock document found for selectedId: $selectedId");
         return true;
       }
 

@@ -1023,12 +1023,12 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                                 .read<
                                                     ServiceAgreementProvider>()
                                                 .fetchCountOfTotalAgreements(
-                                                    "NEW", 'home', context);
+                                                    "ALL", 'home', context);
                                             context
                                                 .read<
                                                     ServiceAgreementProvider>()
                                                 .fetchInitalPendingTasks(
-                                                    "NEW", 'home', context);
+                                                    "ALL", 'home', context);
                                             context
                                                 .read<
                                                     ServiceAgreementProvider>()
@@ -1305,25 +1305,32 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                               ),
                                             ),
                                             sizedBoxWT5,
-                                            Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text_Widget(
-                                                  text:customer.customerCode?? customer.custId,
-                                                  fontSize: font12,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
+                                            Expanded(
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(right: 35),
+                                                child: Column(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: customer.customerCode?? customer.custId,
+                                                      fontSize: font10,
+                                                      fontweight: wt500,
+                                                      color: blue3F9D,
+                                                    ),
+                                                    Text_Widget(
+                                                      text:"${customer.customerName}, ${customer.customerRegion}, ${customer.customerLocation}",
+                                                      fontSize: font12,
+                                                      fontweight: wt500,
+                                                      color: blue3F9D,
+                                                      textOverflow: TextOverflow.ellipsis,
+                                                      maxLine: 1,
+                                                    ),
+                                                  ],
                                                 ),
-                                                Text_Widget(
-                                                  text: customer.customerName,
-                                                  fontSize: font10,
-                                                  fontweight: wt500,
-                                                  color: blue3F9D,
-                                                ),
-                                              ],
+                                              ),
                                             ),
                                           ],
                                         ),

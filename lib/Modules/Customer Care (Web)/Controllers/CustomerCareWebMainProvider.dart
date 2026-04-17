@@ -5802,8 +5802,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'BUILDING_NUMBER_LOWERCASE'
       ],
       'EMAIL_ID': ['EMAIL_ID', 'emailId', 'email_id'],
-      'LOCATION': ['LOCATION', 'location'],
-      'CUSTOMER_CATEGORY': [
+      'LOCATION': [
+        'LOCATION',
+        'location',
+        'BUILDING_LOCATION',
+        'buildingLocation',
+        'building_location',
+        'BUILDING_LOCATION_LOWERCASE'
+      ],
+      'CUST'
+      'OMER_CATEGORY': [
         'CUSTOMER_CATEGORY',
         'customerCategory',
         'customer_category'
@@ -6746,6 +6754,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           // Default to 0 since LONGITUDE is missing
           customerStreet: data['STREET_NAME']?.toString() ?? '-',
           customerMainRoad: data['MAIN_ROAD']?.toString() ?? '-',
+          customerLocation: (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
+              ? data['BUILDING_LOCATION'].toString().trim()
+              : (data['LOCATION']?.toString().trim().isNotEmpty ?? false)
+                  ? data['LOCATION'].toString().trim()
+                  : '-',
           customerLandmark: data['LANDMARK']?.toString() ?? '-',
           customerBuildingName: data['BUILDING_NAME']?.toString() ?? '-',
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
@@ -6920,6 +6933,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           customerStreet: data['STREET_NAME'] ?? '-',
           customerMainRoad: data['MAIN_ROAD'] ?? '-',
+          customerLocation: (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
+              ? data['BUILDING_LOCATION'].toString().trim()
+              : (data['LOCATION']?.toString().trim().isNotEmpty ?? false)
+                  ? data['LOCATION'].toString().trim()
+                  : '-',
           customerLandmark: data['LANDMARK'] ?? '-',
           customerBuildingName: data['BUILDING_NAME'] ?? '-',
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
@@ -6967,7 +6985,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customer.customerName,
           customer.customerMainNumber ?? "",
           customer.customerRegion,
-          customer.customerMainRoad,
+          customer.customerLocation,
           customer.customerBuildingName,
           customer.customerBuildingNumber,
           // Already a String
@@ -18341,7 +18359,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     bottlesCarriedShiftCustomerController.clear();
     bottlesNeededShiftCustomerController.clear();
     selectedShiftLocationImage = null;
-    isSameBuilding = false; 
+    isSameBuilding = false;
 
     // Clear compressed image
     compressedImage = null;

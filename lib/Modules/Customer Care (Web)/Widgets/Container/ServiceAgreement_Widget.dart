@@ -199,8 +199,8 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
                               servicePro.fetchActivityRegions();
                               servicePro.initializeTabOptions(context, '');
 
-                              servicePro.fetchInitalPendingTasks("NEW",'',context);
-                              servicePro.fetchCountOfTotalAgreements("NEW",'',context);
+                              servicePro.fetchInitalPendingTasks("ALL",'',context);
+                              servicePro.fetchCountOfTotalAgreements("ALL",'',context);
                               callNext( const ServiceAgremenScreen(fromWhere: '',), context);
 
 
