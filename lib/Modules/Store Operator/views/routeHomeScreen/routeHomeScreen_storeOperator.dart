@@ -1158,49 +1158,38 @@ class _RouteListWidgetState extends State<RouteListWidget> {
   }
 
   Future<void> _loadData() async {
-    final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+    final provider =
+    Provider.of<DbProviderForStoreOperator>(context, listen: false);
+
     String? userRegion = widget.region;
+
     print("🟢 DEBUG: _loadData() started at ${DateTime.now()} for region: $userRegion");
-    Map<String, int> counts = {
-      provider.pendingStatus: 0,
-      provider.closedStatus: 0
-    };
 
     if (userRegion != null) {
+      setState(() {
+        isLoading = true;
+        isStatusLoading = true;
+      });
+
+      /// 🔹 STEP 1: GET ROUTES
       final routes = await provider.getRouteNumbersByRegion(userRegion);
       final uniqueRoutes = routes.toSet().toList();
-      Map<String, int> counts = {'Pending': 0, 'Approval Pending': 0, 'Closed': 0};
-      List<StreamSubscription> subscriptions = [];
 
-      for (var route in uniqueRoutes) {
-        var subscription = provider.dailyClosingStatusChange(routeNo: route.routeNo).listen((status) {
-          if (mounted) {
-            setState(() {
-              routeStatusMap[route.routeNo] = status;
-              counts = {
-                provider.pendingStatus: 0,
-                provider.closedStatus: 0
-              };
-              routeStatusMap.forEach((_, s) {
-                if (counts.containsKey(s)) {
-                  counts[s] = (counts[s] ?? 0) + 1;
-                }
-              });
-              statusCounts = counts;
-              isStatusLoading = false;
-            });
-          }
-        });
-        subscriptions.add(subscription);
-      }
+      /// 🔹 STEP 2: FETCH COUNTS
+      await provider.fetchDailyClosingCounts(regionId: widget.regionId);
 
-      // await Future.wait(statusFutures);
-
+      /// 🔹 STEP 3: UPDATE UI
       if (mounted) {
         setState(() {
           allRoutes = uniqueRoutes;
           filteredRoutesNotifier.value = uniqueRoutes;
-          statusCounts = counts;
+
+          /// 🔥 MAIN COUNTS
+          statusCounts = {
+            provider.pendingStatus: provider.pendingCount,
+            provider.closedStatus: provider.closedCount,
+          };
+
           isLoading = false;
           isStatusLoading = false;
         });
@@ -1354,7 +1343,9 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                             ),
                           ),
                           SizedBox(height: 10),
-                          Row(
+                      Consumer<DbProviderForStoreOperator>(
+                        builder: (context, provider, child) {
+                          return Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
                               _buildStatusContainer(
@@ -1368,10 +1359,12 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                                 onTap: () => filterRoutesByStatus("All"),
                                 statusType: "All",
                               ),
+
                               sizedBoxWT5,
+
                               _buildStatusContainer(
                                 context,
-                                value: statusCounts[provider.closedStatus] ?? 0,
+                                value: provider.routeClosedTotal,
                                 label: "Closed",
                                 colors: [
                                   Color.fromARGB(255, 0, 207, 117),
@@ -1380,10 +1373,12 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                                 onTap: () => filterRoutesByStatus(provider.closedStatus),
                                 statusType: "Closed",
                               ),
+
                               sizedBoxWT5,
+
                               _buildStatusContainer(
                                 context,
-                                value: statusCounts[provider.pendingStatus] ?? 0,
+                                value: provider.routePendingTotal, // ✅ FIXED
                                 label: "Pending",
                                 colors: [
                                   Color.fromARGB(255, 255, 0, 0),
@@ -1392,20 +1387,10 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                                 onTap: () => filterRoutesByStatus(provider.pendingStatus),
                                 statusType: "Pending",
                               ),
-                              // sizedBoxWT5,
-                              // _buildStatusContainer(
-                              //   context,
-                              //   value: statusCounts['Approval Pending'] ?? 0,
-                              //   label: "Approval Pending",
-                              //   colors: [
-                              //     Color.fromARGB(255, 248, 186, 0),
-                              //     Color.fromARGB(255, 246, 169, 0),
-                              //   ],
-                              //   onTap: () => filterRoutesByStatus("Approval Pending"),
-                              //   statusType: "Approval Pending",
-                              // ),
                             ],
-                          ),
+                          );
+                        },
+                      ),
                         ],
                       ),
                     ),
@@ -1784,9 +1769,13 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                             ),
                           ),
                           SizedBox(height: 10),
-                          Row(
+                      Consumer<DbProviderForStoreOperator>(
+                        builder: (context, value, child) {
+                          return Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
+
+                              /// TOTAL EXECUTIVES
                               _buildStatusContainer(
                                 context,
                                 value: allExecutives.length,
@@ -1795,28 +1784,31 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                   Color.fromARGB(255, 5, 150, 253),
                                   Color.fromARGB(255, 0, 127, 230),
                                 ],
-
                                 onTap: () => filterExecutivesByStatus("All"),
                                 statusType: "All",
                               ),
+
                               sizedBoxWT5,
+
+                              /// CLOSED (EXECUTIVE-WISE)
                               _buildStatusContainer(
                                 context,
-                                value: statusCounts[value.closedStatus] ?? 0,
+                                value: value.executiveClosedTotal, // ✅ FIXED
                                 label: "Closed",
                                 colors: [
                                   Color.fromARGB(255, 0, 207, 117),
                                   Color.fromARGB(255, 0, 188, 94),
                                 ],
-                                onTap: () {
-                                  print('Closed container clicked');
-                                  filterExecutivesByStatus(value.closedStatus);
-                                },
+                                onTap: () => filterExecutivesByStatus(value.closedStatus),
+                                statusType: "Closed",
                               ),
+
                               sizedBoxWT5,
+
+                              /// PENDING (EXECUTIVE-WISE)
                               _buildStatusContainer(
                                 context,
-                                value: statusCounts[value.pendingStatus] ?? 0,
+                                value: value.executivePendingTotal,
                                 label: "Pending",
                                 colors: [
                                   Color.fromARGB(255, 255, 0, 0),
@@ -1825,21 +1817,10 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                 onTap: () => filterExecutivesByStatus(value.pendingStatus),
                                 statusType: "Pending",
                               ),
-                              // sizedBoxWT5,
-                              // _buildStatusContainer(
-                              //   context,
-                              //   value: statusCounts['Approval Pending'] ?? 0,
-                              //   label: "Approval Pending",
-                              //   colors: [
-                              //     Color.fromARGB(255, 248, 186, 0),
-                              //     Color.fromARGB(255, 246, 169, 0),
-                              //   ],
-                              //   onTap: () => filterExecutivesByStatus("Approval Pending"),
-                              //   statusType: "Approval Pending",
-                              // ),
                             ],
-                          ),
-                        ],
+                          );
+                        },
+                      ),                        ],
                       ),
                     ),
                   ),

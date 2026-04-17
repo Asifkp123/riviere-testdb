@@ -2138,6 +2138,21 @@ class TicketCard extends StatelessWidget {
               ],
             ),
           ),
+          if (ticket.customerMessage.isNotEmpty)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 8.0),
+                child: Text(
+                  "Customer Message : ${ticket.customerMessage}",
+                  style: GoogleFonts.inter(
+                    fontSize: 14,
+                    color: blue008E,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
           sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -2153,7 +2168,7 @@ class TicketCard extends StatelessWidget {
           if ((ticket.orderedProducts != null && ticket.orderedProducts!.isNotEmpty) && ticket.fromCustomer == 'YES') ...[
             const SizedBox(height: 6),
             Align(
-              alignment: AlignmentGeometry.centerLeft,
+              alignment: Alignment.centerLeft,
               child: Wrap(
                 spacing: 6,
                 runSpacing: 6,

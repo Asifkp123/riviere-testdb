@@ -2183,8 +2183,7 @@ class AdminProvider with ChangeNotifier {
   bool isAddingRegion = false;
 
   Future<void> addRegionsForAdmin(
-      BuildContext context, String from, String oldId)
-  async {
+      BuildContext context, String from, String oldId) async {
     try {
       isAddingRegion = true;
 
@@ -2310,7 +2309,6 @@ class AdminProvider with ChangeNotifier {
               "MINIMUM_STOCK": 0,
               "TOTAL_STOCK": 0,
             }, SetOptions(merge: true));
-
           }
         }
       } catch (e) {
@@ -4799,9 +4797,8 @@ class AdminProvider with ChangeNotifier {
         "Salesman",
         "Driver"
             "Store Operator",
-            "Cashier",
-
-            "Head Cashier",
+        "Cashier",
+        "Head Cashier",
         "Finance Manager",
         "Service Technician",
         "Sales Manager",
@@ -4812,8 +4809,6 @@ class AdminProvider with ChangeNotifier {
         "General Manager",
         "Customer Care",
         "Admin"
-
-
       };
 
       //
@@ -5775,7 +5770,7 @@ class AdminProvider with ChangeNotifier {
 
   int get totalStaffDocCount => _totalStaffDocCount;
   int staffDocCount = 0;
-  final int staffPageSize = 10;
+  final int staffPageSize = 100;
 
   /// new functionality
   // Add these properties to your class
@@ -12270,7 +12265,7 @@ class AdminProvider with ChangeNotifier {
 
       await db.collection('CUSTOMERS').doc(customerId).set(customerData);
       print('Customer added successfully');
-      getCustomers();
+      // getCustomers();
       notifyListeners();
     } catch (e) {
       print('Error adding customer: $e');
@@ -12399,7 +12394,7 @@ class AdminProvider with ChangeNotifier {
         ),
       );
 
-      getCustomers();
+      // getCustomers();
       notifyListeners();
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -12540,7 +12535,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> getBuildings() async {
     try {
-      final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
+        final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
 
       if (snapshot.docs.isNotEmpty) {
         _buildingsList.clear();
@@ -12766,32 +12761,26 @@ class AdminProvider with ChangeNotifier {
     jobRollNameController.clear();
   }
 
-  Future<void> getSuppliers() async {
+  Future<void> getSuppliers() async   {
     try {
       final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
 
-      if (snapshot.docs.isNotEmpty) {
+      if (_suppliersList.isNotEmpty) return;
         _suppliersList.clear();
 
-        for (var doc in snapshot.docs) {
+        _suppliersList = snapshot.docs.map((doc) {
           final data = doc.data() as Map<String, dynamic>;
-          _suppliersList.add(SupplierModel(
+
+          return SupplierModel(
             doc.id,
             data['SUPPLIER_NAME'] ?? '',
-          ));
-        }
-
-        print('Fetched ${_suppliersList.length} suppliers');
-      } else {
-        print('No suppliers found in Firestore');
-      }
-
-      notifyListeners();
+          );
+        }).toList();
     } catch (e) {
       print('Error fetching suppliers: $e');
       _suppliersList = [];
-      notifyListeners();
-    }
+     
+    } notifyListeners();
   }
 
   List<SupplierModel> currentSupplierList = [];
@@ -14464,7 +14453,7 @@ class AdminProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
-  int phoneOrderPageSize = 10;
+  int phoneOrderPageSize = 100;
   int phoneOrderCurrentPageIndex = 0;
   int phoneOrderTotalPages = 0;
   int phoneOrderDocCount = 0;
@@ -15340,7 +15329,7 @@ class AdminProvider with ChangeNotifier {
   int _totalRouteDocCount = 0;
   int get totalRouteDocCount => _totalRouteDocCount;
   int routeDocCount = 0;
-  final int routePageSize = 20;
+  final int routePageSize = 100;
 
   void setCurrentPageIndex(int index) {
     routeCurrentPageIndex = index;
@@ -16722,7 +16711,7 @@ class AdminProvider with ChangeNotifier {
   ///fetch customer reports
   List<CustomerReportModel> customersReportList = [];
   List<CustomerReportModel> filterCustomersReportList = [];
-  int customersPageSize = 70;
+  int customersPageSize = 100;
   int customersCurrentPageIndex = 0;
   int customersTotalPages = 0;
   int customersDocCount = 0;
@@ -21488,20 +21477,22 @@ class AdminProvider with ChangeNotifier {
 
       /// = = = = = = = = = = = = = = = = = STOCK UPDATE FUNCTION = = = = = = = = = = = = = = = = =
       Future<void> updateStock({
-        required String regionId,
+        required String regionIds,  // ✅ CHANGED TO LIST
         required String regionName,
         required String couponId,
         required Map<String, dynamic> couponData,
       }) async {
         try {
-          /// 🔥 GET ALL STOCKS OF THIS REGION
+          final allowedTypes = ["Cashier", "Driver", "Sales Executive", "WAREHOUSE", "Salesman"];
+
+          /// 🔥 GET ALL STOCKS FOR MULTIPLE REGIONS WITH SPECIFIC TYPES
           QuerySnapshot stockSnapshot = await db
               .collection("STOCKS")
-              .where("REGION_ID", isEqualTo: regionId)
+              .where("REGION_ID", isEqualTo: regionIds)  // ✅ USE whereIn FOR MULTIPLE IDs
+              .where("TYPE", whereIn: allowedTypes)
               .get();
-
           if (stockSnapshot.docs.isEmpty) {
-            print("No STOCK found for region: $regionId");
+            print("No STOCK found for region: $regionIds");
             return;
           }
 
@@ -21554,7 +21545,7 @@ class AdminProvider with ChangeNotifier {
 
         /// UPDATE STOCK
         await updateStock(
-          regionId: regionId,
+          regionIds: regionId,
           regionName: regionName,
           couponId: editingCouponId,
           couponData: couponData,
@@ -21563,12 +21554,13 @@ class AdminProvider with ChangeNotifier {
 
       /// = = = = = = = = = = = = = = = = = ADD MODE = = = = = = = = = = = = = = = = =
       else {
-        final couponId = DateTime.now().millisecondsSinceEpoch.toString();
         final selectedRegions = selectedRegionsForProduct;
 
         for (var region in selectedRegions) {
           final regionId = region.regionId;
           final regionName = region.regionName;
+          final couponId = DateTime.now().millisecondsSinceEpoch.toString();
+
 
           final couponPrice =
               double.tryParse(getPriceController(regionId).text) ?? 0.0;
@@ -21606,7 +21598,7 @@ class AdminProvider with ChangeNotifier {
 
           /// UPDATE STOCK (ALL STOCK DOCS IN REGION)
           await updateStock(
-            regionId: regionId,
+            regionIds: regionId,
             regionName: regionName,
             couponId: couponId,
             couponData: couponData,

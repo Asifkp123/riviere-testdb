@@ -138,8 +138,8 @@ import '../../../controllers/salesManProvider.dart';
                                     Text_Widget(
                                       text: "Stand By ..",
                                       fontSize: font12h,
-                                      fontweight: FontWeight.bold,
-                                      color: Colors.orange.shade900,
+                                      fontweight: FontWeight.w500,
+                                      color: Colors.black,
                                     ),
                                   ],
                                 ),

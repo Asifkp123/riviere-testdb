@@ -2016,8 +2016,7 @@ void showRouteSelectionAlertForShiftCustomer(
                                               color: Colors.blue)
                                           : null,
                                       onTap: () {
-                                        provider.selectedPhoneOrderRouteId =
-                                            routeNumber;
+                                        provider.changeRoutId(routeNumber);
                                         Navigator.pop(context);
                                       },
                                     ),

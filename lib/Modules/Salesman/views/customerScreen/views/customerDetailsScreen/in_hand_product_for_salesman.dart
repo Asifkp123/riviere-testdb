@@ -59,7 +59,9 @@ class InHandProductForSalesman extends StatelessWidget {
        
                      // Display all other products
                      if (customerPro.inHandProductData.containsKey('products'))
-                       ...customerPro.inHandProductData['products'].entries.map((entry) {
+                       ...customerPro.inHandProductData['products'].entries
+                           .where((entry) => entry.value['name'] != "Service Cooler")
+                           .map((entry) {
                          final productId = entry.key;
                          final product = entry.value;
                          return ProductDisplayWidget(

@@ -66,6 +66,7 @@ import 'package:riviere/Modules/stock_clear/stocke%20clearence%20portal.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/authProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dbProviderForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/LoginScreen/loginScreenForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/web_splashscreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/add_customer.dart';
@@ -596,7 +597,7 @@ class _MyAppState extends State<MyApp> {
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
             // home: HomeScreen_CustomerCare(),
-            // home:LoginScreenForStoreManager(),
+            // home: LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             home:SplashScreenForCustomerApp(),

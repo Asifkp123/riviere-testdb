@@ -34,12 +34,46 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
         title: Text('Coupon Transfer'),
         backgroundColor: whiteFFFF,
       ),
-      body: Consumer<CashierProvider>(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+
+      floatingActionButton: Consumer<CashierProvider>(
+        builder: (context, provider, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              width: double.infinity,
+              height: 45,
+              child: FloatingActionButton.extended(
+                onPressed: provider.isValidatingCouponStock || provider.isSubmittingCouponTransfer
+                    ? null
+                    : () => _handleSubmit(provider),
+                backgroundColor: blue3F9D,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                label: provider.isValidatingCouponStock
+                    ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+                    : const Text(
+                  'Submit',
+                  style: TextStyle(fontSize: 24, color: Colors.white,fontWeight: FontWeight.w400),
+                ),
+              ),
+            ),
+          );
+        },
+      ),      body: Consumer<CashierProvider>(
         builder: (context, provider, child) {
           return Stack(
             children: [
               SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 80),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -192,34 +226,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                     ),
 
                     SizedBox(height: 20),
-
-                    // Submit Button
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: provider.isValidatingCouponStock ||
-                            provider.isSubmittingCouponTransfer
-                            ? null
-                            : () => _handleSubmit(provider),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: blue3F9D,
-                          padding: EdgeInsets.symmetric(vertical: 15),
-                        ),
-                        child: provider.isValidatingCouponStock
-                            ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                            : Text(
-                          'Submit',
-                          style: TextStyle(fontSize: 16, color: Colors.white),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),

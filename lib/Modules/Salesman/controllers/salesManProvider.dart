@@ -27,6 +27,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../utils/api_urls.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -191,7 +192,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   // Fetch products from the SERVICE_AGREEMENTS collection
-  Future<Map<String, dynamic>> fetchAgreementProducts(String agreementId) async {
+  Future<Map<String, dynamic>> fetchAgreementProducts(
+      String agreementId) async {
     try {
       final doc = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
@@ -205,9 +207,6 @@ class SalesManProvider extends ChangeNotifier {
     }
     return {};
   }
-
-
-
 
   // fetch products .....
   List<ProductClass> accessoriesList = [];
@@ -843,7 +842,7 @@ class SalesManProvider extends ChangeNotifier {
     String? section = prefs.getString('section');
     String? result = section?.replaceFirst('Section ', '');
     _cachedSection = result; // Cache the result
-    notifyListeners(); 
+    notifyListeners();
     return result;
   }
 
@@ -851,7 +850,7 @@ class SalesManProvider extends ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     await prefs.setString('section', value);
     _cachedSection = value.replaceFirst('Section ', ''); // Update cache
-    notifyListeners(); 
+    notifyListeners();
   }
 
   // Optional: Method to initialize or refresh the section
@@ -1270,7 +1269,10 @@ class SalesManProvider extends ChangeNotifier {
       log("customersSnapshot : ${customersSnapshot.docs.length}");
       log("billQuerySnapshot : ${billQuerySnapshot.docs.length}");
       log("driverSalesSnapshot : ${driverSalesSnapshot.docs.length}");
-
+      print("today: $today");
+      print("section: $section");
+      print("regionId: $regionId");
+      print("routeNumber: $routeNumber");
       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data();
         data['id'] = doc.id;
@@ -2358,8 +2360,7 @@ class SalesManProvider extends ChangeNotifier {
     dynamic agreementInput,
     CustomerDetailsModel customerData,
     BuildContext context,
-  )
-  async {
+  ) async {
     if (isIncrementSaleLoading) return;
     isIncrementSaleLoading = true;
 
@@ -2400,7 +2401,8 @@ class SalesManProvider extends ChangeNotifier {
           "⚡ INCREMENT SALE - maxSale will be: activeDsr=$activeDsr + focBottles=$focBottles - returnQty=${fiveGallonReturnQuantity}");
       print(
           "🔴 LOST CHECK - lostFocQuantity=$lostFocQuantity, fiveGallonLostFacility=$fiveGallonLostFacility, lostDepositQuantity=$lostDepositQuantity, activeDsr=$activeDsr, focBottles=$focBottles, effectiveMax=${activeDsr + focBottles - lostFocQuantity}, agreements=$agreements");
-      print("🟢 INCREMENT VARS - extraQty=$extraQty, maxSale=$maxSale, totalSold=$totalSold, stockCount=$stockCount, enteredDsrQty=$enteredDsrQty");
+      print(
+          "🟢 INCREMENT VARS - extraQty=$extraQty, maxSale=$maxSale, totalSold=$totalSold, stockCount=$stockCount, enteredDsrQty=$enteredDsrQty");
       // -------------------------------
       // 🚀 MAIN LOGIC
       // -------------------------------
@@ -2535,15 +2537,15 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> bulkIncrementSale(
-      int count,
-      int activeDsr,
-      int focBottles,
-      String routeID,
-      String productID,
-      dynamic agreementInput,
-      CustomerDetailsModel customerData,
-      BuildContext context,
-      ) async {
+    int count,
+    int activeDsr,
+    int focBottles,
+    String routeID,
+    String productID,
+    dynamic agreementInput,
+    CustomerDetailsModel customerData,
+    BuildContext context,
+  ) async {
     if (isIncrementSaleLoading) return;
     isIncrementSaleLoading = true;
 
@@ -2568,7 +2570,8 @@ class SalesManProvider extends ChangeNotifier {
         int returnQty = fiveGallonReturnQuantity - fiveGallonReturnFoc;
         if (returnQty < 0) returnQty = 0;
         int enteredDsrQty = int.tryParse(returnDsrCt.text) ?? 0;
-        int maxSale = (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
+        int maxSale =
+            (activeDsr + focBottles + extraQty) - (lostQty + returnQty);
         if (maxSale < 0) maxSale = 0;
         int totalSold = dsrSaleCount + soldFocBottles;
 
@@ -2597,7 +2600,8 @@ class SalesManProvider extends ChangeNotifier {
             break;
           }
           if (totalSold >= effectiveMaxLost) {
-            showWarningSnackBar(context, '⚠️ Cannot increment — bottles marked as lost.');
+            showWarningSnackBar(
+                context, '⚠️ Cannot increment — bottles marked as lost.');
             break;
           }
           final int effectiveDsr = activeDsr - fiveGallonLostFacility;
@@ -2647,7 +2651,8 @@ class SalesManProvider extends ChangeNotifier {
         selectedCoupons.clear();
         paymentControllers["Coupon"]?.clear();
         errorText3 = null;
-        showWarningSnackBar(context, "Coupons cleared because bottle count increased");
+        showWarningSnackBar(
+            context, "Coupons cleared because bottle count increased");
       }
 
       // ✅ Single UI update after all iterations complete
@@ -2655,24 +2660,22 @@ class SalesManProvider extends ChangeNotifier {
       updateReturnDsrAndFocController(customerData);
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
-
     } finally {
       isIncrementSaleLoading = false;
       notifyListeners(); // ✅ Called ONCE at the very end
     }
   }
 
-
   Future<void> bulkDecrementSale(
-      int count,
-      int activeDsr,
-      int focBottles,
-      dynamic agreementInput,
-      String routeID,
-      String productID,
-      CustomerDetailsModel customerData,
-      BuildContext context,
-      ) async {
+    int count,
+    int activeDsr,
+    int focBottles,
+    dynamic agreementInput,
+    String routeID,
+    String productID,
+    CustomerDetailsModel customerData,
+    BuildContext context,
+  ) async {
     if (isDecrementSaleLoading) return;
     isDecrementSaleLoading = true;
 
@@ -2697,7 +2700,8 @@ class SalesManProvider extends ChangeNotifier {
         selectedCoupons.clear();
         paymentControllers["Coupon"]?.clear();
         numberOfCoupons = 0;
-        showWarningSnackBar(context, "🚫 Coupons cleared because bottle count changed");
+        showWarningSnackBar(
+            context, "🚫 Coupons cleared because bottle count changed");
       }
 
       // ✅ Single UI update
@@ -2705,13 +2709,11 @@ class SalesManProvider extends ChangeNotifier {
       updateReturnDsrAndFocController(customerData);
       selectedPaymentTypes.clear();
       salesDetailsGrandTotalSum(customerData);
-
     } finally {
       isDecrementSaleLoading = false;
       notifyListeners(); // ✅ Called ONCE
     }
   }
-
 
   void setSoldFocCount(CustomerDetailsModel customerData) {
     final foc = int.tryParse(focSelectedCountCT.text) ?? 0;
@@ -3042,8 +3044,7 @@ class SalesManProvider extends ChangeNotifier {
     String productID,
     CustomerDetailsModel customerData,
     BuildContext context,
-  )
-  async {
+  ) async {
     // 🔒 Prevent multiple calls while loading
     if (isDecrementSaleLoading) return;
 
@@ -3087,7 +3088,8 @@ class SalesManProvider extends ChangeNotifier {
         if (dsrReturnCount > 0) {
           dsrReturnCount--;
         }
-        print("🔴 DECREMENT DONE - dsrSaleCount=$dsrSaleCount, dsrReturnCount=$dsrReturnCount, soldFocBottles=$soldFocBottles, extraQty=$extraQty, agreements=$agreements");
+        print(
+            "🔴 DECREMENT DONE - dsrSaleCount=$dsrSaleCount, dsrReturnCount=$dsrReturnCount, soldFocBottles=$soldFocBottles, extraQty=$extraQty, agreements=$agreements");
         // 🔥 Clear coupons whenever bottle count changes
         if (selectedCoupons.isNotEmpty) {
           selectedCoupons.clear(); // Remove all selected coupons
@@ -5087,7 +5089,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void initializeSelectedProductsFromCustomer(
-      Map<String, dynamic> customerProducts, {bool clearFirst = true}) {
+      Map<String, dynamic> customerProducts,
+      {bool clearFirst = true}) {
     ///wwwwwwwwwwwwwwwwwww
     // First clear existing selections if requested
     if (clearFirst) {
@@ -5104,7 +5107,8 @@ class SalesManProvider extends ChangeNotifier {
     customerProducts.forEach((key, value) {
       if (value is ProductsModel) {
         final cp = value;
-        print("🔴 productName: ${cp.productName}, price: ${cp.price}, originalPrice: ${cp.originalPrice}");
+        print(
+            "🔴 productName: ${cp.productName}, price: ${cp.price}, originalPrice: ${cp.originalPrice}");
         for (var p in petBottlesWithTissueList) {
           if (p.productId == cp.productId) {
             print("🟢 petBottleList price: ${p.price}");
@@ -5123,7 +5127,8 @@ class SalesManProvider extends ChangeNotifier {
                 ? cp.price
                 : (cp.originalPrice > 0 ? cp.originalPrice : p.price);
             p.price = effectivePrice;
-            p.editedPrice = effectivePrice; // Synchronize editedPrice (reset baseline)
+            p.editedPrice =
+                effectivePrice; // Synchronize editedPrice (reset baseline)
             p.priceController.text = effectivePrice.toString();
             p.productSaleQuantity.text = p.salesCount.toString();
             p.plans = cp.plans;
@@ -5271,7 +5276,10 @@ class SalesManProvider extends ChangeNotifier {
 
   List<ProductModel> getSelectedProductsItems() {
     return petBottlesWithTissueList
-        .where((e) => e.salesCount != 0 || e.focCount != 0 || e.removalDebounce?.isActive == true)
+        .where((e) =>
+            e.salesCount != 0 ||
+            e.focCount != 0 ||
+            e.removalDebounce?.isActive == true)
         .toList();
   }
 
@@ -5297,9 +5305,8 @@ class SalesManProvider extends ChangeNotifier {
       final stockDoc = stocksQuery.docs.first;
 
       // Step 2: Get all PRODUCTS sub-collection docs
-      final productsSnapshot = await stockDoc.reference
-          .collection('PRODUCTS')
-          .get();
+      final productsSnapshot =
+          await stockDoc.reference.collection('PRODUCTS').get();
 
       if (productsSnapshot.docs.isEmpty) {
         log("No products found in STOCKS sub-collection");
@@ -5400,9 +5407,9 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> _showInsufficientStockDialog(
-      BuildContext context,
-      List<Map<String, dynamic>> insufficientProducts,
-      ) async {
+    BuildContext context,
+    List<Map<String, dynamic>> insufficientProducts,
+  ) async {
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -5478,16 +5485,15 @@ class SalesManProvider extends ChangeNotifier {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child:  Text(
+            child: Text(
               'OK',
-              style: TextStyle(fontWeight: FontWeight.bold,color: cl000000),
+              style: TextStyle(fontWeight: FontWeight.bold, color: cl000000),
             ),
           ),
         ],
       ),
     );
   }
-
 
   bool isLoadingSale = false;
   loadingSales(bool value) {
@@ -5914,8 +5920,9 @@ class SalesManProvider extends ChangeNotifier {
 
     double couponProductsTotal = 0.0;
     for (var coupon in couponsDataList.where((e) => e.isSelected)) {
-      print("DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}");
-      couponProductsTotal += coupon.couponPrice;
+      print(
+          "DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}, Quantity: ${coupon.selectedQuantity}");
+      couponProductsTotal += (coupon.couponPrice * coupon.selectedQuantity);
     }
     log("5.1.17: couponProductsTotal = $couponProductsTotal");
 
@@ -6250,6 +6257,7 @@ class SalesManProvider extends ChangeNotifier {
         item.salesCount++;
         selectedPaymentTypes.clear();
         item.isSelected = true;
+        item.productSaleQuantity.text = item.salesCount.toString();
         notifyListeners();
       } else {
         // ⚠️ Reached max available stock
@@ -6269,7 +6277,8 @@ class SalesManProvider extends ChangeNotifier {
 
   ///asif newwww
   Future<void> decrementProduct(
-      BuildContext context, ProductModel item, List<String> stockId) async {
+      BuildContext context, ProductModel item, List<String> stockId)
+  async {
     // 🔒 Prevent multiple simultaneous calls
     if (isUpdatingProduct) return;
 
@@ -6290,6 +6299,7 @@ class SalesManProvider extends ChangeNotifier {
 
       if (item.salesCount > 0) {
         item.salesCount--;
+        item.productSaleQuantity.text = item.salesCount.toString();
       } else {
         showWarningSnackBar(
           context,
@@ -6301,6 +6311,7 @@ class SalesManProvider extends ChangeNotifier {
       if (item.salesCount > availableStock) {
         // ⚠️ Local count higher than available stock
         item.salesCount = availableStock;
+        item.productSaleQuantity.text = item.salesCount.toString();
         showWarningSnackBar(
           context,
           '⚠️ Adjusted to available stock: $availableStock',
@@ -6613,11 +6624,12 @@ class SalesManProvider extends ChangeNotifier {
     return focBottlesTotal;
   }
 
-  Future<int> todayBalanceMarketingFocBottles(String routeId, String customerId) async {
+  Future<int> todayBalanceMarketingFocBottles(
+      String routeId, String customerId) async {
     final now = DateTime.now();
     final firstDate = DateTime(now.year, now.month, now.day);
     final endDate =
-    firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
     // STOCK_TRANSFER → same path as DSR bottles
     final stockSnapshot = await db
@@ -6635,14 +6647,13 @@ class SalesManProvider extends ChangeNotifier {
       final value = map["M_FOC_BOTTLES"]; // read FOC_BOTTLES field safely
 
       int bottles =
-      (value is int) ? value : int.tryParse(value.toString()) ?? 0;
+          (value is int) ? value : int.tryParse(value.toString()) ?? 0;
 
       return sum + bottles;
     });
 
     return focBottlesTotal;
   }
-
 
   Map<String, dynamic> productsMapToBills = {};
 
@@ -6778,7 +6789,7 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-    Future<void> addDailySales(
+  Future<void> addDailySales(
     BuildContext context,
     CustomerDetailsModel customerData,
     String key,
@@ -6788,8 +6799,7 @@ class SalesManProvider extends ChangeNotifier {
     String? callType,
     TicketModelSm? ticketData,
   })
-    async {
-
+  async {
     try {
       print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
@@ -6972,42 +6982,46 @@ class SalesManProvider extends ChangeNotifier {
       //   salesMap["RETURN_BOTTLES"] = (salesMap["RETURN_BOTTLES"] ?? 0) + soldFocBottles - (customerData.extraRequestedCount ?? 0);
       // }
 
-      if((customerData.extraRequestedMFOCCount??0)==0){
+      if ((customerData.extraRequestedMFOCCount ?? 0) == 0) {
         returnBottleCount = dsrReturnCount + soldMFocBottles;
-        print('MFOC condition 0: dsrReturnCount=$dsrReturnCount soldMFocBottles=$soldMFocBottles returnBottleCount=$returnBottleCount');
-      }else{
-        returnBottleCount = dsrReturnCount + soldMFocBottles - (customerData.extraRequestedMFOCCount??0);
-        print('MFOC condition else: dsrReturnCount=$dsrReturnCount soldMFocBottles=$soldMFocBottles extraMFOC=${customerData.extraRequestedMFOCCount} returnBottleCount=$returnBottleCount');
+        print(
+            'MFOC condition 0: dsrReturnCount=$dsrReturnCount soldMFocBottles=$soldMFocBottles returnBottleCount=$returnBottleCount');
+      } else {
+        returnBottleCount = dsrReturnCount +
+            soldMFocBottles -
+            (customerData.extraRequestedMFOCCount ?? 0);
+        print(
+            'MFOC condition else: dsrReturnCount=$dsrReturnCount soldMFocBottles=$soldMFocBottles extraMFOC=${customerData.extraRequestedMFOCCount} returnBottleCount=$returnBottleCount');
       }
 
-      if((customerData.extraRequestedCount ?? 0) == 0) {
+      if ((customerData.extraRequestedCount ?? 0) == 0) {
         returnBottleCount = returnBottleCount + soldFocBottles;
-        print('FOC condition 0: returnBottleCount=$returnBottleCount soldFocBottles=$soldFocBottles finalCount=$returnBottleCount');
-      }else{
-        returnBottleCount = returnBottleCount + soldFocBottles - (customerData.extraRequestedCount ?? 0);
-        print('FOC condition else: returnBottleCount=$returnBottleCount soldFocBottles=$soldFocBottles extraFOC=${customerData.extraRequestedCount} finalCount=$returnBottleCount');
+        print(
+            'FOC condition 0: returnBottleCount=$returnBottleCount soldFocBottles=$soldFocBottles finalCount=$returnBottleCount');
+      } else {
+        returnBottleCount = returnBottleCount +
+            soldFocBottles -
+            (customerData.extraRequestedCount ?? 0);
+        print(
+            'FOC condition else: returnBottleCount=$returnBottleCount soldFocBottles=$soldFocBottles extraFOC=${customerData.extraRequestedCount} finalCount=$returnBottleCount');
       }
 
       salesMap["RETURN_BOTTLES"] = returnBottleCount;
       print('FINAL RETURN_BOTTLES=$returnBottleCount');
 
-
       print('dasdasdasdddddddddasdd');
-print(customerData.extraRequestedCount);
-print(customerData.approvedFocBottles);
-print(soldFocBottles);
-print(dsrReturnCount);
+      print(customerData.extraRequestedCount);
+      print(customerData.approvedFocBottles);
+      print(soldFocBottles);
+      print(dsrReturnCount);
       print('dasdasdasdqwdeqwdasdasdddddddddasdd');
-print(returnDsrCt.text);
-print(focSelectedCountCT.text);
+      print(returnDsrCt.text);
+      print(focSelectedCountCT.text);
       // if((customerData.extraRequestedFOCCount??0)==0){
       //   salesMap["RETURN_BOTTLES"] = dsrReturnCount+soldFocBottles;
       // }else{
       //   salesMap["RETURN_BOTTLES"] = dsrReturnCount;
       // }
-
-
-
 
       int totalCouponsCount = selectedCoupons.fold(
         0,
@@ -7127,8 +7141,8 @@ print(focSelectedCountCT.text);
 
       await processPetBottles(
           salesMap, customerData, key, fromWhere, phoneOrderId);
-      await processExtraAgreement(context, salesMap, extraAgreementMap, customerData,
-          key, userData, fromWhere, phoneOrderId);
+      await processExtraAgreement(context, salesMap, extraAgreementMap,
+          customerData, key, userData, fromWhere, phoneOrderId);
       await processReturnAgreement(
         salesMap,
         returnAgreementMap,
@@ -7159,21 +7173,18 @@ print(focSelectedCountCT.text);
       }
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
-          .fold(0.0, (total, product) => total + (product.couponPrice));
-
+          .fold(0.0, (total, product) => total + (product.couponPrice * product.selectedQuantity));
 
 // Check if couponsDataList has any coupon with "cooler" in the name
       bool hasCoolerCoupon = couponsDataList.any(
-            (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
+        (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
       );
-
 
       if (hasCoolerCoupon) {
         print("Has Cooler Coupon: $hasCoolerCoupon");
 
         // await fetchCoolerCouponDetails(couponsDataList);
       }
-
 
       // NEW MULTI–COUPON DATA SAVING
       // salesMap["COUPON_AMOUNT"] = couponDiscount;
@@ -7322,6 +7333,7 @@ print(focSelectedCountCT.text);
           if (productName.trim().isNotEmpty) {
             productCategories.add(productName.trim());
           }
+
           /// ✅ PET BOTTLE FOC COUNT LOGIC
           if ((productData["CATEGORY"] == "Pet Bottles") &&
               ((productData["FOC"] ?? 0) > 0)) {
@@ -7409,12 +7421,12 @@ print(focSelectedCountCT.text);
       //       "✅ Final check - Setting M_FOC_BOTTLES before DB save: $soldMfocBottles");
       // }
       // Ensure the 'Coupon cooler' product is removed from the Tax Invoice products map
-  print(productsMapToBills as Map<String, dynamic>);
+      print(productsMapToBills as Map<String, dynamic>);
       productsMapToBills.removeWhere((key, value) {
-
         String pId = value['PRODUCT_ID']?.toString() ?? "";
         String pName = value['NAME']?.toString().toLowerCase().trim() ?? "";
-        return pId == "1774249286458" || (pName.contains("cooler") && pName.contains("coupon"));
+        return pId == "1774249286458" ||
+            (pName.contains("cooler") && pName.contains("coupon"));
       });
       salesMap["PRODUCTS"] = productsMapToBills;
 
@@ -7430,7 +7442,7 @@ print(focSelectedCountCT.text);
           .collection("TRANSACTIONS")
           .doc("${customerData.route}_$key")
           .set(salesMap, SetOptions(merge: true));
-
+      //sins
       // update coupon book new added to customer
       // Check existing customer coupons to decide full store vs partial update
       final existingCouponIds =
@@ -7448,9 +7460,9 @@ print(focSelectedCountCT.text);
           final existing = customerCouponList
               .firstWhere((c) => c.couponId == coupon.couponId);
           final int newTotalLeaf =
-              (existing.totalLeaf + coupon.leafCount).toInt();
+              (existing.totalLeaf + (coupon.leafCount * coupon.selectedQuantity)).toInt();
           final int newCurrentStock =
-              (existing.currentStock + coupon.leafCount).toInt();
+              (existing.currentStock + (coupon.leafCount * coupon.selectedQuantity)).toInt();
           updatedTotalLeafMap[coupon.couponId] = newTotalLeaf;
           couponBookDate[coupon.couponId] = {
             'TOTAL_LEAF': newTotalLeaf,
@@ -7458,7 +7470,8 @@ print(focSelectedCountCT.text);
           };
         } else {
           // New coupon — store the full map
-          updatedTotalLeafMap[coupon.couponId] = coupon.leafCount.toInt();
+          int totalLeaf = (coupon.leafCount * coupon.selectedQuantity).toInt();
+          updatedTotalLeafMap[coupon.couponId] = totalLeaf;
           couponBookDate[coupon.couponId] = {
             'BOTTLE_COUNT': coupon.numberOfBottles,
             'COUPON_ID': coupon.couponId,
@@ -7467,8 +7480,8 @@ print(focSelectedCountCT.text);
             'COUPON_PRICE': coupon.couponPrice,
             'DESCRIPTION': coupon.description,
             'LEAF_COUNT': coupon.leafCount,
-            'TOTAL_LEAF': coupon.leafCount,
-            'CURRENT_STOCK': coupon.leafCount,
+            'TOTAL_LEAF': totalLeaf,
+            'CURRENT_STOCK': totalLeaf,
             'NAME': coupon.couponName,
             'REGION': coupon.region,
             'REGION_ID': coupon.regionId,
@@ -7803,7 +7816,7 @@ print(focSelectedCountCT.text);
       Map<String, dynamic> salesMap,
       Map<String, dynamic> userData,
       CustomerDetailsModel customerData,
-      String key) 
+      String key)
   async {
     // Helper: Add value only if the key does NOT already exist
     void safeAdd(String k, dynamic v) {
@@ -7947,7 +7960,7 @@ print(focSelectedCountCT.text);
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) 
+      String phoneOrderId)
   async {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
@@ -7956,8 +7969,8 @@ print(focSelectedCountCT.text);
     // Identify if a cooler or dispenser coupon is currently selected
     bool hasCoolerCoupon = couponsDataList
         .where((coupon) => coupon.isSelected)
-        .any((coupon) => 
-            coupon.couponName.toLowerCase().contains('cooler') || 
+        .any((coupon) =>
+            coupon.couponName.toLowerCase().contains('cooler') ||
             coupon.couponName.toLowerCase().contains('dispenser'));
     print("DEBUG: hasCoolerCoupon identified = $hasCoolerCoupon");
 
@@ -7966,31 +7979,35 @@ print(focSelectedCountCT.text);
       try {
         // Ensure accessories list is loaded for the current region
         if (salesExecutiveProvider.extraAgreementAccessoriesList.isEmpty) {
-          print("DEBUG: Accessories list empty, fetching for region ${customerData.region}...");
-          await salesExecutiveProvider.fetchPetBottlesAndAccessories(customerData.region);
+          print(
+              "DEBUG: Accessories list empty, fetching for region ${customerData.region}...");
+          await salesExecutiveProvider
+              .fetchPetBottlesAndAccessories(customerData.region);
         }
 
         // Search robustly for the cooler/dispenser in the list
         var coolerItems = salesExecutiveProvider.extraAgreementAccessoriesList
-            .where((item) => 
+            .where((item) =>
                 item.productId == "1774249286458" ||
-                item.productName.toLowerCase().contains("cooler")
-            ).toList();
-        
+                item.productName.toLowerCase().contains("cooler"))
+            .toList();
+
         if (coolerItems.isNotEmpty) {
           final cooler = coolerItems.first;
-          print("DEBUG: Auto-selecting Cooler '${cooler.productName}' (ID: ${cooler.productId}) for agreement.");
+          print(
+              "DEBUG: Auto-selecting Cooler '${cooler.productName}' (ID: ${cooler.productId}) for agreement.");
           cooler.isSelected = true;
           // Only increment if not already selected manually to avoid duplicates
           if (cooler.salesCount == 0) {
             cooler.salesCount = 1;
           }
           if (cooler.plans.isEmpty) cooler.plans = "Sale";
-          
+
           this.isCoolerAdded = true;
           extraGrandTotal();
         } else {
-          print("WARNING: No Cooler/Dispenser found in Accessories list after search.");
+          print(
+              "WARNING: No Cooler/Dispenser found in Accessories list after search.");
           // Fallback: If not found in the list, we MUST still mark it as cooler added
           // so the UI shows the buttons, even if the table is empty.
           this.isCoolerAdded = true;
@@ -8005,7 +8022,6 @@ print(focSelectedCountCT.text);
         (customerData.extraRequestedCount ?? 0) > 0 ||
         (customerData.extraRequestedMFOCCount ?? 0) > 0 ||
         hasCoolerCoupon) {
-      
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
 
@@ -8022,8 +8038,8 @@ print(focSelectedCountCT.text);
     int index = 0;
     int baseTime = DateTime.now().millisecondsSinceEpoch;
     // This loop now picks up the Cooler because we set it to isSelected above!
-    for (var accessory in getSelectedExtraAgreementItems()
-        .where((item) => item.isSelected)) {
+    for (var accessory
+        in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
       String productKey = "${baseTime}_$index";
       extraProductsMap[productKey] = createProductMap(
         "EXTRA",
@@ -8035,17 +8051,15 @@ print(focSelectedCountCT.text);
       index++;
     }
 
-
     // 4. TRIGGER RECORDING IF COOLER OR EXTRAS EXIST
     if (selectedSaleAgreements.contains(AgreementType.extra) ||
         extraProductsMap.isNotEmpty ||
         (customerData.extraRequestedCount ?? 0) > 0 ||
         (customerData.extraRequestedMFOCCount ?? 0) > 0 ||
         hasCoolerCoupon) {
-      
       salesMap["AGREEMENTS"] = ["EXTRA"];
       salesMap["AGREEMENTS_ID"] = ["Ex$key"];
-      
+
       print("DEBUG: Calling createAgreement for Extra record.");
       await createAgreement(
           salesMap,
@@ -8061,7 +8075,7 @@ print(focSelectedCountCT.text);
           fromWhere,
           phoneOrderId,
           extraAgreementGrandTotal);
-      
+
       // Signal that an agreement has been generated so the UI shows the document.
       isCoolerAdded = true;
       notifyAgreementPdf(true);
@@ -8073,15 +8087,17 @@ print(focSelectedCountCT.text);
           .doc(phoneOrderId)
           .update({"PRODUCTS": extraProductsMap});
     }
-    
+
     // ADD TO GLOBAL BILL MAP (Filter out the 'Coupon cooler' product to avoid listing it on the Tax Invoice)
     extraProductsMap.forEach((key, value) {
       final pName = value['NAME'].toString().toLowerCase().trim();
-      if (value['PRODUCT_ID'] != "1774249286458" && !(pName.contains("cooler") && pName.contains("coupon"))) {
+      if (value['PRODUCT_ID'] != "1774249286458" &&
+          !(pName.contains("cooler") && pName.contains("coupon"))) {
         productsMapToBills[key] = value;
       }
     });
-    print("DEBUG: processExtraAgreement finished. Products: ${extraProductsMap.keys}");
+    print(
+        "DEBUG: processExtraAgreement finished. Products: ${extraProductsMap.keys}");
   }
 
   Future<void> processReturnAgreement(
@@ -8158,7 +8174,7 @@ print(focSelectedCountCT.text);
       String fromWhere,
       String phoneOrderId)
   async {
-    print(salesMap as  Map<String, dynamic>);
+    print(salesMap as Map<String, dynamic>);
     print("salesMap as  Map<String, dynamic>");
     Map<String, dynamic> productsMap = {};
     var selectedPetBottles = petBottlesWithTissueList
@@ -8180,10 +8196,11 @@ print(focSelectedCountCT.text);
     }
 
     // ── Add approved FOC items (price = 0) to the bill ─────────────────────
-    final focPetBottles = petBottlesWithTissueList.where((e) => e.focCount > 0).toList();
+    final focPetBottles =
+        petBottlesWithTissueList.where((e) => e.focCount > 0).toList();
     for (var product in focPetBottles) {
       print("jjjigyuhghjgjhbjhbjh");
-      print( product.price);
+      print(product.price);
       print(" product.price");
       // String productKey = "${baseTime}_foc_$index";
       String productKey = product.productName;
@@ -8235,8 +8252,7 @@ print(focSelectedCountCT.text);
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId)
-  async {
+      String phoneOrderId) async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
 
@@ -8348,8 +8364,7 @@ print(focSelectedCountCT.text);
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  )
-  async {
+  ) async {
     try {
       salesMap["STATUS"] = "COMPLETED";
       if (cancelledFocBottles > 0) {
@@ -8483,8 +8498,7 @@ print(focSelectedCountCT.text);
     String phoneOrderId,
     String agreementType,
     String agreements,
-  )
-  async {
+  ) async {
     print("LOST ONLY  called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -8566,8 +8580,7 @@ print(focSelectedCountCT.text);
     String phoneOrderId,
     String agreementType,
     String agreements,
-  )
-  async {
+  ) async {
     print("processLostAgreement called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -8628,8 +8641,11 @@ print(focSelectedCountCT.text);
         if (qty > 0) {
           final product = cancelledAccessoriesList.firstWhere(
             (item) => item.productId == productId,
-            orElse: () =>
-                ProductsModel(productId: productId, productName: "", price: 0, originalPrice: 0),
+            orElse: () => ProductsModel(
+                productId: productId,
+                productName: "",
+                price: 0,
+                originalPrice: 0),
           );
           int facilityQty = product.salesCount ?? 0;
 
@@ -8714,8 +8730,7 @@ print(focSelectedCountCT.text);
       'PRODUCT_ID': item.productId,
       'NAME': item.productName,
       'IMAGE_URL': item.productImage,
-        'PRICE': isReturn ? 0 : item.price,
-
+      'PRICE': isReturn ? 0 : item.price,
 
       'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
           ? (isReturn ? 0 : item.price) * item.salesCount
@@ -8735,6 +8750,10 @@ print(focSelectedCountCT.text);
     String key,
     String taxCategory,
   ) {
+    int quantity = 1;
+    if (item is CouponDetailsModel) {
+      quantity = item.selectedQuantity;
+    }
     return {
       'BILL_ID': "${route}_$key",
       'COUPON_ID': item.couponId,
@@ -8749,9 +8768,9 @@ print(focSelectedCountCT.text);
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
       'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
-          ? item.couponPrice * 1
-          : (item.couponPrice * 1) * 1.05,
-      'QUANTITY': 1,
+          ? (item.couponPrice * quantity)
+          : (item.couponPrice * quantity) * 1.05,
+      'QUANTITY': quantity,
       "LEAF_COUNT": item.leafCount,
     };
   }
@@ -9095,8 +9114,7 @@ print(focSelectedCountCT.text);
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData})
-  async {
+      TicketModelSm? ticketData}) async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -9343,8 +9361,7 @@ print(focSelectedCountCT.text);
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  )
-  async {
+  ) async {
     double lostAmount =
         lostAgreementMap['GRAND_TOTAL'] ?? cancelAgreementLostGrandTotal;
     for (var paymentType in selectedPaymentTypes) {
@@ -10181,14 +10198,18 @@ print(focSelectedCountCT.text);
   int extraFiveGallonFacilityQty = 0;
   double extraFiveGallonTotalPrice = 0;
   double extraAgreementGrandTotal = 0;
-  List<ProductModel> getSelectedExtraAgreementItems({bool isForInvoice = false}) {
+  List<ProductModel> getSelectedExtraAgreementItems(
+      {bool isForInvoice = false}) {
     return salesExecutiveProvider.extraAgreementAccessoriesList
         .where((e) =>
             e.salesCount != 0 &&
             (!isForInvoice ||
                 (e.productId != "1774249286458" &&
                     !(e.productName.toLowerCase().trim().contains("cooler") &&
-                      e.productName.toLowerCase().trim().contains("coupon")))))
+                        e.productName
+                            .toLowerCase()
+                            .trim()
+                            .contains("coupon")))))
         .toList();
   }
 
@@ -10811,7 +10832,7 @@ print(focSelectedCountCT.text);
           );
         }
         try {
-           addDailySales(
+          addDailySales(
             context,
             customerData,
             key,
@@ -10904,7 +10925,7 @@ print(focSelectedCountCT.text);
           }
           print("ffffffffffffffffffffffffff");
           try {
-             addDailySales(
+            addDailySales(
               context,
               customerData,
               key,
@@ -10993,7 +11014,7 @@ print(focSelectedCountCT.text);
           );
         }
         try {
-           addDailySales(
+          addDailySales(
             context,
             customerData,
             key,
@@ -11412,7 +11433,7 @@ print(focSelectedCountCT.text);
       routeBuildingList.clear();
 
       final querySnapshot = await db
-            .collection("BUILDINGS")
+          .collection("BUILDINGS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .get();
@@ -12921,14 +12942,15 @@ print(focSelectedCountCT.text);
 //       rethrow;
 //     }
 //   }
+
   Future<void> decrementInStocks(
-      String routeId,
-      String regionId,
-      String routeNumber,
-      String billId,
-      String userId,
-      CustomerDetailsModel? customerData,
-      )
+    String routeId,
+    String regionId,
+    String routeNumber,
+    String billId,
+    String userId,
+    CustomerDetailsModel? customerData,
+  )
   async {
     if (kDebugMode) {
       print(userId);
@@ -12953,9 +12975,9 @@ print(focSelectedCountCT.text);
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 3: Unloaded transfers
@@ -12966,9 +12988,9 @@ print(focSelectedCountCT.text);
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         db
@@ -12979,9 +13001,9 @@ print(focSelectedCountCT.text);
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 4: Bills for today
@@ -12990,11 +13012,11 @@ print(focSelectedCountCT.text);
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION',
-            whereIn: ['SALESMAN', 'DRIVER', 'SERVICE TECHNICIAN'])
+                whereIn: ['SALESMAN', 'DRIVER', 'SERVICE TECHNICIAN'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query 5: Aggregate filled bottle sales
@@ -13004,9 +13026,9 @@ print(focSelectedCountCT.text);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -13017,9 +13039,9 @@ print(focSelectedCountCT.text);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('RETURN_BOTTLES'))
             .get(),
 
@@ -13029,9 +13051,9 @@ print(focSelectedCountCT.text);
             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -13041,9 +13063,9 @@ print(focSelectedCountCT.text);
             .where('ADDED_BY_TYPE', isEqualTo: "Driver")
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -13053,9 +13075,9 @@ print(focSelectedCountCT.text);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
         db
@@ -13064,9 +13086,9 @@ print(focSelectedCountCT.text);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('M_FOC_BOTTLES'))
             .get(),
         db
@@ -13088,9 +13110,9 @@ print(focSelectedCountCT.text);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('TRANSFER_TYPE', isEqualTo: 'SERVICE_RETURN')
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .get(),
 
         // Query: Aggregate total extra FOC count for today (to offset RETURN_BOTTLES)
@@ -13100,9 +13122,9 @@ print(focSelectedCountCT.text);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('IS_EXTRA_APPROVED_FOC_BILL', isEqualTo: 'YES')
             .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
             .where('ADDED_BY_DATE',
-            isLessThan: Timestamp.fromDate(startOfTomorrow))
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EXTRA_APPROVED_FOC_COUNT'))
             .get(),
         db
@@ -13116,8 +13138,10 @@ print(focSelectedCountCT.text);
             .collection('MARKETING_FOC_REQUESTS')
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('APPROVED_FOC_BOTTLES'))
             .get(),
         db
@@ -13126,8 +13150,10 @@ print(focSelectedCountCT.text);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
             .where('AGREEMENTS', arrayContains: 'EXTRA')
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('EXTRA_APPROVED_MFOC_COUNT'))
             .get(),
 
@@ -13137,8 +13163,10 @@ print(focSelectedCountCT.text);
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('IS_EXTRA_APPROVED_MFOC_BILL', isEqualTo: 'YES')
             .where('AGREEMENTS', arrayContains: 'EXTRA')
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
+            .where('ADDED_BY_DATE',
+                isLessThan: Timestamp.fromDate(startOfTomorrow))
             .aggregate(sum('M_FOC_BOTTLES'))
             .get(),
       ]);
@@ -13157,11 +13185,15 @@ print(focSelectedCountCT.text);
       final couponTransferDocs = futures[11] as QuerySnapshot;
       final couponBillDocs = futures[12] as QuerySnapshot;
       final serviceReturnQuery = futures[13] as QuerySnapshot;
-      final AggregateQuerySnapshot totalFocDeductionQuery = futures[14] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot totalFocDeductionQuery =
+          futures[14] as AggregateQuerySnapshot;
       final couponUnloadingDocs = futures[15] as QuerySnapshot;
-      final AggregateQuerySnapshot totalMFocDeductionQuery = futures[16] as AggregateQuerySnapshot;
-      final AggregateQuerySnapshot extraMfocApprovedQuery = futures[17] as AggregateQuerySnapshot;
-      final AggregateQuerySnapshot extraMfocSoldQuery = futures[18] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot totalMFocDeductionQuery =
+          futures[16] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot extraMfocApprovedQuery =
+          futures[17] as AggregateQuerySnapshot;
+      final AggregateQuerySnapshot extraMfocSoldQuery =
+          futures[18] as AggregateQuerySnapshot;
       // final AggregateQuerySnapshot totalMFocDeductionQuery = futures[15] as AggregateQuerySnapshot;
 
       print("==================DEBUG COUPON QUERIES==================");
@@ -13295,7 +13327,8 @@ print(focSelectedCountCT.text);
             String couponId = coupon['couponId'] ?? '';
             int quantity = coupon['quantity'] ?? 0;
             if (couponId.isNotEmpty) {
-              couponUnloadingMap[couponId] = (couponUnloadingMap[couponId] ?? 0) + quantity;
+              couponUnloadingMap[couponId] =
+                  (couponUnloadingMap[couponId] ?? 0) + quantity;
             }
           }
         }
@@ -13354,9 +13387,13 @@ print(focSelectedCountCT.text);
           damageFilledQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
       final int emptyDamage =
           damageEmptyQuery.getSum('EMPTY_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
-      final int totalMFocDeduction = totalMFocDeductionQuery.getSum('APPROVED_FOC_BOTTLES')?.toInt() ?? 0;
-      final int extraMfocApproved = extraMfocApprovedQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
-      final int extraMfocSold = extraMfocSoldQuery.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
+      final int totalMFocDeduction =
+          totalMFocDeductionQuery.getSum('APPROVED_FOC_BOTTLES')?.toInt() ?? 0;
+      final int extraMfocApproved =
+          extraMfocApprovedQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ??
+              0;
+      final int extraMfocSold =
+          extraMfocSoldQuery.getSum('M_FOC_BOTTLES')?.toInt() ?? 0;
       final int extraMfocNetDeduction = extraMfocSold - extraMfocApproved;
       print(mfocBottleCount);
 
@@ -13370,17 +13407,25 @@ print(focSelectedCountCT.text);
       // FILLED STOCK FINAL CALCULATION DEBUG
       // ============================================================
       print("============ FILLED STOCK CALCULATION ============");
-      print("Loaded Filled (from STOCK_TRANSFER LOADED)     : $totalFilledGallonStock");
-      print("Unloaded Filled (UNLOADED transfers deducted)  : $totalUnloadedFilledGallonStock");
-      print("Sent Filled (Driver LOADED deducted)           : $totalSentFilledGallonStock");
-      print("Actual Filled in Truck                         : $actualFilledGallonStock  [= $totalFilledGallonStock - $totalUnloadedFilledGallonStock - $totalSentFilledGallonStock]");
+      print(
+          "Loaded Filled (from STOCK_TRANSFER LOADED)     : $totalFilledGallonStock");
+      print(
+          "Unloaded Filled (UNLOADED transfers deducted)  : $totalUnloadedFilledGallonStock");
+      print(
+          "Sent Filled (Driver LOADED deducted)           : $totalSentFilledGallonStock");
+      print(
+          "Actual Filled in Truck                         : $actualFilledGallonStock  [= $totalFilledGallonStock - $totalUnloadedFilledGallonStock - $totalSentFilledGallonStock]");
       print("--------------------------------------------------");
-      print("Filled Sold today (FILLED_FIVE_GALLON_BOTTLE)  : $filledSoldCount");
+      print(
+          "Filled Sold today (FILLED_FIVE_GALLON_BOTTLE)  : $filledSoldCount");
       print("Filled Damaged today (MARK_DAMAGE filled)      : $filledDamage");
       print("FOC Bottles today                              : $focBottleCount");
-      print("MFOC Bottles today                             : $mfocBottleCount");
-      print("Total Deductions from Filled                   : ${filledSoldCount + filledDamage + focBottleCount + mfocBottleCount}  [= $filledSoldCount + $filledDamage + $focBottleCount + $mfocBottleCount]");
-      print("FINAL updatedFilledStock                       : $actualFilledGallonStock - ${filledSoldCount + filledDamage + focBottleCount + mfocBottleCount}");
+      print(
+          "MFOC Bottles today                             : $mfocBottleCount");
+      print(
+          "Total Deductions from Filled                   : ${filledSoldCount + filledDamage + focBottleCount + mfocBottleCount}  [= $filledSoldCount + $filledDamage + $focBottleCount + $mfocBottleCount]");
+      print(
+          "FINAL updatedFilledStock                       : $actualFilledGallonStock - ${filledSoldCount + filledDamage + focBottleCount + mfocBottleCount}");
       print("==================================================");
 
       final int updatedFilledStock = actualFilledGallonStock -
@@ -13394,15 +13439,18 @@ print(focSelectedCountCT.text);
       // final int updatedEmptyStock =
       //     actualEmptyGallonStock + (returnBottleCount - emptyDamage)  - (customerData?.extraRequestedCount??0);
       final int totalFocDeduction =
-          totalFocDeductionQuery.getSum('EXTRA_APPROVED_FOC_COUNT')?.toInt() ?? 0;
+          totalFocDeductionQuery.getSum('EXTRA_APPROVED_FOC_COUNT')?.toInt() ??
+              0;
       //
       // final int totalMFocDeduction =
       //     totalMFocDeductionQuery.getSum('EXTRA_APPROVED_MFOC_COUNT')?.toInt() ?? 0;
 
-      print('MFOC  FOC ${(customerData?.extraRequestedMFOCCount??0)} $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
+      print(
+          'MFOC  FOC ${(customerData?.extraRequestedMFOCCount ?? 0)} $totalFocDeduction actualEmptyGallonStock $actualEmptyGallonStock returnBottleCount $returnBottleCount emptyDamage $emptyDamage mFOC $mfocBottleCount');
 
       int mfocSelected = 0;
-      if((customerData?.extraRequestedMFOCCount??0)==0 && (int.tryParse(mFocSelectedCountCT.text.trim())??0)>0){
+      if ((customerData?.extraRequestedMFOCCount ?? 0) == 0 &&
+          (int.tryParse(mFocSelectedCountCT.text.trim()) ?? 0) > 0) {
         mfocSelected = int.parse(mFocSelectedCountCT.text);
       }
       print('$mfocSelected KFMKERMFERF ');
@@ -13411,26 +13459,39 @@ print(focSelectedCountCT.text);
       // EMPTY STOCK FINAL CALCULATION DEBUG
       // ============================================================
       print("============ EMPTY STOCK CALCULATION ============");
-      print("Loaded Empty (from STOCK_TRANSFER LOADED)      : $totalEmptyGallonStock");
-      print("Unloaded Empty (UNLOADED transfers deducted)   : $totalUnloadedEmptyGallonStock");
-      print("Sent Empty (Driver LOADED deducted)            : $totalSentEmptyGallonStock");
-      print("Actual Empty in Truck                          : $actualEmptyGallonStock  [= $totalEmptyGallonStock - $totalUnloadedEmptyGallonStock - $totalSentEmptyGallonStock]");
+      print(
+          "Loaded Empty (from STOCK_TRANSFER LOADED)      : $totalEmptyGallonStock");
+      print(
+          "Unloaded Empty (UNLOADED transfers deducted)   : $totalUnloadedEmptyGallonStock");
+      print(
+          "Sent Empty (Driver LOADED deducted)            : $totalSentEmptyGallonStock");
+      print(
+          "Actual Empty in Truck                          : $actualEmptyGallonStock  [= $totalEmptyGallonStock - $totalUnloadedEmptyGallonStock - $totalSentEmptyGallonStock]");
       print("-------------------------------------------------");
-      print("Return Bottles collected today                 : $returnBottleCount");
+      print(
+          "Return Bottles collected today                 : $returnBottleCount");
       print("Empty Damaged today (MARK_DAMAGE empty)        : $emptyDamage");
-      print("Return after damage deduction                  : ${returnBottleCount - emptyDamage}  [= $returnBottleCount - $emptyDamage]");
-      print("Total FOC Deduction (EXTRA_APPROVED_FOC_COUNT) : $totalFocDeduction");
+      print(
+          "Return after damage deduction                  : ${returnBottleCount - emptyDamage}  [= $returnBottleCount - $emptyDamage]");
+      print(
+          "Total FOC Deduction (EXTRA_APPROVED_FOC_COUNT) : $totalFocDeduction");
       print("MFOC Selected (from text field / customerData) : $mfocSelected");
-      print("extraRequestedMFOCCount from customerData      : ${customerData?.extraRequestedMFOCCount ?? 0}");
-      print("mFocSelectedCountCT text value                 : ${mFocSelectedCountCT.text.trim()}");
+      print(
+          "extraRequestedMFOCCount from customerData      : ${customerData?.extraRequestedMFOCCount ?? 0}");
+      print(
+          "mFocSelectedCountCT text value                 : ${mFocSelectedCountCT.text.trim()}");
       print("-------------------------------------------------");
-      print("Formula: mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction");
-      print("Formula: $mfocSelected + $actualEmptyGallonStock + (${returnBottleCount} - ${emptyDamage}) - $totalFocDeduction");
-      print("FINAL updatedEmptyStock                        : ${mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction}");
+      print(
+          "Formula: mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction");
+      print(
+          "Formula: $mfocSelected + $actualEmptyGallonStock + (${returnBottleCount} - ${emptyDamage}) - $totalFocDeduction");
+      print(
+          "FINAL updatedEmptyStock                        : ${mfocSelected + actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction}");
       print("=================================================");
 
-      final int updatedEmptyStock =
-          actualEmptyGallonStock + (returnBottleCount - emptyDamage) - totalFocDeduction ;
+      final int updatedEmptyStock = actualEmptyGallonStock +
+          (returnBottleCount - emptyDamage) -
+          totalFocDeduction;
 
       print(
           ' Empty Stockk $updatedEmptyStock $actualEmptyGallonStock kRFMKFMR $returnBottleCount FFF $emptyDamage');
@@ -13449,11 +13510,12 @@ print(focSelectedCountCT.text);
           for (var entry in productsMap.entries) {
             final productData = entry.value as Map<String, dynamic>;
             final String productId = productData['PRODUCT_ID'] ?? '';
-            final String returnProductId = productData['RETURN_PRODUCT_ID'] ?? '';
+            final String returnProductId =
+                productData['RETURN_PRODUCT_ID'] ?? '';
             final String agreementType = productData['AGREEMENT_TYPE'] ?? '';
             final int quantity = ((productData['QUANTITY'] is int)
-                ? productData['QUANTITY']
-                : (productData['QUANTITY'] as num?)?.toInt() ?? 0) +
+                    ? productData['QUANTITY']
+                    : (productData['QUANTITY'] as num?)?.toInt() ?? 0) +
                 ((productData['FOC'] is int)
                     ? productData['FOC']
                     : (productData['FOC'] as num?)?.toInt() ?? 0);
@@ -13467,8 +13529,8 @@ print(focSelectedCountCT.text);
               String targetProductId = productId;
 
               if ((agreementType == "RETURN" ||
-                  agreementType == "CANCEL" ||
-                  agreementType == "WITH_TECHNICIAN") &&
+                      agreementType == "CANCEL" ||
+                      agreementType == "WITH_TECHNICIAN") &&
                   returnProductId.isNotEmpty) {
                 targetProductId = returnProductId;
               }
@@ -13487,7 +13549,6 @@ print(focSelectedCountCT.text);
                   break;
                 case "EXTRA":
                 case "FOC":
-
                 case "NIL":
                 case "NEW":
                   productSalesMap[targetProductId] = currentSales + quantity;
@@ -13510,7 +13571,7 @@ print(focSelectedCountCT.text);
             if (name.contains('J Coupon- 28+Cooler') ||
                 name.contains('U Coupon Cooler - 11')) {
               allBillProducts[salesExecutiveProvider.freshCoolerProductId] =
-              "NIL";
+                  "NIL";
               couponPlusCoolerQuantity += quantity;
               print("bjcubcuuceb enteredddddd $couponPlusCoolerQuantity");
             }
@@ -13523,7 +13584,7 @@ print(focSelectedCountCT.text);
           .containsKey(salesExecutiveProvider.freshCoolerProductId)) {
         productSalesMap[salesExecutiveProvider.freshCoolerProductId] =
             (productSalesMap[salesExecutiveProvider.freshCoolerProductId] ??
-                0) +
+                    0) +
                 couponPlusCoolerQuantity;
       }
 
@@ -13612,9 +13673,9 @@ print(focSelectedCountCT.text);
       print('llllllllllllllll');
       // ← NEW: Update Coupon Stock
       for (String couponId in couponApprovedMap.keys) {
-        final int approvedQty  = couponApprovedMap[couponId] ?? 0;
+        final int approvedQty = couponApprovedMap[couponId] ?? 0;
         final int unloadingQty = couponUnloadingMap[couponId] ?? 0;
-        final int soldQty      = couponSoldMap[couponId] ?? 0;
+        final int soldQty = couponSoldMap[couponId] ?? 0;
         final int finalCouponStock = approvedQty - unloadingQty - soldQty;
 
         batch.set(
@@ -13626,7 +13687,8 @@ print(focSelectedCountCT.text);
             {"STOCK": finalCouponStock},
             SetOptions(merge: true));
 
-        print("Couponfinalstock $couponId: Approved=$approvedQty, Unloading=$unloadingQty, Sold=$soldQty, Final=$finalCouponStock");
+        print(
+            "Couponfinalstock $couponId: Approved=$approvedQty, Unloading=$unloadingQty, Sold=$soldQty, Final=$finalCouponStock");
       }
 
       // Execute all updates in single batch - MUCH FASTER
@@ -13642,6 +13704,66 @@ print(focSelectedCountCT.text);
       rethrow;
     }
   }
+
+  // Future<void> decrementInStocks(
+  //     String routeId,
+  //     String regionId,
+  //     String routeNumber,
+  //     String billId,
+  //     String userId,
+  //     CustomerDetailsModel? customerData,
+  //     )
+  // async {
+  //   try {
+  //     final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+  //
+  //     final requestBody = {
+  //       "routeId": routeId,
+  //       "regionId": regionId,
+  //       "routeNumber": routeNumber,
+  //       "billId": billId,
+  //       "userId": userId,
+  //       "customerData": customerData != null
+  //           ? {
+  //         "extraRequestedCount": customerData.extraRequestedCount ?? 0,
+  //         "extraRequestedMFOCCount": customerData.extraRequestedMFOCCount ?? 0,
+  //       }
+  //           : {},
+  //     };
+  //
+  //     log("--- DECREMENT IN STOCK REQUEST ---");
+  //     log(jsonEncode(requestBody));
+  //
+  //
+  //     final response = await http.post(
+  //       url,
+  //       headers: {"Content-Type": "application/json"},
+  //       body: jsonEncode(requestBody),
+  //     );
+  //
+  //     final responseData = jsonDecode(response.body);
+  //
+  //     if (response.statusCode != 200) {
+  //       throw Exception(responseData["error"] ?? "Stock decrement failed");
+  //     }
+  //
+  //     log("--- DECREMENT STOCK RESPONSE ---");
+  //     log(jsonEncode(responseData["data"]));
+  //     log("----------------------------------");
+  //
+  //     // await lastBillStockUpdateForDsr(routeId, billId);
+  //     notifyListeners();
+  //
+  //     log("--- Stock Decrement Successfully Completed (Backend) ---");
+  //
+  //   } catch (e) {
+  //     log("Error while decrementing stock (API): $e");
+  //     rethrow;
+  //   }
+  // }
+
+
+
   Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
     if (billId.isEmpty) {
       print('⚠️ billId is empty, skipping lastBillStockUpdateForDsr');
@@ -13999,11 +14121,13 @@ print(focSelectedCountCT.text);
           for (var key in priceMap.keys) {
             if (key.toString().toLowerCase().trim() == normRegion) {
               double price = (priceMap[key]["PRICE"] ?? 0).toDouble();
-              print("DEBUG: Fetched price for region $key (matched from $regionName): $price");
+              print(
+                  "DEBUG: Fetched price for region $key (matched from $regionName): $price");
               return price;
             }
           }
-          print("DEBUG: Price for region $regionName not found in product data. Available keys: ${priceMap.keys}");
+          print(
+              "DEBUG: Price for region $regionName not found in product data. Available keys: ${priceMap.keys}");
         } else {
           print("DEBUG: PRODUCT_PRICE null or not found in product data");
         }
@@ -14041,10 +14165,12 @@ print(focSelectedCountCT.text);
           currentRegionName = prefs.getString('region') ?? "";
         }
 
-        print("DEBUG: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $currentRegionName");
+        print(
+            "DEBUG: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $currentRegionName");
 
         if (couponName.toLowerCase().contains("cooler") && couponPrice == 0) {
-          print("DEBUG: Cooler coupon detected with 0 price, fetching correct price for $currentRegionName...");
+          print(
+              "DEBUG: Cooler coupon detected with 0 price, fetching correct price for $currentRegionName...");
           couponPrice = await fetchCoolerPrice(currentRegionName);
         }
 
@@ -14144,13 +14270,15 @@ print(focSelectedCountCT.text);
             double couponPrice = (map["COUPON_PRICE"] ?? 0).toDouble();
             String regionName = map["REGION"]?.toString() ?? "";
 
-            print("DEBUG STAFF: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $regionName");
+            print(
+                "DEBUG STAFF: Processing coupon: $couponName, Initial Price: $couponPrice, RegionName: $regionName");
 
             if (couponName.toLowerCase().contains("cooler") &&
                 couponPrice == 0) {
               if (regionName.isEmpty ||
                   RegExp(r'^[0-9]+$').hasMatch(regionName)) {
-                print("DEBUG STAFF: Region name is missing or is an ID ($regionName), fetching from prefs...");
+                print(
+                    "DEBUG STAFF: Region name is missing or is an ID ($regionName), fetching from prefs...");
                 SharedPreferences prefs = await SharedPreferences.getInstance();
                 regionName = prefs.getString('region') ?? "";
                 print("DEBUG STAFF: Region from prefs: $regionName");
@@ -14158,7 +14286,8 @@ print(focSelectedCountCT.text);
               if (regionName.isNotEmpty) {
                 couponPrice = await fetchCoolerPrice(regionName);
               } else {
-                print("DEBUG STAFF: Region name still empty, cannot fetch cooler price");
+                print(
+                    "DEBUG STAFF: Region name still empty, cannot fetch cooler price");
               }
             }
             print(couponPrice);
@@ -14183,7 +14312,7 @@ print(focSelectedCountCT.text);
             ));
           }
         }
-print(couponsDataList.map((e) => e.couponName));
+        print(couponsDataList.map((e) => e.couponName));
         print("joooad");
         notifyListeners();
       }
@@ -14205,6 +14334,7 @@ print(couponsDataList.map((e) => e.couponName));
         .where("APPROVED_ROUTE_NUMBER", isEqualTo: routeNumber)
         .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        // .limit(1)
         .get();
     if (query.docs.isNotEmpty) {
       Map<dynamic, dynamic> map = query.docs.first.data();
@@ -14284,6 +14414,7 @@ print(couponsDataList.map((e) => e.couponName));
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         coupon.isSelected = !coupon.isSelected; // Toggle selection
+        coupon.selectedQuantity = coupon.isSelected ? 1 : 0; // Initialize quantity
 
         // Add/remove from customerCouponList as customer coupon
         if (coupon.isSelected) {
@@ -14304,6 +14435,7 @@ print(couponsDataList.map((e) => e.couponName));
                 isCustomerCoupon: true,
                 totalLeaf: coupon.leafCount.toInt(),
                 currentStock: coupon.leafCount.toInt(),
+                selectedQuantity: 1, // Initialize quantity
               ),
             );
           }
@@ -14313,15 +14445,80 @@ print(couponsDataList.map((e) => e.couponName));
           );
         }
 
-        break; // Optional: remove if multiple coupons can have same ID
+        break;
       }
     }
     if (selectedCoupons.isNotEmpty) {
-      selectedCoupons.clear(); // Remove all selected coupons
-      paymentControllers["Coupon"]?.clear(); // Clear coupon field
-      numberOfCoupons = 0; // reset internal count if used
+      selectedCoupons.clear();
+      paymentControllers["Coupon"]?.clear();
+      numberOfCoupons = 0;
     }
     notifyListeners();
+  }
+
+  void incrementSalesCouponQuantity(String couponId, CustomerDetailsModel customerData) {
+    for (var coupon in couponsDataList) {
+      if (coupon.couponId == couponId) {
+        if (coupon.selectedQuantity < coupon.stock) {
+          coupon.selectedQuantity++;
+          // Also update selectedCustomerCoupons if it exists there
+          final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+          if (index != -1) {
+            final existing = selectedCustomerCoupons[index];
+            selectedCustomerCoupons[index] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: existing.selectedQuantity + 1,
+            );
+          }
+          salesDetailsGrandTotalSum(customerData);
+          notifyListeners();
+        }
+        break;
+      }
+    }
+  }
+
+  void decrementSalesCouponQuantity(String couponId, CustomerDetailsModel customerData) {
+    for (var coupon in couponsDataList) {
+      if (coupon.couponId == couponId) {
+        if (coupon.selectedQuantity > 1) {
+          coupon.selectedQuantity--;
+          // Also update selectedCustomerCoupons if it exists there
+          final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+          if (index != -1) {
+            final existing = selectedCustomerCoupons[index];
+            selectedCustomerCoupons[index] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: existing.selectedQuantity - 1,
+            );
+          }
+          salesDetailsGrandTotalSum(customerData);
+          notifyListeners();
+        } else if (coupon.selectedQuantity == 1) {
+          // Deselect if quantity reaches 0 (or stays 1 and user clicks again, but here it's decrement buttons)
+          // For now let's just keep it at 1 or use selectCoupon to toggle off.
+        }
+        break;
+      }
+    }
   }
 
   void clearCoupon() {
@@ -14843,6 +15040,8 @@ print(couponsDataList.map((e) => e.couponName));
     print(regionId);
     print(userId);
     print("userId1111");
+    print(routeNumber);
+    print(fromWhere);
     ticketPendingTasks.clear();
 
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
@@ -14914,6 +15113,8 @@ print(couponsDataList.map((e) => e.couponName));
 
     for (var snap in snapshots) {
       for (var doc in snap.docs) {
+        print(doc.id);
+        print("doc.id124444");
         tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
       }
     }
@@ -15388,8 +15589,7 @@ print(couponsDataList.map((e) => e.couponName));
       String taskId,
       String fromWhere,
       String agreementType,
-      ServiceProductModel products)
-  async {
+      ServiceProductModel products) async {
     print("customerDasdsdsdsdsdta ${customerData.customerName}");
     print("FROMMMDMDMDMDMDMDMD ${fromWhere}");
     final userData = await getUserData();
@@ -15439,6 +15639,7 @@ print(couponsDataList.map((e) => e.couponName));
         'PLAN': products.plans,
         'CATEGORY': products.productCategory,
         'RETURN_PRODUCT_ID': "1774590579153",
+        'INHAND_PRODUCT_ID': "1747819277742",
       };
       String productKey = "${baseTime}_$index";
       returnProductsMap[productKey] = productMap;
@@ -15547,16 +15748,15 @@ print(couponsDataList.map((e) => e.couponName));
     }
   }
 
-
   Future<void> processExtraAgreementForStandby({
     required CustomerDetailsModel customerData,
     required String billId,
     required Map<String, dynamic> userData,
     required dynamic extraProduct,
     required String fromNew,
-  })
-  async {
-    print("Processing Standby Extra Agreement for ${customerData.customerName}");
+  }) async {
+    print(
+        "Processing Standby Extra Agreement for ${customerData.customerName}");
 
     final String key = billId;
 
@@ -15600,9 +15800,7 @@ print(couponsDataList.map((e) => e.couponName));
 
     String productKey = "${baseTime}_$index";
 
-
     extraProductMap[productKey] = extraProductMapdb;
-
 
     productsMapToBills.addAll(extraProductMap);
 
@@ -15615,7 +15813,6 @@ print(couponsDataList.map((e) => e.couponName));
       returnFiveGallonTotalPrice,
       false,
     );
-
 
     await createAgreement(
       salesMap,
@@ -16588,7 +16785,7 @@ print(couponsDataList.map((e) => e.couponName));
     String mainSubIssue,
     String complaintDetails,
     String fiveGallonId, {
-      Map<String, dynamic>? additionalData,
+    Map<String, dynamic>? additionalData,
     CustomerDetailsModel? customerDataSalesMan,
   }) async {
     String complaintId =
@@ -16601,10 +16798,11 @@ print(couponsDataList.map((e) => e.couponName));
     String? regionId = prefs.getString('regionId');
     String? jobRole = prefs.getString('job_role');
     String? section = prefs.getString('section');
-    final isBottleRelated = ['Replacement', 'Quality'].contains(selectedComplaints);
+    final isBottleRelated =
+        ['Replacement', 'Quality'].contains(selectedComplaints);
 
-    if((bottleType=="Water Quality")&&(bottleCount>0)){
-      bottleType='Five Gallon Bottle';
+    if ((bottleType == "Water Quality") && (bottleCount > 0)) {
+      bottleType = 'Five Gallon Bottle';
     }
 
     Map<String, dynamic> complaintData = {
@@ -16612,7 +16810,6 @@ print(couponsDataList.map((e) => e.couponName));
       "COMPLAINT_TYPES": selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
       "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
-
       "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
       "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
       "COMPLAINT_DETAILS": complaintDetails,
@@ -16842,8 +17039,11 @@ print(couponsDataList.map((e) => e.couponName));
     int maxQty = lostAccessoriesList
         .firstWhere(
           (item) => item.productId == productId,
-          orElse: () =>
-              ProductsModel(productId: productId, productName: "", price: 0, originalPrice: 0),
+          orElse: () => ProductsModel(
+              productId: productId,
+              productName: "",
+              price: 0,
+              originalPrice: 0),
         )
         .salesCount;
 
@@ -17607,7 +17807,7 @@ print(couponsDataList.map((e) => e.couponName));
             isCustomerCoupon: true);
       }).toList();
       combinedFullCoupon = [...couponPurchaseList, ...customerCouponList];
-      log("Coupons Loaded: ${couponPurchaseList.length} and Customer Coupons Loaded: ${customerCouponList.length}");
+      log("COUPON LOADED: ${couponPurchaseList.length} and Customer Coupons Loaded: ${customerCouponList.length}");
     } catch (e) {
       print("Error fetching coupons: $e");
     }
@@ -17868,7 +18068,8 @@ print(couponsDataList.map((e) => e.couponName));
               orElse: () => ProductsModel(
                 productId: productId,
                 productName: "",
-                price: 0, originalPrice: 0,
+                price: 0,
+                originalPrice: 0,
               ),
             );
 
@@ -17998,7 +18199,8 @@ print(couponsDataList.map((e) => e.couponName));
               orElse: () => ProductsModel(
                 productId: productId,
                 productName: "",
-                price: 0, originalPrice: 0,
+                price: 0,
+                originalPrice: 0,
               ),
             );
             int facilityQty = product.salesCount ?? 0;
@@ -18828,8 +19030,7 @@ print(couponsDataList.map((e) => e.couponName));
     BuildContext context,
     TransferModel transfer,
     String currentSalesmanId,
-  )
-  async {
+  ) async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -18943,8 +19144,7 @@ print(couponsDataList.map((e) => e.couponName));
     BuildContext context,
     TransferModel transfer,
     String currentSalesmanId,
-  )
-  async {
+  ) async {
     bool? confirm = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -19035,14 +19235,12 @@ print(couponsDataList.map((e) => e.couponName));
   }
 
   Future<void> updateCashierStockForSalesman(
-      WriteBatch batch,
-      String cashierId,
-      String regionId,
-      String salesmanId,
-      List coupons,
-      )
-  async {
-
+    WriteBatch batch,
+    String cashierId,
+    String regionId,
+    String salesmanId,
+    List coupons,
+  ) async {
     final receivedSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_CASHIER_ID', isEqualTo: cashierId)
@@ -19088,7 +19286,8 @@ print(couponsDataList.map((e) => e.couponName));
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          loadingSentTotals[couponId] = (loadingSentTotals[couponId] ?? 0) + quantity;
+          loadingSentTotals[couponId] =
+              (loadingSentTotals[couponId] ?? 0) + quantity;
         }
       }
     }
@@ -19099,15 +19298,16 @@ print(couponsDataList.map((e) => e.couponName));
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          unloadingReceivedTotals[couponId] = (unloadingReceivedTotals[couponId] ?? 0) + quantity;
+          unloadingReceivedTotals[couponId] =
+              (unloadingReceivedTotals[couponId] ?? 0) + quantity;
         }
       }
     }
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived       = receivedTotals[couponId] ?? 0;
-      int totalSent           = loadingSentTotals[couponId] ?? 0;
+      int totalReceived = receivedTotals[couponId] ?? 0;
+      int totalSent = loadingSentTotals[couponId] ?? 0;
       int totalUnloadReceived = unloadingReceivedTotals[couponId] ?? 0;
 
       int currentStock = totalReceived + totalUnloadReceived - totalSent;
@@ -19138,13 +19338,11 @@ print(couponsDataList.map((e) => e.couponName));
   }
 
   Future<void> updateSalesmanStock(
-      WriteBatch batch,
-      String salesmanId,
-      String regionId,
-      List coupons,
-      )
-  async {
-
+    WriteBatch batch,
+    String salesmanId,
+    String regionId,
+    List coupons,
+  ) async {
     final loadingSnapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_STAFF_ID', isEqualTo: salesmanId)
@@ -19181,7 +19379,8 @@ print(couponsDataList.map((e) => e.couponName));
         for (var coupon in docCoupons) {
           String couponId = coupon['couponId'] ?? '';
           int quantity = coupon['quantity'] ?? 0;
-          unloadingTotals[couponId] = (unloadingTotals[couponId] ?? 0) + quantity;
+          unloadingTotals[couponId] =
+              (unloadingTotals[couponId] ?? 0) + quantity;
         }
       }
     }
@@ -19196,11 +19395,14 @@ print(couponsDataList.map((e) => e.couponName));
     Map<String, int> soldTotals = {};
     for (var billDoc in billsSnapshot.docs) {
       Map<String, dynamic> billData = billDoc.data();
-      if (billData.containsKey('COUPON_DATA') && billData['COUPON_DATA'] != null) {
-        Map<String, dynamic> couponData = billData['COUPON_DATA'] as Map<String, dynamic>;
+      if (billData.containsKey('COUPON_DATA') &&
+          billData['COUPON_DATA'] != null) {
+        Map<String, dynamic> couponData =
+            billData['COUPON_DATA'] as Map<String, dynamic>;
         couponData.forEach((couponName, couponDetails) {
           if (couponDetails is Map) {
-            String couponId = couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
+            String couponId =
+                couponDetails['COUPON_ID'] ?? couponDetails['PRODUCT_ID'] ?? '';
             int quantity = couponDetails['QUANTITY'] ?? 0;
             if (couponId.isNotEmpty && quantity > 0) {
               soldTotals[couponId] = (soldTotals[couponId] ?? 0) + quantity;
@@ -19212,9 +19414,9 @@ print(couponsDataList.map((e) => e.couponName));
 
     for (var coupon in coupons) {
       String couponId = coupon['couponId'] ?? '';
-      int totalReceived  = receivedTotals[couponId] ?? 0;
-      int totalUnloaded  = unloadingTotals[couponId] ?? 0;
-      int totalSold      = soldTotals[couponId] ?? 0;
+      int totalReceived = receivedTotals[couponId] ?? 0;
+      int totalUnloaded = unloadingTotals[couponId] ?? 0;
+      int totalSold = soldTotals[couponId] ?? 0;
 
       int finalStock = totalReceived - totalUnloaded - totalSold;
 
@@ -19452,7 +19654,6 @@ print(couponsDataList.map((e) => e.couponName));
     notifyListeners();
   }
 
-
   // Future<void> addProduct() async {
   //   final db = FirebaseFirestore.instance;
   //
@@ -19532,5 +19733,4 @@ print(couponsDataList.map((e) => e.couponName));
   //     "SUB_CATEGORY_NAME": "Hot&CoolDispenser",
   //   }, SetOptions(merge: true));
   // }
-
 }

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../../Constants/navigator_key.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/newProductModel.dart';
 import '../../../Providers/MainProvider.dart';
@@ -97,7 +98,83 @@ Widget buildDateField(String label, bool isFromDate,double width, double height,
     ),
   );
 }
+void showSearchDialog(
+    String title,
+    List<String> items,
+    ValueNotifier<String?> selectedValueNotifier,
+    Function(String?) onChanged,
+    ) {
+  TextEditingController searchController = TextEditingController();
+  List<String> filteredList = List.from(items);
 
+  showDialog(
+    context: navigatorKey.currentContext!, // or pass context
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return AlertDialog(
+            contentPadding: const EdgeInsets.all(5),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
+              side: BorderSide(
+                width: 0.5,
+                color: Colors.black,
+              ),
+            ),
+            title: Text(title,style: const TextStyle(fontSize: 16),),
+            content: SizedBox(
+              width: 200,
+              height: 400,
+              child: Column(
+                children: [
+                  TextField(
+                    controller: searchController,
+                    decoration: InputDecoration(
+                      hintText: "Search $title...",
+                      hintStyle: const TextStyle(fontSize: 14),
+                      prefixIcon: const Icon(Icons.search),
+                      border: const OutlineInputBorder(),
+                    ),
+
+                    onChanged: (value) {
+                      setState(() {
+                        filteredList = items
+                            .where((item) => item
+                            .toLowerCase()
+                            .contains(value.toLowerCase()))
+                            .toList();
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  Expanded(
+                    child: filteredList.isEmpty
+                        ? const Center(child: Text("No results",style: TextStyle(fontSize: 16),))
+                        : ListView.builder(
+                      itemCount: filteredList.length,
+                      itemBuilder: (context, index) {
+                        final item = filteredList[index];
+
+                        return ListTile(
+                          title: Text(item,style: TextStyle(fontSize: 14),),
+                          onTap: () {
+                            selectedValueNotifier.value = item;
+                            onChanged(item);
+                            Navigator.pop(context);
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
 Widget buildDropdownField(
     String label,
     List<String> items,
@@ -106,28 +183,63 @@ Widget buildDropdownField(
     double width,
     double height,
     double fontSize,
-    double iconSize,
-    ) {
+    double iconSize, {
+      bool isSearchable = false, // ✅ NEW FLAG
+    }) {
+  if (isSearchable) {
+    return GestureDetector(
+      onTap: () {
+        showSearchDialog(
+          label,
+          items,
+          selectedValueNotifier,
+          onChanged,
+        );
+      },
+      child: Container(
+        width: width,
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          color: Colors.white,
+          border: Border.all(color: const Color(0xFF9B9B9B), width: 1),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: ValueListenableBuilder<String?>(
+                valueListenable: selectedValueNotifier,
+                builder: (context, value, _) {
+                  return Text(
+                    overflow: TextOverflow.ellipsis,
+                    value ?? label,
+                    style: TextStyle(
+                      fontSize: fontSize,
+                      color: value == null
+                          ? const Color(0xFF545454)
+                          : Colors.black,
+                    ),
+                  );
+                },
+              ),
+            ),
+            Icon(Icons.keyboard_arrow_down, size: iconSize),
+          ],
+        ),
+      ),
+    );
+  }
+
+
   return Container(
     width: width,
     height: height,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: const Color(0xFF9B9B9B),width: 1),
-      // boxShadow: [
-      //   BoxShadow(
-      //     color: Colors.black.withOpacity(0.1),
-      //     blurRadius: 4,
-      //     offset: const Offset(0, 2),
-      //   ),
-      //   BoxShadow(
-      //     color: Colors.black.withOpacity(0.2),
-      //     blurRadius: 6,
-      //     spreadRadius: -0.25,
-      //     offset: const Offset(0, 4),
-      //   ),
-      // ],
+      border: Border.all(color: const Color(0xFF9B9B9B), width: 1),
     ),
     child: Row(
       children: [
@@ -136,7 +248,8 @@ Widget buildDropdownField(
             valueListenable: selectedValueNotifier,
             builder: (context, selectedValue, child) {
               return Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                padding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 child: DropdownButton<String>(
                   hint: Text(
                     label,
@@ -145,7 +258,6 @@ Widget buildDropdownField(
                       fontWeight: FontWeight.w500,
                       fontSize: fontSize,
                     ),
-
                   ),
                   value: selectedValue,
                   style: GoogleFonts.poppins(
@@ -155,7 +267,8 @@ Widget buildDropdownField(
                   ),
                   isExpanded: true,
                   underline: Container(),
-                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize, color: const Color(0xFF545454),),
+                  icon: Icon(Icons.keyboard_arrow_down,
+                      size: iconSize, color: const Color(0xFF545454)),
                   onChanged: (value) {
                     selectedValueNotifier.value = value;
                     onChanged(value);
@@ -168,7 +281,7 @@ Widget buildDropdownField(
                         style: TextStyle(
                           fontSize: fontSize,
                           color: Colors.black,
-                          fontWeight: FontWeight.w500
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     );

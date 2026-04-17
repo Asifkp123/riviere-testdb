@@ -819,7 +819,7 @@ class TopHeader extends StatelessWidget {
                                               ),
                                               onChanged: (value) {
                                                 value10.selectMonth(value);
-                                                // value10.monthClear();
+                                                value10.monthClear();
                                               },
                                               buttonStyleData: ButtonStyleData(height: height / 5, width: width / 8),
                                               dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
@@ -871,7 +871,7 @@ class TopHeader extends StatelessWidget {
                                     // sizedBoxWT5,
                                     Consumer<PendingTasksProvider>(
                                       builder: (context, value100, child) {
-                                        return buildDropdownField(
+                                        return buildDropdownField(isSearchable: true,
                                             'Region',
                                             value100.regionModelList.map((e) => e.regionName).toList(),
                                             value100.selectedPendingTaskRegion,
@@ -893,6 +893,7 @@ class TopHeader extends StatelessWidget {
                                     Consumer<PendingTasksProvider>(
                                       builder: (context, value123, child) {
                                         return buildDropdownField(
+                                          isSearchable: true,
                                             'Route',
                                             value123.routeList,
                                             value123.selectedPendingTaskRoute,
