@@ -55,13 +55,17 @@ class Customer {
       buildingName: _safeString(map['BUILDING_NAME']),
       floor: _safeString(map['FLOOR']),
       roomNumber: _safeString(map['ROOM_NUMBER']),
-      location: _safeString(map['LOCATION']),
+      location: (map['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
+          ? map['BUILDING_LOCATION'].toString().trim()
+          : (map['LOCATION']?.toString().trim().isNotEmpty ?? false)
+              ? map['LOCATION'].toString().trim()
+              : '-',
       region: _safeString(map['REGION']),
       customer_category: _safeString(map['CUSTOMER_CATEGORY']),
       customer_status: _safeString(map['CUSTOMER_STATUS']),
       route_number: _safeString(map['ROUTE_NUMBER']),
-      weekly_consumption: _safeString(map['WEEKLY_CONSUMPTION']),
-      custWhatsppNumber: _safeString(map['WHATSAPP_NUMBER']),
+      weekly_consumption: _safeString(map['CURRENT_WEEKLY_CONSUMPTION'] ?? map['WEEKLY_CONSUMPTION']),
+      custWhatsppNumber: _safeString(map['WHATSAPP_NUMBER'] ?? map['CUSTOMER_WHATSAP']),
       deliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : (map['DELIVERY_DAY'] != null ? [map['DELIVERY_DAY']] : []),
       building_numbert: _safeString(map['BUILDING_NUMBER']),
       customer_price: map['CUSTOMER_PRICE'] is String

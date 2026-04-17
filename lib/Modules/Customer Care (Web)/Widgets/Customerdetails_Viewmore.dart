@@ -1631,7 +1631,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                   ? value.getCustomerValue('LOCATION', '-')
                                   : value.getCustomerValue('BUILDING_LOCATION', '-')}\n"
                                   "Building : ${value.getCustomerValue('BUILDING_NAME', '-')}\n"
-                                  "Building Numer : ${value.getCustomerValue('BUILDING_NUMBER', '-')}\n"
+                                  "Building Number : ${value.getCustomerValue('BUILDING_NUMBER', '-')}\n"
                                   "Floor : ${value.getCustomerValue('FLOOR', '-')}\n"
                                   "Room : ${value.getCustomerValue('ROOM_NUMBER', '-')}\n"
                                   "Service Day : ${value.getCustomerValue('DELIVERY_DAY', '-')}\n"
