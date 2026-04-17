@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui';
@@ -23,13 +22,21 @@ import '../../modalClass/modalClass.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
 import 'cutomerDetailsReplacement.dart';
 import 'editShiftLocationScreen.dart';
+
 class AssignedToMeScreen extends StatelessWidget {
   String addedById;
   String addedByName;
   String addedByPhone;
   String addedRegion;
   String regionId;
-  AssignedToMeScreen({super.key,required this.addedById,required this.addedByName,required this.addedByPhone,required this.addedRegion,required this.regionId,});
+  AssignedToMeScreen({
+    super.key,
+    required this.addedById,
+    required this.addedByName,
+    required this.addedByPhone,
+    required this.addedRegion,
+    required this.regionId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -54,25 +61,25 @@ class AssignedToMeScreen extends StatelessWidget {
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Consumer2<MainProvider,SalesManagerHomeScreenProvider>(builder: (context, value,salesManagerProvider, _) {
+            child: Consumer2<MainProvider, SalesManagerHomeScreenProvider>(
+                builder: (context, value, salesManagerProvider, _) {
               String selectedCategoryForAssignedToMe =
                   value.selectedRouteCategoryForAssignedToMe;
               return Column(
                 children: [
                   CustomCustomerTabBarSm(
-                    categories:  const ["Pending", "Assigned", "Completed"],
+                    categories: const ["Pending", "Assigned", "Completed"],
                     selectedCategory: selectedCategoryForAssignedToMe,
                     onCategorySelected: (category) {
                       value.setRouteForAssignedToMeCategory(category);
-          
                     },
                     onTabIndexChanged: (index) async {
                       value.setPageIndex(index);
                       if (index == 0) {
-
-                        SharedPreferences prefs = await SharedPreferences.getInstance();
-                        List<String> routeNo = prefs.getStringList('routeNo') ?? [];
-
+                        SharedPreferences prefs =
+                            await SharedPreferences.getInstance();
+                        List<String> routeNo =
+                            prefs.getStringList('routeNo') ?? [];
 
                         if (routeNo.isNotEmpty) {
                           salesManagerProvider.fetchCustomerTask(addedById);
@@ -80,11 +87,11 @@ class AssignedToMeScreen extends StatelessWidget {
                           salesManagerProvider.fetchCustomerTask(addedById);
                         }
                       } else if (index == 1) {
-                        salesManagerProvider.fetchCustomerTaskAssigned(addedById);
-          
-                      }else if (index == 2) {
-                        salesManagerProvider.fetchCustomerTaskCompleted(addedById);
-          
+                        salesManagerProvider
+                            .fetchCustomerTaskAssigned(addedById);
+                      } else if (index == 2) {
+                        salesManagerProvider
+                            .fetchCustomerTaskCompleted(addedById);
                       }
                     },
                   ),
@@ -92,7 +99,13 @@ class AssignedToMeScreen extends StatelessWidget {
                     height: 16,
                   ),
                   _getContentForSelectedCategoryForSalesManagerRouter(
-                      selectedCategoryForAssignedToMe, context,addedById,addedByName,addedByPhone,addedRegion,regionId),
+                      selectedCategoryForAssignedToMe,
+                      context,
+                      addedById,
+                      addedByName,
+                      addedByPhone,
+                      addedRegion,
+                      regionId),
                 ],
               );
             }),
@@ -103,15 +116,15 @@ class AssignedToMeScreen extends StatelessWidget {
 
 ///for shift Customer
 
-Widget pending(BuildContext context, String addedById,
+Widget pending(
+    BuildContext context,
+    String addedById,
     String addedByName,
     String addedByPhone,
     String addedRegion,
     String regionId,
     String from,
-    int tabIndex
-    ) {
-
+    int tabIndex) {
   final validTypes = [
     "Replacement",
     "Service Issue",
@@ -129,56 +142,65 @@ Widget pending(BuildContext context, String addedById,
 
   const String addedByType = "Customer Care";
 
-
   return Expanded(
     child: Consumer<SalesManagerHomeScreenProvider>(
         builder: (context, provider, child) {
-          if (provider.pendingPhoneOrdersLoading) {
-            return Center(
-              child: Image.asset('assets/loading.gif', scale:5),
-            );
-          }
+      if (provider.pendingPhoneOrdersLoading) {
+        return Center(
+          child: Image.asset('assets/loading.gif', scale: 5),
+        );
+      }
 
-          final List<CustomerCareTaskClass> rawList = provider.filteredPendingCustomerCareList;
+      final List<CustomerCareTaskClass> rawList =
+          provider.filteredPendingCustomerCareList;
 
-          final hasLostCases = rawList.any((t) =>
+      final hasLostCases = rawList.any((t) =>
           t.callType == "LostAdjustment" || t.callType == "LostAgreement");
 
-          final tasksToShow = hasLostCases
-              ? rawList.fold<Map<String, CustomerCareTaskClass>>({}, (map, item) {
-            if (item.callType == "LostAdjustment" || item.callType == "LostAgreement") {
-              String uniqueKey = "${item.customerId}_${item.callType}";
-              map[uniqueKey] = item;
-            }
-            else {
-              map[item.id] = item;
-            }
-            return map;
-          }).values.toList()
-              : rawList;
+      final tasksToShow = hasLostCases
+          ? rawList
+              .fold<Map<String, CustomerCareTaskClass>>({}, (map, item) {
+                if (item.callType == "LostAdjustment" ||
+                    item.callType == "LostAgreement") {
+                  String uniqueKey = "${item.customerId}_${item.callType}";
+                  map[uniqueKey] = item;
+                } else {
+                  map[item.id] = item;
+                }
+                return map;
+              })
+              .values
+              .toList()
+          : rawList;
 
-          return tasksToShow.isEmpty
-              ? Text("No Tasks")
-              :
-          ListView.builder(
-            shrinkWrap: true,
-            itemCount: tasksToShow.length,
-            physics: const BouncingScrollPhysics(),
-            // padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
-            itemBuilder: (context, index) {
-              print(index);
-              print("index");
-              final task = tasksToShow[index];
-              bool isThisTaskUpdating = provider.updatingTaskIds.contains(task.id);
-              return Consumer<MainProvider>(
-                builder: (context,mainPro,_) {
+      return tasksToShow.isEmpty
+          ? Text("No Tasks")
+          : ListView.builder(
+              shrinkWrap: true,
+              itemCount: tasksToShow.length,
+              physics: const BouncingScrollPhysics(),
+              // padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 8),
+              itemBuilder: (context, index) {
+                print(index);
+                print("index");
+                final task = tasksToShow[index];
+                bool isThisTaskUpdating =
+                    provider.updatingTaskIds.contains(task.id);
+                return Consumer<MainProvider>(builder: (context, mainPro, _) {
                   print(task.callType);
                   return InkWell(
                     onTap: () {
-                      if (((task.callType == "Replacement"|| task.callType =="Quality" ) && task.callTypeStatus !="COMPLETED" && mainPro.selectedPageIndex !=1)|| from =="Completed") {
+                      if (((task.callType == "Replacement" ||
+                                  task.callType == "Quality") &&
+                              task.callTypeStatus != "COMPLETED" &&
+                              mainPro.selectedPageIndex != 1) ||
+                          from == "Completed") {
                         provider.weeklyAverageConsumption(task.customerId);
                         provider.setInitialCount(task.bottleCount!.toInt());
-                        callNext(CustomerDetailsScreenReplacement(customerData: task), context);
+                        callNext(
+                            CustomerDetailsScreenReplacement(
+                                customerData: task),
+                            context);
                       }
                     },
                     child: Container(
@@ -203,9 +225,9 @@ Widget pending(BuildContext context, String addedById,
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 9, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: blueFAFC,
                                   borderRadius: BorderRadius.circular(18),
@@ -229,13 +251,17 @@ Widget pending(BuildContext context, String addedById,
                                   ],
                                 ),
                               ),
-                              if(task.callType == "SHIFT_LOCATION" && tabIndex == 0)
+                              if (task.callType == "SHIFT_LOCATION" &&
+                                  tabIndex == 0)
                                 InkWell(
                                   onTap: () {
-                                    callNext(EditShiftLocationScreen(taskData: task), context);
+                                    callNext(
+                                        EditShiftLocationScreen(taskData: task),
+                                        context);
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 6),
                                     decoration: BoxDecoration(
                                       color: blue008E,
                                       borderRadius: BorderRadius.circular(18),
@@ -262,7 +288,8 @@ Widget pending(BuildContext context, String addedById,
                                   ),
                                 ),
                               Text(
-                                (task.addedBy != null && task.addedBy!.isNotEmpty)
+                                (task.addedBy != null &&
+                                        task.addedBy!.isNotEmpty)
                                     ? task.addedBy!.first.toString()
                                     : task.addedByName,
                                 style: GoogleFonts.inter(
@@ -271,9 +298,6 @@ Widget pending(BuildContext context, String addedById,
                                   fontSize: 12,
                                 ),
                               ),
-
-
-
                             ],
                           ),
 
@@ -295,7 +319,7 @@ Widget pending(BuildContext context, String addedById,
                                     ),
                                     // Complaint Brief
                                     SizedBox(
-                                      width: width*.82,
+                                      width: width * .82,
                                       child: Text(
                                         task.complaintBrief ?? '-',
                                         style: GoogleFonts.inter(
@@ -307,7 +331,10 @@ Widget pending(BuildContext context, String addedById,
                                     ),
                                     // Customer Message
                                     Text(
-                                      (task.customerMessage == null || task.customerMessage.trim().isEmpty)
+                                      (task.customerMessage == null ||
+                                              task.customerMessage
+                                                  .trim()
+                                                  .isEmpty)
                                           ? 'No data'
                                           : task.customerMessage,
                                       style: GoogleFonts.inter(
@@ -439,7 +466,7 @@ Widget pending(BuildContext context, String addedById,
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Text(
-                                   task.region,
+                                    task.region,
                                     style: GoogleFonts.inter(
                                       color: Colors.black,
                                       fontWeight: FontWeight.w400,
@@ -534,7 +561,7 @@ Widget pending(BuildContext context, String addedById,
                                   "assets/images/buildings.png",
                                   width: 20,
                                   height: 20,
-                                  color:Colors.black,
+                                  color: Colors.black,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -559,7 +586,7 @@ Widget pending(BuildContext context, String addedById,
                                   "assets/icons/routeIcon.png",
                                   width: 20,
                                   height: 20,
-                                  color:Colors.black,
+                                  color: Colors.black,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -575,31 +602,35 @@ Widget pending(BuildContext context, String addedById,
                               ],
                             ),
                           ),
-                          task.callType=="LostAdjustment" || task.callType=="LostAgreement" || task.callType=="Replacement"||task.callType=="Quality"|| task.callType == "CancelAgreement"?
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.person,
-                                  size: 20,
-                                  color: Colors.black,
-                                ),
-
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    task.customerName,
-                                    style: GoogleFonts.inter(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    ),
+                          task.callType == "LostAdjustment" ||
+                                  task.callType == "LostAgreement" ||
+                                  task.callType == "Replacement" ||
+                                  task.callType == "Quality" ||
+                                  task.callType == "CancelAgreement"
+                              ? Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.person,
+                                        size: 20,
+                                        color: Colors.black,
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          task.customerName,
+                                          style: GoogleFonts.inter(
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w400,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
-                            ),
-                          ):SizedBox(),
+                                )
+                              : SizedBox(),
 
                           Align(
                             alignment: Alignment.bottomRight,
@@ -657,8 +688,6 @@ Widget pending(BuildContext context, String addedById,
                           ] else ...[
                             const SizedBox(),
                           ],
-
-
 
                           // const SizedBox(height: 16),
                           // task.callTypeStatus == "REQUESTED"
@@ -728,7 +757,6 @@ Widget pending(BuildContext context, String addedById,
 
                           if (task.photo != null) ...[
                             const SizedBox(height: 12),
-
                             GestureDetector(
                               onTap: () {
                                 showDialog(
@@ -743,39 +771,47 @@ Widget pending(BuildContext context, String addedById,
                                         children: [
                                           Positioned.fill(
                                             child: BackdropFilter(
-                                              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                                              child: Container(
-                                                color: transparent
-                                              ),
+                                              filter: ImageFilter.blur(
+                                                  sigmaX: 8, sigmaY: 8),
+                                              child:
+                                                  Container(color: transparent),
                                             ),
                                           ),
 
                                           ClipRRect(
-                                            borderRadius: BorderRadius.circular(16),
+                                            borderRadius:
+                                                BorderRadius.circular(16),
                                             child: Container(
                                               decoration: BoxDecoration(
                                                 color: Colors.transparent,
-                                                borderRadius: BorderRadius.circular(16),
+                                                borderRadius:
+                                                    BorderRadius.circular(16),
                                               ),
                                               padding: const EdgeInsets.all(8),
                                               child: Image.memory(
                                                 task.photo! as Uint8List,
                                                 fit: BoxFit.cover,
-                                                errorBuilder: (context, error, stackTrace) {
+                                                errorBuilder: (context, error,
+                                                    stackTrace) {
                                                   return Center(
                                                     child: Column(
-                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
                                                       children: [
                                                         Icon(
                                                           Icons.broken_image,
                                                           size: 50,
-                                                          color: Colors.grey[400],
+                                                          color:
+                                                              Colors.grey[400],
                                                         ),
-                                                        const SizedBox(height: 8),
+                                                        const SizedBox(
+                                                            height: 8),
                                                         Text(
                                                           'Image loading failed',
                                                           style: TextStyle(
-                                                            color: Colors.grey[600],
+                                                            color: Colors
+                                                                .grey[600],
                                                             fontSize: 12,
                                                           ),
                                                         ),
@@ -792,13 +828,16 @@ Widget pending(BuildContext context, String addedById,
                                             top: 10,
                                             right: 10,
                                             child: GestureDetector(
-                                              onTap: () => Navigator.pop(context),
+                                              onTap: () =>
+                                                  Navigator.pop(context),
                                               child: Container(
                                                 decoration: BoxDecoration(
-                                                  color: Colors.black.withOpacity(0.6),
+                                                  color: Colors.black
+                                                      .withOpacity(0.6),
                                                   shape: BoxShape.circle,
                                                 ),
-                                                padding: const EdgeInsets.all(6),
+                                                padding:
+                                                    const EdgeInsets.all(6),
                                                 child: const Icon(
                                                   Icons.close,
                                                   color: Colors.white,
@@ -827,115 +866,141 @@ Widget pending(BuildContext context, String addedById,
                             ),
                           ],
 
-
                           const SizedBox(height: 20),
-                          task.callTypeStatus=="REQUESTED" || task.callType =="Replacement" ||
-                              task.callType =="Service Issue" || task.callType =="Quality" ||
-                              task.callType =="Equipment Issue" || task.callType =="Support Agent" ||
-                              task.callType == "Other" ||
-                              task.callType == "LostAdjustment"||
-                              task.callType == "LostAgreement"||
-                              task.callType == "CancelAgreement"
-                              ?
-                          const SizedBox():
-                          isThisTaskUpdating ?
-                          const CircularProgressIndicator():
-                          /// Case handled by sales manager
-                          // task.callType == "TICKET" &&
-                          //     task.mainIssue != "Replacement" &&
-                          //     task.mainIssue != "Other" &&
-                          //     task.mainIssue != "Equipment Issue"?
-                          // const SizedBox():
-                            task.callTypeStatus =="COMPLETED"?SizedBox()
-                                :Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                                color: blue008E,
-                                borderRadius: BorderRadius.circular(18)
-                            ),
-                            child: InkWell(
-                              onTap: () {
-                               provider.updateTaskOnAssign(
-                                 regionId: regionId,
-                                 addedById: addedById,
-                                 addedByName: addedByName,
-                                 docId: task.id,
-                                 customerRoute: task.routeNumber,
-                                 context: context
-                               );
-                              },
-                              borderRadius: BorderRadius.circular(8),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/images/assignIcon.png",
-                                    scale: 3.5,
-                                    color: Colors.white,
-                                  ),
-                                  const SizedBox(width: 8),
+                          task.callTypeStatus == "REQUESTED" ||
+                                  task.callType == "Replacement" ||
+                                  task.callType == "Service Issue" ||
+                                  task.callType == "Quality" ||
+                                  task.callType == "Equipment Issue" ||
+                                  task.callType == "Support Agent" ||
+                                  task.callType == "Other" ||
+                                  task.callType == "LostAdjustment" ||
+                                  task.callType == "LostAgreement" ||
+                                  task.callType == "CancelAgreement"
+                              // ||
+                              // task.callType == "NEW CUSTOMER"
+                              ? const SizedBox()
+                              : isThisTaskUpdating
+                                  ? const CircularProgressIndicator()
+                                  :
 
-                                  Text(
-                                    "Assign Task ",
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          (task.callType =="Service Issue" ||
-                              // task.callType =="Quality" ||
-                              task.callType =="Equipment Issue" || task.callType =="Support Agent" ||
-                              task.callType =="Other")&& task.callTypeStatus !="COMPLETED"?
-                              InkWell(
-                                onTap: (){
-                                  print("Complete Tap");
-                                  provider.weeklyAverageConsumption(task.customerId);
-                                  provider.setInitialCount(task.bottleCount!.toInt());
-                                  callNext(CustomerDetailsScreenReplacement(customerData: task), context);
-                                },
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(vertical: 7),
-                                  decoration: BoxDecoration(
-                                      color: clFFFFFF,
-                                      border: Border.all(color: blue008E,width: 2),
-                                      borderRadius: BorderRadius.circular(18)
-                                  ),
-                                  child: Center(
-                                    child: Text(
-                                      "Complete",
-                                      style: GoogleFonts.poppins(
-                                        color: blue008E,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 14,
+                                  /// Case handled by sales manager
+                                  // task.callType == "TICKET" &&
+                                  //     task.mainIssue != "Replacement" &&
+                                  //     task.mainIssue != "Other" &&
+                                  //     task.mainIssue != "Equipment Issue"?
+                                  // const SizedBox():
+                                  task.callTypeStatus == "COMPLETED"
+                                      ? SizedBox()
+                                      : Container(
+                                          width: double.infinity,
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 10),
+                                          decoration: BoxDecoration(
+                                              color: blue008E,
+                                              borderRadius:
+                                                  BorderRadius.circular(18)),
+                                          child: InkWell(
+                                            onTap: () {
+                                              print("TASK ID: ${task.id}");
+                                              provider.updateTaskOnAssign(
+                                                  regionId: regionId,
+                                                  addedById: addedById,
+                                                  addedByName: addedByName,
+                                                  docId: task.id,
+                                                  customerRoute:
+                                                      task.routeNumber,
+                                                  context: context);
+                                            },
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Image.asset(
+                                                  "assets/images/assignIcon.png",
+                                                  scale: 3.5,
+                                                  color: Colors.white,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                  "Assign Task ",
+                                                  style: GoogleFonts.poppins(
+                                                    color: Colors.white,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                          (task.callType == "Service Issue" ||
+                                      // task.callType =="Quality" ||
+                                      task.callType == "Equipment Issue" ||
+                                      task.callType == "Support Agent" ||
+                                      task.callType == "Other") &&
+                                  task.callTypeStatus != "COMPLETED"
+                              ? InkWell(
+                                  onTap: () {
+                                    print("Complete Tap");
+                                    provider.weeklyAverageConsumption(
+                                        task.customerId);
+                                    provider.setInitialCount(
+                                        task.bottleCount!.toInt());
+                                    callNext(
+                                        CustomerDetailsScreenReplacement(
+                                            customerData: task),
+                                        context);
+                                  },
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 7),
+                                    decoration: BoxDecoration(
+                                        color: clFFFFFF,
+                                        border: Border.all(
+                                            color: blue008E, width: 2),
+                                        borderRadius:
+                                            BorderRadius.circular(18)),
+                                    child: Center(
+                                      child: Text(
+                                        "Complete",
+                                        style: GoogleFonts.poppins(
+                                          color: blue008E,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 14,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              ):SizedBox(),
+                                )
+                              : SizedBox(),
 
-
-                          if (task.callType == "LostAdjustment" && task.approvedStatus != "APPROVED")
+                          if (task.callType == "LostAdjustment" &&
+                              task.approvedStatus != "APPROVED")
                             InkWell(
-                              onTap: (){
-                                provider.weeklyAverageConsumption(task.customerId);
-                                provider.setInitialCount(task.bottleCount!.toInt());
-                                callNext(CustomerDetailsScreenReplacement(customerData: task,from: "lost",), context);
+                              onTap: () {
+                                provider
+                                    .weeklyAverageConsumption(task.customerId);
+                                provider
+                                    .setInitialCount(task.bottleCount!.toInt());
+                                callNext(
+                                    CustomerDetailsScreenReplacement(
+                                      customerData: task,
+                                      from: "lost",
+                                    ),
+                                    context);
                               },
                               child: Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 7),
                                 decoration: BoxDecoration(
                                     color: blue3F9D,
                                     // border: Border.all(color: blue008E,width: 2),
-                                    borderRadius: BorderRadius.circular(18)
-                                ),
+                                    borderRadius: BorderRadius.circular(18)),
                                 child: Center(
                                   child: Text(
                                     "Adjustment",
@@ -949,21 +1014,29 @@ Widget pending(BuildContext context, String addedById,
                               ),
                             ),
 
-                          if (task.callType == "LostAgreement" && task.approvedStatus != "APPROVED")
+                          if (task.callType == "LostAgreement" &&
+                              task.approvedStatus != "APPROVED")
                             InkWell(
-                              onTap: (){
-                                provider.weeklyAverageConsumption(task.customerId);
-                                provider.setInitialCount(task.bottleCount!.toInt());
-                                callNext(CustomerDetailsScreenReplacement(customerData: task,from: "lost",), context);
+                              onTap: () {
+                                provider
+                                    .weeklyAverageConsumption(task.customerId);
+                                provider
+                                    .setInitialCount(task.bottleCount!.toInt());
+                                callNext(
+                                    CustomerDetailsScreenReplacement(
+                                      customerData: task,
+                                      from: "lost",
+                                    ),
+                                    context);
                               },
                               child: Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 7),
                                 decoration: BoxDecoration(
                                     color: blue3F9D,
                                     // border: Border.all(color: blue008E,width: 2),
-                                    borderRadius: BorderRadius.circular(18)
-                                ),
+                                    borderRadius: BorderRadius.circular(18)),
                                 child: Center(
                                   child: Text(
                                     "Approve Lost Agreement",
@@ -977,21 +1050,29 @@ Widget pending(BuildContext context, String addedById,
                               ),
                             ),
 
-                          if (task.callType == "CancelAgreement" && task.approvedStatus != "APPROVED")
+                          if (task.callType == "CancelAgreement" &&
+                              task.approvedStatus != "APPROVED")
                             InkWell(
-                              onTap: (){
-                                provider.weeklyAverageConsumption(task.customerId);
-                                provider.setInitialCount(task.bottleCount!.toInt());
-                                callNext(CustomerDetailsScreenReplacement(customerData: task,from: "cancel",), context);
+                              onTap: () {
+                                provider
+                                    .weeklyAverageConsumption(task.customerId);
+                                provider
+                                    .setInitialCount(task.bottleCount!.toInt());
+                                callNext(
+                                    CustomerDetailsScreenReplacement(
+                                      customerData: task,
+                                      from: "cancel",
+                                    ),
+                                    context);
                               },
                               child: Container(
                                 width: double.infinity,
-                                padding: const EdgeInsets.symmetric(vertical: 7),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 7),
                                 decoration: BoxDecoration(
                                     color: blue3F9D,
                                     // border: Border.all(color: blue008E,width: 2),
-                                    borderRadius: BorderRadius.circular(18)
-                                ),
+                                    borderRadius: BorderRadius.circular(18)),
                                 child: Center(
                                   child: Text(
                                     "Approve Cancellation",
@@ -1008,12 +1089,10 @@ Widget pending(BuildContext context, String addedById,
                       ),
                     ),
                   );
-                }
-              );
-            },
-          );
-        }
-    ),
+                });
+              },
+            );
+    }),
   );
 }
 
@@ -1070,20 +1149,26 @@ Widget _buildImageWidget(String imageByteString) {
     );
   }
 }
+
 Widget _getContentForSelectedCategoryForSalesManagerRouter(
-    String category, BuildContext context,String addedById,
-    String addedByName,
-    String addedByPhone,
-    String addedRegion,
-    String regionId,
-    ) {
+  String category,
+  BuildContext context,
+  String addedById,
+  String addedByName,
+  String addedByPhone,
+  String addedRegion,
+  String regionId,
+) {
   switch (category) {
     case "Pending":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Pending',0);
+      return pending(context, addedById, addedByName, addedByPhone, addedRegion,
+          regionId, 'Pending', 0);
     case "Assigned":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Assigned',1);
-      case "Completed":
-      return pending(context,addedById,addedByName,addedByPhone,addedRegion,regionId,'Completed',2);
+      return pending(context, addedById, addedByName, addedByPhone, addedRegion,
+          regionId, 'Assigned', 1);
+    case "Completed":
+      return pending(context, addedById, addedByName, addedByPhone, addedRegion,
+          regionId, 'Completed', 2);
     default:
       return const Center(child: Text("No Data Available"));
   }
@@ -1106,13 +1191,13 @@ IconData _getIconForCallType(String callType) {
     case "SHIFT_LOCATION":
       return Icons.swap_horiz;
 
-case "CancelAgreement":
+    case "CancelAgreement":
       return Icons.close;
 
-      case "LostAgreement":
+    case "LostAgreement":
       return Icons.do_disturb_alt_rounded;
 
-      case "CancelAgreement":
+    case "CancelAgreement":
       return Icons.close;
 
     default:
@@ -1151,115 +1236,139 @@ class RouteSelectionScreen extends StatelessWidget {
       body: SafeArea(
         child: Consumer<SalesManagerHomeScreenProvider>(
           builder: (context5, provider, child) {
-        
             return Column(
               children: [
-             sizedBoxHT12,
-                if(provider.needTaskCheckBox && callType != "PHONEORDER")
-                CheckBoxList(
-                  items: provider.taskAssignList,
-                  onChanged: provider.updateItem,
-                ),
+                sizedBoxHT12,
+                if (provider.needTaskCheckBox && callType != "PHONEORDER")
+                  CheckBoxList(
+                    items: provider.taskAssignList,
+                    onChanged: provider.updateItem,
+                  ),
                 // Routes List
                 Align(
-                    alignment:const Alignment(-.9, 0),
-                    child: Text_Widget(text:provider.isAssignedToSalesEx?
-                    "Sales Executives":"Routes",fontSize: 14,fontweight: FontWeight.w500,)),
-                if(!provider.isAssignedToSalesEx)
-                Expanded(
-                  child: provider.routesLoading
-                      ? Center(child: Image.asset('assets/loading.gif', scale: 5))
-                      : provider.routesList.isEmpty
-                      ? Center(
-                    child: Text(
-                      'No routes found for this region',
-                      style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
-                    ),
-                  )
-                      : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: provider.routesList.length,
-                    itemBuilder: (context, index) {
-                      final route = provider.routesList[index];
-                      bool isSelected = provider.selectedRouteId == route.routeId;
-        
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
-                          border: Border.all(
-                            color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
-                            width: isSelected ? 2 : 1,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.1),
-                              spreadRadius: 1,
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            provider.selectRoute(route.routeId, route.routeNo);
-                          },
-                          child: _buildRouteHeader(route.routeNo, isSelected),
-                        ),
-                      );
-        
-                    },
+                    alignment: const Alignment(-.9, 0),
+                    child: Text_Widget(
+                      text: provider.isAssignedToSalesEx
+                          ? "Sales Executives"
+                          : "Routes",
+                      fontSize: 14,
+                      fontweight: FontWeight.w500,
+                    )),
+                if (!provider.isAssignedToSalesEx)
+                  Expanded(
+                    child: provider.routesLoading
+                        ? Center(
+                            child: Image.asset('assets/loading.gif', scale: 5))
+                        : provider.routesList.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'No routes found for this region',
+                                  style: GoogleFonts.inter(
+                                      fontSize: 16, color: Colors.grey[600]),
+                                ),
+                              )
+                            : ListView.builder(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: provider.routesList.length,
+                                itemBuilder: (context, index) {
+                                  final route = provider.routesList[index];
+                                  bool isSelected =
+                                      provider.selectedRouteId == route.routeId;
+
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? Colors.blue.withOpacity(0.1)
+                                          : Colors.white,
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Colors.blue
+                                            : Colors.grey.withOpacity(0.3),
+                                        width: isSelected ? 2 : 1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () {
+                                        provider.selectRoute(
+                                            route.routeId, route.routeNo);
+                                      },
+                                      child: _buildRouteHeader(
+                                          route.routeNo, isSelected),
+                                    ),
+                                  );
+                                },
+                              ),
                   ),
-                ),
-               if(provider.isAssignedToSalesEx)
-                Expanded(
-                  child: provider.loadingExecutives
-                      ? Center(child: Image.asset('assets/loading.gif', scale: 5))
-                      : provider.salesExecutivesList.isEmpty
-                      ? Center(
-                    child: Text(
-                      'No sales executives found for this region',
-                      style: GoogleFonts.inter(fontSize: 16, color: Colors.grey[600]),
-                    ),
-                  ) : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: provider.salesExecutivesList.length,
-                    itemBuilder: (context, index) {
-                      final executive = provider.salesExecutivesList[index];
-                      bool isSelected = provider.selectedExecutiveId == executive.userId;
-        
-                      return Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        decoration: BoxDecoration(
-                          color: isSelected ? Colors.blue.withOpacity(0.1) : Colors.white,
-                          border: Border.all(
-                            color: isSelected ? Colors.blue : Colors.grey.withOpacity(0.3),
-                            width: isSelected ? 2 : 1,
-                          ),
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.1),
-                              spreadRadius: 1,
-                              blurRadius: 4,
-                              offset: Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            provider.selectExecutive(executive.userId, executive.userName);
-                          },
-                          child: _buildExecutiveHeader(executive.userName, isSelected),
-                        ),
-                      );
-        
-                    },
+                if (provider.isAssignedToSalesEx)
+                  Expanded(
+                    child: provider.loadingExecutives
+                        ? Center(
+                            child: Image.asset('assets/loading.gif', scale: 5))
+                        : provider.salesExecutivesList.isEmpty
+                            ? Center(
+                                child: Text(
+                                  'No sales executives found for this region',
+                                  style: GoogleFonts.inter(
+                                      fontSize: 16, color: Colors.grey[600]),
+                                ),
+                              )
+                            : ListView.builder(
+                                padding: const EdgeInsets.all(16),
+                                itemCount: provider.salesExecutivesList.length,
+                                itemBuilder: (context, index) {
+                                  final executive =
+                                      provider.salesExecutivesList[index];
+                                  bool isSelected =
+                                      provider.selectedExecutiveId ==
+                                          executive.userId;
+
+                                  return Container(
+                                    margin: const EdgeInsets.only(bottom: 12),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? Colors.blue.withOpacity(0.1)
+                                          : Colors.white,
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? Colors.blue
+                                            : Colors.grey.withOpacity(0.3),
+                                        width: isSelected ? 2 : 1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(12),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.grey.withOpacity(0.1),
+                                          spreadRadius: 1,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ],
+                                    ),
+                                    child: InkWell(
+                                      borderRadius: BorderRadius.circular(12),
+                                      onTap: () {
+                                        provider.selectExecutive(
+                                            executive.userId,
+                                            executive.userName);
+                                      },
+                                      child: _buildExecutiveHeader(
+                                          executive.userName, isSelected),
+                                    ),
+                                  );
+                                },
+                              ),
                   ),
-                ),
                 // Bottom Buttons
                 Container(
                   padding: const EdgeInsets.all(16),
@@ -1282,14 +1391,20 @@ class RouteSelectionScreen extends StatelessWidget {
                       Expanded(
                         child: PrimaryButton_Widget(
                           text: "Assign",
-                          onPressed: provider.isAssigningRoute ? null : () {
-                            if(provider.selectedRouteId==null&&provider.selectedExecutiveId==null){
-                              showSnackbar(context, "Please select at least one");
-                            }else{
-                              provider.assignRouteToTask(context: context, taskId: taskId, callType: callType);
-                            }
-        
-                          },
+                          onPressed: provider.isAssigningRoute
+                              ? null
+                              : () {
+                                  if (provider.selectedRouteId == null &&
+                                      provider.selectedExecutiveId == null) {
+                                    showSnackbar(
+                                        context, "Please select at least one");
+                                  } else {
+                                    provider.assignRouteToTask(
+                                        context: context,
+                                        taskId: taskId,
+                                        callType: callType);
+                                  }
+                                },
                         ),
                       ),
                     ],
@@ -1314,9 +1429,8 @@ Widget _buildRouteHeader(String routeNumber, bool isSelected) {
           width: 35,
           height: 30,
           decoration: BoxDecoration(
-            color: isSelected
-                ? Colors.blue.withOpacity(0.2)
-                : Color(0x26008ED0),
+            color:
+                isSelected ? Colors.blue.withOpacity(0.2) : Color(0x26008ED0),
             shape: BoxShape.circle,
           ),
           child: Image.asset(
@@ -1348,6 +1462,7 @@ Widget _buildRouteHeader(String routeNumber, bool isSelected) {
     ),
   );
 }
+
 Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
   return Padding(
     padding: const EdgeInsets.all(16),
@@ -1358,9 +1473,8 @@ Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
           width: 35,
           height: 30,
           decoration: BoxDecoration(
-            color: isSelected
-                ? Colors.blue.withOpacity(0.2)
-                : Color(0x26008ED0),
+            color:
+                isSelected ? Colors.blue.withOpacity(0.2) : Color(0x26008ED0),
             shape: BoxShape.circle,
           ),
           // child: Image.asset(
@@ -1368,7 +1482,9 @@ Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
           //   fit: BoxFit.contain,
           //   color: isSelected ? Colors.blue : Color(0xFF008ED0),
           // ),
-          child: Icon(Icons.person,color: isSelected ? Colors.blue : const Color(0xFF008ED0),
+          child: Icon(
+            Icons.person,
+            color: isSelected ? Colors.blue : const Color(0xFF008ED0),
           ),
         ),
         const SizedBox(width: 10),
@@ -1394,7 +1510,6 @@ Widget _buildExecutiveHeader(String executiveName, bool isSelected) {
     ),
   );
 }
-
 
 class CheckBoxModel {
   final String title;
@@ -1438,13 +1553,15 @@ class CheckBoxList extends StatelessWidget {
                 checkColor: Colors.white,
                 side: const BorderSide(color: Color(0xFF9F9F9F)),
               ),
-              Text_Widget(text:item.title,fontSize: 14,),
+              Text_Widget(
+                text: item.title,
+                fontSize: 14,
+              ),
               const SizedBox(width: 20), // spacing between checkboxes
             ],
           );
         }).toList(),
       ),
     );
-
   }
 }

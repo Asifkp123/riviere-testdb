@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Activi
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ConsumptionHistory_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ProductStatus_widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ServiceAgreement_Widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ThreeDropDown_Containers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
@@ -836,6 +837,8 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                                                 if(status != 'PENDING'){
                                                   value.clearShiftCustomer();
+                                                  final mapPro = Provider.of<MapProvider>(context, listen: false);
+                                                  mapPro.clearMapControllers();
 
                                                   value. selectedAgents.clear();
                                                   value. selectedAll = false;
@@ -856,7 +859,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     barrierDismissible: false,
                                                     builder: (context) {
                                                       return ShiftCustomer_showDialogue(
-                                                          region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID, routeId: value123.selectedCustomerRouteName                                           );
+                                                          region:value123.selectedCustomerRegion,cusID: value123.selectedCustomerID, routeId: value123.selectedCustomerRouteName, customerDetailsForExistingCustomer: value.customerDetailsForExistingCustomer,                                           );
                                                     },
                                                   );
                                                 }

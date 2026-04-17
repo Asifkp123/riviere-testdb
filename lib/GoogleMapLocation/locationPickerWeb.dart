@@ -13,9 +13,9 @@ class DetailedMapWebScreen extends StatelessWidget {
     this.onLocationPicked,
   }) : super(key: key);
 
-  Future<void> _showConfirmationDialog(BuildContext context, MapProvider provider) async {
+  Future<void> _showConfirmationDialog(
+      BuildContext context, MapProvider provider) async {
     if (provider.address.isEmpty || provider.selectedLocation == null) {
-
       provider.showSnackBar('Please select a location first', context);
       return;
     }
@@ -28,14 +28,13 @@ class DetailedMapWebScreen extends StatelessWidget {
     showDialog(
       context: context,
       builder: (BuildContext dialogContext) {
-
         return Dialog(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),
           ),
           child: Container(
-            width: screenWidth/2,
+            width: screenWidth / 2,
             padding: const EdgeInsets.all(20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -59,8 +58,8 @@ class DetailedMapWebScreen extends StatelessWidget {
                       child: Text(
                         'Confirm Location',
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                              fontWeight: FontWeight.bold,
+                            ),
                       ),
                     ),
                   ],
@@ -93,7 +92,8 @@ class DetailedMapWebScreen extends StatelessWidget {
                       const Divider(height: 20),
                       Row(
                         children: [
-                          const Icon(Icons.gps_fixed, size: 20, color: Colors.grey),
+                          const Icon(Icons.gps_fixed,
+                              size: 20, color: Colors.grey),
                           const SizedBox(width: 10),
                           Text(
                             'Coordinates',
@@ -104,7 +104,7 @@ class DetailedMapWebScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       Text(
                         'Lat: ${provider.selectedLocation!.latitude.toStringAsFixed(6)}\n'
-                            'Lng: ${provider.selectedLocation!.longitude.toStringAsFixed(6)}',
+                        'Lng: ${provider.selectedLocation!.longitude.toStringAsFixed(6)}',
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                     ],
@@ -143,18 +143,33 @@ class DetailedMapWebScreen extends StatelessWidget {
                           ),
                           elevation: 0,
                         ),
+                        // onPressed: () {
+                        //   print("pickedAddress  second ${provider.address}");
+
+                        //   print("pickedLocation $initialLocation");
+                        //   print("pickedAddress $initialAddress ");
+                        //   // first return value before popping screens
+                        //   onLocationPicked?.call(initialLocation, initialAddress);
+
+                        //   provider.showSnackBar('Location picked successfully', context);
+
+                        //   // then close both dialog and screen
+                        //   Navigator.pop(dialogContext); // close dialog
+                        //   Navigator.pop(context);
+                        // },
+
                         onPressed: () {
-                          print("pickedAddress  second ${provider.address}");
+                          // Capture values first
+                          final loc = provider.selectedLocation!;
+                          final addr = provider.address;
 
-                          print("pickedLocation $initialLocation");
-                          print("pickedAddress $initialAddress ");
-                          // first return value before popping screens
-                          onLocationPicked?.call(initialLocation, initialAddress);
+                          // Close dialog first
+                          Navigator.pop(dialogContext);
 
-                          provider.showSnackBar('Location picked successfully', context);
+                          // Then call callback and pop screen
+                          onLocationPicked?.call(loc, addr);
 
-                          // then close both dialog and screen
-                          Navigator.pop(dialogContext); // close dialog
+                          // Pop the map screen using the outer context
                           Navigator.pop(context);
                         },
                         child: const Text(
@@ -184,19 +199,22 @@ class DetailedMapWebScreen extends StatelessWidget {
           backgroundColor: clFFFFFF,
           body: Column(
             children: [
-              SizedBox(height: 10,),
-
+              SizedBox(
+                height: 10,
+              ),
               SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: Row(
                     children: [
-                      Expanded(flex: 4,
+                      Expanded(
+                        flex: 4,
                         child: Card(
                           elevation: 4,
                           color: Colors.white,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 8.0),
                             child: Row(
                               children: [
                                 IconButton(
@@ -215,7 +233,8 @@ class DetailedMapWebScreen extends StatelessWidget {
                                     decoration: const InputDecoration(
                                       hintText: 'Search location',
                                       border: InputBorder.none,
-                                      contentPadding: EdgeInsets .symmetric(horizontal: 16),
+                                      contentPadding:
+                                          EdgeInsets.symmetric(horizontal: 16),
                                     ),
                                     onSubmitted: provider.searchLocation,
                                   ),
@@ -223,7 +242,8 @@ class DetailedMapWebScreen extends StatelessWidget {
                                 IconButton(
                                   icon: const Icon(Icons.search),
                                   onPressed: () {
-                                    provider.searchLocation(provider.searchController.text);
+                                    provider.searchLocation(
+                                        provider.searchController.text);
                                   },
                                 ),
                               ],
@@ -246,11 +266,13 @@ class DetailedMapWebScreen extends StatelessWidget {
                             ],
                           ),
                           child: ElevatedButton(
-                            onPressed: () => _showConfirmationDialog(context, provider),
+                            onPressed: () =>
+                                _showConfirmationDialog(context, provider),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: violet3F9D,
                               foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 16),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 10, horizontal: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -270,37 +292,36 @@ class DetailedMapWebScreen extends StatelessWidget {
                   ),
                 ),
               ),
-             SizedBox(height: 10,),
+              SizedBox(
+                height: 10,
+              ),
               Expanded(
                 child: Stack(
                   children: [
                     provider.isMapInitialized
-                        ? Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                          child: ClipRRect(
-
-                            borderRadius: BorderRadius.circular(16),
-
-                            child: GoogleMap(
-                          initialCameraPosition: provider.defaultPosition,
-                          onMapCreated: (controller) {
-                                                    provider.setMapController(controller);
-                          },
-                          markers: provider.markers,
-                          onTap: provider.updateSelectedLocation,
-                          myLocationEnabled: true,
-                          myLocationButtonEnabled: true,
-                          zoomControlsEnabled: true,
-                          mapToolbarEnabled: true,
-                          compassEnabled: true,
-                                                ),
-                          ),
-                        )
+                        ? Container(
+                            margin:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(16),
+                              child: GoogleMap(
+                                initialCameraPosition: provider.defaultPosition,
+                                onMapCreated: (controller) {
+                                  provider.setMapController(controller);
+                                },
+                                markers: provider.markers,
+                                onTap: provider.updateSelectedLocation,
+                                myLocationEnabled: true,
+                                myLocationButtonEnabled: true,
+                                zoomControlsEnabled: true,
+                                mapToolbarEnabled: true,
+                                compassEnabled: true,
+                              ),
+                            ),
+                          )
                         : const Center(
-                      child: CircularProgressIndicator(),
-                    ),
-
-
+                            child: CircularProgressIndicator(),
+                          ),
                     if (provider.isLoading)
                       Container(
                         color: Colors.black.withOpacity(0.3),
@@ -314,7 +335,8 @@ class DetailedMapWebScreen extends StatelessWidget {
                       child: FloatingActionButton(
                         backgroundColor: violet3F9D,
                         onPressed: provider.getCurrentLocation,
-                        child: const Icon(Icons.my_location, color: Colors.white),
+                        child:
+                            const Icon(Icons.my_location, color: Colors.white),
                       ),
                     ),
                   ],
@@ -327,6 +349,3 @@ class DetailedMapWebScreen extends StatelessWidget {
     );
   }
 }
-
-
-
