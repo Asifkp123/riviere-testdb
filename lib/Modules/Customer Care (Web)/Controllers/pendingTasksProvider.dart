@@ -82,7 +82,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=50 ;
+  int pendingTaskPageSize=1 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=0;
@@ -1345,7 +1345,8 @@ print("hrer reachedddddd calltype= $type");
       } else if (callType == "PHONEORDER") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER");
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+            .where("PHONE_ORDER_STATUS",isEqualTo: 'PENDING');
       } else if (callType == "ALL" || callType == "All") {
         baseQuery =
             db.collection("CUSTOMER_CARE_PENDING_TASKS");
@@ -1468,15 +1469,32 @@ print("hrer reachedddddd calltype= $type");
       List<QueryDocumentSnapshot> docs = snapshot.docs;
 
       // ---------------- CLIENT FILTERS ----------------
-      if (callType == "PHONEORDER") {
+      // if (callType == "PHONEORDER") {
+      //   docs = docs.where((doc) {
+      //     final data = doc.data() as Map<String, dynamic>;
+      //     final status = data["PHONE_ORDER_STATUS"];
+      //     return status != "CANCELLED" &&
+      //         status != "Rescheduled";
+      //   }).toList();
+      // }
+
+      print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${docs.length}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
+      if (callType == "ALL" || callType == "All")   {
         docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
+
           final status = data["PHONE_ORDER_STATUS"];
-          return status != "CANCELLED" &&
-              status != "Rescheduled";
+          print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${status}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
+          // ✅ Include if:
+          // - PENDING
+          // - null (missing)
+          // - empty string
+          return status == null ||
+              status.toString().trim().isEmpty ||
+              status.toString().toUpperCase() == "PENDING";
         }).toList();
       }
-
+      print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${docs.length}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
       if (callType == "CALL_BACK") {
         docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -1511,8 +1529,8 @@ print("hrer reachedddddd calltype= $type");
       // ---------------- BACKGROUND COUNT ----------------
       final countSnapshot = await countFuture;
 
-      pendingTaskDocCount = countSnapshot.count ?? 0;
-
+      pendingTaskDocCount = docs.length ?? 0;
+print("////////////////////////////count$pendingTaskDocCount///////////////////");
       notifyListeners(); // update count later
     } catch (e) {
       print("Error fetching initial pending tasks: $e");
@@ -1538,14 +1556,14 @@ print("hrer reachedddddd calltype= $type");
 
       var baseQuery;
       // Handle "ALL" call type - fetch all documents without CALL_TYPE filter
-      if (callType == "ALL") {
-        baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
-      }
-      else {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: callType);
-      }
+      // if (callType == "ALL") {
+      //   baseQuery = db.collection("CUSTOMER_CARE_PENDING_TASKS");
+      // }
+      // else {
+      //   baseQuery = db
+      //       .collection("CUSTOMER_CARE_PENDING_TASKS")
+      //       .where("CALL_TYPE", isEqualTo: callType);
+      // }
 
       // if( callType == "Cancelled") {
       //   print("reeree11reeree11000000000000000");
@@ -1596,9 +1614,36 @@ print("hrer reachedddddd calltype= $type");
       // if (callType == "CALL_BACK") {
       //   baseQuery = baseQuery.where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       // }
-
+      if (callType == "Cancelled") {
+        print(callType);
+        print("callTyp11111111e");
+        baseQuery = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+            .where("PHONE_ORDER_STATUS", isEqualTo: "CANCELLED")
+            .where("CANCELLED_BY_DESIGNATION",
+            isNotEqualTo: "Customer Care");
+      } else if (callType == "Rescheduled") {
+        baseQuery = db
+            .collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+            .where("PHONE_ORDER_STATUS", isEqualTo: "Rescheduled")
+            .where("RESCHEDULED_BY_DESIGNATION",
+            isNotEqualTo: "Customer Care");
+      } else if (callType == "PHONEORDER") {
+        baseQuery = db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER");
+      } else if (callType == "ALL" || callType == "All") {
+        baseQuery =
+            db.collection("CUSTOMER_CARE_PENDING_TASKS");
+      } else {
+        baseQuery = db
+            .collection("CUSTOMER_CARE_PENDING_TASKS")
+            .where("CALL_TYPE", isEqualTo: callType);
+      }
       if (pendingSearchController.text.isNotEmpty) {
-        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text]);
+        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContainsAny: [pendingSearchController.text.toLowerCase()]);
       }
       if (fromDate != null) {
         baseQuery = baseQuery.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
@@ -2653,14 +2698,14 @@ print("processedDocIds");
 
       // ✅ FIX: Skip cancelled/rescheduled phone orders when viewing "All"
       // These orders should only appear in their specific categories
-      if ((selectedCallTypeNotifier.value == "ALL" || selectedCallTypeNotifier.value == "All" || selectedCallTypeNotifier.value == null) &&
-          callType.toUpperCase() == "PHONEORDER" &&
-          (phoneOrderStatus.toUpperCase() == "CANCELLED" || phoneOrderStatus.toUpperCase() == "RESCHEDULED")) {
-      print(phoneOrderStatus.toUpperCase());
-      print(selectedCallTypeNotifier.value);
-       print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
-        continue; // Skip this document
-      }
+      // if ((selectedCallTypeNotifier.value == "ALL" || selectedCallTypeNotifier.value == "All" || selectedCallTypeNotifier.value == null) &&
+      //     callType.toUpperCase() == "PHONEORDER" &&
+      //     (phoneOrderStatus.toUpperCase() == "CANCELLED" || phoneOrderStatus.toUpperCase() == "RESCHEDULED")) {
+      // print(phoneOrderStatus.toUpperCase());
+      // print(selectedCallTypeNotifier.value);
+      //  print("⏭️ Skipping cancelled/rescheduled phone order in 'All' view: ${doc.id}");
+      //   continue; // Skip this document
+      // }
 
       pendingTaskList.add(ActivityModel.fromMap(map, sl: serialNumber, docId: doc.id));
     }
