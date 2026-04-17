@@ -67,6 +67,7 @@ class TicketModelSm {
   String? assignedRegion;
   String? assignedRegionId;
   String? fromCustomer;
+  final String customerMessage;
 
 
   TicketModelSm({
@@ -94,6 +95,7 @@ class TicketModelSm {
     required this.buildingNumber,
     required this.complaintBrief,
     required this.enquiryId,
+    required this.customerMessage,
 
 
     this.addedBy,
@@ -165,6 +167,7 @@ class TicketModelSm {
       customerPrice: (map['DSR_BOTTLES'] ??0).toDouble(),
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
       complaintBrief: map['COMPLAINT_BRIEF'] ?? '', enquiryId:map['ENQUIRY_ID'] ?? '',
+      customerMessage: map['CUSTOMER_MESSAGE'] ?? '',
 
 
       addedBy: map['ADDED_BY'] is List
@@ -260,6 +263,7 @@ class TicketModelSm {
       'SUB_ISSUE': subIssue,
       'SUB_DETAILS_ISSUE': subDetailsIssue,
       'ENQUIRY_ID': enquiryId,
+      'CUSTOMER_MESSAGE': customerMessage,
 
       'ADDED_BY': addedBy,
       'ADDED_BY_ID': addedById,
