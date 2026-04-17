@@ -40,14 +40,14 @@ class MapProvider with ChangeNotifier {
     _initializeMap();
   }
 
-  setCustomerAddressAddress(String address,BuildContext context){
+  setCustomerAddressAddress(String address, BuildContext context) {
     final adWebPro = Provider.of<AdminWebProvider>(context, listen: false);
     _address = address;
     adWebPro.buildingLocationController.text = address;
     notifyListeners();
   }
 
-  setSelectedAddress(String address){
+  setSelectedAddress(String address) {
     _address = address;
     notifyListeners();
   }
@@ -71,33 +71,66 @@ class MapProvider with ChangeNotifier {
     notifyListeners();
   }
 
-   clearMapControllers(){
+  clearMapControllers() {
     _selectedLocation = null;
     _address = '';
     _searchController.clear();
     notifyListeners();
   }
 
+  // Future<void> _initializeMap() async {
+  //   if (kIsWeb) {
+  //     await Future.delayed(const Duration(seconds: 2));
+  //     if (!_isMapDisposed && !_skipAutoLocation) {
+  //       _isMapInitialized = true;
+  //       notifyListeners();
+  //       await getCurrentLocation();
+  //     } else {
+  //       _isMapInitialized = true;
+  //       notifyListeners();
+  //     }
+  //   } else {
+  //     _isMapInitialized = true;
+  //     notifyListeners();
+  //     if (!_skipAutoLocation) {
+  //       await getCurrentLocation();
+  //     }
+  //   }
+  // }
+
   Future<void> _initializeMap() async {
+    // 1. Mark as initialized first to allow the UI to render the Map widget
     if (kIsWeb) {
       await Future.delayed(const Duration(seconds: 2));
-      if (!_isMapDisposed && !_skipAutoLocation) {
-        _isMapInitialized = true;
-        notifyListeners();
-        await getCurrentLocation();
-      } else {
-        _isMapInitialized = true;
-        notifyListeners();
-      }
+    }
+
+    if (_isMapDisposed) return;
+
+    _isMapInitialized = true;
+    notifyListeners();
+
+    // 2. ONLY fetch current location if:
+    //    - skipAutoLocation is false AND
+    //    - We don't already have a selected location or address
+    bool hasNoLocation = _selectedLocation == null &&
+        (_address.isEmpty || _address == 'Unknown address');
+
+    if (!_skipAutoLocation && hasNoLocation) {
+      debugPrint('No existing location found, fetching current GPS...');
+      await getCurrentLocation();
     } else {
-      _isMapInitialized = true;
-      notifyListeners();
-      if (!_skipAutoLocation) {
-        await getCurrentLocation();
+      debugPrint(
+          'Initialization: Skipping auto-location (Location already exists or skipped)');
+      // If we have a location but map is just starting, move camera to it
+      if (_selectedLocation != null) {
+        // We wait a tiny bit to ensure the controller is ready
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (_selectedLocation != null) animateCamera(_selectedLocation!, 15);
+        });
       }
     }
   }
-  
+
   /// Set flag to skip automatic location fetching (useful when restoring data)
   void setSkipAutoLocation(bool skip) {
     _skipAutoLocation = skip;
@@ -121,12 +154,72 @@ class MapProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> getCurrentLocation() async {
+  //   if (_isMapDisposed || !_isMapInitialized) return;
+
+  //   // Don't overwrite if we already have an address set (e.g., from Firestore restore)
+  //   if (_address.isNotEmpty && _address != 'Unknown address' && _address != 'Error retrieving address') {
+  //     debugPrint('Skipping getCurrentLocation - address already set: $_address');
+  //     return;
+  //   }
+
+  //   _isLoading = true;
+  //   notifyListeners();
+
+  //   try {
+  //     LocationPermission permission = await Geolocator.checkPermission();
+  //     if (permission == LocationPermission.denied) {
+  //       permission = await Geolocator.requestPermission();
+  //       if (permission == LocationPermission.denied) {
+  //         debugPrint('Location permissions are denied');
+  //         return;
+  //       }
+  //     }
+
+  //     if (permission == LocationPermission.deniedForever) {
+  //       debugPrint('Location permissions are permanently denied');
+  //       return;
+  //     }
+
+  //     Position position = await Geolocator.getCurrentPosition(
+  //       locationSettings: const LocationSettings(
+  //         accuracy: LocationAccuracy.bestForNavigation,
+  //       ),
+  //     );
+
+  //     final LatLng location = LatLng(position.latitude, position.longitude);
+  //     await updateSelectedLocation(location);
+  //     await animateCamera(location, 15);
+  //     debugPrint('Set device location: $location (Platform: ${kIsWeb ? "Web" : "Mobile"})');
+  //   } catch (e) {
+  //     debugPrint('Error in _getCurrentLocation: $e');
+
+  //     // Only set default location if we don't have an address
+  //     if (_address.isEmpty || _address == 'Unknown address' || _address == 'Error retrieving address') {
+  //       // const defaultLocation = LatLng(11.0526464, 76.0741888);
+  //       const defaultLocation = LatLng(24.31284440170705, 54.52558042438964);
+  //       await updateSelectedLocation(defaultLocation);
+  //       await animateCamera(defaultLocation, 15);
+  //     }
+  //     // debugPrint('Falling back to default location: $defaultLocation');
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> getCurrentLocation() async {
     if (_isMapDisposed || !_isMapInitialized) return;
-    
-    // Don't overwrite if we already have an address set (e.g., from Firestore restore)
-    if (_address.isNotEmpty && _address != 'Unknown address' && _address != 'Error retrieving address') {
-      debugPrint('Skipping getCurrentLocation - address already set: $_address');
+
+    // ✅ Logic Fix: Use _selectedLocation as the primary check
+    // Don't overwrite if we already have a location or valid address set
+    if (_selectedLocation != null ||
+        (_address.isNotEmpty &&
+            _address != 'Unknown address' &&
+            _address != 'Error retrieving address' &&
+            _address != 'Invalid location')) {
+      debugPrint(
+          'Skipping getCurrentLocation - Location or Address already present');
       return;
     }
 
@@ -157,18 +250,16 @@ class MapProvider with ChangeNotifier {
       final LatLng location = LatLng(position.latitude, position.longitude);
       await updateSelectedLocation(location);
       await animateCamera(location, 15);
-      debugPrint('Set device location: $location (Platform: ${kIsWeb ? "Web" : "Mobile"})');
+      debugPrint('Set device location: $location');
     } catch (e) {
       debugPrint('Error in _getCurrentLocation: $e');
 
-      // Only set default location if we don't have an address
-      if (_address.isEmpty || _address == 'Unknown address' || _address == 'Error retrieving address') {
-        // const defaultLocation = LatLng(11.0526464, 76.0741888);
+      // Fallback only if we still have nothing selected
+      if (_selectedLocation == null) {
         const defaultLocation = LatLng(24.31284440170705, 54.52558042438964);
         await updateSelectedLocation(defaultLocation);
         await animateCamera(defaultLocation, 15);
       }
-      // debugPrint('Falling back to default location: $defaultLocation');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -181,7 +272,8 @@ class MapProvider with ChangeNotifier {
       return;
     }
     try {
-      await _mapController!.animateCamera(CameraUpdate.newLatLngZoom(location, zoom));
+      await _mapController!
+          .animateCamera(CameraUpdate.newLatLngZoom(location, zoom));
       debugPrint('Camera animated to $location with zoom $zoom');
     } catch (e) {
       debugPrint('Error animating camera: $e');
@@ -202,11 +294,11 @@ class MapProvider with ChangeNotifier {
   //   }
 
   //   // Don't overwrite existing valid address with reverse geocoding
-  //   final hadValidAddress = _address.isNotEmpty && 
-  //                          _address != 'Unknown address' && 
+  //   final hadValidAddress = _address.isNotEmpty &&
+  //                          _address != 'Unknown address' &&
   //                          _address != 'Error retrieving address' &&
   //                          _address != 'Invalid location';
-    
+
   //   if (hadValidAddress) {
   //     debugPrint('Skipping reverse geocoding - address already set: $_address');
   //     _selectedLocation = location;
@@ -278,57 +370,57 @@ class MapProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
-Future<void> updateSelectedLocation(LatLng location) async {
-  if (location.latitude == null || location.longitude == null) {
-    _address = 'Invalid location';
-    _selectedLocation = location;
-    _markers = {};
-    notifyListeners();
-    return;
-  }
+  Future<void> updateSelectedLocation(LatLng location) async {
+    if (location.latitude == null || location.longitude == null) {
+      _address = 'Invalid location';
+      _selectedLocation = location;
+      _markers = {};
+      notifyListeners();
+      return;
+    }
 
-  // ✅ REMOVED the hadValidAddress block — always geocode on tap
+    // ✅ REMOVED the hadValidAddress block — always geocode on tap
 
-  debugPrint('Processing location: ${location.latitude}, ${location.longitude}');
+    debugPrint(
+        'Processing location: ${location.latitude}, ${location.longitude}');
 
-  try {
-    final url =
-        'https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.latitude}&lon=${location.longitude}&zoom=18&addressdetails=1';
-    final response = await http.get(Uri.parse(url));
+    try {
+      final url =
+          'https://nominatim.openstreetmap.org/reverse?format=json&lat=${location.latitude}&lon=${location.longitude}&zoom=18&addressdetails=1';
+      final response = await http.get(Uri.parse(url));
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      if (data['address'] != null) {
-        _address = data['name'];
-        if (_address.isEmpty) {
-          _address = data['display_name'] ?? 'Unknown address';
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data['address'] != null) {
+          _address = data['name'];
+          if (_address.isEmpty) {
+            _address = data['display_name'] ?? 'Unknown address';
+          }
+        } else {
+          _address = 'Unknown address';
         }
       } else {
         _address = 'Unknown address';
       }
-    } else {
-      _address = 'Unknown address';
+    } catch (e) {
+      _address = 'Error retrieving address';
     }
-  } catch (e) {
-    _address = 'Error retrieving address';
-  }
 
-  _selectedLocation = location;
-  _markers = {
-    Marker(
-      markerId: const MarkerId('selected_location'),
-      position: location,
-      draggable: true,
-      onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
-      infoWindow: InfoWindow(
-        title: 'Selected Location',
-        snippet: _address.isNotEmpty ? _address : 'No address available',
+    _selectedLocation = location;
+    _markers = {
+      Marker(
+        markerId: const MarkerId('selected_location'),
+        position: location,
+        draggable: true,
+        onDragEnd: (newPosition) => updateSelectedLocation(newPosition),
+        infoWindow: InfoWindow(
+          title: 'Selected Location',
+          snippet: _address.isNotEmpty ? _address : 'No address available',
+        ),
       ),
-    ),
-  };
-  notifyListeners();
-}
-
+    };
+    notifyListeners();
+  }
 
   Future<LatLng?> _manualGeocode(String query) async {
     try {
@@ -343,14 +435,17 @@ Future<void> updateSelectedLocation(LatLng location) async {
         final data = jsonDecode(response.body);
         if (data['status'] == 'OK' && data['results'].isNotEmpty) {
           final location = data['results'][0]['geometry']['location'];
-          debugPrint('Geocoding successful: Lat: ${location['lat']}, Lng: ${location['lng']}');
+          debugPrint(
+              'Geocoding successful: Lat: ${location['lat']}, Lng: ${location['lng']}');
           return LatLng(location['lat'], location['lng']);
         } else {
-          debugPrint('Geocoding API error: ${data['status']} - ${data['error_message']}');
+          debugPrint(
+              'Geocoding API error: ${data['status']} - ${data['error_message']}');
           return null;
         }
       } else {
-        debugPrint('Geocoding request failed with status: ${response.statusCode}');
+        debugPrint(
+            'Geocoding request failed with status: ${response.statusCode}');
         return null;
       }
     } catch (e) {
@@ -361,7 +456,8 @@ Future<void> updateSelectedLocation(LatLng location) async {
 
   Future<LatLng?> _nominatimGeocode(String query) async {
     try {
-      final url = 'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent(query)}&format=json';
+      final url =
+          'https://nominatim.openstreetmap.org/search?q=${Uri.encodeComponent(query)}&format=json';
       debugPrint('Making Nominatim geocoding request: $url');
       final response = await http.get(
         Uri.parse(url),
@@ -381,7 +477,8 @@ Future<void> updateSelectedLocation(LatLng location) async {
           return null;
         }
       } else {
-        debugPrint('Nominatim request failed with status: ${response.statusCode}');
+        debugPrint(
+            'Nominatim request failed with status: ${response.statusCode}');
         return null;
       }
     } catch (e) {
@@ -447,9 +544,11 @@ Future<void> updateSelectedLocation(LatLng location) async {
     isDialogOpen = value;
     notifyListeners();
   }
+
   Future<void> searchLocation(String query) async {
     if (query.isEmpty || _isMapDisposed || !_isMapInitialized) {
-      debugPrint('Search aborted: empty query, map disposed, or not initialized');
+      debugPrint(
+          'Search aborted: empty query, map disposed, or not initialized');
       return;
     }
 
@@ -493,6 +592,7 @@ Future<void> updateSelectedLocation(LatLng location) async {
       notifyListeners();
     }
   }
+
   void showSnackBar(String message, BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
