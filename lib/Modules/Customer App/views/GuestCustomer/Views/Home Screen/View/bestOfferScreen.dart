@@ -47,18 +47,62 @@ class BestOfferScreenForCoupons extends StatelessWidget {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 15.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.grey.withOpacity(0.05),
-                shape: BoxShape.circle,
-              ),
-              child: IconButton(
-                icon: const Icon(Icons.shopping_cart_outlined, color: Colors.black),
-                onPressed: () {
-                   callNext(Cartpage(), context);
+            child:
+                Consumer<CustomerProvider>(builder: (context, subValue, child) {
+                  final isInCart =
+                  subValue.cartProductIds.contains(couponData.couponId);
+              return InkWell(
+                onTap: () async {
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  String? custId = prefs.getString("customerId");
+                  if (custId == null || custId.isEmpty) {
+                    subValue.getAllRegions();
+                    callNext(RegistrationscreenForCA(), context);
+                  } else{
+                    await subValue.addToCart(
+                      productId: couponData.couponId,
+                      productName: couponData.couponName,
+                      productImage: couponData.couponImage,
+                      price: couponData.couponPrice,
+                      offerPrice: couponData.couponPrice,
+                      offerPercentage: 0,
+                      productCategory: "coupons",
+                    );
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (_) {
+                        return Center(
+                          child: Image.asset("assets/gif/cartLoading.gif"),
+                        );
+                      },
+                    );
+                    // Wait for 2 seconds
+                    await Future.delayed(Duration(seconds: 3));
+
+                    // Close Dialog
+                    Navigator.of(context).pop();
+                  }
                 },
-              ),
-            ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withOpacity(0.05),
+                    shape: BoxShape.circle,
+                  ),
+                  child: isInCart
+                      ? Image.asset(
+                    "assets/cartImageGreen.png",
+                    fit: BoxFit.contain,
+                    height: 28,
+                  )
+                      : Icon(
+                    Icons.shopping_cart_outlined,
+                    color: Colors.black,
+                    size: 28,
+                  ),
+                ),
+              );
+            }),
           ),
         ],
       ),
@@ -125,33 +169,35 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT10,
-                              if((couponData.couponPrice - couponData.couponOfferPrice) <couponData.couponPrice)
+                              if ((couponData.couponPrice -
+                                      couponData.couponOfferPrice) <
+                                  couponData.couponPrice)
                                 Row(
-                                children: [
-                                  Text(
-                                    "Save ",
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
+                                  children: [
+                                    Text(
+                                      "Save ",
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    Image.asset(
+                                      "assets/CustomerApp/dirhamIcon.png",
+                                      width: 14,
+                                      height: 14,
                                       color: Colors.grey,
                                     ),
-                                  ),
-                                  Image.asset(
-                                    "assets/CustomerApp/dirhamIcon.png",
-                                    width: 14,
-                                    height: 14,
-                                    color: Colors.grey,
-                                  ),
-                                  Text(
-                                    " ${(couponData.couponPrice - couponData.couponOfferPrice).toStringAsFixed(2)}",
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.grey,
+                                    Text(
+                                      " ${(couponData.couponPrice - couponData.couponOfferPrice).toStringAsFixed(2)}",
+                                      style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Colors.grey,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
+                                  ],
+                                ),
                             ],
                           ),
                           sizedBoxHT20,
@@ -174,7 +220,7 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                           const BulletPoint(text: 'Fast & Free Delivery'),
                           const BulletPoint(text: 'Friendly Customer Care'),
                           const BulletPoint(text: 'Easy WhatsApp Support'),
-                          
+
                           sizedBoxHT30,
                           // Similar Products Divider
                           Row(
@@ -187,7 +233,8 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                 ),
                               ),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 10),
                                 child: Text(
                                   "Similar Products",
                                   style: TextStyle(
@@ -211,7 +258,8 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                           Consumer<CustomerProvider>(
                             builder: (context, custPro, _) {
                               if (custPro.similarCouponLoader) {
-                                return const Center(child: CircularProgressIndicator());
+                                return const Center(
+                                    child: CircularProgressIndicator());
                               }
                               if (custPro.similarProductCouponsList.isEmpty) {
                                 return const SizedBox.shrink();
@@ -219,19 +267,26 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                               return GridView.builder(
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
-                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
                                   crossAxisSpacing: 15,
                                   mainAxisSpacing: 15,
                                   childAspectRatio: 1,
                                 ),
-                                itemCount: custPro.similarProductCouponsList.length,
+                                itemCount:
+                                    custPro.similarProductCouponsList.length,
                                 itemBuilder: (context, index) {
-                                  var item = custPro.similarProductCouponsList[index];
+                                  var item =
+                                      custPro.similarProductCouponsList[index];
                                   return GestureDetector(
                                     onTap: () {
-                                      custPro.fetchSimilarCoupons(item.couponId);
-                                      callNextReplacement(BestOfferScreenForCoupons(couponData: item), context);
+                                      custPro
+                                          .fetchSimilarCoupons(item.couponId);
+                                      callNextReplacement(
+                                          BestOfferScreenForCoupons(
+                                              couponData: item),
+                                          context);
                                     },
                                     child: Container(
                                       decoration: BoxDecoration(
@@ -239,16 +294,21 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(12),
                                       ),
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           // Image
                                           Expanded(
                                             child: Container(
                                               width: double.infinity,
                                               decoration: BoxDecoration(
-                                                borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                                                borderRadius: const BorderRadius
+                                                    .vertical(
+                                                    top: Radius.circular(12)),
                                                 image: DecorationImage(
-                                                  image: NetworkImage(item.couponImage,scale:2),
+                                                  image: NetworkImage(
+                                                      item.couponImage,
+                                                      scale: 2),
                                                   fit: BoxFit.cover,
                                                 ),
                                               ),
@@ -257,12 +317,14 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                           Padding(
                                             padding: const EdgeInsets.all(10.0),
                                             child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Text(
                                                   item.couponName,
                                                   maxLines: 1,
-                                                  overflow: TextOverflow.ellipsis,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                   style: const TextStyle(
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w700,
@@ -276,18 +338,22 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                                       "${item.symbol} ${item.couponPrice.toStringAsFixed(0)}",
                                                       style: const TextStyle(
                                                         fontSize: 14,
-                                                        fontWeight: FontWeight.w700,
-                                                        color: Color(0xFF2C3F9D),
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color:
+                                                            Color(0xFF2C3F9D),
                                                       ),
                                                     ),
                                                     const SizedBox(width: 5),
                                                     Expanded(
                                                       child: Text(
                                                         "Save ${item.symbol} ${(item.couponPrice - item.couponOfferPrice).toStringAsFixed(0)}",
-                                                        overflow: TextOverflow.ellipsis,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
                                                         style: const TextStyle(
                                                           fontSize: 10,
-                                                          fontWeight: FontWeight.w400,
+                                                          fontWeight:
+                                                              FontWeight.w400,
                                                           color: Colors.grey,
                                                         ),
                                                       ),
@@ -316,7 +382,8 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                     left: 0,
                     right: 0,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 15),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         boxShadow: [
@@ -341,8 +408,10 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                 return Row(
                                   children: [
                                     IconButton(
-                                      icon: const Icon(Icons.remove, size: 20, color: Color(0xFF2C3F9D)),
-                                      onPressed: () => custController.decrement(),
+                                      icon: const Icon(Icons.remove,
+                                          size: 20, color: Color(0xFF2C3F9D)),
+                                      onPressed: () =>
+                                          custController.decrement(),
                                     ),
                                     SizedBox(
                                       width: 30,
@@ -357,8 +426,10 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                       ),
                                     ),
                                     IconButton(
-                                      icon: const Icon(Icons.add, size: 20, color: Color(0xFF2C3F9D)),
-                                      onPressed: () => custController.increment(),
+                                      icon: const Icon(Icons.add,
+                                          size: 20, color: Color(0xFF2C3F9D)),
+                                      onPressed: () =>
+                                          custController.increment(),
                                     ),
                                   ],
                                 );
@@ -373,23 +444,31 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                 return InkWell(
                                   onTap: () async {
                                     if (custPro.isEnquiryLoading) return;
-                                    SharedPreferences prefs = await SharedPreferences.getInstance();
-                                    String? custId = prefs.getString("customerId");
-                                    String? registerType = prefs.getString("registerType");
+                                    SharedPreferences prefs =
+                                        await SharedPreferences.getInstance();
+                                    String? custId =
+                                        prefs.getString("customerId");
+                                    String? registerType =
+                                        prefs.getString("registerType");
 
                                     if (custId == null || custId.isEmpty) {
                                       custPro.getAllRegions();
-                                      callNext(RegistrationscreenForCA(), context);
+                                      callNext(
+                                          RegistrationscreenForCA(), context);
                                     } else {
                                       if (registerType == "TRUE") {
                                         custPro.addEnquiry(
                                           context,
                                           fromWhere: 'coupons',
                                           productName: couponData.couponName,
-                                          offerPrice: double.parse(couponData.couponPrice.toString()),
+                                          offerPrice: double.parse(couponData
+                                              .couponPrice
+                                              .toString()),
                                           productCategory: "coupons",
                                           productId: couponData.couponId,
-                                          productPrice: double.parse(couponData.couponPrice.toString()),
+                                          productPrice: double.parse(couponData
+                                              .couponPrice
+                                              .toString()),
                                           productImage: couponData.couponImage,
                                         );
                                       } else {
@@ -414,9 +493,11 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                     ),
                                     child: Center(
                                       child: custPro.isEnquiryLoading
-                                          ? const CircularProgressIndicator(color: Colors.white)
+                                          ? const CircularProgressIndicator(
+                                              color: Colors.white)
                                           : Row(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 Text(
                                                   "${couponData.symbol} ${(couponData.couponPrice * custPro.quantityController).toStringAsFixed(2)}",
@@ -746,7 +827,6 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                   : ListView.builder(
                                       shrinkWrap: true,
                                       physics: const BouncingScrollPhysics(),
-
                                       itemCount:
                                           custPro.similarAccessoriesList.length,
                                       itemBuilder: (context, index) {
@@ -909,11 +989,24 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                                                     prefs =
                                                                     await SharedPreferences
                                                                         .getInstance();
-                                                                String? custId = prefs.getString("customerId");
-                                                                String? registerType = prefs.getString("registerType");
-                                                                String? region = prefs.getString("region");
-                                                                custPro.fetchSimilarAccessories(item.productId);
-                                                                callNextReplacement(BestOfferScreenForAccessories(accessoryData: item,), context);
+                                                                String? custId =
+                                                                    prefs.getString(
+                                                                        "customerId");
+                                                                String?
+                                                                    registerType =
+                                                                    prefs.getString(
+                                                                        "registerType");
+                                                                String? region =
+                                                                    prefs.getString(
+                                                                        "region");
+                                                                custPro.fetchSimilarAccessories(
+                                                                    item.productId);
+                                                                callNextReplacement(
+                                                                    BestOfferScreenForAccessories(
+                                                                      accessoryData:
+                                                                          item,
+                                                                    ),
+                                                                    context);
                                                                 // if (custId ==
                                                                 //         null ||
                                                                 //     custId
@@ -944,8 +1037,8 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                                                 //       offerPrice: item.offerPrice,
                                                                 //       productName: item.productName,
                                                                 //     );
-                                                                    // callNext(
-                                                                    //     const PaymentpageGuestApp(), context);
+                                                                // callNext(
+                                                                //     const PaymentpageGuestApp(), context);
                                                                 //   }
                                                                 // }
                                                               },
@@ -962,7 +1055,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                                                               50),
                                                                 ),
                                                                 child:
-                                                                     const Center(
+                                                                    const Center(
                                                                   child: Text(
                                                                     'Buy Now',
                                                                     style:
@@ -1066,7 +1159,8 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                   },
                                 );
                                 // Wait for 2 seconds
-                                await Future.delayed(const Duration(seconds: 3));
+                                await Future.delayed(
+                                    const Duration(seconds: 3));
 
                                 // Close Dialog
                                 Navigator.of(context).pop();
@@ -1127,13 +1221,14 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                           builder: (context, custPro, _) {
                         return InkWell(
                             onTap: () async {
-                              if(custPro.isEnquiryLoading){
+                              if (custPro.isEnquiryLoading) {
                                 return;
                               }
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
-                              String? registerType = prefs.getString("registerType");
+                              String? registerType =
+                                  prefs.getString("registerType");
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
@@ -1146,17 +1241,20 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                     productName: accessoryData.productName,
                                     offerPrice: double.parse(
                                         accessoryData.offerPrice.toString()),
-                                    productCategory: accessoryData.productCategory,
+                                    productCategory:
+                                        accessoryData.productCategory,
                                     productId: accessoryData.productId,
-                                    productPrice: double.parse(accessoryData.price.toString()),
+                                    productPrice: double.parse(
+                                        accessoryData.price.toString()),
                                     productImage: accessoryData.productImage,
                                   );
                                 } else {
                                   custPro.addCustomerPhoneOrder(
                                     context,
-                                    productPrice:accessoryData.price,
+                                    productPrice: accessoryData.price,
                                     productId: accessoryData.productId,
-                                    productCategory: accessoryData.productCategory,
+                                    productCategory:
+                                        accessoryData.productCategory,
                                     offerPrice: accessoryData.offerPrice,
                                     productName: accessoryData.productName,
                                     fromWhere: 'products',
@@ -1168,7 +1266,10 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                               }
                             },
                             child: RoundedBlueButtonWithLoader(
-                                width: width / 2.1, text: "Buy Now", isLoaderOn: custPro.isEnquiryLoading,));
+                              width: width / 2.1,
+                              text: "Buy Now",
+                              isLoaderOn: custPro.isEnquiryLoading,
+                            ));
                       })
                     ],
                   ),
@@ -1633,14 +1734,28 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                                                     prefs =
                                                                     await SharedPreferences
                                                                         .getInstance();
-                                                                String? custId = prefs.getString("customerId");
-                                                                String? registerType = prefs.getString("registerType");
-                                                                String? region = prefs.getString("region");
-                                                                if(custPro.similarPetBottlesLoader){
+                                                                String? custId =
+                                                                    prefs.getString(
+                                                                        "customerId");
+                                                                String?
+                                                                    registerType =
+                                                                    prefs.getString(
+                                                                        "registerType");
+                                                                String? region =
+                                                                    prefs.getString(
+                                                                        "region");
+                                                                if (custPro
+                                                                    .similarPetBottlesLoader) {
                                                                   return;
                                                                 }
-                                                                custPro.fetchSimilarPetBottles(item.productId);
-                                                                callNextReplacement(BestOfferScreenForPetBottles(petBottleData: item,), context);
+                                                                custPro.fetchSimilarPetBottles(
+                                                                    item.productId);
+                                                                callNextReplacement(
+                                                                    BestOfferScreenForPetBottles(
+                                                                      petBottleData:
+                                                                          item,
+                                                                    ),
+                                                                    context);
                                                                 // if (custId ==
                                                                 //         null ||
                                                                 //     custId
@@ -1671,8 +1786,8 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                                                 //       offerPrice: item.offerPrice,
                                                                 //       productName: item.productName,
                                                                 //     );
-                                                                    // callNext(
-                                                                    //     const PaymentpageGuestApp(), context);
+                                                                // callNext(
+                                                                //     const PaymentpageGuestApp(), context);
                                                                 //   }
                                                                 // }
                                                               },
@@ -1689,7 +1804,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                                                               50),
                                                                 ),
                                                                 child:
-                                                                     const Center(
+                                                                    const Center(
                                                                   child: Text(
                                                                     'Buy Now',
                                                                     style:
@@ -1819,13 +1934,14 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                           builder: (context, custPro, _) {
                         return InkWell(
                             onTap: () async {
-                              if(custPro.isEnquiryLoading){
+                              if (custPro.isEnquiryLoading) {
                                 return;
                               }
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
-                              String? registerType = prefs.getString("registerType");
+                              String? registerType =
+                                  prefs.getString("registerType");
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
@@ -1838,17 +1954,20 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                     productName: petBottleData.productName,
                                     offerPrice: double.parse(
                                         petBottleData.offerPrice.toString()),
-                                    productCategory: petBottleData.productCategory,
+                                    productCategory:
+                                        petBottleData.productCategory,
                                     productId: petBottleData.productId,
-                                    productPrice: double.parse(petBottleData.price.toString()),
+                                    productPrice: double.parse(
+                                        petBottleData.price.toString()),
                                     productImage: petBottleData.productImage,
                                   );
                                 } else {
                                   custPro.addCustomerPhoneOrder(
                                     context,
-                                    productPrice:petBottleData.price,
+                                    productPrice: petBottleData.price,
                                     productId: petBottleData.productId,
-                                    productCategory: petBottleData.productCategory,
+                                    productCategory:
+                                        petBottleData.productCategory,
                                     offerPrice: petBottleData.offerPrice,
                                     productName: petBottleData.productName,
                                     fromWhere: 'products',
@@ -1860,7 +1979,10 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                               }
                             },
                             child: RoundedBlueButtonWithLoader(
-                                width: width / 2.1, text: "Buy Now", isLoaderOn: custPro.isEnquiryLoading,));
+                              width: width / 2.1,
+                              text: "Buy Now",
+                              isLoaderOn: custPro.isEnquiryLoading,
+                            ));
                       })
                     ],
                   ),
@@ -2510,7 +2632,8 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                   },
                                 );
                                 // Wait for 2 seconds
-                                await Future.delayed(const Duration(seconds: 3));
+                                await Future.delayed(
+                                    const Duration(seconds: 3));
 
                                 // Close Dialog
                                 Navigator.of(context).pop();
@@ -2547,13 +2670,14 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                           builder: (context, custPro, _) {
                         return InkWell(
                             onTap: () async {
-                              if(custPro.isEnquiryLoading){
+                              if (custPro.isEnquiryLoading) {
                                 return;
                               }
-                              SharedPreferences prefs = await SharedPreferences.getInstance();
+                              SharedPreferences prefs =
+                                  await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
-                              String? registerType =  prefs.getString("registerType");
-
+                              String? registerType =
+                                  prefs.getString("registerType");
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
@@ -2566,17 +2690,20 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                     productName: accessoryData.productName,
                                     offerPrice: double.parse(
                                         accessoryData.offerPrice.toString()),
-                                    productCategory: accessoryData.productCategory,
+                                    productCategory:
+                                        accessoryData.productCategory,
                                     productId: accessoryData.productId,
-                                    productPrice: double.parse(accessoryData.price.toString()),
+                                    productPrice: double.parse(
+                                        accessoryData.price.toString()),
                                     productImage: accessoryData.productImage,
                                   );
                                 } else {
                                   custPro.addCustomerPhoneOrder(
                                     context,
-                                    productPrice:accessoryData.price,
+                                    productPrice: accessoryData.price,
                                     productId: accessoryData.productId,
-                                    productCategory: accessoryData.productCategory,
+                                    productCategory:
+                                        accessoryData.productCategory,
                                     offerPrice: accessoryData.offerPrice,
                                     productName: accessoryData.productName,
                                     fromWhere: 'products',
@@ -2588,7 +2715,10 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                               }
                             },
                             child: RoundedBlueButtonWithLoader(
-                                width: width / 2.1, text: "Buy Now", isLoaderOn: custPro.isEnquiryLoading,));
+                              width: width / 2.1,
+                              text: "Buy Now",
+                              isLoaderOn: custPro.isEnquiryLoading,
+                            ));
                       })
                     ],
                   ),

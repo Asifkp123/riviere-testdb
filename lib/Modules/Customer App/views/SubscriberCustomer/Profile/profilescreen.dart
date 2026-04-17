@@ -157,6 +157,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                   //     ),
                                   //   ),
                                   // ),
+                                  sizedBoxHT65,
                                   Align(
                                     alignment: Alignment.topRight,
                                     child: RichText(
@@ -183,7 +184,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(
-                                    height: 35,
+                                    height: 20,
                                   ),
                                   Row(
                                     mainAxisAlignment:
@@ -380,11 +381,14 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                       color: grey5454,
                                                     ),
                                                     sizedBoxHT5,
-                                                    Text_Widget(
-                                                      text: val.custServiceDayController.text,
-                                                      fontSize: 14,
-                                                      fontweight: FontWeight.w400,
-                                                      color: black1111,
+                                                    SizedBox(
+                                                      width: width,
+                                                      child: Text_Widget(
+                                                        text: val.custServiceDayController.text,
+                                                        fontSize: 14,
+                                                        fontweight: FontWeight.w400,
+                                                        color: black1111,
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
