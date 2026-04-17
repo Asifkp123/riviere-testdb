@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -591,6 +592,18 @@ class IssueCard extends StatelessWidget {
                   ),
                 ],
               ),
+              if (request.customerMessage.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(left: 10, bottom: 8),
+                  child: Text(
+                    "Customer Message : ${request.customerMessage}",
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      color: Colors.blueAccent,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
               sizedBoxHT10,
             ],
           ),

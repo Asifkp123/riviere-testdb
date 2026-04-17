@@ -27,6 +27,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../utils/api_urls.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -6673,7 +6674,8 @@ class SalesManProvider extends ChangeNotifier {
     String? shiftedLocation,
     String? shiftedMainRoad,
     String? shiftedBuildingId,
-  }) async {
+  })
+  async {
     try {
       final db = FirebaseFirestore.instance;
       final prefs = await SharedPreferences.getInstance();
@@ -6796,7 +6798,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
@@ -7813,7 +7816,8 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> salesMap,
       Map<String, dynamic> userData,
       CustomerDetailsModel customerData,
-      String key) async {
+      String key)
+  async {
     // Helper: Add value only if the key does NOT already exist
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
@@ -7956,7 +7960,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
@@ -8105,7 +8110,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  ) async {
+  )
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -8166,7 +8172,8 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       String key,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print(salesMap as Map<String, dynamic>);
     print("salesMap as  Map<String, dynamic>");
     Map<String, dynamic> productsMap = {};
@@ -12935,6 +12942,7 @@ class SalesManProvider extends ChangeNotifier {
 //       rethrow;
 //     }
 //   }
+
   Future<void> decrementInStocks(
     String routeId,
     String regionId,
@@ -12942,7 +12950,8 @@ class SalesManProvider extends ChangeNotifier {
     String billId,
     String userId,
     CustomerDetailsModel? customerData,
-  ) async {
+  )
+  async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
@@ -13695,6 +13704,65 @@ class SalesManProvider extends ChangeNotifier {
       rethrow;
     }
   }
+
+  // Future<void> decrementInStocks(
+  //     String routeId,
+  //     String regionId,
+  //     String routeNumber,
+  //     String billId,
+  //     String userId,
+  //     CustomerDetailsModel? customerData,
+  //     )
+  // async {
+  //   try {
+  //     final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+  //
+  //     final requestBody = {
+  //       "routeId": routeId,
+  //       "regionId": regionId,
+  //       "routeNumber": routeNumber,
+  //       "billId": billId,
+  //       "userId": userId,
+  //       "customerData": customerData != null
+  //           ? {
+  //         "extraRequestedCount": customerData.extraRequestedCount ?? 0,
+  //         "extraRequestedMFOCCount": customerData.extraRequestedMFOCCount ?? 0,
+  //       }
+  //           : {},
+  //     };
+  //
+  //     log("--- DECREMENT IN STOCK REQUEST ---");
+  //     log(jsonEncode(requestBody));
+  //
+  //
+  //     final response = await http.post(
+  //       url,
+  //       headers: {"Content-Type": "application/json"},
+  //       body: jsonEncode(requestBody),
+  //     );
+  //
+  //     final responseData = jsonDecode(response.body);
+  //
+  //     if (response.statusCode != 200) {
+  //       throw Exception(responseData["error"] ?? "Stock decrement failed");
+  //     }
+  //
+  //     log("--- DECREMENT STOCK RESPONSE ---");
+  //     log(jsonEncode(responseData["data"]));
+  //     log("----------------------------------");
+  //
+  //     // await lastBillStockUpdateForDsr(routeId, billId);
+  //     notifyListeners();
+  //
+  //     log("--- Stock Decrement Successfully Completed (Backend) ---");
+  //
+  //   } catch (e) {
+  //     log("Error while decrementing stock (API): $e");
+  //     rethrow;
+  //   }
+  // }
+
+
 
   Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
     if (billId.isEmpty) {
@@ -14972,6 +15040,8 @@ class SalesManProvider extends ChangeNotifier {
     print(regionId);
     print(userId);
     print("userId1111");
+    print(routeNumber);
+    print(fromWhere);
     ticketPendingTasks.clear();
 
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
@@ -15043,6 +15113,8 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var snap in snapshots) {
       for (var doc in snap.docs) {
+        print(doc.id);
+        print("doc.id124444");
         tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
       }
     }

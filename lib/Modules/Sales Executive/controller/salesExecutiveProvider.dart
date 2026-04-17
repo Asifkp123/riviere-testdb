@@ -5882,7 +5882,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String loginUserId,
     required String billId,
     BuildContext? context,
-  }) async {
+  })
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
 

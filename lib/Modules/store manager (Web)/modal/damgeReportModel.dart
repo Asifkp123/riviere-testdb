@@ -156,6 +156,7 @@ class VehicleDamageModel {
         streetName: '',
         addedDate: '',
         agreementId: '',
+        customerMessage: ''
       ),
     );
   }
@@ -247,6 +248,8 @@ class CustomerDamageModel {
         streetName: '',
         addedDate: '',
         agreementId: '',
+          customerMessage: ''
+
       ),
     );
   }
