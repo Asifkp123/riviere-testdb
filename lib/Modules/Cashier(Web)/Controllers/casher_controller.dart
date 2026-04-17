@@ -15647,8 +15647,8 @@ selectedReportStaff = 'All';
           .collection('BILLS')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
           .get();
 

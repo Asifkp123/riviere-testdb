@@ -647,33 +647,37 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                       SizedBox(
                                         // width: width / 1.6,
                                         child: Text_Widget(
-                                            text: customerData.serviceDay.join(", "),
-                                            fontSize: font14, 
-                                            maxLine: 3,),
+                                          text: customerData.serviceDay
+                                              .join(", "),
+                                          fontSize: font14,
+                                          maxLine: 3,
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
                                 const SizedBox(width: 20),
                                 Expanded(
-                                  flex: 2,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    // mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      sizedBoxHT10,
-                                    Text_Widget(
-                                        text: "Customer ID",
-                                        color: grey9B9B,
-                                        fontSize: font12),
-                                    sizedBoxHT5,
-                                    Text_Widget(
-                                        text: customerData.customerId,
-                                        fontSize: font14),
-                                  ],
-                                )
-                                )
+                                    flex: 2,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      // mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        sizedBoxHT10,
+                                        Text_Widget(
+                                            text: "Customer ID",
+                                            color: grey9B9B,
+                                            fontSize: font12),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                            text: customerData
+                                                    .customerCode.isNotEmpty
+                                                ? customerData.customerCode
+                                                : customerData.customerId,
+                                            fontSize: font14),
+                                      ],
+                                    ))
                               ],
                             ),
                             Row(
@@ -696,9 +700,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                SizedBox(
-                                  width: 10
-                                ),
+                                SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -954,10 +956,17 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           //     DateTime(day.year, day.month, day.day);
                           DateTime endDate = DateTime(
                               day.year, day.month, day.day, 23, 59, 59, 999);
-                          customerPro.defaultSalesDate(firstDate,endDate);
-                          customerPro
-                              .fetchCustomerActivities(customerData.customerId,startDate: firstDate,endDate: endDate);
-                          callNext( CustomerDetailsActivity(from: "SalesMan",customerId: customerData.customerId,), context);
+                          customerPro.defaultSalesDate(firstDate, endDate);
+                          customerPro.fetchCustomerActivities(
+                              customerData.customerId,
+                              startDate: firstDate,
+                              endDate: endDate);
+                          callNext(
+                              CustomerDetailsActivity(
+                                from: "SalesMan",
+                                customerId: customerData.customerId,
+                              ),
+                              context);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -999,7 +1008,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           DateTime endDate = DateTime(
                               day.year, day.month, day.day, 23, 59, 59, 999);
                           // CT1745991290047
-                          customerPro.defaultSalesDate(firstDate,endDate);
+                          customerPro.defaultSalesDate(firstDate, endDate);
                           customerPro.fetchSalesForCustomer(
                               customerData.customerId, firstDate, endDate);
                           callNext(
@@ -1050,218 +1059,221 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               ),
               if (fromWhere != 'BRANCH_MANAGER')
+                Consumer3<Servicerequestcontrollers, CustomerDetailsProvider,
+                        SalesExecutiveProvider>(
+                    builder: (context8, pro, customerPro, salesExePro, child) {
+                  return InkWell(
+                    onTap: () async {
+                      salesExePro
+                          .fetchFocRequestStatus(customerData.customerId);
+                      salesExePro.fetchMarketingFocRequestStatus(
+                          customerData.customerId);
+                      salesExePro.fetchPriceApprovalStatus(
+                          customerData.customerId, customerData.enquiryId);
 
-
-                Consumer3<Servicerequestcontrollers, CustomerDetailsProvider,SalesExecutiveProvider>(
-                    builder: (context8, pro, customerPro,salesExePro, child) {
-                      return InkWell(
-                        onTap: () async {
-                          salesExePro.fetchFocRequestStatus(customerData.customerId);
-                          salesExePro.fetchMarketingFocRequestStatus(customerData.customerId);
-                          salesExePro.fetchPriceApprovalStatus(customerData.customerId, customerData.enquiryId);
-
-                          callNext(UpdateFOCAndPriceScreen(customerData: customerData, addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone), context);
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          padding:
+                      callNext(
+                          UpdateFOCAndPriceScreen(
+                              customerData: customerData,
+                              addedById: addedById,
+                              addedByName: addedByName,
+                              addedByPhone: addedByPhone),
+                          context);
+                    },
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      padding:
                           const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: whiteFFFF,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: whiteFFFF,
+                      ),
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: Color(0xFFFFF5EC),
+                            child: ImageIcon(AssetImage('assets/editIcons.png'),
+                                color: red70000, size: 20),
                           ),
-                          child: Row(
-                            children: [
-                              const CircleAvatar(
-                                backgroundColor: Color(0xFFFFF5EC),
-                                child: ImageIcon(
-                                    AssetImage('assets/editIcons.png'),
-                                    color: red70000,
-                                    size: 20),
-                              ),
-                              sizedBoxWT10,
-                              Text_Widget(
-                                text: "Requests",
-                                fontSize: font14,
-                              ),
-                              const Spacer(),
-                              const Padding(
-                                padding: EdgeInsets.all(8.0),
-                                child: Icon(
-                                  Icons.navigate_next_outlined,
-                                ),
-                              )
-                            ],
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: "Requests",
+                            fontSize: font14,
                           ),
-                        ),
-                      );
-                    }),
-
-
-
-
-                Consumer2<ServiceAgreementProviderForSalesMan,
-                        SalesmenHomescreenProvider>(
-                    builder: (context55, serviceProvider, homeProvider, child) {
-                  return Container(
-                    margin:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: whiteFFFF,
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                            backgroundColor: greenFCE6,
+                          const Spacer(),
+                          const Padding(
+                            padding: EdgeInsets.all(8.0),
                             child: Icon(
-                              Icons.remove_circle,
-                              color: Colors.red,
-                            )),
-                        sizedBoxWT10,
-                        Text_Widget(
-                          text: "DND ",
-                          fontSize: font14,
-                        ),
-                        const Spacer(),
-                        // Switch(
-                        //   value: serviceProvider.isDNDEnabled,
-                        //   onChanged: (val) {
-                        //     print(customerData.customerId+"iddd");
-                        //     serviceProvider.toggleDND(val,customerData.customerId);
-                        //   },
-                        //   activeColor: Colors.red,
-                        // ),
-
-                        Switch(
-                          value: serviceProvider.isDNDEnabled,
-                          // value: customerData.enableDndStatus!,
-                          onChanged: (val) async {
-                            final prefs = await SharedPreferences.getInstance();
-                            String route = prefs.getString('route') ?? "";
-                            String regionId = prefs.getString('regionId') ?? "";
-                            String section = prefs.getString('section') ?? "";
-                            String routeId =
-                                prefs.getStringList('routeId')?.first ?? '';
-                            // If the switch is about to turn ON the DND flag
-                            if (val) {
-                              final confirmed = await showDialog<bool>(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (_) => AlertDialog(
-                                  title: Text(
-                                    'Enable DND?',
-                                    style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                            fontSize: font14,
-                                            fontWeight: wt500,
-                                            color: Colors.black)),
-                                  ),
-                                  content: Text(
-                                    'Are you sure you want to enable DND?',
-                                    style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                            fontSize: font14,
-                                            fontWeight: wt400,
-                                            color: Colors.black)),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(_, false),
-                                      child: Text('Cancel',
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: font15,
-                                                  fontWeight: wt400,
-                                                  color: Colors.blue))),
-                                    ),
-                                    TextButton(
-                                      onPressed: () => Navigator.pop(_, true),
-                                      child: Text('Confirm',
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: font15,
-                                                  fontWeight: wt400,
-                                                  color: Colors.red))),
-                                    ),
-                                  ],
-                                ),
-                              );
-                              if (confirmed != true) return;
-                            }
-
-                            SalesManProvider salesManPro =
-                                Provider.of<SalesManProvider>(context,
-                                    listen: false);
-                            await serviceProvider.toggleDND(val,
-                                customerData.customerId, customerData, context);
-
-                            // finish(context);
-                            // finish(context);
-                            DateTime firstDate = DateTime(
-                                salesManPro.salesManHomeDateTime.year,
-                                salesManPro.salesManHomeDateTime.month,
-                                salesManPro.salesManHomeDateTime.day);
-                            DateTime endDate = firstDate.add(const Duration(
-                                hours: 23, minutes: 59, seconds: 59));
-                            switch (homeProvider.selectedStatusCategory) {
-                              case "Pending":
-                                await salesManPro.fetchSaleBuildings(
-                                    'pending',
-                                    firstDate,
-                                    endDate,
-                                    routeId,
-                                    route,
-                                    regionId,
-                                    section);
-                                if (salesManPro.filterSalesBuildingsData!
-                                    .buildings.isNotEmpty) {
-                                  if (homeProvider.selectedMode != "Expand") {
-                                    salesManPro.collapseAllBuildings();
-                                  } else {
-                                    salesManPro.expandAllBuildings();
-                                    homeProvider.toggleMode();
-                                  }
-                                }
-                                break;
-                              case "Completed":
-                                await salesManPro.fetchSaleBuildings(
-                                    'completed',
-                                    firstDate,
-                                    endDate,
-                                    routeId,
-                                    route,
-                                    regionId,
-                                    section);
-                                if (salesManPro.filterSalesBuildingsData!
-                                    .buildings.isNotEmpty) {
-                                  salesManPro.collapseAllBuildings();
-                                }
-                                break;
-                              default:
-                                await salesManPro.fetchSaleBuildings(
-                                    'cancelled',
-                                    firstDate,
-                                    endDate,
-                                    routeId,
-                                    route,
-                                    regionId,
-                                    section);
-                                if (salesManPro.filterSalesBuildingsData!
-                                    .buildings.isNotEmpty) {
-                                  salesManPro.collapseAllBuildings();
-                                }
-                                break;
-                            }
-                          },
-                          activeColor: Colors.red,
-                        ),
-                      ],
+                              Icons.navigate_next_outlined,
+                            ),
+                          )
+                        ],
+                      ),
                     ),
                   );
                 }),
+
+              Consumer2<ServiceAgreementProviderForSalesMan,
+                      SalesmenHomescreenProvider>(
+                  builder: (context55, serviceProvider, homeProvider, child) {
+                return Container(
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                          backgroundColor: greenFCE6,
+                          child: Icon(
+                            Icons.remove_circle,
+                            color: Colors.red,
+                          )),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: "DND ",
+                        fontSize: font14,
+                      ),
+                      const Spacer(),
+                      // Switch(
+                      //   value: serviceProvider.isDNDEnabled,
+                      //   onChanged: (val) {
+                      //     print(customerData.customerId+"iddd");
+                      //     serviceProvider.toggleDND(val,customerData.customerId);
+                      //   },
+                      //   activeColor: Colors.red,
+                      // ),
+
+                      Switch(
+                        value: serviceProvider.isDNDEnabled,
+                        // value: customerData.enableDndStatus!,
+                        onChanged: (val) async {
+                          final prefs = await SharedPreferences.getInstance();
+                          String route = prefs.getString('route') ?? "";
+                          String regionId = prefs.getString('regionId') ?? "";
+                          String section = prefs.getString('section') ?? "";
+                          String routeId =
+                              prefs.getStringList('routeId')?.first ?? '';
+                          // If the switch is about to turn ON the DND flag
+                          if (val) {
+                            final confirmed = await showDialog<bool>(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) => AlertDialog(
+                                title: Text(
+                                  'Enable DND?',
+                                  style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: font14,
+                                          fontWeight: wt500,
+                                          color: Colors.black)),
+                                ),
+                                content: Text(
+                                  'Are you sure you want to enable DND?',
+                                  style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: font14,
+                                          fontWeight: wt400,
+                                          color: Colors.black)),
+                                ),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(_, false),
+                                    child: Text('Cancel',
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: font15,
+                                                fontWeight: wt400,
+                                                color: Colors.blue))),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(_, true),
+                                    child: Text('Confirm',
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: font15,
+                                                fontWeight: wt400,
+                                                color: Colors.red))),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirmed != true) return;
+                          }
+
+                          SalesManProvider salesManPro =
+                              Provider.of<SalesManProvider>(context,
+                                  listen: false);
+                          await serviceProvider.toggleDND(val,
+                              customerData.customerId, customerData, context);
+
+                          // finish(context);
+                          // finish(context);
+                          DateTime firstDate = DateTime(
+                              salesManPro.salesManHomeDateTime.year,
+                              salesManPro.salesManHomeDateTime.month,
+                              salesManPro.salesManHomeDateTime.day);
+                          DateTime endDate = firstDate.add(const Duration(
+                              hours: 23, minutes: 59, seconds: 59));
+                          switch (homeProvider.selectedStatusCategory) {
+                            case "Pending":
+                              await salesManPro.fetchSaleBuildings(
+                                  'pending',
+                                  firstDate,
+                                  endDate,
+                                  routeId,
+                                  route,
+                                  regionId,
+                                  section);
+                              if (salesManPro.filterSalesBuildingsData!
+                                  .buildings.isNotEmpty) {
+                                if (homeProvider.selectedMode != "Expand") {
+                                  salesManPro.collapseAllBuildings();
+                                } else {
+                                  salesManPro.expandAllBuildings();
+                                  homeProvider.toggleMode();
+                                }
+                              }
+                              break;
+                            case "Completed":
+                              await salesManPro.fetchSaleBuildings(
+                                  'completed',
+                                  firstDate,
+                                  endDate,
+                                  routeId,
+                                  route,
+                                  regionId,
+                                  section);
+                              if (salesManPro.filterSalesBuildingsData!
+                                  .buildings.isNotEmpty) {
+                                salesManPro.collapseAllBuildings();
+                              }
+                              break;
+                            default:
+                              await salesManPro.fetchSaleBuildings(
+                                  'cancelled',
+                                  firstDate,
+                                  endDate,
+                                  routeId,
+                                  route,
+                                  regionId,
+                                  section);
+                              if (salesManPro.filterSalesBuildingsData!
+                                  .buildings.isNotEmpty) {
+                                salesManPro.collapseAllBuildings();
+                              }
+                              break;
+                          }
+                        },
+                        activeColor: Colors.red,
+                      ),
+                    ],
+                  ),
+                );
+              }),
 
               Consumer<ServiceAgreementProviderForSalesMan>(
                   builder: (context55, serviceProvider, child) {
@@ -1310,7 +1322,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   ),
                 );
               }),
-
 
               Consumer<CustomerDetailsProvider>(
                   builder: (context25, customerPro, child) {
@@ -1486,7 +1497,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     ),
                   );
                 }),
-
 
               if (fromWhere != 'BRANCH_MANAGER')
                 InkWell(
@@ -3799,8 +3809,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       if (isReplacementSelected || isQualitySelected) ...[
                         sizedBoxHT10,
                         if (customerData.fiveGallonBottle != null)
-                        const Text_Widget(
-                            text: 'Select Replacement Product', fontSize: 11),
+                          const Text_Widget(
+                              text: 'Select Replacement Product', fontSize: 11),
                         sizedBoxHT10,
                         Column(
                           children: [
@@ -3902,8 +3912,12 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     onTap: () {
                                       setState(() {
                                         if ((customerData.dsrBottles +
-                                            (customerData.approvedFocBottles ?? 0) +
-                                            (customerData.approvedMarketingFocBottles ?? 0)) >
+                                                (customerData
+                                                        .approvedFocBottles ??
+                                                    0) +
+                                                (customerData
+                                                        .approvedMarketingFocBottles ??
+                                                    0)) >
                                             bottleCount) {
                                           bottleCount++;
                                         } else {
@@ -3929,65 +3943,66 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ),
                           ],
                         ),
-                        if(isReplacementSelected)
-                        ...customerData.products.entries.map((entry) {
-                          final product = entry.value as ProductsModel;
-                          if (product.productCategory == 'Pet Bottles' ||
-                              product.productCategory == 'Others' ||
-                              product.productName == 'Cup Holder' ||
-                              product.productName == '4 Gallon Bottle') {
-                            return const SizedBox.shrink();
-                          }
-                          final isSelected =
-                              selectedBottleType == product.productName;
-                          return Column(
-                            children: [
-                              sizedBoxHT10,
-                              InkWell(
-                                onTap: () {
-                                  setState(() {
-                                    selectedBottleType = product.productName;
-                                    selectedBottleProductId = product.productId;
-                                  });
-                                },
-                                child: Container(
-                                  width: width,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(14),
-                                    color: whiteFFFF,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: product.productName,
-                                        fontSize: 14,
-                                        fontweight: wt400,
-                                        color: black1111,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        width: 16,
-                                        height: 16,
-                                        decoration: BoxDecoration(
-                                          border: Border.all(
-                                              color: blue3F9D, width: 1),
-                                          shape: BoxShape.circle,
-                                          color: isSelected
-                                              ? blue3F9D
-                                              : Colors.transparent,
+                        if (isReplacementSelected)
+                          ...customerData.products.entries.map((entry) {
+                            final product = entry.value as ProductsModel;
+                            if (product.productCategory == 'Pet Bottles' ||
+                                product.productCategory == 'Others' ||
+                                product.productName == 'Cup Holder' ||
+                                product.productName == '4 Gallon Bottle') {
+                              return const SizedBox.shrink();
+                            }
+                            final isSelected =
+                                selectedBottleType == product.productName;
+                            return Column(
+                              children: [
+                                sizedBoxHT10,
+                                InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      selectedBottleType = product.productName;
+                                      selectedBottleProductId =
+                                          product.productId;
+                                    });
+                                  },
+                                  child: Container(
+                                    width: width,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 10),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: product.productName,
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                          color: black1111,
                                         ),
-                                      ),
-                                    ],
+                                        const SizedBox(width: 8),
+                                        Container(
+                                          width: 16,
+                                          height: 16,
+                                          decoration: BoxDecoration(
+                                            border: Border.all(
+                                                color: blue3F9D, width: 1),
+                                            shape: BoxShape.circle,
+                                            color: isSelected
+                                                ? blue3F9D
+                                                : Colors.transparent,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          );
-                        }),
+                              ],
+                            );
+                          }),
                         if (customerData.products.isEmpty)
                           const Padding(
                             padding: EdgeInsets.only(top: 10),
@@ -4766,7 +4781,10 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                       customerData.customerName,
                                       selectedComplaint,
                                       selectedBottleType ?? '',
-                                      (isReplacementSelected || isQualitySelected) ? bottleCount : 0,
+                                      (isReplacementSelected ||
+                                              isQualitySelected)
+                                          ? bottleCount
+                                          : 0,
                                       selectedSubIssue!,
                                       complaintDetailsController.text,
                                       selectedBottleProductId,
@@ -5192,14 +5210,13 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customerData.serviceDay.join(", "),
+                                          text: customerData.serviceDay
+                                              .join(", "),
                                           fontSize: font14),
                                     ],
                                   ),
                                 ),
-                                SizedBox(
-                                  width: 10
-                                ),
+                                SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -5240,9 +5257,7 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                SizedBox(
-                                  width: 15
-                                ),
+                                SizedBox(width: 15),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
@@ -5458,10 +5473,17 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                           //     DateTime(day.year, day.month, day.day);
                           DateTime endDate = DateTime(
                               day.year, day.month, day.day, 23, 59, 59, 999);
-                          customerPro.defaultSalesDate(firstDate,endDate);
-                          customerPro
-                              .fetchCustomerActivities(customerData.customerId,startDate: firstDate,endDate: endDate);
-                          callNext( CustomerDetailsActivity(customerId:customerData.customerId ,from: "SalesManager",), context);
+                          customerPro.defaultSalesDate(firstDate, endDate);
+                          customerPro.fetchCustomerActivities(
+                              customerData.customerId,
+                              startDate: firstDate,
+                              endDate: endDate);
+                          callNext(
+                              CustomerDetailsActivity(
+                                customerId: customerData.customerId,
+                                from: "SalesManager",
+                              ),
+                              context);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(
@@ -5506,7 +5528,7 @@ class CustomerDetailsScreenForSalesManager extends StatelessWidget {
                           DateTime endDate = DateTime(
                               day.year, day.month, day.day, 23, 59, 59, 999);
                           // CT1745991290047
-                          customerPro.defaultSalesDate(firstDate,endDate);
+                          customerPro.defaultSalesDate(firstDate, endDate);
                           customerPro.fetchSalesForCustomer(
                               customerData.customerId, firstDate, endDate);
                           callNext(

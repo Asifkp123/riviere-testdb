@@ -5239,7 +5239,10 @@ print("serviceRequest_AttendingCount");
     CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
     // Convert display names to internal call types
-    if(type=="Phone Orders"){
+    if(type=="All"){
+      type="ALL";
+    }
+    else if(type=="Phone Orders"){
       type="PHONEORDER";
     }else if(type=="Phoneorder"){
       type="PHONEORDER";

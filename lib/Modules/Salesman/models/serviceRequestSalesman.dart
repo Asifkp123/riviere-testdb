@@ -227,6 +227,7 @@ class ServiceRequestSalesManOld {
 class ServiceRequestSalesMan {
   final String serviceRequestId;
   final String customerId;
+  final String customerCode;
   String requestStatus;
   final Timestamp createdDate;
   final Timestamp pickedupDate;
@@ -278,6 +279,7 @@ class ServiceRequestSalesMan {
   ServiceRequestSalesMan({
     required this.serviceRequestId,
     required this.customerId,
+    required this.customerCode,
     required this.requestStatus,
     required this.createdDate,
     required this.pickedupDate,
@@ -371,6 +373,7 @@ class ServiceRequestSalesMan {
     return ServiceRequestSalesMan(
       serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
       customerId: data['CUSTOMER_ID'] ?? '',
+      customerCode: data['CUSTOMER_CODE'] ?? '',
       requestStatus: data['REQUEST_STATUS'] ?? '',
       createdDate: data['CREATED_AT'] ?? Timestamp.now(),
       pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
@@ -436,6 +439,7 @@ class ServiceRequestSalesMan {
     return {
       'SERVICE_REQUEST_ID': serviceRequestId,
       'CUSTOMER_ID': customerId,
+      'CUSTOMER_CODE': customerCode,
       'REQUEST_STATUS': requestStatus,
       'CREATED_AT': createdDate,
       'ESTIMATED_SERVICE_TIME': serviceDate,
@@ -489,6 +493,7 @@ class ServiceReport {
   final String complaintBrief;
   final String customer;
   final String customerId;
+  final String customerCode;
   final String region;
   final String regionId;
   final String route;
@@ -516,6 +521,7 @@ class ServiceReport {
     required this.complaintBrief,
     required this.customer,
     required this.customerId,
+    required this.customerCode,
     required this.region,
     required this.regionId,
     required this.route,
@@ -546,6 +552,7 @@ class ServiceReport {
       complaintBrief: data['COMPLAINT_BRIEF'] ?? "",
       customer: data['CUSTOMER_NAME'] ?? "",
       customerId: data['CUSTOMER_ID'] ?? "",
+      customerCode: data['CUSTOMER_CODE'] ?? "",
       region: data['REGION'] ?? "",
       regionId: data['REGION_ID'] ?? "",
       route: data['ROUTE_NUMBER'] ?? "",

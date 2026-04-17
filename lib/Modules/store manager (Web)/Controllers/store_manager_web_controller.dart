@@ -32,8 +32,8 @@ class StoreManagerWebProvider with ChangeNotifier {
     // fetchCurrentStockStatus();
     Future.wait([
       // getAllProductsForCurrentReport(),
-      // getAllProducts(),
-      // getProductsForInventory(),
+      getAllProducts(),
+      getProductsForInventory(),
       // getRegion(),
       // // getWarehouseApproved();
       //
@@ -42,7 +42,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       // // fetchSalesExecutives();
       // // getPendingTransfer();
       // getRouteTransferReports(),
-      // fetchProductionUnits(),
+      fetchProductionUnits(),
     ]);
   }
 
@@ -8342,16 +8342,28 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // lode previus current user.......
   Future<void> loadSavedStaffDetails() async {
+    print("=== loadSavedStaffDetails() STARTED ===");
+
     try {
+      print("Step 1: Getting SharedPreferences instance...");
       final prefs = await SharedPreferences.getInstance();
+      print("Step 1: SharedPreferences loaded successfully");
 
       final savedPhone = prefs.getString('staffPhoneNumber');
-      final savedRegionId = prefs.getString('staffRegionId');
+      final savedRegionId =
+          prefs.getString('staffRegionId'); // just for logging
+
+      print("Step 2: Saved Phone from prefs: ${savedPhone ?? 'NULL'}");
+      print("Step 2: Saved RegionId from prefs: ${savedRegionId ?? 'NULL'}");
 
       if (savedPhone == null || savedPhone.isEmpty) {
-        print("Phone number is null or empty, user not logged in");
+        print(
+            "ERROR: Phone number is null or empty → User not logged in. Exiting function.");
         return;
       }
+
+      print(
+          "Step 3: Querying Firestore for STAFF_DETAILS with phone: $savedPhone and role: Store Manager");
 
       final staffSnapshot = await db
           .collection('STAFF_DETAILS')
@@ -8360,26 +8372,50 @@ class StoreManagerWebProvider with ChangeNotifier {
           .limit(1)
           .get();
 
+      print(
+          "Step 3: Firestore query completed. Docs found: ${staffSnapshot.docs.length}");
+
       if (staffSnapshot.docs.isEmpty) {
+        print(
+            "WARNING: No staff document found for this phone + Store Manager role.");
         return;
       }
 
       final doc = staffSnapshot.docs.first;
       final staffData = doc.data();
 
-      // if (staffData['isDeactivated'] == true) {
-      //   print("ERROR: Store manager account is deactivated");
-      //   // Logout the user
-      //   // await logout(context);
-      //   return;
-      // }
+      print("Step 4: Document fetched successfully. Document ID: ${doc.id}");
+      print("Step 4: Raw staffData keys: ${staffData.keys.toList()}");
 
+      // Deactivated check (uncommented + improved)
+      final bool isDeactivated = staffData['isDeactivated'] == true;
+      if (isDeactivated) {
+        print(
+            "ERROR: Store manager account is deactivated! (isDeactivated = true)");
+        // TODO: Call logout if needed
+        // await logout(context);
+        return;
+      }
+
+      // Safe date formatter
       String formatDate(dynamic value) {
+        print("Formatting date field: ${value.runtimeType} → $value");
         if (value == null) return '';
         if (value is Timestamp) {
-          return DateFormat('dd-MM-yyyy').format(value.toDate());
+          try {
+            final formatted = DateFormat('dd-MM-yyyy').format(value.toDate());
+            print("Timestamp formatted to: $formatted");
+            return formatted;
+          } catch (e) {
+            print("ERROR formatting Timestamp: $e");
+            return '';
+          }
         }
-        if (value is String) return value;
+        if (value is String) {
+          print("String date returned as-is: $value");
+          return value;
+        }
+        print("Unknown date type, returning empty");
         return '';
       }
 
@@ -8387,64 +8423,105 @@ class StoreManagerWebProvider with ChangeNotifier {
       final vacationFrom = formatDate(staffData['VACATION_FROM']);
       final vacationTo = formatDate(staffData['VACATION_TO']);
 
+      print(
+          "Step 5: Dates formatted → Added: $addedDate, VacationFrom: $vacationFrom, VacationTo: $vacationTo");
+
+      // Safe list conversion (this is a very common crash point)
+      List<String> safeStringList(dynamic value, String fieldName) {
+        print(
+            "Converting list for field: $fieldName → Type: ${value?.runtimeType}");
+        if (value == null) {
+          print("$fieldName was null → returning empty list");
+          return [];
+        }
+        if (value is List) {
+          try {
+            final list = value.map((e) => e.toString()).toList();
+            print("$fieldName converted successfully. Length: ${list.length}");
+            return list;
+          } catch (e) {
+            print("ERROR converting $fieldName to List<String>: $e");
+            return [];
+          }
+        }
+        print("$fieldName is not a List → returning empty");
+        return [];
+      }
+
       final staffDetails = StaffDetailsClass(
-        staffData['TRANSFER_TO_ROUTE_NUMBER'] ?? '',
-        staffData['SECTION'] ?? '',
-        staffData['TRANSFER_TO_ROUTE_ID'] ?? '',
-        staffData['STAFF_JOB_ROLE'] ?? '',
+        staffData['TRANSFER_TO_ROUTE_NUMBER']?.toString() ?? '',
+        staffData['SECTION']?.toString() ?? '',
+        staffData['TRANSFER_TO_ROUTE_ID']?.toString() ?? '',
+        staffData['STAFF_JOB_ROLE']?.toString() ?? '',
         doc.id,
-        staffData['STAFF_REGION'] ?? '',
-        staffData['STAFF_REGION_ID'] ?? '',
-        staffData['STAFF_EMPLOYEE_ID'] ?? '',
-        staffData['STAFF_EMIRATES_ID'] ?? '',
-        staffData['STAFF_NAME'] ?? '',
-        staffData['STAFF_IMAGE'] ?? '',
-        staffData['STAFF_PHONE_NUMBER'] ?? '',
-        staffData['STAFF_WHATSAPP_NUMBER'] ?? '',
+        staffData['STAFF_REGION']?.toString() ?? '',
+        staffData['STAFF_REGION_ID']?.toString() ?? '',
+        staffData['STAFF_EMPLOYEE_ID']?.toString() ?? '',
+        staffData['STAFF_EMIRATES_ID']?.toString() ?? '',
+        staffData['STAFF_NAME']?.toString() ?? '',
+        staffData['STAFF_IMAGE']?.toString() ?? '',
+        staffData['STAFF_PHONE_NUMBER']?.toString() ?? '',
+        staffData['STAFF_WHATSAPP_NUMBER']?.toString() ?? '',
         staffData['STAFF_LATITUDE']?.toString() ?? '',
         staffData['STAFF_LONGITUDE']?.toString() ?? '',
-        List<String>.from(staffData['STAFF_ROUTE'] ?? []),
-        List<String>.from(staffData['STAFF_ROUTE_ID'] ?? []),
-        staffData['ACTIVE_CUSTOMER'] ?? '',
-        staffData['VACATION_STATUS'] ?? '',
+        safeStringList(staffData['STAFF_ROUTE'], 'STAFF_ROUTE'),
+        safeStringList(staffData['STAFF_ROUTE_ID'], 'STAFF_ROUTE_ID'),
+        staffData['ACTIVE_CUSTOMER']?.toString() ?? '',
+        staffData['VACATION_STATUS']?.toString() ?? '',
         addedDate,
         vacationFrom,
         vacationTo,
         staffData['CREDIT_LIMIT'] ?? 0,
-        isDeactivated: staffData['isDeactivated'] ?? false,
+        isDeactivated: isDeactivated,
       );
+
+      print("Step 6: StaffDetailsClass object created successfully");
+      print("Staff Name: ${staffDetails.staffName}");
+      print("Staff Phone: ${staffDetails.staffPhoneNumber}");
+      print("Staff Role: ${staffDetails.staffJobRole}");
+      print("Staff Region ID: ${staffDetails.staffRegionId}");
+      print("Routes count: ${staffDetails.staffRoute.length}");
 
       currentStaffDetails = staffDetails;
 
-      // print("Fresh staff details loaded successfully:");
-      // print("Phone Number: ${staffDetails.staffPhoneNumber}");
-      // print("Name: ${staffDetails.staffName}");
-      // print("Job Role: ${staffDetails.staffJobRole}");
-      // print("Region ID: ${staffDetails.staffRegionId}");
-      // print("Staff ID: ${staffDetails.staffId}");
+      print("Step 7: Starting Future.wait for multiple operations...");
 
       await Future.wait([
         fetchSalesExecutives(),
         getStoreManagerApprovalPendingRoute(),
         getStoreManagerApprovalPendingExecutive(),
         getWarehousePending(),
-        prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber),
-        prefs.setString('staffRegionId', staffDetails.staffRegionId),
-        prefs.setString('staffRegionName', staffDetails.staffRegion),
-        prefs.setString('staffName', staffDetails.staffName),
-        prefs.setString('staffImage', staffDetails.staffImage),
-        prefs.setString('staffId', staffDetails.staffId),
-        prefs.setStringList('staffRoute', staffDetails.staffRoute),
-        prefs.setStringList('staffRouteId', staffDetails.staffRouteId),
+        // Safe prefs saving
+        Future(() async {
+          await prefs.setString(
+              'staffPhoneNumber', staffDetails.staffPhoneNumber);
+          await prefs.setString('staffRegionId', staffDetails.staffRegionId);
+          await prefs.setString(
+              'staffRegionName', staffDetails.staffRegion ?? '');
+          await prefs.setString('staffName', staffDetails.staffName ?? '');
+          await prefs.setString('staffImage', staffDetails.staffImage ?? '');
+          await prefs.setString('staffId', staffDetails.staffId);
+
+          // Safe list saving
+          await prefs.setStringList('staffRoute', staffDetails.staffRoute);
+          await prefs.setStringList('staffRouteId', staffDetails.staffRouteId);
+
+          print("SharedPreferences updated successfully");
+        }),
       ]);
 
+      print("Step 8: All Future.wait operations completed successfully");
+
+      print("Step 9: Calling notifyListeners()...");
       notifyListeners();
+      print("=== loadSavedStaffDetails() COMPLETED SUCCESSFULLY ===");
     } catch (e, stackTrace) {
-      print('Error loading saved staff details: $e');
-      // print('Stack trace: $stackTrace');
+      print("=== CRASH DETECTED in loadSavedStaffDetails() ===");
+      print("Error: $e");
+      print("Stack Trace:\n$stackTrace");
+      // Optionally send to Crashlytics here
     }
   }
-
 // all inventory reports ...........
 
   List<List<String>> inventoryInRows = [];
@@ -11462,7 +11539,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     try {
       QuerySnapshot snapshot =
           await FirebaseFirestore.instance.collection("PRODUCTION_UNIT").get();
-print('72139879870984894981474284298948');
+      print('72139879870984894981474284298948');
       _productionUnits = snapshot.docs
           .map((doc) => UnitModel.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
