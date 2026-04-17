@@ -248,18 +248,19 @@ class appbarWithblue extends StatelessWidget {
                                                         fontweight: wt500,
                                                         color: cl000000,
                                                       ),
+
                                                       Text_Widget(
-                                                        text: customer.customerName,
+                                                        text: "${customer.customerName}, ${customer.customerRegion}, ${customer.customerLocation}",
                                                         fontSize: font8,
                                                         fontweight: wt400,
                                                         color: cl000000,
                                                         textOverflow: TextOverflow.ellipsis,
+                                                        maxLine: 1, // ✅ correct param
                                                       ),
                                                     ],
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                              )                                            ],
                                           ),
                                           Center(
                                             child: GestureDetector(

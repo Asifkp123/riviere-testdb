@@ -461,7 +461,9 @@ class IssueCard extends StatelessWidget {
                                 color: grey5A5A,
                               ),
                               Text_Widget(
-                                text: request.customerId,
+                                text: request.customerCode.isNotEmpty
+                                    ? request.customerCode
+                                    : request.customerId,
                                 fontweight: wt400,
                                 fontSize: font10,
                                 color: grey5A5A,
