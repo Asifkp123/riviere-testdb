@@ -16,6 +16,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/mapProvider.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -199,6 +201,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void toggleRouteDropdown(bool value) {
     showRouteDropdown = value;
+    notifyListeners();
+  }
+
+  bool isSameBuilding = false;
+
+  void toggleSameBuilding(bool value) {
+    isSameBuilding = value;
     notifyListeners();
   }
 
@@ -18238,6 +18247,89 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
     notifyListeners();
   }
 
+  void prefillSameBuildingData(
+      bool value,
+      Map<String, dynamic>? customerDetails,
+      MapProvider mapPro,
+      BuildContext context) {
+    toggleSameBuilding(value);
+    if (value == true && customerDetails != null) {
+      // 1. Select Region
+      final String customerRegionName = customerDetails['REGION']?.toString() ?? '';
+      if (customerRegionName.isNotEmpty) {
+        final int regionIndex =
+            regionList.indexWhere((r) => r.regionName == customerRegionName);
+        if (regionIndex != -1) {
+          final region = regionList[regionIndex];
+          selectRegion(regionIndex);
+          updateRegionForProductPriceChange(region.regionName);
+          toggleRegion(region.regionName, region.regionId);
+          getBuildingsByRegion(region.regionName);
+          getRoutesByRegionCCForRoute(context, region.regionName);
+        }
+      }
+
+      // 2. Route
+      final String routeNum = customerDetails['ROUTE_NUMBER']?.toString() ??
+          customerDetails['ROUTE_ID']?.toString() ??
+          '';
+      if (routeNum.isNotEmpty) {
+        routeController.text = routeNum;
+        routeNo = routeNum;
+      }
+
+      // 3. Building Number
+      final String bNum = customerDetails['BUILDING_NUMBER']?.toString() ?? '';
+      if (bNum.isNotEmpty) {
+        buildingNumberShiftCustomerController.text = bNum;
+        buildingNumberAutoController.text = bNum;
+      }
+
+      // 4. Street, Landmark, Building Name
+      streetNameForShiftCustomerController.text =
+          customerDetails['STREET_NAME']?.toString() ?? '';
+      landmarkShiftCustomerController.text =
+          customerDetails['LANDMARK']?.toString() ?? '';
+
+      final String bName = customerDetails['BUILDING_NAME']?.toString() ?? '';
+      if (bName.isNotEmpty) {
+        buildingNameShiftCustomerController.text = bName;
+        buildingNameAutoController.text = bName;
+      }
+
+      // 5. Location
+      final String address =
+          customerDetails['BUILDING_LOCATION']?.toString() ?? '';
+      final latVal = customerDetails['LATITUDE']?.toString() ?? '';
+      final lngVal = customerDetails['LONGITUDE']?.toString() ?? '';
+
+      final lat = double.tryParse(latVal);
+      final lng = double.tryParse(lngVal);
+
+      if (lat != null && lng != null) {
+        mapPro.setLocationAndAddress(LatLng(lat, lng), address);
+      } else if (address.isNotEmpty) {
+        mapPro.setSelectedAddress(address);
+      }
+    } else if (value == false) {
+      clearSameBuildingData(mapPro);
+    }
+  }
+
+  void clearSameBuildingData(MapProvider mapPro) {
+    routeController.clear();
+    routeNo = '';
+    buildingNumberShiftCustomerController.clear();
+    buildingNumberAutoController.clear();
+    streetNameForShiftCustomerController.clear();
+    landmarkShiftCustomerController.clear();
+    buildingNameShiftCustomerController.clear();
+    buildingNameAutoController.clear();
+    mapPro.clearMapControllers();
+    isSameBuilding = false;
+    notifyListeners();
+  }
+
   void clearShiftCustomer() {
     _radioSelected = 1;
     _radioVal = 'Cash';
@@ -18247,11 +18339,14 @@ customerCode: data["CUSTOMER_CODE"]?.toString(),
     landmarkShiftCustomerController.clear();
     buildingNameShiftCustomerController.clear();
     buildingNumberShiftCustomerController.clear();
+    buildingNameAutoController.clear();
+    buildingNumberAutoController.clear();
     floorNumberShiftCustomerController.clear();
     roomNumberShiftCustomerController.clear();
     bottlesCarriedShiftCustomerController.clear();
     bottlesNeededShiftCustomerController.clear();
     selectedShiftLocationImage = null;
+    isSameBuilding = false; 
 
     // Clear compressed image
     compressedImage = null;
