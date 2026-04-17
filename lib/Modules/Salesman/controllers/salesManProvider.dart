@@ -27,6 +27,7 @@ import '../../../Constants/myColors.dart';
 import '../../../Models/couponModel.dart';
 import '../../../Models/productModel.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../utils/api_urls.dart';
 import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/EnquiryModel.dart';
@@ -1268,7 +1269,10 @@ class SalesManProvider extends ChangeNotifier {
       log("customersSnapshot : ${customersSnapshot.docs.length}");
       log("billQuerySnapshot : ${billQuerySnapshot.docs.length}");
       log("driverSalesSnapshot : ${driverSalesSnapshot.docs.length}");
-
+      print("today: $today");
+      print("section: $section");
+      print("regionId: $regionId");
+      print("routeNumber: $routeNumber");
       List<Map<String, dynamic>> rawData = customersSnapshot.docs.map((doc) {
         Map<String, dynamic> data = doc.data();
         data['id'] = doc.id;
@@ -5917,8 +5921,8 @@ class SalesManProvider extends ChangeNotifier {
     double couponProductsTotal = 0.0;
     for (var coupon in couponsDataList.where((e) => e.isSelected)) {
       print(
-          "DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}");
-      couponProductsTotal += coupon.couponPrice;
+          "DEBUG GRAND TOTAL: Selected Coupon: ${coupon.couponName}, Price: ${coupon.couponPrice}, Quantity: ${coupon.selectedQuantity}");
+      couponProductsTotal += (coupon.couponPrice * coupon.selectedQuantity);
     }
     log("5.1.17: couponProductsTotal = $couponProductsTotal");
 
@@ -6253,6 +6257,7 @@ class SalesManProvider extends ChangeNotifier {
         item.salesCount++;
         selectedPaymentTypes.clear();
         item.isSelected = true;
+        item.productSaleQuantity.text = item.salesCount.toString();
         notifyListeners();
       } else {
         // ⚠️ Reached max available stock
@@ -6272,7 +6277,8 @@ class SalesManProvider extends ChangeNotifier {
 
   ///asif newwww
   Future<void> decrementProduct(
-      BuildContext context, ProductModel item, List<String> stockId) async {
+      BuildContext context, ProductModel item, List<String> stockId)
+  async {
     // 🔒 Prevent multiple simultaneous calls
     if (isUpdatingProduct) return;
 
@@ -6293,6 +6299,7 @@ class SalesManProvider extends ChangeNotifier {
 
       if (item.salesCount > 0) {
         item.salesCount--;
+        item.productSaleQuantity.text = item.salesCount.toString();
       } else {
         showWarningSnackBar(
           context,
@@ -6304,6 +6311,7 @@ class SalesManProvider extends ChangeNotifier {
       if (item.salesCount > availableStock) {
         // ⚠️ Local count higher than available stock
         item.salesCount = availableStock;
+        item.productSaleQuantity.text = item.salesCount.toString();
         showWarningSnackBar(
           context,
           '⚠️ Adjusted to available stock: $availableStock',
@@ -6666,7 +6674,8 @@ class SalesManProvider extends ChangeNotifier {
     String? shiftedLocation,
     String? shiftedMainRoad,
     String? shiftedBuildingId,
-  }) async {
+  })
+  async {
     try {
       final db = FirebaseFirestore.instance;
       final prefs = await SharedPreferences.getInstance();
@@ -6789,7 +6798,8 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  }) async {
+  })
+  async {
     try {
       print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
@@ -7163,7 +7173,7 @@ class SalesManProvider extends ChangeNotifier {
       }
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
-          .fold(0.0, (total, product) => total + (product.couponPrice));
+          .fold(0.0, (total, product) => total + (product.couponPrice * product.selectedQuantity));
 
 // Check if couponsDataList has any coupon with "cooler" in the name
       bool hasCoolerCoupon = couponsDataList.any(
@@ -7450,9 +7460,9 @@ class SalesManProvider extends ChangeNotifier {
           final existing = customerCouponList
               .firstWhere((c) => c.couponId == coupon.couponId);
           final int newTotalLeaf =
-              (existing.totalLeaf + coupon.leafCount).toInt();
+              (existing.totalLeaf + (coupon.leafCount * coupon.selectedQuantity)).toInt();
           final int newCurrentStock =
-              (existing.currentStock + coupon.leafCount).toInt();
+              (existing.currentStock + (coupon.leafCount * coupon.selectedQuantity)).toInt();
           updatedTotalLeafMap[coupon.couponId] = newTotalLeaf;
           couponBookDate[coupon.couponId] = {
             'TOTAL_LEAF': newTotalLeaf,
@@ -7460,7 +7470,8 @@ class SalesManProvider extends ChangeNotifier {
           };
         } else {
           // New coupon — store the full map
-          updatedTotalLeafMap[coupon.couponId] = coupon.leafCount.toInt();
+          int totalLeaf = (coupon.leafCount * coupon.selectedQuantity).toInt();
+          updatedTotalLeafMap[coupon.couponId] = totalLeaf;
           couponBookDate[coupon.couponId] = {
             'BOTTLE_COUNT': coupon.numberOfBottles,
             'COUPON_ID': coupon.couponId,
@@ -7469,8 +7480,8 @@ class SalesManProvider extends ChangeNotifier {
             'COUPON_PRICE': coupon.couponPrice,
             'DESCRIPTION': coupon.description,
             'LEAF_COUNT': coupon.leafCount,
-            'TOTAL_LEAF': coupon.leafCount,
-            'CURRENT_STOCK': coupon.leafCount,
+            'TOTAL_LEAF': totalLeaf,
+            'CURRENT_STOCK': totalLeaf,
             'NAME': coupon.couponName,
             'REGION': coupon.region,
             'REGION_ID': coupon.regionId,
@@ -7805,7 +7816,8 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> salesMap,
       Map<String, dynamic> userData,
       CustomerDetailsModel customerData,
-      String key) async {
+      String key)
+  async {
     // Helper: Add value only if the key does NOT already exist
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
@@ -7948,7 +7960,8 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
@@ -8097,7 +8110,8 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  ) async {
+  )
+  async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -8158,7 +8172,8 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       String key,
       String fromWhere,
-      String phoneOrderId) async {
+      String phoneOrderId)
+  async {
     print(salesMap as Map<String, dynamic>);
     print("salesMap as  Map<String, dynamic>");
     Map<String, dynamic> productsMap = {};
@@ -8735,6 +8750,10 @@ class SalesManProvider extends ChangeNotifier {
     String key,
     String taxCategory,
   ) {
+    int quantity = 1;
+    if (item is CouponDetailsModel) {
+      quantity = item.selectedQuantity;
+    }
     return {
       'BILL_ID': "${route}_$key",
       'COUPON_ID': item.couponId,
@@ -8749,9 +8768,9 @@ class SalesManProvider extends ChangeNotifier {
       'NUMBER_OF_BOTTLES': item.numberOfBottles,
       'OFFER': item.couponOfferPrice,
       'COUPON_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
-          ? item.couponPrice * 1
-          : (item.couponPrice * 1) * 1.05,
-      'QUANTITY': 1,
+          ? (item.couponPrice * quantity)
+          : (item.couponPrice * quantity) * 1.05,
+      'QUANTITY': quantity,
       "LEAF_COUNT": item.leafCount,
     };
   }
@@ -12923,6 +12942,7 @@ class SalesManProvider extends ChangeNotifier {
 //       rethrow;
 //     }
 //   }
+
   Future<void> decrementInStocks(
     String routeId,
     String regionId,
@@ -12930,7 +12950,8 @@ class SalesManProvider extends ChangeNotifier {
     String billId,
     String userId,
     CustomerDetailsModel? customerData,
-  ) async {
+  )
+  async {
     if (kDebugMode) {
       print(userId);
       print("Route IDstockdecrement: $routeId, Region ID: $regionId");
@@ -13684,6 +13705,65 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
+  // Future<void> decrementInStocks(
+  //     String routeId,
+  //     String regionId,
+  //     String routeNumber,
+  //     String billId,
+  //     String userId,
+  //     CustomerDetailsModel? customerData,
+  //     )
+  // async {
+  //   try {
+  //     final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+  //
+  //     final requestBody = {
+  //       "routeId": routeId,
+  //       "regionId": regionId,
+  //       "routeNumber": routeNumber,
+  //       "billId": billId,
+  //       "userId": userId,
+  //       "customerData": customerData != null
+  //           ? {
+  //         "extraRequestedCount": customerData.extraRequestedCount ?? 0,
+  //         "extraRequestedMFOCCount": customerData.extraRequestedMFOCCount ?? 0,
+  //       }
+  //           : {},
+  //     };
+  //
+  //     log("--- DECREMENT IN STOCK REQUEST ---");
+  //     log(jsonEncode(requestBody));
+  //
+  //
+  //     final response = await http.post(
+  //       url,
+  //       headers: {"Content-Type": "application/json"},
+  //       body: jsonEncode(requestBody),
+  //     );
+  //
+  //     final responseData = jsonDecode(response.body);
+  //
+  //     if (response.statusCode != 200) {
+  //       throw Exception(responseData["error"] ?? "Stock decrement failed");
+  //     }
+  //
+  //     log("--- DECREMENT STOCK RESPONSE ---");
+  //     log(jsonEncode(responseData["data"]));
+  //     log("----------------------------------");
+  //
+  //     // await lastBillStockUpdateForDsr(routeId, billId);
+  //     notifyListeners();
+  //
+  //     log("--- Stock Decrement Successfully Completed (Backend) ---");
+  //
+  //   } catch (e) {
+  //     log("Error while decrementing stock (API): $e");
+  //     rethrow;
+  //   }
+  // }
+
+
+
   Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
     if (billId.isEmpty) {
       print('⚠️ billId is empty, skipping lastBillStockUpdateForDsr');
@@ -14334,6 +14414,7 @@ class SalesManProvider extends ChangeNotifier {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         coupon.isSelected = !coupon.isSelected; // Toggle selection
+        coupon.selectedQuantity = coupon.isSelected ? 1 : 0; // Initialize quantity
 
         // Add/remove from customerCouponList as customer coupon
         if (coupon.isSelected) {
@@ -14354,6 +14435,7 @@ class SalesManProvider extends ChangeNotifier {
                 isCustomerCoupon: true,
                 totalLeaf: coupon.leafCount.toInt(),
                 currentStock: coupon.leafCount.toInt(),
+                selectedQuantity: 1, // Initialize quantity
               ),
             );
           }
@@ -14363,15 +14445,80 @@ class SalesManProvider extends ChangeNotifier {
           );
         }
 
-        break; // Optional: remove if multiple coupons can have same ID
+        break;
       }
     }
     if (selectedCoupons.isNotEmpty) {
-      selectedCoupons.clear(); // Remove all selected coupons
-      paymentControllers["Coupon"]?.clear(); // Clear coupon field
-      numberOfCoupons = 0; // reset internal count if used
+      selectedCoupons.clear();
+      paymentControllers["Coupon"]?.clear();
+      numberOfCoupons = 0;
     }
     notifyListeners();
+  }
+
+  void incrementSalesCouponQuantity(String couponId, CustomerDetailsModel customerData) {
+    for (var coupon in couponsDataList) {
+      if (coupon.couponId == couponId) {
+        if (coupon.selectedQuantity < coupon.stock) {
+          coupon.selectedQuantity++;
+          // Also update selectedCustomerCoupons if it exists there
+          final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+          if (index != -1) {
+            final existing = selectedCustomerCoupons[index];
+            selectedCustomerCoupons[index] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: existing.selectedQuantity + 1,
+            );
+          }
+          salesDetailsGrandTotalSum(customerData);
+          notifyListeners();
+        }
+        break;
+      }
+    }
+  }
+
+  void decrementSalesCouponQuantity(String couponId, CustomerDetailsModel customerData) {
+    for (var coupon in couponsDataList) {
+      if (coupon.couponId == couponId) {
+        if (coupon.selectedQuantity > 1) {
+          coupon.selectedQuantity--;
+          // Also update selectedCustomerCoupons if it exists there
+          final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+          if (index != -1) {
+            final existing = selectedCustomerCoupons[index];
+            selectedCustomerCoupons[index] = CouponPurchaseModel(
+              id: existing.id,
+              couponId: existing.couponId,
+              couponName: existing.couponName,
+              price: existing.price,
+              leafCount: existing.leafCount,
+              leafCalculationPrice: existing.leafCalculationPrice,
+              usedLeafCount: existing.usedLeafCount,
+              isCustomerCoupon: existing.isCustomerCoupon,
+              totalLeaf: existing.totalLeaf,
+              currentStock: existing.currentStock,
+              selectedQuantity: existing.selectedQuantity - 1,
+            );
+          }
+          salesDetailsGrandTotalSum(customerData);
+          notifyListeners();
+        } else if (coupon.selectedQuantity == 1) {
+          // Deselect if quantity reaches 0 (or stays 1 and user clicks again, but here it's decrement buttons)
+          // For now let's just keep it at 1 or use selectCoupon to toggle off.
+        }
+        break;
+      }
+    }
   }
 
   void clearCoupon() {
@@ -14893,6 +15040,8 @@ class SalesManProvider extends ChangeNotifier {
     print(regionId);
     print(userId);
     print("userId1111");
+    print(routeNumber);
+    print(fromWhere);
     ticketPendingTasks.clear();
 
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
@@ -14964,6 +15113,8 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var snap in snapshots) {
       for (var doc in snap.docs) {
+        print(doc.id);
+        print("doc.id124444");
         tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
       }
     }

@@ -16,6 +16,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
 import '../../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
@@ -959,6 +960,33 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                           fontweight: wt500,
                           color: Colors.red,
                         )
+                      : const SizedBox.shrink()),
+              Align(
+                  alignment: Alignment.topLeft,
+                  child: customerData.customerMessage != ''
+                      ? Row(
+                        children: [
+                          Text_Widget(
+                            text: "Customer message",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: Colors.blueAccent,
+                          ),
+                          Text_Widget(
+                            text: " : ",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: Colors.blueAccent,
+                          ),
+
+                          Text_Widget(
+                                              text: customerData.customerMessage,
+                                              fontSize: font14,
+                                              fontweight: wt500,
+                          color: Colors.blueAccent,
+                                            ),
+                        ],
+                      )
                       : const SizedBox.shrink()),
             ],
           ),

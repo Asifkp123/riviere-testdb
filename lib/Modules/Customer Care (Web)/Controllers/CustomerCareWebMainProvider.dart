@@ -6434,8 +6434,12 @@ void changeRoutId(String routeNumber)  {
     final List<Map<String, dynamic>> jsonList =
         recentSearches.map((search) => search.toJson()).toList();
     await prefs.setString('recent_searches', jsonEncode(jsonList));
-    print(recentSearches);
+    for(CustomerSearch i in recentSearches){
+      print(i.custId);
+    }
+
     print(r"ecentSearches");
+    print(r"/////////////////////////////////////////////////////////////////////////////////////////");
   }
 
 // Load recent searches from shared preferences
@@ -6715,6 +6719,7 @@ void changeRoutId(String routeNumber)  {
         print("Firestore data: $data");
 
         CustomerModel2 customer = CustomerModel2(
+          customerCode: data['CUSTOMER_CODE']??'-',
           customerCategory: data['CUSTOMER_CATEGORY']?.toString() ?? '-',
           customerName: data['CUSTOMER_NAME']?.toString() ?? '-',
           bachelorStatus: data['BACHELOR']?.toString() ?? '-',
@@ -6850,7 +6855,8 @@ void changeRoutId(String routeNumber)  {
     return {};
   }
 
-  Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCus(
+  Future<List<Map<String, dynamic>>?>
+  fetchCustomerDetailsForExistingCus(
       String cusID) async {
     try {
       errorMessage = '';
@@ -6885,7 +6891,7 @@ void changeRoutId(String routeNumber)  {
           customerName: data['CUSTOMER_NAME'] ?? '-',
           bachelorStatus: data['BACHELOR'] ?? '-',
           customerPhone: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
-
+customerCode: data["CUSTOMER_CODE"]?.toString(),
           customerWhatsapp: data['WHATSAPP_NUMBER']?.toString() ??
               data['CUSTOMER_WHATSAP']?.toString() ??
               "",
@@ -6906,7 +6912,10 @@ void changeRoutId(String routeNumber)  {
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
           customerRegion: data['REGION'] ?? '-',
           customerRoute: data['ROUTE_NUMBER']?.toString() ?? '-',
-          customerDeliveryDay: data['DELIVERY_DAY'] ?? '-',
+          customerDeliveryDay: data['DELIVERY_DAY'] == null ? []
+            : data['DELIVERY_DAY'] is List
+            ? data['DELIVERY_DAY']
+                : [data['DELIVERY_DAY'].toString()],
           customerFloor: data['FLOOR']?.toString() ?? '-',
           customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
           customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
@@ -6920,7 +6929,7 @@ void changeRoutId(String routeNumber)  {
               (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
                   DateTime.now(),
 
-          customerId: data['CUSTOMER_ID'],
+          customerId: data['CUSTOMER_ID']?.toString() ?? '-',
           customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
           addedById: data['ADDED_BY_ID']?.toString() ?? '-',
           addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
@@ -6952,7 +6961,9 @@ void changeRoutId(String routeNumber)  {
             customer.customerFloor,
             // Already a String
             customer.customerRoomNo,
-            customer.customerDeliveryDay);
+            customer.customerDeliveryDay,
+            customer.customerCode,
+        );
         print("reached here");
 
         // Add to start of the list (most recent first)
@@ -7328,6 +7339,38 @@ void changeRoutId(String routeNumber)  {
           }
         }
       }
+      if (customerDataForNewStructireHome.isEmpty) {
+        print("hii1111 - Searching by Customer Code");
+
+        querySnapshot = await db
+            .collection("CUSTOMERS")
+            .where("CUSTOMER_CODE", isEqualTo: phoneNumber)
+            .get();
+
+        print("here11111111");
+        if (querySnapshot.docs.isNotEmpty) {
+          print("here2222222s - Found results by customer code");
+
+          customerDataForNewStructireHome = querySnapshot.docs
+              .map((doc) {
+                var data = doc.data() as Map<String, dynamic>;
+                if (data.containsKey('CUSTOMER_PHONE') &&
+                    data.containsKey('CUSTOMER_NAME')) {
+                  existingDocIds.add(doc.id);
+                  return data;
+                }
+                return null;
+              })
+              .whereType<Map<String, dynamic>>()
+              .toList();
+
+          // Fetch coupons from subcollection for each customer found by ID
+          for (var customerMap in customerDataForNewStructireHome) {
+            final custId = customerMap['CUSTOMER_ID']?.toString() ?? '';
+            customerMap['COUPONS'] = await fetchCouponsForCustomer(custId);
+          }
+        }
+      }
 
       // If still no results, show advanced search
       if (customerDataForNewStructireHome.isEmpty) {
@@ -7355,7 +7398,7 @@ void changeRoutId(String routeNumber)  {
               connectionIdsQuerySnapshot.docs
                   .where((doc) => !existingDocIds.contains(doc.id))
                   .map((doc) {
-                    var data = doc.data() as Map<String, dynamic>;
+                    var data = doc.data();
                     if (data.containsKey('CUSTOMER_PHONE') &&
                         data.containsKey('CUSTOMER_NAME')) {
                       existingDocIds.add(doc.id);
@@ -7604,15 +7647,14 @@ void changeRoutId(String routeNumber)  {
     }
   }
 
-  String getCustomerValue(String key, String defaultValue) {
+  String getCustomerValue(String key, String defaultValue, {String? key1}) {
     final data = customerDetailsForExistingCustomer;
 
     if (data == null) {
       return defaultValue;
     }
 
-    dynamic rawValue = data[key];
-
+    dynamic rawValue = data[key1]??data[key];
     if (rawValue == null) {
       return defaultValue;
     }

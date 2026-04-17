@@ -281,10 +281,32 @@ class StoreOperatorsScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xff26008ED0),
         borderRadius: BorderRadius.circular(12),
-        image: DecorationImage(
-          image: staff.settingsimage != null
-              ? staff.settingsimage!
-              : const AssetImage("assets/images/personimg.png"),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: staff.staffImage != null && staff.staffImage!.isNotEmpty
+            ? Image.network(
+          staff.staffImage!, // The URL string from Firebase
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) {
+            return Image.asset(
+              "assets/images/personimg.png",
+              fit: BoxFit.cover,
+            );
+          },
+          loadingBuilder: (context, child, loadingProgress) {
+            if (loadingProgress == null) return child;
+            return const Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            );
+          },
+        )
+            : Image.asset(
+          "assets/images/personimg.png",
           fit: BoxFit.cover,
         ),
       ),

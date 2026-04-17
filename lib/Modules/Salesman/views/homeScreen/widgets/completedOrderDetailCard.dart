@@ -151,7 +151,35 @@ class CompletedOrderDetailCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                CustomerCardWidget(items:EnquiryModel.fromSalesManPhoneOrder(customerData),)
+                CustomerCardWidget(items:EnquiryModel.fromSalesManPhoneOrder(customerData),),
+                Align(
+                    alignment: Alignment.topLeft,
+                    child: customerData.customerMessage != ''
+                        ? Row(
+                      children: [
+                        Text_Widget(
+                          text: "Customer Message",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.blueAccent,
+                        ),
+                        Text_Widget(
+                          text: " : ",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.blueAccent,
+                        ),
+
+                        Text_Widget(
+                          text: customerData.customerMessage,
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.blueAccent,
+                        ),
+                      ],
+                    )
+                        : const SizedBox.shrink()),
+
               ],
             ),
           ),

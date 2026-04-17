@@ -722,39 +722,76 @@ class CustomerDetailsProvider with ChangeNotifier {
               }
 
 
+              // if (originalKey.isNotEmpty) {
+              //   final originalProduct = results['products'][originalKey];
+              //
+              //   originalProduct['is_inhand'] = true;
+              //
+              //   if (planType == "Facility") {
+              //
+              //     originalProduct['facility']['issued'] =
+              //         (originalProduct['facility']['issued'] ?? 0.0) - quantity;
+              //
+              //     originalProduct['facility']['return'] =
+              //         (originalProduct['facility']['return'] ?? 0.0) + quantity;
+              //
+              //     // ✅ NEW
+              //     originalProduct['facility_inhand'] =
+              //         (originalProduct['facility_inhand'] ?? 0.0) + quantity;
+              //
+              //   }
+              //
+              //   else if (planType == "Sale") {
+              //
+              //     originalProduct['sale']['issued'] =
+              //         (originalProduct['sale']['issued'] ?? 0.0) - quantity;
+              //
+              //     originalProduct['sale']['return'] =
+              //         (originalProduct['sale']['return'] ?? 0.0) + quantity;
+              //
+              //     // ✅ NEW
+              //     originalProduct['sale_inhand'] =
+              //         (originalProduct['sale_inhand'] ?? 0.0) + quantity;
+              //   }
+              // }
               if (originalKey.isNotEmpty) {
                 final originalProduct = results['products'][originalKey];
 
                 originalProduct['is_inhand'] = true;
 
-                if (planType == "Facility") {
 
+                final hasFacility =
+                    (originalProduct['facility']['issued'] ?? 0.0) > 0;
+
+                final hasSale =
+                    (originalProduct['sale']['issued'] ?? 0.0) > 0;
+
+                if (hasFacility) {
                   originalProduct['facility']['issued'] =
                       (originalProduct['facility']['issued'] ?? 0.0) - quantity;
 
                   originalProduct['facility']['return'] =
                       (originalProduct['facility']['return'] ?? 0.0) + quantity;
 
-                  // ✅ NEW
                   originalProduct['facility_inhand'] =
                       (originalProduct['facility_inhand'] ?? 0.0) + quantity;
 
+                  print("✅ UPDATED FACILITY ONLY");
                 }
 
-                else if (planType == "Sale") {
-
+                else if (hasSale) {
                   originalProduct['sale']['issued'] =
                       (originalProduct['sale']['issued'] ?? 0.0) - quantity;
 
                   originalProduct['sale']['return'] =
                       (originalProduct['sale']['return'] ?? 0.0) + quantity;
 
-                  // ✅ NEW
                   originalProduct['sale_inhand'] =
                       (originalProduct['sale_inhand'] ?? 0.0) + quantity;
+
+                  print("✅ UPDATED SALE ONLY");
                 }
               }
-
               continue;
             }
 
