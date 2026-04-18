@@ -82,7 +82,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=1 ;
+  int pendingTaskPageSize=50;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=0;
