@@ -31,6 +31,17 @@ class PrefsHelper {
     return routeId;
   }
 
+  static Future<String> getSelectedIdForCoupon() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final jobRole = _readPrefValue(prefs, 'job_role');
+    final staffId = _readPrefValue(prefs, 'userId');
+
+    return staffId;
+  }
+
+
+
   /// ------------------------------------------------------------
   /// SAFE READER (core helper method)
   /// ------------------------------------------------------------
