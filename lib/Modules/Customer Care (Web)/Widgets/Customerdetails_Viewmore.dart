@@ -1651,7 +1651,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 const Icon(Icons.copy, size: 12, color: blue3F9D),
                                 const SizedBox(width: 2),
                                 Text_Widget(
-                                  text: "Copy",
+                                  text: "Copy profile",
                                   fontSize: font11,
                                   fontweight: wt500,
                                   color: blue3F9D,
@@ -1784,7 +1784,10 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                         children: [
                           _buildDetailCell("Phone Number 1", phoneNumbers.isNotEmpty ? phoneNumbers[0] : "-", context, value),
                           _buildDetailCell("Phone Number 2", phoneNumbers.length > 1 ? phoneNumbers[1] : "-", context, value),
-                          _buildDetailCell("Customer ID", value.getCustomerValue("CUSTOMER_ID", "-"), context, value),
+                          _buildDetailCell("Customer ID",
+                           value.getCustomerValue("CUSTOMER_CODE", "-").toString().trim().isNotEmpty 
+                           ? value.getCustomerValue("CUSTOMER_CODE", "-") 
+                           : value.getCustomerValue("CUSTOMER_ID", "-"), context, value),
                         ],
                       ),
                       sizedBoxHT20,

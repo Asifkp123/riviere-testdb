@@ -532,9 +532,9 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       context
                                           .read<CustomerCareWebMainProvider>()
                                           .getAllProducts("", "");
-                                      context
-                                          .read<CustomerCareWebMainProvider>()
-                                          .fetchAllActivitiesPhoneOrderCount();
+                                      // context
+                                      //     .read<CustomerCareWebMainProvider>()
+                                      //     .fetchAllActivitiesPhoneOrderCount();
 
                                       context
                                           .read<CustomerCareWebMainProvider>()
@@ -546,9 +546,9 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       context
                                           .read<CustomerCareWebMainProvider>()
                                           .fetchTicketCounts();
-                                      context
-                                          .read<CustomerCareWebMainProvider>()
-                                          .fetchAllActivitiesTicketRaisedCount();
+                                      // context
+                                      //     .read<CustomerCareWebMainProvider>()
+                                      //     .fetchAllActivitiesTicketRaisedCount();
                                       context
                                           .read<CustomerCareWebMainProvider>()
                                           .fetchAllActivitiesCount();

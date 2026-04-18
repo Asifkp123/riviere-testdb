@@ -82,7 +82,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=1 ;
+  int pendingTaskPageSize=50;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=0;
@@ -748,7 +748,7 @@ print("hrer reachedddddd calltype= $type");
           countFutures[type] = FirebaseFirestore.instance
               .collection("CUSTOMER_CARE_PENDING_TASKS")
               .where("CALL_TYPE", isEqualTo: type)
-              .where("CALLED_STATUS", isNotEqualTo: "Completed")
+              // .where("CALLED_STATUS", isNotEqualTo: "Completed")
               .count()
               .get()
               .then((snapshot) => snapshot.count ?? 0);
@@ -796,7 +796,8 @@ print("hrer reachedddddd calltype= $type");
             final data = doc.data() as Map<String, dynamic>?;
             if (data == null) return false;
             final calledStatus = data['CALLED_STATUS'];
-            return calledStatus != 'Completed';
+            // return calledStatus != 'Completed';
+            return true;
           }).toList();
           callTypeCounts[type] = filteredDocs.length;
         } else if (type == 'CALL_BACK') {
@@ -834,13 +835,22 @@ print("hrer reachedddddd calltype= $type");
           .where((e) =>
       e.key != 'CALL_BACK' &&
           e.key != 'CANCELLED_ORDER' &&
+          e.key != 'CANCELLED_ORDER' &&
           e.key != 'Cancelled & Rescheduled Phone Orders')
           .map((e) => e.value)
           .fold(0, (a, b) => a + b);
       print(callTypeCounts['OTHERCALL']);
       print("callTypeCounts['Cancelled']");
-
-      totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
+      totalallCount = callTypeCounts.entries
+          .where((e) =>
+      // e.key != 'CALL_BACK' &&
+      //     e.key != 'CANCELLED_ORDER' &&
+          e.key != 'Cancelled' &&
+          e.key != 'Rescheduled' &&
+          e.key != 'Cancelled & Rescheduled Phone Orders')
+          .map((e) => e.value)
+          .fold(0, (a, b) => a + b);
+      // totalallCount = callTypeCounts.values.fold(0, (a, b) => a + b);
 
       notifyListeners();
     } catch (e) {
@@ -1478,23 +1488,35 @@ print("hrer reachedddddd calltype= $type");
       //   }).toList();
       // }
 
-      print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${docs.length}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
       if (callType == "ALL" || callType == "All")   {
         docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
 
-          final status = data["PHONE_ORDER_STATUS"];
-          print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${status}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
-          // ✅ Include if:
-          // - PENDING
-          // - null (missing)
-          // - empty string
-          return status == null ||
-              status.toString().trim().isEmpty ||
-              status.toString().toUpperCase() == "PENDING";
+          final callType = data["CALL_TYPE"];
+
+          if(callType=="PHONEORDER") {
+            final status = data["PHONE_ORDER_STATUS"];
+
+            return status == null ||
+                status
+                    .toString()
+                    .trim()
+                    .isEmpty ||
+                status.toString().toUpperCase() == "PENDING";
+          }else if(callType==null){
+            final status = data["PHONE_ORDER_STATUS"];
+            return status == null ||
+                status
+                    .toString()
+                    .trim()
+                    .isEmpty ||
+                status.toString().toUpperCase() == "PENDING";
+          }else{
+            return true;
+          }
         }).toList();
+
       }
-      print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${docs.length}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
       if (callType == "CALL_BACK") {
         docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -1633,7 +1655,8 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
       } else if (callType == "PHONEORDER") {
         baseQuery = db
             .collection("CUSTOMER_CARE_PENDING_TASKS")
-            .where("CALL_TYPE", isEqualTo: "PHONEORDER");
+            .where("CALL_TYPE", isEqualTo: "PHONEORDER")
+            .where("PHONE_ORDER_STATUS",isEqualTo: 'PENDING');
       } else if (callType == "ALL" || callType == "All") {
         baseQuery =
             db.collection("CUSTOMER_CARE_PENDING_TASKS");
@@ -1661,7 +1684,7 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
         baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: selectedPendingTaskRoute.value);
       }
 
-      var query = baseQuery.orderBy("CREATED_AT", descending: false).limit(pendingTaskPageSize);
+      var query = baseQuery.orderBy("CREATED_AT", descending: false);
 
       if (pendingTaskLastDocument != null) {
         print("Fetching after document: ${pendingTaskLastDocument!.id}");
@@ -1684,25 +1707,41 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
         print("Fetched ${snapshot.docs.length} documents for page ${pendingTaskPages.length + 1}");
 
         List<QueryDocumentSnapshot> filteredDocs;
+        if (callType == "ALL" || callType == "All") {
+          filteredDocs = snapshot.docs.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final callType = data["CALL_TYPE"];
 
-        if (callType == "CALL_BACK") {
+            if (callType == "PHONEORDER" || callType == null) {
+              final status = data["PHONE_ORDER_STATUS"];
+              return status == null ||
+                  status.toString().trim().isEmpty ||
+                  status.toString().toUpperCase() == "PENDING";
+            } else {
+              return true;
+            }
+          }).toList();
+        }
+        else if (callType == "CALL_BACK") {   // ✅ use else if
           filteredDocs = snapshot.docs.where((doc) {
             final data = doc.data();
-            // Case 1: Key is missing
+
             if (!data.containsKey("SPECIFIED_ASSIGNED_ID")) return true;
 
-            // Case 2: Key exists and contains userID
             final ids = data["SPECIFIED_ASSIGNED_ID"];
             return ids is List && ids.contains(userID);
           }).toList();
-        } else {
+        }
+        else {
           filteredDocs = snapshot.docs;
         }
+        final nextPageDocs =
+        filteredDocs.take(pendingTaskPageSize).toList();
 
-        if (filteredDocs.isNotEmpty) {
-          pendingTaskPages.add(filteredDocs);
-          pendingTaskLastDocument = snapshot.docs.last; // pagination continues from raw list
-          print("Filtered and added ${filteredDocs.length} docs. Updated last document: ${pendingTaskLastDocument!.id}");
+        if (nextPageDocs.isNotEmpty) {
+          pendingTaskPages.add(nextPageDocs);
+          pendingTaskLastDocument = nextPageDocs.last; // pagination continues from raw list
+          print("Filtered and added ${nextPageDocs.length} docs. Updated last document: ${pendingTaskLastDocument!.id}");
         } else {
           print("No matching CALL_BACK docs found in fetched batch.");
         }
@@ -4939,6 +4978,7 @@ finish(context);
            .get(),
        collection
            .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
            .where("CALLED_STATUS", isEqualTo: 'Pending')
            .count()
            .get(),
@@ -4949,6 +4989,7 @@ finish(context);
            .get(),
        collection
            .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+           .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
            .where("CALLED_STATUS", isEqualTo: 'ATTENDING')
            .count()
            .get(),

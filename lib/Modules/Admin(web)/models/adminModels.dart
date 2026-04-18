@@ -461,6 +461,7 @@ class NotificationClass {
 class CustomerDetails {
   final int slNO;
   final String customerId;
+  final String customerCode;
   final String customerName;
   final String region;
   final String routeNumber;
@@ -498,6 +499,7 @@ class CustomerDetails {
   CustomerDetails({
     required this.slNO,
     required this.customerId,
+    required this.customerCode,
     required this.customerName,
     required this.region,
     required this.routeNumber,
@@ -652,6 +654,7 @@ class RegionPrice {
 class CustomerComplaintModel {
   final String complaintId;
   final String customerId;
+  final String customerCode;
   final String customerName;
   final List<String> complaintTypes;
   final String bottleType;
@@ -671,6 +674,7 @@ class CustomerComplaintModel {
   CustomerComplaintModel({
     required this.complaintId,
     required this.customerId,
+    required this.customerCode,
     required this.customerName,
     required this.complaintTypes,
     required this.bottleType,
@@ -708,6 +712,7 @@ class DsrClearanceRequestsModelForAdmin {
   int dsrBottle;
   double customerPrice;
   String customerId;
+  String customerCode;
   String customerName;
   String customerPhone;
   DateTime addedDate;
@@ -745,6 +750,7 @@ class DsrClearanceRequestsModelForAdmin {
     this.dsrBottle,
     this.customerPrice,
     this.customerId,
+    this.customerCode,
     this.customerName,
     this.customerPhone,
     this.addedDate,
@@ -789,6 +795,7 @@ class DsrClearanceRequestsModelForAdmin {
       (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
 
       map["CUSTOMER_ID"] ?? "",
+      map["CUSTOMER_CODE"] ?? "",
       map["CUSTOMER_NAME"] ?? "",
       map["CUSTOMER_PHONE"] ?? "",
 
@@ -857,6 +864,7 @@ class CustomerReportModel {
   String customerName;
   String customerPhone;
   String customerId;
+  String customerCode;
   String route;
   String buildingNumber;
   String dndStatus;
@@ -910,6 +918,7 @@ class CustomerReportModel {
       this.customerName,
       this.customerPhone,
       this.customerId,
+      this.customerCode,
       this.route,
       this.buildingNumber,
       this.dndStatus,
@@ -971,6 +980,7 @@ class CustomerReportModel {
         customerName ?? this.customerName,
         customerPhone ?? this.customerPhone,
         customerId,
+        customerCode,
         route,
         buildingNumber,
         dndStatus,
@@ -1027,6 +1037,7 @@ class CustomerReportModel {
         _parseString(map["CUSTOMER_NAME"]),
         _parseString(map["CUSTOMER_PHONE"]),
         _parseString(map["CUSTOMER_ID"]),
+        _parseString(map["CUSTOMER_CODE"]),
         _parseString(map["ROUTE_NUMBER"]),
         _parseString(map["BUILDING_NUMBER"]),
         _parseString(map["DND_STATUS"]),
@@ -1081,6 +1092,7 @@ class CustomerReportModel {
       debugPrint('map["CUSTOMER_ID"]: ${map["CUSTOMER_ID"]}');
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       return CustomerReportModel(
+          "",
           "",
           "",
           "",
@@ -1210,6 +1222,7 @@ class CustomerReportModel {
       "CUSTOMER_PHONE": customerPhone,
       "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
       "CUSTOMER_ID": customerId,
+      "CUSTOMER_CODE": customerCode,
       "ROUTE_NUMBER": route,
       "BUILDING_NUMBER": buildingNumber,
       "DND_STATUS": dndStatus,
@@ -1247,6 +1260,7 @@ extension CustomerReportUI on CustomerReportModel {
     return {
       // "Enquiry ID": enquiryId,
       "Customer ID": customerId,
+      "Customer Code": customerCode,
       // "Phone": customerPhone,
       // "WhatsApp": whatsappNumber,
       "Email": email,

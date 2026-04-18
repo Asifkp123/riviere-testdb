@@ -121,9 +121,9 @@ class NavigationRowWidget extends StatelessWidget {
                         // callNext(const ActivitiesCustomTabCareWeb(), context);
 
                         Future.microtask(() {
-                          carePro.fetchAllActivitiesPhoneOrderCount();
+                          // carePro.fetchAllActivitiesPhoneOrderCount();
                           carePro.fetchTicketCounts();
-                          carePro.fetchAllActivitiesTicketRaisedCount();
+                          // carePro.fetchAllActivitiesTicketRaisedCount();
                           carePro.fetchAllActivitiesCount();
                         });
                       },

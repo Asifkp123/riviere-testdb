@@ -134,6 +134,47 @@ class TransferPreviewStoreweb extends StatelessWidget {
     return Consumer<StoreManagerWebProvider>(builder: (context2, value, child) {
       return Scaffold(
         backgroundColor: whiteFFFF,
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        floatingActionButton: SizedBox(
+          width: width / 1.5,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Expanded(
+                child: SecondaryButton_Widget(
+                    text: 'Back',
+                    height: height / 16,
+                    onPressed: () {
+                      provider.selectedIndex == 0
+                          ? provider.backToTransferStatusScreenForRoute()
+                          : provider.backToTransferStatusScreen();
+                    }),
+              ),
+              sizedBoxWT20,
+              Expanded(
+                child: PrimaryButton_Widget(
+                    text: 'Submit',
+                    height: height / 16,
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AlertBox_ProcessCompletedForStoreManager(
+                            stockTransferScreenForDriver: false,
+                            fromStoreManagerInventory: false,
+                            fromStoreManagerStockTransfer: false,
+                            stockTransfer3ForStoreOperator: false,
+                            stockTransferScreenForSalesExecutive: false,
+                            stockTransferScreenForStoreManagerWeb: true,
+                            // stockInventoryTransferScreenForStoreManagerWeb: false,
+                          );
+                        },
+                      );
+                    }),
+              ),
+            ],
+          ),
+        ),
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
@@ -184,7 +225,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                       SizedBox(
                         width: width / 50,
                       ),
-                      Text_Widget(
+                      const Text_Widget(
                         text: "Transfer Preview",
                         fontSize: 18,
                         fontweight: FontWeight.w500,
@@ -650,44 +691,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                           },
                         )
                             : Container())),
-                sizedBoxHT15,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Expanded(
-                      child: SecondaryButton_Widget(
-                          text: 'Back',
-                          height: height / 16,
-                          onPressed: () {
-                            provider.selectedIndex == 0
-                                ? provider.backToTransferStatusScreenForRoute()
-                                : provider.backToTransferStatusScreen();
-                          }),
-                    ),
-                    sizedBoxWT20,
-                    Expanded(
-                      child: PrimaryButton_Widget(
-                          text: 'Submit',
-                          height: height / 16,
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (BuildContext context) {
-                                return AlertBox_ProcessCompletedForStoreManager(
-                                  stockTransferScreenForDriver: false,
-                                  fromStoreManagerInventory: false,
-                                  fromStoreManagerStockTransfer: false,
-                                  stockTransfer3ForStoreOperator: false,
-                                  stockTransferScreenForSalesExecutive: false,
-                                  stockTransferScreenForStoreManagerWeb: true,
-                                  // stockInventoryTransferScreenForStoreManagerWeb: false,
-                                );
-                              },
-                            );
-                          }),
-                    ),
-                  ],
-                ),
+                sizedBoxHT20,
               ],
             ),
           ),
