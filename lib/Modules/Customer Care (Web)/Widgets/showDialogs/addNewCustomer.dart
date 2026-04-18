@@ -1429,7 +1429,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         Expanded(
                                           child: InkWell(
                                             onTap: () {
-                                              carePro.setCustomerVatType(
+                                              carePro!.setCustomerVatType(
                                                   'INCLUDING');
                                             },
                                             child: Container(
@@ -1442,15 +1442,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                     BorderRadius.circular(17),
                                                 color: Colors.white,
                                                 border: Border.all(
-                                                  color:
-                                                      carePro.customerVatType ==
-                                                              'INCLUDING'
-                                                          ? const Color(
-                                                              0xFF3F9DD1)
-                                                          : Colors.grey
-                                                              .withOpacity(0.3),
+                                                  color: carePro!
+                                                              .customerVatType ==
+                                                          'INCLUDING'
+                                                      ? const Color(0xFF3F9DD1)
+                                                      : Colors.grey
+                                                          .withOpacity(0.3),
                                                   width:
-                                                      carePro.customerVatType ==
+                                                      carePro!.customerVatType ==
                                                               'INCLUDING'
                                                           ? 2
                                                           : 1,
@@ -1462,11 +1461,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 children: [
                                                   Radio<String>(
                                                     value: 'INCLUDING',
-                                                    groupValue:
-                                                        carePro.customerVatType,
+                                                    groupValue: carePro!
+                                                        .customerVatType,
                                                     onChanged: (String? value) {
                                                       if (value != null) {
-                                                        carePro
+                                                        carePro!
                                                             .setCustomerVatType(
                                                                 value);
                                                       }
@@ -1496,7 +1495,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                         Expanded(
                                           child: InkWell(
                                             onTap: () {
-                                              carePro.setCustomerVatType(
+                                              carePro!.setCustomerVatType(
                                                   'EXCLUDING');
                                             },
                                             child: Container(
@@ -1509,15 +1508,14 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                     BorderRadius.circular(17),
                                                 color: Colors.white,
                                                 border: Border.all(
-                                                  color:
-                                                      carePro.customerVatType ==
-                                                              'EXCLUDING'
-                                                          ? const Color(
-                                                              0xFF3F9DD1)
-                                                          : Colors.grey
-                                                              .withOpacity(0.3),
+                                                  color: carePro!
+                                                              .customerVatType ==
+                                                          'EXCLUDING'
+                                                      ? const Color(0xFF3F9DD1)
+                                                      : Colors.grey
+                                                          .withOpacity(0.3),
                                                   width:
-                                                      carePro.customerVatType ==
+                                                      carePro!.customerVatType ==
                                                               'EXCLUDING'
                                                           ? 2
                                                           : 1,
@@ -1529,11 +1527,11 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                                 children: [
                                                   Radio<String>(
                                                     value: 'EXCLUDING',
-                                                    groupValue:
-                                                        carePro.customerVatType,
+                                                    groupValue: carePro!
+                                                        .customerVatType,
                                                     onChanged: (String? value) {
                                                       if (value != null) {
-                                                        carePro
+                                                        carePro!
                                                             .setCustomerVatType(
                                                                 value);
                                                       }
