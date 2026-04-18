@@ -1910,6 +1910,89 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   bool isFetchingInitialData = false;
+  // Future<void> fetchPetBottlesAndAccessories(String region) async {
+  //   debugPrint("Fetching products for region: $region");
+  //   try {
+  //     petBottleList.clear();
+  //     productsList.clear();
+  //     accessoriesList.clear();
+  //     discountedPetBottleList.clear();
+  //     extraAgreementAccessoriesList.clear();
+  //     final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
+  //     if (snapshot.docs.isEmpty) return;
+  //     if (snapshot.docs.isNotEmpty) {
+  //       for (var document in snapshot.docs) {
+  //         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+  //         final regionData = map["PRODUCT_PRICE"]?[region];
+
+  //         final double price = (regionData?['PRICE'] ?? 0).toDouble();
+  //         final double offerPrice =
+  //             (regionData?['OFFER_PRICE'] ?? 0).toDouble();
+  //         final double offPrice = (regionData?['OFF_PRICE'] ?? 0).toDouble();
+
+  //         String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
+  //         final productName = map["PRODUCT_NAME"] ?? "";
+  //         final product = ProductModel(
+  //           map["PRODUCT_ID"] ?? "",
+  //           map["PRODUCT_IMAGE"] ?? "",
+  //           productName,
+  //           price,
+  //           0,
+  //           false,
+  //           '',
+  //           productCategory,
+  //           offerPrice,
+  //           offPrice,
+  //           region,
+  //           TextEditingController(), // or preload a value if needed
+  //           TextEditingController(),
+  //           price,
+  //           map["RETURN_PRODUCT_ID"] ?? "",
+  //           map["APPROVAL_STATUS"] ?? "",
+  //           map["FOC_APPROVAL_STATUS"] ?? "",
+  //           map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+
+  //           // or preload a value if needed
+  //         );
+
+  //         productsList.add(product);
+
+  //         // ✅ Categorize inside loop (faster)
+  //         if (productCategory == "Pet Bottles" ||
+  //             productName == "Tissue (5pcs)") {
+  //           petBottleList.add(product);
+  //         } else if ((productCategory == "Accessories" ||
+  //                 productCategory == "Others") &&
+  //             productName != "Tissue (5pcs)") {
+  //           accessoriesList.add(product);
+  //         }
+  //       }
+  //       extraAgreementAccessoriesList = accessoriesList.toSet().toList();
+  //       existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
+  //         return ExistingProductModel(
+  //           e.productId,
+  //           e.productImage,
+  //           e.productName,
+  //           e.price,
+  //           e.salesCount,
+  //           e.isSelected,
+  //           e.plans,
+  //           e.productCategory,
+  //           e.offerPrice,
+  //           e.offPrice,
+  //           e.region,
+  //           TextEditingController(), // or preload a value if needed
+  //           TextEditingController(), // or preload a value if needed
+  //         );
+  //       }).toList();
+  //       notifyListeners();
+  //     }
+  //   } catch (error) {
+  //     debugPrint("Error fetching products: ${productsList.length}");
+  //   }
+  // }
+
   Future<void> fetchPetBottlesAndAccessories(String region) async {
     debugPrint("Fetching products for region: $region");
     try {
@@ -1918,81 +2001,104 @@ class SalesExecutiveProvider with ChangeNotifier {
       accessoriesList.clear();
       discountedPetBottleList.clear();
       extraAgreementAccessoriesList.clear();
-      final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
-      if (snapshot.docs.isEmpty) return;
-      if (snapshot.docs.isNotEmpty) {
-        for (var document in snapshot.docs) {
-          Map<String, dynamic> map = document.data() as Map<String, dynamic>;
 
-          final regionData = map["PRODUCT_PRICE"]?[region];
+      QuerySnapshot snapshot;
 
-          final double price = (regionData?['PRICE'] ?? 0).toDouble();
-          final double offerPrice =
-          (regionData?['OFFER_PRICE'] ?? 0).toDouble();
-          final double offPrice =
-          (regionData?['OFF_PRICE'] ?? 0).toDouble();
-
-          String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
-          final productName = map["PRODUCT_NAME"] ?? "";
-          final product =ProductModel(
-            map["PRODUCT_ID"] ?? "",
-            map["PRODUCT_IMAGE"] ?? "",
-            productName,
-            price,
-            0,
-            false,
-            '',
-            productCategory,
-            offerPrice,
-            offPrice,
-            region,
-            TextEditingController(), // or preload a value if needed
-            TextEditingController(),
-            price,
-            map["RETURN_PRODUCT_ID"] ?? "",
-            map["APPROVAL_STATUS"] ?? "",
-            map["FOC_APPROVAL_STATUS"] ?? "",
-            map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
-
-            // or preload a value if needed
-          );
-
-          productsList.add(product);
-
-          // ✅ Categorize inside loop (faster)
-          if (productCategory == "Pet Bottles" ||
-              productName == "Tissue (5pcs)") {
-            petBottleList.add(product);
-          } else if ((productCategory == "Accessories" ||
-              productCategory == "Others") &&
-              productName != "Tissue (5pcs)") {
-            accessoriesList.add(product);
-          }
-        }
-        extraAgreementAccessoriesList =
-            accessoriesList.toSet().toList();
-        existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
-          return ExistingProductModel(
-            e.productId,
-            e.productImage,
-            e.productName,
-            e.price,
-            e.salesCount,
-            e.isSelected,
-            e.plans,
-            e.productCategory,
-            e.offerPrice,
-            e.offPrice,
-            e.region,
-            TextEditingController(), // or preload a value if needed
-            TextEditingController(), // or preload a value if needed
-          );
-        }).toList();
-        notifyListeners();
+      try {
+        snapshot = await db
+            .collection("PRODUCTS")
+            .get(const GetOptions(source: Source.cache));
+        debugPrint(
+            "✅ PRODUCTS fetched from cache: ${snapshot.docs.length} docs");
+      } catch (_) {
+        debugPrint("⚠️ Cache empty, trying server...");
+        snapshot = await db
+            .collection("PRODUCTS")
+            .get(const GetOptions(source: Source.server))
+            .timeout(const Duration(seconds: 15));
+        debugPrint(
+            "✅ PRODUCTS fetched from server: ${snapshot.docs.length} docs");
       }
-    } catch (error) {
-      debugPrint("Error fetching products: ${productsList.length}");
+
+      if (snapshot.docs.isEmpty) {
+        debugPrint("⚠️ No products found in PRODUCTS collection");
+        return;
+      }
+
+      _processProductDocs(snapshot.docs, region);
+    } catch (error, stack) {
+      debugPrint("❌ Error fetching products: $error");
+      debugPrint("❌ StackTrace: $stack");
+      notifyListeners();
     }
+  }
+
+  void _processProductDocs(List<QueryDocumentSnapshot> docs, String region) {
+    for (var document in docs) {
+      Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+      final regionData = map["PRODUCT_PRICE"]?[region];
+      final double price = (regionData?['PRICE'] ?? 0).toDouble();
+      final double offerPrice = (regionData?['OFFER_PRICE'] ?? 0).toDouble();
+      final double offPrice = (regionData?['OFF_PRICE'] ?? 0).toDouble();
+
+      String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
+      final productName = map["PRODUCT_NAME"] ?? "";
+
+      final product = ProductModel(
+        map["PRODUCT_ID"] ?? "",
+        map["PRODUCT_IMAGE"] ?? "",
+        productName,
+        price,
+        0,
+        false,
+        '',
+        productCategory,
+        offerPrice,
+        offPrice,
+        region,
+        TextEditingController(),
+        TextEditingController(),
+        price,
+        map["RETURN_PRODUCT_ID"] ?? "",
+        map["APPROVAL_STATUS"] ?? "",
+        map["FOC_APPROVAL_STATUS"] ?? "",
+        map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+      );
+
+      productsList.add(product);
+
+      if (productCategory == "Pet Bottles" || productName == "Tissue (5pcs)") {
+        petBottleList.add(product);
+      } else if ((productCategory == "Accessories" ||
+              productCategory == "Others") &&
+          productName != "Tissue (5pcs)") {
+        accessoriesList.add(product);
+      }
+    }
+
+    extraAgreementAccessoriesList = accessoriesList.toSet().toList();
+    existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
+      return ExistingProductModel(
+        e.productId,
+        e.productImage,
+        e.productName,
+        e.price,
+        e.salesCount,
+        e.isSelected,
+        e.plans,
+        e.productCategory,
+        e.offerPrice,
+        e.offPrice,
+        e.region,
+        TextEditingController(),
+        TextEditingController(),
+      );
+    }).toList();
+
+    notifyListeners();
+    debugPrint(
+        "✅ fetchPetBottlesAndAccessories COMPLETE - products: ${productsList.length} | petBottles: ${petBottleList.length} | accessories: ${accessoriesList.length}");
   }
 
   List<int> selectedBottles = [];
@@ -5882,8 +5988,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     required String loginUserId,
     required String billId,
     BuildContext? context,
-  })
-  async {
+  }) async {
     try {
       final prefs = await SharedPreferences.getInstance();
 
@@ -5915,7 +6020,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       final response = await http
           .post(
             url,
-            headers: {"Content-Type": "application/json", "Accept-Encoding": "gzip"},
+            headers: {
+              "Content-Type": "application/json",
+              "Accept-Encoding": "gzip"
+            },
             body: jsonEncode(requestBody),
           )
           .timeout(const Duration(seconds: 30));
