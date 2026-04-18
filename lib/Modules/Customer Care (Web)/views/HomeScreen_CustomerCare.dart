@@ -542,13 +542,16 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                       // context.read<CustomerCareWebMainProvider>().fetchInitalActivities("TICKET");
                                       context
                                           .read<CustomerCareWebMainProvider>()
-                                          .fetchInitalActivities("PHONEORDER");
+                                          .fetchInitalActivities("ALL");
                                       context
                                           .read<CustomerCareWebMainProvider>()
                                           .fetchTicketCounts();
                                       context
                                           .read<CustomerCareWebMainProvider>()
                                           .fetchAllActivitiesTicketRaisedCount();
+                                      context
+                                          .read<CustomerCareWebMainProvider>()
+                                          .fetchAllActivitiesCount();
                                       context
                                           .read<CustomerCareWebMainProvider>()
                                           .fetchAgentsData("", context);

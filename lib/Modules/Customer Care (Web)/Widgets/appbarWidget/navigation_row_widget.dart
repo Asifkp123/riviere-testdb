@@ -124,6 +124,7 @@ class NavigationRowWidget extends StatelessWidget {
                           carePro.fetchAllActivitiesPhoneOrderCount();
                           carePro.fetchTicketCounts();
                           carePro.fetchAllActivitiesTicketRaisedCount();
+                          carePro.fetchAllActivitiesCount();
                         });
                       },
                     ),
