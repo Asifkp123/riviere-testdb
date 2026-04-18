@@ -1,5 +1,6 @@
 // ignore_for_file: override_on_non_overriding_member
 
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -75,6 +76,7 @@ import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'Constants/connectivity_service.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
+import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
@@ -512,6 +514,7 @@ void main() async {
     ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
     ChangeNotifierProvider(create: (context) => StockClearProvider()),
+    ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
   ], child: const MyApp()));
 }
 
@@ -584,7 +587,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),

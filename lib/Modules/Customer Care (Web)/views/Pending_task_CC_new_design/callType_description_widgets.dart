@@ -745,28 +745,35 @@ print(" task.selectedChannel");
         const SizedBox(height: 16),
 
         // Complaint Brief section
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        Row(
           children: [
-            Text(
-              'Complaint Brief',
-              style: GoogleFonts.poppins(
-                color: black5454,
-                fontWeight: FontWeight.w400,
-                fontSize: 14,
-              ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Complaint Brief',
+                  style: GoogleFonts.poppins(
+                    color: black5454,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  task.complaintBrief.isNotEmpty
+                      ? task.complaintBrief
+                      : 'No complaint brief available',
+                  style: GoogleFonts.poppins(
+                    color: black1111,
+                    fontWeight: FontWeight.w400,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              task.complaintBrief.isNotEmpty
-                  ? task.complaintBrief
-                  : 'No complaint brief available',
-              style: GoogleFonts.poppins(
-                color: black1111,
-                fontWeight: FontWeight.w400,
-                fontSize: 14,
-              ),
-            ),
+            const SizedBox(width: 10),
+            Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.completedBy))),
+
           ],
         ),
       ],

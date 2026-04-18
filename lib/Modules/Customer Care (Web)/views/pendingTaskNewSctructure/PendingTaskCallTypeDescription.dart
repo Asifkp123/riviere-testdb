@@ -467,6 +467,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Expanded(child: _buildDetailItem('Quality Type', _getSafeString(task.subIssue))),
             Expanded(child: _buildDetailItem('Water quality issue', _getSafeString(task.subDetailIssue))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+            if (task.completedBy.isNotEmpty)
+              Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.completedBy))),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -544,6 +546,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Complaint Category', _getSafeString(task.mainIssue))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+            if (task.com.isNotEmpty)
+              Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.completedBy))),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -663,6 +667,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Row(
               children: [
                 Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+                if (task.completedBy.isNotEmpty)
+                  Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.completedBy))),
                 const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
@@ -767,6 +773,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
 
                 const SizedBox(height: 16),
                 _buildDetailItem('Added Agent', _getAgentName(task)),
+                if (task.com.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16.0),
+                    child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                  ),
               ],
             ),
           ),
@@ -930,6 +941,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                           _buildDetailItem('Payment Type', _getPaymentType(task)),
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
+                          if (task.com.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 30.0),
+                              child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                            ),
                         ]
                     )
                   ]
@@ -1120,6 +1136,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
           children: [
             Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+            if (task.com.isNotEmpty)
+              Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.com))),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -1189,6 +1207,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 Expanded(
                   child: _buildDetailItem('Added Agent', _getAgentName(task)),
                 ),
+                if (task.com.isNotEmpty)
+                  Expanded(
+                    child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                  ),
                 Expanded(
                   child: task.photo != null
                       ? InkWell(
@@ -1291,6 +1313,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 Expanded(
                   child: _buildDetailItem('Added Agent', _getAgentName(task)),
                 ),
+                if (task.com.isNotEmpty)
+                  Expanded(
+                    child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                  ),
                 Expanded(
                   child: _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
                 ),
@@ -1466,6 +1492,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         _buildDetailItem('Urgent Order', _getUrgentOrderStatus(task)),
                         const SizedBox(height: 30),
                         _buildDetailItem('Added Agent', _getAgentName(task)),
+                        if (task.com.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 30.0),
+                            child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                          ),
                       ],
                     ),
                   ),
@@ -1650,6 +1681,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                         _buildDetailItem('Urgent Order', _getUrgentOrderStatus(task)),
                         const SizedBox(height: 30),
                         _buildDetailItem('Added Agent', _getAgentName(task)),
+                        if (task.com.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 30.0),
+                            child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                          ),
                       ],
                     ),
                   ),

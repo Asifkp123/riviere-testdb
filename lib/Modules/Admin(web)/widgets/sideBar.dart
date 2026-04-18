@@ -306,6 +306,18 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              label: 'Sale Clearance',
+              selected: sidebarProvider.selectedIndex == 22,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(22);
+                // Add your initialization code here if needed
+                // Example:
+                // adminProvider.clearSaleClearanceFilters();
+                // adminProvider.fetchSaleClearanceData();
+              },
+            ),
+            SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/bulkChangeImage.png",
               label: 'Bulk Change',
               selected: sidebarProvider.selectedIndex == 21,
