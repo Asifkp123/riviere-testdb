@@ -3562,57 +3562,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   },
                                   onTap: () async {
 
-                                    bool hasCoolerCoupon = salesManPro.couponsDataList.any(
-                                          (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
-                                    );
-
-
-                                    if (hasCoolerCoupon) {
-                                      print("Has Cooler Coupon: $hasCoolerCoupon");
-                                      var stockId = '';
-
-                                      stockId = await PrefsHelper
-                                          .getSelectedId();
-                                      final int stockCount =
-                                          await salesManPro.getStockCount(stockId, "1747819277742");
-                                      final int newCount = 1; // When selecting for the first time
-                                      if (newCount > stockCount) {
-                                        showWarningSnackBar(context,
-                                            '⚠️ Only $stockCount items available in stock');
-                                        salesManPro
-                                            .sumOfDsrAndFOC(
-                                            widget.customerData)
-                                            .text =
-                                            salesManPro.dsrReturnCount
-                                                .toString();
-                                        return;
-                                      }
-
-
-                                    }
-
-
-                                    salesManPro.clearSelectedCoupons();
-                                    log("cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
-
-                                    if (item.stock <= 0) {
-                                      print(
-                                          "No stock available for ${item.couponName}");
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            "No stock available for ${item.couponName}",
-                                            style: GoogleFonts.poppins(
-                                                fontSize: 12),
-                                          ),
-                                          backgroundColor: Colors.red,
-                                          duration: const Duration(seconds: 2),
-                                        ),
-                                      );
-
+                                    if (!(await salesManPro.checkCouponStock(context, item, 1))) {
                                       return;
                                     }
+
+                                    salesManPro.clearSelectedCoupons();
                                     salesManPro.selectCoupon(item.couponId);
                                     bool hasQRProducts = salesExecutivePro
                                         .checkForQRRequiredCoupons(
@@ -3831,36 +3785,15 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                             onTap: () async {
                                                               // If not selected, select it first
                                                               if (!item.isSelected) {
-                                                                  // Copy logic from card's onTap for consistency
-                                                                  bool hasCoolerCoupon = salesManPro.couponsDataList.any(
-                                                                        (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
-                                                                  );
-                                                                  if (hasCoolerCoupon) {
-                                                                    var stockId = await PrefsHelper.getSelectedId();
-                                                                    final int stockCount = await salesManPro.getStockCount(stockId, "1747819277742");
-                                                                    if (1 > stockCount) {
-                                                                      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
-                                                                      return;
-                                                                    }
-                                                                  }
-                                                                  if (item.stock <= 0) {
-                                                                      showWarningSnackBar(context, "No stock available for ${item.couponName}");
-                                                                      return;
+                                                                  if (!(await salesManPro.checkCouponStock(context, item, 1))) {
+                                                                    return;
                                                                   }
                                                                   salesManPro.clearSelectedCoupons();
                                                                   salesManPro.selectCoupon(item.couponId);
                                                               } else {
                                                                   // Standard increment
-                                                                  bool hasCoolerCoupon = salesManPro.couponsDataList.any(
-                                                                        (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
-                                                                  );
-                                                                  if (hasCoolerCoupon) {
-                                                                    var stockId = await PrefsHelper.getSelectedId();
-                                                                    final int stockCount = await salesManPro.getStockCount(stockId, "1747819277742");
-                                                                    if (item.selectedQuantity + 1 > stockCount) {
-                                                                      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
-                                                                      return;
-                                                                    }
+                                                                  if (!(await salesManPro.checkCouponStock(context, item, item.selectedQuantity + 1))) {
+                                                                    return;
                                                                   }
                                                                   salesManPro.incrementSalesCouponQuantity(item.couponId, widget.customerData);
                                                               }
@@ -5621,27 +5554,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                   .mFocSelectedCountCT.text) ??
                                           0;
 
-                                      // if (salesManProvider
-                                      //     .itemSelectedOrNot() &&
-                                      //     salesManProvider
-                                      //         .selectedSaleAgreements.isEmpty &&
-                                      //     widget.customerData
-                                      //         .approvedFocBottles <=
-                                      //         0 &&
-                                      //     focCount <= 0) {
-                                      //   print(widget
-                                      //       .customerData.approvedFocBottles);
-                                      //   print(
-                                      //       "widget.customerData.focBottlesCount");
-                                      //   showSnackbar(context,
-                                      //       "Please select a product or agreement");
-                                      //   return;
-                                      // }
-                                      // print("🔴 itemSelectedOrNot: ${salesManProvider.itemSelectedOrNot()}");
-                                      // print("🔴 selectedSaleAgreements: ${salesManProvider.selectedSaleAgreements.length}");
-                                      // print("🔴 approvedFocBottles: ${widget.customerData.approvedFocBottles}");
-                                      // print("🔴 focCount: $focCount");
-                                      // print("🔴 focSelectedCountCT text: ${salesManProvider.focSelectedCountCT.text}");
+
                                       print(
                                           '${salesManProvider.itemSelectedOrNot()} KMRFKRMFRKF ${salesManProvider.selectedSaleAgreements.isEmpty} $focCount');
                                       if ((salesManProvider

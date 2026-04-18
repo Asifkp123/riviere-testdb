@@ -256,6 +256,20 @@ class LeftSidebar extends StatelessWidget {
                     //   onTap: () => provider.selectCategory('Assigned to Call Centre'),
                     // ),
                     _buildMenuItem(
+                      icon: "assets/icons/all.png",
+                      title: 'All',
+                      count: 10,
+                      isSelected: provider.selectedCategory == 'All',
+                      onTap: () => provider.selectCategory('All'),
+                      onTapExtra: () {
+                        final carePro =
+                            context.read<CustomerCareWebMainProvider>();
+                        carePro.clearActivityController();
+                        carePro
+                            .resetAndFetchActivities(carePro.selectedCategory);
+                      },
+                    ),
+                    _buildMenuItem(
                       icon: "assets/icons/phoneoRDERbLACKcOLOR.png",
                       title: 'Phone Orders',
                       count: 10,
@@ -560,76 +574,6 @@ class TopHeader extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      // GestureDetector(
-                      //   onTap: () {
-                      //     showDialog(
-                      //       context: context,
-                      //       builder: (context) => AlertDialog(
-                      //         title: const Text(" Date  "),
-                      //         content: SizedBox(
-                      //           height: 300,
-                      //           width: 300,
-                      //           child: SfDateRangePicker(
-                      //               selectionMode:
-                      //                   DateRangePickerSelectionMode.range,
-                      //               onSelectionChanged:
-                      //                   (DateRangePickerSelectionChangedArgs
-                      //                       args) {
-                      //                 if (args.value is PickerDateRange) {
-                      //                   carePro.setActivityAllDate(args);
-                      //                 }
-                      //               },
-                      //               initialSelectedRange: PickerDateRange(
-                      //                   carePro.fromDate, carePro.toDate),
-                      //               maxDate: DateTime.now()),
-                      //         ),
-                      //         actions: [
-                      //           TextButton(
-                      //             onPressed: () {
-                      //               carePro.setActivityAllDateClear();
-                      //               finish(context);
-                      //             },
-                      //             child: const Text("Clear"),
-                      //           ),
-                      //           TextButton(
-                      //             onPressed: () => Navigator.pop(context),
-                      //             child: const Text("OK"),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //     );
-                      //   },
-                      //   child: Container(
-                      //     height: 40,
-                      //     padding: const EdgeInsets.symmetric(
-                      //         horizontal: 10, vertical: 8),
-                      //     decoration: BoxDecoration(
-                      //       border: Border.all(
-                      //           color: Colors.grey.shade400, width: 1),
-                      //       borderRadius: BorderRadius.circular(30),
-                      //     ),
-                      //     child: Row(
-                      //       children: [
-                      //         const Icon(Icons.calendar_month,
-                      //             size: 16, color: Colors.black),
-                      //         const SizedBox(width: 5),
-                      //         Text(
-                      //           carePro.fromDate != null &&
-                      //                   carePro.toDate != null
-                      //               ? "${carePro.fromDate!.day}/${carePro.fromDate!.month}/${carePro.fromDate!.year} - ${carePro.toDate!.day}/${carePro.toDate!.month}/${carePro.toDate!.year}"
-                      //               : " Date ",
-                      //           style: TextStyle(
-                      //             fontSize: 14,
-                      //             color: carePro.fromDate != null &&
-                      //                     carePro.toDate != null
-                      //                 ? Colors.black
-                      //                 : const Color(0xFF545454),
-                      //           ),
-                      //         ),
-                      //       ],
-                      //     ),
-                      //   ),
-                      // ),
                       GestureDetector(
                         onTap: () {
                           showDialog(
@@ -1264,6 +1208,7 @@ class StatusSummaryBar extends StatelessWidget {
         String selectedCategory = provider.selectedCategory;
         Map<String, dynamic> counts =
             _getCountsForCategory(selectedCategory, provider);
+        print(selectedCategory);
         print(provider.ticketRaised_ResolvedCount);
         print("provider.ticketRaised_ResolvedCount");
         // Special handling for On Vacation category
@@ -1361,252 +1306,286 @@ class StatusSummaryBar extends StatelessWidget {
         }
 
         return Container(
+          width: context.width,
           padding: const EdgeInsets.all(16),
           color: Colors.white,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              // Completed/Resolved/Delivered Container
-              Container(
-                height: height / 16.5,
-                width: width / 5,
-                decoration: BoxDecoration(
-                    color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(
-                          child: Text_Widget(
-                        text: counts['completedLabel'],
-                        fontSize: width / 100,
-                        fontweight: FontWeight.w500,
-                      )),
-                      sizedBoxWT30,
-                      Text_Widget(
-                        text: counts['completed'].toString(),
-                        fontSize: width / 98,
-                        fontweight: FontWeight.w700,
-                        color: blue3F9D,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-              selectedCategory == 'Tickets Raised'
-                  ? Container(
-                      height: height / 16.5,
-                      width: width / 5,
-                      decoration: BoxDecoration(
-                          color: blueF3FF,
-                          borderRadius: BorderRadius.circular(8)),
-                      child: Padding(
-                        padding: const EdgeInsets.all(5),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Center(
-                                child: Text_Widget(
-                              text: "Requested",
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                if(selectedCategory == 'All')
+                Container(
+                  height: height / 16.5,
+                  width: width / 5,
+                  decoration: BoxDecoration(
+                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(
+                            child: Text_Widget(
+                              text: "On Vacation",
                               fontSize: width / 100,
                               fontweight: FontWeight.w500,
                             )),
-                            sizedBoxWT30,
+                        sizedBoxWT30,
+                        Text_Widget(
+                          text: counts['onVacation'].toString(),
+                          fontSize: width / 98,
+                          fontweight: FontWeight.w700,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                sizedBoxWT5,
+                // Completed/Resolved/Delivered Container
+                Container(
+                  height: height / 16.5,
+                  width: width / 5,
+                  decoration: BoxDecoration(
+                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(
+                            child: Text_Widget(
+                          text: counts['completedLabel'],
+                          fontSize: width / 100,
+                          fontweight: FontWeight.w500,
+                        )),
+                        sizedBoxWT30,
+                        Text_Widget(
+                          text: counts['completed'].toString(),
+                          fontSize: width / 98,
+                          fontweight: FontWeight.w700,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                sizedBoxWT5,
+                (selectedCategory == 'Tickets Raised'|| selectedCategory == 'All')
+                    ? Container(
+                        height: height / 16.5,
+                        width: width / 5,
+                        decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(8)),
+                        child: Padding(
+                          padding: const EdgeInsets.all(5),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Center(
+                                  child: Text_Widget(
+                                text: "Requested",
+                                fontSize: width / 100,
+                                fontweight: FontWeight.w500,
+                              )),
+                              sizedBoxWT30,
+                              Text_Widget(
+                                text: counts['requested'].toString(),
+                                fontSize: width / 98,
+                                fontweight: FontWeight.w700,
+                                color: blue3F9D,
+                              ),
+                            ],
+                          ),
+                        ),
+                      )
+                    : SizedBox(),
+                sizedBoxWT5,
+
+                // Attending Container (if applicable)
+                if (counts['showAttending'])
+                  Container(
+                    height: height / 16.5,
+                    width: width / 6,
+                    decoration: BoxDecoration(
+                        color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Center(
+                              child: Text_Widget(
+                            text: "Attending",
+                            fontSize: width / 100,
+                            fontweight: FontWeight.w500,
+                          )),
+                          sizedBoxWT30,
+                          Text_Widget(
+                            text: counts['attending'].toString(),
+                            fontSize: width / 98,
+                            fontweight: FontWeight.w700,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (counts['showAttending']) sizedBoxWT5,
+
+                // Pending Container
+                Container(
+                  height: height / 16.5,
+                  width: width / 6,
+                  decoration: BoxDecoration(
+                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Center(
+                            child: Text_Widget(
+                          text: "Pending",
+                          fontSize: width / 100,
+                          fontweight: FontWeight.w500,
+                        )),
+                        sizedBoxWT30,
+                        Text_Widget(
+                          text: counts['pending'].toString(),
+                          fontSize: width / 98,
+                          fontweight: FontWeight.w700,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                sizedBoxWT5,
+
+                // Cancelled Container (if applicable for Phone Orders)
+                if (counts['showCancelled'] == true)
+                  Container(
+                    height: height / 16.5,
+                    width: width / 6,
+                    decoration: BoxDecoration(
+                        color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Center(
+                              child: Text_Widget(
+                            text: "Cancelled",
+                            fontSize: width / 100,
+                            fontweight: FontWeight.w500,
+                          )),
+                          sizedBoxWT30,
+                          Text_Widget(
+                            text: counts['cancelled'].toString(),
+                            fontSize: width / 98,
+                            fontweight: FontWeight.w700,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (counts['showCancelled'] == true) sizedBoxWT5,
+
+                // Rescheduled Container (if applicable for Phone Orders)
+                if (counts['showRescheduled'] == true)
+                  Container(
+                    height: height / 16.5,
+                    width: width / 6,
+                    decoration: BoxDecoration(
+                        color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Center(
+                              child: Text_Widget(
+                            text: "Rescheduled",
+                            fontSize: width / 100,
+                            fontweight: FontWeight.w500,
+                          )),
+                          sizedBoxWT30,
+                          Text_Widget(
+                            text: counts['rescheduled'].toString(),
+                            fontSize: width / 98,
+                            fontweight: FontWeight.w700,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (counts['showRescheduled'] == true) sizedBoxWT5,
+
+                // Download Button
+                Consumer<PendingTasksProvider>(
+                  builder: (context, pendingProvider, child) {
+                    return InkWell(
+                      onTap: () {
+                        print("Downloading...");
+                        pendingProvider.exportActivityReportToExcelForActivities(
+                            provider.selectedCategory, context);
+                      },
+                      child: Container(
+                        height: height / 16.5,
+                        width: width / 10,
+                        decoration: BoxDecoration(
+                          color: clFFFFFF,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/images/excel icon.png",
+                              scale: 4.5,
+                              color: const Color(0xff238D3E),
+                            ),
+                            sizedBoxWT5,
                             Text_Widget(
-                              text: counts['requested'].toString(),
-                              fontSize: width / 98,
-                              fontweight: FontWeight.w700,
-                              color: blue3F9D,
+                              text: "Download",
+                              fontSize: width / 108,
+                              fontweight: wt500,
+                              color: const Color(0xff238D3E),
                             ),
                           ],
                         ),
                       ),
-                    )
-                  : SizedBox(),
-              sizedBoxWT5,
-
-              // Attending Container (if applicable)
-              if (counts['showAttending'])
-                Container(
-                  height: height / 16.5,
-                  width: width / 6,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(
-                            child: Text_Widget(
-                          text: "Attending",
-                          fontSize: width / 100,
-                          fontweight: FontWeight.w500,
-                        )),
-                        sizedBoxWT30,
-                        Text_Widget(
-                          text: counts['attending'].toString(),
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
+                    );
+                  },
                 ),
-              if (counts['showAttending']) sizedBoxWT5,
-
-              // Pending Container
-              Container(
-                height: height / 16.5,
-                width: width / 6,
-                decoration: BoxDecoration(
-                    color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                child: Padding(
-                  padding: const EdgeInsets.all(5),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Center(
-                          child: Text_Widget(
-                        text: "Pending",
-                        fontSize: width / 100,
-                        fontweight: FontWeight.w500,
-                      )),
-                      sizedBoxWT30,
-                      Text_Widget(
-                        text: counts['pending'].toString(),
-                        fontSize: width / 98,
-                        fontweight: FontWeight.w700,
-                        color: blue3F9D,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT5,
-
-              // Cancelled Container (if applicable for Phone Orders)
-              if (counts['showCancelled'] == true)
-                Container(
-                  height: height / 16.5,
-                  width: width / 6,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(
-                            child: Text_Widget(
-                          text: "Cancelled",
-                          fontSize: width / 100,
-                          fontweight: FontWeight.w500,
-                        )),
-                        sizedBoxWT30,
-                        Text_Widget(
-                          text: counts['cancelled'].toString(),
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (counts['showCancelled'] == true) sizedBoxWT5,
-
-              // Rescheduled Container (if applicable for Phone Orders)
-              if (counts['showRescheduled'] == true)
-                Container(
-                  height: height / 16.5,
-                  width: width / 6,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(
-                            child: Text_Widget(
-                          text: "Rescheduled",
-                          fontSize: width / 100,
-                          fontweight: FontWeight.w500,
-                        )),
-                        sizedBoxWT30,
-                        Text_Widget(
-                          text: counts['rescheduled'].toString(),
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
-                          color: blue3F9D,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              if (counts['showRescheduled'] == true) sizedBoxWT5,
-
-              // Download Button
-              Consumer<PendingTasksProvider>(
-                builder: (context, pendingProvider, child) {
-                  return InkWell(
-                    onTap: () {
-                      print("Downloading...");
-                      pendingProvider.exportActivityReportToExcelForActivities(
-                          provider.selectedCategory, context);
-                    },
-                    child: Container(
-                      height: height / 16.5,
-                      width: width / 10,
-                      decoration: BoxDecoration(
-                        color: clFFFFFF,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 4,
-                            offset: const Offset(0, 2),
-                          ),
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            "assets/images/excel icon.png",
-                            scale: 4.5,
-                            color: const Color(0xff238D3E),
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: "Download",
-                            fontSize: width / 108,
-                            fontweight: wt500,
-                            color: const Color(0xff238D3E),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -1617,6 +1596,20 @@ class StatusSummaryBar extends StatelessWidget {
   Map<String, dynamic> _getCountsForCategory(
       String category, CustomerCareWebMainProvider provider) {
     switch (category) {
+      case 'All':
+        return {
+          'completed': provider.allActivities_ResolvedCount,
+          'completedLabel': 'Resolved',
+          'attending': provider.allActivities_ActiveCount,
+          'showAttending': true,                            // NEW CUSTOMER ACTIVE
+          'pending': provider.allActivities_PendingCount,
+          'requested': provider.allActivities_RequestedCount,
+          'rescheduled': provider.allActivities_RescheduledCount,
+          'cancelled': provider.allActivities_CancelledCount,
+          'onVacation': provider.allActivities_VacationCount,
+          'showCancelled': true,
+          'showRescheduled': true,
+        };
       case 'Tickets Raised':
         return {
           'completed': provider.ticketRaised_ResolvedCount,
@@ -1845,6 +1838,8 @@ class TaskListItem extends StatelessWidget {
   String getActivityType(String type) {
     String activityType = '';
     switch (type) {
+      case 'ALL':
+        activityType = 'All';
       case 'TICKET':
         activityType = 'Tickets Raised';
         break;
@@ -1884,6 +1879,8 @@ class TaskListItem extends StatelessWidget {
 
   Color getColorForCallType(String callType) {
     switch (callType.toUpperCase()) {
+      case 'ALL':
+        return Colors.blue[700]!;
       case 'PHONEORDER':
         return Colors.blue[700]!;
       case 'TICKET':
@@ -1910,7 +1907,9 @@ class TaskListItem extends StatelessWidget {
 
   String getIconForCallType(String callType) {
     switch (callType.toUpperCase()) {
-      case 'PHONEORDER':
+      case 'ALL':
+        return 'assets/icons/all.png';
+        case 'PHONEORDER':
         return 'assets/icons/phoneoRDERbLACKcOLOR.png';
       case 'TICKET':
         return 'assets/icons/ticketRaisedWhite.png';
@@ -2274,6 +2273,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
   String getActivityType(String type) {
     String activityType = '';
     switch (type) {
+      case 'ALL':
+        activityType = 'All';
+        break;
       case 'TICKET':
         activityType = 'Tickets Raised';
         break;
@@ -2450,19 +2452,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    // Row(
-                                    //   children: [
-                                    //     const Icon(Icons.person_outline,color: black5454,size: 14,),
-                                    //     Text(
-                                    //       task.customerName.isNotEmpty ? task.customerName : "N/A",
-                                    //       style: GoogleFonts.poppins(
-                                    //         color:black5454,
-                                    //         fontWeight: FontWeight.w400,
-                                    //         fontSize: 12,
-                                    //       ),
-                                    //     ),
-                                    //   ],
-                                    // ),
 
                                     Row(
                                       children: [
