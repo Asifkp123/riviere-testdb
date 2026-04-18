@@ -3915,6 +3915,7 @@ finish(context);
 
 
   Future<void> changeCallingStatus(String currentStatus, String docId) async {
+    print("Document ID for Ticket Raised: $docId");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     String userName = prefs.getString('user_name') ?? 'Unknown';
@@ -3951,6 +3952,8 @@ finish(context);
       ticketData.addAll({
         "CALLED_BY": userName,
         "CALLED_BY_ID": userID,
+        "COMPLETED_BY_NAME": userName,
+        "COMPLETED_BY_ID": userID,
         "CALLED_DATE": dateFormatter.format(now),
         "CALLED_TIME": timeFormatter.format(now),
         "CALL_TYPE_STATUS": "COMPLETED",
@@ -3959,6 +3962,7 @@ finish(context);
         "COMPLETED_BY_DATE": DateTime.now(),
         "COMPLETED_BY_NAME": userName,
         "COMPLETED_BY_ID": userID,
+
         "CALL_TYPE_STATUS": "COMPLETED",
         "STATUS": "COMPLETED",
       });
@@ -4016,6 +4020,7 @@ finish(context);
     }
   }
   Future<void> changeCallingStatusForOtherCall(String newStatus, String docId,BuildContext context) async {
+    print("Document ID for Other Call: $docId");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     String userName = prefs.getString('user_name') ?? 'Unknown';
@@ -4084,6 +4089,8 @@ finish(context);
       ticketData.addAll({
         "CALLED_BY": userName,
         "CALLED_BY_ID": userID,
+        "COMPLETED_BY_NAME": userName,
+        "COMPLETED_BY_ID": userID,
         "CALLED_DATE": dateFormatter.format(now),
         "CALLED_TIME": timeFormatter.format(now),
         "ATTENDED_BY": null,
@@ -4117,6 +4124,7 @@ finish(context);
     }
   }
   Future<void> changeCallingStatusForNewCustomer(String newStatus, String docId,BuildContext context) async {
+    print("Document ID for New Customer: $docId");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     String userName = prefs.getString('user_name') ?? 'Unknown';
@@ -4205,6 +4213,7 @@ finish(context);
     }
   }
   Future<void> changeCallingStatusForServiceRequest(String newStatus, String docId,BuildContext context) async {
+    print("Document ID for Service Request: $docId");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     String userName = prefs.getString('user_name') ?? 'Unknown';
@@ -4295,6 +4304,7 @@ finish(context);
     }
   }
   Future<void> changeCallingStatusForShiftLocation(String newStatus, String docId,BuildContext context) async {
+    print("Document ID for Shift Location: $docId");
     final prefs = await SharedPreferences.getInstance();
     String userID = prefs.getString('id') ?? 'Unknown';
     String userName = prefs.getString('user_name') ?? 'Unknown';
@@ -4385,6 +4395,7 @@ finish(context);
     }
   }
   Future<void> changeCallingStatusCancelledOrder(String newStatus, String docId) async {
+    print("Document ID for Cancelled/Rescheduled Order: $docId");
     // Retrieve forwarded user details from SharedPreferences
     final prefs = await SharedPreferences.getInstance();
     String calledByID = prefs.getString('id') ?? 'Unknown';
@@ -4430,6 +4441,7 @@ finish(context);
       // Set fields when status is Completed
       ticketData["COMPLETED_BY_NAME"] = calledBYName;
       ticketData["COMPLETED_BY_ID"] = calledByID;
+
       ticketData["COMPLETED_TIME"] = hour12Format.format(DateTime.now().toLocal());
       ticketData["COMPLETED_DATE"] = outputDateFormat.format(DateTime.now().toLocal());
       // ticketData["COMPLAINT_BRIEF"] = cancelledAlertCT.text;
