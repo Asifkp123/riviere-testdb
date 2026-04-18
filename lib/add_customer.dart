@@ -27,22 +27,62 @@ class MobileNumberProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-
-  Set<int> get selectedWhatsAppIndexes => Set.unmodifiable(_selectedWhatsAppIndexes);
+  Set<int> get selectedWhatsAppIndexes =>
+      Set.unmodifiable(_selectedWhatsAppIndexes);
   String? get manualWhatsappNumber => _manualWhatsappNumber;
   String? get lastSelectedWhatsappNumber => _lastSelectedWhatsappNumber;
+
+  // void addMobileNumber(String number) {
+  //   print("enter add mobile number $number");
+  //   print("_mobileNumbers $_mobileNumbers");
+  //   if(_mobileNumbers.contains(number) && _mobileNumbers.length ==1 && !mobilenumer1){
+  //     print("removing mobile");
+  //     _mobileNumbers.remove(number);
+  //   }
+  //   if (number.length == 10 && !_mobileNumbers.contains(number) && _mobileNumbers.length < 4) {
+  //     _mobileNumbers.add(number);
+
+  //     // Update corresponding bool based on count
+  //     switch (_mobileNumbers.length) {
+  //       case 1:
+  //         mobilenumer1 = true;
+  //         mobile1Controller.text = number;
+  //         break;
+  //       case 2:
+  //         mobilenumer2 = true;
+  //         mobile2Controller.text = number;
+  //         break;
+  //       case 3:
+  //         mobilenumer3 = true;
+  //         mobile3Controller.text = number;
+  //         break;
+  //       case 4:
+  //         mobilenumer4 = true;
+  //         break;
+  //     }
+
+  //     notifyListeners();
+  //   }
+  // }
 
   void addMobileNumber(String number) {
     print("enter add mobile number $number");
     print("_mobileNumbers $_mobileNumbers");
-    if(_mobileNumbers.contains(number) && _mobileNumbers.length ==1 && !mobilenumer1){
+
+    if (_mobileNumbers.contains(number) &&
+        _mobileNumbers.length == 1 &&
+        !mobilenumer1) {
       print("removing mobile");
       _mobileNumbers.remove(number);
     }
-    if (number.length == 10 && !_mobileNumbers.contains(number) && _mobileNumbers.length < 4) {
+
+    // ✅ FIX: changed 10 to 13
+    if (number.length <= 13 &&
+        number.isNotEmpty &&
+        !_mobileNumbers.contains(number) &&
+        _mobileNumbers.length < 4) {
       _mobileNumbers.add(number);
 
-      // Update corresponding bool based on count
       switch (_mobileNumbers.length) {
         case 1:
           mobilenumer1 = true;
@@ -60,7 +100,6 @@ class MobileNumberProvider extends ChangeNotifier {
           mobilenumer4 = true;
           break;
       }
-
       notifyListeners();
     }
   }
@@ -98,8 +137,6 @@ class MobileNumberProvider extends ChangeNotifier {
   //   }
   // }
 
-
-
   int? _selectedIndex;
 
   int? get selectedIndex => _selectedIndex;
@@ -112,6 +149,7 @@ class MobileNumberProvider extends ChangeNotifier {
     _lastSelectedWhatsappNumber = primaryNumber;
     notifyListeners();
   }
+
   void setIsPrimaryWhatsapp(bool value) {
     _isPrimaryWhatsapp = value;
     notifyListeners();
@@ -127,15 +165,14 @@ class MobileNumberProvider extends ChangeNotifier {
     print("oooooooooooooooooop $_selectedWhatsAppIndexes");
 
     // if (_selectedWhatsAppIndexes.isEmpty) {
-      _selectedIndex = index;
-      _manualWhatsappNumber = null;
+    _selectedIndex = index;
+    _manualWhatsappNumber = null;
     _isPrimaryWhatsapp = true;
-      _selectedWhatsAppIndexes.clear();
-      _selectedWhatsAppIndexes.add(index);
-      _lastSelectedWhatsappNumber = _mobileNumbers[index];
-      notifyListeners();
+    _selectedWhatsAppIndexes.clear();
+    _selectedWhatsAppIndexes.add(index);
+    _lastSelectedWhatsappNumber = _mobileNumbers[index];
+    notifyListeners();
     // }
-
   }
 
   void unselectWhatsAppIndex(int index) {
@@ -149,18 +186,30 @@ class MobileNumberProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  // void setManualWhatsApp(String number) {
+  //   print("fdfdfdfdddddfddff $number");
+  //   if (!_mobileNumbers.contains(number) && number.length == 10) {
+  //     _selectedWhatsAppIndexes.clear();
+  //     _manualWhatsappNumber = number;
+  //     print("fdfdfdfdddddfddff $_manualWhatsappNumber");
+  //     _lastSelectedWhatsappNumber = null;
+  //     notifyListeners();
+  //   }
+  // }
+
   void setManualWhatsApp(String number) {
-    print("fdfdfdfdddddfddff $number");
-    if (!_mobileNumbers.contains(number) && number.length == 10) {
+    if (!_mobileNumbers.contains(number) &&
+        number.length <= 13 &&
+        number.isNotEmpty) {
+      // ✅ <= 13
       _selectedWhatsAppIndexes.clear();
       _manualWhatsappNumber = number;
-      print("fdfdfdfdddddfddff $_manualWhatsappNumber");
       _lastSelectedWhatsappNumber = null;
       notifyListeners();
     }
   }
 
-  setSingleWhatsappNo(String number){
+  setSingleWhatsappNo(String number) {
     _manualWhatsappNumber = number;
     notifyListeners();
   }
@@ -172,33 +221,46 @@ class MobileNumberProvider extends ChangeNotifier {
 
   void clearAll() {
     _isPrimaryWhatsapp = false;
-     mobilenumer1 = false;
-     mobilenumer2 = false;
-     mobilenumer3 = false;
-     mobilenumer4 = false;
+    mobilenumer1 = false;
+    mobilenumer2 = false;
+    mobilenumer3 = false;
+    mobilenumer4 = false;
     _mobileNumbers.clear();
-     mobileController.clear();
-     mobile1Controller.clear();
-     mobile2Controller.clear();
-     mobile3Controller.clear();
+    mobileController.clear();
+    mobile1Controller.clear();
+    mobile2Controller.clear();
+    mobile3Controller.clear();
     _selectedWhatsAppIndexes.clear();
     _manualWhatsappNumber = null;
     _lastSelectedWhatsappNumber = null;
-     _selectedIndex = null;
+    _selectedIndex = null;
     notifyListeners();
   }
 
-  void changeMobileNumber(String index, String number){
-    switch(index){
-      case '0' : _mobileNumbers[0] == number;
-      break;
-      case '1' : _mobileNumbers[1] == number;
-      break;
-      case '2' : _mobileNumbers[2] == number;
-      break;
+  // void changeMobileNumber(String index, String number){
+  //   switch(index){
+  //     case '0' : _mobileNumbers[0] == number;
+  //     break;
+  //     case '1' : _mobileNumbers[1] == number;
+  //     break;
+  //     case '2' : _mobileNumbers[2] == number;
+  //     break;
+  //   }
+  //   notifyListeners();
+  // }
+
+  void changeMobileNumber(String index, String number) {
+    switch (index) {
+      case '0':
+        _mobileNumbers[0] = number;
+        break; // ✅ = not ==
+      case '1':
+        _mobileNumbers[1] = number;
+        break;
+      case '2':
+        _mobileNumbers[2] = number;
+        break;
     }
     notifyListeners();
   }
-
-
 }

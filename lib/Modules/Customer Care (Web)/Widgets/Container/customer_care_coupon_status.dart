@@ -34,7 +34,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
           ),
           content: Container(
             width: 500,
-            // height: MediaQuery.of(context).size.height * 0.7, // Responsive height
+            // height: MediaQuery.of(context).size.height * 0.7, //  Responsive height
             height: 250, // Responsive height
             child: FutureBuilder(
               future: Future.delayed(const Duration(milliseconds: 100)), // Short delay for loader visibility
@@ -45,7 +45,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                   );
                 }
                 
-                if (allEntries.isEmpty) {
+              if (allEntries.isEmpty) {
                   return Center(
                     child: Text(
                       "No coupons found",
@@ -225,7 +225,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                             color: const Color(0xff3F9DFF),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(width: 4),
 
                         const Icon(Icons.arrow_forward_ios, color: Color(0xff3F9DFF), size: 14),
                       ],

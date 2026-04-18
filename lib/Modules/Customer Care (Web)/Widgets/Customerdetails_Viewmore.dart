@@ -1651,7 +1651,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                                 const Icon(Icons.copy, size: 12, color: blue3F9D),
                                 const SizedBox(width: 2),
                                 Text_Widget(
-                                  text: "Copy",
+                                  text: "Copy profile",
                                   fontSize: font11,
                                   fontweight: wt500,
                                   color: blue3F9D,

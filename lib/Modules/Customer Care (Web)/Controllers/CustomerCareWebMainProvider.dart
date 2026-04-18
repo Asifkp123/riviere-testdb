@@ -128,6 +128,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // customer message controller...........
 //   TextEditingController f = TextEditingController();
   TextEditingController tempCustomerMessageController = TextEditingController();
+  TextEditingController tempRemarkController = TextEditingController();
+  bool remarkSavedBool = false;
+
+  void setRemarkSavedBool(bool val) {
+    remarkSavedBool = val;
+    notifyListeners();
+  }
+
+
+
 
   final CustomerFormData customerFormData = CustomerFormData();
 
@@ -490,7 +500,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // carePro.fetchActivityRegions();
         carePro.fetchTicketCounts();
         carePro.fetchInitalActivities("ALL");
-        carePro.fetchAllActivitiesTicketRaisedCount();
+        carePro.fetchAllActivitiesCount();
       }, // Replace with actual function
     },
     {
@@ -1567,6 +1577,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController designationController = TextEditingController();
   TextEditingController authorityNumberController = TextEditingController();
   bool isCreditCustomer = false;
+  bool isBachelor = false;
+  bool isExistingCustomer = false;
+  bool isPetBottleCustomer = false;
+  bool isSameAsMobile = false;
+  String? customerVatType = 'INCLUDING'; // Default value
+  TextEditingController trnNumberController = TextEditingController();
+  TextEditingController enquiryCustomerFOCBottleCt = TextEditingController();
+  TextEditingController enquiryCustomerStaffPhoneCt = TextEditingController();
+  TextEditingController enquiryCustomerCurrentSupplierIdCt =
+      TextEditingController();
+  double? enquiryBuildingLocationLatitude;
+  double? enquiryBuildingLocationLongitude;
+  DateTime? enquiryFollowUpDate;
+
   toggleCreditCustomer(bool value) {
     isCreditCustomer = value;
     // Initialize payment mode and term with default values when credit customer is enabled
@@ -1576,6 +1600,42 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (value && selectedPaymentTerm == null) {
       selectedPaymentTerm = paymentTermOptions.first;
     }
+    notifyListeners();
+  }
+
+  void toggleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+
+  void toggleExistingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+
+  void togglePetBottleCustomer(bool value) {
+    isPetBottleCustomer = value;
+    notifyListeners();
+  }
+
+  void toggleSameAsMobile(bool value) {
+    isSameAsMobile = value;
+    notifyListeners();
+  }
+
+  void setCustomerVatType(String? type) {
+    customerVatType = type;
+    notifyListeners();
+  }
+
+  void setEnquiryFollowUpDate(DateTime? date) {
+    enquiryFollowUpDate = date;
+    notifyListeners();
+  }
+
+  void setEnquiryBuildingLocation(double latitude, double longitude) {
+    enquiryBuildingLocationLatitude = latitude;
+    enquiryBuildingLocationLongitude = longitude;
     notifyListeners();
   }
 
@@ -2122,6 +2182,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     customerNameController.clear();
     noOfDispenserController.clear();
     remarkController.clear();
+    tempRemarkController.clear();
+    remarkSavedBool = false;
+
     weeklyConsumptionController.clear();
     previousAmountController.clear();
     whatsAppNumberController.clear();
@@ -4064,23 +4127,66 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
+      map["NAME_SEARCH"] = customerNameController.text.trim().toLowerCase();
       // String mainNumber = mobileNumberController.text.trim();
       String mainNumber = customerMobileNumbers.isNotEmpty
           ? customerMobileNumbers[0]
           : mobileNumberController.text.trim();
       print("main number......... $mainNumber");
+      print("customerMobileNumbers: $customerMobileNumbers");
+      print("whatsappNumbers: $whatsappNumbers");
+      print("isSameAsMobile: $isSameAsMobile");
+      print("previousAmountController: ${previousAmountController.text}");
+
+      // Ensure we always have at least one phone number
+      if (customerMobileNumbers.isEmpty &&
+          mobileNumberController.text.trim().isNotEmpty) {
+        customerMobileNumbers = [mobileNumberController.text.trim()];
+      }
+
+      // Ensure we always have at least one whatsapp number
+      if (whatsappNumbers.isEmpty) {
+        if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
+          whatsappNumbers = [customerMobileNumbers[0]];
+        } else if (whatsAppNumberController.text.trim().isNotEmpty) {
+          whatsappNumbers = [whatsAppNumberController.text.trim()];
+        } else if (customerMobileNumbers.isNotEmpty) {
+          whatsappNumbers = [customerMobileNumbers[0]];
+        }
+      }
+
+      print("Final customerMobileNumbers: $customerMobileNumbers");
+      print("Final whatsappNumbers: $whatsappNumbers");
+
       map["CUSTOMER_PHONE"] =
           customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
       map["CUSTOMER_WHATSAP"] =
           whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
+      map["WHATSAPP_NUMBER"] = isSameAsMobile
+          ? (customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "")
+          : (whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : "");
       map["EMAIL_ID"] = emailController.text.trim();
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
       map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";?? "Unknown";
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      map["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
+      map["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      map["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+      map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      map["APPROVED_CREDIT_CUSTOMER"] = "NO";
+      if (isCreditCustomer) {
+        map["CREDIT_CUSTOMER_STATUS"] = "PENDING";
+        map["HEAD_CASHIER_APPROVAL"] = "PENDING";
+      }
+      map["SAME_AS_MOBILE"] = isSameAsMobile;
+      map["CUSTOMER_TAX_CATEGORY"] = customerVatType ?? "";
+      map["TRN_NUMBER"] = trnNumberController?.text.trim() ?? "";
+      map["VACATION_STATUS"] = "NO";
+      map["FOLLOWUP_STATUS"] = "NOT_VIEWED";
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
@@ -4098,10 +4204,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["BUILDING_NAME"] = _selectedBuildingName ?? "";
       map["BUILDING_NAME_LOWERCASE"] =
           _selectedBuildingName?.toLowerCase() ?? "";
+      map["BUILDING_NAME_SEARCH"] = _selectedBuildingName?.toLowerCase() ?? "";
       map["BUILDING_NUMBER"] = buildingNumber.isEmpty ? "0" : buildingNumber;
       map["BUILDING_ID"] = buildingId ?? "";
-      map["FLOOR"] = floorController.text.trim();
-      map["ROOM_NUMBER"] = roomController.text.trim();
+      map["SECTION"] = sectionNo ?? "";
+      map["FLOOR"] = floorController.text.trim().toUpperCase();
+      map["ROOM_NUMBER"] = roomController.text.trim().toUpperCase();
       map["DND_STATUS"] = isDoNotDisturb ?? false;
       map["URGENT_ORDER"] = isUrgent ?? false;
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
@@ -4117,16 +4225,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_STAFF_NAME"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentName).toList()
           : selectedExecutive.map((a) => a.agentName).toList();
+      map["LATITUDE"] = enquiryBuildingLocationLatitude ?? "";
+      map["LONGITUDE"] = enquiryBuildingLocationLongitude ?? "";
+      map["CURRENT_SUPPLIER_ID"] =
+          enquiryCustomerCurrentSupplierIdCt?.text ?? "";
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
+      map["DELIVERY_DAY"] = selectedDeliveryDays;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text.trim();
       map["BUILDING_LOCATION_LOWERCASE"] =
           customerBuildingLocation.text.trim().toLowerCase();
       String customerCategory = selectedCustomerType ?? "Unknown";
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+      map["FOLLOW_UP_DATE"] = enquiryFollowUpDate ?? DateTime.now();
+      map["FOLLOW_UP_DATE_MILLIS"] =
+          (enquiryFollowUpDate ?? DateTime.now()).millisecondsSinceEpoch;
       // Corporate and credit-related fields
       final bool isCorporate = customerCategory == "Corporate Customer" ||
           customerCategory == "Corporate" ||
@@ -4134,8 +4250,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       if (isCorporate) {
         map["AUTHORITY_NAME"] = authorityNameController.text.trim();
-        map["AUTHORITY_NUMBER"] = authorityNumberController.text.trim();
         map["DESIGNATION"] = designationController.text.trim();
+        map["STAFF_PHONE"] = enquiryCustomerStaffPhoneCt?.text.trim() ?? "";
         if (isCreditCustomer) {
           map["CREDIT_LIMIT"] = creditLimitController.text.trim();
           // Set default values if not explicitly selected
@@ -4148,10 +4264,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           print(
               "   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         }
+      } else if (customerCategory == "Shop") {
+        map["AUTHORITY_NAME"] = authorityNameController.text.trim();
+        map["DESIGNATION"] = designationController.text.trim();
+        map["STAFF_PHONE"] = enquiryCustomerStaffPhoneCt?.text.trim() ?? "";
+      } else if (customerCategory == "Watchman") {
+        map["NUMBER_OF_FOC_BOTTLES"] =
+            int.tryParse(enquiryCustomerFOCBottleCt?.text.trim() ?? "0") ?? 0;
       }
       map["CALLED_STATUS"] = "Pending";
       map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
       map["remark"] = remarkController.text.trim();
+      map["ENQUIRY_DATE"] = DateTime.now();
+      map["ENQUIRY_STATUS"] = "SAVED";
+      map["ENQUIRY_ID"] = id;
+      map["CUSTOMER_ID"] = id;
+      map["ADDED_DATE"] = DateTime.now();
+      map["ADDED_BY_ID"] = prefs.getString('userId') ?? "";
+      map["ADDED_BY_PHONE"] = prefs.getString('phoneNumber') ?? "";
+      map["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+      map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
 
       print("convertttt");
       // Convert selected products to Firestore-compatible map
@@ -4286,10 +4418,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_WEEKLY_CONSUMPTION"] =
             int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
-        map["CURRENT_WEEKLY_CONSUMPTION"] =
-            int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
-        map["CURRENT_PRICE"] = previousAmountController.text.trim();
+        // Save CURRENT_PRICE same as addEnquiry function - as a number
+        map["CURRENT_PRICE"] = previousAmountController.text.trim().isNotEmpty
+            ? double.parse(previousAmountController.text.trim())
+            : 0;
+        map["CUSTOMER_PRICE"] =
+            int.tryParse(previousAmountController.text.trim()) ?? 0;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim().isEmpty
             ? '-'
             : currentSupplierController.text.trim();
@@ -4311,6 +4446,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             'CATEGORY': product.productCategory ?? '',
           };
         }
+
+        // Add Pet Bottle Products to PRODUCTS map (NEW CUSTOMER)
+        print("🔴🔴🔴 CHECKING PET BOTTLE PRODUCTS (NEW CUSTOMER) 🔴🔴🔴");
+        print("🔴 isPetBottleCustomer: $isPetBottleCustomer");
+
+        if (isPetBottleCustomer) {
+          final salesPro =
+              Provider.of<SalesExecutiveProvider>(context, listen: false);
+          print(
+              "🔵 salesPro.petBottleList.length: ${salesPro.petBottleList.length}");
+          print(
+              "🔵 Selected products: ${salesPro.petBottleList.where((p) => p.isSelected && p.salesCount > 0).length}");
+
+          for (var petBottle in salesPro.petBottleList
+              .where((p) => p.isSelected && p.salesCount > 0)) {
+            print(
+                "🔵 Adding product: ${petBottle.productName}, Qty: ${petBottle.salesCount}, FOC: ${petBottle.focCount}");
+            productsMap[petBottle.productName] = {
+              'PRODUCT_ID': petBottle.productId,
+              'NAME': petBottle.productName,
+              'PRICE': petBottle.price,
+              'QUANTITY': petBottle.salesCount,
+              'FOC_QUANTITY': petBottle.focCount,
+              'APPROVAL_STATUS': petBottle.approvalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.approvalStatus,
+              'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.focApprovalStatus,
+              'ORIGINAL_PRICE': petBottle.editedPrice,
+              'PLAN': petBottle.plans.isEmpty ? 'One Time' : petBottle.plans,
+              'CATEGORY': petBottle.productCategory,
+            };
+          }
+        } else {
+          print(
+              "🔴 isPetBottleCustomer is FALSE - skipping pet bottle products");
+        }
+
         map["PRODUCTS"] = productsMap;
 
         if (selectedCustomerType == "Watchman") {
@@ -4377,6 +4551,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               'REGION': selection.coupon.region,
             };
           }
+        }
+
+        // Add Pet Bottle Products to PRODUCTS map
+        print("🔴🔴🔴 CHECKING PET BOTTLE PRODUCTS 🔴🔴🔴");
+        print("🔴 isPetBottleCustomer: $isPetBottleCustomer");
+
+        if (isPetBottleCustomer) {
+          final salesPro =
+              Provider.of<SalesExecutiveProvider>(context, listen: false);
+          print("🔵 isPetBottleCustomer: $isPetBottleCustomer");
+          print(
+              "🔵 salesPro.petBottleList.length: ${salesPro.petBottleList.length}");
+          print(
+              "🔵 Selected products: ${salesPro.petBottleList.where((p) => p.isSelected && p.salesCount > 0).length}");
+
+          for (var petBottle in salesPro.petBottleList
+              .where((p) => p.isSelected && p.salesCount > 0)) {
+            print(
+                "🔵 Adding product: ${petBottle.productName}, Qty: ${petBottle.salesCount}, FOC: ${petBottle.focCount}");
+            productsMap[petBottle.productName] = {
+              'PRODUCT_ID': petBottle.productId,
+              'NAME': petBottle.productName,
+              'PRICE': petBottle.price,
+              'QUANTITY': petBottle.salesCount,
+              'FOC_QUANTITY': petBottle.focCount,
+              'APPROVAL_STATUS': petBottle.approvalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.approvalStatus,
+              'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.focApprovalStatus,
+              'ORIGINAL_PRICE': petBottle.editedPrice,
+              'PLAN': petBottle.plans.isEmpty ? 'One Time' : petBottle.plans,
+              'CATEGORY': petBottle.productCategory,
+            };
+          }
+        } else {
+          print(
+              "🔴 isPetBottleCustomer is FALSE - skipping pet bottle products");
         }
 
         map["COUPONS"] = couponsMap;
@@ -4900,6 +5113,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
 
+        // Add Pet Bottle Products to PRODUCTS map
+        print("🔴🔴🔴 CHECKING PET BOTTLE PRODUCTS 🔴🔴🔴");
+        print("🔴 isPetBottleCustomer: $isPetBottleCustomer");
+
+        if (isPetBottleCustomer) {
+          final salesPro =
+              Provider.of<SalesExecutiveProvider>(context, listen: false);
+          print("🔵 isPetBottleCustomer: $isPetBottleCustomer");
+          print(
+              "🔵 salesPro.petBottleList.length: ${salesPro.petBottleList.length}");
+          print(
+              "🔵 Selected products: ${salesPro.petBottleList.where((p) => p.isSelected && p.salesCount > 0).length}");
+
+          for (var petBottle in salesPro.petBottleList
+              .where((p) => p.isSelected && p.salesCount > 0)) {
+            print(
+                "🔵 Adding product: ${petBottle.productName}, Qty: ${petBottle.salesCount}, FOC: ${petBottle.focCount}");
+            productsMap[petBottle.productName] = {
+              'PRODUCT_ID': petBottle.productId,
+              'NAME': petBottle.productName,
+              'PRICE': petBottle.price,
+              'QUANTITY': petBottle.salesCount,
+              'FOC_QUANTITY': petBottle.focCount,
+              'APPROVAL_STATUS': petBottle.approvalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.approvalStatus,
+              'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.focApprovalStatus,
+              'ORIGINAL_PRICE': petBottle.editedPrice,
+              'PLAN': petBottle.plans.isEmpty ? 'One Time' : petBottle.plans,
+              'CATEGORY': petBottle.productCategory,
+            };
+          }
+        } else {
+          print(
+              "🔴 isPetBottleCustomer is FALSE - skipping pet bottle products");
+        }
+
         map["COUPONS"] = couponsMap;
         map["PRODUCTS"] = productsMap;
 
@@ -5240,6 +5492,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // _isDoNotDistrub = false;
     _isDoNotDisturb = 'no';
     _isUrgent = false;
+    isBachelor = false;
+    isExistingCustomer = false;
+    isPetBottleCustomer = false;
+    isSameAsMobile = false;
+    customerVatType = '';
+    enquiryFollowUpDate = null;
+    enquiryBuildingLocationLatitude = null;
+    enquiryBuildingLocationLongitude = null;
+
+    // Clear new controllers
+    trnNumberController.clear();
+    enquiryCustomerFOCBottleCt.clear();
+    enquiryCustomerStaffPhoneCt.clear();
+    enquiryCustomerCurrentSupplierIdCt.clear();
 
     // Reset dropdown selections
     _selectedPaymentMethod = "Cash";
@@ -5819,7 +6085,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'BUILDING_LOCATION_LOWERCASE'
       ],
       'CUST'
-      'OMER_CATEGORY': [
+          'OMER_CATEGORY': [
         'CUSTOMER_CATEGORY',
         'customerCategory',
         'customer_category'
@@ -6499,6 +6765,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool messageSavedBool = false;
 
+
+
   List<Map<String, dynamic>> get customerData => _customerData;
 
   // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
@@ -6762,11 +7030,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           // Default to 0 since LONGITUDE is missing
           customerStreet: data['STREET_NAME']?.toString() ?? '-',
           customerMainRoad: data['MAIN_ROAD']?.toString() ?? '-',
-          customerLocation: (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
-              ? data['BUILDING_LOCATION'].toString().trim()
-              : (data['LOCATION']?.toString().trim().isNotEmpty ?? false)
-                  ? data['LOCATION'].toString().trim()
-                  : '-',
+          customerLocation:
+              (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
+                  ? data['BUILDING_LOCATION'].toString().trim()
+                  : (data['LOCATION']?.toString().trim().isNotEmpty ?? false)
+                      ? data['LOCATION'].toString().trim()
+                      : '-',
           customerLandmark: data['LANDMARK']?.toString() ?? '-',
           customerBuildingName: data['BUILDING_NAME']?.toString() ?? '-',
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
@@ -6840,6 +7109,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         final data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetailsForExistingCustomer = data;
+        tempRemarkController.text = data["CUSTOMER_COMMON_REMARK"] ?? "";
+        remarkSavedBool = tempRemarkController.text.isNotEmpty;
 
         final customer = CustomerModel3(
           customerPhones: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
@@ -6911,6 +7182,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetailsForExistingCustomer = data;
+        tempRemarkController.text = data["CUSTOMER_COMMON_REMARK"] ?? "";
+        remarkSavedBool = tempRemarkController.text.isNotEmpty;
+
 
         print(
             "Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
@@ -6941,11 +7215,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           customerStreet: data['STREET_NAME'] ?? '-',
           customerMainRoad: data['MAIN_ROAD'] ?? '-',
-          customerLocation: (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
-              ? data['BUILDING_LOCATION'].toString().trim()
-              : (data['LOCATION']?.toString().trim().isNotEmpty ?? false)
-                  ? data['LOCATION'].toString().trim()
-                  : '-',
+          customerLocation:
+              (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
+                  ? data['BUILDING_LOCATION'].toString().trim()
+                  : (data['LOCATION']?.toString().trim().isNotEmpty ?? false)
+                      ? data['LOCATION'].toString().trim()
+                      : '-',
           customerLandmark: data['LANDMARK'] ?? '-',
           customerBuildingName: data['BUILDING_NAME'] ?? '-',
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
@@ -7975,9 +8250,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return defaultValue;
   }
 
-  TextEditingController messageController = TextEditingController();
-  TextEditingController phoneOrderAmountController = TextEditingController();
 
+
+
+
+  TextEditingController messageController = TextEditingController();
+
+
+
+
+  Future<void> addRemark(BuildContext context, String customerId) async {
+    print("Add remark started for ID: $customerId");
+    try {
+      remarkController.text = tempRemarkController.text;
+
+      String remark = remarkController.text.trim();
+      print("Remark to add: $remark");
+
+      if (remark.isEmpty) {
+        errorMessage = "Please enter a remark.";
+        notifyListeners();
+        return;
+      }
+
+      remarkSavedBool = true;
+      notifyListeners();
+      errorMessage = "Remark saved successfully.";
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      if (customerId.isNotEmpty) {
+        // Update the existing document with the new remark
+        await db
+            .collection("CUSTOMERS")
+            .doc(customerId)
+            .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(customerId)
+            .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
+
+        print("Remark Added successfully for $customerId");
+
+        await fetchCustomerDetailsForExistingCus(customerId);
+      } else {
+        print("Error: customerId is empty");
+      }
+    } catch (e) {
+      print("Error adding remark: $e");
+    }
+  }
+
+
+  TextEditingController phoneOrderAmountController = TextEditingController();
   clearCustomerMessage() {
     messageController.clear();
     tempCustomerMessageController.clear();
@@ -7986,40 +8315,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addCustomerMessage(BuildContext context) async {
-    print("Add message started");
-    try {
-      // if (customerDetails == null || searchController.text.isEmpty) {
-      //   errorMessage = "No customer selected.";
-      //   notifyListeners();
-      //   return;
-      // }
+  clearRemark() {
+    tempRemarkController.clear();
+    remarkController.clear();
+    remarkSavedBool = false;
+    notifyListeners();
+  }
 
+
+  Future<void> addCustomerMessage(BuildContext context, String customerId) async {
+    print("Add message started for ID: $customerId");
+    try {
       messageController.text = tempCustomerMessageController.text;
       customerMsgController.text = tempCustomerMessageController.text;
 
       String message = messageController.text.trim();
 
-      print(tempCustomerMessageController.text);
-      print(messageController.text);
-      print("messageController.text");
-      print("searchController.text.text");
-      print(searchController.text);
       if (message.isEmpty) {
         errorMessage = "Please enter a message.";
         notifyListeners();
         return;
       }
 
-      // Get the document reference from the query
-      var querySnapshot = await db
-          .collection("CUSTOMERS")
-          .where("PHONE", isEqualTo: searchController.text)
-          .get();
-
-      print("sdfpoouuuiyu  ${querySnapshot.docs.length}");
       messageSavedBool = true;
-      print("xczxczx $messageSavedBool");
       notifyListeners();
       errorMessage = "Message saved successfully.";
       ScaffoldMessenger.of(context).showSnackBar(
@@ -8029,28 +8347,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ),
       );
 
-      if (querySnapshot.docs.isNotEmpty) {
-        String docId = querySnapshot.docs.first.id;
-
+      if (customerId.isNotEmpty) {
         // Update the existing document with the new message
         await db
             .collection("CUSTOMERS")
-            .doc(docId)
+            .doc(customerId)
             .set({"CUSTOMER_MESSAGE": message}, SetOptions(merge: true));
         await db
             .collection("CUSTOMER_CARE_LOGS")
-            .doc(docId)
+            .doc(customerId)
             .set({"CUSTOMER_MESSAGE": message}, SetOptions(merge: true));
 
         print("Customer Message Added: $message");
-        // Clear the message field after successful update
-
-        // Refresh customer details to show updated data
-        // await fetchCustomerDetails(searchController.text);
-        await fetchCustomerDetailsNewStructure(searchController.text, context);
-
-        // Optional: Show success message
-        errorMessage = "Message saved successfully.";
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
@@ -8589,26 +8897,57 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     activityCurrentPageIndex = 0;
 
     isLoadingFetchActivity = true;
-    notifyListeners(); // 🔄 show loader
+    notifyListeners();
 
     final baseCollection = db.collection("CUSTOMER_CARE_LOGS");
 
     try {
-      // 🔹 Build collectionRef (for count)
-      dynamic collectionRef;
-      if (callType == "Pending" || callType == "") {
-        collectionRef = baseCollection;
-      } else if (callType == "MARK VACATION") {
-        collectionRef = baseCollection
-            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
-      } else {
-        collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
-      }
-
       // 🔹 Build main query
       dynamic query;
-      if(callType != "ALL") {
+
+      if (callType == "ALL") {
+        // ⚠️ Firestore can't do OR queries directly for pagination
+        // Fetch both separately and merge
+        final nonVacationQuery = await baseCollection
+            .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
+            .orderBy("CALL_TYPE") // required when using isNotEqualTo
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize)
+            .get();
+
+        final onVacationQuery = await baseCollection
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize)
+            .get();
+
+        // Merge + sort by CREATED_AT descending + limit to page size
+        final mergedDocs = [
+          ...nonVacationQuery.docs,
+          ...onVacationQuery.docs,
+        ]..sort((a, b) {
+          final aTime = a["CREATED_AT"];
+          final bTime = b["CREATED_AT"];
+          return bTime.compareTo(aTime); // descending
+        });
+
+        final pagedDocs = mergedDocs.take(activityPageSize).toList();
+
+        if (pagedDocs.isNotEmpty) {
+          activityPages = [pagedDocs];
+          activityCurrentPageIndex = 0;
+          activityLastDocument = pagedDocs.last;
+          processFetchedActivities(pagedDocs);
+          print("Fetched ${pagedDocs.length} documents");
+        } else {
+          activityList.clear();
+          filterActivityList.clear();
+          print("No documents found for CALL_TYPE: $callType");
+        }
+
+      } else {
+        // 🔹 Single query for all other call types
         if (callType == "Pending" || callType == "") {
           query = baseCollection
               .orderBy("CREATED_AT", descending: true)
@@ -8625,67 +8964,190 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .orderBy("CREATED_AT", descending: true)
               .limit(activityPageSize);
         }
-      }
-      else{
+      } else {
         query = baseCollection
             .orderBy("CREATED_AT", descending: true)
             .limit(activityPageSize);
       }
 
-      // 🚀 Fetch MAIN DATA FIRST (blocking)
-      final value = await query.get();
+        final value = await query.get();
 
-      if (value.docs.isNotEmpty) {
-        activityPages = [value.docs];
-        activityCurrentPageIndex = 0;
-        activityLastDocument = value.docs.last;
-
-        processFetchedActivities(value.docs);
-
-        print("Fetched ${value.docs.length} documents");
-      } else {
-        activityList.clear();
-        filterActivityList.clear();
-        print("No documents found for CALL_TYPE: $callType");
+        if (value.docs.isNotEmpty) {
+          activityPages = [value.docs];
+          activityCurrentPageIndex = 0;
+          activityLastDocument = value.docs.last;
+          processFetchedActivities(value.docs);
+          print("Fetched ${value.docs.length} documents");
+        } else {
+          activityList.clear();
+          filterActivityList.clear();
+          print("No documents found for CALL_TYPE: $callType");
+        }
       }
+
     } catch (e) {
       print("Unable to fetch the activities: $e");
     } finally {
-      // ✅ STOP LOADING IMMEDIATELY AFTER DATA FETCH
       isLoadingFetchActivity = false;
       notifyListeners();
     }
 
-    // 🟢 RUN COUNT AFTER LOADER STOPS (true background)
     _fetchActivityCountInBackground(callType, baseCollection);
   }
+
+  // Future<void> fetchInitalActivities(String callType) async {
+  //   print("Activity fetch started for call type: $callType");
+  //
+  //   activityPages.clear();
+  //   activityList.clear();
+  //   filterActivityList.clear();
+  //   activityCurrentPageIndex = 0;
+  //
+  //   isLoadingFetchActivity = true;
+  //   notifyListeners(); // 🔄 show loader
+  //
+  //   final baseCollection = db.collection("CUSTOMER_CARE_LOGS");
+  //
+  //   try {
+  //     // 🔹 Build collectionRef (for count)
+  //     dynamic collectionRef;
+  //     if (callType == "Pending" || callType == "") {
+  //       collectionRef = baseCollection;
+  //     } else if (callType == "MARK VACATION") {
+  //       collectionRef = baseCollection
+  //           .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+  //           .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+  //     } else {
+  //       collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
+  //     }
+  //
+  //     // 🔹 Build main query
+  //     dynamic query;
+  //     if(callType != "ALL") {
+  //       if (callType == "Pending" || callType == "") {
+  //         query = baseCollection
+  //             .orderBy("CREATED_AT", descending: true)
+  //             .limit(activityPageSize);
+  //       } else if (callType == "MARK VACATION") {
+  //         query = baseCollection
+  //             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+  //             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+  //             .orderBy("CREATED_AT", descending: true)
+  //             .limit(activityPageSize);
+  //       } else {
+  //         print(callType+'dhfvghvghf');
+  //         query = baseCollection
+  //             .where("CALL_TYPE", isEqualTo: callType)
+  //             .orderBy("CREATED_AT", descending: true)
+  //             .limit(activityPageSize);
+  //       }
+  //     }
+  //     else{
+  //       query = baseCollection
+  //           .orderBy("CREATED_AT", descending: true)
+  //           .limit(activityPageSize);
+  //     }
+  //
+  //     // 🚀 Fetch MAIN DATA FIRST (blocking)
+  //     final value = await query.get();
+  //
+  //     if (value.docs.isNotEmpty) {
+  //       activityPages = [value.docs];
+  //       activityCurrentPageIndex = 0;
+  //       activityLastDocument = value.docs.last;
+  //
+  //       processFetchedActivities(value.docs);
+  //
+  //       print("Fetched ${value.docs.length} documents");
+  //     } else {
+  //       activityList.clear();
+  //       filterActivityList.clear();
+  //       print("No documents found for CALL_TYPE: $callType");
+  //     }
+  //   } catch (e) {
+  //     print("Unable to fetch the activities: $e");
+  //   } finally {
+  //     // ✅ STOP LOADING IMMEDIATELY AFTER DATA FETCH
+  //     isLoadingFetchActivity = false;
+  //     notifyListeners();
+  //   }
+  //
+  //   // 🟢 RUN COUNT AFTER LOADER STOPS (true background)
+  //   _fetchActivityCountInBackground(callType, baseCollection);
+  // }
 
   void _fetchActivityCountInBackground(
       String callType, CollectionReference baseCollection) async {
     try {
       dynamic collectionRef;
 
-      if (callType == "Pending" || callType == "") {
-        collectionRef = baseCollection;
-      } else if (callType == "MARK VACATION") {
-        collectionRef = baseCollection
+      if (callType == "ALL") {
+        // Query 1: All non-MARK VACATION docs
+        final nonVacationSnapshot = await baseCollection
+            .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
+            .count()
+            .get();
+
+        // Query 2: MARK VACATION docs that ARE on vacation
+        final onVacationSnapshot = await baseCollection
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+            .count()
+            .get();
+
+        // Combine both counts
+        activityDocCount = (nonVacationSnapshot.count ?? 0) + (onVacationSnapshot.count ?? 0);
       } else {
-        collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
+        if (callType == "Pending" || callType == "") {
+          collectionRef = baseCollection;
+        } else if (callType == "MARK VACATION") {
+          collectionRef = baseCollection
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+        } else {
+          collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
+        }
+
+        final snapshot = await collectionRef.count().get();
+        activityDocCount = snapshot.count ?? 0;
       }
 
-      final snapshot = await collectionRef.count().get();
-      activityDocCount = snapshot.count ?? 0;
-
-      notifyListeners(); // 🔄 update only count UI
+      notifyListeners();
     } catch (e) {
       print("Count error: $e");
     }
   }
 
+  // void _fetchActivityCountInBackground(
+  //     String callType, CollectionReference baseCollection) async {
+  //   try {
+  //     dynamic collectionRef;
+  //       if (callType == "Pending" || callType == "") {
+  //         collectionRef = baseCollection;
+  //       } else if (callType == "MARK VACATION") {
+  //         collectionRef = baseCollection
+  //             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+  //             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+  //       } else {
+  //         collectionRef =
+  //             baseCollection.where("CALL_TYPE", isEqualTo: callType);
+  //       }
+  //
+  //
+  //     final snapshot = await collectionRef.count().get();
+  //     activityDocCount = snapshot.count ?? 0;
+  //
+  //     notifyListeners(); // 🔄 update only count UI
+  //   } catch (e) {
+  //     print("Count error: $e");
+  //   }
+  // }
+
   void fetchInitalActivitySearch(String type) {
-    if (type == "Phone Orders") {
+    if (type == "All") {
+      type = "ALL";
+    }
+    else if (type == "Phone Orders") {
       type = "PHONEORDER";
     } else if (type == "Tickets Raised") {
       type = "TICKET";
@@ -8696,7 +9158,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else if (type == "Service Request") {
       type = "SERVICE_REQUEST";
     } else if (type == "New Customer") {
-      type = "NEW_CUSTOMER";
+      type = "NEW CUSTOMER";
     } else if (type == "New Connection") {
       type = "NEW_CONNECTION";
     } else if (type == "Other") {
@@ -8724,12 +9186,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       var baseQuery;
-      if (callType == "Pending") {
+      if(callType != "ALL") {
+        if (callType == "Pending") {
+          baseQuery = db.collection("CUSTOMER_CARE_LOGS");
+        } else {
+          baseQuery = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: callType);
+        }
+      }
+      else{
         baseQuery = db.collection("CUSTOMER_CARE_LOGS");
-      } else {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: callType);
       }
 
       if (activitySearchController.text.isNotEmpty) {
@@ -8923,8 +9390,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void resetAndFetchActivities(String type) {
     if (type == "All") {
       type = "ALL";
-    }
-    else if (type == "Phone Orders") {
+    } else if (type == "Phone Orders") {
       type = "PHONEORDER";
     } else if (type == "Tickets Raised") {
       type = "TICKET";
@@ -8935,7 +9401,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else if (type == "Service Request") {
       type = "SERVICE_REQUEST";
     } else if (type == "New Customer") {
-      type = "NEW_CUSTOMER";
+      type = "NEW CUSTOMER";
     } else if (type == "New Connection") {
       type = "NEW_CONNECTION";
     } else if (type == "Other") {
@@ -9017,7 +9483,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           db.collection("CUSTOMER_CARE_LOGS");
 
       // Apply call type filter
-      if(callType != "ALL") {
+      if (callType != "ALL") {
         if (callType == "Pending") {
           // No additional filter for pending
         } else if (callType == "MARK VACATION") {
@@ -10410,55 +10876,56 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
           }
         }
+
         // Add to activity list
         activityList.add(ActivityModel(
           startSerialNumber + i,
           // Correct serial number calculation
           doc.id,
-          map["CALL_TYPE"] ?? "-",
-          map["COMPLAINT_BRIEF"] ?? "-",
+          map["CALL_TYPE"] ?.toString() ?? "-",
+          map["COMPLAINT_BRIEF"] ?.toString() ?? "-",
           createdAt,
           map["CUSTOMER_ID"] ?? "-",
           custMessage,
-          map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_NAME"] ?.toString() ?? "-",
           map["CUSTOMER_WHATSAP"] ?? "-",
           map["CUSTOMER_PHONE_NUMBERS"] ?? [],
-          map["REGION"] ?? "-",
-          map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
+          map["REGION"]?.toString() ?? "-",
+          map["ROUTE"] ?.toString()?? map["ROUTE_NUMBER"] ?.toString() ?? "-",
           formattedDate,
           map["FORWARDED_BY_ID"] ?? "-",
           map["ADDED_BY_NAME"] ?? "-",
           map["ISSUE"] ?? "-",
           map["ROLE"] ?? "-",
           formattedTime,
-          map["BUILDING_NAME"] ?? "-",
+          map["BUILDING_NAME"] ?.toString() ?? "-",
           map["CUSTOMER_CATEGORY"] ?? "-",
           map["DELIVARY_DAY"] is List
               ? map["DELIVARY_DAY"]
               : (map["DELIVARY_DAY"] != null ? [map["DELIVARY_DAY"]] : []),
-          map["FLOOR"] ?? "-",
-          map["ROOM_NUMBER"] ?? "-",
+          map["FLOOR"] ?.toString() ?? "-",
+          map["ROOM_NUMBER"] ?.toString() ?? "-",
           formattedVacationFromDate,
           formattedVacationToDate,
           vacationTo,
-          map["ASSIGNED_TO"] ?? "-",
+          map["ASSIGNED_TO"] ?.toString() ?? "-",
           List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
           List<String>.from(map["DELIVERY_DAYS"] ?? []),
 
           map["DELIVERY_DAY"] is List
               ? map["DELIVERY_DAY"]
               : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
-          map["DSR_IN_SHIFT"] ?? "-",
-          map["LAND_MARK"] ?? "-",
+          map["DSR_IN_SHIFT"] ?.toString() ?? "-",
+          map["LAND_MARK"] ?.toString() ?? "-",
           shiftedDate,
           map["SHIFTED_BUILDING_NAME"] ?? "-",
-          map["SHIFTED_BUILDING_NUMBER"] ?? "-",
-          map["SHIFTED_FLOOR"] ?? "-",
-          map["SHIFTED_LAND_MARK"] ?? "-",
-          map["SHIFTED_ROOM_NUMBER"] ?? "-",
+          map["SHIFTED_BUILDING_NUMBER"]?.toString() ?? "-",
+          map["SHIFTED_FLOOR"] ?.toString() ?? "-",
+          map["SHIFTED_LAND_MARK"] ?.toString() ?? "-",
+          map["SHIFTED_ROOM_NUMBER"] ?.toString() ?? "-",
           map["SHIFTED_STREET_NAME"] ?? "-",
-          map["SHIFTED_REGION"] ?? "-",
-          map["SHIFTED_ROUTE"] ?? "-",
+          map["SHIFTED_REGION"] ?.toString() ?? "-",
+          map["SHIFTED_ROUTE"] ?.toString() ?? "-",
           //map["WEEKLY_CONSUMPTION"] ?? "-",
           dsrCount,
           map["LOCATION"] ?? "-",
@@ -10475,7 +10942,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               "PENDING",
           formattedNextDeliveryDate,
           imageBytes,
-          map["PAYMENT_TYPE"] ?? "-",
+          map["PAYMENT_TYPE"] is List
+              ? (map["PAYMENT_TYPE"] as List).isNotEmpty
+              ? map["PAYMENT_TYPE"][0].toString()
+              : "-"
+              : map["PAYMENT_TYPE"]?.toString() ?? "-",
           _parseToInt(map["REQUIRED_BOTTLES"]),
           map["NEW_REGION"] ?? "-",
           map["NEW_ROUTE"] ?? "-",
@@ -10549,6 +11020,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           completedBy,
           completedById,
         ));
+
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
         print("Stack trace: $stacktrace");
@@ -18297,7 +18769,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     toggleSameBuilding(value);
     if (value == true && customerDetails != null) {
       // 1. Select Region
-      final String customerRegionName = customerDetails['REGION']?.toString() ?? '';
+      final String customerRegionName =
+          customerDetails['REGION']?.toString() ?? '';
       if (customerRegionName.isNotEmpty) {
         final int regionIndex =
             regionList.indexWhere((r) => r.regionName == customerRegionName);
@@ -23056,156 +23529,214 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // Reset all variables
     allActivities_ResolvedCount = allActivities_PendingCount =
         allActivities_RequestedCount = allActivities_RescheduledCount =
-        allActivities_ActiveCount = allActivities_CancelledCount =
-        allActivities_VacationCount = allActivities_TotalPhoneOrderCount =
-        allActivities_TotalReturnProductCount = allActivities_TotalNewConnectionCount =
-        ticketRaised_ResolvedCount = ticketRaised_PendingCount =
-        ticketRaised_RequestedCount = phoneOrders_DeliveredCount =
-        phoneOrders_PendingCount = phoneOrders_CancelledCount =
-        phoneOrders_RecheduledCount = locationShifted_VerifiedCount =
-        locationShifted_PendingCount = newCustomer_ActiveCount =
-        newCustomer_PendingCount = serviceRequest_ResolvedCount =
-        serviceRequest_PendingCount = returnProduct_CompletedCount =
-        returnProduct_PendingCount = returnProduct_AllCount =
-        newConnection_CompletedCount = newConnection_PendingCount =
-        newConnection_AllCount = other_CompletedCount =
-        other_PendingCount = vacationCount = 0;
+            allActivities_ActiveCount = allActivities_CancelledCount =
+                allActivities_VacationCount = allActivities_TotalPhoneOrderCount =
+                    allActivities_TotalReturnProductCount = allActivities_TotalNewConnectionCount =
+                        ticketRaised_ResolvedCount = ticketRaised_PendingCount =
+                            ticketRaised_RequestedCount = phoneOrders_DeliveredCount =
+                                phoneOrders_PendingCount = phoneOrders_CancelledCount =
+                                    phoneOrders_RecheduledCount = locationShifted_VerifiedCount = locationShifted_PendingCount = newCustomer_ActiveCount = newCustomer_PendingCount = serviceRequest_ResolvedCount = serviceRequest_PendingCount = returnProduct_CompletedCount = returnProduct_PendingCount = returnProduct_AllCount = newConnection_CompletedCount = newConnection_PendingCount = newConnection_AllCount = other_CompletedCount = other_PendingCount = vacationCount = 0;
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    final collection =
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       // [0] TICKET
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'REQUESTED').count().get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'TICKET')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'TICKET')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'TICKET')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'REQUESTED')
+          .count()
+          .get(),
 
       // [3] PHONEORDER
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled').count().get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PHONEORDER')
+          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled')
+          .count()
+          .get(),
 
       // [7] SHIFT_LOCATION
-      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'PENDING').count().get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
+          .where("SHIFTED_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
 
       // [9] NEW CUSTOMER
-      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
 
       // [11] SERVICE_REQUEST
-      collection.where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
 
       // [13] PRODUCT RETURN
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("RETURN_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("RETURN_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .count().get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("RETURN_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
+          .where("RETURN_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN').count().get(),
 
       // [16] NEW_CONNECTION
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .count().get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
+          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
+      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION').count().get(),
 
       // [19] OTHERCALL
-      collection.where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING').count().get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED')
+          .count()
+          .get(),
+      collection
+          .where("CALL_TYPE", isEqualTo: 'OTHERCALL')
+          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING')
+          .count()
+          .get(),
 
       // [21] MARK VACATION
-      collection.where("CALL_TYPE", isEqualTo: 'MARK VACATION')
-          .count().get(),
+      collection.where("CALL_TYPE", isEqualTo: 'MARK VACATION').count().get(),
     ]);
 
     // ── Per-category variables ──
-    ticketRaised_ResolvedCount  = results[0].count ?? 0;
-    ticketRaised_PendingCount   = results[1].count ?? 0;
+    ticketRaised_ResolvedCount = results[0].count ?? 0;
+    ticketRaised_PendingCount = results[1].count ?? 0;
     ticketRaised_RequestedCount = results[2].count ?? 0;
 
-    phoneOrders_DeliveredCount  = results[3].count ?? 0;
-    phoneOrders_PendingCount    = results[4].count ?? 0;
-    phoneOrders_CancelledCount  = results[5].count ?? 0;
+    phoneOrders_DeliveredCount = results[3].count ?? 0;
+    phoneOrders_PendingCount = results[4].count ?? 0;
+    phoneOrders_CancelledCount = results[5].count ?? 0;
     phoneOrders_RecheduledCount = results[6].count ?? 0;
 
     locationShifted_VerifiedCount = results[7].count ?? 0;
-    locationShifted_PendingCount  = results[8].count ?? 0;
+    locationShifted_PendingCount = results[8].count ?? 0;
 
-    newCustomer_ActiveCount  = results[9].count ?? 0;
+    newCustomer_ActiveCount = results[9].count ?? 0;
     newCustomer_PendingCount = results[10].count ?? 0;
 
     serviceRequest_ResolvedCount = results[11].count ?? 0;
-    serviceRequest_PendingCount  = results[12].count ?? 0;
+    serviceRequest_PendingCount = results[12].count ?? 0;
 
     returnProduct_CompletedCount = results[13].count ?? 0;
-    returnProduct_PendingCount   = results[14].count ?? 0;
-    returnProduct_AllCount       = results[15].count ?? 0;
+    returnProduct_PendingCount = results[14].count ?? 0;
+    returnProduct_AllCount = results[15].count ?? 0;
 
     newConnection_CompletedCount = results[16].count ?? 0;
-    newConnection_PendingCount   = results[17].count ?? 0;
-    newConnection_AllCount       = results[18].count ?? 0;
+    newConnection_PendingCount = results[17].count ?? 0;
+    newConnection_AllCount = results[18].count ?? 0;
 
     other_CompletedCount = results[19].count ?? 0;
-    other_PendingCount   = results[20].count ?? 0;
+    other_PendingCount = results[20].count ?? 0;
 
     vacationCount = results[21].count ?? 0;
 
     // ── Aggregated "All" variables (sum across all categories) ──
-    allActivities_ResolvedCount =
-        ticketRaised_ResolvedCount       // TICKET COMPLETED
-            + phoneOrders_DeliveredCount       // PHONEORDER COMPLETED
-            + locationShifted_VerifiedCount    // SHIFT_LOCATION COMPLETED
-            + serviceRequest_ResolvedCount     // SERVICE_REQUEST COMPLETED
-            + returnProduct_CompletedCount     // PRODUCT RETURN COMPLETED
-            + newConnection_CompletedCount     // NEW_CONNECTION COMPLETED
-            + other_CompletedCount;            // OTHERCALL COMPLETED
+    allActivities_ResolvedCount = ticketRaised_ResolvedCount // TICKET COMPLETED
+        +
+        phoneOrders_DeliveredCount // PHONEORDER COMPLETED
+        +
+        locationShifted_VerifiedCount // SHIFT_LOCATION COMPLETED
+        +
+        serviceRequest_ResolvedCount // SERVICE_REQUEST COMPLETED
+        +
+        returnProduct_CompletedCount // PRODUCT RETURN COMPLETED
+        +
+        newConnection_CompletedCount // NEW_CONNECTION COMPLETED
+        +
+        other_CompletedCount; // OTHERCALL COMPLETED
 
-    allActivities_PendingCount =
-        ticketRaised_PendingCount        // TICKET PENDING
-            + phoneOrders_PendingCount         // PHONEORDER PENDING
-            + locationShifted_PendingCount     // SHIFT_LOCATION PENDING
-            + newCustomer_PendingCount         // NEW CUSTOMER PENDING
-            + serviceRequest_PendingCount      // SERVICE_REQUEST PENDING
-            + returnProduct_PendingCount       // PRODUCT RETURN PENDING
-            + newConnection_PendingCount       // NEW_CONNECTION PENDING
-            + other_PendingCount;              // OTHERCALL PENDING
+    allActivities_PendingCount = ticketRaised_PendingCount // TICKET PENDING
+        +
+        phoneOrders_PendingCount // PHONEORDER PENDING
+        +
+        locationShifted_PendingCount // SHIFT_LOCATION PENDING
+        +
+        newCustomer_PendingCount // NEW CUSTOMER PENDING
+        +
+        serviceRequest_PendingCount // SERVICE_REQUEST PENDING
+        +
+        returnProduct_PendingCount // PRODUCT RETURN PENDING
+        +
+        newConnection_PendingCount // NEW_CONNECTION PENDING
+        +
+        other_PendingCount; // OTHERCALL PENDING
 
     allActivities_RequestedCount =
-        ticketRaised_RequestedCount;     // TICKET REQUESTED
+        ticketRaised_RequestedCount; // TICKET REQUESTED
 
     allActivities_RescheduledCount =
-        phoneOrders_RecheduledCount;     // PHONEORDER Rescheduled
+        phoneOrders_RecheduledCount; // PHONEORDER Rescheduled
 
-    allActivities_ActiveCount =
-        newCustomer_ActiveCount;         // NEW CUSTOMER ACTIVE
+    allActivities_ActiveCount = newCustomer_ActiveCount; // NEW CUSTOMER ACTIVE
 
     allActivities_CancelledCount =
-        phoneOrders_CancelledCount;      // PHONEORDER CANCELLED
+        phoneOrders_CancelledCount; // PHONEORDER CANCELLED
 
-    allActivities_VacationCount =
-        vacationCount;                   // MARK VACATION
+    allActivities_VacationCount = vacationCount; // MARK VACATION
 
-    allActivities_TotalPhoneOrderCount =
-        phoneOrders_DeliveredCount + phoneOrders_PendingCount + phoneOrders_CancelledCount;
+    allActivities_TotalPhoneOrderCount = phoneOrders_DeliveredCount +
+        phoneOrders_PendingCount +
+        phoneOrders_CancelledCount;
 
     allActivities_TotalReturnProductCount = returnProduct_AllCount;
 
@@ -24048,7 +24579,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           fetchAllActivitiesTicketRaisedCount();
         });
         break;
-        case 'Tickets Raised':
+      case 'Tickets Raised':
         // fetchActivityRegions();
         fetchInitalActivities("TICKET");
         Future.microtask(() {

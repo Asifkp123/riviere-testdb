@@ -128,17 +128,19 @@ class LoginScreenForRiviere extends StatelessWidget {
                   onPressed: authProvider.isLoading
                       ? null
                       : () async {
-                    authProvider.isLoadingLogin(); // <-- immediately mark as loading
+                    authProvider.isLoadingLogin();
+
+                    bool staffExists = false;
 
                     try {
                       final QuerySnapshot adminSnapshot = await FirebaseFirestore.instance
                           .collection("STAFF_DETAILS")
                           .where("STAFF_PHONE_NUMBER", isEqualTo: authProvider.mobileController.text)
-                      // .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
-                          .limit(1) // ✅ Faster: don’t fetch more than needed
+                          .limit(1)
                           .get();
 
                       if (adminSnapshot.docs.isEmpty) {
+                        authProvider.dismissLoginBool();
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text("Mobile number not found or You are not a Staff"),
@@ -147,7 +149,11 @@ class LoginScreenForRiviere extends StatelessWidget {
                         );
                         return;
                       }
+
+                      staffExists = true;
+
                     } catch (e) {
+                      authProvider.dismissLoginBool(); // 👈 dismiss on error too
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text("Database error: $e"),
@@ -155,20 +161,64 @@ class LoginScreenForRiviere extends StatelessWidget {
                         ),
                       );
                       return;
-                    } finally {
-                      authProvider.dismissLoginBool();
                     }
+
+                    // ✅ Reached here = staff found
+                    authProvider.dismissLoginBool();
 
                     if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)) {
                       callNextReplacement(
                         OtpVerificationScreenRiviere(phone: authProvider.mobileController.text),
                         context,
                       );
-
                     } else {
                       authProvider.sendOTP(context, authProvider.mobileController.text);
                     }
                   },
+                  // onPressed: authProvider.isLoading
+                  //     ? null
+                  //     : () async {
+                  //   authProvider.isLoadingLogin(); // <-- immediately mark as loading
+                  //
+                  //   try {
+                  //     final QuerySnapshot adminSnapshot = await FirebaseFirestore.instance
+                  //         .collection("STAFF_DETAILS")
+                  //         .where("STAFF_PHONE_NUMBER", isEqualTo: authProvider.mobileController.text)
+                  //     // .where("STAFF_JOB_ROLE", isEqualTo: "Salesman")
+                  //         .limit(1) // ✅ Faster: don’t fetch more than needed
+                  //         .get();
+                  //
+                  //     if (adminSnapshot.docs.isEmpty) {
+                  //       ScaffoldMessenger.of(context).showSnackBar(
+                  //         const SnackBar(
+                  //           content: Text("Mobile number not found or You are not a Staff"),
+                  //           backgroundColor: Colors.red,
+                  //         ),
+                  //       );
+                  //       return;
+                  //     }
+                  //   } catch (e) {
+                  //     ScaffoldMessenger.of(context).showSnackBar(
+                  //       SnackBar(
+                  //         content: Text("Database error: $e"),
+                  //         backgroundColor: Colors.red,
+                  //       ),
+                  //     );
+                  //     return;
+                  //   } finally {
+                  //     authProvider.dismissLoginBool();
+                  //   }
+                  //
+                  //   if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)) {
+                  //     callNextReplacement(
+                  //       OtpVerificationScreenRiviere(phone: authProvider.mobileController.text),
+                  //       context,
+                  //     );
+                  //
+                  //   } else {
+                  //     authProvider.sendOTP(context, authProvider.mobileController.text);
+                  //   }
+                  // },
                   child: authProvider.isLoading
                       ? const SizedBox(
                     height: 20,

@@ -318,7 +318,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     InkWell(
                                                       onTap: () async {
                                                         print("button pressedd iuhkknjn");
-                                                        await ccMainPro.addCustomerMessage(context);
+                                                        await ccMainPro.addCustomerMessage(context, value123.selectedCustomerID);
 
                                                       },
                                                       child: Container(
@@ -1628,9 +1628,91 @@ class ExistingCustomer_Details extends StatelessWidget {
                       Column(
                         children: [
                           sizedBoxHT20,
-                          // ProductStatus_widget(custId: customer,),
                           ProductStatus_widget(custId: value123.selectedCustomerID,),
                           sizedBoxHT25,
+                          //Remark
+                          Container(
+                            height: height / 7,
+                            width: width / 1.95,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                left: 15,
+                                top: 10,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Text_Widget(
+                                    text: "Remark",
+                                    fontSize: font10,
+                                    fontweight: wt600,
+                                    color: blue3F9D,
+                                  ),
+                                  TextField(
+                                    keyboardType: TextInputType.text,
+                                    controller: value.tempRemarkController,
+                                    decoration: InputDecoration(
+                                      border: const OutlineInputBorder(
+                                        borderSide: BorderSide.none,
+                                      ),
+                                      hintText: "Type Remark here...",
+                                      contentPadding: EdgeInsets.zero,
+                                      hintStyle: TextStyle(
+                                        color: grey9B9B,
+                                        fontSize: font10,
+                                        fontWeight: wt400,
+                                      ),
+                                    ),
+                                    onChanged: (text){
+                                      value.setRemarkSavedBool(false);
+                                    },
+                                  ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Consumer<CustomerCareWebMainProvider>(
+                                          builder: (context244,ccMainPro,child) {
+                                            return   value.tempRemarkController.text.isNotEmpty?
+                                            InkWell(
+                                              onTap: () async {
+                                                if (ccMainPro.remarkSavedBool) {
+                                                  ccMainPro.setRemarkSavedBool(false);
+                                                } else {
+                                                  await ccMainPro.addRemark(context, value123.selectedCustomerID);
+                                                }
+                                              },
+                                              child: Container(
+                                                width:100,
+                                                height: height / 27,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(20),
+                                                  color: ccMainPro.remarkSavedBool?Colors.grey:blue3F9D,
+                                                ),
+                                                child: Center(
+                                                    child: Text_Widget(
+                                                      text: ccMainPro.remarkSavedBool ? "Edit" : "Submit",
+                                                      fontSize: font10,
+                                                      fontweight: wt500,
+                                                      color: whiteFFFF,
+                                                    )),
+                                              ),
+                                            ):const SizedBox.shrink();
+                                          }
+                                      ),
+                                      const SizedBox(width: 15,),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          sizedBoxHT25,
+
                           //Service Agreements
                           // ServiceAgreementWidget(customerId: customer),
                           ServiceAgreementWidget(customerId: value123.selectedCustomerID),
@@ -1651,6 +1733,95 @@ class ExistingCustomer_Details extends StatelessWidget {
       ),
     );
   }
+}
+
+void _showRemarkDialog(BuildContext context) {
+  TextEditingController remarkController = TextEditingController();
+  showDialog(
+    context: context,
+    builder: (context) {
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        child: Container(
+          width: 350,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text_Widget(
+                    text: 'Remark',
+                    fontSize: 14,
+                    fontweight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: const Icon(Icons.close, size: 20),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 15),
+              TextField(
+                controller: remarkController,
+                maxLines: 4,
+                decoration: InputDecoration(
+                  hintText: "Enter your remark here...",
+                  hintStyle: const TextStyle(fontSize: 12, color: Colors.grey),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Colors.grey),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: BorderSide(color: Colors.grey.withOpacity(0.5)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: blue8ED0),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  InkWell(
+                    onTap: () {
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      width: 80,
+                      height: 35,
+                      decoration: BoxDecoration(
+                        color: blue8ED0,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Center(
+                        child: Text_Widget(
+                          text: "Submit",
+                          fontSize: 12,
+                          fontweight: FontWeight.w500,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }
 void markStorageDialog(BuildContext context, String customer) {
   print("xjknvkjfskdf");
