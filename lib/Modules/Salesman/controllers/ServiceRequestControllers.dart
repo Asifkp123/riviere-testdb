@@ -351,6 +351,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final serviceRequest = ServiceRequestSalesMan(
         serviceRequestId: key,
         customerId: customerId,
+        customerCode: customerData['CUSTOMER_CODE'] ?? '',
         requestStatus: "PENDING",
         createdDate: Timestamp.now(),
         pickedupDate: Timestamp.now(),
@@ -571,6 +572,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final serviceRequest = ServiceRequestSalesMan(
         serviceRequestId: key,
         customerId: customerId,
+        customerCode: customerData['CUSTOMER_CODE'] ?? '',
         requestStatus: "PENDING",
         createdDate: Timestamp.now(),
         pickedupDate: Timestamp.now(),

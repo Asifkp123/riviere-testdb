@@ -14,7 +14,10 @@ class PaginationWidget extends StatelessWidget {
 
   /// ✅ Function to map readable type to API type
   String _mapCallType(String type) {
-    if (type == "Phone Orders") {
+    if (type == "All") {
+      return "ALL";
+    }
+    else if (type == "Phone Orders") {
       return "PHONEORDER";
     } else if (type == "Tickets Raised") {
       return "TICKET";

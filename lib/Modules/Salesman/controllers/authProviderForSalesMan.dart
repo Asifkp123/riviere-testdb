@@ -446,24 +446,7 @@ class AuthProviderForSalesMan with ChangeNotifier {
     ]);
 
     // Run location update in background
-    () async {
-      // try {
-      //   bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      //   LocationPermission permission = await Geolocator.checkPermission();
-      //   if (permission == LocationPermission.denied) {
-      //     permission = await Geolocator.requestPermission();
-      //   }
-      //   if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-      //     final position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
-      //     await db.collection("STAFF_DETAILS").doc(staffId).update({
-      //       "STAFF_LATITUDE": position.latitude,
-      //       "STAFF_LONGITUDE": position.longitude,
-      //     });
-      //   }
-      // } catch (e) {
-      //   debugPrint("Error getting location: $e");
-      // }
-    }();
+    () async {}();
 
     final salesManProvider = Provider.of<SalesManProvider>(context, listen: false);
     final salesManRequestProvider = Provider.of<Servicerequestcontrollers>(context, listen: false);

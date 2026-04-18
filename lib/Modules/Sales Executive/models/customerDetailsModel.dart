@@ -11,6 +11,7 @@ class CustomerDetailsModel {
   final String? addedByType;
   final String enquiryId;
   final String customerId;
+  final String customerCode;
   final String customerName;
   final String customerPhone;
   final List<dynamic> customerPhoneNumbers;
@@ -97,6 +98,7 @@ class CustomerDetailsModel {
     required this.addedByName,
     required this.enquiryId,
     required this.customerId,
+    required this.customerCode,
     required this.customerName,
     required this.customerPhone,
     required this.customerPhoneNumbers,
@@ -189,6 +191,7 @@ class CustomerDetailsModel {
       addedByName: "",
       enquiryId: '',
       customerId: order.customerId,
+      customerCode: order.customerCode,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
       customerPhoneNumbers: [],
@@ -225,6 +228,7 @@ class CustomerDetailsModel {
         addedByName: 'John Smith',
         enquiryId: 'ENQ-20250311-001',
         customerId: 'CUST-0012345',
+        customerCode: 'CUST-0012345',
         customerName: 'Ahmed Al Mansouri',
         customerPhone: '+97150123456',
         customerPhoneNumbers: [],
@@ -337,6 +341,7 @@ class CustomerDetailsModel {
     String? addedByType,
     String? enquiryId,
     String? customerId,
+    String? customerCode,
     String? name,
     String? phone,
     List<dynamic>? customerPhoneNumbers,
@@ -424,6 +429,7 @@ class CustomerDetailsModel {
       addedByType: addedByType ?? this.addedByType,
       enquiryId: enquiryId ?? this.enquiryId,
       customerId: customerId ?? this.customerId,
+      customerCode: customerCode ?? this.customerCode,
       customerName: name ?? this.customerName,
       customerPhone: phone ?? this.customerPhone,
       customerPhoneNumbers: customerPhoneNumbers ?? this.customerPhoneNumbers,
@@ -577,6 +583,7 @@ class CustomerDetailsModel {
       addedByType: addedByType,
       enquiryId: enquiryId,
       customerId: customerId,
+      customerCode: customerCode,
       customerName: customerName,
       customerPhone: customerPhone,
       customerPhoneNumbers: customerPhoneNumbers,
@@ -787,6 +794,7 @@ class CustomerDetailsModel {
       addedByType: map['ADDED_ADMIN_TYPE'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID'] ?? '',
+      customerCode: map['CUSTOMER_CODE'] ?? '',
       customerName: map['CUSTOMER_NAME'] ?? '',
       customerPhone: map['CUSTOMER_PHONE'] ?? "",
       customerPhoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ?? [],
@@ -943,6 +951,7 @@ class CustomerDetailsModel {
       'ADDED_BY_NAME': addedByName,
       'ENQUIRY_ID': enquiryId,
       'CUSTOMER_ID': customerId,
+      'CUSTOMER_CODE': customerCode,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
       'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers,

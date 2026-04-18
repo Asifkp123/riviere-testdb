@@ -124,6 +124,7 @@ class NavigationRowWidget extends StatelessWidget {
                           carePro.fetchAllActivitiesPhoneOrderCount();
                           carePro.fetchTicketCounts();
                           carePro.fetchAllActivitiesTicketRaisedCount();
+                          carePro.fetchAllActivitiesCount();
                         });
                       },
                     ),
@@ -242,8 +243,8 @@ class NavigationRowWidget extends StatelessWidget {
                             servicePro.resetPendingFilters();
                             servicePro.fetchActivityRegions();
                             servicePro.initializeTabOptions(context, 'home');
-                            servicePro.fetchCountOfTotalAgreements("NEW", 'home', context);
-                            servicePro.fetchInitalPendingTasks("NEW", 'home', context);
+                            servicePro.fetchCountOfTotalAgreements("ALL", 'home', context);
+                            servicePro.fetchInitalPendingTasks("ALL", 'home', context);
                             servicePro.isAgreementFilterBool = false;
                             callNext(const ServiceAgremenScreen(fromWhere: 'home'), context);
                           },
