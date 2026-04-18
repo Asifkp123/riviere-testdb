@@ -3559,6 +3559,7 @@ class MainProvider with ChangeNotifier {
         ServiceRequestSalesMan newProduct = ServiceRequestSalesMan(
           serviceRequestId: productData['SERVICE_REQUEST_ID'] ?? '',
           customerId: productData['CUSTOMER_ID'] ?? '',
+          customerCode: productData['CUSTOMER_CODE'] ?? '',
           requestStatus: productData['REQUEST_STATUS'] ?? '',
           createdDate: productData['CREATED_DATE'] ?? Timestamp.now(),
           pickedupDate: productData['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
