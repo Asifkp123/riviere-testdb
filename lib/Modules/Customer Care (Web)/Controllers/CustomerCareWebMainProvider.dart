@@ -1550,6 +1550,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController designationController = TextEditingController();
   TextEditingController authorityNumberController = TextEditingController();
   bool isCreditCustomer = false;
+  bool isBachelor = false;
+  bool isExistingCustomer = false;
+  bool isPetBottleCustomer = false;
+  bool isSameAsMobile = false;
+  String? customerVatType = '';
+  TextEditingController trnNumberController = TextEditingController();
+  TextEditingController enquiryCustomerFOCBottleCt = TextEditingController();
+  TextEditingController enquiryCustomerStaffPhoneCt = TextEditingController();
+  TextEditingController enquiryCustomerCurrentSupplierIdCt =
+      TextEditingController();
+  double? enquiryBuildingLocationLatitude;
+  double? enquiryBuildingLocationLongitude;
+  DateTime? enquiryFollowUpDate;
+
   toggleCreditCustomer(bool value) {
     isCreditCustomer = value;
     // Initialize payment mode and term with default values when credit customer is enabled
@@ -1559,6 +1573,42 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (value && selectedPaymentTerm == null) {
       selectedPaymentTerm = paymentTermOptions.first;
     }
+    notifyListeners();
+  }
+
+  void toggleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+
+  void toggleExistingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+
+  void togglePetBottleCustomer(bool value) {
+    isPetBottleCustomer = value;
+    notifyListeners();
+  }
+
+  void toggleSameAsMobile(bool value) {
+    isSameAsMobile = value;
+    notifyListeners();
+  }
+
+  void setCustomerVatType(String? type) {
+    customerVatType = type;
+    notifyListeners();
+  }
+
+  void setEnquiryFollowUpDate(DateTime? date) {
+    enquiryFollowUpDate = date;
+    notifyListeners();
+  }
+
+  void setEnquiryBuildingLocation(double latitude, double longitude) {
+    enquiryBuildingLocationLatitude = latitude;
+    enquiryBuildingLocationLongitude = longitude;
     notifyListeners();
   }
 
@@ -4047,6 +4097,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
+      map["NAME_SEARCH"] = customerNameController.text.trim().toLowerCase();
       // String mainNumber = mobileNumberController.text.trim();
       String mainNumber = customerMobileNumbers.isNotEmpty
           ? customerMobileNumbers[0]
@@ -4058,12 +4109,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_WHATSAP"] =
           whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
+      map["WHATSAPP_NUMBER"] = isSameAsMobile
+          ? (customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "")
+          : (whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : "");
       map["EMAIL_ID"] = emailController.text.trim();
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
       map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";?? "Unknown";
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      map["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
+      map["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      map["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+      map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      map["APPROVED_CREDIT_CUSTOMER"] = "NO";
+      if (isCreditCustomer) {
+        map["CREDIT_CUSTOMER_STATUS"] = "PENDING";
+        map["HEAD_CASHIER_APPROVAL"] = "PENDING";
+      }
+      map["SAME_AS_MOBILE"] = isSameAsMobile;
+      map["CUSTOMER_TAX_CATEGORY"] = customerVatType ?? "";
+      map["TRN_NUMBER"] = trnNumberController?.text.trim() ?? "";
+      map["VACATION_STATUS"] = "NO";
+      map["FOLLOWUP_STATUS"] = "NOT_VIEWED";
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
@@ -4081,10 +4149,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["BUILDING_NAME"] = _selectedBuildingName ?? "";
       map["BUILDING_NAME_LOWERCASE"] =
           _selectedBuildingName?.toLowerCase() ?? "";
+      map["BUILDING_NAME_SEARCH"] = _selectedBuildingName?.toLowerCase() ?? "";
       map["BUILDING_NUMBER"] = buildingNumber.isEmpty ? "0" : buildingNumber;
       map["BUILDING_ID"] = buildingId ?? "";
-      map["FLOOR"] = floorController.text.trim();
-      map["ROOM_NUMBER"] = roomController.text.trim();
+      map["SECTION"] = sectionNo ?? "";
+      map["FLOOR"] = floorController.text.trim().toUpperCase();
+      map["ROOM_NUMBER"] = roomController.text.trim().toUpperCase();
       map["DND_STATUS"] = isDoNotDisturb ?? false;
       map["URGENT_ORDER"] = isUrgent ?? false;
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
@@ -4100,16 +4170,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_STAFF_NAME"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentName).toList()
           : selectedExecutive.map((a) => a.agentName).toList();
+      map["LATITUDE"] = enquiryBuildingLocationLatitude ?? "";
+      map["LONGITUDE"] = enquiryBuildingLocationLongitude ?? "";
+      map["CURRENT_SUPPLIER_ID"] =
+          enquiryCustomerCurrentSupplierIdCt?.text ?? "";
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
+      map["DELIVERY_DAY"] = selectedDeliveryDays;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text.trim();
       map["BUILDING_LOCATION_LOWERCASE"] =
           customerBuildingLocation.text.trim().toLowerCase();
       String customerCategory = selectedCustomerType ?? "Unknown";
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+      map["FOLLOW_UP_DATE"] = enquiryFollowUpDate ?? DateTime.now();
+      map["FOLLOW_UP_DATE_MILLIS"] =
+          (enquiryFollowUpDate ?? DateTime.now()).millisecondsSinceEpoch;
       // Corporate and credit-related fields
       final bool isCorporate = customerCategory == "Corporate Customer" ||
           customerCategory == "Corporate" ||
@@ -4117,8 +4195,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       if (isCorporate) {
         map["AUTHORITY_NAME"] = authorityNameController.text.trim();
-        map["AUTHORITY_NUMBER"] = authorityNumberController.text.trim();
         map["DESIGNATION"] = designationController.text.trim();
+        map["STAFF_PHONE"] = enquiryCustomerStaffPhoneCt?.text.trim() ?? "";
         if (isCreditCustomer) {
           map["CREDIT_LIMIT"] = creditLimitController.text.trim();
           // Set default values if not explicitly selected
@@ -4131,10 +4209,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           print(
               "   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         }
+      } else if (customerCategory == "Shop") {
+        map["AUTHORITY_NAME"] = authorityNameController.text.trim();
+        map["DESIGNATION"] = designationController.text.trim();
+        map["STAFF_PHONE"] = enquiryCustomerStaffPhoneCt?.text.trim() ?? "";
+      } else if (customerCategory == "Watchman") {
+        map["NUMBER_OF_FOC_BOTTLES"] =
+            int.tryParse(enquiryCustomerFOCBottleCt?.text.trim() ?? "0") ?? 0;
       }
       map["CALLED_STATUS"] = "Pending";
       map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
       map["remark"] = remarkController.text.trim();
+      map["ENQUIRY_DATE"] = DateTime.now();
+      map["ENQUIRY_STATUS"] = "SAVED";
+      map["ENQUIRY_ID"] = id;
+      map["CUSTOMER_ID"] = id;
+      map["ADDED_DATE"] = DateTime.now();
+      map["ADDED_BY_ID"] = prefs.getString('userId') ?? "";
+      map["ADDED_BY_PHONE"] = prefs.getString('phoneNumber') ?? "";
+      map["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+      map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
 
       print("convertttt");
       // Convert selected products to Firestore-compatible map
@@ -5223,6 +5317,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // _isDoNotDistrub = false;
     _isDoNotDisturb = 'no';
     _isUrgent = false;
+    isBachelor = false;
+    isExistingCustomer = false;
+    isPetBottleCustomer = false;
+    isSameAsMobile = false;
+    customerVatType = '';
+    enquiryFollowUpDate = null;
+    enquiryBuildingLocationLatitude = null;
+    enquiryBuildingLocationLongitude = null;
+
+    // Clear new controllers
+    trnNumberController.clear();
+    enquiryCustomerFOCBottleCt.clear();
+    enquiryCustomerStaffPhoneCt.clear();
+    enquiryCustomerCurrentSupplierIdCt.clear();
 
     // Reset dropdown selections
     _selectedPaymentMethod = "Cash";

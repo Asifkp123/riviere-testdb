@@ -32,13 +32,31 @@ class LoginScreenForStoreManager extends StatelessWidget {
           ),
         ),
       ),
+
     );
   }
 }
 
-class _LoginForm extends StatelessWidget {
-  final TextEditingController _mobileController = TextEditingController();
-  final TextEditingController _otpController = TextEditingController();
+class _LoginForm extends StatefulWidget {
+  @override
+  State<_LoginForm> createState() => _LoginFormState();
+}
+
+class _LoginFormState extends State<_LoginForm> {
+  @override
+  void initState() {
+    super.initState();
+    // Reset auth state every time the login screen appears (after logout or restart)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        final authProvider = Provider.of<AuthProviderForStoreManager>(
+            context,
+            listen: false);
+        authProvider.resetState();
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<AuthProviderForStoreManager>(
@@ -144,6 +162,9 @@ class _LoginForm extends StatelessWidget {
           ),
         );
       },
+
+
+
     );
   }
 
@@ -237,44 +258,31 @@ class _LoginForm extends StatelessWidget {
   }
 
   Widget _buildLoginButton(
-      AuthProviderForStoreManager authProviderParam, BuildContext context) {
+      AuthProviderForStoreManager authProvider, BuildContext context) {
     return Consumer<StoreManagerWebProvider>(builder: (context1, value, child) {
       return SizedBox(
         width: double.infinity,
         height: 50,
         child: ElevatedButton(
           onPressed: () async {
-            // Fetch providers from context to ensure Hash consistency
-            final auth = context.read<AuthProviderForStoreManager>();
-            final storeManager = context.read<StoreManagerWebProvider>();
+            if (authProvider.isOtpSent) {
+              await authProvider.login(context);
 
-            if (auth.isOtpSent) {
-              try {
-                // 1. Show Loader
-                auth.setRouteListLoader(true);
-                print("🔁 Loader Started | Hash: ${auth.hashCode}");
+              bool loginSuccess = await value.checkStoreManger(context1);
 
-                await auth.login(context);
-                bool loginSuccess =
-                    await storeManager.checkStoreManger(context1);
+              if (loginSuccess) {
+                authProvider.setRouteListLoader(true);
 
-                if (loginSuccess) {
-                  // 2. Wait for data to fully load
-                  // Because we changed the provider to 'Future', this 'await' now works!
-                  await storeManager.loadSavedStaffDetails();
-
-                  // Optional: Force a 1-second delay if you want the user to actually see the GIF
-                  // await Future.delayed(const Duration(seconds: 1));
-                }
-              } catch (e) {
-                print("❌ Login Process Error: $e");
-              } finally {
-                // 3. Hide Loader (This runs no matter what happens above)
-                auth.setRouteListLoader(false);
-                print("🔁 Loader Stopped | Hash: ${auth.hashCode}");
+                await value.loadSavedStaffDetails();
+                // await value.fetchSalesExecutives();
+                // await value.getStoreManagerApprovalPendingExecutive();
+                authProvider.setRouteListLoader(false);
+                // await value.getRoutesNames();
+              } else {
+                authProvider.setRouteListLoader(false);
               }
             } else {
-              await auth.sendOTP(context);
+              authProvider.sendOTP(context);
             }
           },
           style: ElevatedButton.styleFrom(
@@ -282,10 +290,8 @@ class _LoginForm extends StatelessWidget {
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-          child: Text(
-            authProviderParam.isOtpSent ? "Log In" : "Send OTP",
-            style: const TextStyle(fontSize: 18, color: Colors.white),
-          ),
+          child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
+              style: const TextStyle(fontSize: 18, color: Colors.white)),
         ),
       );
     });
