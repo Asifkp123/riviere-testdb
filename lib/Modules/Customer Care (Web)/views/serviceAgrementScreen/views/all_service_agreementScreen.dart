@@ -245,7 +245,9 @@ class _AllServiceAgreementScreenState extends State<AllServiceAgreementScreen> {
       // serialNumber,
       slno,
       agreement.customerName,
-      agreement.customerId,
+      agreement.customerCode.isNotEmpty
+          ? agreement.customerCode
+          : agreement.customerId,
       agreement.customerPhone,
       agreement.route,
       agreement.region,

@@ -1,11 +1,11 @@
+// ignore_for_file: subtype_of_sealed_class
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' hide log;
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
-import 'package:excel/excel.dart';
-import 'package:firebase_database/firebase_database.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTaskProviderNew.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
@@ -36,11 +36,9 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
-import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
-import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/builidng_model.dart';
@@ -52,7 +50,6 @@ import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
-import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
 import 'package:algoliasearch/algoliasearch.dart';
 
 // Mock DocumentSnapshot class for Algolia compatibility
@@ -10470,6 +10467,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
         String addedByBuildingName =
             map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+        String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
+        String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
         // Update totals based on call type
         try {
           int fiveGallonCountInt = int.tryParse(fiveGallonCount) ?? 0;
@@ -10706,6 +10705,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["PAYMENT_TERM"]?.toString() ?? "-",
           map["PAYMENT_MODE"]?.toString() ?? "-",
           map["CREDIT_CUSTOMER"]?.toString() ?? "-",
+          completedBy,
+          completedById,
         ));
 
       } catch (e, stacktrace) {
@@ -15142,6 +15143,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           CustomerDetails customer = CustomerDetails(
             slNO: 0,
             customerId: doc.id,
+            customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
             customerName: data['CUSTOMER_NAME'] ?? '',
             region: data['REGION'] ?? '',
             routeNumber: data['ROUTE_NUMBER'] ?? '',
@@ -15339,6 +15341,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final customerDetails = CustomerDetails(
             slNO: i + 1,
             customerId: customer.id,
+            customerCode: customer.customerCode ?? '',
             customerName: customer.customerName ?? '',
             region: customer.region ?? '',
             routeNumber: customer.route_number ?? '',
@@ -15409,6 +15412,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   DocumentSnapshot _createMockDocumentSnapshot(Customer customer) {
     final data = {
       'CUSTOMER_ID': customer.id,
+      'CUSTOMER_CODE': customer.customerCode,
       'CUSTOMER_NAME': customer.customerName,
       'REGION': customer.region,
       'ROUTE_NUMBER': customer.route_number,
@@ -15484,6 +15488,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final customerDetails = CustomerDetails(
             slNO: index + 1,
             customerId: customer.id,
+            customerCode: customer.customerCode ?? '',
             customerName: customer.customerName ?? '',
             region: customer.region ?? '',
             routeNumber: customer.route_number ?? '',
@@ -16514,6 +16519,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         CustomerDetails customer = CustomerDetails(
           slNO: startSerialNumber + i,
           customerId: doc.id,
+          customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
           customerName: data['CUSTOMER_NAME']?.toString() ?? '',
           region: data['REGION']?.toString() ?? '',
           routeNumber: data['ROUTE_NUMBER']?.toString() ?? '',
