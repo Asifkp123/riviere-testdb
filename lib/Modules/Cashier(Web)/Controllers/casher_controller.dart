@@ -15736,7 +15736,8 @@ selectedReportStaff = 'All';
     DateTime startOfDay,
     DateTime endOfDay,
     String staffID,
-  ) async {
+  )
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
       final cashierId = prefs.getString('userId') ?? "Unknown";

@@ -48,6 +48,7 @@ import '../../controllers/admin_web_controller.dart';
 import '../Banners/listBannersScreen.dart';
 import '../DSRclearanceForAdmin.dart';
 import '../LoginScreen/loginScreen.dart';
+import '../SalesClearancePage.dart';
 import '../addStaffScreen/StaffListScreen.dart';
 import '../addSupplierScreen/addSupplierScreen.dart';
 import '../addZoneScreen.dart';
@@ -138,6 +139,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
 
       Dsrclearanceforadmin(),
       BulkChangeScreen(),
+      SalesClearancePage(),
     ];
   }
 
