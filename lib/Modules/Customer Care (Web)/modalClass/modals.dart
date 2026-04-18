@@ -148,6 +148,7 @@ class ServiceAgreementModel {
   final String agreementId;
   final String agreementType;
   final String customerId;
+  final String customerCode;
   final String customerName;
   final String customerPhone;
   final String customerType;
@@ -198,6 +199,7 @@ class ServiceAgreementModel {
     required this.agreementId,
     required this.agreementType,
     required this.customerId,
+    required this.customerCode,
     required this.customerName,
     required this.customerPhone,
     required this.customerType,
@@ -260,6 +262,7 @@ class ServiceAgreementModel {
       agreementId: map['AGREEMENT_ID']?.toString() ?? '',
       agreementType: map['AGREEMENT_TYPE']?.toString() ?? '',
       customerId: map['CUSTOMER_ID']?.toString() ?? '',
+      customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
       customerName: map['CUSTOMER_NAME']?.toString() ?? '',
       customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
       customerType: map['CUSTOMER_CATEGORY']?.toString() ?? '',
@@ -326,6 +329,7 @@ class ServiceAgreementModel {
   String toString() {
     return 'ServiceAgreementModel('
         'customerId: $customerId, '
+        'customerCode: $customerCode, '
         'customerName: $customerName, '
         'customerPhone: $customerPhone, '
         'addedByDateMillis: $addedByDateMillis, '

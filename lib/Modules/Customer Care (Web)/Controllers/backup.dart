@@ -632,6 +632,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         agreementId: data["AGREEMENT_ID"] ?? "",
         agreementType: data["AGREEMENT_TYPE"] ?? "",
         customerId: data["CUSTOMER_ID"] ?? "",
+        customerCode: data["CUSTOMER_CODE"] ?? "",
         customerName: data["CUSTOMER_NAME"] ?? "",
         customerPhone: data["CUSTOMER_PHONE"] ?? "",
         customerType: data["CUSTOMER_TYPE"] ?? "",
@@ -1631,6 +1632,7 @@ class CustomerCareWebProvider with ChangeNotifier {
             slNO:0,
 
             customerId: doc.id,
+            customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
           addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
           customerName: data['NAME'] ?? '',
           region: data['REGION'] ?? '',
@@ -1728,6 +1730,7 @@ class CustomerCareWebProvider with ChangeNotifier {
           agreementId: data['AGREEMENT_ID'] ?? '',
           agreementType: data['AGREEMENT_TYPE'] ?? '',
           customerId: data['CUSTOMER_ID'] ?? '',
+          customerCode: data['CUSTOMER_CODE'] ?? '',
           customerName: data['CUSTOMER_NAME'] ?? '',
           customerPhone: data['CUSTOMER_PHONE'] ?? '',
           customerType: data['CUSTOMER_TYPE'] ?? '',
