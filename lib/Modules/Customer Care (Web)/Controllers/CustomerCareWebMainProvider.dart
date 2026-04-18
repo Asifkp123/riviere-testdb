@@ -10313,6 +10313,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
         String addedByBuildingName =
             map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
+        String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
+        String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
         // Update totals based on call type
         try {
           int fiveGallonCountInt = int.tryParse(fiveGallonCount) ?? 0;
@@ -10544,6 +10546,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["PAYMENT_TERM"]?.toString() ?? "-",
           map["PAYMENT_MODE"]?.toString() ?? "-",
           map["CREDIT_CUSTOMER"]?.toString() ?? "-",
+          completedBy,
+          completedById,
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
