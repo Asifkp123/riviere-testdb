@@ -225,7 +225,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                             color: const Color(0xff3F9DFF),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(width: 4),
 
                         const Icon(Icons.arrow_forward_ios, color: Color(0xff3F9DFF), size: 14),
                       ],

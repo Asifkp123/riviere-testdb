@@ -128,6 +128,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // customer message controller...........
 //   TextEditingController f = TextEditingController();
   TextEditingController tempCustomerMessageController = TextEditingController();
+  TextEditingController tempRemarkController = TextEditingController();
+  bool remarkSavedBool = false;
+
+  void setRemarkSavedBool(bool val) {
+    remarkSavedBool = val;
+    notifyListeners();
+  }
+
+
+
 
   final CustomerFormData customerFormData = CustomerFormData();
 
@@ -2122,6 +2132,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     customerNameController.clear();
     noOfDispenserController.clear();
     remarkController.clear();
+    tempRemarkController.clear();
+    remarkSavedBool = false;
+
     weeklyConsumptionController.clear();
     previousAmountController.clear();
     whatsAppNumberController.clear();
@@ -6499,6 +6512,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool messageSavedBool = false;
 
+
+
   List<Map<String, dynamic>> get customerData => _customerData;
 
   // Future<Map<String, String?>?> fetchCustomerDetails(String id) async {
@@ -6840,6 +6855,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         final data = querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetailsForExistingCustomer = data;
+        tempRemarkController.text = data["CUSTOMER_COMMON_REMARK"] ?? "";
+        remarkSavedBool = tempRemarkController.text.isNotEmpty;
 
         final customer = CustomerModel3(
           customerPhones: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
@@ -6911,6 +6928,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetailsForExistingCustomer = data;
+        tempRemarkController.text = data["CUSTOMER_COMMON_REMARK"] ?? "";
+        remarkSavedBool = tempRemarkController.text.isNotEmpty;
+
 
         print(
             "Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
@@ -7975,9 +7995,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return defaultValue;
   }
 
-  TextEditingController messageController = TextEditingController();
-  TextEditingController phoneOrderAmountController = TextEditingController();
 
+
+
+
+  TextEditingController messageController = TextEditingController();
+
+
+
+
+  Future<void> addRemark(BuildContext context, String customerId) async {
+    print("Add remark started for ID: $customerId");
+    try {
+      remarkController.text = tempRemarkController.text;
+
+      String remark = remarkController.text.trim();
+      print("Remark to add: $remark");
+
+      if (remark.isEmpty) {
+        errorMessage = "Please enter a remark.";
+        notifyListeners();
+        return;
+      }
+
+      remarkSavedBool = true;
+      notifyListeners();
+      errorMessage = "Remark saved successfully.";
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      if (customerId.isNotEmpty) {
+        // Update the existing document with the new remark
+        await db
+            .collection("CUSTOMERS")
+            .doc(customerId)
+            .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(customerId)
+            .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
+
+        print("Remark Added successfully for $customerId");
+
+        await fetchCustomerDetailsForExistingCus(customerId);
+      } else {
+        print("Error: customerId is empty");
+      }
+    } catch (e) {
+      print("Error adding remark: $e");
+    }
+  }
+
+
+  TextEditingController phoneOrderAmountController = TextEditingController();
   clearCustomerMessage() {
     messageController.clear();
     tempCustomerMessageController.clear();
@@ -7986,40 +8060,29 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addCustomerMessage(BuildContext context) async {
-    print("Add message started");
-    try {
-      // if (customerDetails == null || searchController.text.isEmpty) {
-      //   errorMessage = "No customer selected.";
-      //   notifyListeners();
-      //   return;
-      // }
+  clearRemark() {
+    tempRemarkController.clear();
+    remarkController.clear();
+    remarkSavedBool = false;
+    notifyListeners();
+  }
 
+
+  Future<void> addCustomerMessage(BuildContext context, String customerId) async {
+    print("Add message started for ID: $customerId");
+    try {
       messageController.text = tempCustomerMessageController.text;
       customerMsgController.text = tempCustomerMessageController.text;
 
       String message = messageController.text.trim();
 
-      print(tempCustomerMessageController.text);
-      print(messageController.text);
-      print("messageController.text");
-      print("searchController.text.text");
-      print(searchController.text);
       if (message.isEmpty) {
         errorMessage = "Please enter a message.";
         notifyListeners();
         return;
       }
 
-      // Get the document reference from the query
-      var querySnapshot = await db
-          .collection("CUSTOMERS")
-          .where("PHONE", isEqualTo: searchController.text)
-          .get();
-
-      print("sdfpoouuuiyu  ${querySnapshot.docs.length}");
       messageSavedBool = true;
-      print("xczxczx $messageSavedBool");
       notifyListeners();
       errorMessage = "Message saved successfully.";
       ScaffoldMessenger.of(context).showSnackBar(
@@ -8029,28 +8092,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ),
       );
 
-      if (querySnapshot.docs.isNotEmpty) {
-        String docId = querySnapshot.docs.first.id;
-
+      if (customerId.isNotEmpty) {
         // Update the existing document with the new message
         await db
             .collection("CUSTOMERS")
-            .doc(docId)
+            .doc(customerId)
             .set({"CUSTOMER_MESSAGE": message}, SetOptions(merge: true));
         await db
             .collection("CUSTOMER_CARE_LOGS")
-            .doc(docId)
+            .doc(customerId)
             .set({"CUSTOMER_MESSAGE": message}, SetOptions(merge: true));
 
         print("Customer Message Added: $message");
-        // Clear the message field after successful update
-
-        // Refresh customer details to show updated data
-        // await fetchCustomerDetails(searchController.text);
-        await fetchCustomerDetailsNewStructure(searchController.text, context);
-
-        // Optional: Show success message
-        errorMessage = "Message saved successfully.";
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(errorMessage),
