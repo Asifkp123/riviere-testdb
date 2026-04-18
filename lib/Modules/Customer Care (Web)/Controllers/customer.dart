@@ -1,5 +1,6 @@
 class Customer {
   final String id;
+  final String? customerCode;
   final String? customerName;
   final String? customerPhone;
   final String? email;
@@ -22,6 +23,7 @@ class Customer {
 
   Customer({
     required this.id,
+    this.customerCode,
     this.customerName,
     this.customerPhone,
     this.email,
@@ -46,6 +48,7 @@ class Customer {
   factory Customer.fromMap(Map<String, dynamic> map) {
     return Customer(
       id: _safeString(map['CUSTOMER_ID']),
+      customerCode: _safeString(map['CUSTOMER_CODE']),
       customerName: _safeString(map['CUSTOMER_NAME']),
       customerPhone: _safeString(map['CUSTOMER_PHONE']),
       email: _safeString(map['EMAIL_ID']),
@@ -88,6 +91,7 @@ class Customer {
   Map<String, dynamic> toMap() {
     return {
       'CUSTOMER_ID': id,
+      'CUSTOMER_CODE': customerCode,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
       'EMAIL_ID': email,
