@@ -1172,7 +1172,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.region,
                       customer.route,
                       customer.customerName,
-                      customer.customerId,
+                      customer.customerCode.isNotEmpty
+                          ? customer.customerCode
+                          : customer.customerId,
                       formattedJoinedDate,
                       customer.customerPhone,
                       customer.serviceDay.join(','),

@@ -11991,6 +11991,7 @@ class AdminProvider with ChangeNotifier {
           _customersList.add(CustomerDetails(
             slNO: 0,
             customerId: doc.id,
+            customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
             customerName: data['CUSTOMER_NAME']?.toString() ?? '',
             region: data['REGION']?.toString() ?? '',
             routeNumber: data['ROUTE']?.toString() ?? '',
@@ -12465,6 +12466,7 @@ class AdminProvider with ChangeNotifier {
         _customersList[index] = CustomerDetails(
           slNO: 0,
           customerId: customerId,
+          customerCode: oldCustomer.customerCode,
           customerName: customerName,
           region: oldCustomer.region,
           routeNumber: oldCustomer.routeNumber,
@@ -13488,6 +13490,7 @@ class AdminProvider with ChangeNotifier {
         CustomerComplaintModel complaintModel = CustomerComplaintModel(
           complaintId: complaintId,
           customerId: customerId,
+          customerCode: map["CUSTOMER_CODE"]?.toString() ?? "",
           customerName: customerName,
           complaintTypes: complaintTypes,
           bottleType: bottleType,
