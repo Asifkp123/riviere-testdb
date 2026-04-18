@@ -140,7 +140,7 @@ class LoginScreenForRiviere extends StatelessWidget {
                           .get();
 
                       if (adminSnapshot.docs.isEmpty) {
-                        authProvider.dismissLoginBool(); // 👈 dismiss BEFORE showing snackbar
+                        authProvider.dismissLoginBool();
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
                             content: Text("Mobile number not found or You are not a Staff"),
@@ -150,7 +150,7 @@ class LoginScreenForRiviere extends StatelessWidget {
                         return;
                       }
 
-                      staffExists = true; // ✅ only true when doc actually found
+                      staffExists = true;
 
                     } catch (e) {
                       authProvider.dismissLoginBool(); // 👈 dismiss on error too
