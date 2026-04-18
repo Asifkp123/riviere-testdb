@@ -1981,6 +1981,7 @@ class StatusSummaryBar extends StatelessWidget {
                   provider.newCustomer_ActiveCount +
                   provider.locationShifted_VerifiedCount +
                   provider.serviceRequest_ResolvedCount) +
+              provider.otherCall_CompletedCount +
               (provider.ticketRaised_AttendingCount +
                   provider.callBack_AttendinglCount +
                   provider.phoneOrders_AttendingCount +

@@ -500,7 +500,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // carePro.fetchActivityRegions();
         carePro.fetchTicketCounts();
         carePro.fetchInitalActivities("ALL");
-        carePro.fetchAllActivitiesTicketRaisedCount();
+        carePro.fetchAllActivitiesCount();
       }, // Replace with actual function
     },
     {
@@ -8642,26 +8642,57 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     activityCurrentPageIndex = 0;
 
     isLoadingFetchActivity = true;
-    notifyListeners(); // 🔄 show loader
+    notifyListeners();
 
     final baseCollection = db.collection("CUSTOMER_CARE_LOGS");
 
     try {
-      // 🔹 Build collectionRef (for count)
-      dynamic collectionRef;
-      if (callType == "Pending" || callType == "") {
-        collectionRef = baseCollection;
-      } else if (callType == "MARK VACATION") {
-        collectionRef = baseCollection
-            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
-      } else {
-        collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
-      }
-
       // 🔹 Build main query
       dynamic query;
-      if(callType != "ALL") {
+
+      if (callType == "ALL") {
+        // ⚠️ Firestore can't do OR queries directly for pagination
+        // Fetch both separately and merge
+        final nonVacationQuery = await baseCollection
+            .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
+            .orderBy("CALL_TYPE") // required when using isNotEqualTo
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize)
+            .get();
+
+        final onVacationQuery = await baseCollection
+            .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+            .orderBy("CREATED_AT", descending: true)
+            .limit(activityPageSize)
+            .get();
+
+        // Merge + sort by CREATED_AT descending + limit to page size
+        final mergedDocs = [
+          ...nonVacationQuery.docs,
+          ...onVacationQuery.docs,
+        ]..sort((a, b) {
+          final aTime = a["CREATED_AT"];
+          final bTime = b["CREATED_AT"];
+          return bTime.compareTo(aTime); // descending
+        });
+
+        final pagedDocs = mergedDocs.take(activityPageSize).toList();
+
+        if (pagedDocs.isNotEmpty) {
+          activityPages = [pagedDocs];
+          activityCurrentPageIndex = 0;
+          activityLastDocument = pagedDocs.last;
+          processFetchedActivities(pagedDocs);
+          print("Fetched ${pagedDocs.length} documents");
+        } else {
+          activityList.clear();
+          filterActivityList.clear();
+          print("No documents found for CALL_TYPE: $callType");
+        }
+
+      } else {
+        // 🔹 Single query for all other call types
         if (callType == "Pending" || callType == "") {
           query = baseCollection
               .orderBy("CREATED_AT", descending: true)
@@ -8678,67 +8709,185 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               .orderBy("CREATED_AT", descending: true)
               .limit(activityPageSize);
         }
+
+        final value = await query.get();
+
+        if (value.docs.isNotEmpty) {
+          activityPages = [value.docs];
+          activityCurrentPageIndex = 0;
+          activityLastDocument = value.docs.last;
+          processFetchedActivities(value.docs);
+          print("Fetched ${value.docs.length} documents");
+        } else {
+          activityList.clear();
+          filterActivityList.clear();
+          print("No documents found for CALL_TYPE: $callType");
+        }
       }
-      else{
-        query = baseCollection
-            .orderBy("CREATED_AT", descending: true)
-            .limit(activityPageSize);
-      }
 
-      // 🚀 Fetch MAIN DATA FIRST (blocking)
-      final value = await query.get();
-
-      if (value.docs.isNotEmpty) {
-        activityPages = [value.docs];
-        activityCurrentPageIndex = 0;
-        activityLastDocument = value.docs.last;
-
-        processFetchedActivities(value.docs);
-
-        print("Fetched ${value.docs.length} documents");
-      } else {
-        activityList.clear();
-        filterActivityList.clear();
-        print("No documents found for CALL_TYPE: $callType");
-      }
     } catch (e) {
       print("Unable to fetch the activities: $e");
     } finally {
-      // ✅ STOP LOADING IMMEDIATELY AFTER DATA FETCH
       isLoadingFetchActivity = false;
       notifyListeners();
     }
 
-    // 🟢 RUN COUNT AFTER LOADER STOPS (true background)
     _fetchActivityCountInBackground(callType, baseCollection);
   }
+
+  // Future<void> fetchInitalActivities(String callType) async {
+  //   print("Activity fetch started for call type: $callType");
+  //
+  //   activityPages.clear();
+  //   activityList.clear();
+  //   filterActivityList.clear();
+  //   activityCurrentPageIndex = 0;
+  //
+  //   isLoadingFetchActivity = true;
+  //   notifyListeners(); // 🔄 show loader
+  //
+  //   final baseCollection = db.collection("CUSTOMER_CARE_LOGS");
+  //
+  //   try {
+  //     // 🔹 Build collectionRef (for count)
+  //     dynamic collectionRef;
+  //     if (callType == "Pending" || callType == "") {
+  //       collectionRef = baseCollection;
+  //     } else if (callType == "MARK VACATION") {
+  //       collectionRef = baseCollection
+  //           .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+  //           .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+  //     } else {
+  //       collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
+  //     }
+  //
+  //     // 🔹 Build main query
+  //     dynamic query;
+  //     if(callType != "ALL") {
+  //       if (callType == "Pending" || callType == "") {
+  //         query = baseCollection
+  //             .orderBy("CREATED_AT", descending: true)
+  //             .limit(activityPageSize);
+  //       } else if (callType == "MARK VACATION") {
+  //         query = baseCollection
+  //             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+  //             .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+  //             .orderBy("CREATED_AT", descending: true)
+  //             .limit(activityPageSize);
+  //       } else {
+  //         print(callType+'dhfvghvghf');
+  //         query = baseCollection
+  //             .where("CALL_TYPE", isEqualTo: callType)
+  //             .orderBy("CREATED_AT", descending: true)
+  //             .limit(activityPageSize);
+  //       }
+  //     }
+  //     else{
+  //       query = baseCollection
+  //           .orderBy("CREATED_AT", descending: true)
+  //           .limit(activityPageSize);
+  //     }
+  //
+  //     // 🚀 Fetch MAIN DATA FIRST (blocking)
+  //     final value = await query.get();
+  //
+  //     if (value.docs.isNotEmpty) {
+  //       activityPages = [value.docs];
+  //       activityCurrentPageIndex = 0;
+  //       activityLastDocument = value.docs.last;
+  //
+  //       processFetchedActivities(value.docs);
+  //
+  //       print("Fetched ${value.docs.length} documents");
+  //     } else {
+  //       activityList.clear();
+  //       filterActivityList.clear();
+  //       print("No documents found for CALL_TYPE: $callType");
+  //     }
+  //   } catch (e) {
+  //     print("Unable to fetch the activities: $e");
+  //   } finally {
+  //     // ✅ STOP LOADING IMMEDIATELY AFTER DATA FETCH
+  //     isLoadingFetchActivity = false;
+  //     notifyListeners();
+  //   }
+  //
+  //   // 🟢 RUN COUNT AFTER LOADER STOPS (true background)
+  //   _fetchActivityCountInBackground(callType, baseCollection);
+  // }
 
   void _fetchActivityCountInBackground(
       String callType, CollectionReference baseCollection) async {
     try {
       dynamic collectionRef;
 
-      if (callType == "Pending" || callType == "") {
-        collectionRef = baseCollection;
-      } else if (callType == "MARK VACATION") {
-        collectionRef = baseCollection
+      if (callType == "ALL") {
+        // Query 1: All non-MARK VACATION docs
+        final nonVacationSnapshot = await baseCollection
+            .where("CALL_TYPE", isNotEqualTo: "MARK VACATION")
+            .count()
+            .get();
+
+        // Query 2: MARK VACATION docs that ARE on vacation
+        final onVacationSnapshot = await baseCollection
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
-            .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+            .where("VACATION_STATUS", isEqualTo: "ON_VACATION")
+            .count()
+            .get();
+
+        // Combine both counts
+        activityDocCount = (nonVacationSnapshot.count ?? 0) + (onVacationSnapshot.count ?? 0);
       } else {
-        collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
+        if (callType == "Pending" || callType == "") {
+          collectionRef = baseCollection;
+        } else if (callType == "MARK VACATION") {
+          collectionRef = baseCollection
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+        } else {
+          collectionRef = baseCollection.where("CALL_TYPE", isEqualTo: callType);
+        }
+
+        final snapshot = await collectionRef.count().get();
+        activityDocCount = snapshot.count ?? 0;
       }
 
-      final snapshot = await collectionRef.count().get();
-      activityDocCount = snapshot.count ?? 0;
-
-      notifyListeners(); // 🔄 update only count UI
+      notifyListeners();
     } catch (e) {
       print("Count error: $e");
     }
   }
 
+  // void _fetchActivityCountInBackground(
+  //     String callType, CollectionReference baseCollection) async {
+  //   try {
+  //     dynamic collectionRef;
+  //       if (callType == "Pending" || callType == "") {
+  //         collectionRef = baseCollection;
+  //       } else if (callType == "MARK VACATION") {
+  //         collectionRef = baseCollection
+  //             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+  //             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+  //       } else {
+  //         collectionRef =
+  //             baseCollection.where("CALL_TYPE", isEqualTo: callType);
+  //       }
+  //
+  //
+  //     final snapshot = await collectionRef.count().get();
+  //     activityDocCount = snapshot.count ?? 0;
+  //
+  //     notifyListeners(); // 🔄 update only count UI
+  //   } catch (e) {
+  //     print("Count error: $e");
+  //   }
+  // }
+
   void fetchInitalActivitySearch(String type) {
-    if (type == "Phone Orders") {
+    if (type == "All") {
+      type = "ALL";
+    }
+    else if (type == "Phone Orders") {
       type = "PHONEORDER";
     } else if (type == "Tickets Raised") {
       type = "TICKET";
@@ -8749,7 +8898,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else if (type == "Service Request") {
       type = "SERVICE_REQUEST";
     } else if (type == "New Customer") {
-      type = "NEW_CUSTOMER";
+      type = "NEW CUSTOMER";
     } else if (type == "New Connection") {
       type = "NEW_CONNECTION";
     } else if (type == "Other") {
@@ -8777,12 +8926,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       var baseQuery;
-      if (callType == "Pending") {
+      if(callType != "ALL") {
+        if (callType == "Pending") {
+          baseQuery = db.collection("CUSTOMER_CARE_LOGS");
+        } else {
+          baseQuery = db
+              .collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", isEqualTo: callType);
+        }
+      }
+      else{
         baseQuery = db.collection("CUSTOMER_CARE_LOGS");
-      } else {
-        baseQuery = db
-            .collection("CUSTOMER_CARE_LOGS")
-            .where("CALL_TYPE", isEqualTo: callType);
       }
 
       if (activitySearchController.text.isNotEmpty) {
@@ -8988,7 +9142,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     } else if (type == "Service Request") {
       type = "SERVICE_REQUEST";
     } else if (type == "New Customer") {
-      type = "NEW_CUSTOMER";
+      type = "NEW CUSTOMER";
     } else if (type == "New Connection") {
       type = "NEW_CONNECTION";
     } else if (type == "Other") {
@@ -10463,55 +10617,56 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
           }
         }
+
         // Add to activity list
         activityList.add(ActivityModel(
           startSerialNumber + i,
           // Correct serial number calculation
           doc.id,
-          map["CALL_TYPE"] ?? "-",
-          map["COMPLAINT_BRIEF"] ?? "-",
+          map["CALL_TYPE"] ?.toString() ?? "-",
+          map["COMPLAINT_BRIEF"] ?.toString() ?? "-",
           createdAt,
           map["CUSTOMER_ID"] ?? "-",
           custMessage,
-          map["CUSTOMER_NAME"] ?? "-",
+          map["CUSTOMER_NAME"] ?.toString() ?? "-",
           map["CUSTOMER_WHATSAP"] ?? "-",
           map["CUSTOMER_PHONE_NUMBERS"] ?? [],
-          map["REGION"] ?? "-",
-          map["ROUTE"] ?? map["ROUTE_NUMBER"] ?? "-",
+          map["REGION"]?.toString() ?? "-",
+          map["ROUTE"] ?.toString()?? map["ROUTE_NUMBER"] ?.toString() ?? "-",
           formattedDate,
           map["FORWARDED_BY_ID"] ?? "-",
           map["ADDED_BY_NAME"] ?? "-",
           map["ISSUE"] ?? "-",
           map["ROLE"] ?? "-",
           formattedTime,
-          map["BUILDING_NAME"] ?? "-",
+          map["BUILDING_NAME"] ?.toString() ?? "-",
           map["CUSTOMER_CATEGORY"] ?? "-",
           map["DELIVARY_DAY"] is List
               ? map["DELIVARY_DAY"]
               : (map["DELIVARY_DAY"] != null ? [map["DELIVARY_DAY"]] : []),
-          map["FLOOR"] ?? "-",
-          map["ROOM_NUMBER"] ?? "-",
+          map["FLOOR"] ?.toString() ?? "-",
+          map["ROOM_NUMBER"] ?.toString() ?? "-",
           formattedVacationFromDate,
           formattedVacationToDate,
           vacationTo,
-          map["ASSIGNED_TO"] ?? "-",
+          map["ASSIGNED_TO"] ?.toString() ?? "-",
           List<String>.from(map["ASSIGNED_STAFF_NAME"] ?? []),
           List<String>.from(map["DELIVERY_DAYS"] ?? []),
 
           map["DELIVERY_DAY"] is List
               ? map["DELIVERY_DAY"]
               : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"]] : []),
-          map["DSR_IN_SHIFT"] ?? "-",
-          map["LAND_MARK"] ?? "-",
+          map["DSR_IN_SHIFT"] ?.toString() ?? "-",
+          map["LAND_MARK"] ?.toString() ?? "-",
           shiftedDate,
           map["SHIFTED_BUILDING_NAME"] ?? "-",
-          map["SHIFTED_BUILDING_NUMBER"] ?? "-",
-          map["SHIFTED_FLOOR"] ?? "-",
-          map["SHIFTED_LAND_MARK"] ?? "-",
-          map["SHIFTED_ROOM_NUMBER"] ?? "-",
+          map["SHIFTED_BUILDING_NUMBER"]?.toString() ?? "-",
+          map["SHIFTED_FLOOR"] ?.toString() ?? "-",
+          map["SHIFTED_LAND_MARK"] ?.toString() ?? "-",
+          map["SHIFTED_ROOM_NUMBER"] ?.toString() ?? "-",
           map["SHIFTED_STREET_NAME"] ?? "-",
-          map["SHIFTED_REGION"] ?? "-",
-          map["SHIFTED_ROUTE"] ?? "-",
+          map["SHIFTED_REGION"] ?.toString() ?? "-",
+          map["SHIFTED_ROUTE"] ?.toString() ?? "-",
           //map["WEEKLY_CONSUMPTION"] ?? "-",
           dsrCount,
           map["LOCATION"] ?? "-",
@@ -10528,7 +10683,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               "PENDING",
           formattedNextDeliveryDate,
           imageBytes,
-          map["PAYMENT_TYPE"] ?? "-",
+          map["PAYMENT_TYPE"] is List
+              ? (map["PAYMENT_TYPE"] as List).isNotEmpty
+              ? map["PAYMENT_TYPE"][0].toString()
+              : "-"
+              : map["PAYMENT_TYPE"]?.toString() ?? "-",
           _parseToInt(map["REQUIRED_BOTTLES"]),
           map["NEW_REGION"] ?? "-",
           map["NEW_ROUTE"] ?? "-",
@@ -10602,6 +10761,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           completedBy,
           completedById,
         ));
+
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
         print("Stack trace: $stacktrace");

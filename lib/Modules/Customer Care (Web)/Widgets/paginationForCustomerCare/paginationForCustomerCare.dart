@@ -28,7 +28,7 @@ class PaginationWidget extends StatelessWidget {
     } else if (type == "Service Request") {
       return "SERVICE_REQUEST";
     } else if (type == "New Customer") {
-      return "NEW_CUSTOMER";
+      return "NEW CUSTOMER";
     } else if (type == "New Connection") {
       return "NEW_CONNECTION";
     } else if (type == "Other") {
