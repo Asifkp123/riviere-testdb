@@ -82,7 +82,7 @@ class PendingTasksProvider with ChangeNotifier {
           }}});
   }
 
-  int pendingTaskPageSize=1 ;
+  int pendingTaskPageSize=50 ;
   DocumentSnapshot? pendingTaskLastDocument;
   List<List<DocumentSnapshot>>pendingTaskPages=[];
   int pendingTaskCurrentPageIndex=0;
@@ -1478,23 +1478,35 @@ print("hrer reachedddddd calltype= $type");
       //   }).toList();
       // }
 
-      print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${docs.length}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
       if (callType == "ALL" || callType == "All")   {
         docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
 
-          final status = data["PHONE_ORDER_STATUS"];
-          print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${status}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
-          // ✅ Include if:
-          // - PENDING
-          // - null (missing)
-          // - empty string
-          return status == null ||
-              status.toString().trim().isEmpty ||
-              status.toString().toUpperCase() == "PENDING";
+          final callType = data["CALL_TYPE"];
+
+          if(callType=="PHONEORDER") {
+            final status = data["PHONE_ORDER_STATUS"];
+
+            return status == null ||
+                status
+                    .toString()
+                    .trim()
+                    .isEmpty ||
+                status.toString().toUpperCase() == "PENDING";
+          }else if(callType==null){
+            final status = data["PHONE_ORDER_STATUS"];
+            return status == null ||
+                status
+                    .toString()
+                    .trim()
+                    .isEmpty ||
+                status.toString().toUpperCase() == "PENDING";
+          }else{
+            return true;
+          }
         }).toList();
+
       }
-      print("kkkkkkkkkkkkkkkkkkkkkkkkBefore filter: ${docs.length}kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk");
       if (callType == "CALL_BACK") {
         docs = docs.where((doc) {
           final data = doc.data() as Map<String, dynamic>;
@@ -1505,7 +1517,6 @@ print("hrer reachedddddd calltype= $type");
         }).toList();
       }
 
-      // ---------------- FINAL COUNT ----------------
 
       // ---------------- FIRST PAGE ----------------
       final firstPageDocs =
