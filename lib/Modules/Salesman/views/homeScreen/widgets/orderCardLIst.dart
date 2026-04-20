@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDe
 import 'package:riviere/Widgets/containerWidgets/homeContainer_Widget.dart';
 
 import '../../../../Admin(web)/views/addRegionScreen/addRegionScreen.dart';
+import '../../../../Branch Manager (web)/views/sales/Sales Men/bmPendingOrderDetailCard.dart' hide CompleteOrderDetailCard, CancelOrderDetailCard;
 import '../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../SalesManager/modelsScreen/percentage_Model.dart';
 
@@ -48,6 +49,7 @@ class OrderCardList extends StatelessWidget {
             addedById: addedById,
             addedByName: addedByName,
             from: '', userJobRole: '',
+
           ),
         );
       },
@@ -97,7 +99,9 @@ class OrderCardList_Cancel extends StatelessWidget {
       separatorBuilder: (context, index) => sizedBoxHT10,
       itemCount: lenght,
       itemBuilder: (context, index) {
-        return   CancelOrderDetailCard(isFromSalesmanRoute: true,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,);
+        return   CancelOrderDetailCard(isFromSalesmanRoute: true,addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,
+
+        );
       },
     );
   }

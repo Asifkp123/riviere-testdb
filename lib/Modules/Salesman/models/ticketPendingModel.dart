@@ -68,7 +68,7 @@ class TicketModelSm {
   String? assignedRegionId;
   String? fromCustomer;
   final String customerMessage;
-
+  final String acknowledgmentStatus;
 
   TicketModelSm({
     required this.docId,
@@ -138,7 +138,7 @@ class TicketModelSm {
     this.assignedRegionId,
     this.orderedProducts,
     this.fromCustomer,
-
+    required this.acknowledgmentStatus,
 
   });
 
@@ -238,6 +238,7 @@ class TicketModelSm {
         };
       }).toList(),
         fromCustomer : map['FROM_CUSTOMER'] ??'',
+        acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
     );
 
   }
@@ -301,6 +302,7 @@ class TicketModelSm {
       'SHIFTED_BUILDING_ID': shiftedBuildingId,
       'ASSIGNED_REGION': assignedRegion,
       'ASSIGNED_REGION_ID': assignedRegionId,
+      'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)

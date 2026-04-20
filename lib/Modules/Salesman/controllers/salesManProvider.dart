@@ -828,6 +828,139 @@ class SalesManProvider extends ChangeNotifier {
     log("Customer remarks added successfully ${customerData.customerId}");
   }
 
+  Future<void> updatePhoneOrderAcknowledgmentStatus(
+      String phoneOrderId, String status, BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+      });
+
+      // Also update in CUSTOMER_CARE_LOGS if it exists there
+      await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+      }).catchError((e) {
+        print("Not in CUSTOMER_CARE_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Update local lists
+      int index =
+          saleManPhoneOrdersList.indexWhere((order) => order.phoneOrderId == phoneOrderId);
+      if (index != -1) {
+        saleManPhoneOrdersList[index].acknowledgmentStatus = status;
+      }
+
+      int filterIndex = filterSaleManPhoneOrdersList
+          .indexWhere((order) => order.phoneOrderId == phoneOrderId);
+      if (filterIndex != -1) {
+        filterSaleManPhoneOrdersList[filterIndex].acknowledgmentStatus = status;
+      }
+
+      notifyListeners();
+
+      messenger.showSnackBar(SnackBar(
+        content: Text("Task ${status.toLowerCase()} successfully"),
+        backgroundColor: status == 'ACCEPTED' ? Colors.green : Colors.red,
+      ));
+    } catch (e) {
+      print('Error updating acknowledgment status: $e');
+      messenger.showSnackBar(const SnackBar(
+        content: Text("Failed to update status"),
+        backgroundColor: Colors.red,
+      ));
+    }
+  }
+
+  Future<void> updateTicketAcknowledgmentStatus(
+      String docId, String status, BuildContext context) async {
+    try {
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+      });
+
+      // Update local list
+      int index = ticketPendingTasks.indexWhere((task) => task.docId == docId);
+      if (index != -1) {
+        final existing = ticketPendingTasks[index];
+        // Create a new instance with updated status
+        ticketPendingTasks[index] = TicketModelSm(
+          docId: existing.docId,
+          assignedRoute: existing.assignedRoute,
+          buildingName: existing.buildingName,
+          calledStatus: existing.calledStatus,
+          callType: existing.callType,
+          callTypeStatus: existing.callTypeStatus,
+          createdAt: existing.createdAt,
+          customerCategory: existing.customerCategory,
+          customerId: existing.customerId,
+          customerName: existing.customerName,
+          customerPhone: existing.customerPhone,
+          mainIssue: existing.mainIssue,
+          region: existing.region,
+          regionId: existing.regionId,
+          roomNumber: existing.roomNumber,
+          floor: existing.floor,
+          routeNumber: existing.routeNumber,
+          subIssue: existing.subIssue,
+          subDetailsIssue: existing.subDetailsIssue,
+          dsrBottles: existing.dsrBottles,
+          customerPrice: existing.customerPrice,
+          buildingNumber: existing.buildingNumber,
+          complaintBrief: existing.complaintBrief,
+          enquiryId: existing.enquiryId,
+          customerMessage: existing.customerMessage,
+          addedBy: existing.addedBy,
+          addedById: existing.addedById,
+          bottleCount: existing.bottleCount,
+          bottleType: existing.bottleType,
+          complaintDetails: existing.complaintDetails,
+          complaintId: existing.complaintId,
+          filledFiveGallonBottleId: existing.filledFiveGallonBottleId,
+          latitude: existing.latitude,
+          longitude: existing.longitude,
+          customerStatus: existing.customerStatus,
+          customerWhatsapp: existing.customerWhatsapp,
+          emailId: existing.emailId,
+          buildingLocation: existing.buildingLocation,
+          location: existing.location,
+          mainRoad: existing.mainRoad,
+          streetName: existing.streetName,
+          remarks: existing.remarks,
+          addedDate: existing.addedDate,
+          agreementId: existing.agreementId,
+          focCancelled: existing.focCancelled,
+          selectedChannel: existing.selectedChannel,
+          shiftedBuildingName: existing.shiftedBuildingName,
+          shiftedFloor: existing.shiftedFloor,
+          shiftedRegion: existing.shiftedRegion,
+          shiftedRegionId: existing.shiftedRegionId,
+          shiftedRoomNumber: existing.shiftedRoomNumber,
+          shiftedRoute: existing.shiftedRoute,
+          shiftedRouteId: existing.shiftedRouteId,
+          shiftedBuildingNumber: existing.shiftedBuildingNumber,
+          shiftedLandMark: existing.shiftedLandMark,
+          shiftedStreetName: existing.shiftedStreetName,
+          shiftedStreetLat: existing.shiftedStreetLat,
+          shiftedStreetLong: existing.shiftedStreetLong,
+          shiftedLocation: existing.shiftedLocation,
+          shiftedMainRoad: existing.shiftedMainRoad,
+          shiftedBuildingId: existing.shiftedBuildingId,
+          assignedRegion: existing.assignedRegion,
+          assignedRegionId: existing.assignedRegionId,
+          orderedProducts: existing.orderedProducts,
+          fromCustomer: existing.fromCustomer,
+          acknowledgmentStatus: status,
+        );
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error updating acknowledgment status: $e");
+    }
+  }
+
   bool isCustomerInactive(DateTime lastServiceDate) {
     final currentDate = DateTime.now();
     final difference = currentDate.difference(lastServiceDate).inDays;
@@ -4526,12 +4659,31 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController scheduleDeliveryDateCt = TextEditingController();
   editDeliveryTime(
       String customerId, String phoneOrderId, BuildContext context) {
-    saleManPhoneOrdersList[saleManPhoneOrdersList.indexWhere((element) =>
-            element.phoneOrderId == phoneOrderId &&
-            element.customerId == customerId)]
-        .deliveryTime = rescheduledDeliveryTime;
-    db.collection("PHONE_ORDERS").doc(phoneOrderId).set(
-        {"DELIVERY_TIME": rescheduledDeliveryTime}, SetOptions(merge: true));
+    // Update local lists
+    int index = saleManPhoneOrdersList.indexWhere((element) =>
+        element.phoneOrderId == phoneOrderId && element.customerId == customerId);
+    if (index != -1) {
+      saleManPhoneOrdersList[index].deliveryTime = rescheduledDeliveryTime;
+    }
+
+    int filterIndex = filterSaleManPhoneOrdersList.indexWhere((element) =>
+        element.phoneOrderId == phoneOrderId && element.customerId == customerId);
+    if (filterIndex != -1) {
+      filterSaleManPhoneOrdersList[filterIndex].deliveryTime = rescheduledDeliveryTime;
+    }
+
+    // Update Firestore collections
+    db.collection("PHONE_ORDERS").doc(phoneOrderId).update({
+      "DELIVERY_TIME": rescheduledDeliveryTime,
+    });
+
+    db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update({
+      "DELIVERY_TIME": rescheduledDeliveryTime,
+    }).catchError((e) {
+      print("Order not in CUSTOMER_CARE_LOGS");
+      return Future.value();
+    });
+
     finish(context);
     notifyListeners();
   }

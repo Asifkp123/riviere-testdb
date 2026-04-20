@@ -26,29 +26,24 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
   @override
   void initState() {
     super.initState();
-    if(widget.customerId != null && widget.customerId.isNotEmpty){
-      print(widget.customerId);
-      print("widget.customerId");
+
+    if (widget.customerId.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context
-            .read<CustomerCareWebProvider>()
+        context.read<CustomerCareWebProvider>()
             .loadCustomerAgreements(widget.customerId);
       });
     }
-
   }
 
   @override
   void didUpdateWidget(ServiceAgreementWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Check if customerId has changed
-    if (oldWidget.customerId != widget.customerId) {
-      print("Customer ID changed from ${oldWidget.customerId} to ${widget.customerId}");
-      if(widget.customerId != null && widget.customerId.isNotEmpty){
-        context
-            .read<CustomerCareWebProvider>()
-            .loadCustomerAgreements(widget.customerId);
-      }
+
+    if (oldWidget.customerId != widget.customerId &&
+        widget.customerId.isNotEmpty) {
+
+      context.read<CustomerCareWebProvider>()
+          .loadCustomerAgreements(widget.customerId);
     }
   }
 
@@ -84,173 +79,176 @@ class _ServiceAgreementWidgetState extends State<ServiceAgreementWidget> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer<CustomerCareWebProvider>(
-      builder: (context, provider, child) {
-        if (provider.isLoadingAgreements) {
-          return Center(
-            child: Container(
-              height: height / 2.8,
-              // width: width / 2.35,
-              width: width / 1.95,
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Center(child: CircularProgressIndicator()),
-            ),
-          );
-        }
-
-        if (provider.agreementError != null) {
-          return Container(
-            height: height / 2.8,
-            // width: width / 2.35,
-            width: width / 1.95,
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, color: Colors.red, size: 40),
-                  sizedBoxHT10,
-                  Text_Widget(
-                    text: "Error loading agreements",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: black1111,
-                  ),
-                  sizedBoxHT5,
-                  Text_Widget(
-                    text: provider.agreementError!,
-                    fontSize: font12,
-                    fontweight: wt400,
-                    color: grey5454,
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final agreements = provider.customerAgreements;
-        final hasAgreements = agreements.values.any((list) => list.isNotEmpty);
-
-        return Container(
-          height: height / 2,
-          // width: width / 2.35,
-          width: width / 1.95,
-          decoration: BoxDecoration(
-            color: whiteFFFF,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: black0000.withOpacity(0.1),
-                spreadRadius: 0,
-                blurRadius: 10,
-                offset: const Offset(0, 2),
-              ),
-            ],
+    return Container(
+      height: height / 2,
+      // width: width / 2.35,
+      width: width / 1.95,
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: black0000.withOpacity(0.1),
+            spreadRadius: 0,
+            blurRadius: 10,
+            offset: const Offset(0, 2),
           ),
-          child: Column(
-            children: [
-              // Header
-              Container(
-                padding: const EdgeInsets.all(15),
-                decoration: const BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(20),
-                    topRight: Radius.circular(20),
-                  ),
-                  border: Border(
-                    bottom: BorderSide(color: greyE9E9, width: 1),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        ],
+      ),
+      child: Column(
+        children: [
+          // Header
+          Container(
+            padding: const EdgeInsets.all(15),
+            decoration: const BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
+              ),
+              border: Border(
+                bottom: BorderSide(color: greyE9E9, width: 1),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
                   children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.description, color: blue3F9D, size: 20),
-                        const SizedBox(width: 8),
-                        Text_Widget(
-                          text: "Service Agreements",
-                          fontSize: font16,
-                          fontweight: wt600,
-                          color: black1111,
-                        ),
-                      ],
+                    const Icon(Icons.description, color: blue3F9D, size: 20),
+                    const SizedBox(width: 8),
+                    Text_Widget(
+                      text: "Service Agreements",
+                      fontSize: font16,
+                      fontweight: wt600,
+                      color: black1111,
                     ),
-                    Consumer<ServiceAgreementProvider>(
-                        builder: (context,servicePro,child) {
-                        return InkWell(
-                            onTap: () {
+                  ],
+                ),
+                Consumer<ServiceAgreementProvider>(
+                    builder: (context,servicePro,child) {
+                    return InkWell(
+                        onTap: () {
 
-                            // callNext(
-                            //     CustomerServiceAgremenScreen(
-                            //         customerId: widget.customerId),
-                            //     context);
-
-
-                              servicePro.resetPendingFilters();
-                              servicePro.fetchActivityRegions();
-                              servicePro.initializeTabOptions(context, '');
-
-                              servicePro.fetchInitalPendingTasks("ALL",'',context);
-                              servicePro.fetchCountOfTotalAgreements("ALL",'',context);
-                              callNext( const ServiceAgremenScreen(fromWhere: '',), context);
+                        // callNext(
+                        //     CustomerServiceAgremenScreen(
+                        //         customerId: widget.customerId),
+                        //     context);
 
 
-                          },
+                          servicePro.resetPendingFilters();
+                          servicePro.fetchActivityRegions();
+                          servicePro.initializeTabOptions(context, '');
+
+                          servicePro.fetchInitalPendingTasks("ALL",'',context);
+                          servicePro.fetchCountOfTotalAgreements("ALL",'',context);
+                          callNext( const ServiceAgremenScreen(fromWhere: '',), context);
 
 
-                          child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: blue3F9D.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(15),
+                      },
+
+
+                      child: Container(
+                        padding:
+                            const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: blue3F9D.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        child: Row(
+                          children: [
+                            Text_Widget(
+                              text: "View All",
+                              fontSize: font12,
+                              fontweight: wt500,
+                              color: blue3F9D,
                             ),
-                            child: Row(
+                            const SizedBox(width: 4),
+                            const Icon(Icons.arrow_forward,
+                                color: blue3F9D, size: 14),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                ),
+              ],
+            ),
+          ),
+
+          // Agreement List
+          Expanded(
+            child: Selector<CustomerCareWebProvider, bool>(
+              selector: (_, p) => p.isLoadingAgreements,
+              builder: (context, isLoading, _) {
+                if (isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                return Selector<CustomerCareWebProvider, String?>(
+                  selector: (_, p) => p.agreementError,
+                  builder: (context, error, _) {
+                    if (error != null) {
+                      if (error != null) {
+                        return Container(
+                          height: height / 2.8,
+                          // width: width / 2.35,
+                          width: width / 1.95,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Center(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
+                                const Icon(Icons.error_outline, color: Colors.red, size: 40),
+                                sizedBoxHT10,
                                 Text_Widget(
-                                  text: "View All",
-                                  fontSize: font12,
+                                  text: "Error loading agreements",
+                                  fontSize: font14,
                                   fontweight: wt500,
-                                  color: blue3F9D,
+                                  color: black1111,
                                 ),
-                                const SizedBox(width: 4),
-                                const Icon(Icons.arrow_forward,
-                                    color: blue3F9D, size: 14),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text:error,
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: grey5454,
+                                ),
                               ],
                             ),
                           ),
                         );
                       }
-                    ),
-                  ],
-                ),
-              ),
+                    }
 
-              // Agreement List
-              Expanded(
-                child: !hasAgreements
-                    ? _buildEmptyState()
-                    : ListView(
-                  // physics: NeverScrollableScrollPhysics(),
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        children: _buildAgreementSections(agreements),
-                      ),
-              ),
+                    return Selector<CustomerCareWebProvider,
+                        Map<String, List<ServiceAgreementModel>>>(
+                      selector: (_, p) => p.customerAgreements,
+                      builder: (context, agreements, _) {
+
+                        final items = _buildAgreementSections(agreements);
+
+                        return items.isEmpty
+                            ? _buildEmptyState()
+                            : ListView.builder(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          itemCount: items.length,
+                          itemBuilder: (_, i) => items[i],
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+          )
 
 
-            ],
-          ),
-        );
-      },
+        ],
+      ),
     );
   }
 

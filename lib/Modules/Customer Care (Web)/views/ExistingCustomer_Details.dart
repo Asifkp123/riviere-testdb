@@ -189,8 +189,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   );
                                 }
                               ),
-
-
                               from != "CC-Manager"?
                               Column(
 

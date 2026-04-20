@@ -148,7 +148,7 @@ class ReturnProductShowDialog extends StatelessWidget {
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                  height: height / 20,
+                                  // height: height / 20,
                                   decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(12),
@@ -621,8 +621,8 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CustomerCareWebMainProvider>(
-      builder: (context, provider, child) {
+    return Consumer2<CustomerCareWebMainProvider,ActivityLogsProvider>(
+      builder: (context, provider,actPro, child) {
         if (provider.isLoadingJobRoles) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -634,6 +634,7 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
         }
 
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (int i = 0; i < provider.fetchReturnJobRolesList.length; i += 4)
               Row(
@@ -645,9 +646,16 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 ],
               ),
             const SizedBox(height: 10,),
+            // Text_Widget(
+            //   text: provider.selectedPreviousRoute!=null?
+            //   "${provider.selectedPreviousRoute!.route} - ${provider.selectedPreviousRoute!.region} (${provider.selectedPreviousRoute!.status})" : "",
+            //   fontSize: font14,
+            //   fontweight: wt400,
+            //   color: grey5454,
+            // ),
             Text_Widget(
-              text: provider.selectedPreviousRoute!=null?
-              "${provider.selectedPreviousRoute!.route} - ${provider.selectedPreviousRoute!.region} (${provider.selectedPreviousRoute!.status})" : "",
+              text: provider.selectedPhoneOrderRouteId!=null&&provider.selectedPhoneOrderRouteId!=''?
+              "Route: ${provider.selectedPhoneOrderRouteId}" : "",
               fontSize: font14,
               fontweight: wt400,
               color: grey5454,
@@ -685,9 +693,6 @@ class AssigncheckboxforcustomerPhoneOrder extends StatelessWidget {
                 // Show route selection alert
                 showRouteSelectionAlert(context, provider);
               }
-              // else{
-
-              // }
             },
           ),
         ),
