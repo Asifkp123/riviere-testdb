@@ -83,7 +83,7 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 child: Text_Widget(
-                                  text: 'Depoassit ${customerData.fiveGallonBottle.deposit}',
+                                  text: 'Deposit ${customerData.fiveGallonBottle.deposit}',
                                   fontSize: font12,
                                   color: Colors.black,
                                 ),
