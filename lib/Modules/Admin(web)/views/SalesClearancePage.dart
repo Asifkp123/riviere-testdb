@@ -195,24 +195,24 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
                   backgroundColor: Color(0xFFE8EAF6),
                 ),
               // ── Count Bar ─────────────────────────────────────────────
-              if (!provider.isLoading && provider.sales.isNotEmpty)
-                Container(
-                  color: const Color(0xFFF8F8F8),
-                  padding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                  child: Row(
-                    children: [
-                      Text(
-                        'Total sales today: ${provider.todayTotalCount}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF757575),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              // if (!provider.isLoading && provider.sales.isNotEmpty)
+              //   Container(
+              //     color: const Color(0xFFF8F8F8),
+              //     padding:
+              //     const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              //     child: Row(
+              //       children: [
+              //         Text(
+              //           'Total sales today: ${provider.todayTotalCount}',
+              //           style: const TextStyle(
+              //             fontSize: 12,
+              //             color: Color(0xFF757575),
+              //             fontWeight: FontWeight.w500,
+              //           ),
+              //         ),
+              //       ],
+              //     ),
+              //   ),
 
               // ── List / Loader / Empty ──────────────────────────────────
               Expanded(
