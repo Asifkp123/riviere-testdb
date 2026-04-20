@@ -1841,6 +1841,7 @@ class CustomerProvider extends ChangeNotifier {
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
             billId: (map["BILL_ID"]?.toString()) ?? "",
+            agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
           ));
         }
       }
