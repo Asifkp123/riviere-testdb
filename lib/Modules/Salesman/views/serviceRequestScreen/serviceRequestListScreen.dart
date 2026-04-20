@@ -355,6 +355,12 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               var myTicketModelSm = ticketsToShow[index];
                               return InkWell(
                                 onTap: () async {
+                                  if (myTicketModelSm.acknowledgmentStatus != 'ACCEPTED') {
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                      content: Text("Please Accept the task first"),
+                                    ));
+                                    return;
+                                  }
                                   switch (myTicketModelSm.callType) {
                                     // case "NEW_CONNECTION"||"NEW CUSTOMER":
                                     case "NEW CUSTOMER":
@@ -856,11 +862,115 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       break;
                                   }
                                 },
-                                child:
-                                TicketCard(
-                                  ticket: myTicketModelSm,
-                                  width: MediaQuery.of(context).size.width,
-                                  isPending: true,
+                                child: Column(
+                                  children: [
+                                    TicketCard(
+                                      ticket: myTicketModelSm,
+                                      width: MediaQuery.of(context).size.width,
+                                      isPending: true,
+                                    ),
+                                    if (myTicketModelSm.acknowledgmentStatus == 'PENDING')
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 8),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (context) => AlertDialog(
+                                                      title: const Text("Reject Task"),
+                                                      content: const Text(
+                                                          "Are you sure you want to reject this task?"),
+                                                      actions: [
+                                                        TextButton(
+                                                          onPressed: () => Navigator.pop(context),
+                                                          child: const Text("Cancel"),
+                                                        ),
+                                                        TextButton(
+                                                          onPressed: () {
+                                                            Navigator.pop(context);
+                                                            sPro.updateTicketAcknowledgmentStatus(
+                                                                myTicketModelSm.docId, 'REJECTED', context);
+                                                          },
+                                                          child: const Text("Reject",
+                                                              style: TextStyle(color: Colors.red)),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                },
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.red,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                  ),
+                                                ),
+                                                child: const Text("Reject",
+                                                    style: TextStyle(
+                                                        color: Colors.white)),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: ElevatedButton(
+                                                onPressed: () {
+                                                  showDialog(
+                                                    context: context,
+                                                    builder: (context) => AlertDialog(
+                                                      title: const Text("Accept Task"),
+                                                      content: const Text(
+                                                          "Are you sure you want to accept this task?"),
+                                                      actions: [
+                                                        TextButton(
+                                                          onPressed: () => Navigator.pop(context),
+                                                          child: const Text("Cancel"),
+                                                        ),
+                                                        TextButton(
+                                                          onPressed: () {
+                                                            Navigator.pop(context);
+                                                            sPro.updateTicketAcknowledgmentStatus(
+                                                                myTicketModelSm.docId, 'ACCEPTED', context);
+                                                          },
+                                                          child: const Text("Accept",
+                                                              style: TextStyle(color: Colors.green)),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  );
+                                                },
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: Colors.green,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            10),
+                                                  ),
+                                                ),
+                                                child: const Text("Accept",
+                                                    style: TextStyle(
+                                                        color: Colors.white)),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    if (myTicketModelSm.acknowledgmentStatus == 'REJECTED')
+                                      const Padding(
+                                        padding: EdgeInsets.all(8.0),
+                                        child: Center(
+                                          child: Text(
+                                            "Task Rejected",
+                                            style: TextStyle(
+                                                color: Colors.red, fontWeight: FontWeight.bold),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               );
                             }),

@@ -3602,6 +3602,7 @@ class MainProvider with ChangeNotifier {
           statusDate: productData['STATUS_DATE'] ?? Timestamp.now(),
           trn: productData['TRN_NUMBER'] ?? '',
           customerMessage: productData['CUSTOMER_MESSAGE'] ?? '',
+          acknowledgmentStatus: 'PENDING',
         );
 
         // Add the new product to the listServiceRequestSalesMan
