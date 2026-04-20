@@ -23814,6 +23814,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // Method to clear all return controllers
   void clearReturnControllers() {
     fiveGallonReturnController.clear();
+    selectedPhoneOrderRouteId = null;
     productReturnControllers.forEach((key, controller) {
       controller.clear();
     });
