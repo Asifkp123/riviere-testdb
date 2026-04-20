@@ -217,7 +217,7 @@ void main() async {
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
     FirebaseFirestore.instance.settings =
-    const Settings(persistenceEnabled: true);
+        const Settings(persistenceEnabled: true);
   }
 
   runApp(MultiProvider(providers: [
@@ -569,7 +569,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            // home: const SplashScreenForRiviere(),
+            home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: const SplashScreen(),
@@ -587,7 +587,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            home: SplashScreenForAdmin(),
+            // home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),

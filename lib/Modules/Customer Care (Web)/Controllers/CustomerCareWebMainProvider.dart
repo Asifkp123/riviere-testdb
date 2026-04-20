@@ -1,11 +1,11 @@
-// ignore_for_file: subtype_of_sealed_class
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:math' hide log;
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
+import 'package:excel/excel.dart';
+import 'package:firebase_database/firebase_database.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTaskProviderNew.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
@@ -36,9 +36,11 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../Sales Executive/models/buildingModel.dart' hide ProductClass;
 import '../../SalesManager/modalClass/coupenModel.dart';
+import '../../Store Operator/modals/class.dart';
 import '../../Store Operator/modals/staffDetails.dart';
 import '../Widgets/Container/resultContainer.dart';
 import '../Widgets/showDialogs/MarkVacation_showDialog.dart';
+import '../Widgets/showDialogs/SplitAccount_showDialogue.dart';
 import '../modalClass/Ticket.dart';
 import '../modalClass/activityModel.dart';
 import '../modalClass/builidng_model.dart';
@@ -50,6 +52,7 @@ import '../views/AdvancedSearch.dart';
 import 'activityLogsProvider.dart';
 import 'customer.dart';
 import 'mapProvider.dart';
+import 'package:algolia_helper_flutter/algolia_helper_flutter.dart';
 import 'package:algoliasearch/algoliasearch.dart';
 
 // Mock DocumentSnapshot class for Algolia compatibility
@@ -135,10 +138,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     remarkSavedBool = val;
     notifyListeners();
   }
-
-
-
-
   final CustomerFormData customerFormData = CustomerFormData();
 
   FocusNode get routeFocus => customerFormData.routeFocus;
@@ -289,7 +288,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   DateTime? selectedServiceRequestDate =
-      DateTime.now(); // Initialize with today's date
+  DateTime.now(); // Initialize with today's date
 
   void updateServiceRequestDate(DateTime newDate) {
     selectedServiceRequestDate = newDate;
@@ -452,7 +451,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     int existingIndex = selectedProducts.indexWhere((product) =>
-        product.productName == name && product.productCategory == category);
+    product.productName == name && product.productCategory == category);
 
     if (existingIndex != -1) {
       selectedProducts[existingIndex].quantity++;
@@ -642,14 +641,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       final activityLogsPro =
-          Provider.of<ActivityLogsProvider>(context, listen: false);
+      Provider.of<ActivityLogsProvider>(context, listen: false);
       final pendingTasksProvider =
-          Provider.of<PendingTasksProvider>(context, listen: false);
+      Provider.of<PendingTasksProvider>(context, listen: false);
       final prefs = await SharedPreferences.getInstance();
       final db = FirebaseFirestore.instance;
 
       final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
-        (role) => role.isJobRollSelected,
+            (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
           isJobRollSelected: false,
           jobRollID: '',
@@ -689,14 +688,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       Map<String, dynamic>? oldDocData;
       if (isEdit) {
         final oldDoc =
-            await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
+        await db.collection('PHONE_ORDERS').doc(phoneOrderId).get();
         oldDocData = oldDoc.data();
         oldProducts = (oldDocData?['PRODUCTS'] as Map<String, dynamic>?) ?? {};
 
         // Also try to get from CUSTOMER_CARE_LOGS if not found in PHONE_ORDERS
         if (oldDocData == null || !oldDoc.exists) {
           final careLogsDoc =
-              await db.collection('CUSTOMER_CARE_LOGS').doc(phoneOrderId).get();
+          await db.collection('CUSTOMER_CARE_LOGS').doc(phoneOrderId).get();
           if (careLogsDoc.exists) {
             oldDocData = careLogsDoc.data();
             oldProducts =
@@ -724,8 +723,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // -- Calculate Five Gallon Bottles total
       int fiveGallonBottles = selectedProductsForCC
           .where((p) =>
-              (p.productName ?? '').toLowerCase().trim() ==
-              'filled five gallon bottle')
+      (p.productName ?? '').toLowerCase().trim() ==
+          'filled five gallon bottle')
           .fold(0, (total, product) {
         try {
           return total +
@@ -764,7 +763,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'PAYMENT_TYPE': _radioVal,
         'CUSTOMER_MESSAGE': messageController.text,
         'BANK_TRANSFER_AMOUNT': phoneOrderAmountController.text.isNotEmpty ||
-                phoneOrderAmountController.text != ""
+            phoneOrderAmountController.text != ""
             ? int.parse(phoneOrderAmountController.text)
             : 0,
         // 'BANK_TRANSFER_AMOUNT':int.parse(phoneOrderAmountController.text),
@@ -877,12 +876,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final phoneOrderRef = db.collection('PHONE_ORDERS').doc(phoneOrderId);
       final customerLogRef = db.collection('CUSTOMER_LOGS').doc(phoneOrderId);
       final carePendingDoc =
-          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
+      db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(phoneOrderId);
       final batch = db.batch();
 
       if (isEdit) {
         final removedIds =
-            oldProducts.keys.toSet().difference(newProducts.keys.toSet());
+        oldProducts.keys.toSet().difference(newProducts.keys.toSet());
 
         for (final pid in removedIds) {
           batch.update(phoneOrderRef, {
@@ -1438,9 +1437,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
+  TextEditingController trnNumberController = TextEditingController();
+  TextEditingController enquiryCustomerStaffPhoneCt = TextEditingController();
+  TextEditingController enquiryCustomerFOCBottleCt = TextEditingController();
+  TextEditingController enquiryCustomerCurrentSupplierIdCt = TextEditingController();
   String _selectedCustomerType = '';
   List<CustomerTypeModel> _customerTypes = [];
+  String? enquiryBuildingLocationLatitude;
+  String? enquiryBuildingLocationLongitude;
+  DateTime? enquiryFollowUpDate;
 
   String get selectedCustomerType => _selectedCustomerType;
 
@@ -1467,7 +1472,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("customer care called");
     try {
       final QuerySnapshot snapshot =
-          await db.collection("CUSTOMER_TYPES").get();
+      await db.collection("CUSTOMER_TYPES").get();
 
       if (snapshot.docs.isNotEmpty) {
         _customerTypes.clear();
@@ -1539,12 +1544,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController fiveGallonFacilityController = TextEditingController();
   TextEditingController fiveGallonDepositController = TextEditingController();
   TextEditingController miniDispenserFacilityController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController miniDispenserSaleController = TextEditingController();
   TextEditingController hotCoolDispenserFacilityController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController hotCoolDispenserSaleController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController manualPumpFacilityController = TextEditingController();
   TextEditingController manualPumpSaleController = TextEditingController();
   TextEditingController bottleRackFacilityController = TextEditingController();
@@ -1559,7 +1564,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController streetNameController = TextEditingController();
   TextEditingController landMarkController = TextEditingController();
   TextEditingController currentWeeklyConsumptionAmountController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController mainRoadController = TextEditingController();
   TextEditingController weeklyConsumptionController = TextEditingController();
   TextEditingController bottlePriceController = TextEditingController();
@@ -1609,6 +1614,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     '11 months',
     '12 months',
   ];
+
+  bool isSameAsMobile = false;
+
+  void toggleSameAsMobile(bool value) {
+    isSameAsMobile = value;
+    notifyListeners();
+  }
+  bool isExistingCustomer = false;
+  void toggleExistingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+  String? customerVatType = 'INCLUDING';
+
+  void setCustomerVatType(String? type) {
+    customerVatType = type;
+    notifyListeners();
+  }
+
+  bool isPetBottleCustomer = false;
+
+  void togglePetBottleCustomer(bool value) {
+    isPetBottleCustomer = value;
+    notifyListeners();
+  }
+
+  bool isBachelor = false;
+  void toggleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+
   String? selectedPaymentMode;
   String? selectedPaymentTerm;
   void setPaymentMode(String mode) {
@@ -1638,7 +1675,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchBottlePriceCalculation(String bottleCount) async {
     print("fetchBottlePriceCalculation called with: $bottleCount");
     int requiredBottle =
-        bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1;
+    bottleCount.isNotEmpty ? int.tryParse(bottleCount) ?? 1 : 1;
     print("dfsdfsd waterPrice=$waterPrice");
     enquiryBottlePrice = waterPrice * requiredBottle;
     bottlePriceController.text = enquiryBottlePrice.toString();
@@ -1767,7 +1804,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> fetchRoutes(BuildContext context, String selectedRegion) async {
     CustomerCareWebMainProvider pro =
-        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     pro.getRoutesByRegionCCForRoute(context, selectedRegion);
   }
 
@@ -1791,7 +1828,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       availableRoutes = querySnapshot.docs
           .map((doc) =>
-              RouteModel.fromFirestore(doc.data() as Map<String, dynamic>))
+          RouteModel.fromFirestore(doc.data() as Map<String, dynamic>))
           .toList();
       // return routes;
       toggleRoutesLoading(false);
@@ -1924,7 +1961,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final querySnapshot = await db
             .collection("BUILDINGS")
             .where("LOCATION", isEqualTo: loc)
-            // .where("BUILDING_LOCATION", isEqualTo: loc)
+        // .where("BUILDING_LOCATION", isEqualTo: loc)
             .get();
 
         // Process the results
@@ -1956,11 +1993,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   // List<BuildingModel> availablenames = [];
 
   Future<List<BuildingModel>> getBuldingNameByLocationCCForNew(
-    String region,
-    String route,
-    String location, {
-    bool filterByRoute = true,
-  }) async {
+      String region,
+      String route,
+      String location, {
+        bool filterByRoute = true,
+      }) async {
     try {
       // filteredBuildingsList.clear();
       // buildingsList.clear();
@@ -2132,14 +2169,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     customerNameController.clear();
     noOfDispenserController.clear();
     remarkController.clear();
-    tempRemarkController.clear();
-    remarkSavedBool = false;
-
     weeklyConsumptionController.clear();
     previousAmountController.clear();
     whatsAppNumberController.clear();
     currentSupplierNewController.clear();
     currentSupplierController.clear();
+    tempRemarkController.clear();
     emailController.clear();
     floorController.clear();
     roomController.clear();
@@ -2160,7 +2195,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedComplaintForComplaintForm = '';
     selectedServiceImage = null;
     jobRollsList.forEach(
-      (element) => element.isJobRollSelected = false,
+          (element) => element.isJobRollSelected = false,
     );
     briefTheComplaintCT.text = '';
     selectedAll = false;
@@ -2252,7 +2287,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> fetchCoupons() async {
     try {
       QuerySnapshot querySnapshot =
-          await FirebaseFirestore.instance.collection("COUPONS").get();
+      await FirebaseFirestore.instance.collection("COUPONS").get();
 
       // Filter coupons containing specific bottle-related names
       List<CouponModel> couponList = querySnapshot.docs
@@ -2267,7 +2302,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           '11 bottle'
         ];
         return bottleNames.any(
-            (name) => coupon.name.toLowerCase().contains(name.toLowerCase()));
+                (name) => coupon.name.toLowerCase().contains(name.toLowerCase()));
       }).toList();
 
       couponsList = couponList;
@@ -2573,13 +2608,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     required String region,
   }) {
     final alreadyExists = selectedProductsForCC.any(
-      (e) => e.productName == "Filled Five Gallon Bottle",
+          (e) => e.productName == "Filled Five Gallon Bottle",
     );
 
     if (alreadyExists) return;
 
     final product = fiveGallonListNew.firstWhere(
-      (p) => p.productName == "Filled Five Gallon Bottle",
+          (p) => p.productName == "Filled Five Gallon Bottle",
     );
 
     final priceData = product.productPrices[region] ??
@@ -2605,7 +2640,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     switch (category.toLowerCase()) {
       case 'accessories':
         selectedProduct = accessoriesListNew.firstWhere(
-          (product) => product.productId == productId, // Match by productId
+              (product) => product.productId == productId, // Match by productId
           orElse: () => NewProduct(
             productId: '',
             productName: '',
@@ -2622,7 +2657,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'pet bottles':
         selectedProduct = petBottlesListNew.firstWhere(
-          (product) => product.productId == productId,
+              (product) => product.productId == productId,
           orElse: () => NewProduct(
             productId: '',
             productName: '',
@@ -2639,7 +2674,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'five gallon bottle':
         selectedProduct = fiveGallonListNew.firstWhere(
-          (product) => product.productId == productId,
+              (product) => product.productId == productId,
           orElse: () => NewProduct(
             productId: '',
             productName: productName,
@@ -2656,7 +2691,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'coupons':
         selectedProduct = couponsListNew.firstWhere(
-          (product) => product.productId == productId,
+              (product) => product.productId == productId,
           orElse: () => NewProduct(
             productId: '',
             productName: '',
@@ -2682,7 +2717,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Toggle selection
       bool productExists =
-          selectedProductsForCC.any((item) => item.productID == foundProductId);
+      selectedProductsForCC.any((item) => item.productID == foundProductId);
       if (productExists) {
         selectedProductsForCC
             .removeWhere((item) => item.productID == foundProductId);
@@ -2721,13 +2756,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void addCoupenProductForCC(
-    String productId,
-    String productName,
-    String category,
-    AdminProvider adminProvider,
-  ) {
+      String productId,
+      String productName,
+      String category,
+      AdminProvider adminProvider,
+      ) {
     final selectedProduct = couponsListNewForPhoneOrder.firstWhere(
-      (coupon) => coupon.couponId == productId,
+          (coupon) => coupon.couponId == productId,
       orElse: () => null!,
     );
 
@@ -2797,7 +2832,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print(productId);
     print("productIdproductId");
     print(selectedProductsForCC.map(
-      (e) => e.productID,
+          (e) => e.productID,
     ));
     print(selectedProductsForCC.map((item) => item.productID).toList());
     print("productIdproductIddddddddddd");
@@ -2817,7 +2852,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       switch (product.productCategory.toLowerCase()) {
         case 'five gallon bottle':
-          // Check if this is a Five Gallon Bottle from FIVE_GALLON_BOTTLE collection
+        // Check if this is a Five Gallon Bottle from FIVE_GALLON_BOTTLE collection
           if (product.productID.isNotEmpty &&
               product.productID.startsWith('FIVE_GALLON_BOTTLE_')) {
             // Fetch price from FIVE_GALLON_BOTTLE collection
@@ -2845,7 +2880,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           } else {
             // Fallback to fiveGallonListNew for products from PRODUCTS collection
             originalProduct = fiveGallonListNew.firstWhere(
-              (p) => p.productId == product.productID,
+                  (p) => p.productId == product.productID,
               orElse: () => NewProduct(
                 productId: '',
                 productName: '',
@@ -2863,7 +2898,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           break;
         case 'coupons':
           originalProduct = couponsListNew.firstWhere(
-            (p) => p.productId == product.productID,
+                (p) => p.productId == product.productID,
             orElse: () => NewProduct(
               productId: '',
               productName: '',
@@ -2880,7 +2915,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           break;
         case 'accessories':
           originalProduct = accessoriesListNew.firstWhere(
-            (p) => p.productId == product.productID,
+                (p) => p.productId == product.productID,
             orElse: () => NewProduct(
               productId: '',
               productName: '',
@@ -2897,7 +2932,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           break;
         case 'pet bottles':
           originalProduct = petBottlesListNew.firstWhere(
-            (p) => p.productId == product.productID,
+                (p) => p.productId == product.productID,
             orElse: () => NewProduct(
               productId: '',
               productName: '',
@@ -2932,7 +2967,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Also update in selectedProducts if it exists there
         int selectedIndex = selectedProducts.indexWhere(
-            (p) => p.productCategory.toLowerCase() == 'five gallon bottle');
+                (p) => p.productCategory.toLowerCase() == 'five gallon bottle');
         if (selectedIndex >= 0) {
           selectedProducts[selectedIndex] = selectedProductsForCC[i];
         }
@@ -2953,7 +2988,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             'Price data: ${priceData.price}, Offer price: ${priceData.offerPrice}');
 
         final price =
-            priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+        priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
 
         // Update the price in selectedProductsForCC
         selectedProductsForCC[i] = SelectedProduct(
@@ -2987,12 +3022,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String region, AdminProvider adminProvider) async {
     // First, check if a five gallon bottle is already in the list
     int existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
-        product.productCategory.toLowerCase() == 'five gallon bottle');
+    product.productCategory.toLowerCase() == 'five gallon bottle');
 
     try {
       // Fetch Five Gallon Bottle from FIVE_GALLON_BOTTLE collection
       final fiveGallonDoc =
-          await db.collection('FIVE_GALLON_BOTTLE').doc(region).get();
+      await db.collection('FIVE_GALLON_BOTTLE').doc(region).get();
 
       if (!fiveGallonDoc.exists) {
         print(
@@ -3039,7 +3074,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (existingBottleIndex >= 0) {
         // Bottle exists - update its price based on the new region
         SelectedProduct existingProduct =
-            selectedProductsForCC[existingBottleIndex];
+        selectedProductsForCC[existingBottleIndex];
 
         // Update the existing product with new price from FIVE_GALLON_BOTTLE collection
         selectedProductsForCC[existingBottleIndex] = SelectedProduct(
@@ -3054,10 +3089,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Also update in selectedProducts if it exists there
         int selectedIndex = selectedProducts.indexWhere(
-            (p) => p.productCategory.toLowerCase() == 'five gallon bottle');
+                (p) => p.productCategory.toLowerCase() == 'five gallon bottle');
         if (selectedIndex >= 0) {
           selectedProducts[selectedIndex] =
-              selectedProductsForCC[existingBottleIndex];
+          selectedProductsForCC[existingBottleIndex];
         }
 
         print(
@@ -3119,7 +3154,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Find the newly added product in selectedProductsForCC
         int newBottleIndex = selectedProductsForCC.indexWhere((product) =>
-            product.productCategory.toLowerCase() == 'five gallon bottle');
+        product.productCategory.toLowerCase() == 'five gallon bottle');
 
         // If found, make sure it's also in selectedProducts for the controller synchronization
         if (newBottleIndex >= 0) {
@@ -3221,7 +3256,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (latestIndex < numbers.length) {
         whatsappNumbers.add(numbers[latestIndex]);
         whatsAppNumberController.text = numbers[
-            latestIndex]; // Update controller with the latest selected number
+        latestIndex]; // Update controller with the latest selected number
       }
     }
 
@@ -4041,14 +4076,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Safely get selected job role
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
-              (role) => role.isJobRollSelected,
-              orElse: () => JobRolls(
-                  isJobRollSelected: false,
-                  jobRollID: '',
-                  jobRollName: 'No Role'),
-            )
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(
+            isJobRollSelected: false,
+            jobRollID: '',
+            jobRollName: 'No Role'),
+      )
           : JobRolls(
-              isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
+          isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       // Handle image upload for NEW_CONNECTION
       if (compressedImage != null) {
@@ -4077,23 +4112,66 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CUSTOMER_NAME"] = customerNameController.text.trim();
       map["CUSTOMER_NAME_LOWERCASE"] =
           customerNameController.text.trim().toLowerCase();
+      map["NAME_SEARCH"] = customerNameController.text.trim().toLowerCase();
       // String mainNumber = mobileNumberController.text.trim();
       String mainNumber = customerMobileNumbers.isNotEmpty
           ? customerMobileNumbers[0]
           : mobileNumberController.text.trim();
       print("main number......... $mainNumber");
+      print("customerMobileNumbers: $customerMobileNumbers");
+      print("whatsappNumbers: $whatsappNumbers");
+      print("isSameAsMobile: $isSameAsMobile");
+      print("previousAmountController: ${previousAmountController.text}");
+
+      // Ensure we always have at least one phone number
+      if (customerMobileNumbers.isEmpty &&
+          mobileNumberController.text.trim().isNotEmpty) {
+        customerMobileNumbers = [mobileNumberController.text.trim()];
+      }
+
+      // Ensure we always have at least one whatsapp number
+      if (whatsappNumbers.isEmpty) {
+        if (isSameAsMobile && customerMobileNumbers.isNotEmpty) {
+          whatsappNumbers = [customerMobileNumbers[0]];
+        } else if (whatsAppNumberController.text.trim().isNotEmpty) {
+          whatsappNumbers = [whatsAppNumberController.text.trim()];
+        } else if (customerMobileNumbers.isNotEmpty) {
+          whatsappNumbers = [customerMobileNumbers[0]];
+        }
+      }
+
+      print("Final customerMobileNumbers: $customerMobileNumbers");
+      print("Final whatsappNumbers: $whatsappNumbers");
+
       map["CUSTOMER_PHONE"] =
-          customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
+      customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
       map["CUSTOMER_WHATSAP"] =
-          whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
+      whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
+      map["WHATSAPP_NUMBER"] = isSameAsMobile
+          ? (customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "")
+          : (whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : "");
       map["EMAIL_ID"] = emailController.text.trim();
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
       map["REMARKS"] = remarkController.text.trim();
       map["ADDED_BY_NAME"] = userName ?? "Unknown";
       // map["ADDED_BY_DSR"] = customerData["DSR_BOTTLES"] ?? "";?? "Unknown";
       map["ADDED_ADMIN_TYPE"] = "Customer Care";
+      map["CUSTOMER_BACHELOR"] = isBachelor ? "YES" : "NO";
+      map["CUSTOMER_EXISTING_CUSTOMER"] = isExistingCustomer ? "YES" : "NO";
+      map["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
+      map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
+      map["APPROVED_CREDIT_CUSTOMER"] = "NO";
+      if (isCreditCustomer) {
+        map["CREDIT_CUSTOMER_STATUS"] = "PENDING";
+        map["HEAD_CASHIER_APPROVAL"] = "PENDING";
+      }
+      map["SAME_AS_MOBILE"] = isSameAsMobile;
+      map["CUSTOMER_TAX_CATEGORY"] = customerVatType ?? "";
+      map["TRN_NUMBER"] = trnNumberController?.text.trim() ?? "";
+      map["VACATION_STATUS"] = "NO";
+      map["FOLLOWUP_STATUS"] = "NOT_VIEWED";
       map["REGION"] = regionName ?? "";
       map["REGION_ID"] = regionId ?? "";
       map["ROUTE_ID"] = routeID ?? "";
@@ -4111,10 +4189,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["BUILDING_NAME"] = _selectedBuildingName ?? "";
       map["BUILDING_NAME_LOWERCASE"] =
           _selectedBuildingName?.toLowerCase() ?? "";
+      map["BUILDING_NAME_SEARCH"] = _selectedBuildingName?.toLowerCase() ?? "";
       map["BUILDING_NUMBER"] = buildingNumber.isEmpty ? "0" : buildingNumber;
       map["BUILDING_ID"] = buildingId ?? "";
-      map["FLOOR"] = floorController.text.trim();
-      map["ROOM_NUMBER"] = roomController.text.trim();
+      map["SECTION"] = sectionNo ?? "";
+      map["FLOOR"] = floorController.text.trim().toUpperCase();
+      map["ROOM_NUMBER"] = roomController.text.trim().toUpperCase();
       map["DND_STATUS"] = isDoNotDisturb ?? false;
       map["URGENT_ORDER"] = isUrgent ?? false;
       map["PAYMENT_METHOD"] = selectedPaymentMethod ?? "";
@@ -4130,16 +4210,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["ASSIGNED_STAFF_NAME"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentName).toList()
           : selectedExecutive.map((a) => a.agentName).toList();
+      map["LATITUDE"] = enquiryBuildingLocationLatitude ?? "";
+      map["LONGITUDE"] = enquiryBuildingLocationLongitude ?? "";
+      map["CURRENT_SUPPLIER_ID"] =
+          enquiryCustomerCurrentSupplierIdCt?.text ?? "";
 
       map["DELIVARY_DATE"] = DateFormat('dd-MM-yyyy')
           .format(selectedDeliveryDate ?? DateTime.now());
       map["DELIVERY_DAYS"] = selectedDeliveryDays;
+      map["DELIVERY_DAY"] = selectedDeliveryDays;
       map["BUILDING_LOCATION"] = customerBuildingLocation.text.trim();
       map["BUILDING_LOCATION_LOWERCASE"] =
           customerBuildingLocation.text.trim().toLowerCase();
       String customerCategory = selectedCustomerType ?? "Unknown";
       map["CUSTOMER_CATEGORY"] = customerCategory;
       map["CUSTOMER_CATEGORY_LOWERCASE"] = customerCategory.toLowerCase();
+      map["FOLLOW_UP_DATE"] = enquiryFollowUpDate ?? DateTime.now();
+      map["FOLLOW_UP_DATE_MILLIS"] =
+          (enquiryFollowUpDate ?? DateTime.now()).millisecondsSinceEpoch;
       // Corporate and credit-related fields
       final bool isCorporate = customerCategory == "Corporate Customer" ||
           customerCategory == "Corporate" ||
@@ -4147,8 +4235,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       map["CREDIT_CUSTOMER"] = isCreditCustomer ? "YES" : "NO";
       if (isCorporate) {
         map["AUTHORITY_NAME"] = authorityNameController.text.trim();
-        map["AUTHORITY_NUMBER"] = authorityNumberController.text.trim();
         map["DESIGNATION"] = designationController.text.trim();
+        map["STAFF_PHONE"] = enquiryCustomerStaffPhoneCt?.text.trim() ?? "";
         if (isCreditCustomer) {
           map["CREDIT_LIMIT"] = creditLimitController.text.trim();
           // Set default values if not explicitly selected
@@ -4161,10 +4249,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           print(
               "   (selectedPaymentMode was: ${selectedPaymentMode ?? 'null'}, selectedPaymentTerm was: ${selectedPaymentTerm ?? 'null'})");
         }
+      } else if (customerCategory == "Shop") {
+        map["AUTHORITY_NAME"] = authorityNameController.text.trim();
+        map["DESIGNATION"] = designationController.text.trim();
+        map["STAFF_PHONE"] = enquiryCustomerStaffPhoneCt?.text.trim() ?? "";
+      } else if (customerCategory == "Watchman") {
+        map["NUMBER_OF_FOC_BOTTLES"] =
+            int.tryParse(enquiryCustomerFOCBottleCt?.text.trim() ?? "0") ?? 0;
       }
       map["CALLED_STATUS"] = "Pending";
       map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim();
       map["remark"] = remarkController.text.trim();
+      map["ENQUIRY_DATE"] = DateTime.now();
+      map["ENQUIRY_STATUS"] = "SAVED";
+      map["ENQUIRY_ID"] = id;
+      map["CUSTOMER_ID"] = id;
+      map["ADDED_DATE"] = DateTime.now();
+      map["ADDED_BY_ID"] = prefs.getString('userId') ?? "";
+      map["ADDED_BY_PHONE"] = prefs.getString('phoneNumber') ?? "";
+      map["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+      map["ADDED_BY_DATE_MILLIS"] = DateTime.now().millisecondsSinceEpoch;
 
       print("convertttt");
       // Convert selected products to Firestore-compatible map
@@ -4220,14 +4324,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         print('customers');
         DocumentSnapshot customerDoc =
-            await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
+        await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
         if (!customerDoc.exists || customerDoc.data() == null) {
           throw Exception(
               "Customer document for $connectionAddedBy does not exist");
         }
 
         Map<String, dynamic> customerData =
-            customerDoc.data() as Map<String, dynamic>;
+        customerDoc.data() as Map<String, dynamic>;
         map["CALL_TYPE"] = "NEW_CONNECTION";
         map["REQUIRED_BOTTLES"] = noOfDispenserController.text.trim();
 
@@ -4299,10 +4403,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["CALL_TYPE"] = "NEW CUSTOMER";
         map["CURRENT_WEEKLY_CONSUMPTION"] =
             int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
-        map["CURRENT_WEEKLY_CONSUMPTION"] =
-            int.tryParse(weeklyConsumptionController.text.trim()) ?? 0;
         map["WEEKLY_CONSUMPTION"] = weeklyConsumptionController.text.trim();
-        map["CURRENT_PRICE"] = previousAmountController.text.trim();
+        // Save CURRENT_PRICE same as addEnquiry function - as a number
+        map["CURRENT_PRICE"] = previousAmountController.text.trim().isNotEmpty
+            ? double.parse(previousAmountController.text.trim())
+            : 0;
+        map["CUSTOMER_PRICE"] =
+            int.tryParse(previousAmountController.text.trim()) ?? 0;
         map["CURRENT_SUPPLIER"] = currentSupplierController.text.trim().isEmpty
             ? '-'
             : currentSupplierController.text.trim();
@@ -4324,6 +4431,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             'CATEGORY': product.productCategory ?? '',
           };
         }
+
+        // Add Pet Bottle Products to PRODUCTS map (NEW CUSTOMER)
+        print("🔴🔴🔴 CHECKING PET BOTTLE PRODUCTS (NEW CUSTOMER) 🔴🔴🔴");
+        print("🔴 isPetBottleCustomer: $isPetBottleCustomer");
+
+        if (isPetBottleCustomer) {
+          final salesPro =
+          Provider.of<SalesExecutiveProvider>(context, listen: false);
+          print(
+              "🔵 salesPro.petBottleList.length: ${salesPro.petBottleList.length}");
+          print(
+              "🔵 Selected products: ${salesPro.petBottleList.where((p) => p.isSelected && p.salesCount > 0).length}");
+
+          for (var petBottle in salesPro.petBottleList
+              .where((p) => p.isSelected && p.salesCount > 0)) {
+            print(
+                "🔵 Adding product: ${petBottle.productName}, Qty: ${petBottle.salesCount}, FOC: ${petBottle.focCount}");
+            productsMap[petBottle.productName] = {
+              'PRODUCT_ID': petBottle.productId,
+              'NAME': petBottle.productName,
+              'PRICE': petBottle.price,
+              'QUANTITY': petBottle.salesCount,
+              'FOC_QUANTITY': petBottle.focCount,
+              'APPROVAL_STATUS': petBottle.approvalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.approvalStatus,
+              'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.focApprovalStatus,
+              'ORIGINAL_PRICE': petBottle.editedPrice,
+              'PLAN': petBottle.plans.isEmpty ? 'One Time' : petBottle.plans,
+              'CATEGORY': petBottle.productCategory,
+            };
+          }
+        } else {
+          print(
+              "🔴 isPetBottleCustomer is FALSE - skipping pet bottle products");
+        }
+
         map["PRODUCTS"] = productsMap;
 
         if (selectedCustomerType == "Watchman") {
@@ -4392,6 +4538,45 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
 
+        // Add Pet Bottle Products to PRODUCTS map
+        print("🔴🔴🔴 CHECKING PET BOTTLE PRODUCTS 🔴🔴🔴");
+        print("🔴 isPetBottleCustomer: $isPetBottleCustomer");
+
+        if (isPetBottleCustomer) {
+          final salesPro =
+          Provider.of<SalesExecutiveProvider>(context, listen: false);
+          print("🔵 isPetBottleCustomer: $isPetBottleCustomer");
+          print(
+              "🔵 salesPro.petBottleList.length: ${salesPro.petBottleList.length}");
+          print(
+              "🔵 Selected products: ${salesPro.petBottleList.where((p) => p.isSelected && p.salesCount > 0).length}");
+
+          for (var petBottle in salesPro.petBottleList
+              .where((p) => p.isSelected && p.salesCount > 0)) {
+            print(
+                "🔵 Adding product: ${petBottle.productName}, Qty: ${petBottle.salesCount}, FOC: ${petBottle.focCount}");
+            productsMap[petBottle.productName] = {
+              'PRODUCT_ID': petBottle.productId,
+              'NAME': petBottle.productName,
+              'PRICE': petBottle.price,
+              'QUANTITY': petBottle.salesCount,
+              'FOC_QUANTITY': petBottle.focCount,
+              'APPROVAL_STATUS': petBottle.approvalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.approvalStatus,
+              'FOC_APPROVAL_STATUS': petBottle.focApprovalStatus.isEmpty
+                  ? 'PENDING'
+                  : petBottle.focApprovalStatus,
+              'ORIGINAL_PRICE': petBottle.editedPrice,
+              'PLAN': petBottle.plans.isEmpty ? 'One Time' : petBottle.plans,
+              'CATEGORY': petBottle.productCategory,
+            };
+          }
+        } else {
+          print(
+              "🔴 isPetBottleCustomer is FALSE - skipping pet bottle products");
+        }
+
         map["COUPONS"] = couponsMap;
         map["PRODUCTS"] = productsMap;
 
@@ -4405,11 +4590,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm ?? 0,
           "FACILITY":
-              int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
+          int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
           "TOTAL_PRICE": totalFiveGallonPrice,
           "TOTAL_COUNT":
-              (int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0) +
-                  (_bottleCountNewForm ?? 0),
+          (int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0) +
+              (_bottleCountNewForm ?? 0),
           "DEPOSIT_PRICE": fiveGallonBottlePrice ?? 0.0,
           "FACILITY_PRICE": waterPrice ?? 0.0,
         };
@@ -4463,26 +4648,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["PRODUCTS"] = selectedIndex == 0
             ? productsMap
             : selectedIndex == 1 && plan == "Sale"
-                ? saleProductsMap
-                : facilityProductsMap;
+            ? saleProductsMap
+            : facilityProductsMap;
 
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm ?? 0,
           "DEPOSIT_PRICE":
-              (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
-                  (_bottleCountNewForm?.toDouble() ?? 0.0),
+          (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
+              (_bottleCountNewForm?.toDouble() ?? 0.0),
           "FACILITY":
-              int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
+          int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
           "FACILITY_PRICE":
-              double.tryParse(fiveGallonFacilityController.text.trim()) ?? 0.0,
+          double.tryParse(fiveGallonFacilityController.text.trim()) ?? 0.0,
           "TOTAL_COUNT": (_bottleCountNewForm?.toDouble() ?? 0.0) +
               (double.tryParse(fiveGallonDepositController.text.trim()) ??
                   0.0) +
               (double.tryParse(fiveGallonFacilityController.text.trim()) ??
                   0.0),
           "TOTAL_PRICE":
-              (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
-                  (_bottleCountNewForm?.toDouble() ?? 0.0),
+          (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
+              (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
         await db
@@ -4493,7 +4678,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         customerDataForNewStructireHome =
             (await fetchCustomerDetailsNewStructure(
-                    map["CUSTOMER_PHONE"] ?? '', context)) ??
+                map["CUSTOMER_PHONE"] ?? '', context)) ??
                 [];
         notifyListeners();
         var newCustomer = customerDataForNewStructireHome
@@ -4627,14 +4812,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Safely get selected job role
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
-              (role) => role.isJobRollSelected,
-              orElse: () => JobRolls(
-                  isJobRollSelected: false,
-                  jobRollID: '',
-                  jobRollName: 'No Role'),
-            )
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(
+            isJobRollSelected: false,
+            jobRollID: '',
+            jobRollName: 'No Role'),
+      )
           : JobRolls(
-              isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
+          isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       print("askmndkjansdkndjkwjndsnass");
 
@@ -4660,10 +4845,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           : mobileNumberController.text.trim();
       print("main number......... $mainNumber");
       map["CUSTOMER_PHONE"] =
-          customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
+      customerMobileNumbers.isNotEmpty ? customerMobileNumbers[0] : "";
       map["CUSTOMER_PHONE_NUMBERS"] = customerMobileNumbers;
       map["CUSTOMER_WHATSAP"] =
-          whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
+      whatsappNumbers.isNotEmpty ? whatsappNumbers[0] : mainNumber;
       map["CUSTOMER_WHATSAPP_NUMBERS"] = whatsappNumbers;
       map["EMAIL_ID"] = emailController.text.trim();
       map["EMAIL_ID_LOWERCASE"] = emailController.text.trim().toLowerCase();
@@ -4770,14 +4955,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         print('customers');
         DocumentSnapshot customerDoc =
-            await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
+        await db.collection("CUSTOMERS").doc(connectionAddedBy).get();
         if (!customerDoc.exists || customerDoc.data() == null) {
           throw Exception(
               "Customer document for $connectionAddedBy does not exist");
         }
 
         Map<String, dynamic> customerData =
-            customerDoc.data() as Map<String, dynamic>;
+        customerDoc.data() as Map<String, dynamic>;
         map["CALL_TYPE"] = "NEW_CONNECTION";
 
         map["NEW_CONNECTION_ADDED_TO"] = id;
@@ -4926,11 +5111,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm ?? 0,
           "FACILITY":
-              int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
+          int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
           "TOTAL_PRICE": totalFiveGallonPrice,
           "TOTAL_COUNT":
-              (int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0) +
-                  (_bottleCountNewForm ?? 0),
+          (int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0) +
+              (_bottleCountNewForm ?? 0),
           "DEPOSIT_PRICE": fiveGallonBottlePrice ?? 0.0,
           "FACILITY_PRICE": waterPrice ?? 0.0,
         };
@@ -4982,26 +5167,26 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         map["PRODUCTS"] = selectedIndex == 0
             ? productsMap
             : selectedIndex == 1 && plan == "Sale"
-                ? saleProductsMap
-                : facilityProductsMap;
+            ? saleProductsMap
+            : facilityProductsMap;
 
         map["FIVE_GALLON_BOTTLE"] = {
           "DEPOSIT": _bottleCountNewForm ?? 0,
           "DEPOSIT_PRICE":
-              (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
-                  (_bottleCountNewForm?.toDouble() ?? 0.0),
+          (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
+              (_bottleCountNewForm?.toDouble() ?? 0.0),
           "FACILITY":
-              int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
+          int.tryParse(fiveGallonFacilityController.text.trim()) ?? 0,
           "FACILITY_PRICE":
-              double.tryParse(fiveGallonFacilityController.text.trim()) ?? 0.0,
+          double.tryParse(fiveGallonFacilityController.text.trim()) ?? 0.0,
           "TOTAL_COUNT": (_bottleCountNewForm?.toDouble() ?? 0.0) +
               (double.tryParse(fiveGallonDepositController.text.trim()) ??
                   0.0) +
               (double.tryParse(fiveGallonFacilityController.text.trim()) ??
                   0.0),
           "TOTAL_PRICE":
-              (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
-                  (_bottleCountNewForm?.toDouble() ?? 0.0),
+          (double.tryParse(bottlePriceController.text.trim()) ?? 0.0) *
+              (_bottleCountNewForm?.toDouble() ?? 0.0),
         };
 
         // Handle image upload for NEW_CONNECTION in addExistingCustomerForAdmin
@@ -5020,7 +5205,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         customerDataForNewStructireHome =
             (await fetchCustomerDetailsNewStructure(
-                    map["CUSTOMER_PHONE"] ?? '', context)) ??
+                map["CUSTOMER_PHONE"] ?? '', context)) ??
                 [];
         notifyListeners();
         var newCustomer = customerDataForNewStructireHome
@@ -5470,7 +5655,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         usedFallback = true;
         final fallbackResponse = await _executeFallbackSearch(searchParams);
         final fallbackHits =
-            fallbackResponse.results.first['hits'] as List<dynamic>;
+        fallbackResponse.results.first['hits'] as List<dynamic>;
 
         _logSearch('Fallback search completed', 'INFO', {
           'hitsCount': fallbackHits.length,
@@ -5591,19 +5776,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     for (final field in nonEmptyFields) {
       final normalizedValue =
-          _normalizeFieldValue(field.key, field.value!.trim());
+      _normalizeFieldValue(field.key, field.value!.trim());
       final fieldVariations = _getFieldVariations(field.key);
 
       // Build filters based on field type
       final filters =
-          _buildFieldFilters(field.key, fieldVariations, normalizedValue);
+      _buildFieldFilters(field.key, fieldVariations, normalizedValue);
       fieldFilters.addAll(filters);
       searchQueries.add(normalizedValue);
     }
 
     // Group filters by logical field
     final groupedFilters =
-        _groupFiltersByLogicalField(fieldFilters, nonEmptyFields);
+    _groupFiltersByLogicalField(fieldFilters, nonEmptyFields);
     final combinedFilter = groupedFilters.join(' AND ');
     final combinedQuery = searchQueries.join(' ');
 
@@ -5832,7 +6017,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'BUILDING_LOCATION_LOWERCASE'
       ],
       'CUST'
-      'OMER_CATEGORY': [
+          'OMER_CATEGORY': [
         'CUSTOMER_CATEGORY',
         'customerCategory',
         'customer_category'
@@ -6013,9 +6198,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     // For numeric fields, also try numeric exact match
     if (!matches && _isNumericField(fieldName)) {
       final numericFieldValue =
-          cleanFieldValue.replaceAll(RegExp(r'[^0-9]'), '');
+      cleanFieldValue.replaceAll(RegExp(r'[^0-9]'), '');
       final numericSearchValue =
-          cleanSearchValue.replaceAll(RegExp(r'[^0-9]'), '');
+      cleanSearchValue.replaceAll(RegExp(r'[^0-9]'), '');
       matches = numericFieldValue == numericSearchValue;
 
       _logSearch('Numeric match check', 'DEBUG', {
@@ -6474,7 +6659,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Future<void> saveRecentSearches() async {
     final prefs = await SharedPreferences.getInstance();
     final List<Map<String, dynamic>> jsonList =
-        recentSearches.map((search) => search.toJson()).toList();
+    recentSearches.map((search) => search.toJson()).toList();
     await prefs.setString('recent_searches', jsonEncode(jsonList));
     for (CustomerSearch i in recentSearches) {
       print(i.custId);
@@ -6511,8 +6696,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   Map<String, dynamic>? customerDetailsForExistingCustomer;
 
   bool messageSavedBool = false;
-
-
 
   List<Map<String, dynamic>> get customerData => _customerData;
 
@@ -6757,7 +6940,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
 
         // Debug: Log the entire data map
@@ -6780,8 +6963,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerLocation: (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
               ? data['BUILDING_LOCATION'].toString().trim()
               : (data['LOCATION']?.toString().trim().isNotEmpty ?? false)
-                  ? data['LOCATION'].toString().trim()
-                  : '-',
+              ? data['LOCATION'].toString().trim()
+              : '-',
           customerLandmark: data['LANDMARK']?.toString() ?? '-',
           customerBuildingName: data['BUILDING_NAME']?.toString() ?? '-',
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
@@ -6793,17 +6976,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
           customerCurrentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '-',
           customerCurrentWeeklyConsumption:
-              data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '-',
+          data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? '-',
           customerRequiredBottleCount:
-              _parseToNum(data['REQUIRED_BOTTLES'] ?? 0),
+          _parseToNum(data['REQUIRED_BOTTLES'] ?? 0),
           customerBottlePrice: data['CUSTOMER_PRICE'] ?? '-',
           // Convert to String
           customerTypeOfDispenser:
-              data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
+          data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
           customerDndStatus: data['DND_STATUS']?.toString() ?? '-',
           customerFollowupDate:
-              (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
-                  DateTime.now(),
+          (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
+              DateTime.now(),
           customerId: data['CUSTOMER_ID']?.toString() ?? '-',
           // Convert to String
           customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
@@ -6811,7 +6994,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
           addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
           addedByDate:
-              (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
           addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
           addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] is int
               ? data['ADDED_BY_DATE_MILLIS']
@@ -6857,11 +7040,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerDetailsForExistingCustomer = data;
         tempRemarkController.text = data["CUSTOMER_COMMON_REMARK"] ?? "";
         remarkSavedBool = tempRemarkController.text.isNotEmpty;
-
         final customer = CustomerModel3(
           customerPhones: data['CUSTOMER_PHONE_NUMBERS'] ?? [],
           customerWhatsapp:
-              data['WHATSAPP_NUMBER'] ?? data['CUSTOMER_WHATSAP'] ?? "",
+          data['WHATSAPP_NUMBER'] ?? data['CUSTOMER_WHATSAP'] ?? "",
           customerEmail: data['EMAIL'] ?? '-',
           customerFloor: (data['FLOOR']?.toString() ?? '-'),
           customerRoomNo: data['ROOM_NUMBER'] ?? '-',
@@ -6926,11 +7108,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetailsForExistingCustomer = data;
         tempRemarkController.text = data["CUSTOMER_COMMON_REMARK"] ?? "";
         remarkSavedBool = tempRemarkController.text.isNotEmpty;
-
 
         print(
             "Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
@@ -6961,11 +7142,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           customerStreet: data['STREET_NAME'] ?? '-',
           customerMainRoad: data['MAIN_ROAD'] ?? '-',
-          customerLocation: (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
+          customerLocation:
+          (data['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
               ? data['BUILDING_LOCATION'].toString().trim()
               : (data['LOCATION']?.toString().trim().isNotEmpty ?? false)
-                  ? data['LOCATION'].toString().trim()
-                  : '-',
+              ? data['LOCATION'].toString().trim()
+              : '-',
           customerLandmark: data['LANDMARK'] ?? '-',
           customerBuildingName: data['BUILDING_NAME'] ?? '-',
           customerBuildingNumber: data['BUILDING_NUMBER']?.toString() ?? '-',
@@ -6974,20 +7156,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           customerDeliveryDay: data['DELIVERY_DAY'] == null
               ? []
               : data['DELIVERY_DAY'] is List
-                  ? data['DELIVERY_DAY']
-                  : [data['DELIVERY_DAY'].toString()],
+              ? data['DELIVERY_DAY']
+              : [data['DELIVERY_DAY'].toString()],
           customerFloor: data['FLOOR']?.toString() ?? '-',
           customerRoomNo: data['ROOM_NUMBER']?.toString() ?? '-',
           customerCurrentSupplier: data['CURRENT_SUPPLIER'] ?? '-',
           customerCurrentWeeklyConsumption:
-              data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? "0",
+          data['CURRENT_WEEKLY_CONSUMPTION']?.toString() ?? "0",
           customerTypeOfDispenser:
-              data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
+          data['NUMBER_OF_DISPENSER']?.toString() ?? '-',
           customerDndStatus: data['DND_STATUS'] ?? '-',
 
           customerFollowupDate:
-              (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
-                  DateTime.now(),
+          (data['FOLLOW_UP_DATE'] as Timestamp?)?.toDate() ??
+              DateTime.now(),
 
           customerId: data['CUSTOMER_ID']?.toString() ?? '-',
           customerStatus: data['CUSTOMER_STATUS']?.toString() ?? '-',
@@ -6995,7 +7177,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           addedByName: data['ADDED_BY_NAME']?.toString() ?? '-',
           addedByPhone: data['ADDED_BY_PHONE']?.toString() ?? '-',
           addedByDate:
-              (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+          (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
           addedAdminType: data['ADDED_ADMIN_TYPE']?.toString() ?? '-',
           customerMainNumber: data['CUSTOMER_PHONE']?.toString() ?? "",
         );
@@ -7123,9 +7305,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   List<Map<String, dynamic>> customerDataForNewStructireHome = [];
   int _selectedIndexNewStructure =
-      -1; // Track the index of the selected customer (-1 for none)
+  -1; // Track the index of the selected customer (-1 for none)
   int _selectedIndexNewStructureForSelectionTab =
-      -1; // Track the index of the selected customer (-1 for none)
+  -1; // Track the index of the selected customer (-1 for none)
 
   List<Map<String, dynamic>> get customerDataForNewStructire => _customerData;
 
@@ -7347,14 +7529,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           customerDataForNewStructireHome = querySnapshot.docs
               .map((doc) {
-                var data = doc.data() as Map<String, dynamic>;
-                if (data.containsKey('CUSTOMER_PHONE') &&
-                    data.containsKey('CUSTOMER_NAME')) {
-                  existingDocIds.add(doc.id);
-                  return data;
-                }
-                return null;
-              })
+            var data = doc.data() as Map<String, dynamic>;
+            if (data.containsKey('CUSTOMER_PHONE') &&
+                data.containsKey('CUSTOMER_NAME')) {
+              existingDocIds.add(doc.id);
+              return data;
+            }
+            return null;
+          })
               .whereType<Map<String, dynamic>>()
               .toList();
 
@@ -7381,14 +7563,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           customerDataForNewStructireHome = querySnapshot.docs
               .map((doc) {
-                var data = doc.data() as Map<String, dynamic>;
-                if (data.containsKey('CUSTOMER_PHONE') &&
-                    data.containsKey('CUSTOMER_NAME')) {
-                  existingDocIds.add(doc.id);
-                  return data;
-                }
-                return null;
-              })
+            var data = doc.data() as Map<String, dynamic>;
+            if (data.containsKey('CUSTOMER_PHONE') &&
+                data.containsKey('CUSTOMER_NAME')) {
+              existingDocIds.add(doc.id);
+              return data;
+            }
+            return null;
+          })
               .whereType<Map<String, dynamic>>()
               .toList();
 
@@ -7413,14 +7595,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           customerDataForNewStructireHome = querySnapshot.docs
               .map((doc) {
-                var data = doc.data() as Map<String, dynamic>;
-                if (data.containsKey('CUSTOMER_PHONE') &&
-                    data.containsKey('CUSTOMER_NAME')) {
-                  existingDocIds.add(doc.id);
-                  return data;
-                }
-                return null;
-              })
+            var data = doc.data() as Map<String, dynamic>;
+            if (data.containsKey('CUSTOMER_PHONE') &&
+                data.containsKey('CUSTOMER_NAME')) {
+              existingDocIds.add(doc.id);
+              return data;
+            }
+            return null;
+          })
               .whereType<Map<String, dynamic>>()
               .toList();
 
@@ -7458,14 +7640,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               connectionIdsQuerySnapshot.docs
                   .where((doc) => !existingDocIds.contains(doc.id))
                   .map((doc) {
-                    var data = doc.data();
-                    if (data.containsKey('CUSTOMER_PHONE') &&
-                        data.containsKey('CUSTOMER_NAME')) {
-                      existingDocIds.add(doc.id);
-                      return data;
-                    }
-                    return null;
-                  })
+                var data = doc.data();
+                if (data.containsKey('CUSTOMER_PHONE') &&
+                    data.containsKey('CUSTOMER_NAME')) {
+                  existingDocIds.add(doc.id);
+                  return data;
+                }
+                return null;
+              })
                   .whereType<Map<String, dynamic>>()
                   .toList(),
             );
@@ -7542,14 +7724,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         customerDataForNewStructireHome = querySnapshot.docs
             .map((doc) {
-              var data = doc.data() as Map<String, dynamic>;
-              if (data.containsKey('CUSTOMER_PHONE') &&
-                  data.containsKey('CUSTOMER_NAME')) {
-                existingDocIds.add(doc.id);
-                return data;
-              }
-              return null;
-            })
+          var data = doc.data() as Map<String, dynamic>;
+          if (data.containsKey('CUSTOMER_PHONE') &&
+              data.containsKey('CUSTOMER_NAME')) {
+            existingDocIds.add(doc.id);
+            return data;
+          }
+          return null;
+        })
             .whereType<Map<String, dynamic>>()
             .toList();
       }
@@ -7574,14 +7756,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               connectionIdsQuerySnapshot.docs
                   .where((doc) => !existingDocIds.contains(doc.id))
                   .map((doc) {
-                    var data = doc.data() as Map<String, dynamic>;
-                    if (data.containsKey('CUSTOMER_PHONE') &&
-                        data.containsKey('CUSTOMER_NAME')) {
-                      existingDocIds.add(doc.id);
-                      return data;
-                    }
-                    return null;
-                  })
+                var data = doc.data() as Map<String, dynamic>;
+                if (data.containsKey('CUSTOMER_PHONE') &&
+                    data.containsKey('CUSTOMER_NAME')) {
+                  existingDocIds.add(doc.id);
+                  return data;
+                }
+                return null;
+              })
                   .whereType<Map<String, dynamic>>()
                   .toList(),
             );
@@ -7684,7 +7866,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("sdfg");
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         customerDetails = data;
         print(customerDetails!["CUSTOMER_ID"]);
         print("datass:${data}");
@@ -7753,8 +7935,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     String status = customerDetailsForExistingCustomer?['CUSTOMER_STATUS']
-            ?.toString()
-            .trim() ??
+        ?.toString()
+        .trim() ??
         '';
     print(status);
     print("status");
@@ -7851,12 +8033,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // If not found by ID, try by phone number (using the first phone number as a fallback)
       if (querySnapshot.docs.isEmpty) {
         final firstPhone =
-            customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS']
-                        ?.isNotEmpty ==
-                    true
-                ? customerDetailsForExistingCustomer!['CUSTOMER_PHONE_NUMBERS']
-                    [0]
-                : cusID;
+        customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS']
+            ?.isNotEmpty ==
+            true
+            ? customerDetailsForExistingCustomer!['CUSTOMER_PHONE_NUMBERS']
+        [0]
+            : cusID;
         querySnapshot = await db
             .collection("CUSTOMERS")
             .where("CUSTOMER_PHONE_NUMBERS", arrayContains: firstPhone)
@@ -7871,8 +8053,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           "CUSTOMER_MESSAGE": messageController.text,
           "CUSTOMER_NAME": customerNameController.text,
           "CUSTOMER_PHONE_NUMBERS":
-              customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] ??
-                  [],
+          customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] ??
+              [],
           "WHATSAPP_NUMBER": whatsAppNumberController.text,
           "EMAIL_ID": emailController.text,
           "FLOOR": floorController.text,
@@ -7897,9 +8079,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // If not found by ID, try by phone number (using the first phone as a fallback)
         if (careLogsSnapshot.docs.isEmpty) {
           final firstPhone = customerDetailsForExistingCustomer?[
-                          'CUSTOMER_PHONE_NUMBERS']
-                      ?.isNotEmpty ==
-                  true
+          'CUSTOMER_PHONE_NUMBERS']
+              ?.isNotEmpty ==
+              true
               ? customerDetailsForExistingCustomer!['CUSTOMER_PHONE_NUMBERS'][0]
               : cusID;
           careLogsSnapshot = await db
@@ -7995,63 +8177,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return defaultValue;
   }
 
-
-
-
-
   TextEditingController messageController = TextEditingController();
-
-
-
-
-  Future<void> addRemark(BuildContext context, String customerId) async {
-    print("Add remark started for ID: $customerId");
-    try {
-      remarkController.text = tempRemarkController.text;
-
-      String remark = remarkController.text.trim();
-      print("Remark to add: $remark");
-
-      if (remark.isEmpty) {
-        errorMessage = "Please enter a remark.";
-        notifyListeners();
-        return;
-      }
-
-      remarkSavedBool = true;
-      notifyListeners();
-      errorMessage = "Remark saved successfully.";
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(errorMessage),
-          backgroundColor: Colors.green,
-        ),
-      );
-
-      if (customerId.isNotEmpty) {
-        // Update the existing document with the new remark
-        await db
-            .collection("CUSTOMERS")
-            .doc(customerId)
-            .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
-        await db
-            .collection("CUSTOMER_CARE_LOGS")
-            .doc(customerId)
-            .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
-
-        print("Remark Added successfully for $customerId");
-
-        await fetchCustomerDetailsForExistingCus(customerId);
-      } else {
-        print("Error: customerId is empty");
-      }
-    } catch (e) {
-      print("Error adding remark: $e");
-    }
-  }
-
-
   TextEditingController phoneOrderAmountController = TextEditingController();
+
   clearCustomerMessage() {
     messageController.clear();
     tempCustomerMessageController.clear();
@@ -8060,15 +8188,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  clearRemark() {
-    tempRemarkController.clear();
-    remarkController.clear();
-    remarkSavedBool = false;
-    notifyListeners();
-  }
-
-
-  Future<void> addCustomerMessage(BuildContext context, String customerId) async {
+  Future<void> addCustomerMessage(
+      BuildContext context, String customerId) async {
     print("Add message started for ID: $customerId");
     try {
       messageController.text = tempCustomerMessageController.text;
@@ -8125,7 +8246,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   int _selectedRegionIndex = -1;
 
   int get selectedRegionIndex => _selectedRegionIndex;
@@ -8236,6 +8356,60 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("Added info: $map");
     titleController.clear();
     subtitleController.clear();
+    notifyListeners();
+  }
+
+
+  Future<void> addRemark(BuildContext context, String customerId) async {
+    print("Add remark started for ID: $customerId");
+    try {
+      remarkController.text = tempRemarkController.text;
+
+      String remark = remarkController.text.trim();
+      print("Remark to add: $remark");
+
+      if (remark.isEmpty) {
+        errorMessage = "Please enter a remark.";
+        notifyListeners();
+        return;
+      }
+
+      remarkSavedBool = true;
+      notifyListeners();
+      errorMessage = "Remark saved successfully.";
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Colors.green,
+        ),
+      );
+
+      if (customerId.isNotEmpty) {
+        // Update the existing document with the new remark
+        await db
+            .collection("CUSTOMERS")
+            .doc(customerId)
+            .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
+        await db
+            .collection("CUSTOMER_CARE_LOGS")
+            .doc(customerId)
+            .set({"CUSTOMER_COMMON_REMARK": remark}, SetOptions(merge: true));
+
+        print("Remark Added successfully for $customerId");
+
+        await fetchCustomerDetailsForExistingCus(customerId);
+      } else {
+        print("Error: customerId is empty");
+      }
+    } catch (e) {
+      print("Error adding remark: $e");
+    }
+  }
+
+  clearRemark() {
+    tempRemarkController.clear();
+    remarkController.clear();
+    remarkSavedBool = false;
     notifyListeners();
   }
 
@@ -8510,7 +8684,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityComplaint =
-      ValueNotifier<String?>(null);
+  ValueNotifier<String?>(null);
 
   String? selectedActivityRegionn;
   String? selectedActivityRoutee;
@@ -8915,7 +9089,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 // String SelectedNewStatus="ACTIVE";
   ValueNotifier<String?> SelectedNewStatus =
-      ValueNotifier<String?>("Select Status");
+  ValueNotifier<String?>("Select Status");
 
   bool isActivityFilterActive = false;
 
@@ -8967,7 +9141,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (toDate != null) {
         DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         baseQuery =
             baseQuery.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
         isActivityFilterActive = true;
@@ -9153,6 +9327,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     resetActivityFilters();
     fetchInitalActivities(type);
+    fetchAllActivitiesCount();
     isActivityFilterActive = false;
     notifyListeners();
   }
@@ -9221,7 +9396,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Build the base query with filters
       firestore.Query<Map<String, dynamic>> query =
-          db.collection("CUSTOMER_CARE_LOGS");
+      db.collection("CUSTOMER_CARE_LOGS");
 
       // Apply call type filter
       if(callType != "ALL") {
@@ -9250,7 +9425,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       if (toDate != null) {
         DateTime endOfDay =
-            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+        DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
       }
 
@@ -10149,7 +10324,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             formattedTime = DateFormat('hh:mm a').format(parsedTime);
           } catch (e) {
             formattedTime =
-                map["TIME"]; // Fallback to raw value if parsing fails
+            map["TIME"]; // Fallback to raw value if parsing fails
           }
         }
         String formattedDate = "-";
@@ -10178,7 +10353,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               formattedVacationFromDate =
-                  map["VACATION_FROM"]; // Fallback if parsing fails
+              map["VACATION_FROM"]; // Fallback if parsing fails
             }
           }
         }
@@ -10190,12 +10365,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
             try {
               DateTime parsedDate =
-                  DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+              DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
               formattedNextDeliveryDate =
                   DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               formattedNextDeliveryDate = map[
-                  "VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
+              "VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
             }
           }
         }
@@ -10214,7 +10389,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                   DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               formattedVacationToDate =
-                  map["VACATION_TO"]; // Fallback if parsing fails
+              map["VACATION_TO"]; // Fallback if parsing fails
             }
           }
         }
@@ -10300,7 +10475,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         // Handle CREATED_AT as DateTime
         DateTime createdAtDateTime =
-            DateTime.now(); // Default to current time if null
+        DateTime.now(); // Default to current time if null
         if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
           createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
         }
@@ -10325,7 +10500,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         else if (map.containsKey("PRODUCTS") && map["PRODUCTS"] is Map) {
           try {
             Map<String, dynamic> products =
-                Map<String, dynamic>.from(map["PRODUCTS"]);
+            Map<String, dynamic>.from(map["PRODUCTS"]);
 
             // Look for products with "five" and "gallon" or "5" and "gallon" in the name/key
             products.forEach((key, value) {
@@ -10338,7 +10513,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
               // Check both key and name for five gallon
               bool isFiveGallon = (productKey.contains("five") &&
-                      productKey.contains("gallon")) ||
+                  productKey.contains("gallon")) ||
                   (productKey.contains("5") && productKey.contains("gallon")) ||
                   (productName.contains("five") &&
                       productName.contains("gallon")) ||
@@ -10414,7 +10589,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         List<SelectedProduct> selectedProductsForCC = [];
         if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
           Map<String, dynamic> productsMap =
-              Map<String, dynamic>.from(map["PRODUCTS"]);
+          Map<String, dynamic>.from(map["PRODUCTS"]);
           productsMap.forEach((productId, productData) {
             if (productData is Map) {
               try {
@@ -10507,21 +10682,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
         String addedByRoute =
-            (map["ADDED_BY_ROUTE"]?.toString().isEmpty ?? true)
-                ? (map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-")
-                : (map["ADDED_BY_ROUTE"]?.toString() ?? "-");
+        (map["ADDED_BY_ROUTE"]?.toString().isEmpty ?? true)
+            ? (map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-")
+            : (map["ADDED_BY_ROUTE"]?.toString() ?? "-");
 
         String addedByCustomerType =
-            (map["ADDED_BY_CUSTOMER_TYPE"]?.toString().isEmpty ?? true)
-                ? (map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-")
-                : (map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-");
+        (map["ADDED_BY_CUSTOMER_TYPE"]?.toString().isEmpty ?? true)
+            ? (map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-")
+            : (map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-");
 
         String addedByCustomerName =
             map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
         String addedByBuildingName =
             map["ADDED_BY_BUILDING_NAME"]?.toString() ?? "-";
-        String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
-        String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
         // Update totals based on call type
         try {
           int fiveGallonCountInt = int.tryParse(fiveGallonCount) ?? 0;
@@ -10554,7 +10727,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           } else if (map["PHONE_ORDER_SCHEDULED_DATE"] is String) {
             try {
               DateTime parsedDate =
-                  DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
+              DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
               rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               rescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
@@ -10581,7 +10754,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (map["PRODUCT_RETURN_DATA"] != null &&
             map["PRODUCT_RETURN_DATA"] is Map) {
           productReturnData =
-              Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
+          Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
           // Ensure nested structure is preserved
           if (productReturnData!['fiveGallonBottle'] != null &&
               productReturnData!['fiveGallonBottle'] is Map) {
@@ -10591,7 +10764,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           if (productReturnData!['products'] != null &&
               productReturnData!['products'] is Map) {
             productReturnData!['products'] =
-                Map<String, dynamic>.from(productReturnData!['products']);
+            Map<String, dynamic>.from(productReturnData!['products']);
           }
         }
 
@@ -10617,6 +10790,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             }
           }
         }
+        String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
+        String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
 
         // Add to activity list
         activityList.add(ActivityModel(
@@ -10749,8 +10924,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["ADDED_BY_SERVICE_DAY"] is List
               ? map["ADDED_BY_SERVICE_DAY"]
               : (map["ADDED_BY_SERVICE_DAY"] != null
-                  ? [map["ADDED_BY_SERVICE_DAY"]]
-                  : []),
+              ? [map["ADDED_BY_SERVICE_DAY"]]
+              : []),
           map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
           map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
           map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
@@ -11214,7 +11389,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     List<String> headers = List<String>.from(config["headers"]);
     Map<String, String> fieldMapping =
-        Map<String, String>.from(config["fieldMapping"]);
+    Map<String, String>.from(config["fieldMapping"]);
 
     // Create a new Excel workbook and worksheet
     final workbook = xlsio.Workbook();
@@ -11708,7 +11883,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     List<String> headers = List<String>.from(config["headers"]);
     Map<String, String> fieldMapping =
-        Map<String, String>.from(config["fieldMapping"]);
+    Map<String, String>.from(config["fieldMapping"]);
 
     // Create a new Excel workbook and worksheet
     final workbook = xlsio.Workbook();
@@ -11752,20 +11927,20 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             activity.fiveGallonBottle!.isNotEmpty) {
           if (activity.fiveGallonBottle!.containsKey('DEPOSIT') &&
               (double.tryParse(
-                          activity.fiveGallonBottle!['DEPOSIT']?.toString() ??
-                              '0') ??
-                      0) >
+                  activity.fiveGallonBottle!['DEPOSIT']?.toString() ??
+                      '0') ??
+                  0) >
                   0) {
             double depositCount = (double.tryParse(
-                    activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ??
+                activity.fiveGallonBottle!['DEPOSIT']?.toString() ?? '0') ??
                 0);
             double depositPrice = (double.tryParse(
-                    activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ??
-                        '0') ??
+                activity.fiveGallonBottle!['DEPOSIT_PRICE']?.toString() ??
+                    '0') ??
                 0);
             double facilityPrice = (double.tryParse(
-                    activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ??
-                        '0') ??
+                activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ??
+                    '0') ??
                 0);
             double totalPrice =
                 (depositPrice * depositCount) + (facilityPrice * depositCount);
@@ -11782,17 +11957,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           // Handle Five Gallon Bottle - Facility
           if (activity.fiveGallonBottle!.containsKey('FACILITY') &&
               (double.tryParse(
-                          activity.fiveGallonBottle!['FACILITY']?.toString() ??
-                              '0') ??
-                      0) >
+                  activity.fiveGallonBottle!['FACILITY']?.toString() ??
+                      '0') ??
+                  0) >
                   0) {
             double facilityCount = (double.tryParse(
-                    activity.fiveGallonBottle!['FACILITY']?.toString() ??
-                        '0') ??
+                activity.fiveGallonBottle!['FACILITY']?.toString() ??
+                    '0') ??
                 0);
             double facilityPrice = (double.tryParse(
-                    activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ??
-                        '0') ??
+                activity.fiveGallonBottle!['FACILITY_PRICE']?.toString() ??
+                    '0') ??
                 0);
             double totalPrice = facilityPrice * facilityCount;
 
@@ -11911,7 +12086,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           // Use reflection to get the value dynamically
           dynamic value =
-              _getValueByFieldNameForCunsumption(rowData, modelField);
+          _getValueByFieldNameForCunsumption(rowData, modelField);
 
           if (value is num) {
             sheet.getRangeByIndex(rowIndex, j + 1).setNumber(value.toDouble());
@@ -12014,12 +12189,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         if (model.landMark?.isNotEmpty == true)
           addressParts.add(model.landMark!);
         return addressParts.join(", ");
-      // case 'followUpDate': return model.followUpDate;
+    // case 'followUpDate': return model.followUpDate;
       case 'fiveGallonBottle':
         return model.fiveGallon;
-      // case 'minidispenser': return model.minidispenser;
-      // case 'customerStatus': return model.customerStatus;
-      // case 'newCustomerName': return model.newCustomerName;
+    // case 'minidispenser': return model.minidispenser;
+    // case 'customerStatus': return model.customerStatus;
+    // case 'newCustomerName': return model.newCustomerName;
       case 'shiftedRegion':
         return model.shiftedRegion;
       case 'shiftedRoute':
@@ -12054,7 +12229,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'time':
         return model.time;
 
-      // If you also want to expose customer price, dsr count, etc.
+    // If you also want to expose customer price, dsr count, etc.
       case 'customer price':
         return model.customerPrice;
       case 'dsr count':
@@ -12172,7 +12347,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       // Check if document exists in Firestore
       DocumentSnapshot docSnapshot =
-          await db.collection("MARK VACATION").doc(key).get();
+      await db.collection("MARK VACATION").doc(key).get();
 
       if (!docSnapshot.exists) {
         print("Document with key $key does not exist! Cannot update.");
@@ -12227,7 +12402,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Split the assigned roles string by comma and trim whitespace
     final List<String> assignedRoles =
-        assignedTo.split(',').map((role) => role.trim()).toList();
+    assignedTo.split(',').map((role) => role.trim()).toList();
 
     // Update each role's selection status
     for (int i = 0; i < jobRollsList.length; i++) {
@@ -12335,7 +12510,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     setEditTicketLoading(true);
     PendingTasksProvider pendingTasksProvider =
-        Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<PendingTasksProvider>(context, listen: false);
 
     final prefs = await SharedPreferences.getInstance();
     String forwardedById = prefs.getString('id') ?? 'Unknown';
@@ -12347,7 +12522,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String formattedTime = DateFormat('h:mm a').format(DateTime.now());
 
       final selectedJobRoll = jobRollsList.firstWhere(
-        (role) => role.isJobRollSelected,
+            (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
@@ -12407,7 +12582,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (designationID != selectedJobRoll.jobRollID) {
         // Fetch data from CUSTOMER_CARE_PENDING_TASKS
         final pendingDoc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).get();
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(id).get();
 
         final pendingData = pendingDoc.data() ?? {};
 
@@ -12924,7 +13099,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     try {
       vacationNextDeliveryDate =
-          nextDeliveryDate != null ? dateFormat.parse(nextDeliveryDate) : null;
+      nextDeliveryDate != null ? dateFormat.parse(nextDeliveryDate) : null;
     } catch (e) {
       print('Error parsing nextDeliveryDate: $e');
       vacationNextDeliveryDate = null;
@@ -13086,14 +13261,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<bool> markCustomerVacation(
-    String customerId, {
-    String? remark,
-    String? customerMessage,
-    String? selectedRole,
-    String? selectedJobRollID,
-    String? docId,
-    required BuildContext context,
-  }) async {
+      String customerId, {
+        String? remark,
+        String? customerMessage,
+        String? selectedRole,
+        String? selectedJobRollID,
+        String? docId,
+        required BuildContext context,
+      }) async {
     markLoadingFun(true);
     if (vacationFromDate == null ||
         vacationToDate == null ||
@@ -13122,7 +13297,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
-            Timestamp.fromDate(vacationNextDeliveryDate!),
+        Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
@@ -13136,7 +13311,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         return false;
       }
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // -- Prefixes for search
       Set<String> prefixes = {};
@@ -13186,7 +13361,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
-            Timestamp.fromDate(vacationNextDeliveryDate!),
+        Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': messageController.text,
         'VACATION_UPDATED_AT': FieldValue.serverTimestamp(),
@@ -13221,7 +13396,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         print("here2222222");
 
         PendingTasksProvider pendingTaskPro =
-            Provider.of<PendingTasksProvider>(context, listen: false);
+        Provider.of<PendingTasksProvider>(context, listen: false);
         pendingTaskPro.fetchInitalPendingTasks(selectedCategory, context);
       }
       print("here333333333333");
@@ -13241,10 +13416,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<bool> editCustomerVacation(
-    String customerId, {
-    required String docId,
-    required BuildContext context,
-  }) async {
+      String customerId, {
+        required String docId,
+        required BuildContext context,
+      }) async {
     markLoadingFun(true);
     print(docId);
     print(customerId);
@@ -13272,7 +13447,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
-            Timestamp.fromDate(vacationNextDeliveryDate!),
+        Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': vacationRemarkController.text,
       });
@@ -13282,7 +13457,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'VACATION_FROM': Timestamp.fromDate(vacationFromDate!),
         'VACATION_TO': Timestamp.fromDate(vacationToDate!),
         'VACATION_NEXT_DELIVERY_DATE':
-            Timestamp.fromDate(vacationNextDeliveryDate!),
+        Timestamp.fromDate(vacationNextDeliveryDate!),
         'VACATION_REMARKS': vacationRemarkController.text.trim(),
         'CUSTOMER_MESSAGE': vacationRemarkController.text,
         'EDITED_AT': FieldValue.serverTimestamp(),
@@ -13342,7 +13517,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       var customerData =
-          customerSnapshot.docs.first.data() as Map<String, dynamic>;
+      customerSnapshot.docs.first.data() as Map<String, dynamic>;
 
       if (customerData["CUSTOMER_STATUS"] == "VACATION" &&
           ((customerData['VACATION_TO'] as Timestamp)
@@ -13515,7 +13690,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             selectedActivityLogsPhoneOrderImage =
                 Uint8List.fromList(result.files.first.bytes!);
             compressedImage =
-                await compressImage(selectedActivityLogsPhoneOrderImage!);
+            await compressImage(selectedActivityLogsPhoneOrderImage!);
             updateTransactionStatus(docID, compressedImage, index, context);
           }
 
@@ -13530,11 +13705,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> updateTransactionStatus(
-    String logId,
-    Uint8List? compressedImage,
-    int index,
-    BuildContext context,
-  ) async {
+      String logId,
+      Uint8List? compressedImage,
+      int index,
+      BuildContext context,
+      ) async {
     print(logId);
     print("logId");
     try {
@@ -13545,7 +13720,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       };
 
       final pendingTasksDocRef =
-          db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId);
+      db.collection('CUSTOMER_CARE_PENDING_TASKS').doc(logId);
       final careLogsDocRef = db.collection('CUSTOMER_CARE_LOGS').doc(logId);
       final customerLogsDocRef = db.collection('CUSTOMER_LOGS').doc(logId);
 
@@ -13572,13 +13747,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
         print(index.toString() + "assssaaswqwqwqaaaaaa");
         print(pro.ThreeitemfilteractivityLogsList[index]
-                .phoneOrderTransactionStatus +
+            .phoneOrderTransactionStatus +
             "paalaallalala");
 
         pro.ThreeitemfilteractivityLogsList[index].phoneOrderTransactionStatus =
-            "PAID";
+        "PAID";
         print(pro.ThreeitemfilteractivityLogsList[index]
-                .phoneOrderTransactionStatus +
+            .phoneOrderTransactionStatus +
             "asasdwwdwdxwdwdwdw");
 
         pro.notifyListeners(); // Notify ActivityLogsProvider listeners
@@ -13595,7 +13770,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) async {
     try {
       final storageRef =
-          FirebaseStorage.instance.ref().child('$folder/$docId.jpg');
+      FirebaseStorage.instance.ref().child('$folder/$docId.jpg');
 
       UploadTask uploadTask = storageRef.putData(
         imageBytes,
@@ -13613,7 +13788,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   TextEditingController customerMessageForTicketsController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController briefForTicketsController = TextEditingController();
 
   Uint8List? imageBytes;
@@ -13649,16 +13824,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<TicketResult> addTicketToFirestore(
       {required String customerId,
-      String? complaintBrief,
-      String? customerMessage,
-      required BuildContext context}) async {
+        String? complaintBrief,
+        String? customerMessage,
+        required BuildContext context}) async {
     addTicketToloader = true;
     notifyListeners();
 
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final selectedJobRoll = fetchRaiseTicketJobRolesList.firstWhere(
-      (role) => role.isJobRollSelected == true,
+          (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -13671,7 +13846,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+      await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -13679,7 +13854,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -13741,7 +13916,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             ? selectedAgents.map((a) => a.agentName).toList()
             : selectedExecutive.map((a) => a.agentName).toList(),
         'ASSIGNED_ROUTE':
-            selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
+        selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
 
         'COMPLAINT_BRIEF': complaintBrief ?? '',
         'CUSTOMER_MESSAGE': customerMessage ?? '',
@@ -13863,7 +14038,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     otherCallLoading();
 
     final selectedJobRoll = fetchOtherCallJobRolesList.firstWhere(
-      (role) => role.isJobRollSelected == true,
+          (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -13878,7 +14053,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(customerId).get();
+      await db.collection("CUSTOMERS").doc(customerId).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -13887,7 +14062,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -13939,7 +14114,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_TO': selectedRole,
         'ASSIGNED_ROUTE': selectedRole == "Route" ? routeNumber : '',
         'ASSIGNED_EXECUTIVE_STAFF_ID':
-            selectedAgents.map((a) => a.agentID).toList(),
+        selectedAgents.map((a) => a.agentID).toList(),
         'ASSIGNED_STAFF_ID': selectedAgents.map((a) => a.agentID).toList(),
         "ASSIGNED_STAFF_NAME": selectedAgents.map((a) => a.agentName).toList(),
 
@@ -13965,7 +14140,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         ticketData['ASSIGNED_ROUTE'] = selectedPhoneOrderRouteId;
       } else {
         ticketData['ASSIGNED_ROUTE'] =
-            selectedRole == "Route" ? routeNumber : '';
+        selectedRole == "Route" ? routeNumber : '';
       }
 
       // Handle image upload to Firebase Storage
@@ -13994,7 +14169,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               "   designationID: $designationID, selectedJobRollID: $selectedJobRollID");
 
           final pendingDoc =
-              await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
+          await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
 
           if (pendingDoc.exists) {
             final pendingData = pendingDoc.data() ?? <String, dynamic>{};
@@ -14024,7 +14199,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
           // Check if document exists in CUSTOMER_CARE_LOGS and merge with existing data
           final existingLogsDoc =
-              await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
+          await db.collection("CUSTOMER_CARE_LOGS").doc(key).get();
 
           if (existingLogsDoc.exists) {
             final existingData = existingLogsDoc.data() ?? <String, dynamic>{};
@@ -14070,9 +14245,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (docId != null && docId.isNotEmpty) {
         print("🔄 Refreshing pending tasks after edit");
         PendingTasksProvider pendingTaskPro =
-            Provider.of<PendingTasksProvider>(context, listen: false);
+        Provider.of<PendingTasksProvider>(context, listen: false);
         PendingTaskProviderNew pendingTaskNew =
-            Provider.of<PendingTaskProviderNew>(context, listen: false);
+        Provider.of<PendingTaskProviderNew>(context, listen: false);
         await pendingTaskPro.fetchInitalPendingTasks(
             pendingTaskNew.selectedCategory, context);
       }
@@ -14131,7 +14306,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void toggleRole(int index) {
     if (index >= 0 && index < jobRollsList.length) {
       jobRollsList[index].isJobRollSelected =
-          !jobRollsList[index].isJobRollSelected;
+      !jobRollsList[index].isJobRollSelected;
       notifyListeners();
     }
   }
@@ -14146,7 +14321,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         .orderBy("ADDED_DATE", descending: true)
         .get()
         .then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           complaintCategoryList.clear();
           for (var element in value.docs) {
@@ -14164,7 +14339,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   TextEditingController briefTheComplaintCT = TextEditingController();
   TextEditingController customerMessageForServiceRequestCT =
-      TextEditingController();
+  TextEditingController();
   String selectedComplaintForComplaintForm = '';
 
   void complaintSelection(String complaint) {
@@ -14181,7 +14356,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
-      (role) => role.isJobRollSelected == true,
+          (role) => role.isJobRollSelected == true,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -14204,7 +14379,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       print("pro.selectedCustomerID");
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+      await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -14212,7 +14387,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -14309,8 +14484,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       for (var doc in sparePartsSnapshot.docs) {
         Map<String, dynamic> productData =
-            Map.from(doc.data() as Map<String, dynamic>)
-              ..remove("PRODUCT_PRICE");
+        Map.from(doc.data() as Map<String, dynamic>)
+          ..remove("PRODUCT_PRICE");
 
         await db
             .collection("SERVICE_REQUEST")
@@ -14413,13 +14588,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
 
     final pendingTasksProvider =
-        Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<PendingTasksProvider>(context, listen: false);
     final pendingTasksProviderNew =
-        Provider.of<PendingTaskProviderNew>(context, listen: false);
+    Provider.of<PendingTaskProviderNew>(context, listen: false);
     Provider.of<ActivityLogsProvider>(context, listen: false);
 
     final selectedJobRoll = jobRollsList.firstWhere(
-      (role) => role.isJobRollSelected,
+          (role) => role.isJobRollSelected,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -14484,7 +14659,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Same designation - update both pending tasks and logs
         // Check if document exists in CUSTOMER_CARE_LOGS and merge with existing data
         final existingLogsDoc =
-            await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
+        await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
 
         print(
             "🔍 Checking CUSTOMER_CARE_LOGS document: exists=${existingLogsDoc.exists}");
@@ -14520,7 +14695,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Debug: Verify what was written to CUSTOMER_CARE_LOGS
       final verifyDoc =
-          await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
+      await db.collection("CUSTOMER_CARE_LOGS").doc(requestId).get();
       if (verifyDoc.exists) {
         print("✅ CUSTOMER_CARE_LOGS updated successfully:");
         print(verifyDoc.data());
@@ -14859,7 +15034,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
         }
         print('Fetched ${fetchShiftLocationJobRolesList.map(
-          (e) => e.jobRollName,
+              (e) => e.jobRollName,
         )} job roles');
       } else {
         print('No job roles found in Firestore');
@@ -15120,7 +15295,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         _selectedStatusForFilterActiveCustomer != 'Selected Status') {
       filtered = filtered
           .where((customer) =>
-              customer.status == _selectedStatusForFilterActiveCustomer)
+      customer.status == _selectedStatusForFilterActiveCustomer)
           .toList();
     }
 
@@ -15129,8 +15304,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final query = _searchQuery!.toLowerCase();
       filtered = filtered
           .where((customer) =>
-              customer.customerName.toLowerCase().contains(query) ||
-              customer.customerId.toLowerCase().contains(query))
+      customer.customerName.toLowerCase().contains(query) ||
+          customer.customerId.toLowerCase().contains(query))
           .toList();
     }
 
@@ -15151,7 +15326,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       var snapshot = await db
           .collection("CUSTOMERS") //.collection("customers_test")
-          // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
+      // .where("CUSTOMER_STATUS", isEqualTo: "ACTIVE")
           .get();
 
       _allCustomers.clear();
@@ -15196,7 +15371,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           CustomerDetails customer = CustomerDetails(
             slNO: 0,
             customerId: doc.id,
-            customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
             customerName: data['CUSTOMER_NAME'] ?? '',
             region: data['REGION'] ?? '',
             routeNumber: data['ROUTE_NUMBER'] ?? '',
@@ -15217,7 +15391,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             currentWeeklyConsumption: current_weekly_consumption,
             // currentWeeklyConsumption: int.tryParse(data['CURRENT_WEEKLY_CONSUMPTION'].toString()?? '0') ?? 0,
             bottlePrice:
-                double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
+            double.tryParse(data['BOTTLE_PRICE']?.toString() ?? '0') ?? 0.0,
             numberOfDispensers: dispenser_count,
             landMark: data['LAND_MARK'] ?? '',
             remark: data['REMARKS'] ?? '',
@@ -15225,7 +15399,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             isExistingCustomer: data['EXISTING_CUSTOMER'] == 'YES',
             doNotDisturb: data['DND_STATUS'] == 'YES',
             addedDate:
-                (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+            (data['ADDED_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
             buildingLocation: data['BUILDING_LOCATION'] ?? '',
             customerType: data['CUSTOMER_CATEGORY'] ?? '',
             status: data['CUSTOMER_STATUS'] ?? '',
@@ -15239,6 +15413,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
                 DateTime.now(),
             enquiryDate: (data['ENQUIRY_DATE'] as Timestamp?)?.toDate() ??
                 DateTime.now(),
+            customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
           );
           _allCustomers.add(customer);
           // customerList.add(customer);
@@ -15394,7 +15569,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final customerDetails = CustomerDetails(
             slNO: i + 1,
             customerId: customer.id,
-            customerCode: customer.customerCode ?? '',
+            customerCode: customer.customerCode??'',
             customerName: customer.customerName ?? '',
             region: customer.region ?? '',
             routeNumber: customer.route_number ?? '',
@@ -15402,7 +15577,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             streetName: customer.streetName ?? '',
             mainRoad: customer.mainRoad ?? '',
             mobileNumbers:
-                customer.customerPhone != null ? [customer.customerPhone!] : [],
+            customer.customerPhone != null ? [customer.customerPhone!] : [],
             whatsappNumber: customer.custWhatsppNumber != null
                 ? [customer.custWhatsppNumber!]
                 : [],
@@ -15413,7 +15588,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             email: customer.email ?? '',
             currentSupplier: '',
             weeklyConsumption:
-                int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
+            int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
             currentWeeklyConsumption: 0,
             bottlePrice: customer.customer_price ?? 0.0,
             numberOfDispensers: 0,
@@ -15465,7 +15640,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   DocumentSnapshot _createMockDocumentSnapshot(Customer customer) {
     final data = {
       'CUSTOMER_ID': customer.id,
-      'CUSTOMER_CODE': customer.customerCode,
       'CUSTOMER_NAME': customer.customerName,
       'REGION': customer.region,
       'ROUTE_NUMBER': customer.route_number,
@@ -15532,7 +15706,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         final startIndex = pageIndex * customerPageSize;
         final endIndex =
-            (startIndex + customerPageSize).clamp(0, results.length);
+        (startIndex + customerPageSize).clamp(0, results.length);
         final pageResults = results.sublist(startIndex, endIndex);
 
         for (int i = 0; i < pageResults.length; i++) {
@@ -15541,7 +15715,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           final customerDetails = CustomerDetails(
             slNO: index + 1,
             customerId: customer.id,
-            customerCode: customer.customerCode ?? '',
+            customerCode: customer.customerCode??'',
             customerName: customer.customerName ?? '',
             region: customer.region ?? '',
             routeNumber: customer.route_number ?? '',
@@ -15549,7 +15723,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             streetName: customer.streetName ?? '',
             mainRoad: customer.mainRoad ?? '',
             mobileNumbers:
-                customer.customerPhone != null ? [customer.customerPhone!] : [],
+            customer.customerPhone != null ? [customer.customerPhone!] : [],
             whatsappNumber: customer.custWhatsppNumber != null
                 ? [customer.custWhatsppNumber!]
                 : [],
@@ -15560,7 +15734,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             email: customer.email ?? '',
             currentSupplier: '',
             weeklyConsumption:
-                int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
+            int.tryParse(customer.weekly_consumption ?? '0') ?? 0,
             currentWeeklyConsumption: 0,
             bottlePrice: customer.customer_price ?? 0.0,
             numberOfDispensers: 0,
@@ -15647,7 +15821,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
             .where('ADDED_DATE',
-                isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
+            isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
         isActiveCustomerFilterBool = true;
       }
 
@@ -15781,7 +15955,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // ðŸ”¹ Base query (for branch)
       firestore.Query baseQuery = db
           .collection('CUSTOMERS')
-          // .where("REGION_ID", isEqualTo: regionID)
+      // .where("REGION_ID", isEqualTo: regionID)
           .where("CUSTOMER_STATUS", isEqualTo: selectedStatus);
       print(' FKMRELKFNERLNF ');
 
@@ -15836,7 +16010,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Remove any existing status condition from baseQuery
       firestore.Query countBaseQuery =
-          db.collection('CUSTOMERS').where("REGION_ID", isEqualTo: regionID);
+      db.collection('CUSTOMERS').where("REGION_ID", isEqualTo: regionID);
 
       int activeCount = 0;
       int inactiveCount = 0;
@@ -15991,7 +16165,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         baseQuery = baseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: _selectedFromDate)
             .where('ADDED_DATE',
-                isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
+            isLessThanOrEqualTo: _selectedToDate!.add(Duration(days: 1)));
         isActiveCustomerFilterBool = true;
       }
 
@@ -16202,7 +16376,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // ðŸ”¹ Pagination query
       firestore.Query queryPaginated = baseQuery
-          // .where('STATUS', isEqualTo: selectedStatus)
+      // .where('STATUS', isEqualTo: selectedStatus)
           .orderBy("ADDED_DATE", descending: true)
           .startAfterDocument(customerLastDocument!)
           .limit(customerPageSize);
@@ -16419,7 +16593,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         countBaseQuery = countBaseQuery
             .where('ADDED_DATE', isGreaterThanOrEqualTo: selectedFromDate)
             .where('ADDED_DATE',
-                isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
+            isLessThanOrEqualTo: selectedToDate!.add(Duration(days: 1)));
       }
 
       // // Now count separately for each status
@@ -16589,7 +16763,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           currentSupplier: data['CURRENT_SUPPLIER']?.toString() ?? '',
           weeklyConsumption: _toIntSafe(data['WEEKLY_CONSUMPTION']),
           currentWeeklyConsumption:
-              _toIntSafe(data['CURRENT_WEEKLY_CONSUMPTION']),
+          _toIntSafe(data['CURRENT_WEEKLY_CONSUMPTION']),
           bottlePrice: _toDoubleSafe(data['BOTTLE_PRICE']),
           numberOfDispensers: _toIntSafe(data['NUMBER_OF_DISPENSER']),
           landMark: data['LAND_MARK']?.toString() ?? '',
@@ -16687,15 +16861,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         final data = doc.data();
 
         final customerName =
-            (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().trim();
+        (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase().trim();
         final customerId =
-            (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().trim();
+        (data['CUSTOMER_ID'] ?? '').toString().toLowerCase().trim();
         final phone =
-            (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().trim();
+        (data['CUSTOMER_PHONE'] ?? '').toString().toLowerCase().trim();
         final buildingName =
-            (data['BUILDING_NAME'] ?? '').toString().toLowerCase().trim();
+        (data['BUILDING_NAME'] ?? '').toString().toLowerCase().trim();
         final mainRoad =
-            (data['MAIN_ROAD'] ?? '').toString().toLowerCase().trim();
+        (data['MAIN_ROAD'] ?? '').toString().toLowerCase().trim();
         final whatsapp = (data['CUSTOMER_WHATSAP'] ?? '').toLowerCase().trim();
         final streetName = (data['STREET_NAME_LOWERCASE'] ?? '')
             .toString()
@@ -16703,9 +16877,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             .trim();
         final region = (data['REGION'] ?? '').toString().toLowerCase().trim();
         final location =
-            (data['LOCATION'] ?? '').toString().toLowerCase().trim();
+        (data['LOCATION'] ?? '').toString().toLowerCase().trim();
         final email =
-            (data['EMAIL_ID_LOWERCASE'] ?? '').toString().toLowerCase().trim();
+        (data['EMAIL_ID_LOWERCASE'] ?? '').toString().toLowerCase().trim();
 
         print(
             "reached tillllllllllllllllllll here $updatedCount  : $customerId");
@@ -16948,7 +17122,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   Future<void> getRegionsForAdmin() async {
     db.collection("REGIONS").orderBy("ADDED_DATE", descending: true).get().then(
-      (value) {
+          (value) {
         if (value.docs.isNotEmpty) {
           regionModelList.clear();
           for (var element in value.docs) {
@@ -16958,7 +17132,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
           if (selectedRegionForFilterCustomer != null &&
               regionModelList.any((region) =>
-                  region.regionId == selectedRegionForFilterCustomer)) {
+              region.regionId == selectedRegionForFilterCustomer)) {
             selectedRegionId = selectedRegionForFilterCustomer;
           }
         }
@@ -17430,24 +17604,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   final TextEditingController streetNameForShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController landmarkShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController buildingNameShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController buildingNumberShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   TextEditingController buildingNameAutoController = TextEditingController();
 
   TextEditingController buildingNumberAutoController = TextEditingController();
   final TextEditingController floorNumberShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController roomNumberShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController bottlesCarriedShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   final TextEditingController bottlesNeededShiftCustomerController =
-      TextEditingController();
+  TextEditingController();
   String? shiftingDateError;
 
   void setShiftingDateError(String? value) {
@@ -17457,7 +17631,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String? jobRollValidationShiftLocations() {
     bool isSelected =
-        fetchShiftLocationJobRolesList.any((role) => role.isJobRollSelected);
+    fetchShiftLocationJobRolesList.any((role) => role.isJobRollSelected);
     if (!isSelected) {
       return "Please select a job role";
     }
@@ -17682,10 +17856,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //   }
 
   Future<void> updateCustomerRoutes(
-    String customerId,
-    String newRoute,
-    String newRegion,
-  ) async {
+      String customerId,
+      String newRoute,
+      String newRegion,
+      ) async {
     final custRef = db.collection('CUSTOMERS').doc(customerId);
     final snap = await custRef.get();
 
@@ -17728,24 +17902,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<TicketResult> addShiftLocation(
-    String customerId,
-    BuildContext context,
-    String routeId,
-  ) async {
+      String customerId,
+      BuildContext context,
+      String routeId,
+      ) async {
     isShiftLocationLoading = true;
 
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     print(regionsList.map(
-      (e) => e.regionName,
+          (e) => e.regionName,
     ));
     print(regionsList.map(
-      (e) => e.isSelected,
+          (e) => e.isSelected,
     ));
     print("regionsList.map((e) => e.regionName,)");
     final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
-      (role) => role.isJobRollSelected,
+          (role) => role.isJobRollSelected,
       orElse: () => JobRolls(
           isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
     );
@@ -17755,7 +17929,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Get customer snapshot
     final customerDoc =
-        await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
+    await db.collection("CUSTOMERS").doc(pro.selectedCustomerID).get();
     if (!customerDoc.exists) {
       return TicketResult(success: false, message: 'Customer not found');
     }
@@ -17826,7 +18000,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           ? []
           : selectedAgents.map((a) => a.agentName).toList(),
       'ASSIGNED_ROUTE':
-          selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
+      selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '',
 
       // 'ASSIGNED_ROUTE': routeId,
       'CREATED_AT': FieldValue.serverTimestamp(),
@@ -17971,19 +18145,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isEditing = false;
 
   Future<TicketResult> editShiftLocation(
-    String customerId,
-    String callType,
-    String docId,
-    context,
-    String routeId,
-  ) async {
+      String customerId,
+      String callType,
+      String docId,
+      context,
+      String routeId,
+      ) async {
     print("regionsList.map((e) => e.regionName,111111111)");
 
     final mapPro = Provider.of<MapProvider>(context, listen: false);
 
     try {
       PendingTasksProvider pendingTaskPro =
-          Provider.of<PendingTasksProvider>(context, listen: false);
+      Provider.of<PendingTasksProvider>(context, listen: false);
 
       print("Editing started");
       final prefs = await SharedPreferences.getInstance();
@@ -17992,7 +18166,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String designationID = prefs.getString('Designation_id') ?? 'Unknown';
 
       final selectedJobRoll = fetchShiftLocationJobRolesList.firstWhere(
-        (role) => role.isJobRollSelected == true,
+            (role) => role.isJobRollSelected == true,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: "", jobRollName: 'No Role'),
       );
@@ -18002,13 +18176,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       String selectedShiftedRegion = regionsList
           .firstWhere((region) => region.isSelected,
-              orElse: () => RegionModel("", "", false))
+          orElse: () => RegionModel("", "", false))
           .regionName;
 
       String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(customerId).get();
+      await db.collection("CUSTOMERS").doc(customerId).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -18017,7 +18191,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
       // print("âœ… Previous Data:");
       // customerData.forEach((key, value) {
       //   print("  $key: $value");
@@ -18058,7 +18232,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
       if (selectedShiftedRegion.isNotEmpty) {
         final selectedRegionObj = regionList.firstWhere(
-          (r) => r.regionName == selectedShiftedRegion,
+              (r) => r.regionName == selectedShiftedRegion,
           orElse: () => RegionModel("", "", false),
         );
         updatedData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty
@@ -18072,7 +18246,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // SHIFTED_ROUTE (always set, even if empty)
       updatedData['SHIFTED_ROUTE'] = routeNo?.trim() ?? "";
       updatedData['ASSIGNED_ROUTE'] =
-          selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
+      selectedRole == 'Route' ? (selectedPhoneOrderRouteId ?? '') : '';
 
       if (compressedImage != null) {
         updatedData['image'] = Blob(compressedImage!);
@@ -18135,7 +18309,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       /// Update in task or log based on designation
       if (designationID != selectedJobRoll.jobRollID) {
         final pendingDoc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
 
         final pendingData = pendingDoc.data() ?? {};
 
@@ -18200,7 +18374,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       } else if (mapPro.selectedLocation != null) {
         // Fallback: if address is empty but location is selected, use coordinates as string
         updatedData['SHIFTING_LOCATION'] =
-            '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
+        '${mapPro.selectedLocation!.latitude}, ${mapPro.selectedLocation!.longitude}';
       }
 
       // Always save all shift details, even if empty (set to "" or 0)
@@ -18227,12 +18401,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // SHIFTED_REGION and SHIFTED_REGION_ID from selected region
       final selectedShiftedRegion = regionList
           .firstWhere((r) => r.isSelected,
-              orElse: () => RegionModel("", "", false))
+          orElse: () => RegionModel("", "", false))
           .regionName;
       updatedData['SHIFTED_REGION'] = selectedShiftedRegion.trim();
       if (selectedShiftedRegion.trim().isNotEmpty) {
         final selectedRegionObj = regionList.firstWhere(
-          (r) => r.regionName == selectedShiftedRegion,
+              (r) => r.regionName == selectedShiftedRegion,
           orElse: () => RegionModel("", "", false),
         );
         updatedData['SHIFTED_REGION_ID'] = selectedRegionObj.regionId.isNotEmpty
@@ -18247,7 +18421,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final routeFromNo = routeNo.trim();
       // Use controller first (user's selection), fallback to routeNo
       final selectedRoute =
-          routeFromController.isNotEmpty ? routeFromController : routeFromNo;
+      routeFromController.isNotEmpty ? routeFromController : routeFromNo;
 
       debugPrint(
           "🔵 Route Debug - routeController: '$routeFromController', routeNo: '$routeFromNo', selected: '$selectedRoute'");
@@ -18513,7 +18687,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final String customerRegionName = customerDetails['REGION']?.toString() ?? '';
       if (customerRegionName.isNotEmpty) {
         final int regionIndex =
-            regionList.indexWhere((r) => r.regionName == customerRegionName);
+        regionList.indexWhere((r) => r.regionName == customerRegionName);
         if (regionIndex != -1) {
           final region = regionList[regionIndex];
           selectRegion(regionIndex);
@@ -18635,7 +18809,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   String? jobRollValidation(
       {required List<Callbackmodel> selectedAgents,
-      List<JobRolls>? rolesList}) {
+        List<JobRolls>? rolesList}) {
     print(selectedAgents);
     print("selectedAgents");
 
@@ -18714,7 +18888,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         // Assuming the DSR bottles are stored in a field named "REQUIRED_BOTTLES"
         // Adjust the field name based on your Firestore schema
         var customerData =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         // dsrBottle = customerData['REQUIRED_BOTTLES']?.toString() ?? "0";
         dsrBottle = customerData['DSR_BOTTLES']?.toString() ?? "0";
       } else {
@@ -18744,7 +18918,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   final roomNumberSplitAccountController = TextEditingController();
   final currentlySharingWithSplitAccountController = TextEditingController();
   final currentWeeklyConsumptionSplitAccountController =
-      TextEditingController();
+  TextEditingController();
   final weeklyConsumptionSplitAccountController = TextEditingController();
   final bottlePriceSplitAccountController = TextEditingController();
   final numberOfDispensersSplitAccountController = TextEditingController();
@@ -18934,8 +19108,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             print("🔵 Added to petBottlesListNew: ${product.productName}");
             break;
           case 'five gallon bottle':
-            // Skip adding five gallon bottle from PRODUCTS collection
-            // It will be fetched from FIVE_GALLON_BOTTLE collection instead
+          // Skip adding five gallon bottle from PRODUCTS collection
+          // It will be fetched from FIVE_GALLON_BOTTLE collection instead
             break;
           default:
             print("🔵 ⚠️ Unknown category: ${product.productCategoryName}");
@@ -18944,8 +19118,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Remove product named "Empty Five Gallon Bottle"
       selectedProductsForCC.removeWhere(
-        (product) =>
-            product.productName.trim().toLowerCase() ==
+            (product) =>
+        product.productName.trim().toLowerCase() ==
             'empty five gallon bottle',
       );
 
@@ -19016,16 +19190,16 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           }
 
           final fiveGallonDoc =
-              await db.collection('FIVE_GALLON_BOTTLE').doc(religion).get();
+          await db.collection('FIVE_GALLON_BOTTLE').doc(religion).get();
 
           if (fiveGallonDoc.exists) {
             final data = fiveGallonDoc.data();
             if (data != null) {
               final dataMap = data as Map<String, dynamic>;
               final waterPrice =
-                  (dataMap['WATER_PRICE'] as num? ?? 0).toDouble();
+              (dataMap['WATER_PRICE'] as num? ?? 0).toDouble();
               final bottlePrice =
-                  (dataMap['BOTTLE_PRICE'] as num? ?? 0).toDouble();
+              (dataMap['BOTTLE_PRICE'] as num? ?? 0).toDouble();
 
               print("🔵 Water Price: $waterPrice, Bottle Price: $bottlePrice");
 
@@ -19064,7 +19238,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               // Add to selectedProductsForCC with WATER_PRICE as price (automatically selected)
               if (isEditingPhoneOrder == false) {
                 if (!selectedProductsForCC.any(
-                    (p) => p.productID == 'FIVE_GALLON_BOTTLE_${religion}')) {
+                        (p) => p.productID == 'FIVE_GALLON_BOTTLE_${religion}')) {
                   final selectedProduct = SelectedProduct(
                     productID: 'FIVE_GALLON_BOTTLE_${religion}',
                     productName: 'Filled Five Gallon Bottle',
@@ -19139,7 +19313,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     for (int i = 0; i < selectedProductsForCC.length; i++) {
       // Force update the controller text to match the quantity (don't check if empty)
       final correctQuantity =
-          selectedProductsForCC[i].quantity.toStringAsFixed(0);
+      selectedProductsForCC[i].quantity.toStringAsFixed(0);
       selectedProductsForCC[i].proQuantity.text = correctQuantity;
       print(
           "âœ… FORCE SET Product ${i}: ${selectedProductsForCC[i].productName}, Quantity: ${selectedProductsForCC[i].quantity}, Controller text NOW: '${selectedProductsForCC[i].proQuantity.text}'");
@@ -19488,8 +19662,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       CollectionReference users = db.collection('STAFF_DETAILS');
       QuerySnapshot querySnapshot = await users
-          // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
-          // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
+      // .where('STAFF_NAME', isGreaterThanOrEqualTo: query)
+      // .where('STAFF_NAME', isLessThanOrEqualTo: '$query\uf8ff')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Customer Care')
           .get();
       print("lkenbwrknbtrb");
@@ -19573,7 +19747,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       QuerySnapshot querySnapshot = await db
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Manager')
-          // .where('STAFF_ROUTE_ID', arrayContains: routeId)
+      // .where('STAFF_ROUTE_ID', arrayContains: routeId)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
@@ -19656,7 +19830,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
         print(salesExecutive);
         print("salesExecutive");
@@ -19686,7 +19860,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         Map<String, dynamic> data =
-            querySnapshot.docs.first.data() as Map<String, dynamic>;
+        querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
       }
     } catch (e) {
@@ -19714,7 +19888,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     try {
       // Fetch customer details from Firestore
       DocumentSnapshot customerDoc =
-          await db.collection("CUSTOMERS").doc(customerId).get();
+      await db.collection("CUSTOMERS").doc(customerId).get();
 
       if (!customerDoc.exists) {
         return TicketResult(
@@ -19723,17 +19897,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
 
       CustomerCareWebMainProvider pro =
-          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
       final activityLogsPro =
-          Provider.of<ActivityLogsProvider>(context, listen: false);
+      Provider.of<ActivityLogsProvider>(context, listen: false);
 
       String message = pro.messageController.text.trim();
       String message1 = pro.tempCustomerMessageController.text.trim();
       print("wsadasdasdasdasdds");
 
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
 
       // Retrieve forwarded user details from SharedPreferences
       final prefs = await SharedPreferences.getInstance();
@@ -19891,7 +20065,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     for (int i = 0; i < fetchShiftLocationJobRolesList.length; i++) {
       fetchShiftLocationJobRolesList[i].isJobRollSelected =
-          (i == selectedIndex);
+      (i == selectedIndex);
     }
     selectedAgents.clear();
     selectedExecutive.clear();
@@ -19999,11 +20173,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedStatusFilter => _selectedStatusFilter;
 
   List<String> get availableStatuses => [
-        'Status',
-        'Pending',
-        'Completed',
-        'Attending',
-      ]; // Optional: dynamic statuses
+    'Status',
+    'Pending',
+    'Completed',
+    'Attending',
+  ]; // Optional: dynamic statuses
   void setStatusFilter(String? status) {
     _selectedStatusFilter = status;
     selectedCancelledStatusName.value = status;
@@ -20016,9 +20190,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   String? get selectedCancelledFilter => _selectedCancelledFilter;
 
   List<String> get availableCancelledStatuses => [
-        'Cancelled',
-        'Rescheduled',
-      ]; // Optional: dynamic statuses
+    'Cancelled',
+    'Rescheduled',
+  ]; // Optional: dynamic statuses
   void setCancelledFilter(String? status) {
     _selectedCancelledFilter = status;
     print(_selectedCancelledFilter.toString() + "filter cancelled status");
@@ -20171,13 +20345,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Find the selected complaint type
     final selectedComplaint = complaintTypes.firstWhere(
-      (type) => type.name == _chosenComplaint,
+          (type) => type.name == _chosenComplaint,
     );
 
     // Validate sub-options if required
     if (selectedComplaint.subOptions.isNotEmpty && _selectedSubOption == null) {
       _validationError =
-          'Please select a sub-option for ${selectedComplaint.name}.';
+      'Please select a sub-option for ${selectedComplaint.name}.';
       notifyListeners();
       return false;
     }
@@ -20186,7 +20360,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (selectedComplaint.subOptionDetails.containsKey(_selectedSubOption) &&
         (_selectedSubOptionDetails[selectedComplaint.name]?.isEmpty ?? true)) {
       _validationError =
-          'Please select at least one issue for $_selectedSubOption.';
+      'Please select at least one issue for $_selectedSubOption.';
       notifyListeners();
       return false;
     }
@@ -20233,7 +20407,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }) {
     // Find the main complaint type
     final selectedType = complaintTypes.firstWhere(
-      (type) => type.name == mainIssue,
+          (type) => type.name == mainIssue,
       orElse: () => ComplaintType(
         name: mainIssue,
         subOptions: [],
@@ -20267,7 +20441,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     // Split the assigned roles string by comma and trim whitespace
     final List<String> assignedRoles =
-        assignedTo.split(',').map((role) => role.trim()).toList();
+    assignedTo.split(',').map((role) => role.trim()).toList();
 
     // Update each role's selection status
     for (int i = 0; i < jobRollsList.length; i++) {
@@ -20293,7 +20467,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // If not found, try CUSTOMER_CARE_PENDING_TASKS
       if (!doc.exists) {
         doc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).get();
       }
 
       // If still not found, try CUSTOMER_CARE_LOGS
@@ -20514,7 +20688,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Set selected job role based on assignedTo from activity
       final selectedJobRoll = fetchPhoneOrderJobRolesList.firstWhere(
-        (role) => role.jobRollName == activity.assignedTo,
+            (role) => role.jobRollName == activity.assignedTo,
         orElse: () =>
             JobRolls(isJobRollSelected: false, jobRollID: '', jobRollName: ''),
       );
@@ -20599,7 +20773,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   bool get hasNextPage =>
       _lastConsumptionDoc != null &&
-      consumptionList.length == consumptionPageSize;
+          consumptionList.length == consumptionPageSize;
   bool get hasPreviousPage =>
       _firstConsumptionDoc != null && consumptionCurrentPageIndex > 0;
 
@@ -20612,10 +20786,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   firestore.Query<Map<String, dynamic>> _buildConsumptionBaseQuery(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) {
     print(customerId);
     print("customerIdcustomerId");
     var query = db
@@ -20640,11 +20814,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   /// Initial page fetch
   Future<void> fetchInitialConsumptionHistory(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-    bool isInitial = false,
-  }) async {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+        bool isInitial = false,
+      }) async {
     DateTime? initialDate = fromDate;
     DateTime? endDate = toDate;
     if (isInitial) {
@@ -20748,10 +20922,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   /// Next page fetch
   Future<void> fetchNextConsumptionPage(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (_lastConsumptionDoc == null) return;
 
     isLoadingConsumption = true;
@@ -20824,10 +20998,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   /// Previous page fetch
   Future<void> fetchPreviousConsumptionPage(
-    String customerId, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      String customerId, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (_firstConsumptionDoc == null) return;
 
     isLoadingConsumption = true;
@@ -20946,7 +21120,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       List<SelectedProduct> selectedProductsForCC = [];
       if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
         Map<String, dynamic> productsMap =
-            Map<String, dynamic>.from(map["PRODUCTS"]);
+        Map<String, dynamic>.from(map["PRODUCTS"]);
         productsMap.forEach((productId, productData) {
           selectedProductsForCC.add(
             SelectedProduct.fromMap(
@@ -20959,7 +21133,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       List<CouponData> couponDataList = [];
       if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
         Map<String, dynamic> couponMap =
-            Map<String, dynamic>.from(map["COUPON_DATA"]);
+        Map<String, dynamic>.from(map["COUPON_DATA"]);
         couponMap.forEach((couponId, couponDataMap) {
           couponDataList.add(
             CouponData.fromMap(
@@ -20973,7 +21147,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (map["FIVE_GALLON_BOTTLE"] != null &&
           map["FIVE_GALLON_BOTTLE"] is Map) {
         fiveGallonBottleMap =
-            Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
+        Map<String, dynamic>.from(map["FIVE_GALLON_BOTTLE"]);
         print("FIVE_GALLON_BOTTLE map found: $fiveGallonBottleMap");
       }
 
@@ -20995,23 +21169,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
         productModel: selectedProductsForCC,
         filledFiveGallonCount:
-            (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
+        (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
         customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
         couponData: couponDataList,
         fiveGallonBottle: fiveGallonBottleMap, // Add this field
         focBottles: focBottles, // Extract FOC_BOTTLES
         billId: (map["BILL_ID"]?.toString()) ?? "",
+        agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
       );
     }).toList();
   }
 
   /// Jump to a specific page index
   Future<void> goToConsumptionPage(
-    String customerId,
-    int pageIndex, {
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      String customerId,
+      int pageIndex, {
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (pageIndex < 0) return;
 
     isLoadingConsumption = true;
@@ -21027,7 +21202,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Calculate how many docs to skip
       int itemsToSkip = pageIndex * consumptionPageSize;
       firestore.Query<Map<String, dynamic>> query =
-          baseQuery.limit(consumptionPageSize);
+      baseQuery.limit(consumptionPageSize);
 
       if (itemsToSkip > 0) {
         final skippedDocs = await baseQuery.limit(itemsToSkip).get();
@@ -21197,7 +21372,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             try {
               // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
               DateTime parsedTime =
-                  (map['ADDED_BY_DATE'] as Timestamp).toDate();
+              (map['ADDED_BY_DATE'] as Timestamp).toDate();
               formattedTime = DateFormat('hh:mm a').format(parsedTime);
             } catch (e) {
               formattedTime = '-';
@@ -21223,7 +21398,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           List<SelectedProduct> selectedProductsForCC = [];
           if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
             Map<String, dynamic> productsMap =
-                Map<String, dynamic>.from(map["PRODUCTS"]);
+            Map<String, dynamic>.from(map["PRODUCTS"]);
             productsMap.forEach((productId, productData) {
               selectedProductsForCC.add(
                 SelectedProduct.fromMap(
@@ -21236,7 +21411,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           List<CouponData> couponDataList = [];
           if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
             Map<String, dynamic> couponMap =
-                Map<String, dynamic>.from(map["COUPON_DATA"]);
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
             couponMap.forEach((couponId, couponDataMap) {
               couponDataList.add(
                 CouponData.fromMap(
@@ -21263,11 +21438,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
             productModel: selectedProductsForCC,
             filledFiveGallonCount:
-                (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
+            (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
             focBottles: focBottles, // Extract FOC_BOTTLES
             billId: (map["BILL_ID"]?.toString()) ?? "",
+            agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
           ));
         }
       }
@@ -21315,7 +21491,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             try {
               // DateTime parsedTime = DateTime.parse("2000-01-01 ${map["TIME"]}");
               DateTime parsedTime =
-                  (map['ADDED_BY_DATE'] as Timestamp).toDate();
+              (map['ADDED_BY_DATE'] as Timestamp).toDate();
               formattedTime = DateFormat('hh:mm a').format(parsedTime);
             } catch (e) {
               formattedTime = '-';
@@ -21341,7 +21517,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           List<SelectedProduct> selectedProductsForCC = [];
           if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
             Map<String, dynamic> productsMap =
-                Map<String, dynamic>.from(map["PRODUCTS"]);
+            Map<String, dynamic>.from(map["PRODUCTS"]);
             productsMap.forEach((productId, productData) {
               selectedProductsForCC.add(
                 SelectedProduct.fromMap(
@@ -21354,7 +21530,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           List<CouponData> couponDataList = [];
           if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
             Map<String, dynamic> couponMap =
-                Map<String, dynamic>.from(map["COUPON_DATA"]);
+            Map<String, dynamic>.from(map["COUPON_DATA"]);
             couponMap.forEach((couponId, couponDataMap) {
               couponDataList.add(
                 CouponData.fromMap(
@@ -21381,11 +21557,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             saledCount: (map["FILLED_FIVE_GALLON_BOTTLE"]) ?? 0,
             productModel: selectedProductsForCC,
             filledFiveGallonCount:
-                (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
+            (map['FILLED_FIVE_GALLON_BOTTLE']?.toString()) ?? '0',
             customerPrice: (map['CUSTOMER_PRICE']?.toString()) ?? '0',
             couponData: couponDataList,
             focBottles: focBottles, // Extract FOC_BOTTLES
             billId: (map["BILL_ID"]?.toString()) ?? "",
+            agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
           ));
         }
       }
@@ -22053,7 +22230,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final mobPro = Provider.of<MobileNumberProvider>(context, listen: false);
     final salesProvider =
-        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     // 🔹 Reset provider lists
 
@@ -22121,18 +22298,18 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       _selectedDeliveryDays = data["DELIVERY_DAY"] is List
           ? List<String>.from(data["DELIVERY_DAY"])
           : (data["DELIVERY_DAY"] != null
-              ? [data["DELIVERY_DAY"].toString()]
-              : []);
+          ? [data["DELIVERY_DAY"].toString()]
+          : []);
       customerDeliveryDayNameController.text = _selectedDeliveryDays.join(', ');
       landMarkController.text = data["LAND_MARK"] ?? "";
       currentSupplierController.text = data["CURRENT_SUPPLIER"] ?? "";
       messageController.text = data["CUSTOMER_MESSAGE"] ?? "";
       mobileNumberController.text =
-          fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
+      fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
       mobPro.mobileController.text =
-          fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
+      fetchedMobileNumbers.isNotEmpty ? fetchedMobileNumbers[0] : "";
       whatsAppNumberController.text =
-          fetchedWhatsAppNumbers.isNotEmpty ? fetchedWhatsAppNumbers[0] : "";
+      fetchedWhatsAppNumbers.isNotEmpty ? fetchedWhatsAppNumbers[0] : "";
 
       emailController.text = data["EMAIL_ID"] ?? "";
       customerfocController.text = data["NUMBER_OF_BOTTLES"]?.toString() ?? "";
@@ -22189,7 +22366,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         if (bottleMap["DEPOSIT_PRICE"] != null && _bottleCountNewForm != 0) {
           final depositPrice =
-              double.parse(bottleMap["DEPOSIT_PRICE"].toString());
+          double.parse(bottleMap["DEPOSIT_PRICE"].toString());
           bottlePriceController.text =
               (depositPrice / _bottleCountNewForm).toStringAsFixed(2);
         } else {
@@ -22197,8 +22374,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
         final totalCount = bottleMap["TOTAL_COUNT"] ?? 0;
         fiveGallonDepositController.text = (totalCount -
-                _bottleCountNewForm.toDouble() -
-                (double.tryParse(fiveGallonFacilityController.text) ?? 0))
+            _bottleCountNewForm.toDouble() -
+            (double.tryParse(fiveGallonFacilityController.text) ?? 0))
             .toString();
       }
 
@@ -22228,7 +22405,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // 🔹 Merge ORDERED_PRODUCTS and PRODUCTS
       // -------------------------------
       final productsMap =
-          Map<String, dynamic>.from(data["PRODUCTS"] ?? <String, dynamic>{});
+      Map<String, dynamic>.from(data["PRODUCTS"] ?? <String, dynamic>{});
 
       for (var product in selectedProductsForCC) {
         if (product.productID == null) continue;
@@ -22528,9 +22705,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   ///
   List<Object> convertProductsMapToListAndSetQuantity(
-    Map<String, dynamic>? productsMap,
-    List<ExistingProductModel> accessoriesListNew,
-  ) {
+      Map<String, dynamic>? productsMap,
+      List<ExistingProductModel> accessoriesListNew,
+      ) {
     List<NewProduct> productList = [];
 
     if (productsMap == null) return [];
@@ -22551,8 +22728,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         final match = accessoriesListNew.firstWhere(
-          (accessory) =>
-              accessory.productName.trim().toLowerCase() == keyNameTrimmed,
+              (accessory) =>
+          accessory.productName.trim().toLowerCase() == keyNameTrimmed,
           orElse: () => ExistingProductModel(
             '',
             '',
@@ -22593,7 +22770,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // Function to assign fixed values to existingAccessoriesList
   void assignFixedAccessories(BuildContext context, String region) {
     final salesProvider =
-        Provider.of<SalesExecutiveProvider>(context, listen: false);
+    Provider.of<SalesExecutiveProvider>(context, listen: false);
 
     // Define fixed accessories list
     final fixedAccessories = [
@@ -22678,7 +22855,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       BuildContext context, String documentId, String from) async {
     setIsSubmitting(true);
     PendingTasksProvider pendingTaskPro =
-        Provider.of<PendingTasksProvider>(context, listen: false);
+    Provider.of<PendingTasksProvider>(context, listen: false);
     print("✅ Data fetched successfully");
 
     try {
@@ -22693,14 +22870,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       final selectedJobRoll = jobRollsList.isNotEmpty
           ? jobRollsList.firstWhere(
-              (role) => role.isJobRollSelected,
-              orElse: () => JobRolls(
-                  isJobRollSelected: false,
-                  jobRollID: '',
-                  jobRollName: 'No Role'),
-            )
+            (role) => role.isJobRollSelected,
+        orElse: () => JobRolls(
+            isJobRollSelected: false,
+            jobRollID: '',
+            jobRollName: 'No Role'),
+      )
           : JobRolls(
-              isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
+          isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role');
 
       map["ASSIGNED_STAFF_ID"] = selectedAgents.isNotEmpty
           ? selectedAgents.map((a) => a.agentID).toList()
@@ -22823,9 +23000,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           .get();
       final existingData = existingDoc.data() ?? {};
       final existingOrderedProducts =
-          Map<String, dynamic>.from(existingData["ORDERED_PRODUCTS"] ?? {});
+      Map<String, dynamic>.from(existingData["ORDERED_PRODUCTS"] ?? {});
       final existingProducts =
-          Map<String, dynamic>.from(existingData["PRODUCTS"] ?? {});
+      Map<String, dynamic>.from(existingData["PRODUCTS"] ?? {});
 
       Map<String, dynamic> productsMap = {};
       Map<String, dynamic> orderedProductsMap = {};
@@ -23118,9 +23295,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   ///
   /// tickets raised status change
   Future<void> updateCustomerCareTicketStatus(
-    String docId,
-    String newStatus, // Pass the ID of the user making the change
-  ) async {
+      String docId,
+      String newStatus, // Pass the ID of the user making the change
+      ) async {
     final prefs = await SharedPreferences.getInstance();
     String calledByID = prefs.getString('id') ?? 'Unknown';
     String calledBYName = prefs.getString('user_name') ?? 'Unknown';
@@ -23194,7 +23371,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   TextEditingController customerDeliveryDayNameController =
-      TextEditingController();
+  TextEditingController();
 
   // day selection drop down........
 
@@ -23265,7 +23442,89 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int allActivities_TotalReturnProductCount = 0;
   int allActivities_TotalNewConnectionCount = 0;
 
-  Future<void> fetchAllActivitiesCount() async {
+  firestore.Query _buildFilteredCountQuery({
+    required CollectionReference collection,
+    required String callType,
+    String? statusField,
+    String? statusValue,
+  }) {
+    firestore.Query q = collection;
+
+    // ── CALL_TYPE filter ──
+    if (callType != "ALL" && callType != "Pending") {
+      q = q.where("CALL_TYPE", isEqualTo: callType);
+    }
+
+    // ── Status filter (e.g. CALL_TYPE_STATUS, PHONE_ORDER_STATUS, etc.) ──
+    if (statusField != null && statusValue != null) {
+      q = q.where(statusField, isEqualTo: statusValue);
+    }
+
+    // ── Search ──
+    if (activitySearchController.text.isNotEmpty) {
+      q = q.where("SEARCHABLE_FIELD",
+          arrayContainsAny: [activitySearchController.text.toLowerCase()]);
+    }
+
+    // ── Product ──
+    if (selectedProductName.value != null &&
+        selectedProductName.value?.productName != "Product") {
+      q = q.where("PRODUCTS_IDS",
+          arrayContains: selectedProductName.value?.productId!);
+    }
+
+    // ── Complaint type ──
+    if (selectedComplaintType.value != null &&
+        selectedComplaintType.value?.name != "Complaint") {
+      q = q.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id);
+    }
+
+    // ── Date range ──
+    if (fromDate != null) {
+      q = q.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+    }
+    if (toDate != null) {
+      final endOfDay =
+      DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      q = q.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+    }
+
+    // ── Region ──
+    if (selectedActivityRegionn != null &&
+        selectedActivityRegionn!.isNotEmpty &&
+        selectedActivityRegionn != "Select Region") {
+      q = q.where("REGION", isEqualTo: selectedActivityRegionn);
+    }
+
+    // ── Channel ──
+    if (selectedChannelFilter != null && selectedChannelFilter != "Channel") {
+      q = q.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+    }
+
+    // ── Agent ──
+    if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
+      q = q.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
+    }
+
+    // ── Route ──
+    if (selectedActivityRoute.value != null &&
+        selectedActivityRoute.value!.isNotEmpty &&
+        selectedActivityRoute.value != "Select Route") {
+      final routeField =
+      callType == "SHIFT_LOCATION" ? "SHIFTED_ROUTE" : "ROUTE_NUMBER";
+      q = q.where(routeField, isEqualTo: selectedActivityRoute.value);
+    }
+
+    // ── Complaint issue (TICKET / SERVICE_REQUEST only) ──
+    if ((callType == "TICKET" || callType == "SERVICE_REQUEST") &&
+        selectedActivityComplaint.value != null) {
+      q = q.where("ISSUE", isEqualTo: selectedActivityComplaint.value);
+    }
+
+    return q;
+  }
+
+  Future<void> fetchAllActivitiesCount({String callType = "ALL"}) async {
     // Reset all variables
     allActivities_ResolvedCount = allActivities_PendingCount =
         allActivities_RequestedCount = allActivities_RescheduledCount =
@@ -23286,71 +23545,60 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
+    // Helper shorthand
+    Future<AggregateQuerySnapshot> count(
+        String ct, String? field, String? value) =>
+        _buildFilteredCountQuery(
+            collection: collection,
+            callType: ct,
+            statusField: field,
+            statusValue: value)
+            .count()
+            .get();
+
     final results = await Future.wait([
       // [0] TICKET
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'REQUESTED').count().get(),
+      count("TICKET", "CALL_TYPE_STATUS", "COMPLETED"),
+      count("TICKET", "CALL_TYPE_STATUS", "PENDING"),
+      count("TICKET", "CALL_TYPE_STATUS", "REQUESTED"),
 
       // [3] PHONEORDER
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled').count().get(),
+      count("PHONEORDER", "PHONE_ORDER_STATUS", "COMPLETED"),
+      count("PHONEORDER", "PHONE_ORDER_STATUS", "PENDING"),
+      count("PHONEORDER", "PHONE_ORDER_STATUS", "CANCELLED"),
+      count("PHONEORDER", "PHONE_ORDER_STATUS", "Rescheduled"),
 
       // [7] SHIFT_LOCATION
-      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'PENDING').count().get(),
+      count("SHIFT_LOCATION", "SHIFTED_STATUS", "COMPLETED"),
+      count("SHIFT_LOCATION", "SHIFTED_STATUS", "PENDING"),
 
       // [9] NEW CUSTOMER
-      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+      count("NEW CUSTOMER", "CUSTOMER_STATUS", "ACTIVE"),
+      count("NEW CUSTOMER", "CUSTOMER_STATUS", "PENDING"),
 
       // [11] SERVICE_REQUEST
-      collection.where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+      count("SERVICE_REQUEST", "CUSTOMER_STATUS", "COMPLETED"),
+      count("SERVICE_REQUEST", "CUSTOMER_STATUS", "PENDING"),
 
       // [13] PRODUCT RETURN
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("RETURN_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("RETURN_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .count().get(),
+      count("PRODUCT RETURN", "RETURN_STATUS", "COMPLETED"),
+      count("PRODUCT RETURN", "RETURN_STATUS", "PENDING"),
+      count("PRODUCT RETURN", null, null), // total
 
       // [16] NEW_CONNECTION
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .count().get(),
+      count("NEW_CONNECTION", "CUSTOMER_STATUS", "COMPLETED"),
+      count("NEW_CONNECTION", "CUSTOMER_STATUS", "PENDING"),
+      count("NEW_CONNECTION", null, null), // total
 
       // [19] OTHERCALL
-      collection.where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING').count().get(),
+      count("OTHERCALL", "CALL_TYPE_STATUS", "COMPLETED"),
+      count("OTHERCALL", "CALL_TYPE_STATUS", "PENDING"),
 
       // [21] MARK VACATION
-      collection.where("CALL_TYPE", isEqualTo: 'MARK VACATION')
-          .count().get(),
+      count("MARK VACATION", null, null),
     ]);
 
-    // ── Per-category variables ──
+    // ── Per-category variables (unchanged) ──
     ticketRaised_ResolvedCount  = results[0].count ?? 0;
     ticketRaised_PendingCount   = results[1].count ?? 0;
     ticketRaised_RequestedCount = results[2].count ?? 0;
@@ -23382,57 +23630,38 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     vacationCount = results[21].count ?? 0;
 
-    // ── Aggregated "All" variables (sum across all categories) ──
+    // ── Aggregated totals (unchanged) ──
     allActivities_ResolvedCount =
-        ticketRaised_ResolvedCount       // TICKET COMPLETED
-            + phoneOrders_DeliveredCount       // PHONEORDER COMPLETED
-            + locationShifted_VerifiedCount    // SHIFT_LOCATION COMPLETED
-            + serviceRequest_ResolvedCount     // SERVICE_REQUEST COMPLETED
-            + returnProduct_CompletedCount     // PRODUCT RETURN COMPLETED
-            + newConnection_CompletedCount     // NEW_CONNECTION COMPLETED
-            + other_CompletedCount;            // OTHERCALL COMPLETED
+        ticketRaised_ResolvedCount + phoneOrders_DeliveredCount +
+            locationShifted_VerifiedCount + serviceRequest_ResolvedCount +
+            returnProduct_CompletedCount + newConnection_CompletedCount +
+            other_CompletedCount;
 
     allActivities_PendingCount =
-        ticketRaised_PendingCount        // TICKET PENDING
-            + phoneOrders_PendingCount         // PHONEORDER PENDING
-            + locationShifted_PendingCount     // SHIFT_LOCATION PENDING
-            + newCustomer_PendingCount         // NEW CUSTOMER PENDING
-            + serviceRequest_PendingCount      // SERVICE_REQUEST PENDING
-            + returnProduct_PendingCount       // PRODUCT RETURN PENDING
-            + newConnection_PendingCount       // NEW_CONNECTION PENDING
-            + other_PendingCount;              // OTHERCALL PENDING
+        ticketRaised_PendingCount + phoneOrders_PendingCount +
+            locationShifted_PendingCount + newCustomer_PendingCount +
+            serviceRequest_PendingCount + returnProduct_PendingCount +
+            newConnection_PendingCount + other_PendingCount;
 
-    allActivities_RequestedCount =
-        ticketRaised_RequestedCount;     // TICKET REQUESTED
-
-    allActivities_RescheduledCount =
-        phoneOrders_RecheduledCount;     // PHONEORDER Rescheduled
-
-    allActivities_ActiveCount =
-        newCustomer_ActiveCount;         // NEW CUSTOMER ACTIVE
-
-    allActivities_CancelledCount =
-        phoneOrders_CancelledCount;      // PHONEORDER CANCELLED
-
-    allActivities_VacationCount =
-        vacationCount;                   // MARK VACATION
+    allActivities_RequestedCount   = ticketRaised_RequestedCount;
+    allActivities_RescheduledCount = phoneOrders_RecheduledCount;
+    allActivities_ActiveCount      = newCustomer_ActiveCount;
+    allActivities_CancelledCount   = phoneOrders_CancelledCount;
+    allActivities_VacationCount    = vacationCount;
 
     allActivities_TotalPhoneOrderCount =
         phoneOrders_DeliveredCount + phoneOrders_PendingCount + phoneOrders_CancelledCount;
-
     allActivities_TotalReturnProductCount = returnProduct_AllCount;
-
     allActivities_TotalNewConnectionCount = newConnection_AllCount;
 
     notifyListeners();
   }
-
   Future<void> fetchAllActivitiesTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final completedCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
@@ -23468,7 +23697,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     phoneOrders_RecheduledCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -23505,7 +23734,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     locationShifted_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -23531,7 +23760,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     newCustomer_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -23559,7 +23788,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     serviceRequest_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -23586,7 +23815,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     returnProduct_AllCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -23617,7 +23846,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     newConnection_AllCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -23644,7 +23873,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     other_PendingCount = 0;
 
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -23669,12 +23898,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print("cliledd");
     vacationCount = 0;
     final collection =
-        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
           .where("CALL_TYPE", isEqualTo: 'MARK VACATION')
-          // .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
+      // .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED')
           .count()
           .get(),
     ]);
@@ -23705,8 +23934,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               title: doc["NOTIFICATION_TITLE"] ?? "",
               description: doc["NOTIFICATION_DESCRIPTION"] ?? "",
               dateTime:
-                  (doc["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ??
-                      DateTime.now()));
+              (doc["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ??
+                  DateTime.now()));
         }
       }
     } catch (e) {
@@ -23733,6 +23962,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // Method to clear all return controllers
   void clearReturnControllers() {
     fiveGallonReturnController.clear();
+    selectedPhoneOrderRouteId = null;
     productReturnControllers.forEach((key, controller) {
       controller.clear();
     });
@@ -23785,13 +24015,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<bool> submitReturnRequest(
-    String customerId,
-    String routeId,
-    String routeNo, {
-    required Map<String, dynamic> returnData,
-    String? docId,
-    required BuildContext context,
-  }) async {
+      String customerId,
+      String routeId,
+      String routeNo, {
+        required Map<String, dynamic> returnData,
+        String? docId,
+        required BuildContext context,
+      }) async {
     try {
       markLoadingFun(true);
       if (returnData == null) {
@@ -23809,11 +24039,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
 
       PendingTaskProviderNew pendingTaskNew =
-          Provider.of<PendingTaskProviderNew>(context, listen: false);
+      Provider.of<PendingTaskProviderNew>(context, listen: false);
 
       // Get selected job role
       final selectedJobRoll = fetchReturnJobRolesList.firstWhere(
-        (role) => role.isJobRollSelected,
+            (role) => role.isJobRollSelected,
         orElse: () => JobRolls(
             isJobRollSelected: false, jobRollID: '', jobRollName: 'No Role'),
       );
@@ -23821,7 +24051,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // Fetch customer data
       final customerRef =
-          FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId);
+      FirebaseFirestore.instance.collection('CUSTOMERS').doc(customerId);
       DocumentSnapshot customerDoc = await customerRef.get();
       if (!customerDoc.exists) {
         debugPrint('Customer $customerId not found');
@@ -23829,7 +24059,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         return false;
       }
       Map<String, dynamic> customerData =
-          customerDoc.data() as Map<String, dynamic>;
+      customerDoc.data() as Map<String, dynamic>;
       print("called3333");
       print(routeId);
 
@@ -23878,12 +24108,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'ASSIGNED_ROUTE': routeId,
         'ASSIGNED_ROUTE_NO': routeNo,
         'ASSIGNED_EXECUTIVE_STAFF_ID':
-            selectedExecutive.map((a) => a.agentID).toList(),
+        selectedExecutive.map((a) => a.agentID).toList(),
         'ASSIGNED_STAFF_ID': selectedExecutive.map((a) => a.agentID).toList(),
         "ASSIGNED_EXECUTIVE_STAFF_NAME":
-            selectedExecutive.map((a) => a.agentName).toList(),
+        selectedExecutive.map((a) => a.agentName).toList(),
         "ASSIGNED_STAFF_NAME":
-            selectedExecutive.map((a) => a.agentName).toList(),
+        selectedExecutive.map((a) => a.agentName).toList(),
         // selectedAgents.isNotEmpty ? selectedAgents.map((a) => a.agentName).toList()
         // : selectedExecutive.map((a) => a.agentName).toList(),
         'COMPLAINT_BRIEF': returnData['customerMessage'] ?? '',
@@ -23930,7 +24160,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (designationID != selectedJobRoll.jobRollID) {
         // Fetch data from CUSTOMER_CARE_PENDING_TASKS
         final pendingDoc =
-            await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
+        await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(key).get();
 
         if (pendingDoc.exists) {
           final pendingData = pendingDoc.data() ?? {};
@@ -23966,7 +24196,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       pro.fetchLastThreeActivityLogs(pro.selectedCustomerID);
       if (docId != null && docId.isNotEmpty) {
         PendingTasksProvider pendingTaskPro =
-            Provider.of<PendingTasksProvider>(context, listen: false);
+        Provider.of<PendingTasksProvider>(context, listen: false);
         print(selectedCategory);
         print("selectedCategory111233");
         pendingTaskPro.fetchInitalPendingTasks(
@@ -24050,9 +24280,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchSalesExecitiveAddCustomer(
-    String query,
-    BuildContext context,
-  ) async {
+      String query,
+      BuildContext context,
+      ) async {
     try {
       isLoadingExecutive = true;
       salesExecutiveList.clear();
@@ -24254,15 +24484,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     _currentActivitiesPage = 1;
     switch (category) {
       case 'All':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
         fetchInitalActivities("ALL");
         Future.microtask(() {
           fetchTicketCounts();
           fetchAllActivitiesTicketRaisedCount();
         });
         break;
-        case 'Tickets Raised':
-        // fetchActivityRegions();
+      case 'Tickets Raised':
+      // fetchActivityRegions();
         fetchInitalActivities("TICKET");
         Future.microtask(() {
           fetchTicketCounts();
@@ -24270,7 +24500,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
         break;
       case 'Phone Orders':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
 
         fetchInitalActivities("PHONEORDER");
         Future.microtask(() {
@@ -24278,21 +24508,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
         break;
       case 'Location Shifted':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
         fetchInitalActivities("SHIFT_LOCATION");
         Future.microtask(() {
           fetchAllActivitiesLocationShiftedCount();
         });
         break;
       case 'On Vacation':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
         fetchInitalActivities("MARK VACATION");
         Future.microtask(() {
           fetchAllVacationCount();
         });
         break;
       case 'Return Product':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
 
         fetchInitalActivities("PRODUCT RETURN");
         Future.microtask(() {
@@ -24300,7 +24530,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
         break;
       case 'Other':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
 
         fetchInitalActivities("OTHERCALL");
         Future.microtask(() {
@@ -24308,7 +24538,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
         break;
       case 'New Connection':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
 
         fetchInitalActivities("NEW_CONNECTION");
         Future.microtask(() {
@@ -24316,7 +24546,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
         break;
       case 'Service Request':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
 
         fetchInitalActivities("SERVICE_REQUEST");
         Future.microtask(() {
@@ -24324,7 +24554,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
         break;
       case 'New Customer':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
 
         fetchInitalActivities("NEW CUSTOMER");
         Future.microtask(() {
@@ -24332,12 +24562,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         });
         break;
       case 'Existing Customer':
-        // fetchActivityRegions();
+      // fetchActivityRegions();
         fetchInitalActivities("EXISTING CUSTOMER");
         break;
       default:
-        // fetchActivityRegions();
-        // fetchAllActivitiesCount();
+      // fetchActivityRegions();
+      // fetchAllActivitiesCount();
         fetchInitalActivities("");
         break;
     }
@@ -24479,7 +24709,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
 // ✅ ADD THESE NEW PROPERTIES:
   List<String> _selectedDeliveryDays =
-      []; // Array to store multiple selected days
+  []; // Array to store multiple selected days
   List<String> get selectedDeliveryDays => _selectedDeliveryDays;
 
 // ✅ WITH THIS NEW METHOD:
@@ -24534,14 +24764,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCustomersReportAtPage(
-    int pageIndex, {
-    String? queryText,
-    String? regionQuery,
-    String? statusQuery,
-    String? routeNumber,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
+      int pageIndex, {
+        String? queryText,
+        String? regionQuery,
+        String? statusQuery,
+        String? routeNumber,
+        DateTime? fromDate,
+        DateTime? toDate,
+      }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
 
@@ -24672,7 +24902,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (fromDate != null && toDate != null) {
       final start = DateTime(fromDate.year, fromDate.month, fromDate.day);
       final end =
-          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
+      DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59, 999);
 
       filters.add(
         'ADDED_DATE >= ${start.millisecondsSinceEpoch} AND ADDED_DATE <= ${end.millisecondsSinceEpoch}',

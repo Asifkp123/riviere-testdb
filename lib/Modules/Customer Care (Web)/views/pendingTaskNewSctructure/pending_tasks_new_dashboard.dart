@@ -281,8 +281,8 @@ class LeftSidebar extends StatelessWidget {
                       return _buildMenuItem(
                         icon: "assets/icons/pendingTaskSupport.png",
                         title: 'Assigned to Call Centre',
-                        count:
-                            pendingTasksProvider.totalAssignToCallCenterCount,
+                        count:0,
+                            // pendingTasksProvider.totalAssignToCallCenterCount,
                         isSelected: provider.selectedCategory ==
                             'Assigned to Call Centre',
                         // onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
