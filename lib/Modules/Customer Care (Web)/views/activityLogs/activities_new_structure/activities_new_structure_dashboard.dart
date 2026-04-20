@@ -1103,6 +1103,8 @@ class TopHeader extends StatelessWidget {
                     onPressed: () {
                       carePro
                           .fetchInitalActivitySearch(carePro.selectedCategory);
+
+                        carePro.fetchAllActivitiesCount();
                     },
                     child: Container(
                       width: 80,

@@ -9327,6 +9327,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     resetActivityFilters();
     fetchInitalActivities(type);
+    fetchAllActivitiesCount();
     isActivityFilterActive = false;
     notifyListeners();
   }
@@ -21174,6 +21175,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         fiveGallonBottle: fiveGallonBottleMap, // Add this field
         focBottles: focBottles, // Extract FOC_BOTTLES
         billId: (map["BILL_ID"]?.toString()) ?? "",
+        agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
       );
     }).toList();
   }
@@ -21441,6 +21443,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             couponData: couponDataList,
             focBottles: focBottles, // Extract FOC_BOTTLES
             billId: (map["BILL_ID"]?.toString()) ?? "",
+            agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
           ));
         }
       }
@@ -21559,6 +21562,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             couponData: couponDataList,
             focBottles: focBottles, // Extract FOC_BOTTLES
             billId: (map["BILL_ID"]?.toString()) ?? "",
+            agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
           ));
         }
       }
@@ -23438,7 +23442,89 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   int allActivities_TotalReturnProductCount = 0;
   int allActivities_TotalNewConnectionCount = 0;
 
-  Future<void> fetchAllActivitiesCount() async {
+  firestore.Query _buildFilteredCountQuery({
+    required CollectionReference collection,
+    required String callType,
+    String? statusField,
+    String? statusValue,
+  }) {
+    firestore.Query q = collection;
+
+    // ── CALL_TYPE filter ──
+    if (callType != "ALL" && callType != "Pending") {
+      q = q.where("CALL_TYPE", isEqualTo: callType);
+    }
+
+    // ── Status filter (e.g. CALL_TYPE_STATUS, PHONE_ORDER_STATUS, etc.) ──
+    if (statusField != null && statusValue != null) {
+      q = q.where(statusField, isEqualTo: statusValue);
+    }
+
+    // ── Search ──
+    if (activitySearchController.text.isNotEmpty) {
+      q = q.where("SEARCHABLE_FIELD",
+          arrayContainsAny: [activitySearchController.text.toLowerCase()]);
+    }
+
+    // ── Product ──
+    if (selectedProductName.value != null &&
+        selectedProductName.value?.productName != "Product") {
+      q = q.where("PRODUCTS_IDS",
+          arrayContains: selectedProductName.value?.productId!);
+    }
+
+    // ── Complaint type ──
+    if (selectedComplaintType.value != null &&
+        selectedComplaintType.value?.name != "Complaint") {
+      q = q.where("MAIN_ISSUE_ID", isEqualTo: selectedComplaintType.value?.id);
+    }
+
+    // ── Date range ──
+    if (fromDate != null) {
+      q = q.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+    }
+    if (toDate != null) {
+      final endOfDay =
+      DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+      q = q.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+    }
+
+    // ── Region ──
+    if (selectedActivityRegionn != null &&
+        selectedActivityRegionn!.isNotEmpty &&
+        selectedActivityRegionn != "Select Region") {
+      q = q.where("REGION", isEqualTo: selectedActivityRegionn);
+    }
+
+    // ── Channel ──
+    if (selectedChannelFilter != null && selectedChannelFilter != "Channel") {
+      q = q.where("SELECTED_CHANNEL", isEqualTo: selectedChannelFilter);
+    }
+
+    // ── Agent ──
+    if (selectedAgentFilter != null && selectedAgentFilter != "Agent") {
+      q = q.where("ADDED_BY_NAME", isEqualTo: selectedAgentFilter);
+    }
+
+    // ── Route ──
+    if (selectedActivityRoute.value != null &&
+        selectedActivityRoute.value!.isNotEmpty &&
+        selectedActivityRoute.value != "Select Route") {
+      final routeField =
+      callType == "SHIFT_LOCATION" ? "SHIFTED_ROUTE" : "ROUTE_NUMBER";
+      q = q.where(routeField, isEqualTo: selectedActivityRoute.value);
+    }
+
+    // ── Complaint issue (TICKET / SERVICE_REQUEST only) ──
+    if ((callType == "TICKET" || callType == "SERVICE_REQUEST") &&
+        selectedActivityComplaint.value != null) {
+      q = q.where("ISSUE", isEqualTo: selectedActivityComplaint.value);
+    }
+
+    return q;
+  }
+
+  Future<void> fetchAllActivitiesCount({String callType = "ALL"}) async {
     // Reset all variables
     allActivities_ResolvedCount = allActivities_PendingCount =
         allActivities_RequestedCount = allActivities_RescheduledCount =
@@ -23459,71 +23545,60 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
+    // Helper shorthand
+    Future<AggregateQuerySnapshot> count(
+        String ct, String? field, String? value) =>
+        _buildFilteredCountQuery(
+            collection: collection,
+            callType: ct,
+            statusField: field,
+            statusValue: value)
+            .count()
+            .get();
+
     final results = await Future.wait([
       // [0] TICKET
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'REQUESTED').count().get(),
+      count("TICKET", "CALL_TYPE_STATUS", "COMPLETED"),
+      count("TICKET", "CALL_TYPE_STATUS", "PENDING"),
+      count("TICKET", "CALL_TYPE_STATUS", "REQUESTED"),
 
       // [3] PHONEORDER
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'CANCELLED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PHONEORDER')
-          .where("PHONE_ORDER_STATUS", isEqualTo: 'Rescheduled').count().get(),
+      count("PHONEORDER", "PHONE_ORDER_STATUS", "COMPLETED"),
+      count("PHONEORDER", "PHONE_ORDER_STATUS", "PENDING"),
+      count("PHONEORDER", "PHONE_ORDER_STATUS", "CANCELLED"),
+      count("PHONEORDER", "PHONE_ORDER_STATUS", "Rescheduled"),
 
       // [7] SHIFT_LOCATION
-      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .where("SHIFTED_STATUS", isEqualTo: 'PENDING').count().get(),
+      count("SHIFT_LOCATION", "SHIFTED_STATUS", "COMPLETED"),
+      count("SHIFT_LOCATION", "SHIFTED_STATUS", "PENDING"),
 
       // [9] NEW CUSTOMER
-      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CUSTOMER_STATUS", isEqualTo: 'ACTIVE').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+      count("NEW CUSTOMER", "CUSTOMER_STATUS", "ACTIVE"),
+      count("NEW CUSTOMER", "CUSTOMER_STATUS", "PENDING"),
 
       // [11] SERVICE_REQUEST
-      collection.where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'SERVICE_REQUEST')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
+      count("SERVICE_REQUEST", "CUSTOMER_STATUS", "COMPLETED"),
+      count("SERVICE_REQUEST", "CUSTOMER_STATUS", "PENDING"),
 
       // [13] PRODUCT RETURN
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("RETURN_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .where("RETURN_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'PRODUCT RETURN')
-          .count().get(),
+      count("PRODUCT RETURN", "RETURN_STATUS", "COMPLETED"),
+      count("PRODUCT RETURN", "RETURN_STATUS", "PENDING"),
+      count("PRODUCT RETURN", null, null), // total
 
       // [16] NEW_CONNECTION
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .where("CUSTOMER_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .where("CUSTOMER_STATUS", isEqualTo: 'PENDING').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'NEW_CONNECTION')
-          .count().get(),
+      count("NEW_CONNECTION", "CUSTOMER_STATUS", "COMPLETED"),
+      count("NEW_CONNECTION", "CUSTOMER_STATUS", "PENDING"),
+      count("NEW_CONNECTION", null, null), // total
 
       // [19] OTHERCALL
-      collection.where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'COMPLETED').count().get(),
-      collection.where("CALL_TYPE", isEqualTo: 'OTHERCALL')
-          .where("CALL_TYPE_STATUS", isEqualTo: 'PENDING').count().get(),
+      count("OTHERCALL", "CALL_TYPE_STATUS", "COMPLETED"),
+      count("OTHERCALL", "CALL_TYPE_STATUS", "PENDING"),
 
       // [21] MARK VACATION
-      collection.where("CALL_TYPE", isEqualTo: 'MARK VACATION')
-          .count().get(),
+      count("MARK VACATION", null, null),
     ]);
 
-    // ── Per-category variables ──
+    // ── Per-category variables (unchanged) ──
     ticketRaised_ResolvedCount  = results[0].count ?? 0;
     ticketRaised_PendingCount   = results[1].count ?? 0;
     ticketRaised_RequestedCount = results[2].count ?? 0;
@@ -23555,51 +23630,32 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     vacationCount = results[21].count ?? 0;
 
-    // ── Aggregated "All" variables (sum across all categories) ──
+    // ── Aggregated totals (unchanged) ──
     allActivities_ResolvedCount =
-        ticketRaised_ResolvedCount       // TICKET COMPLETED
-            + phoneOrders_DeliveredCount       // PHONEORDER COMPLETED
-            + locationShifted_VerifiedCount    // SHIFT_LOCATION COMPLETED
-            + serviceRequest_ResolvedCount     // SERVICE_REQUEST COMPLETED
-            + returnProduct_CompletedCount     // PRODUCT RETURN COMPLETED
-            + newConnection_CompletedCount     // NEW_CONNECTION COMPLETED
-            + other_CompletedCount;            // OTHERCALL COMPLETED
+        ticketRaised_ResolvedCount + phoneOrders_DeliveredCount +
+            locationShifted_VerifiedCount + serviceRequest_ResolvedCount +
+            returnProduct_CompletedCount + newConnection_CompletedCount +
+            other_CompletedCount;
 
     allActivities_PendingCount =
-        ticketRaised_PendingCount        // TICKET PENDING
-            + phoneOrders_PendingCount         // PHONEORDER PENDING
-            + locationShifted_PendingCount     // SHIFT_LOCATION PENDING
-            + newCustomer_PendingCount         // NEW CUSTOMER PENDING
-            + serviceRequest_PendingCount      // SERVICE_REQUEST PENDING
-            + returnProduct_PendingCount       // PRODUCT RETURN PENDING
-            + newConnection_PendingCount       // NEW_CONNECTION PENDING
-            + other_PendingCount;              // OTHERCALL PENDING
+        ticketRaised_PendingCount + phoneOrders_PendingCount +
+            locationShifted_PendingCount + newCustomer_PendingCount +
+            serviceRequest_PendingCount + returnProduct_PendingCount +
+            newConnection_PendingCount + other_PendingCount;
 
-    allActivities_RequestedCount =
-        ticketRaised_RequestedCount;     // TICKET REQUESTED
-
-    allActivities_RescheduledCount =
-        phoneOrders_RecheduledCount;     // PHONEORDER Rescheduled
-
-    allActivities_ActiveCount =
-        newCustomer_ActiveCount;         // NEW CUSTOMER ACTIVE
-
-    allActivities_CancelledCount =
-        phoneOrders_CancelledCount;      // PHONEORDER CANCELLED
-
-    allActivities_VacationCount =
-        vacationCount;                   // MARK VACATION
+    allActivities_RequestedCount   = ticketRaised_RequestedCount;
+    allActivities_RescheduledCount = phoneOrders_RecheduledCount;
+    allActivities_ActiveCount      = newCustomer_ActiveCount;
+    allActivities_CancelledCount   = phoneOrders_CancelledCount;
+    allActivities_VacationCount    = vacationCount;
 
     allActivities_TotalPhoneOrderCount =
         phoneOrders_DeliveredCount + phoneOrders_PendingCount + phoneOrders_CancelledCount;
-
     allActivities_TotalReturnProductCount = returnProduct_AllCount;
-
     allActivities_TotalNewConnectionCount = newConnection_AllCount;
 
     notifyListeners();
   }
-
   Future<void> fetchAllActivitiesTicketRaisedCount() async {
     ticketRaised_ResolvedCount = 0;
     ticketRaised_PendingCount = 0;
@@ -23906,6 +23962,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 // Method to clear all return controllers
   void clearReturnControllers() {
     fiveGallonReturnController.clear();
+    selectedPhoneOrderRouteId = null;
     productReturnControllers.forEach((key, controller) {
       controller.clear();
     });
