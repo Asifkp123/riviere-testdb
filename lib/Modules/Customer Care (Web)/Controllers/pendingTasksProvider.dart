@@ -4055,6 +4055,8 @@ finish(context);
       task.calledDate = dateFormatter.format(now);
       task.calledTime = timeFormatter.format(now);
       task.calledStatus = newStatus;
+      task.completedBy = userName;
+      task.completedById = userID;
 
     } else if (newStatus == "Pending") {
       ticketData.addAll({
@@ -4081,6 +4083,8 @@ finish(context);
       task.calledDate = "";
       task.calledTime = "";
       task.calledStatus = newStatus;
+      task.completedBy = "";
+      task.completedById = "";
     }
 
     notifyListeners();
@@ -4133,11 +4137,15 @@ finish(context);
       task.attentingBy = "";
       task.calledDate = "";
       task.calledTime = "";
+      task.completedBy = "";
+      task.completedById = "";
     } else if (newStatus == "Completed") {
       task.calledBy = userName;
       task.calledDate = dateFormatter.format(now);
       task.calledTime = timeFormatter.format(now);
       task.attentingBy = "";
+      task.completedBy = userName;
+      task.completedById = userID;
     }
 
     notifyListeners(); // Notify UI of local changes
@@ -4238,9 +4246,18 @@ finish(context);
       task.attentingBy = "";
       task.calledDate = "";
       task.calledTime = "";
+      task.completedBy = "";
+      task.completedById = "";
       // task.attendedById = "";
       // task.attendedDate = "";
       // task.attendedTime = "";
+    } else if (newStatus == "Completed") {
+      task.calledBy = userName;
+      task.calledDate = dateFormatter.format(now);
+      task.calledTime = timeFormatter.format(now);
+      task.attentingBy = "";
+      task.completedBy = userName;
+      task.completedById = userID;
     }
     notifyListeners(); // Notify UI of local changes
 
@@ -4266,6 +4283,21 @@ finish(context);
         "CALLED_BY_ID": null,
         "CALLED_DATE": null,
         "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+        "COMPLETED_BY_NAME": FieldValue.delete(),
+        "COMPLETED_BY_ID": FieldValue.delete(),
+      });
+    } else if (newStatus == "Completed") {
+      ticketData.addAll({
+        "CALLED_BY": userName,
+        "CALLED_BY_ID": userID,
+        "CALLED_DATE": dateFormatter.format(now),
+        "CALLED_TIME": timeFormatter.format(now),
+        "COMPLETED_BY_NAME": userName,
+        "COMPLETED_BY_ID": userID,
         "ATTENDED_BY": null,
         "ATTENDED_BY_ID": null,
         "ATTENDED_DATE": null,
@@ -4328,9 +4360,18 @@ finish(context);
       task.attentingBy = "";
       task.calledDate = "";
       task.calledTime = "";
+      task.completedBy = "";
+      task.completedById = "";
       // task.attendedById = "";
       // task.attendedDate = "";
       // task.attendedTime = "";
+    } else if (newStatus == "Completed") {
+      task.calledBy = userName;
+      task.calledDate = dateFormatter.format(now);
+      task.calledTime = timeFormatter.format(now);
+      task.attentingBy = "";
+      task.completedBy = userName;
+      task.completedById = userID;
     }
     notifyListeners(); // Notify UI of local changes
 
@@ -4356,6 +4397,21 @@ finish(context);
         "CALLED_BY_ID": null,
         "CALLED_DATE": null,
         "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+        "COMPLETED_BY_NAME": FieldValue.delete(),
+        "COMPLETED_BY_ID": FieldValue.delete(),
+      });
+    } else if (newStatus == "Completed") {
+      ticketData.addAll({
+        "CALLED_BY": userName,
+        "CALLED_BY_ID": userID,
+        "CALLED_DATE": dateFormatter.format(now),
+        "CALLED_TIME": timeFormatter.format(now),
+        "COMPLETED_BY_NAME": userName,
+        "COMPLETED_BY_ID": userID,
         "ATTENDED_BY": null,
         "ATTENDED_BY_ID": null,
         "ATTENDED_DATE": null,
@@ -4420,9 +4476,18 @@ finish(context);
       task.attentingBy = "";
       task.calledDate = "";
       task.calledTime = "";
+      task.completedBy = "";
+      task.completedById = "";
       // task.attendedById = "";
       // task.attendedDate = "";
       // task.attendedTime = "";
+    } else if (newStatus == "Completed") {
+      task.calledBy = userName;
+      task.calledDate = dateFormatter.format(now);
+      task.calledTime = timeFormatter.format(now);
+      task.attentingBy = "";
+      task.completedBy = userName;
+      task.completedById = userID;
     }
     notifyListeners(); // Notify UI of local changes
 
@@ -4448,6 +4513,21 @@ finish(context);
         "CALLED_BY_ID": null,
         "CALLED_DATE": null,
         "CALLED_TIME": null,
+        "ATTENDED_BY": null,
+        "ATTENDED_BY_ID": null,
+        "ATTENDED_DATE": null,
+        "ATTENDED_TIME": null,
+        "COMPLETED_BY_NAME": FieldValue.delete(),
+        "COMPLETED_BY_ID": FieldValue.delete(),
+      });
+    } else if (newStatus == "Completed") {
+      ticketData.addAll({
+        "CALLED_BY": userName,
+        "CALLED_BY_ID": userID,
+        "CALLED_DATE": dateFormatter.format(now),
+        "CALLED_TIME": timeFormatter.format(now),
+        "COMPLETED_BY_NAME": userName,
+        "COMPLETED_BY_ID": userID,
         "ATTENDED_BY": null,
         "ATTENDED_BY_ID": null,
         "ATTENDED_DATE": null,
@@ -4568,6 +4648,13 @@ finish(context);
       pendingTaskList[taskIndex].calledTime = tempCalledTime;
       pendingTaskList[taskIndex].complaintBrief = tempCalledComplaintBrief;
       pendingTaskList[taskIndex].attentingBy = tempAttendingBy ?? "";
+      if (newStatus == "Completed") {
+        pendingTaskList[taskIndex].completedBy = calledBYName;
+        pendingTaskList[taskIndex].completedById = calledByID;
+      } else if (newStatus == "Pending") {
+        pendingTaskList[taskIndex].completedBy = "";
+        pendingTaskList[taskIndex].completedById = "";
+      }
       notifyListeners(); // Update UI immediately
     } else {
       print("Task with ID $docId not found in current pendingTaskList");

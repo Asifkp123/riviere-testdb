@@ -201,7 +201,6 @@ class appbarWithblue extends StatelessWidget {
                                                   region: activityLogPro.selectedCustomerRegion,
                                             customers: customers,
                                             from: "Customer Care",
-
                                           ),
                                           context,
                                         );

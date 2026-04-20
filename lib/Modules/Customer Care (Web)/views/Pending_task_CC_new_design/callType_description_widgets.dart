@@ -791,6 +791,7 @@ print(" task.selectedChannel");
           children: [
             Expanded(child: _buildDetailItem('Complaint Category', _getSafeString(task.mainIssue))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+            Expanded(child: _buildDetailItem('Completed by', _getSafeString(task.completedBy))),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -909,10 +910,9 @@ print(" task.selectedChannel");
               children: [
                 Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
                 Expanded(child: _buildDetailItem('Building Number', _getSafeString(task.shiftedBuildingNumber))),
+                Expanded(child: _buildDetailItem('Completed by', _getSafeString(task.completedBy))),
 
                 // const Expanded(child: SizedBox()), // Empty space
-                const Expanded(child: SizedBox()), // Empty space
-                const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
               ],
             ),
@@ -1034,6 +1034,8 @@ print(" task.selectedChannel");
                     const Spacer(),
 
                     _buildDetailItem('Added Agent', _getAgentName(task)),
+                    const SizedBox(width: 50),
+                    _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
                     const SizedBox(width: 50),
 
 
@@ -1244,6 +1246,8 @@ print(" task.selectedChannel");
                           _buildDetailItem('Payment Type', _getPaymentType(task)),
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
+                          const SizedBox(height: 30),
+                          _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
                         ]
                     ),
                     const SizedBox(),
@@ -1320,6 +1324,7 @@ print(" task.selectedChannel");
           children: [
             Expanded(child: _buildDetailItem('Remarks', _getSafeString(task.remarks))),
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
+            Expanded(child: _buildDetailItem('Completed by', _getSafeString(task.completedBy))),
             // Expanded(
             //   child: task.photo != null
             //       ? InkWell(
@@ -1503,6 +1508,11 @@ print(" task.selectedChannel");
                 ),
                 SizedBox(width: 10,),
                 SizedBox(
+                  width: 190,
+                  child: _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
+                ),
+                SizedBox(width: 10,),
+                SizedBox(
                   width: 161,
                   child: task.photo != null
                       ? InkWell(
@@ -1604,6 +1614,9 @@ print(" task.selectedChannel");
                   ),
                   Expanded(
                     child: _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
+                  ),
+                  Expanded(
+                    child: _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
                   ),
                 ],
               ),
@@ -1798,6 +1811,8 @@ print(" task.selectedChannel");
                         _buildDetailItem('Payment Type', _getPaymentType(task)),
                         const SizedBox(height: 15),
                         _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
+                        const SizedBox(height: 15),
+                        _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
                       ],
                     ),
                   ),
@@ -1989,6 +2004,8 @@ print(" task.selectedChannel");
                         _buildDetailItem('Payment Type', _getPaymentType(task)),
                         const SizedBox(height: 30),
                         _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
+                        const SizedBox(height: 30),
+                        _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
                       ],
                     ),
                   ),

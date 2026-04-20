@@ -828,6 +828,94 @@ class SalesManProvider extends ChangeNotifier {
     log("Customer remarks added successfully ${customerData.customerId}");
   }
 
+  Future<void> updateTicketAcknowledgmentStatus(
+      String docId, String status, BuildContext context) async {
+    try {
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+      });
+
+      // Update local list
+      int index = ticketPendingTasks.indexWhere((task) => task.docId == docId);
+      if (index != -1) {
+        final existing = ticketPendingTasks[index];
+        // Create a new instance with updated status
+        ticketPendingTasks[index] = TicketModelSm(
+          docId: existing.docId,
+          assignedRoute: existing.assignedRoute,
+          buildingName: existing.buildingName,
+          calledStatus: existing.calledStatus,
+          callType: existing.callType,
+          callTypeStatus: existing.callTypeStatus,
+          createdAt: existing.createdAt,
+          customerCategory: existing.customerCategory,
+          customerId: existing.customerId,
+          customerName: existing.customerName,
+          customerPhone: existing.customerPhone,
+          mainIssue: existing.mainIssue,
+          region: existing.region,
+          regionId: existing.regionId,
+          roomNumber: existing.roomNumber,
+          floor: existing.floor,
+          routeNumber: existing.routeNumber,
+          subIssue: existing.subIssue,
+          subDetailsIssue: existing.subDetailsIssue,
+          dsrBottles: existing.dsrBottles,
+          customerPrice: existing.customerPrice,
+          buildingNumber: existing.buildingNumber,
+          complaintBrief: existing.complaintBrief,
+          enquiryId: existing.enquiryId,
+          customerMessage: existing.customerMessage,
+          addedBy: existing.addedBy,
+          addedById: existing.addedById,
+          bottleCount: existing.bottleCount,
+          bottleType: existing.bottleType,
+          complaintDetails: existing.complaintDetails,
+          complaintId: existing.complaintId,
+          filledFiveGallonBottleId: existing.filledFiveGallonBottleId,
+          latitude: existing.latitude,
+          longitude: existing.longitude,
+          customerStatus: existing.customerStatus,
+          customerWhatsapp: existing.customerWhatsapp,
+          emailId: existing.emailId,
+          buildingLocation: existing.buildingLocation,
+          location: existing.location,
+          mainRoad: existing.mainRoad,
+          streetName: existing.streetName,
+          remarks: existing.remarks,
+          addedDate: existing.addedDate,
+          agreementId: existing.agreementId,
+          focCancelled: existing.focCancelled,
+          selectedChannel: existing.selectedChannel,
+          shiftedBuildingName: existing.shiftedBuildingName,
+          shiftedFloor: existing.shiftedFloor,
+          shiftedRegion: existing.shiftedRegion,
+          shiftedRegionId: existing.shiftedRegionId,
+          shiftedRoomNumber: existing.shiftedRoomNumber,
+          shiftedRoute: existing.shiftedRoute,
+          shiftedRouteId: existing.shiftedRouteId,
+          shiftedBuildingNumber: existing.shiftedBuildingNumber,
+          shiftedLandMark: existing.shiftedLandMark,
+          shiftedStreetName: existing.shiftedStreetName,
+          shiftedStreetLat: existing.shiftedStreetLat,
+          shiftedStreetLong: existing.shiftedStreetLong,
+          shiftedLocation: existing.shiftedLocation,
+          shiftedMainRoad: existing.shiftedMainRoad,
+          shiftedBuildingId: existing.shiftedBuildingId,
+          assignedRegion: existing.assignedRegion,
+          assignedRegionId: existing.assignedRegionId,
+          orderedProducts: existing.orderedProducts,
+          fromCustomer: existing.fromCustomer,
+          acknowledgmentStatus: status,
+        );
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error updating acknowledgment status: $e");
+    }
+  }
+
   bool isCustomerInactive(DateTime lastServiceDate) {
     final currentDate = DateTime.now();
     final difference = currentDate.difference(lastServiceDate).inDays;
