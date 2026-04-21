@@ -1221,6 +1221,7 @@ class BranchManagerProvider extends ChangeNotifier {
           map["CREDIT_CUSTOMER"]?.toString() ?? "-",
           completedBy,
           completedById,
+
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
