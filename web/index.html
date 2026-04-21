@@ -41,6 +41,13 @@
 
   <title>riviere</title>
   <link rel="manifest" href="manifest.json">
+  
+  <!-- Configure Flutter to use local CanvasKit or fallback -->
+  <script>
+    window.flutterWebRenderer = 'canvaskit';
+    // Alternative: use 'html' if CanvasKit continues to fail
+    // window.flutterWebRenderer = 'html';
+  </script>
 </head>
 <body>
 <script src="flutter_bootstrap.js" async></script>
