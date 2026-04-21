@@ -242,6 +242,7 @@ class ActivityModel {
   int customerDsrBottles;
   String attentingBy;
   String cancelledOrderStatus;
+  String acknowledgmentStatus;
 
   String assignedRoute;
   String returnStatus;

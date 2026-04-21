@@ -828,6 +828,51 @@ class SalesManProvider extends ChangeNotifier {
     log("Customer remarks added successfully ${customerData.customerId}");
   }
 
+  Future<void> updatePhoneOrderAcknowledgmentStatus(
+      String phoneOrderId, String status, BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+      });
+
+      // Also update in CUSTOMER_CARE_LOGS if it exists there
+      await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+      }).catchError((e) {
+        print("Not in CUSTOMER_CARE_LOGS");
+        // ignore: invalid_return_type_for_catch_error
+        return Future.value();
+      });
+
+      // Update local lists
+      int index =
+          saleManPhoneOrdersList.indexWhere((order) => order.phoneOrderId == phoneOrderId);
+      if (index != -1) {
+        saleManPhoneOrdersList[index].acknowledgmentStatus = status;
+      }
+
+      int filterIndex = filterSaleManPhoneOrdersList
+          .indexWhere((order) => order.phoneOrderId == phoneOrderId);
+      if (filterIndex != -1) {
+        filterSaleManPhoneOrdersList[filterIndex].acknowledgmentStatus = status;
+      }
+
+      notifyListeners();
+
+      messenger.showSnackBar(SnackBar(
+        content: Text("Task ${status.toLowerCase()} successfully"),
+        backgroundColor: status == 'ACCEPTED' ? Colors.green : Colors.red,
+      ));
+    } catch (e) {
+      print('Error updating acknowledgment status: $e');
+      messenger.showSnackBar(const SnackBar(
+        content: Text("Failed to update status"),
+        backgroundColor: Colors.red,
+      ));
+    }
+  }
+
   Future<void> updateTicketAcknowledgmentStatus(
       String docId, String status, BuildContext context) async {
     try {
@@ -4614,12 +4659,31 @@ class SalesManProvider extends ChangeNotifier {
   TextEditingController scheduleDeliveryDateCt = TextEditingController();
   editDeliveryTime(
       String customerId, String phoneOrderId, BuildContext context) {
-    saleManPhoneOrdersList[saleManPhoneOrdersList.indexWhere((element) =>
-            element.phoneOrderId == phoneOrderId &&
-            element.customerId == customerId)]
-        .deliveryTime = rescheduledDeliveryTime;
-    db.collection("PHONE_ORDERS").doc(phoneOrderId).set(
-        {"DELIVERY_TIME": rescheduledDeliveryTime}, SetOptions(merge: true));
+    // Update local lists
+    int index = saleManPhoneOrdersList.indexWhere((element) =>
+        element.phoneOrderId == phoneOrderId && element.customerId == customerId);
+    if (index != -1) {
+      saleManPhoneOrdersList[index].deliveryTime = rescheduledDeliveryTime;
+    }
+
+    int filterIndex = filterSaleManPhoneOrdersList.indexWhere((element) =>
+        element.phoneOrderId == phoneOrderId && element.customerId == customerId);
+    if (filterIndex != -1) {
+      filterSaleManPhoneOrdersList[filterIndex].deliveryTime = rescheduledDeliveryTime;
+    }
+
+    // Update Firestore collections
+    db.collection("PHONE_ORDERS").doc(phoneOrderId).update({
+      "DELIVERY_TIME": rescheduledDeliveryTime,
+    });
+
+    db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update({
+      "DELIVERY_TIME": rescheduledDeliveryTime,
+    }).catchError((e) {
+      print("Order not in CUSTOMER_CARE_LOGS");
+      return Future.value();
+    });
+
     finish(context);
     notifyListeners();
   }
