@@ -12,6 +12,7 @@ import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
+import '../Widgets/customer_message_editor.dart';
 import 'PendingTasksForCustomerCare/pending_task_location_task_widget.dart';
 
 class ActivitiesPendingTabScreenForCare extends StatelessWidget {

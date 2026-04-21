@@ -242,7 +242,6 @@ class ActivityModel {
   int customerDsrBottles;
   String attentingBy;
   String cancelledOrderStatus;
-  String acknowledgmentStatus;
 
   String assignedRoute;
   String returnStatus;
@@ -278,6 +277,7 @@ class ActivityModel {
   String completedById;
 
   String get com => completedBy;
+  String acknowledgmentStatus;
 
   ActivityModel(
     this.sl,
@@ -401,7 +401,7 @@ class ActivityModel {
     this.creditCustomer,
     this.completedBy,
     this.completedById,
-    {this.acknowledgmentStatus = 'PENDING'}
+    this.acknowledgmentStatus,
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -943,7 +943,9 @@ class ActivityModel {
       map["CREDIT_CUSTOMER"]?.toString() ?? "-",
       completedBy,
       completedById,
-      acknowledgmentStatus: acknowledgmentStatus,
+      (map.containsKey("ACKNOWLEDGMENT_STATUS") && map["ACKNOWLEDGMENT_STATUS"] != null)
+          ? map["ACKNOWLEDGMENT_STATUS"].toString().trim().toUpperCase()
+          : "PENDING",
     );
   }
 

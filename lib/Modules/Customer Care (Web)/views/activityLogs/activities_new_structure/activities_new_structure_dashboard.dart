@@ -23,6 +23,7 @@ import '../../../Controllers/pendingTasksProvider.dart';
 import '../../../Widgets/appbarWidget/navigation_row_widget.dart';
 import '../../../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import '../../../modalClass/activityModel.dart';
+import '../../../Widgets/customer_message_editor.dart';
 import '../../HomeScreen_CustomerCare.dart';
 
 // Main Pending Tasks Dashboard
@@ -1986,7 +1987,6 @@ class TaskListItem extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-
         // Task Content
         Expanded(
           child: Column(
@@ -2623,8 +2623,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Customer Message Section
-                            _buildCustomerMessageCard(selectedActivity),
+                            _buildCustomerMessageCard(selectedActivity, context),
                             const SizedBox(height: 16),
 
                             // Call Type Specific Details Section
@@ -2649,7 +2648,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerMessageCard(ActivityModel activity) {
+  Widget _buildCustomerMessageCard(ActivityModel activity, BuildContext context) {
     IconData icon;
     Color iconColor;
     String? assetIcon;
@@ -2749,15 +2748,30 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  activity.customerMessage.isNotEmpty
-                      ? activity.customerMessage
-                      : "No message provided",
-                  style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        activity.customerMessage.isNotEmpty
+                            ? activity.customerMessage
+                            : "No message provided",
+                        style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    if (activity.acknowledgmentStatus != 'ACCEPTED')
+                      IconButton(
+                        onPressed: () => CustomerMessageEditor.showEditDialog(context, activity),
+                        icon: const Icon(Icons.edit, size: 18, color: blue3F9D),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        tooltip: "Edit Message",
+                      ),
+                  ],
                 ),
               ],
             ),
