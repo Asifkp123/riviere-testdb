@@ -1221,7 +1221,8 @@ class BranchManagerProvider extends ChangeNotifier {
           map["CREDIT_CUSTOMER"]?.toString() ?? "-",
           completedBy,
           completedById,
-          map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
+          map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
+          map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");

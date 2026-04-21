@@ -4,151 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Models/newProductModel.dart';
 import 'modals.dart';
 
-// Commented-out ActivityModel class (as in your original code)
-// class ActivityModel {
-//   int sl;
-//   String id;
-//   String callType;
-//   String complaintBrief;
-//   String createdAt;
-//   String customerId;
-//   String customerMessage;
-//   String customerName;
-//   String customerPhoneNumber;
-//   String customerRegion;
-//   String customerRoute;
-//   String date;
-//   String forwardedById;
-//   String agentName;
-//   String issue;
-//   String role;
-//   String time;
-//   String customerBuildingName;
-//   String customerCategory;
-//   String customerDeliveryDay;
-//   String customerFloorNo;
-//   String customerRoomNo;
-//   String vacationFromDate;
-//   String vacationToDate;
-//   String assignedTo;
-//   String deliveryDay;
-//   String dsrShift;
-//   String landMark;
-//   String shiftedDate;
-//   String shiftedBuildingName;
-//   String shiftedBuildingNumber;
-//   String shiftedFloor;
-//   String shiftedLandmark;
-//   String shiftedRoomNo;
-//   String shiftedStreet;
-//   String shiftedRegion;
-//   String shiftedRoute;
-//   String dsrBottles;
-//   //new customer
-//   String location;
-//   String streetName;
-//   String mainRoad;
-//   String fiveGallon;
-//   String minidispenser;
-//   String bottleRack;
-//   String hotcoolDispenser;
-//   String deliveryDate;
-//   String customerStatus;
-//   String customerNextDeliveryDate;
-//   Uint8List? photo;
-//   String paymentType;
-//   int requiredBottles;
-//   String newRegion;
-//   String newRoute;
-//   String newCustomerCategory;
-//   String newBuildingName;
-//   String newCustomerName;
-//   List<SelectedProduct> productModel;
-//   bool urgentOrder;
-//   String phoneOrderDeliveryDate;
-//   String calledStatus;
-//   String calledBy;
-//   String calledDate;
-//   String calledTime;
-//   String subIssue;
-//   String subDetailIssue;
-//   String mainIssue;
-//   DateTime createdDateTime;
-//   String phoneOrderDeliveryStatus;
-//   String phoneOrderTransactionStatus;
-//   // String image;
-//   ActivityModel(
-//       this.sl,
-//       this.id,
-//       this.callType,
-//       this.complaintBrief,
-//       this.createdAt,
-//       this.customerId,
-//       this.customerMessage,
-//       this.customerName,
-//       this.customerPhoneNumber,
-//       this.customerRegion,
-//       this.customerRoute,
-//       this.date,
-//       this.forwardedById,
-//       this.agentName,
-//       this.issue,
-//       this.role,
-//       this.time,
-//       this.customerBuildingName,
-//       this.customerCategory,
-//       this.customerDeliveryDay,
-//       this.customerFloorNo,
-//       this.customerRoomNo,
-//       this.vacationFromDate,
-//       this.vacationToDate,
-//       this.assignedTo,
-//       this.deliveryDay,
-//       this.dsrShift,
-//       this.landMark,
-//       this.shiftedDate,
-//       this.shiftedBuildingName,
-//       this.shiftedBuildingNumber,
-//       this.shiftedFloor,
-//       this.shiftedLandmark,
-//       this.shiftedRoomNo,
-//       this.shiftedStreet,
-//       this.shiftedRegion,
-//       this.shiftedRoute,
-//       this.dsrBottles,
-//       this.location,
-//       this.streetName,
-//       this.mainRoad,
-//       this.fiveGallon,
-//       this.minidispenser,
-//       this.bottleRack,
-//       this.hotcoolDispenser,
-//       this.deliveryDate,
-//       this.customerStatus,
-//       this.customerNextDeliveryDate,
-//       this.photo,
-//       this.paymentType,
-//       this.requiredBottles,
-//       this.newRegion,
-//       this.newRoute,
-//       this.newCustomerCategory,
-//       this.newBuildingName,
-//       this.newCustomerName,
-//       this.productModel,
-//       this.urgentOrder,
-//       this.phoneOrderDeliveryDate,
-//       this.calledStatus,
-//       this.calledBy,
-//       this.calledDate,
-//       this.calledTime,
-//       this.subIssue,
-//       this.subDetailIssue,
-//       this.mainIssue,
-//       this.createdDateTime,
-//       this.phoneOrderDeliveryStatus,
-//       this.phoneOrderTransactionStatus,
-//       );
-// }
 
 class ActivityModel {
   int sl;
@@ -272,6 +127,7 @@ class ActivityModel {
   String creditCustomer;
   String completedBy;
   String completedById;
+  String deliveryTime;
 
   String get com => completedBy;
   String acknowledgmentStatus;
@@ -400,7 +256,9 @@ class ActivityModel {
     this.completedBy,
     this.completedById,
     this.acknowledgmentStatus,
-    this.customerCareCompletionRemark,
+  this.deliveryTime = '-',
+  this.customerCareCompletionRemark,
+
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -457,6 +315,7 @@ class ActivityModel {
     print("VACATION_STATUS: ${map["VACATION_STATUS"]}");
     print("CALLED_STATUS: ${map["CALLED_STATUS"]}");
     print("COMPLAINT_STATUS: ${map["COMPLAINT_STATUS"]}");
+    print("DELIVERY_TIME: ${map["DELIVERY_TIME"]}");
 
     //doc id
     String idValue = map["ID"]?.toString() ?? docId ?? "-";
@@ -798,6 +657,7 @@ class ActivityModel {
     String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
     String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
     String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING";
+    String deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
 
     print(phoneOrderTransactionStatus + "asdadwdq2e1q2e12e12");
     print(calledStatus);
@@ -939,12 +799,14 @@ class ActivityModel {
       map["CREDIT_LIMIT"]?.toString() ?? "-",
       map["PAYMENT_TERM"]?.toString() ?? "-",
       map["PAYMENT_MODE"]?.toString() ?? "-",
-      map["CREDIT_CUSTOMER"]?.toString() ?? "-",
+      map["CREDIT_CUSTOMER"]?.toString() ?? "x-",
       completedBy,
       completedById,
-      (map.containsKey("ACKNOWLEDGMENT_STATUS") && map["ACKNOWLEDGMENT_STATUS"] != null)
+      acknowledgmentStatus: (map.containsKey("ACKNOWLEDGMENT_STATUS") &&
+              map["ACKNOWLEDGMENT_STATUS"] != null)
           ? map["ACKNOWLEDGMENT_STATUS"].toString().trim().toUpperCase()
           : "PENDING",
+      deliveryTime: deliveryTime,
       map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
     );
   }

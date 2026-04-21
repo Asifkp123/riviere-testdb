@@ -161,7 +161,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     _customerMessageController.clear();
     clearProValues(context);
     // Clear search results through provider
-    final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+    final provider =
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     provider.clearSearchResults();
     setState(() {
       // No local state to clear - using provider's state
@@ -276,8 +277,10 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
     final landmarkQuery = _customerFormData.landMarkController.text.trim();
     final whatsappNumberQuery =
         _customerFormData.whatsappNumberController.text.trim();
-    final customerCategoryQuery = _customerFormData.customerCategoryController.text.trim() == "Residence"?
-    "Residence Customer":_customerFormData.customerCategoryController.text.trim();
+    final customerCategoryQuery =
+        _customerFormData.customerCategoryController.text.trim() == "Residence"
+            ? "Residence Customer"
+            : _customerFormData.customerCategoryController.text.trim();
     final buildingNoQuery = _customerFormData.buildingNoController.text.trim();
     final mainRoadQuery = _customerFormData.mainRoadController.text.trim();
     print(whatsappNumberQuery + "aslsllslslsslslls");
@@ -691,12 +694,25 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                   nextFocusNode:
                                                       _customerFormData
                                                           .customerNameFocus,
-                                                      options: databaseProvider.customerTypeNames.toSet().toList().isEmpty
-                                                          ? ['No options available']
-                                                          : databaseProvider.customerTypeNames.toSet().toList(),
-                                                      value: databaseProvider.customerTypeNames.toSet().toList().contains(databaseProvider.selectedCustomerType)
-                                                          ? databaseProvider.selectedCustomerType
-                                                          : null,
+                                                  options: databaseProvider
+                                                          .customerTypeNames
+                                                          .toSet()
+                                                          .toList()
+                                                          .isEmpty
+                                                      ? ['No options available']
+                                                      : databaseProvider
+                                                          .customerTypeNames
+                                                          .toSet()
+                                                          .toList(),
+                                                  value: databaseProvider
+                                                          .customerTypeNames
+                                                          .toSet()
+                                                          .toList()
+                                                          .contains(databaseProvider
+                                                              .selectedCustomerType)
+                                                      ? databaseProvider
+                                                          .selectedCustomerType
+                                                      : null,
                                                   // value: databaseProvider
                                                   //         .selectedCustomerType
                                                   //         .isEmpty
@@ -712,10 +728,15 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                   //       .customerCategoryController
                                                   //       .text = selected ?? '';
                                                   // },
-                                                      onSelected: (String? selected) {
-                                                        databaseProvider.updateCustomerType(selected);
-                                                        _customerFormData.customerCategoryController.text = selected ?? '';
-                                                      },
+                                                  onSelected:
+                                                      (String? selected) {
+                                                    databaseProvider
+                                                        .updateCustomerType(
+                                                            selected);
+                                                    _customerFormData
+                                                        .customerCategoryController
+                                                        .text = selected ?? '';
+                                                  },
                                                 ),
                                               ),
                                             ),
@@ -1017,12 +1038,23 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                     .first['CUSTOMER_ID']
                                                     ?.toString() ??
                                                 '-';
-                                            String? customerStatus = customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+                                            String? customerStatus = customers
+                                                    .first['CUSTOMER_STATUS']
+                                                    ?.toString() ??
+                                                '-';
 
-                                            String? routeID = (customers.first['ROUTE_ID'] != null &&
-                                                customers.first['ROUTE_ID'].toString().isNotEmpty)
-                                                ? customers.first['ROUTE_ID'].toString()
-                                                : customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+                                            String? routeID = (customers.first[
+                                                            'ROUTE_ID'] !=
+                                                        null &&
+                                                    customers.first['ROUTE_ID']
+                                                        .toString()
+                                                        .isNotEmpty)
+                                                ? customers.first['ROUTE_ID']
+                                                    .toString()
+                                                : customers
+                                                        .first['ROUTE_NUMBER']
+                                                        ?.toString() ??
+                                                    '-';
                                             String? routNumber = customers
                                                     .first['ROUTE_NUMBER']
                                                     ?.toString() ??
@@ -1042,7 +1074,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                               cusID,
                                               context,
                                               region.isNotEmpty ? region : '-',
-                                              routeID.isNotEmpty ? routeID : '-',
+                                              routeID.isNotEmpty
+                                                  ? routeID
+                                                  : '-',
                                               routNumber.isNotEmpty
                                                   ? routNumber
                                                   : '-',
@@ -1093,7 +1127,6 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                 region: customer.region!,
                                                 customers: customers,
                                                 from: "Customer Care",
-
                                               ),
                                               context,
                                             );
@@ -1346,7 +1379,6 @@ class CustomerFormData {
     previousWeeklyConsumptionController.clear();
     serviceDayController.clear();
   }
-
 }
 
 void clearProValues(BuildContext context) {
@@ -1411,13 +1443,16 @@ Widget buildDeliveryDayDropdown(
                   builder: (context, provider, child) {
                     // Ensure selectedDay is valid; if not, reset to null
                     if (provider.selectedDeliveryDays.isNotEmpty &&
-                        !defaultDays.contains(provider.selectedDeliveryDays.first)) {
+                        !defaultDays
+                            .contains(provider.selectedDeliveryDays.first)) {
                       provider.selectedDeliveryDays.clear(); // Reset to empty
                     }
 
                     return DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value: provider.selectedDeliveryDays.isNotEmpty ? provider.selectedDeliveryDays.first : null,
+                        value: provider.selectedDeliveryDays.isNotEmpty
+                            ? provider.selectedDeliveryDays.first
+                            : null,
                         isExpanded: true,
                         hint: Text(
                           'Select Delivery Day',
@@ -1447,7 +1482,8 @@ Widget buildDeliveryDayDropdown(
                           if (newValue != null) {
                             provider.selectedDeliveryDays.clear();
                             provider.selectedDeliveryDays.add(newValue);
-                            serviceDayController.text = newValue; // Update the controller
+                            serviceDayController.text =
+                                newValue; // Update the controller
                           }
                         },
                       ),
@@ -1612,9 +1648,6 @@ Widget buildRegionDropdown(
                             final region = rValue.regionList.firstWhere(
                               (r) => r.regionName == newValue,
                             );
-                            final adminProvider = Provider.of<AdminProvider>(
-                                context,
-                                listen: false);
                             rValue.toggleRegion(
                                 region.regionName, region.regionId);
 

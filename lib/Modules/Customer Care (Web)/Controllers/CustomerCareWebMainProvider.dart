@@ -1498,6 +1498,70 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  // Supplier related methods
+  Future<void> getSuppliers() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
+
+      if (_suppliersList.isNotEmpty) return;
+      _suppliersList.clear();
+
+      _suppliersList = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        return SupplierModel(
+          doc.id,
+          data['SUPPLIER_NAME'] ?? '',
+        );
+      }).toList();
+    } catch (e) {
+      print('Error fetching suppliers: $e');
+      _suppliersList = [];
+    }
+    notifyListeners();
+  }
+
+  List<String> getSupplierNames() {
+    return _suppliersList
+        .map((supplier) =>
+            supplier.SupplierName.trim()) // remove leading/trailing spaces
+        .where((name) => name.isNotEmpty) // filter out empty names
+        .toList();
+  }
+
+  Future<void> fetchSuppliers(String region) async {
+    print("Fetching suppliers for region: $region");
+    try {
+      filteredCurrentSupplierList.clear();
+      currentSupplierList.clear();
+
+      final QuerySnapshot querySnapshot =
+          await db.collection("SUPPLIERS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        currentSupplierList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return SupplierModel(
+            data["SUPPLIER_ID"] ?? "",
+            data["SUPPLIER_NAME"] ?? "",
+          );
+        }).toList();
+
+        // filter out empty or whitespace-only names
+        filteredCurrentSupplierList = currentSupplierList
+            .where((supplier) => supplier.SupplierName.trim().isNotEmpty)
+            .toList();
+        print("Suppliers count: ${filteredCurrentSupplierList.length}");
+        supplierNamesList = filteredCurrentSupplierList
+            .map((supplier) => supplier.SupplierName.trim().toLowerCase())
+            .toSet()
+            .toList();
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching suppliers: $error");
+    }
+  }
+
   String _selectedRoute = '';
 
   // String get selectedRoute => _selectedRoute;
@@ -1559,6 +1623,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController customerfocController = TextEditingController();
   TextEditingController buildingLocationController = TextEditingController();
   TextEditingController currentSupplierController = TextEditingController();
+
+  // Supplier related variables
+  List<SupplierModel> _suppliersList = [];
+  List<SupplierModel> currentSupplierList = [];
+  List<SupplierModel> filteredCurrentSupplierList = [];
+  List<String> supplierNamesList = [];
+
   TextEditingController mobileNumberController = TextEditingController();
   TextEditingController whatsAppNumberController = TextEditingController();
   TextEditingController streetNameController = TextEditingController();
@@ -2634,7 +2705,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void addProductForCC(String productId, String productName, String category,
-      String region, AdminProvider adminProvider) {
+      String region) {
     // Find the selected product from the appropriate list
     NewProduct? selectedProduct;
     switch (category.toLowerCase()) {
@@ -2759,7 +2830,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String productId,
       String productName,
       String category,
-      AdminProvider adminProvider,
       ) {
     final selectedProduct = couponsListNewForPhoneOrder.firstWhere(
           (coupon) => coupon.couponId == productId,
@@ -2840,8 +2910,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return selectedProductsForCC.any((item) => item.productID == productId);
   }
 
-  void updateProductPricesForRegion(
-      String newRegion, AdminProvider adminProvider) async {
+  void updateProductPricesForRegion(String newRegion) async {
     // Update prices for all products in selectedProductsForCC
     for (int i = 0; i < selectedProductsForCC.length; i++) {
       SelectedProduct product = selectedProductsForCC[i];
@@ -3018,8 +3087,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print('Updated prices for all products for region: $newRegion');
   }
 
-  void addDefaultFiveGallonBottle(
-      String region, AdminProvider adminProvider) async {
+  void addDefaultFiveGallonBottle(String region) async {
     // First, check if a five gallon bottle is already in the list
     int existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
     product.productCategory.toLowerCase() == 'five gallon bottle');
@@ -10935,11 +11003,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CREDIT_CUSTOMER"]?.toString() ?? "-",
           completedBy,
           completedById,
-          (map.containsKey("ACKNOWLEDGMENT_STATUS") && map["ACKNOWLEDGMENT_STATUS"] != null)
-              ? map["ACKNOWLEDGMENT_STATUS"].toString().toUpperCase()
-              : "PENDING",
+          acknowledgmentStatus: map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
+          deliveryTime: map["DELIVERY_TIME"]?.toString() ?? "-",
           map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
-
         ));
 
       } catch (e, stacktrace) {
