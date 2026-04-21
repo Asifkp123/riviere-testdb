@@ -108,22 +108,17 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
 
                     return InkWell(
                       onTap: () async {
-                        final adminProvider =
-                            Provider.of<AdminProvider>(context, listen: false);
-                        // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
                         rValue.toggleRegion(region.regionName, region.regionId);
                         await rValue
                             .getBuldingNameByLocationCCForNew(
                             region.regionName, //_selectedRegion,
                             '',
                             '',filterByRoute: false);
-                        // List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
-                        // print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                         rValue.fetchCoupons();
                         rValue.updateProductPricesForRegion(
-                            region.regionName, adminProvider);
+                            region.regionName);
                         rValue.addDefaultFiveGallonBottle(
-                            region.regionName, adminProvider);
+                            region.regionName);
                         salesProvider
                             .fetchPetBottlesAndAccessories(region.regionName);
                         rValue.getRoutesByRegionCCForRoute(
@@ -2085,9 +2080,9 @@ class _NewConnectionScreenState extends State<NewConnectionScreen> {
                                   fontweight: wt400,
                                 ),
                                 sizedBoxHT5,
-                                Consumer<AdminProvider>(
-                                  builder: (context, databaseProvider, child) {
-                                    final suppliers = databaseProvider.getSupplierNames();
+                                Consumer<CustomerCareWebMainProvider>(
+                                  builder: (context, value, child) {
+                                    final suppliers = value.getSupplierNames();
                             
                                     print("Suppliers in UI: $suppliers");
                             

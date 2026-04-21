@@ -38,7 +38,6 @@ class SplitAccountScreen extends StatefulWidget {
 }
 
 class _SplitAccountScreenState extends State<SplitAccountScreen> {
-
   // Form keys and validation
   final _formKey = GlobalKey<FormState>();
   final _customerFormData = CustomerFormData();
@@ -57,8 +56,6 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
   @override
   void initState() {
     super.initState();
-
-
   }
 
   bool isAltPressed = false;
@@ -80,7 +77,7 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
         const SizedBox(height: 5),
         SizedBox(
           height: 36,
-          child: Consumer2<CustomerCareWebMainProvider,SalesExecutiveProvider>(
+          child: Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
             builder: (context, rValue, salesProvider, child) {
               return ListView.separated(
                 scrollDirection: Axis.horizontal,
@@ -92,16 +89,17 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
 
                   return InkWell(
                     onTap: () async {
-                      final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-
                       rValue.toggleRegion(region.regionName, region.regionId);
 
-                      List<String> regionRoutes = await rValue.getRoutesByRegionCC(context, region.regionName);
-                      print("Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
+                      List<String> regionRoutes = await rValue
+                          .getRoutesByRegionCC(context, region.regionName);
+                      print(
+                          "Selected Region: ${region.regionName}, Available Routes: $regionRoutes");
                       rValue.fetchCoupons();
-                      rValue.updateProductPricesForRegion(region.regionName, adminProvider);
-                      rValue.addDefaultFiveGallonBottle(region.regionName, adminProvider);
-                      salesProvider.fetchPetBottlesAndAccessories(region.regionName);
+                      rValue.updateProductPricesForRegion(region.regionName);
+                      rValue.addDefaultFiveGallonBottle(region.regionName);
+                      salesProvider
+                          .fetchPetBottlesAndAccessories(region.regionName);
                     },
                     borderRadius: BorderRadius.circular(18),
                     child: Container(
@@ -109,7 +107,8 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 20),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(18),
-                        color: isSelected ? const Color(0xFF3F9DD1) : Colors.white,
+                        color:
+                            isSelected ? const Color(0xFF3F9DD1) : Colors.white,
                         boxShadow: [
                           if (!isSelected)
                             BoxShadow(
@@ -124,18 +123,21 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                         children: [
                           Icon(
                             Icons.location_on_outlined,
-                            color: isSelected ? Colors.white : const Color(0xFF545454),
+                            color: isSelected
+                                ? Colors.white
+                                : const Color(0xFF545454),
                             size: 15,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             region.regionName,
                             style: GoogleFonts.poppins(
-                              color: isSelected ? Colors.white : const Color(0xFF545454),
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFF545454),
                               fontWeight: FontWeight.w400,
-                              fontSize:  13,
+                              fontSize: 13,
                             ),
-
                           ),
                         ],
                       ),
@@ -149,8 +151,8 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
       ],
     );
   }
-  Widget _buildFormField({
 
+  Widget _buildFormField({
     required String label,
     required String hint,
     required FocusNode focusNode,
@@ -165,7 +167,7 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
     bool isNumeric = false,
     Function(String)? onChanged,
     String? Function(String?)? validator,
-    InputDecoration? decoration,// NEW: Option to allow only numbers
+    InputDecoration? decoration, // NEW: Option to allow only numbers
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -203,7 +205,6 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
             ),
             child: TextFormField(
               onEditingComplete: onEditingComplete,
-
               focusNode: focusNode,
               keyboardType: keyboardType,
               readOnly: readOnly,
@@ -226,14 +227,14 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                   fontFamily: 'Google Poppins',
                 ),
                 contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 border: InputBorder.none,
                 suffixIcon: suffix,
               ),
               validator: isRequired
                   ? (value) => (value == null || value.isEmpty)
-                  ? 'This field is required'
-                  : null
+                      ? 'This field is required'
+                      : null
                   : null,
               onFieldSubmitted: (_) {
                 if (nextFocus != null) {
@@ -246,8 +247,6 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
       ),
     );
   }
-
-
 
   Widget _buildDropdown({
     required String label,
@@ -450,28 +449,22 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
             ),
           ),
         ),
-        Assigncheckboxforcustomer(from: '',),
-
+        Assigncheckboxforcustomer(
+          from: '',
+        ),
         const SizedBox(height: 16),
       ],
     );
   }
 
-
   final FocusNode formFocusNode = FocusNode();
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     CustomerCareWebMainProvider log =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     return KeyboardListener(
       autofocus: true,
       focusNode: formFocusNode,
@@ -489,10 +482,9 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
           if (isAltPressed) {
             switch (event.logicalKey) {
               case LogicalKeyboardKey.keyS:
-              //_submitForm(context); // Alt + S to submit
+                //_submitForm(context); // Alt + S to submit
                 break;
               case LogicalKeyboardKey.keyC:
-
                 break;
               case LogicalKeyboardKey.keyX:
                 Navigator.pop(context); // Alt + X to exit
@@ -502,7 +494,7 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                     .requestFocus(); // Alt + R to focus customer name
                 break;
 
-            // Add more shortcuts as needed
+              // Add more shortcuts as needed
               case LogicalKeyboardKey.arrowDown:
                 _focusNextField();
                 break;
@@ -513,9 +505,9 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
           } else if (isCtrlPressed) {
             switch (event.logicalKey) {
               case LogicalKeyboardKey.keyS:
-              //_submitForm(context); // Ctrl + S to submit
+                //_submitForm(context); // Ctrl + S to submit
                 break;
-            // Add more Ctrl combinations
+              // Add more Ctrl combinations
             }
           } else {
             // Handle arrow key navigation
@@ -530,7 +522,6 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
           }
         }
       },
-
       child: Scaffold(
         backgroundColor: const Color(0xFFF8FAFC),
         body: SafeArea(
@@ -614,13 +605,11 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-
                           TextFormField(
                             style: const TextStyle(
                                 fontSize: 15,
                                 color: Color(0xFF9B9B9B),
-                                fontFamily: 'Poppins'
-                            ),
+                                fontFamily: 'Poppins'),
                             decoration: const InputDecoration(
                               hintText: "Customer Message",
                               hintStyle: TextStyle(
@@ -651,20 +640,19 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                           child: Column(
                             children: [
                               _buildFormField(
-
                                   label: "Customer Name",
                                   hint: "Enter customer name",
                                   focusNode:
-                                  _customerFormData.customerNameFocus,
+                                      _customerFormData.customerNameFocus,
                                   nextFocus:
-                                  _customerFormData.mobileNumberFocus,
+                                      _customerFormData.mobileNumberFocus,
                                   isRequired: true,
                                   keyboardType: TextInputType.number),
                               Column(
                                 children: [
                                   const Padding(
-                                    padding: EdgeInsets.only(
-                                        left: 4, bottom: 4),
+                                    padding:
+                                        EdgeInsets.only(left: 4, bottom: 4),
                                     child: Row(
                                       children: [
                                         Text(
@@ -675,7 +663,6 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                             color: Color(0xFF545454),
                                           ),
                                         ),
-
                                         Text(
                                           ' *',
                                           style: TextStyle(
@@ -702,13 +689,13 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                       titleStyle: const TextStyle(
                                           fontSize: 13,
                                           fontWeight: FontWeight.w400,
-                                          fontFamily: 'Google Poppins'
-                                      ),
+                                          fontFamily: 'Google Poppins'),
                                       focusNode: _customerFormData
                                           .customerTypeFocusNode,
                                       nextFocusNode:
-                                      _customerFormData.customerNameFocus,
-                                      options: databaseProvider.customerTypeNames, // Changed this line
+                                          _customerFormData.customerNameFocus,
+                                      options: databaseProvider
+                                          .customerTypeNames, // Changed this line
                                       onSelected: (String? selected) {
                                         if (selected != null) {
                                           databaseProvider
@@ -721,123 +708,117 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, log, child) {
-                                    return
-                                      log.selectedCustomerType == "Watchman"?
-
-
-                                      _buildFormField(
-                                          label: "Enter FOC",
-                                          hint: "Enter FOC",
-                                          focusNode:
-                                          _customerFormData.customerfocFocus,
-                                          nextFocus:
-                                          _customerFormData.focFocus,
-                                          isRequired: true,
-                                          keyboardType: TextInputType.number):SizedBox();
-                                  }
-                              ),
-
-
+                                return log.selectedCustomerType == "Watchman"
+                                    ? _buildFormField(
+                                        label: "Enter FOC",
+                                        hint: "Enter FOC",
+                                        focusNode:
+                                            _customerFormData.customerfocFocus,
+                                        nextFocus: _customerFormData.focFocus,
+                                        isRequired: true,
+                                        keyboardType: TextInputType.number)
+                                    : SizedBox();
+                              }),
                               sizedBoxHT10,
-
-
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, tabProvider, child) {
-                                    return
-                                      _buildFormField(
+                                return _buildFormField(
 
-                                          // _customerFormData  .numberOfDispenseController,
-                                          label: "Required Bottles",
-                                          hint: "Enter number of bottles",
-                                          focusNode: _customerFormData
-                                              .numberofDispenserFocus,
-                                          nextFocus:
-                                          _customerFormData.remarkFocus,
-                                          keyboardType: TextInputType.number,
-                                          isNumeric: true,
-                                          isRequired: true
-                                      );
-                                  }),
+                                    // _customerFormData  .numberOfDispenseController,
+                                    label: "Required Bottles",
+                                    hint: "Enter number of bottles",
+                                    focusNode: _customerFormData
+                                        .numberofDispenserFocus,
+                                    nextFocus: _customerFormData.remarkFocus,
+                                    keyboardType: TextInputType.number,
+                                    isNumeric: true,
+                                    isRequired: true);
+                              }),
                               sizedBoxHT15,
                               Row(
                                 children: [
-
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: _buildFormField(
-
                                       // _customerFormData.floorController,
                                       label: "Floor Number",
                                       hint: "Floor",
                                       focusNode: _customerFormData.floorFocus,
                                       nextFocus:
-                                      _customerFormData.roomNumberFocus,
+                                          _customerFormData.roomNumberFocus,
                                     ),
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child:
-                                    Consumer<CustomerCareWebMainProvider>(
-                                        builder: (context, pro, child) {
-                                          return _buildFormField(
-
-                                            label: "Room Number",
-                                            hint: "Room",
-                                            focusNode:
+                                        Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, pro, child) {
+                                      return _buildFormField(
+                                        label: "Room Number",
+                                        hint: "Room",
+                                        focusNode:
                                             _customerFormData.roomNumberFocus,
-                                            nextFocus: pro.selectedIndex == 0
-                                                ? _customerFormData
+                                        nextFocus: pro.selectedIndex == 0
+                                            ? _customerFormData
                                                 .currentSupplierFocus
-                                                : _customerFormData
+                                            : _customerFormData
                                                 .weeklyConsumptionFocus,
-                                          );
-                                        }),
+                                      );
+                                    }),
                                   ),
                                 ],
                               ),
                               sizedBoxHT15,
                               _buildFormField(
-
                                 label: "Email",
                                 hint: "Enter email",
                                 focusNode: _customerFormData.emailFocus,
                                 nextFocus: _customerFormData.routeFocus,
                                 keyboardType: TextInputType.emailAddress,
                               ),
-
-
                             ],
                           ),
                         ),
                         const SizedBox(width: 15),
 
-
                         Expanded(
                           child: Column(
                             children: [
                               MobileNumberForm(
-                                onNumbersChanged: (List<String> mobileNumbers, Set<int> whatsappIndexes, [List<String> manualWhatsappNumbers = const []]) {
-                                  final log = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                                  log.updateMobileNumbers(mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
+                                onNumbersChanged: (List<String> mobileNumbers,
+                                    Set<int> whatsappIndexes,
+                                    [List<String> manualWhatsappNumbers =
+                                        const []]) {
+                                  final log =
+                                      Provider.of<CustomerCareWebMainProvider>(
+                                          context,
+                                          listen: false);
+                                  log.updateMobileNumbers(mobileNumbers,
+                                      whatsappIndexes, manualWhatsappNumbers);
                                 },
                               ),
                               Consumer<CustomerCareWebMainProvider>(
                                 builder: (context, locValue, child) {
                                   final selectedRoute = locValue.routeNo;
-                                  print("selectedRoute11111111111: $selectedRoute");
+                                  print(
+                                      "selectedRoute11111111111: $selectedRoute");
 
                                   return FutureBuilder<List<String>>(
-                                    key: ValueKey(selectedRoute), // Force rebuild when route changes
-                                    future: locValue.getLocationByRoutesCC(context, selectedRoute),
+                                    key: ValueKey(
+                                        selectedRoute), // Force rebuild when route changes
+                                    future: locValue.getLocationByRoutesCC(
+                                        context, selectedRoute),
                                     builder: (context, snapshot) {
                                       print(
                                           "Location dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
                                       List<String> availableLoc = [];
 
                                       // Show loading state while fetching
-                                      if (snapshot.connectionState == ConnectionState.waiting) {
+                                      if (snapshot.connectionState ==
+                                          ConnectionState.waiting) {
                                         return Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             const Text(
                                               'Location',
@@ -849,25 +830,31 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                             const SizedBox(height: 5),
                                             KeyboardAutocompleteTextFieldNew(
                                               hint: 'Loading Locations...',
-                                              nextFocusNode: _customerFormData.buildingLocationFocus,
+                                              nextFocusNode: _customerFormData
+                                                  .buildingLocationFocus,
                                               options: [], // Empty options while loading
-                                              controller: locValue.locationController,
-                                              focusNode: _customerFormData.locationFocus,
-                                              onOptionSelected: (String selection) {},
+                                              controller:
+                                                  locValue.locationController,
+                                              focusNode: _customerFormData
+                                                  .locationFocus,
+                                              onOptionSelected:
+                                                  (String selection) {},
                                             ),
                                           ],
                                         );
                                       }
 
                                       // When data is available, use it
-                                      if (snapshot.hasData && snapshot.data != null) {
+                                      if (snapshot.hasData &&
+                                          snapshot.data != null) {
                                         availableLoc = snapshot.data!;
                                       }
 
                                       // Handle error state
                                       if (snapshot.hasError) {
                                         return Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             const Text(
                                               'Location',
@@ -879,20 +866,26 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                             const SizedBox(height: 5),
                                             KeyboardAutocompleteTextFieldNew(
                                               hint: 'Error loading locations',
-                                              nextFocusNode: _customerFormData.buildingLocationFocus,
+                                              nextFocusNode: _customerFormData
+                                                  .buildingLocationFocus,
                                               options: [],
-                                              controller: locValue.locationController,
-                                              focusNode: _customerFormData.locationFocus,
-                                              onOptionSelected: (String selection) {},
+                                              controller:
+                                                  locValue.locationController,
+                                              focusNode: _customerFormData
+                                                  .locationFocus,
+                                              onOptionSelected:
+                                                  (String selection) {},
                                             ),
                                           ],
                                         );
                                       }
 
-                                      print("Locations for dropdown: $availableLoc");
+                                      print(
+                                          "Locations for dropdown: $availableLoc");
 
                                       return Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           const Text(
                                             'Location',
@@ -902,58 +895,89 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                             ),
                                           ),
                                           const SizedBox(height: 5),
-
                                           Consumer<CustomerCareWebMainProvider>(
-                                            builder: (context, locValue, child) {
-                                              final routeValue = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                                              bool isRouteSelected = routeValue.routeController.text.isNotEmpty;
+                                            builder:
+                                                (context, locValue, child) {
+                                              final routeValue = Provider.of<
+                                                      CustomerCareWebMainProvider>(
+                                                  context,
+                                                  listen: false);
+                                              bool isRouteSelected = routeValue
+                                                  .routeController
+                                                  .text
+                                                  .isNotEmpty;
 
                                               return KeyboardAutocompleteTextFieldNew(
                                                 hint: 'Select Location',
-                                                nextFocusNode: _customerFormData.buildingLocationFocus,
+                                                nextFocusNode: _customerFormData
+                                                    .buildingLocationFocus,
                                                 options: availableLoc,
-                                                controller: locValue.locationController,
-                                                focusNode: _customerFormData.locationFocus,
+                                                controller:
+                                                    locValue.locationController,
+                                                focusNode: _customerFormData
+                                                    .locationFocus,
                                                 onTap: () {
                                                   if (!isRouteSelected) {
                                                     // Show SnackBar and prevent interaction if no route is selected
-                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
                                                       const SnackBar(
-                                                        backgroundColor: Colors.red,
-                                                        content: Text('Please select a route first.'),
-                                                        duration: Duration(seconds: 2),
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                        content: Text(
+                                                            'Please select a route first.'),
+                                                        duration: Duration(
+                                                            seconds: 2),
                                                       ),
                                                     );
 
-                                                    _customerFormData.locationFocus.unfocus();
+                                                    _customerFormData
+                                                        .locationFocus
+                                                        .unfocus();
                                                     return;
                                                   }
 
-                                                  _customerFormData.locationFocus.requestFocus();
+                                                  _customerFormData
+                                                      .locationFocus
+                                                      .requestFocus();
                                                 },
-                                                onOptionSelected: (String selection) async {
+                                                onOptionSelected:
+                                                    (String selection) async {
                                                   if (!isRouteSelected) {
                                                     // Prevent selection if no route is selected
-                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
                                                       const SnackBar(
-                                                        backgroundColor: Colors.red,
-                                                        content: Text('Please select a route first.'),
-                                                        duration: Duration(seconds: 2),
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                        content: Text(
+                                                            'Please select a route first.'),
+                                                        duration: Duration(
+                                                            seconds: 2),
                                                       ),
                                                     );
                                                     return;
                                                   }
 
-
                                                   // locValue.setBuildingNAme(selection);
-                                                  locValue.setLocationSelection(selection);
-                                                  print("Selected location-----: $selection");
+                                                  locValue.setLocationSelection(
+                                                      selection);
+                                                  print(
+                                                      "Selected location-----: $selection");
 
                                                   try {
-                                                    List locationBuildingNAme = await locValue.getBuldingNameByLocationCC(context, selection);
-                                                    print("Selected location--: $selection, Available Buildings: $locationBuildingNAme");
+                                                    List locationBuildingNAme =
+                                                        await locValue
+                                                            .getBuldingNameByLocationCC(
+                                                                context,
+                                                                selection);
+                                                    print(
+                                                        "Selected location--: $selection, Available Buildings: $locationBuildingNAme");
                                                   } catch (e) {
-                                                    print("Error fetching buildings: $e");
+                                                    print(
+                                                        "Error fetching buildings: $e");
                                                   }
                                                 },
                                               );
@@ -968,136 +992,166 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                               sizedBoxHT15,
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, nValue, child) {
-                                    final selectedBuildingNAme =
-                                        nValue.buildingName;
-                                    return FutureBuilder<List<String>>(
-                                        future: nValue.getBuldingNameByLocationCC(
-                                            context, selectedBuildingNAme),
-                                        builder: (context, snapshot) {
-                                          print(
-                                              "buildingname dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
-                                          List<String> availablenames = [];
+                                final selectedBuildingNAme =
+                                    nValue.buildingName;
+                                return FutureBuilder<List<String>>(
+                                    future: nValue.getBuldingNameByLocationCC(
+                                        context, selectedBuildingNAme),
+                                    builder: (context, snapshot) {
+                                      print(
+                                          "buildingname dropdown - Data available: ${snapshot.hasData}, Data: ${snapshot.data}");
+                                      List<String> availablenames = [];
 
-                                          if (snapshot.hasData &&
-                                              snapshot.data != null) {
-                                            availablenames = snapshot.data!;
-                                          }
-                                          print(
-                                              "Locations for dropdown: $availablenames");
-                                          return Column(
-                                            crossAxisAlignment:
+                                      if (snapshot.hasData &&
+                                          snapshot.data != null) {
+                                        availablenames = snapshot.data!;
+                                      }
+                                      print(
+                                          "Locations for dropdown: $availablenames");
+                                      return Column(
+                                        crossAxisAlignment:
                                             CrossAxisAlignment.start,
-                                            children: [
-                                              const Text(
-                                                'Building Name',
-                                                style: TextStyle(
-                                                  color: grey5454,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 5),
-                                              Consumer<CustomerCareWebMainProvider>(
-                                                builder: (context, nValue, child) {
-                                                  bool isLocationSelected = nValue.locationController.text.isNotEmpty;
+                                        children: [
+                                          const Text(
+                                            'Building Name',
+                                            style: TextStyle(
+                                              color: grey5454,
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          Consumer<CustomerCareWebMainProvider>(
+                                            builder: (context, nValue, child) {
+                                              bool isLocationSelected = nValue
+                                                  .locationController
+                                                  .text
+                                                  .isNotEmpty;
 
-                                                  return KeyboardAutocompleteTextFieldNew(
-                                                    hint: 'Select Building Name',
-                                                    nextFocusNode: _customerFormData.buildingNumberFocus,
-                                                    options: availablenames,
-                                                    controller: nValue.buildingNameController,
-                                                    focusNode: _customerFormData.buildingNameFocus,
-                                                    onTap: () {
-                                                      if (!isLocationSelected) {
-                                                        // Show SnackBar and prevent interaction if no location is selected
-                                                        ScaffoldMessenger.of(context).showSnackBar(
-                                                          const SnackBar(
-                                                            backgroundColor: Colors.red,
-                                                            content: Text('Please select a location first.'),
-                                                            duration: Duration(seconds: 2),
-                                                          ),
-                                                        );
+                                              return KeyboardAutocompleteTextFieldNew(
+                                                hint: 'Select Building Name',
+                                                nextFocusNode: _customerFormData
+                                                    .buildingNumberFocus,
+                                                options: availablenames,
+                                                controller: nValue
+                                                    .buildingNameController,
+                                                focusNode: _customerFormData
+                                                    .buildingNameFocus,
+                                                onTap: () {
+                                                  if (!isLocationSelected) {
+                                                    // Show SnackBar and prevent interaction if no location is selected
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      const SnackBar(
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                        content: Text(
+                                                            'Please select a location first.'),
+                                                        duration: Duration(
+                                                            seconds: 2),
+                                                      ),
+                                                    );
 
-                                                        _customerFormData.buildingNameFocus.unfocus();
-                                                        return;
-                                                      }
+                                                    _customerFormData
+                                                        .buildingNameFocus
+                                                        .unfocus();
+                                                    return;
+                                                  }
 
-                                                      _customerFormData.buildingNameFocus.requestFocus();
-                                                    },
-                                                    onOptionSelected: (String selection) {
-                                                      if (!isLocationSelected) {
-
-                                                        ScaffoldMessenger.of(context).showSnackBar(
-                                                          const SnackBar(
-                                                            backgroundColor: Colors.red,
-                                                            content: Text('Please select a location first.'),
-                                                            duration: Duration(seconds: 2),
-                                                          ),
-                                                        );
-                                                        return;
-                                                      }
-
-
-                                                      // nValue.setBuildingNAme(selection);
-                                                      nValue.setBuildingNameSelection(selection);
-                                           String buildingId = nValue.buildingIdMap[selection] ?? "";
-                                                      nValue.setBuildingId(buildingId);
-                                                      print("Selected buildingname-----: $selection");
-                                                      print("Selected building ID: $buildingId");
-                                                    },
-                                                  );
+                                                  _customerFormData
+                                                      .buildingNameFocus
+                                                      .requestFocus();
                                                 },
-                                              ),
-                                            ],
-                                          );
-                                        });
-                                  }),
-                              SizedBox(height: 15),
-                              Consumer<MapProvider>(
-                                  builder: (context12,mapPro, child) {
-                                    return _buildFormField(
-                                      label: "Building Location",
-                                      hint: "Enter Building Location",
-                                      focusNode:
-                                      _customerFormData.buildingLocationFocus,
-                                      nextFocus: _customerFormData.streetNameFocus,
-                                      isRequired: true,
-                                      onTap: () async {
-                                        await mapPro.clearMapControllers();
-                                        callNext(
-                                          DetailedMapWebScreen(
-                                            onLocationPicked: (LatLng location, String address) {
-                                              print('Picked location: $location, Address: $address 11111111111111111111111111111111111');
-                                              // Optionally, you can update your UI or state here with the picked location
-                                              log.customerBuildingLocation.text = mapPro.selectedLocation != null
-                                                  ? ' ${mapPro.address}'
-                                                  : 'No location selected';
-                                              FocusScope.of(context).requestFocus(_customerFormData.streetNameFocus);
+                                                onOptionSelected:
+                                                    (String selection) {
+                                                  if (!isLocationSelected) {
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      const SnackBar(
+                                                        backgroundColor:
+                                                            Colors.red,
+                                                        content: Text(
+                                                            'Please select a location first.'),
+                                                        duration: Duration(
+                                                            seconds: 2),
+                                                      ),
+                                                    );
+                                                    return;
+                                                  }
+
+                                                  // nValue.setBuildingNAme(selection);
+                                                  nValue
+                                                      .setBuildingNameSelection(
+                                                          selection);
+                                                  String buildingId =
+                                                      nValue.buildingIdMap[
+                                                              selection] ??
+                                                          "";
+                                                  nValue.setBuildingId(
+                                                      buildingId);
+                                                  print(
+                                                      "Selected buildingname-----: $selection");
+                                                  print(
+                                                      "Selected building ID: $buildingId");
+                                                },
+                                              );
                                             },
                                           ),
-                                          context,
-                                        );
-                                      },
-                                      readOnly: true,
-
+                                        ],
+                                      );
+                                    });
+                              }),
+                              SizedBox(height: 15),
+                              Consumer<MapProvider>(
+                                  builder: (context12, mapPro, child) {
+                                return _buildFormField(
+                                  label: "Building Location",
+                                  hint: "Enter Building Location",
+                                  focusNode:
+                                      _customerFormData.buildingLocationFocus,
+                                  nextFocus: _customerFormData.streetNameFocus,
+                                  isRequired: true,
+                                  onTap: () async {
+                                    await mapPro.clearMapControllers();
+                                    callNext(
+                                      DetailedMapWebScreen(
+                                        onLocationPicked:
+                                            (LatLng location, String address) {
+                                          print(
+                                              'Picked location: $location, Address: $address 11111111111111111111111111111111111');
+                                          // Optionally, you can update your UI or state here with the picked location
+                                          log.customerBuildingLocation.text =
+                                              mapPro.selectedLocation != null
+                                                  ? ' ${mapPro.address}'
+                                                  : 'No location selected';
+                                          FocusScope.of(context).requestFocus(
+                                              _customerFormData
+                                                  .streetNameFocus);
+                                        },
+                                      ),
+                                      context,
                                     );
-                                  }
+                                  },
+                                  readOnly: true,
+                                );
+                              }),
+                              SizedBox(
+                                height: 15,
                               ),
-                              SizedBox(height: 15,),
-
                               Container(
                                 height: 50,
                                 margin:
-                                const EdgeInsets.symmetric(vertical: 16),
+                                    const EdgeInsets.symmetric(vertical: 16),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 16, vertical: 12),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
-
                                 ),
                                 child: Row(
                                   mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     const Row(
                                       children: [
@@ -1118,20 +1172,17 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                     ),
                                     Consumer<CustomerCareWebMainProvider>(
                                         builder: (context, val, child) {
-                                          return Switch(
-                                            value: val.isDoNotDisturb=="yes",
-                                            onChanged: (value) {
-                                              val.toggleDND(value?"yes":"no");
-                                            },
-                                            activeColor: const Color(0xFF3F9DD1),
-                                          );
-                                        }),
+                                      return Switch(
+                                        value: val.isDoNotDisturb == "yes",
+                                        onChanged: (value) {
+                                          val.toggleDND(value ? "yes" : "no");
+                                        },
+                                        activeColor: const Color(0xFF3F9DD1),
+                                      );
+                                    }),
                                   ],
                                 ),
                               ),
-
-
-
                             ],
                           ),
                         ),
@@ -1146,153 +1197,183 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     _buildFormField(
-
                                         label: 'WhatsApp Number',
                                         hint: 'Enter WhatsApp number',
-                                        focusNode: _customerFormData.whatsappNumberFocus,
+                                        focusNode: _customerFormData
+                                            .whatsappNumberFocus,
                                         isRequired: true
-                                      // onAddPressed: _addWhatsappNumber,
-                                    ),],),),
+                                        // onAddPressed: _addWhatsappNumber,
+                                        ),
+                                  ],
+                                ),
+                              ),
                               Consumer<CustomerCareWebMainProvider>(
                                   builder: (context, routeValue, child) {
-                                    final selectedRegion = routeValue.regionName;
+                                final selectedRegion = routeValue.regionName;
 
-                                    return FutureBuilder<List<String>>(
-                                      key: ValueKey(selectedRegion), // Force rebuild when region changes
-                                      future: routeValue.getRoutesByRegionCC(context, selectedRegion),
-                                      builder: (context, snapshot) {
-                                        List<String> availableRoutes = [];
+                                return FutureBuilder<List<String>>(
+                                  key: ValueKey(
+                                      selectedRegion), // Force rebuild when region changes
+                                  future: routeValue.getRoutesByRegionCC(
+                                      context, selectedRegion),
+                                  builder: (context, snapshot) {
+                                    List<String> availableRoutes = [];
 
-                                        // Show loading state or empty routes while fetching
-                                        if (snapshot.connectionState == ConnectionState.waiting) {
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              const Text(
-                                                'Route',
-                                                style: TextStyle(
-                                                  color: grey5454,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-
-                                              const SizedBox(height: 5),
-                                              KeyboardAutocompleteTextFieldNew(
-                                                hint: 'Loading Routes...',
-                                                nextFocusNode: _customerFormData.locationFocus,
-                                                options: [], // Empty options while loading
-                                                controller: routeValue.routeController,
-                                                focusNode: _customerFormData.routeFocus,
-                                                onOptionSelected: (String selection) async {
-                                                  // routeValue.setroute(selection);
-                                                  routeValue.setRouteSelection(selection);
-
-                                                  print("Selected route: $selection");
-
-                                                  try {
-                                                    List<String> routesLocation =
-                                                    await routeValue.getLocationByRoutesCC(context, selection);
-                                                    print(
-                                                        "Selected route: $selection, Available Locations: $routesLocation");
-                                                  } catch (e) {
-                                                    print("Error fetching locations: $e");
-                                                  }
-                                                },
-                                              ),
-                                            ],
-                                          );
-                                        }
-
-                                        // When data is available, use it
-                                        if (snapshot.hasData) {
-                                          availableRoutes = snapshot.data!;
-                                        }
-
-                                        // Handle error state
-                                        if (snapshot.hasError) {
-                                          return Column(
-                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                            children: [
-                                              const Text(
-                                                'Route',
-                                                style: TextStyle(
-                                                  color: grey5454,
-                                                  fontSize: 12,
-                                                ),
-                                              ),
-                                              const SizedBox(height: 5),
-                                              KeyboardAutocompleteTextFieldNew(
-                                                hint: 'Error loading routes',
-                                                nextFocusNode: _customerFormData.locationFocus,
-                                                options: [],
-                                                controller: routeValue.routeController,
-                                                focusNode: _customerFormData.routeFocus,
-                                                onOptionSelected: (String selection) {},
-                                              ),
-                                            ],
-                                          );
-                                        }
-
-                                        return Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            const Text(
-                                              'Route',
-                                              style: TextStyle(
-                                                color: grey5454,
-                                                fontSize: 12,
-                                              ),
+                                    // Show loading state or empty routes while fetching
+                                    if (snapshot.connectionState ==
+                                        ConnectionState.waiting) {
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Route',
+                                            style: TextStyle(
+                                              color: grey5454,
+                                              fontSize: 12,
                                             ),
-                                            const SizedBox(height: 5),
-                                            KeyboardAutocompleteTextFieldNew(
-                                              hint: 'Select Route',
-                                              nextFocusNode: _customerFormData.locationFocus,
-                                              options: availableRoutes,
-                                              controller: routeValue.routeController,
-                                              focusNode: _customerFormData.routeFocus,
-                                              onOptionSelected: (String selection) async {
-                                                // routeValue.setroute(selection);
-                                                routeValue.setRouteSelection(selection);
+                                          ),
+                                          const SizedBox(height: 5),
+                                          KeyboardAutocompleteTextFieldNew(
+                                            hint: 'Loading Routes...',
+                                            nextFocusNode:
+                                                _customerFormData.locationFocus,
+                                            options: [], // Empty options while loading
+                                            controller:
+                                                routeValue.routeController,
+                                            focusNode:
+                                                _customerFormData.routeFocus,
+                                            onOptionSelected:
+                                                (String selection) async {
+                                              // routeValue.setroute(selection);
+                                              routeValue
+                                                  .setRouteSelection(selection);
 
-                                                print("Selected route: $selection");
+                                              print(
+                                                  "Selected route: $selection");
 
-                                                try {
-                                                  List<String> routesLocation =
-                                                  await routeValue.getLocationByRoutesCC(context, selection);
-                                                  print(
-                                                      "Selected route: $selection, Available Locations: $routesLocation");
-                                                } catch (e) {
-                                                  print("Error fetching locations: $e");
-                                                }
-                                              },
+                                              try {
+                                                List<String> routesLocation =
+                                                    await routeValue
+                                                        .getLocationByRoutesCC(
+                                                            context, selection);
+                                                print(
+                                                    "Selected route: $selection, Available Locations: $routesLocation");
+                                              } catch (e) {
+                                                print(
+                                                    "Error fetching locations: $e");
+                                              }
+                                            },
+                                          ),
+                                        ],
+                                      );
+                                    }
+
+                                    // When data is available, use it
+                                    if (snapshot.hasData) {
+                                      availableRoutes = snapshot.data!;
+                                    }
+
+                                    // Handle error state
+                                    if (snapshot.hasError) {
+                                      return Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Route',
+                                            style: TextStyle(
+                                              color: grey5454,
+                                              fontSize: 12,
                                             ),
+                                          ),
+                                          const SizedBox(height: 5),
+                                          KeyboardAutocompleteTextFieldNew(
+                                            hint: 'Error loading routes',
+                                            nextFocusNode:
+                                                _customerFormData.locationFocus,
+                                            options: [],
+                                            controller:
+                                                routeValue.routeController,
+                                            focusNode:
+                                                _customerFormData.routeFocus,
+                                            onOptionSelected:
+                                                (String selection) {},
+                                          ),
+                                        ],
+                                      );
+                                    }
 
-                                          ],
-                                        );
-                                      },
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Text(
+                                          'Route',
+                                          style: TextStyle(
+                                            color: grey5454,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 5),
+                                        KeyboardAutocompleteTextFieldNew(
+                                          hint: 'Select Route',
+                                          nextFocusNode:
+                                              _customerFormData.locationFocus,
+                                          options: availableRoutes,
+                                          controller:
+                                              routeValue.routeController,
+                                          focusNode:
+                                              _customerFormData.routeFocus,
+                                          onOptionSelected:
+                                              (String selection) async {
+                                            // routeValue.setroute(selection);
+                                            routeValue
+                                                .setRouteSelection(selection);
+
+                                            print("Selected route: $selection");
+
+                                            try {
+                                              List<String> routesLocation =
+                                                  await routeValue
+                                                      .getLocationByRoutesCC(
+                                                          context, selection);
+                                              print(
+                                                  "Selected route: $selection, Available Locations: $routesLocation");
+                                            } catch (e) {
+                                              print(
+                                                  "Error fetching locations: $e");
+                                            }
+                                          },
+                                        ),
+                                      ],
                                     );
-                                  }                              ),
-
-                              SizedBox(height: 15,),
+                                  },
+                                );
+                              }),
+                              SizedBox(
+                                height: 15,
+                              ),
                               _buildFormField(
-
                                 label: "Building Number",
                                 hint: "Number",
                                 isRequired: true,
                                 focusNode:
-                                _customerFormData.buildingNumberFocus,
+                                    _customerFormData.buildingNumberFocus,
                                 nextFocus: _customerFormData.floorFocus,
                               ),
-
-                              SizedBox(height: 15,),
+                              SizedBox(
+                                height: 15,
+                              ),
                               _buildFormField(
-
                                 label: "Street Name",
                                 hint: "Enter street name",
                                 focusNode: _customerFormData.streetNameFocus,
                                 nextFocus: _customerFormData.mainRoadFocus,
                               ),
-                              SizedBox(height: 15,),
+                              SizedBox(
+                                height: 15,
+                              ),
                             ],
                           ),
                         ),
@@ -1330,66 +1411,63 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
                       ),
                       child: Consumer<CustomerCareWebMainProvider>(
                           builder: (context, value, child) {
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Consumer<CustomerCareWebMainProvider>(
-                                  builder: (context, provider, child) {
-                                    if (provider.isLoadingJobRoles) {
-                                      return const Center(child: CircularProgressIndicator());
-                                    }
-                                    if (provider.hasError) {
-                                      return Center(child: Text('Error: ${provider.errorMessage}'));
-                                    }
-                                    if (provider.jobRollsList.isEmpty) {
-                                      return const Center(child: Text('No job roles available'));
-                                    }
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Consumer<CustomerCareWebMainProvider>(
+                              builder: (context, provider, child) {
+                                if (provider.isLoadingJobRoles) {
+                                  return const Center(
+                                      child: CircularProgressIndicator());
+                                }
+                                if (provider.hasError) {
+                                  return Center(
+                                      child: Text(
+                                          'Error: ${provider.errorMessage}'));
+                                }
+                                if (provider.jobRollsList.isEmpty) {
+                                  return const Center(
+                                      child: Text('No job roles available'));
+                                }
 
-                                    return _buildAssignmentSection(provider); // pass provider to use the list
-                                  },
-                                ),
+                                return _buildAssignmentSection(
+                                    provider); // pass provider to use the list
+                              },
+                            ),
 
-
-                                // Submit and Cancel buttons
-                                Align(
-                                  alignment: Alignment.center,
-                                  child: SizedBox(
-                                    width: MediaQuery.of(context).size.width / 2,
-                                    child: Row(
-                                      mainAxisAlignment:
+                            // Submit and Cancel buttons
+                            Align(
+                              alignment: Alignment.center,
+                              child: SizedBox(
+                                width: MediaQuery.of(context).size.width / 2,
+                                child: Row(
+                                  mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          flex: 2,
-                                          child: SecondaryButton_Widget(
-                                            text: 'Cancel',
-                                            onPressed: () {
-                                              Navigator.pop(context);
-                                            },
-                                          ),
-                                        ),
-                                        const SizedBox(
-                                          width: 15,
-                                        ),
-                                        Expanded(
-                                          flex: 2,
-
-                                          child: PrimaryButton_Widget(
-                                            text: 'Submit',
-                                            onPressed: () {
-
-                                              }
-
-                                          ),
-                                        ),
-
-                                      ],
+                                  children: [
+                                    Expanded(
+                                      flex: 2,
+                                      child: SecondaryButton_Widget(
+                                        text: 'Cancel',
+                                        onPressed: () {
+                                          Navigator.pop(context);
+                                        },
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(
+                                      width: 15,
+                                    ),
+                                    Expanded(
+                                      flex: 2,
+                                      child: PrimaryButton_Widget(
+                                          text: 'Submit', onPressed: () {}),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            );
-                          }),
+                              ),
+                            ),
+                          ],
+                        );
+                      }),
                     ),
                   ],
                 ),
@@ -1401,10 +1479,9 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
     );
   }
 
-
   void _focusNextField() {
     CustomerCareWebMainProvider log =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
     if (_customerFormData.customerTypeFocusNode.hasFocus) {
       _customerFormData.customerNameFocus.requestFocus();
     } else if (_customerFormData.customerNameFocus.hasFocus) {
@@ -1472,7 +1549,7 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
 
   void _focusPreviousField() {
     CustomerCareWebMainProvider log =
-    Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+        Provider.of<CustomerCareWebMainProvider>(context, listen: false);
 
     if (_customerFormData.remarkFocus.hasFocus) {
       if (log.selectedIndex == 0) {
@@ -1542,10 +1619,8 @@ class _SplitAccountScreenState extends State<SplitAccountScreen> {
   }
 }
 
-
 class MobileNumberForm extends StatefulWidget {
   final Function(List<String>, Set<int>, [List<String>]) onNumbersChanged;
-
 
   MobileNumberForm({Key? key, required this.onNumbersChanged})
       : super(key: key);
@@ -1563,7 +1638,8 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
   List<String> mobileNumbers = [];
   Set<int> selectedWhatsAppIndexes = {};
   String? manualWhatsappNumber; // Changed to single string instead of list
-  String? lastSelectedWhatsAppNumber; // Track the most recently selected WhatsApp number
+  String?
+      lastSelectedWhatsAppNumber; // Track the most recently selected WhatsApp number
 
   String getMobileHintText(int count) {
     switch (count) {
@@ -1619,7 +1695,8 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
       setState(() {
         manualWhatsappNumber = number;
         _whatsappController.clear();
-        lastSelectedWhatsAppNumber = null; // Clear last selected number since this is a manual entry
+        lastSelectedWhatsAppNumber =
+            null; // Clear last selected number since this is a manual entry
       });
       _updateParent();
     } else if (manualWhatsappNumber != null) {
@@ -1638,7 +1715,8 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
   }
 
   void _updateParent() {
-    widget.onNumbersChanged(mobileNumbers, selectedWhatsAppIndexes, [manualWhatsappNumber ?? '']); // Return as list for compatibility
+    widget.onNumbersChanged(mobileNumbers, selectedWhatsAppIndexes,
+        [manualWhatsappNumber ?? '']); // Return as list for compatibility
   }
 
   Widget _buildFormField({
@@ -1665,7 +1743,8 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                     fontWeight: FontWeight.w500,
                     color: Color(0xFF545454),
                   ),
-                ),if (isRequired)
+                ),
+                if (isRequired)
                   const Text(
                     ' *',
                     style: TextStyle(
@@ -1674,7 +1753,6 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-
               ],
             ),
           ),
@@ -1697,16 +1775,17 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                     ],
                     onChanged: (value) {
                       setState(() {
-                        if (controller == _whatsappController && value.isNotEmpty) {
-                          lastSelectedWhatsAppNumber = null; // Manual entry takes precedence
+                        if (controller == _whatsappController &&
+                            value.isNotEmpty) {
+                          lastSelectedWhatsAppNumber =
+                              null; // Manual entry takes precedence
                         }
                       });
                     },
                     style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        fontFamily: 'Google Poppins'
-                    ),
+                        fontFamily: 'Google Poppins'),
                     decoration: InputDecoration(
                       hoverColor: Colors.white,
                       hintText: hint,
@@ -1717,14 +1796,14 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                       ),
                       suffixIcon: controller.text.isNotEmpty
                           ? IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () {
-                          controller.clear();
-                          setState(() {
-                            lastSelectedWhatsAppNumber = null;
-                          });
-                        },
-                      )
+                              icon: const Icon(Icons.close),
+                              onPressed: () {
+                                controller.clear();
+                                setState(() {
+                                  lastSelectedWhatsAppNumber = null;
+                                });
+                              },
+                            )
                           : null,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -1738,9 +1817,11 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                   ),
                 ),
               ),
-              if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
+              if (label !=
+                  'WhatsApp Number') // Hide add button for WhatsApp field
                 const SizedBox(width: 10),
-              if (label != 'WhatsApp Number') // Hide add button for WhatsApp field
+              if (label !=
+                  'WhatsApp Number') // Hide add button for WhatsApp field
                 Container(
                   height: 48,
                   width: 48,
@@ -1778,17 +1859,14 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
       children: [
         Expanded(
           child: _buildFormField(
-            isRequired:true,
+            isRequired: true,
             controller: _mobileController,
             label: 'Primary Mobile Number',
             hint: getMobileHintText(mobileNumbers.length),
             focusNode: _mobileFocus,
             onAddPressed: _addMobileNumber,
-
-
           ),
         ),
-
 
         // Display manually entered WhatsApp number
         if (manualWhatsappNumber != null)
@@ -1841,24 +1919,32 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                     ),
                     const SizedBox(height: 4),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
                       decoration: BoxDecoration(
-                        color: isWhatsApp ? Colors.green.withOpacity(0.05) : Colors.grey.shade100,
+                        color: isWhatsApp
+                            ? Colors.green.withOpacity(0.05)
+                            : Colors.grey.shade100,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: isWhatsApp ? Colors.green.shade300 : Colors.grey.shade300),
+                        border: Border.all(
+                            color: isWhatsApp
+                                ? Colors.green.shade300
+                                : Colors.grey.shade300),
                       ),
                       child: Row(
                         children: [
                           Expanded(child: Text(number)),
                           IconButton(
-                            icon: const Icon(Icons.close, color: Colors.red, size: 20),
+                            icon: const Icon(Icons.close,
+                                color: Colors.red, size: 20),
                             onPressed: () {
                               setState(() {
                                 mobileNumbers.removeAt(index);
                                 selectedWhatsAppIndexes.remove(index);
-                                selectedWhatsAppIndexes = selectedWhatsAppIndexes
-                                    .map((i) => i > index ? i - 1 : i)
-                                    .toSet();
+                                selectedWhatsAppIndexes =
+                                    selectedWhatsAppIndexes
+                                        .map((i) => i > index ? i - 1 : i)
+                                        .toSet();
                                 if (lastSelectedWhatsAppNumber == number) {
                                   _whatsappController.clear();
                                   lastSelectedWhatsAppNumber = null;
@@ -1885,7 +1971,8 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
                                 } else {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text("You can only have 1 WhatsApp number."),
+                                      content: Text(
+                                          "You can only have 1 WhatsApp number."),
                                     ),
                                   );
                                 }
@@ -2362,7 +2449,6 @@ class _MobileNumberFormState extends State<MobileNumberForm> {
 //   }
 // }
 
-
 Map<String, dynamic> validateForm({
   required String selectedRegion,
   required String customerType,
@@ -2390,7 +2476,8 @@ Map<String, dynamic> validateForm({
   // Validate Customer Type
   if (customerType.isEmpty) {
     validationResult['isValid'] = false;
-    validationResult['errors']['customerType'] = 'Please select a customer type';
+    validationResult['errors']['customerType'] =
+        'Please select a customer type';
   }
 
   // Validate Customer Name
@@ -2399,18 +2486,21 @@ Map<String, dynamic> validateForm({
     validationResult['errors']['customerName'] = 'Customer name is required';
   } else if (customerName.trim().length < 2) {
     validationResult['isValid'] = false;
-    validationResult['errors']['customerName'] = 'Customer name must be at least 2 characters long';
+    validationResult['errors']['customerName'] =
+        'Customer name must be at least 2 characters long';
   }
 
   // Validate Mobile Numbers
   if (mobileNumbers.isEmpty) {
     validationResult['isValid'] = false;
-    validationResult['errors']['mobileNumber'] = 'At least one mobile number is required';
+    validationResult['errors']['mobileNumber'] =
+        'At least one mobile number is required';
   } else {
     for (String number in mobileNumbers) {
       if (number.length != 10 || !RegExp(r'^\d{10}$').hasMatch(number)) {
         validationResult['isValid'] = false;
-        validationResult['errors']['mobileNumber'] = 'Mobile number must be a valid 10-digit number';
+        validationResult['errors']['mobileNumber'] =
+            'Mobile number must be a valid 10-digit number';
         break;
       }
     }
@@ -2419,18 +2509,21 @@ Map<String, dynamic> validateForm({
   // Validate WhatsApp Numbers
   if (whatsappNumbers.isEmpty) {
     validationResult['isValid'] = false;
-    validationResult['errors']['whatsappNumber'] = 'At least one WhatsApp number is required';
+    validationResult['errors']['whatsappNumber'] =
+        'At least one WhatsApp number is required';
   } else {
     for (String number in whatsappNumbers) {
       if (number.length != 10 || !RegExp(r'^\d{10}$').hasMatch(number)) {
         validationResult['isValid'] = false;
-        validationResult['errors']['whatsappNumber'] = 'WhatsApp number must be a valid 10-digit number';
+        validationResult['errors']['whatsappNumber'] =
+            'WhatsApp number must be a valid 10-digit number';
         break;
       }
     }
     if (whatsappNumbers.length > 2) {
       validationResult['isValid'] = false;
-      validationResult['errors']['whatsappNumber'] = 'Maximum of 2 WhatsApp numbers allowed';
+      validationResult['errors']['whatsappNumber'] =
+          'Maximum of 2 WhatsApp numbers allowed';
     }
   }
 
@@ -2449,13 +2542,15 @@ Map<String, dynamic> validateForm({
   // Validate Building Name Selection
   if (buildingName.isEmpty) {
     validationResult['isValid'] = false;
-    validationResult['errors']['buildingName'] = 'Please select a building name';
+    validationResult['errors']['buildingName'] =
+        'Please select a building name';
   }
 
   // Validate Building Number
   if (buildingNumber.trim().isEmpty) {
     validationResult['isValid'] = false;
-    validationResult['errors']['buildingNumber'] = 'Building number is required';
+    validationResult['errors']['buildingNumber'] =
+        'Building number is required';
   }
 
   // Validate Floor
@@ -2773,36 +2868,37 @@ Map<String, dynamic> validateForm({
 //   }
 // }
 
-Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider, int index) {
+Widget _buildCheckbox(
+    BuildContext context, CustomerCareWebMainProvider provider, int index) {
   return Row(
     children: [
       Transform.scale(
         scale: 0.99,
+        child: Consumer<ActivityLogsProvider>(builder: (context, value, child) {
+          return Checkbox(
+            value: provider.jobRollsList[index].isJobRollSelected,
+            activeColor: blue8ED0,
+            onChanged: (bool? newValue) async {
+              if (newValue == true) {
+                provider.selectSingleRole(index);
+                if (provider.jobRollsList[index].jobRollName ==
+                    'Sales Manager') {
+                  await provider.fetchSalesMangerData(
+                      '', context, value.selectedCustomerRouteId);
+                  print("im seletceddddddd ");
+                  provider.selectedAgents.clear();
+                  provider.selectedAll = false;
 
-        child: Consumer<ActivityLogsProvider>(
-            builder: (context,value,child) {
-              return Checkbox(
-                value: provider.jobRollsList[index].isJobRollSelected,
-                activeColor: blue8ED0,
-                onChanged: (bool? newValue) async {
-                  if (newValue == true) {
+                  selectStaffList(context, '');
+                }
 
-                    provider.selectSingleRole(index);
-                    if(provider.jobRollsList[index].jobRollName=='Sales Manager'){
-                      await provider.fetchSalesMangerData('',context,value.selectedCustomerRouteId);
-                      print("im seletceddddddd ");
-                      provider.selectedAgents.clear();
-                      provider. selectedAll = false;
-
-                      selectStaffList(context,'');
-                    }
-
-                    print("vmbjdd "+provider.jobRollsList[index].jobRollID.toString());// Call method to select only this role
-                  }
-                },
-              );
-            }
-        ),
+                print("vmbjdd " +
+                    provider.jobRollsList[index].jobRollID
+                        .toString()); // Call method to select only this role
+              }
+            },
+          );
+        }),
       ),
       Text_Widget(
         text: provider.jobRollsList[index].jobRollName,
@@ -2814,15 +2910,13 @@ Widget _buildCheckbox(BuildContext context, CustomerCareWebMainProvider provider
   );
 }
 
-
-
 Widget _buildCategory(
-    String title,
-    List<NewProduct> items,
-    double width,
-    double height,
-    BuildContext context,
-    ) {
+  String title,
+  List<NewProduct> items,
+  double width,
+  double height,
+  BuildContext context,
+) {
   return Consumer<CustomerCareWebMainProvider>(
     builder: (context, provider, child) {
       return Column(
@@ -2842,19 +2936,19 @@ Widget _buildCategory(
               bool isSelected = provider.isProductSelected(item.productId);
 
               // Get price based on region
-              final priceData = item.productPrices[''] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
-              final price = priceData.offerPrice > 0 ? priceData.offerPrice : priceData.price;
+              final priceData = item.productPrices[''] ??
+                  ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
+              final price = priceData.offerPrice > 0
+                  ? priceData.offerPrice
+                  : priceData.price;
 
               return InkWell(
                 onTap: () {
-                  final adminProvider = Provider.of<AdminProvider>(context, listen: false);
-
                   provider.addProductForCC(
                     item.productId,
                     item.productName,
                     title,
                     '',
-                    adminProvider,
                   );
 
                   provider.toggleDropdown();
@@ -2866,7 +2960,9 @@ Widget _buildCategory(
                   decoration: BoxDecoration(
                     color: isSelected ? const Color(0xFFE9F6FF) : Colors.white,
                     border: Border.all(
-                      color: isSelected ? const Color(0xFF0A84FF) : Colors.grey.shade300,
+                      color: isSelected
+                          ? const Color(0xFF0A84FF)
+                          : Colors.grey.shade300,
                       width: 1.5,
                     ),
                     borderRadius: BorderRadius.circular(10),
@@ -2882,13 +2978,15 @@ Widget _buildCategory(
                                 BoxShadow(
                                     color: Colors.grey,
                                     blurRadius: 2,
-                                    blurStyle: BlurStyle.outer
-
-                                )
+                                    blurStyle: BlurStyle.outer)
                               ],
-                              color: Colors.white,border: Border.all(color: Colors.black26),borderRadius: BorderRadius.circular(15)
-                          ),
-                          child: Image.network("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.productImage}", width: 30, height: 30)),
+                              color: Colors.white,
+                              border: Border.all(color: Colors.black26),
+                              borderRadius: BorderRadius.circular(15)),
+                          child: Image.network(
+                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.productImage}",
+                              width: 30,
+                              height: 30)),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text_Widget(
