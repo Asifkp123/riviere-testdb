@@ -143,203 +143,218 @@ class PhoneOrderDetailsClass {
 
 class ServiceAgreementModel {
   int serialNumber;
+
   final String? roomNumber;
+
   final String? floorNumber;
+
   final String agreementId;
+
   final String agreementType;
+
   final String customerId;
+
   final String customerCode;
+
   final String customerName;
+
   final String customerPhone;
+
   final String customerType;
+
   final String route;
+
   final String region;
+
   final String buildingName;
+
   final String buildingNumber;
+
   final String addedById;
+
   final String addedByName;
+
   final String addedByPhone;
+
   final String addedByType;
+
   final double totalPrice;
+
   final int dsrBottle;
+
   final int filledFiveGallonBottle;
+
   final int requiredBottle;
+
   final int addedByDateMillis;
+
   final Map<String, dynamic>? products;
+
   final Map<String, dynamic>? fiveGallonBottle;
+
   final String remark;
+
   final String serviceDay;
+
   final String streetName;
+
   final int extraDeposit;
+
   final int extraFacility;
+
   final String totalAmountOFFiveGallonFacility;
+
   final int focBottles;
-
   String get derivedSaleType {
-    if (fiveGallonBottle == null && products == null) return "";
+    if (fiveGallonBottle == null) return "";
 
-    final int deposit = fiveGallonBottle?["DEPOSIT"] ?? 0;
-    final int facility = fiveGallonBottle?["FACILITY"] ?? 0;
+    final List<String> types = [];
+    if ((fiveGallonBottle?["DEPOSIT"] ?? 0) > 0) types.add("DEPOSIT");
+    if ((fiveGallonBottle?["FACILITY"] ?? 0) > 0) types.add("FACILITY");
 
-    if (deposit > 0 && facility > 0) {
-      return "DEPOSIT, FACILITY";
-    } else if (deposit > 0) {
-      return "DEPOSIT";
-    } else if (facility > 0) {
-      return "FACILITY";
-    } else {
-      return "";
-    }
+    return types.join(", ");
   }
-
   ServiceAgreementModel({
     required this.serialNumber,
+
     required this.floorNumber,
+
     required this.roomNumber,
+
     required this.agreementId,
+
     required this.agreementType,
+
     required this.customerId,
+
     required this.customerCode,
+
     required this.customerName,
+
     required this.customerPhone,
+
     required this.customerType,
+
     required this.route,
+
     required this.region,
+
     required this.buildingName,
+
     required this.buildingNumber,
+
     required this.addedById,
+
     required this.addedByName,
+
     required this.addedByPhone,
+
     required this.addedByType,
+
     required this.totalPrice,
+
     required this.dsrBottle,
+
     required this.filledFiveGallonBottle,
+
     required this.requiredBottle,
+
     required this.addedByDateMillis,
+
     this.products,
+
     this.fiveGallonBottle,
+
     required this.remark,
+
     required this.serviceDay,
+
     required this.streetName,
+
     int? extraDeposit,
+
     int? extraFacility,
+
     int? focBottles,
-  })  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0,
-        extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0,
-        totalAmountOFFiveGallonFacility =
-            _calculateTotalAmountOFFiveGallonFacility(fiveGallonBottle),
-        focBottles = focBottles ?? 0;
+})  : extraDeposit = extraDeposit ?? fiveGallonBottle?["DEPOSIT"] ?? 0,
+extraFacility = extraFacility ?? fiveGallonBottle?["FACILITY"] ?? 0,
+totalAmountOFFiveGallonFacility = _calculateTotalAmount(fiveGallonBottle),
+focBottles = focBottles ?? 0;
 
-  /// ✅ Factory to build from a plain map
-  factory ServiceAgreementModel.fromMap(Map<String, dynamic> map, int index) {
-    Map<String, dynamic> fiveGallonBottleData = {};
-    if (map["FIVE_GALLON_BOTTLE"] is Map) {
-      print("yyyyyyyyyyyyyyyyyyyyyyyyyyuuu ${map['FIVE_GALLON_BOTTLE']}");
-      final bottleData =
-          map["FIVE_GALLON_BOTTLE"] as Map<String, dynamic>? ?? {};
-      // Only include fields that exist in the data
-      if (bottleData.containsKey("DEPOSIT")) {
-        fiveGallonBottleData["DEPOSIT"] = bottleData["DEPOSIT"];
-      }
-      if (bottleData.containsKey("FACILITY")) {
-        fiveGallonBottleData["FACILITY"] = bottleData["FACILITY"];
-      }
-      if (bottleData.containsKey("TOTAL_PRICE")) {
-        fiveGallonBottleData["TOTAL_PRICE"] = bottleData["TOTAL_PRICE"];
-      }
-      if (bottleData.containsKey("TOTAL_COUNT")) {
-        fiveGallonBottleData["TOTAL_COUNT"] = bottleData["TOTAL_COUNT"];
-      }
-      fiveGallonBottleData["DEPOSIT_PRICE"] = bottleData["DEPOSIT_PRICE"] ?? 0;
-      fiveGallonBottleData["FACILITY_PRICE"] =
-          bottleData["FACILITY_PRICE"] ?? 0;
-    }
+factory ServiceAgreementModel.fromMap(Map<String, dynamic> map, int index) {
+// 1. Process nested data first
+final rawBottles = map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>?;
+final bottleData = _parseBottleData(rawBottles);
 
-    return ServiceAgreementModel(
-      serialNumber: map['serialNumber'] ?? (index + 1),
-      floorNumber: map['FLOOR']?.toString(),
-      roomNumber: map['ROOM_NUMBER']?.toString(),
-      agreementId: map['AGREEMENT_ID']?.toString() ?? '',
-      agreementType: map['AGREEMENT_TYPE']?.toString() ?? '',
-      customerId: map['CUSTOMER_ID']?.toString() ?? '',
-      customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
-      customerName: map['CUSTOMER_NAME']?.toString() ?? '',
-      customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
-      customerType: map['CUSTOMER_CATEGORY']?.toString() ?? '',
-      route: map['ROUTE_NUMBER']?.toString() ?? '',
-      region: map['REGION']?.toString() ?? '',
-      buildingName: map['BUILDING_NAME']?.toString() ?? '',
-      buildingNumber: map['BUILDING_NUMBER']?.toString() ?? '',
-      addedById: map['ADDED_BY_ID']?.toString() ?? '',
-      addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
-      addedByPhone: map['ADDED_BY_PHONE']?.toString() ?? '',
-      totalPrice: map['TOTAL_PRICE'] is num
-          ? (map['TOTAL_PRICE'] as num).toDouble()
-          : double.tryParse(map['TOTAL_PRICE']?.toString() ?? '0.0') ?? 0.0,
-      dsrBottle: map['DSR_BOTTLES'] is int
-          ? map['DSR_BOTTLES']
-          : int.tryParse(map['DSR_BOTTLES']?.toString() ?? '0') ?? 0,
-      filledFiveGallonBottle: map['FILLED_FIVE_GALLON_BOTTLE'] is int
-          ? map['FILLED_FIVE_GALLON_BOTTLE']
-          : int.tryParse(map['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ??
-              0,
-      requiredBottle: map['REQUIRED_BOTTLES'] is int
-          ? map['REQUIRED_BOTTLES']
-          : int.tryParse(map['REQUIRED_BOTTLES']?.toString() ?? '0') ?? 0,
-      addedByDateMillis: map['ADDED_BY_DATE_MILLIS'] is int
-          ? map['ADDED_BY_DATE_MILLIS']
-          : int.tryParse(map['ADDED_BY_DATE_MILLIS']?.toString() ?? '0') ?? 0,
-      products: map['PRODUCTS'] != null
-          ? Map<String, dynamic>.from(map['PRODUCTS'])
-          : null,
-      fiveGallonBottle:
-          map['FIVE_GALLON_BOTTLE'] != null ? fiveGallonBottleData : null,
-      remark: map['remark']?.toString() ??
-          map['CANCELLED_REMARKS']?.toString() ??
-          '',
-      serviceDay: map['DELIVERY_DAY'] is List
-          ? (map['DELIVERY_DAY'] as List).join(', ')
-          : (map['DELIVERY_DAY']?.toString() ?? ''),
-      streetName:
-          map['STREET']?.toString() ?? map['STREET_NAME']?.toString() ?? '',
-      addedByType: map["ADDED_ADMIN_TYPE"] ?? '',
-      focBottles: map['FOC_BOTTLES'] is int
-          ? map['FOC_BOTTLES']
-          : int.tryParse(map['FOC_BOTTLES']?.toString() ?? '0') ?? 0,
-    );
-  }
+// 2. Return model using a helper for type-safe parsing
+return ServiceAgreementModel(
+serialNumber: _toInt(map['serialNumber'], index + 1),
+floorNumber: map['FLOOR']?.toString(),
+roomNumber: map['ROOM_NUMBER']?.toString(),
+agreementId: map['AGREEMENT_ID']?.toString() ?? '',
+agreementType: map['AGREEMENT_TYPE']?.toString() ?? '',
+customerId: map['CUSTOMER_ID']?.toString() ?? '',
+customerCode: map['CUSTOMER_CODE']?.toString() ?? '',
+customerName: map['CUSTOMER_NAME']?.toString() ?? '',
+customerPhone: map['CUSTOMER_PHONE']?.toString() ?? '',
+customerType: map['CUSTOMER_CATEGORY']?.toString() ?? '',
+route: map['ROUTE_NUMBER']?.toString() ?? '',
+region: map['REGION']?.toString() ?? '',
+buildingName: map['BUILDING_NAME']?.toString() ?? '',
+buildingNumber: map['BUILDING_NUMBER']?.toString() ?? '',
+addedById: map['ADDED_BY_ID']?.toString() ?? '',
+addedByName: map['ADDED_BY_NAME']?.toString() ?? '',
+addedByPhone: map['ADDED_BY_PHONE']?.toString() ?? '',
+totalPrice: _toDouble(map['TOTAL_PRICE']),
+dsrBottle: _toInt(map['DSR_BOTTLES']),
+filledFiveGallonBottle: _toInt(map['FILLED_FIVE_GALLON_BOTTLE']),
+requiredBottle: _toInt(map['REQUIRED_BOTTLES']),
+addedByDateMillis: _toInt(map['ADDED_BY_DATE_MILLIS']),
+products: map['PRODUCTS'] != null ? Map<String, dynamic>.from(map['PRODUCTS']) : null,
+fiveGallonBottle: bottleData,
+remark: map['remark']?.toString() ?? map['CANCELLED_REMARKS']?.toString() ?? '',
+serviceDay: _formatServiceDay(map['DELIVERY_DAY']),
+streetName: map['STREET']?.toString() ?? map['STREET_NAME']?.toString() ?? '',
+addedByType: map["ADDED_ADMIN_TYPE"] ?? '',
+focBottles: _toInt(map['FOC_BOTTLES']),
+);
+}
 
-  static String _calculateTotalAmountOFFiveGallonFacility(
-      Map<String, dynamic>? fiveGallonBottle) {
-    if (fiveGallonBottle == null) return "0.00 AED";
+// --- Helper Methods to reduce "Stuck" code ---
 
-    final int deposit = fiveGallonBottle["DEPOSIT"] ?? 0;
-    final double depositPrice = double.tryParse(
-            fiveGallonBottle["DEPOSIT_PRICE"]
-                    ?.toString()
-                    .replaceAll(RegExp(r'[^\d.]'), '') ??
-                "0.0") ??
-        0.0;
-    final double total = deposit * depositPrice;
+static Map<String, dynamic>? _parseBottleData(Map<String, dynamic>? data) {
+if (data == null) return null;
+return {
+"DEPOSIT": data["DEPOSIT"] ?? 0,
+"FACILITY": data["FACILITY"] ?? 0,
+"TOTAL_PRICE": data["TOTAL_PRICE"] ?? 0,
+"TOTAL_COUNT": data["TOTAL_COUNT"] ?? 0,
+"DEPOSIT_PRICE": data["DEPOSIT_PRICE"] ?? 0,
+"FACILITY_PRICE": data["FACILITY_PRICE"] ?? 0,
+};
+}
 
-    return "${total.toStringAsFixed(2)} AED";
-  }
+static String _formatServiceDay(dynamic day) {
+if (day is List) return day.join(', ');
+return day?.toString() ?? '';
+}
 
-  @override
-  String toString() {
-    return 'ServiceAgreementModel('
-        'customerId: $customerId, '
-        'customerCode: $customerCode, '
-        'customerName: $customerName, '
-        'customerPhone: $customerPhone, '
-        'addedByDateMillis: $addedByDateMillis, '
-        'totalPrice: $totalPrice, '
-        'region: $region, '
-        'route: $route, '
-        'extraDeposit: $extraDeposit, '
-        'extraFacility: $extraFacility, '
-        'totalAmountOFFiveGallonFacility: $totalAmountOFFiveGallonFacility)';
-  }
+static int _toInt(dynamic val, [int defaultValue = 0]) {
+if (val is int) return val;
+return int.tryParse(val?.toString() ?? '') ?? defaultValue;
+}
+
+static double _toDouble(dynamic val) {
+if (val is num) return val.toDouble();
+return double.tryParse(val?.toString() ?? '') ?? 0.0;
+}
+
+static String _calculateTotalAmount(Map<String, dynamic>? bottles) {
+if (bottles == null) return "0.00 AED";
+final int dep = _toInt(bottles["DEPOSIT"]);
+final double price = _toDouble(bottles["DEPOSIT_PRICE"]);
+return "${(dep * price).toStringAsFixed(2)} AED";
+}
 }
 
 // class ServiceAgreementModel {

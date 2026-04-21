@@ -1511,6 +1511,10 @@ print("hrer reachedddddd calltype= $type");
                     .trim()
                     .isEmpty ||
                 status.toString().toUpperCase() == "PENDING";
+          }else if(callType=="CALL_BACK"){
+            final ids = data["SPECIFIED_ASSIGNED_ID"];
+            if(ids==null) return true;
+            return ids is List && ids.contains(userID);
           }else{
             return true;
           }
@@ -1717,7 +1721,12 @@ print("////////////////////////////count$pendingTaskDocCount///////////////////"
               return status == null ||
                   status.toString().trim().isEmpty ||
                   status.toString().toUpperCase() == "PENDING";
-            } else {
+            }else if(callType=="CALL_BACK"){
+              final ids = data["SPECIFIED_ASSIGNED_ID"];
+              if(ids==null) return true;
+              return ids is List && ids.contains(userID);
+            }
+            else {
               return true;
             }
           }).toList();
@@ -4969,6 +4978,8 @@ finish(context);
   ];
 
   Future<void> fetchAllPendingCallBackCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    final String userID = prefs.getString('id') ?? 'Unknown';
     callBack_AttendinglCount = 0;
     callBack_PendingCount = 0;
     callBack_ResolvedCount = 0;
@@ -4978,22 +4989,26 @@ finish(context);
 
     final completedCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+    .where("SPECIFIED_ASSIGNED_ID",arrayContains: userID)
         .where("CALLED_STATUS", isEqualTo: 'Completed')
         .count()
         .get();
 
     final pendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+        .where("SPECIFIED_ASSIGNED_ID",arrayContains: userID)
         .where("CALLED_STATUS", isEqualTo: 'Pending')
         .count()
         .get();
 
     final totalCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+        .where("SPECIFIED_ASSIGNED_ID",arrayContains: userID)
         .count()
         .get();
     final attendinCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'CALL_BACK')
+        .where("SPECIFIED_ASSIGNED_ID",arrayContains: userID)
         .where("CALLED_STATUS", isEqualTo: 'Attending')
         .count()
         .get();
