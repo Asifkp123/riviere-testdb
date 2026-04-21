@@ -2101,6 +2101,20 @@ class TaskListItem extends StatelessWidget {
 
                   // Acknowledgment Status Badge
                   _buildAcknowledgmentBadge(task.acknowledgmentStatus),
+
+                  if (task.deliveryTime != "-" && task.deliveryTime.isNotEmpty) ...[
+                    const SizedBox(width: 24),
+                    Icon(Icons.access_time_outlined, size: 16, color: Colors.grey[600]),
+                    const SizedBox(width: 4),
+                    Text(
+                      task.deliveryTime,
+                      style: GoogleFonts.poppins(
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w400,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -2151,14 +2165,18 @@ class TaskListItem extends StatelessWidget {
   }
 
   Widget _buildAcknowledgmentBadge(String status) {
+
     Color color;
     String label;
     IconData icon;
+    print(status);
+    print("status123");
 
     switch (status.toUpperCase()) {
+      // case 'ACCEPTED':
       case 'ACCEPTED':
         color = Colors.green[600]!;
-        label = 'Accepted';
+        label = status.toUpperCase() == 'ACCEPTED' ? 'Accepted' : 'ACCEPTED';
         icon = Icons.check_circle_outline;
         break;
       case 'REJECTED':
@@ -3150,6 +3168,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     children: [
                       _buildDetailItem('Delivery Date',
                           _formatDeliveryDate(activity.phoneOrderDeliveryDate)),
+                      const SizedBox(height: 16),
+                      _buildDetailItem('Delivery Time', activity.deliveryTime),
                       const SizedBox(height: 16),
                       _buildDetailItem(
                           'Urgent Order', activity.urgentOrder ? 'Yes' : 'No'),
