@@ -10934,6 +10934,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CREDIT_CUSTOMER"]?.toString() ?? "-",
           completedBy,
           completedById,
+          (map.containsKey("ACKNOWLEDGMENT_STATUS") && map["ACKNOWLEDGMENT_STATUS"] != null)
+              ? map["ACKNOWLEDGMENT_STATUS"].toString().toUpperCase()
+              : "PENDING",
         ));
 
       } catch (e, stacktrace) {
@@ -19456,6 +19459,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     print("klasmdals,d;lasd");
 
+    notifyListeners();
+  }
+
+  Future<void> updateCustomerMessage(ActivityModel log, String newMessage) async {
+    final db = FirebaseFirestore.instance;
+    WriteBatch batch = db.batch();
+
+    // 1. Universal Collections (Data exists here for almost all types)
+    List<String> universalCollections = [
+      'CUSTOMER_LOGS',
+      'CUSTOMER_CARE_PENDING_TASKS',
+      'CUSTOMER_CARE_LOGS',
+    ];
+
+    for (String coll in universalCollections) {
+      batch.set(
+        db.collection(coll).doc(log.id),
+        {'CUSTOMER_MESSAGE': newMessage},
+        SetOptions(merge: true),
+      );
+    }
+
+    // 2. Call-Type Specific Collections
+    String callType = (log.callType ?? "").trim().toUpperCase();
+
+    if (callType == "TICKET") {
+      batch.set(db.collection("TICKETS").doc(log.id), {
+        'CUSTOMER_MESSAGE': newMessage,
+      }, SetOptions(merge: true));
+    } else if (callType == "PHONEORDER") {
+      batch.set(db.collection("PHONE_ORDERS").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "OTHERCALL") {
+      batch.set(db.collection("OTHERCALL").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "SERVICE_REQUEST") {
+      batch.set(db.collection("SERVICE_REQUEST").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "PRODUCT RETURN") {
+      batch.set(db.collection("PRODUCT RETURN").doc(log.id), {
+        'CUSTOMER_MESSAGE': newMessage,
+      }, SetOptions(merge: true));
+    } else if (callType == "CALL_BACK") {
+      batch.set(db.collection("CALL_BACK").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "MARK VACATION") {
+      batch.set(db.collection("MARK VACATION").doc(log.id), {
+        'CUSTOMER_MESSAGE': newMessage,
+      }, SetOptions(merge: true));
+    } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
+      batch.set(db.collection("ENQUIRIES").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+      batch.set(db.collection("FOC_REQUESTS").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMERS").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "SHIFT_LOCATION") {
+      batch.set(db.collection("CUSTOMER_LOGS").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    }
+
+    await batch.commit();
+
+    // Update local model for immediate UI refresh
+    log.customerMessage = newMessage;
     notifyListeners();
   }
 

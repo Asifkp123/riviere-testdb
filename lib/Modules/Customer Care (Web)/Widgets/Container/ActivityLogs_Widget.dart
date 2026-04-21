@@ -7,9 +7,12 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CancelOrder_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activityLogsScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../Widgets/customer_message_editor.dart';
 
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/activityModel.dart';
@@ -1133,4 +1136,6 @@ class ActivityLogs_Widget extends StatelessWidget {
       ),
     );
   }
+
+
 }
