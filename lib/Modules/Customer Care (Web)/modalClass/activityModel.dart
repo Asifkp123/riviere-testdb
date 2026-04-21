@@ -242,7 +242,6 @@ class ActivityModel {
   int customerDsrBottles;
   String attentingBy;
   String cancelledOrderStatus;
-  String acknowledgmentStatus;
 
   String assignedRoute;
   String returnStatus;
@@ -276,9 +275,9 @@ class ActivityModel {
   String creditCustomer;
   String completedBy;
   String completedById;
-  String acknowledgmentStatus;
 
   String get com => completedBy;
+  String acknowledgmentStatus;
 
   ActivityModel(
     this.sl,
