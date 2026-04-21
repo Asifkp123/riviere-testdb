@@ -185,6 +185,7 @@ Widget buildDropdownField(
     double fontSize,
     double iconSize, {
       bool isSearchable = false, // ✅ NEW FLAG
+      Color? borderColor,
     }) {
   if (isSearchable) {
     return GestureDetector(
@@ -203,7 +204,7 @@ Widget buildDropdownField(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
           color: Colors.white,
-          border: Border.all(color: const Color(0xFF9B9B9B), width: 1),
+          border: Border.all(color: borderColor ?? const Color(0xFF9B9B9B), width: 1),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -239,7 +240,7 @@ Widget buildDropdownField(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: const Color(0xFF9B9B9B), width: 1),
+      border: Border.all(color: borderColor ?? const Color(0xFF9B9B9B), width: 1),
     ),
     child: Row(
       children: [

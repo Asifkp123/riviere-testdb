@@ -21135,7 +21135,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isLoadingConsumption = true;
     notifyListeners();
     print("entered _mapConsumptionDocs");
-    return docs.map((element) {
+    return docs
+        .where((element) {
+      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+      return map["AGREEMENT_TYPE"]?.toString() != 'RETURN';
+    }).map((element) {
       Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
       DateTime addedDate = DateTime.now();
@@ -21532,6 +21536,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         for (var element in querySnapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          if (map["AGREEMENT_TYPE"]?.toString() == 'RETURN') continue;
 
           DateTime addedDate = DateTime.now();
           if (map['ADDED_BY_DATE'] is Timestamp) {

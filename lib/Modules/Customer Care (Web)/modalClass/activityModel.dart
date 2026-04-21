@@ -97,18 +97,15 @@ class ActivityModel {
   int customerDsrBottles;
   String attentingBy;
   String cancelledOrderStatus;
-
   String assignedRoute;
   String returnStatus;
-  final Map<String, dynamic>?
-      productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
+  final Map<String, dynamic>?productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
   String otherCallStatus;
   Uint8List? transactionImage;
   DateTime? returnDate;
   String remarks;
   String selectedChannel; // Call, WhatsApp, Mail, App, Other
-  final Map<String, dynamic>?
-      orderedProductsList; // ORDERED_PRODUCTS from database
+  final Map<String, dynamic>?orderedProductsList; // ORDERED_PRODUCTS from database
   String buildingNumber;
   String buildingLocation;
   String email;
