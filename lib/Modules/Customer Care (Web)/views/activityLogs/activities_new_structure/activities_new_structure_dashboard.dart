@@ -3256,7 +3256,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                               'Assigned to', activity.assignedStaffName)
                           : _buildDetailItem(
                               'Assigned to', activity.assignedRoute),
-                    ],
+                      const SizedBox(height: 16),
+                      // activity.cancellationReason == '' || activity.cancellationReason.isEmpty
+                      //     ? const SizedBox()
+                      //     :
+                      _buildDetailItem('Cancellation Reason', activity.cancellationReason),                    ],
                   ),
                 ),
               ),
