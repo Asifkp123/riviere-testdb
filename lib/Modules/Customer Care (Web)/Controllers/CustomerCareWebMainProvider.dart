@@ -10938,6 +10938,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           (map.containsKey("ACKNOWLEDGMENT_STATUS") && map["ACKNOWLEDGMENT_STATUS"] != null)
               ? map["ACKNOWLEDGMENT_STATUS"].toString().toUpperCase()
               : "PENDING",
+          map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
+
         ));
 
       } catch (e, stacktrace) {

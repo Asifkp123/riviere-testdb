@@ -41,6 +41,8 @@ class ActivitiesNewStructure extends StatelessWidget {
         ChangeNotifierProvider.value(
             value: Provider.of<PendingTasksProvider>(context, listen: false)),
         ChangeNotifierProvider.value(
+            value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
+        ChangeNotifierProvider.value(
             value: Provider.of<MainProvider>(context, listen: false)),
       ],
       child: const ActivitiesNewStructureDashboard(),
@@ -2132,8 +2134,22 @@ class TaskListItem extends StatelessWidget {
 
         const SizedBox(width: 12),
 
-        // Status Display (not changeable)
-        _buildStatusDisplay(task),
+        // Status Display (changeable)
+        Consumer<PendingTaskProviderNew>(
+          builder: (context, pendingProNew, child) {
+            // Get current internal status for the dialog
+            String currentStatus = task.calledStatus ?? "";
+            
+            return pendingProNew.buildStatusChangeDialog(
+              currentStatus, 
+              task.id, 
+              task.callType, 
+              context, 
+              task,
+              child: _buildStatusDisplay(task)
+            );
+          },
+        ),
       ],
     );
   }
@@ -2573,7 +2589,21 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 10),
-                            _buildStatusDisplay(task),
+                            Consumer<PendingTaskProviderNew>(
+                              builder: (context, pendingProNew, child) {
+                                // Get current internal status for the dialog
+                                String currentStatus = task.calledStatus ?? "";
+                                
+                                return pendingProNew.buildStatusChangeDialog(
+                                  currentStatus, 
+                                  task.id, 
+                                  task.callType, 
+                                  context, 
+                                  task,
+                                  child: _buildStatusDisplay(task)
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ),

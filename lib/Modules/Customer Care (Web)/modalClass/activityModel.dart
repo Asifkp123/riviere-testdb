@@ -275,6 +275,7 @@ class ActivityModel {
 
   String get com => completedBy;
   String acknowledgmentStatus;
+  String customerCareCompletionRemark;
 
   ActivityModel(
     this.sl,
@@ -399,6 +400,7 @@ class ActivityModel {
     this.completedBy,
     this.completedById,
     this.acknowledgmentStatus,
+    this.customerCareCompletionRemark,
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -911,7 +913,7 @@ class ActivityModel {
       map['CALL_TYPE_STATUS'] ?? "PENDING",
       transactionBytes,
       returnDate,
-      map["remark"]?.toString() ?? "-",
+      map["REMARKS"]?.toString() ?? map["remark"]?.toString() ?? "-",
       map["SELECTED_CHANNEL"]?.toString() ??
           "Call", // Default to "Call" if not specified
       orderedProductsList,
@@ -943,6 +945,7 @@ class ActivityModel {
       (map.containsKey("ACKNOWLEDGMENT_STATUS") && map["ACKNOWLEDGMENT_STATUS"] != null)
           ? map["ACKNOWLEDGMENT_STATUS"].toString().trim().toUpperCase()
           : "PENDING",
+      map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
     );
   }
 
