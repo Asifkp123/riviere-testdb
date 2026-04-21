@@ -799,10 +799,11 @@ class ActivityModel {
       map["CREDIT_LIMIT"]?.toString() ?? "-",
       map["PAYMENT_TERM"]?.toString() ?? "-",
       map["PAYMENT_MODE"]?.toString() ?? "-",
-      map["CREDIT_CUSTOMER"]?.toString() ?? "-",
+      map["CREDIT_CUSTOMER"]?.toString() ?? "x-",
       completedBy,
       completedById,
-      (map.containsKey("ACKNOWLEDGMENT_STATUS") && map["ACKNOWLEDGMENT_STATUS"] != null)
+      acknowledgmentStatus: (map.containsKey("ACKNOWLEDGMENT_STATUS") &&
+              map["ACKNOWLEDGMENT_STATUS"] != null)
           ? map["ACKNOWLEDGMENT_STATUS"].toString().trim().toUpperCase()
           : "PENDING",
       deliveryTime: deliveryTime,
