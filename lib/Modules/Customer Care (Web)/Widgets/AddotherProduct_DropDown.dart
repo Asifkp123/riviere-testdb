@@ -27,7 +27,10 @@ class AddOtherProductDropDown extends StatelessWidget {
         builder: (context, provider, child) {
           print(provider.couponsListNewForPhoneOrder.toString() +
               "sdadsdewdfwedw");
-          return from == "phoneorder" || from == "new connection" || from == "shift location"||from =="edit customer"
+          return from == "phoneorder" ||
+                  from == "new connection" ||
+                  from == "shift location" ||
+                  from == "edit customer"
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -192,16 +195,12 @@ class AddOtherProductDropDown extends StatelessWidget {
 
                 return InkWell(
                   onTap: () {
-                    print("jdhkjdfjk"+price.toString());
-                    final adminProvider =
-                        Provider.of<AdminProvider>(context, listen: false);
-
+                    print("jdhkjdfjk" + price.toString());
                     provider.addProductForCC(
                       item.productId,
                       item.productName,
                       title,
                       region,
-                      adminProvider,
                     );
 
                     provider.toggleDropdown();
@@ -291,7 +290,8 @@ class AddOtherProductDropDown extends StatelessWidget {
               spacing: 10,
               runSpacing: 10,
               children: items.map((item) {
-                bool isSelected = provider.isCoupenProductSelected(item.couponId);
+                bool isSelected =
+                    provider.isCoupenProductSelected(item.couponId);
 
                 // // Get price based on region
                 // final priceData = item.productPrices[region] ?? ProductPrice(price: 0.0, offerPrice: 0.0, offPrice: 0.0);
@@ -300,14 +300,10 @@ class AddOtherProductDropDown extends StatelessWidget {
                 return InkWell(
                   onTap: () {
                     print("hksjkd");
-                    final adminProvider =
-                        Provider.of<AdminProvider>(context, listen: false);
-
                     provider.addCoupenProductForCC(
                       item.couponId,
                       item.name,
                       "coupons",
-                      adminProvider,
                     );
 
                     provider.toggleDropdown();

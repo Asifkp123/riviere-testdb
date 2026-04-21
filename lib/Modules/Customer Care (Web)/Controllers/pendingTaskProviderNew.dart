@@ -39,6 +39,7 @@ class PendingTaskProviderNew extends ChangeNotifier {
   int _totalPages = 10;
   String _searchQuery = '';
   bool _isCollapsed = false;
+  final TextEditingController remarkController = TextEditingController();
 
   String get selectedCategory => _selectedCategory;
   int get currentPage => _currentPage;
@@ -502,8 +503,61 @@ notifyListeners();
     return statusWidget;
   }
 
-  // Change status for a task based on call type with optimistic UI updates
-  Future<void> changeStatus(String docId, String newStatus, String callType, BuildContext context) async {
+  // Handle status change with optional remark dialog
+  Future<void> _handleStatusSelection(String newStatus, String docId, String callType, BuildContext context, ActivityModel activity) async {
+    if (newStatus == 'Completed') {
+      _showRemarkDialog(docId, newStatus, callType, context, activity);
+    } else {
+      await changeStatus(docId, newStatus, callType, context);
+    }
+  }
+
+  // Show dialog to enter remark
+  void _showRemarkDialog(String docId, String newStatus, String callType, BuildContext context, ActivityModel activity) {
+    remarkController.clear();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        title: Text(
+          'Enter Remark',
+          style: GoogleFonts.poppins(fontWeight: FontWeight.w600, fontSize: 18),
+        ),
+        content: TextField(
+          controller: remarkController,
+          decoration: InputDecoration(
+            hintText: 'Enter your remark here...',
+            hintStyle: GoogleFonts.poppins(fontSize: 14),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          maxLines: 3,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              String remark = remarkController.text.trim();
+              print("hbwfvujhwrbg "+docId);
+              Navigator.pop(context);
+
+              await changeStatus(docId, newStatus, callType, context, remark: remark);
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xff008ED0),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: Text('Submit', style: GoogleFonts.poppins(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Actual status change logic
+  Future<void> changeStatus(String docId, String newStatus, String callType, BuildContext context, {String? remark}) async {
     print("changeStatus called: docId=$docId, newStatus=$newStatus, callType=$callType");
 
     final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
@@ -547,7 +601,7 @@ notifyListeners();
 
 
       // Then update server in background
-      await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context, task);
+      await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context, task, remark: remark);
 
       // Refresh counts in background without showing loading
       _refreshCountsInBackground(pendingTasksProvider, callType, task);
@@ -640,7 +694,7 @@ notifyListeners();
 
   // Update server status in background
   Future<void> _updateServerStatus(String docId, String newStatus, String callType,
-      PendingTasksProvider pendingTasksProvider, BuildContext context, ActivityModel activity) async {
+      PendingTasksProvider pendingTasksProvider, BuildContext context, ActivityModel activity, {String? remark}) async {
 
 
     // Check if Phone Order is Rescheduled or Cancelled - use different API
@@ -654,45 +708,45 @@ notifyListeners();
 
     switch (callType.toUpperCase()) {
       case 'TICKET':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
         break;
       case 'CALL_BACK':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
         break;
       case 'PHONEORDER':
-        await pendingTasksProvider.changeCallingStatusForPhoneorder(newStatus, docId);
+        await pendingTasksProvider.changeCallingStatusForPhoneorder(newStatus, docId, remark: remark);
         break;
       case 'SERVICE_REQUEST':
-        await pendingTasksProvider.changeCallingStatusForServiceRequest(newStatus, docId, context);
+        await pendingTasksProvider.changeCallingStatusForServiceRequest(newStatus, docId, context, remark: remark);
         break;
       case 'OTHERCALL':
-        await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context);
+        await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context, remark: remark);
         break;
       case 'NEW_CUSTOMER':
-        await pendingTasksProvider.changeCallingStatusForNewCustomer(newStatus, docId, context);
+        await pendingTasksProvider.changeCallingStatusForNewCustomer(newStatus, docId, context, remark: remark);
         break;
       case 'SHIFT_LOCATION':
-        await pendingTasksProvider.changeCallingStatusForShiftLocation(newStatus, docId, context);
+        await pendingTasksProvider.changeCallingStatusForShiftLocation(newStatus, docId, context, remark: remark);
         break;
       case 'PRODUCT RETURN':
-        await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context);
+        await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context, remark: remark);
         break;
       case 'NEW_CONNECTION':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
         break;
       case 'EXISTING CUSTOMER':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
         break;
       case 'CANCELLED_ORDER':
       case 'CANCELLED':
-        await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId);
+        await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId, remark: remark);
         break;
       case 'RESCHEDULED_ORDER':
       case 'RESCHEDULED':
-        await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId);
+        await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId, remark: remark);
         break;
       case 'MARK VACATION':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
         break;
       default:
         print("Unknown call type: $callType");
@@ -764,7 +818,7 @@ notifyListeners();
   }
 
   // Build status change dialog
-  Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context,ActivityModel activity) {
+  Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context, ActivityModel activity, {Widget? child}) {
     // ✅ FIX: Always use the actual status from activity object, not the parameter
     // This ensures consistent status display across all views (All, Cancelled, Rescheduled)
     String actualStatus = (activity.calledStatus?.isNotEmpty == true) 
@@ -773,10 +827,11 @@ notifyListeners();
     
     print("buildStatusChangeDialog called with: status=$actualStatus (from activity), parameter=$currentStatus, docId=$docId, callType=$callType");
     return PopupMenuButton<String>(
+      child: child ?? buildStatusChip(actualStatus),
       onSelected: (newStatus) async {
         print("Status change selected: $newStatus");
         if (newStatus != actualStatus) {
-          await changeStatus(docId, newStatus, callType, context);
+          await _handleStatusSelection(newStatus, docId, callType, context, activity);
         }
       },
       itemBuilder: (context) {
@@ -883,7 +938,6 @@ notifyListeners();
 
         return items;
       },
-      child: buildStatusChip(actualStatus),
     );
   }
 

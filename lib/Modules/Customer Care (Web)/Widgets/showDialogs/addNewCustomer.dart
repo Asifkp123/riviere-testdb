@@ -135,7 +135,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
     final carePro = context.read<CustomerCareWebMainProvider>();
     final mobPro = context.read<MobileNumberProvider>();
-    final adminPro = context.read<AdminProvider>();
     final salesPro = context.read<SalesExecutiveProvider>();
 
     print('📍 [Step 1] Fetching regions...');
@@ -174,7 +173,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     await Future.wait([
       carePro.fetchBottlePriceCalculation("0"),
       carePro.fetchJobRolesForNewConnection(),
-      adminPro.getSuppliers(),
+      carePro.getSuppliers(),
     ]);
     print('✅ [Step 5] Bottle price, job roles & suppliers loaded');
 
@@ -226,9 +225,6 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
 
                     return InkWell(
                       onTap: () async {
-                        final adminProvider =
-                            Provider.of<AdminProvider>(context, listen: false);
-                        // final salesProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
                         rValue.toggleRegion(region.regionName, region.regionId);
                         setState(() {
                           _selectedRegion = region.regionName; // ✅ ADD THIS
@@ -241,10 +237,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                         List<String> regionRoutes = await rValue
                             .getRoutesByRegionCC(context, region.regionName);
                         rValue.fetchCoupons();
-                        rValue.updateProductPricesForRegion(
-                            region.regionName, adminProvider);
+                        rValue.updateProductPricesForRegion(region.regionName);
                         rValue.addDefaultFiveGallonBottle(
-                            region.regionName, adminProvider);
+                          region.regionName,
+                        );
                         salesProvider
                             .fetchPetBottlesAndAccessories(region.regionName);
                         rValue.getRoutesByRegionCCForRoute(
@@ -5115,15 +5111,11 @@ Widget _buildCategory(
 
               return InkWell(
                 onTap: () {
-                  final adminProvider =
-                      Provider.of<AdminProvider>(context, listen: false);
-
                   provider.addProductForCC(
                     item.productId,
                     item.productName,
                     title,
                     region,
-                    adminProvider,
                   );
 
                   provider.toggleDropdown();
@@ -5221,14 +5213,10 @@ Widget _buildCategoryForCoupon(
               return InkWell(
                 onTap: () {
                   print("hksjkd");
-                  final adminProvider =
-                      Provider.of<AdminProvider>(context, listen: false);
-
                   provider.addCoupenProductForCC(
                     item.couponId,
                     item.name,
                     "coupons",
-                    adminProvider,
                   );
 
                   provider.toggleDropdown();

@@ -17854,10 +17854,12 @@ selectedReportStaff = 'All';
         String couponId = productData['COUPON_ID'] ?? '';
         if (couponId.isNotEmpty) {
           int stock = productData['STOCK'] ?? 0;
-          selectedStaffCoupons.add({
-            'name': productData['NAME'] ?? 'Unknown',
-            'stock': stock,
-          });
+          if (stock > 0) {
+            selectedStaffCoupons.add({
+              'name': productData['NAME'] ?? 'Unknown',
+              'stock': stock,
+            });
+          }
         }
       }
 

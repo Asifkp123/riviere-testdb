@@ -180,9 +180,9 @@ Widget buildRegionSelector() {
                           .getRoutesByRegionCC(context, region.regionName);
                       rValue.fetchCoupons();
                       rValue.updateProductPricesForRegion(
-                          region.regionName, adminProvider);
+                          region.regionName, );
                       rValue.addDefaultFiveGallonBottle(
-                          region.regionName, adminProvider);
+                          region.regionName, );
                       salesProvider
                           .fetchPetBottlesAndAccessories(region.regionName);
                       rValue.getRoutesByRegionCCForRoute(
