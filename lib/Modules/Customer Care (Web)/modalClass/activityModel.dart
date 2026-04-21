@@ -256,7 +256,7 @@ class ActivityModel {
     this.completedBy,
     this.completedById,
     this.acknowledgmentStatus,
-  this.deliveryTime = '-',
+  this.deliveryTime,
   this.customerCareCompletionRemark,
 
   );
@@ -802,12 +802,12 @@ class ActivityModel {
       map["CREDIT_CUSTOMER"]?.toString() ?? "x-",
       completedBy,
       completedById,
-      acknowledgmentStatus: (map.containsKey("ACKNOWLEDGMENT_STATUS") &&
+      (map.containsKey("ACKNOWLEDGMENT_STATUS") &&
               map["ACKNOWLEDGMENT_STATUS"] != null)
           ? map["ACKNOWLEDGMENT_STATUS"].toString().trim().toUpperCase()
           : "PENDING",
-      deliveryTime: deliveryTime,
-      map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
+      deliveryTime,
+      map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
     );
   }
 

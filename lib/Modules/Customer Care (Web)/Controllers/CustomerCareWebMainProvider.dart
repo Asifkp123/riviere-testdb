@@ -11003,8 +11003,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CREDIT_CUSTOMER"]?.toString() ?? "-",
           completedBy,
           completedById,
-          acknowledgmentStatus: map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
-          deliveryTime: map["DELIVERY_TIME"]?.toString() ?? "-",
+           map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
+         map["DELIVERY_TIME"]?.toString() ?? "-",
           map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
         ));
 

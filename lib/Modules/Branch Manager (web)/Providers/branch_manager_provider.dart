@@ -1222,6 +1222,7 @@ class BranchManagerProvider extends ChangeNotifier {
           completedBy,
           completedById,
           map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
+          map["DELIVERY_TIME"]?.toString() ?? "-",
           map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
         ));
       } catch (e, stacktrace) {
