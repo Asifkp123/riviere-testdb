@@ -2097,6 +2097,10 @@ class TaskListItem extends StatelessWidget {
                       fontSize: 13,
                     ),
                   ),
+                  const SizedBox(width: 24),
+
+                  // Acknowledgment Status Badge
+                  _buildAcknowledgmentBadge(task.acknowledgmentStatus),
                 ],
               ),
             ],
@@ -2139,6 +2143,53 @@ class TaskListItem extends StatelessWidget {
               color: Colors.blue[700],
               fontSize: 12,
               fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAcknowledgmentBadge(String status) {
+    Color color;
+    String label;
+    IconData icon;
+
+    switch (status.toUpperCase()) {
+      case 'ACCEPTED':
+        color = Colors.green[600]!;
+        label = 'Accepted';
+        icon = Icons.check_circle_outline;
+        break;
+      case 'REJECTED':
+        color = Colors.red[600]!;
+        label = 'Rejected';
+        icon = Icons.cancel_outlined;
+        break;
+      default:
+        color = Colors.orange[600]!;
+        label = 'Pending';
+        icon = Icons.hourglass_empty;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: color),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: GoogleFonts.poppins(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
