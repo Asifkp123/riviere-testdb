@@ -388,6 +388,12 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../utils/api_urls.dart';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import '../../../utils/api_urls.dart';
+
 class SaleItem {
   final String billId;
   final String customerName;
@@ -462,6 +468,8 @@ class SaleItem {
     );
   }
 
+  // ── matchesQuery ഇനി USE ചെയ്യുന്നില്ല (backend filter ചെയ്യും)
+  // പക്ഷേ remove ചെയ്യുന്നില്ല — മറ്റൊരിടത്ത് use ആകുന്നുണ്ടെങ്കിൽ break ആകാതിരിക്കാൻ
   bool matchesQuery(String query) {
     if (query.isEmpty) return true;
     final bool routeMatch = routeNumber == query;
@@ -484,10 +492,8 @@ class DatabaseFunctionProviders with ChangeNotifier {
   bool _isFetchingMore = false;
   bool _hasMore = true;
 
-
   String? _lastDocId;
-  DocumentSnapshot? _lastSearchDoc;
-  bool _searchDone = false;
+  // ── REMOVED: _lastSearchDoc, _searchDone (Firestore direct search ഇല്ല)
   String _searchQuery = '';
   String? _activeSearchToken;
 
@@ -500,29 +506,16 @@ class DatabaseFunctionProviders with ChangeNotifier {
   bool get hasMore => _hasMore;
   bool get isSearchActive => _searchQuery.isNotEmpty;
 
-  Timestamp get _todayStart {
-    final now = DateTime.now();
-    return Timestamp.fromDate(DateTime(now.year, now.month, now.day, 0, 0, 0));
-  }
-
-  Timestamp get _todayEnd {
-    final now = DateTime.now();
-    return Timestamp.fromDate(DateTime(now.year, now.month, now.day, 23, 59, 59));
-  }
-
   // ================== FETCH INITIAL ==================
   Future<void> fetchInitial() async {
     _isLoading = true;
     _sales = [];
     _filteredSales = [];
     _lastDocId = null;
-    _lastSearchDoc = null;
-    _searchDone = false;
     _hasMore = true;
     _searchQuery = '';
     _activeSearchToken = null;
     notifyListeners();
-
 
     await _fetchNextBatchFromBackend();
 
@@ -536,22 +529,18 @@ class DatabaseFunctionProviders with ChangeNotifier {
     _isFetchingMore = true;
     notifyListeners();
 
-    if (isSearchActive) {
-      await _fetchNextSearchBatch(_activeSearchToken);
-    } else {
-      await _fetchNextBatchFromBackend();
-    }
+    // ── Search active ആണെങ്കിലും normal ആണെങ്കിലും
+    //    ഒരേ backend function — searchQuery param pass ചെയ്യും
+    await _fetchNextBatchFromBackend();
 
     _isFetchingMore = false;
     notifyListeners();
   }
 
-  // ================== BACKEND FETCH (Normal only) ==================
+  // ================== BACKEND FETCH (Normal + Search — ഒരേ function) ==================
   Future<void> _fetchNextBatchFromBackend() async {
     try {
       final url = Uri.parse("$backendUrl/api/fetch-sales-clearance");
-
-      // print("🚀 [FETCH] lastDocId: $_lastDocId");
 
       final response = await http.post(
         url,
@@ -559,12 +548,12 @@ class DatabaseFunctionProviders with ChangeNotifier {
         body: jsonEncode({
           "lastDocId": _lastDocId,
           "limit": _pageSize,
-          "searchQuery": "",
+          // ── KEY CHANGE: searchQuery ഇവിടെ pass ചെയ്യുന്നു
+          //    Search ഉണ്ടെങ്കിൽ backend filter ചെയ്യും
+          //    ഇല്ലെങ്കിൽ "" — full list
+          "searchQuery": _searchQuery,
         }),
       ).timeout(const Duration(seconds: 30));
-
-      // print("📡 [RESPONSE] Status: ${response.statusCode}");
-      // print("📡 [RESPONSE] Body: ${response.body}");
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -572,93 +561,63 @@ class DatabaseFunctionProviders with ChangeNotifier {
           final List<dynamic> list = data['sales'] ?? [];
           final newItems = list.map((e) => SaleItem.fromMap(e)).toList();
 
-          _sales.addAll(newItems);
-          _filteredSales = List.from(_sales);
+          // Search active ആണെങ്കിൽ _filteredSales-ലേക്ക് add ചെയ്യും
+          // Normal ആണെങ്കിൽ _sales-ലേക്കും _filteredSales-ലേക്കും
+          if (isSearchActive) {
+            _filteredSales.addAll(newItems);
+          } else {
+            _sales.addAll(newItems);
+            _filteredSales = List.from(_sales);
+          }
+
           _lastDocId = data['lastDocId'];
           _hasMore = data['hasMore'] ?? false;
-
-          // print("✅ [FETCH] Got ${newItems.length} items, hasMore: $_hasMore");
         }
       }
     } catch (e) {
-      print(" [FETCH ERROR] $e");
+      print("[FETCH ERROR] $e");
     }
   }
 
-  // ================== SEARCH (Old Firestore logic) ==================
+  // ================== SEARCH — ഇനി Backend വഴി ==================
   Future<void> search(String query) async {
     final trimmed = query.trim().toLowerCase();
     if (trimmed == _searchQuery) return;
+
     _searchQuery = trimmed;
 
+    // Search clear ചെയ്തു — normal list തിരികെ കൊണ്ടുവരൂ
     if (_searchQuery.isEmpty) {
       _activeSearchToken = null;
-      _filteredSales = List.from(_sales);
+      _filteredSales = List.from(_sales);  // already fetched data reuse ചെയ്യും
       _hasMore = true;
+      // ── NOTE: _lastDocId reset ചെയ്യുന്നില്ല
+      //    കാരണം normal scroll-ൽ where we left off അവിടെ നിന്ന് continue ആകണം
       notifyListeners();
       return;
     }
 
+    // Search start — token ഉണ്ടാക്കും (stale search cancel ചെയ്യാൻ)
     final token = DateTime.now().millisecondsSinceEpoch.toString();
     _activeSearchToken = token;
 
     _isSearching = true;
     _filteredSales = [];
-    _lastSearchDoc = null;
-    _searchDone = false;
+    _lastDocId = null;   // ── Search-ൽ pagination fresh start
     _hasMore = false;
     notifyListeners();
 
-    await _fetchNextSearchBatch(token);
+    // ── ഇനി Firestore directly call ഇല്ല — backend API call
+    await _fetchNextBatchFromBackend();
 
+    // Stale search ആണോ confirm ചെയ്യൂ
     if (_activeSearchToken != token) return;
+
     _isSearching = false;
     notifyListeners();
   }
 
-  // ================== SEARCH BATCH (Old Firestore logic) ==================
-  Future<void> _fetchNextSearchBatch(String? token) async {
-    if (_searchDone) return;
-
-    while (!_searchDone) {
-      if (_activeSearchToken != token) return;
-
-      Query searchQuery = _db
-          .collection('BILLS')
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: _todayStart)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: _todayEnd)
-          .orderBy('ADDED_BY_DATE', descending: true)
-          .limit(_pageSize);
-
-      if (_lastSearchDoc != null) {
-        searchQuery = searchQuery.startAfterDocument(_lastSearchDoc!);
-      }
-
-      final snap = await searchQuery.get();
-      if (snap.docs.length < _pageSize) _searchDone = true;
-      if (snap.docs.isNotEmpty) _lastSearchDoc = snap.docs.last;
-
-      _hasMore = !_searchDone;
-
-      final currentQuery = _searchQuery;
-      final matched = snap.docs
-          .map((doc) => SaleItem.fromFirestore(doc, 'BILLS'))
-          .where((s) => s.matchesQuery(currentQuery))
-          .toList();
-
-      if (matched.isNotEmpty) {
-        final existingIds = _filteredSales.map((e) => e.billId).toSet();
-        final unique = matched.where((s) => !existingIds.contains(s.billId)).toList();
-        _filteredSales.addAll(unique);
-        notifyListeners();
-        break;
-      }
-
-      if (_searchDone) break;
-    }
-  }
-
-  // ================== DELETE (Old Firestore logic) ==================
+  // ================== DELETE — logic change ഇല്ല ==================
   Future<void> deleteSale(SaleItem item) async {
     // STEP 1: BILLS
     final billRef = _db.collection('BILLS').doc(item.billId);
