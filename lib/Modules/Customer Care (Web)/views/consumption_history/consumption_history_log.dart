@@ -467,7 +467,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                     print("Using fiveGallonBottle map: ${activity.fiveGallonBottle}");
                                                     
                                                     // Check for DEPOSIT
-                                                    if (activity.fiveGallonBottle!.containsKey('DEPOSIT') && 
+                                                    if (activity.fiveGallonBottle!.containsKey('DEPOSIT') &&
                                                         (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']!.toString() ?? '0') ?? 0) > 0) {
                                                       filledFiveGallonDeposit = {
                                                         'name': 'Five Gallon (Deposit)',

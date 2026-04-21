@@ -78,7 +78,6 @@ class appbarWithblue extends StatelessWidget {
                 :
                 SizedBox(height: height / 20,),
 
-
                 Row(
                   children: [
                     InkWell(
