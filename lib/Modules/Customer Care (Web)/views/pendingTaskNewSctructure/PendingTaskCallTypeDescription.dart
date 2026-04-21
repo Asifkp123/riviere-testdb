@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../../../Constants/myColors.dart';
 import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../Controllers/pendingTasksProvider.dart';
@@ -372,13 +373,17 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Customer Message',
-                    style: GoogleFonts.poppins(
-                      color:black5454,
-                      fontWeight: FontWeight.w400,
-                      fontSize: 14,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        'Customer Message',
+                        style: GoogleFonts.poppins(
+                          color:black5454,
+                          fontWeight: FontWeight.w400,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -2062,6 +2067,7 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
   }
 
   // Helper method to safely get string values
+
   String _getSafeString(dynamic value) {
     if (value == null) return 'N/A';
     if (value is String) return value.isNotEmpty ? value : 'N/A';

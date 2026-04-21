@@ -4586,7 +4586,6 @@ finish(context);
 // asdasd
     if (newStatus == "Attending") {
       // Set fields when status is Attending
-
       ticketData["ATTENDED_BY"] = calledBYName;
       ticketData["ATTENDED_DATE"] = dateFormatter.format(now);
       ticketData["ATTENDED_BY_ID"] = calledByID;
@@ -4614,7 +4613,8 @@ finish(context);
       tempCalledTime = timeFormatter.format(DateTime.now().toLocal());
       tempCalledComplaintBrief = cancelledAlertCT.text;
       tempAttendingBy = "";
-    } else {
+    }
+    else {
       // Clear fields when status is Pending
       ticketData["ATTENDED_BY"] = FieldValue.delete();
       ticketData["ATTENDED_DATE"] = FieldValue.delete();
@@ -4637,7 +4637,6 @@ finish(context);
       tempCalledComplaintBrief = "";
       tempAttendingBy = "";
     }
-
     // Update local state first
     final taskIndex = pendingTaskList.indexWhere((task) => task.id == docId);
     if (taskIndex != -1) {
@@ -4649,7 +4648,7 @@ finish(context);
       pendingTaskList[taskIndex].complaintBrief = tempCalledComplaintBrief;
       pendingTaskList[taskIndex].attentingBy = tempAttendingBy ?? "";
       if (newStatus == "Completed") {
-        pendingTaskList[taskIndex].completedBy = calledBYName;
+      pendingTaskList[taskIndex].completedBy = calledBYName;
         pendingTaskList[taskIndex].completedById = calledByID;
       } else if (newStatus == "Pending") {
         pendingTaskList[taskIndex].completedBy = "";
