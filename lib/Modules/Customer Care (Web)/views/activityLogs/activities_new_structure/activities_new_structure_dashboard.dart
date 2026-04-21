@@ -48,8 +48,26 @@ class ActivitiesNewStructure extends StatelessWidget {
   }
 }
 
-class ActivitiesNewStructureDashboard extends StatelessWidget {
+class ActivitiesNewStructureDashboard extends StatefulWidget {
   const ActivitiesNewStructureDashboard({super.key});
+
+  @override
+  State<ActivitiesNewStructureDashboard> createState() =>
+      _ActivitiesNewStructureDashboardState();
+}
+
+class _ActivitiesNewStructureDashboardState
+    extends State<ActivitiesNewStructureDashboard> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final carePro =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      carePro.fetchActivityRegions();
+      carePro.fetchInitalActivities("ALL");
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

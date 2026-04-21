@@ -93,12 +93,12 @@ class CustomerMessageEditor {
                             setDialogState(() => isLoading = true);
                             try {
                               String newMessage = _editController.text.trim();
-                              print("wevrbwrkbtjn2irgt"+log.id);
+
+                              print("doc id "+log.id);
                               
                               // Use Provider to handle the update
                               final provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
                               await provider.updateCustomerMessage(log, newMessage);
-
                               if (context.mounted) {
                                 showSuccessSnackbar(context, "Message updated successfully");
                                 Navigator.pop(dialogContext);
