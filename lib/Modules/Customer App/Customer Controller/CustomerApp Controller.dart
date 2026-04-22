@@ -3000,13 +3000,12 @@ class CustomerProvider extends ChangeNotifier {
         'IMAGE': productImage,
       };
     }
+    String newCode = loginUserId!.replaceFirst("CT", "");
+    String docId = "EN${newCode}";
+    // String docId = "EN${DateTime.now().millisecondsSinceEpoch}";
 
-    String docId = "EN${DateTime.now().millisecondsSinceEpoch}";
-    print(docId);
-    print("docId");
     // if(fromWhere=="NEW"){
     enquiryId = docId;
-    String newCode = docId.replaceFirst("EN", "");
     customerId = loginUserId!;
     // }
 
@@ -3031,6 +3030,12 @@ class CustomerProvider extends ChangeNotifier {
     orderMap["CUSTOMER_ID"] = customerId;
     orderMap["ORDER_TYPE"] = 'ENQUIRY';
     orderMap["ORDER_STATUS"] = 'PENDING';
+
+    enquiryMap["ACKNOWLEDGMENT_STATUS"] = 'PENDING';
+    enquiryMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+    enquiryMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
+    enquiryMap["ASSIGNED_REGION_ID"] = '';
+    enquiryMap["ASSIGNED_STAFF_ID"] = [];
 
     enquiryMap["CUSTOMER_TAX_CATEGORY"] = 'INCLUDING';
 
@@ -3568,6 +3573,35 @@ class CustomerProvider extends ChangeNotifier {
     return false;
   }
 
+
+  int totalInHandCoupons = 0;
+
+  Future<void> fetchTotalStock() async {
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String customerId = prefs.getString('customerId') ?? '';
+
+    final QuerySnapshot couponsSnapshot = await db
+        .collection('CUSTOMERS')
+        .doc(customerId)
+        .collection('COUPONS')
+        .get();
+
+    int sum = 0;
+
+    for (var doc in couponsSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final stock = data['CURRENT_STOCK'];
+
+      if (stock != null && stock is num) {
+        sum += stock.toInt();
+      }
+    }
+
+    totalInHandCoupons = sum;
+    debugPrint('Total Stock: $totalInHandCoupons');
+    notifyListeners();
+  }
 
 
 }

@@ -1165,7 +1165,7 @@ class TopHeader extends StatelessWidget {
                       carePro
                           .fetchInitalActivitySearch(carePro.selectedCategory);
 
-                        carePro.fetchAllActivitiesCount();
+                      carePro.fetchAllActivitiesCount();
                     },
                     child: Container(
                       width: 80,
@@ -1377,35 +1377,36 @@ class StatusSummaryBar extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if(selectedCategory == 'All')
-                Container(
-                  height: height / 16.5,
-                  width: width / 5,
-                  decoration: BoxDecoration(
-                      color: blueF3FF, borderRadius: BorderRadius.circular(8)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Center(
-                            child: Text_Widget(
-                              text: "On Vacation",
-                              fontSize: width / 100,
-                              fontweight: FontWeight.w500,
-                            )),
-                        sizedBoxWT30,
-                        Text_Widget(
-                          text: counts['onVacation'].toString(),
-                          fontSize: width / 98,
-                          fontweight: FontWeight.w700,
-                          color: blue3F9D,
-                        ),
-                      ],
+                if (selectedCategory == 'All')
+                  Container(
+                    height: height / 16.5,
+                    width: width / 5,
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(5),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Center(
+                              child: Text_Widget(
+                            text: "On Vacation",
+                            fontSize: width / 100,
+                            fontweight: FontWeight.w500,
+                          )),
+                          sizedBoxWT30,
+                          Text_Widget(
+                            text: counts['onVacation'].toString(),
+                            fontSize: width / 98,
+                            fontweight: FontWeight.w700,
+                            color: blue3F9D,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 sizedBoxWT5,
                 // Completed/Resolved/Delivered Container
                 Container(
@@ -1437,7 +1438,8 @@ class StatusSummaryBar extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT5,
-                (selectedCategory == 'Tickets Raised'|| selectedCategory == 'All')
+                (selectedCategory == 'Tickets Raised' ||
+                        selectedCategory == 'All')
                     ? Container(
                         height: height / 16.5,
                         width: width / 5,
@@ -1476,7 +1478,8 @@ class StatusSummaryBar extends StatelessWidget {
                     height: height / 16.5,
                     width: width / 6,
                     decoration: BoxDecoration(
-                        color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)),
                     child: Padding(
                       padding: const EdgeInsets.all(5),
                       child: Row(
@@ -1539,7 +1542,8 @@ class StatusSummaryBar extends StatelessWidget {
                     height: height / 16.5,
                     width: width / 6,
                     decoration: BoxDecoration(
-                        color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)),
                     child: Padding(
                       padding: const EdgeInsets.all(5),
                       child: Row(
@@ -1571,7 +1575,8 @@ class StatusSummaryBar extends StatelessWidget {
                     height: height / 16.5,
                     width: width / 6,
                     decoration: BoxDecoration(
-                        color: blueF3FF, borderRadius: BorderRadius.circular(8)),
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8)),
                     child: Padding(
                       padding: const EdgeInsets.all(5),
                       child: Row(
@@ -1603,8 +1608,9 @@ class StatusSummaryBar extends StatelessWidget {
                     return InkWell(
                       onTap: () {
                         print("Downloading...");
-                        pendingProvider.exportActivityReportToExcelForActivities(
-                            provider.selectedCategory, context);
+                        pendingProvider
+                            .exportActivityReportToExcelForActivities(
+                                provider.selectedCategory, context);
                       },
                       child: Container(
                         height: height / 16.5,
@@ -1664,7 +1670,7 @@ class StatusSummaryBar extends StatelessWidget {
           'completed': provider.allActivities_ResolvedCount,
           'completedLabel': 'Resolved',
           'attending': provider.allActivities_ActiveCount,
-          'showAttending': true,                            // NEW CUSTOMER ACTIVE
+          'showAttending': true, // NEW CUSTOMER ACTIVE
           'pending': provider.allActivities_PendingCount,
           'requested': provider.allActivities_RequestedCount,
           'rescheduled': provider.allActivities_RescheduledCount,
@@ -1972,7 +1978,7 @@ class TaskListItem extends StatelessWidget {
     switch (callType.toUpperCase()) {
       case 'ALL':
         return 'assets/icons/all.png';
-        case 'PHONEORDER':
+      case 'PHONEORDER':
         return 'assets/icons/phoneoRDERbLACKcOLOR.png';
       case 'TICKET':
         return 'assets/icons/ticketRaisedWhite.png';
@@ -2162,9 +2168,11 @@ class TaskListItem extends StatelessWidget {
                   // Acknowledgment Status Badge
                   _buildAcknowledgmentBadge(task.acknowledgmentStatus),
 
-                  if (task.deliveryTime != "-" && task.deliveryTime.isNotEmpty) ...[
+                  if (task.deliveryTime != "-" &&
+                      task.deliveryTime.isNotEmpty) ...[
                     const SizedBox(width: 24),
-                    Icon(Icons.access_time_outlined, size: 16, color: Colors.grey[600]),
+                    Icon(Icons.access_time_outlined,
+                        size: 16, color: Colors.grey[600]),
                     const SizedBox(width: 4),
                     Text(
                       task.deliveryTime,
@@ -2189,21 +2197,23 @@ class TaskListItem extends StatelessWidget {
         const SizedBox(width: 12),
 
         // Status Display (changeable)
-        Consumer<PendingTaskProviderNew>(
-          builder: (context, pendingProNew, child) {
-            // Get current internal status for the dialog
-            String currentStatus = task.calledStatus ?? "";
-            
-            return pendingProNew.buildStatusChangeDialog(
-              currentStatus, 
-              task.id, 
-              task.callType, 
-              context, 
-              task,
-              child: _buildStatusDisplay(task)
-            );
-          },
-        ),
+        // Consumer<PendingTaskProviderNew>(
+        //   builder: (context, pendingProNew, child) {
+        //     // Get current internal status for the dialog
+        //     String currentStatus = task.calledStatus ?? "";
+        //     ///
+        //     return pendingProNew.buildStatusChangeDialog(
+        //       currentStatus,
+        //       task.id,
+        //       task.callType,
+        //       context,
+        //       task,
+        //       child: _buildStatusDisplay(task)
+        //     );
+        //   },
+        // ),
+        // Status Display (not changeable)
+        _buildStatusDisplay(task),
       ],
     );
   }
@@ -2239,7 +2249,6 @@ class TaskListItem extends StatelessWidget {
   }
 
   Widget _buildAcknowledgmentBadge(String status) {
-
     Color color;
     String label;
     IconData icon;
@@ -2597,7 +2606,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-
                                     Row(
                                       children: [
                                         Image.asset(
@@ -2647,21 +2655,23 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 10),
-                            Consumer<PendingTaskProviderNew>(
-                              builder: (context, pendingProNew, child) {
-                                // Get current internal status for the dialog
-                                String currentStatus = task.calledStatus ?? "";
-                                
-                                return pendingProNew.buildStatusChangeDialog(
-                                  currentStatus, 
-                                  task.id, 
-                                  task.callType, 
-                                  context, 
-                                  task,
-                                  child: _buildStatusDisplay(task)
-                                );
-                              },
-                            ),
+                            // Consumer<PendingTaskProviderNew>(
+                            //   builder: (context, pendingProNew, child) {
+                            //     // Get current internal status for the dialog
+                            //     String currentStatus = task.calledStatus ?? "";
+                            //
+                            //     return pendingProNew.buildStatusChangeDialog(
+                            //       currentStatus,
+                            //       task.id,
+                            //       task.callType,
+                            //       context,
+                            //       task,
+                            //       child: _buildStatusDisplay(task)
+                            //     );
+                            //   },
+                            // ),
+                            _buildStatusDisplay(task),
+
                           ],
                         ),
                       ),
@@ -2729,7 +2739,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _buildCustomerMessageCard(selectedActivity, context),
+                            _buildCustomerMessageCard(
+                                selectedActivity, context),
                             const SizedBox(height: 16),
 
                             // Call Type Specific Details Section
@@ -2754,7 +2765,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerMessageCard(ActivityModel activity, BuildContext context) {
+  Widget _buildCustomerMessageCard(
+      ActivityModel activity, BuildContext context) {
     IconData icon;
     Color iconColor;
     String? assetIcon;
@@ -2871,7 +2883,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                     ),
                     if (activity.acknowledgmentStatus != 'ACCEPTED')
                       IconButton(
-                        onPressed: () => CustomerMessageEditor.showEditDialog(context, activity),
+                        onPressed: () => CustomerMessageEditor.showEditDialog(
+                            context, activity),
                         icon: const Icon(Icons.edit, size: 18, color: blue3F9D),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
@@ -3300,7 +3313,9 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       // activity.cancellationReason == '' || activity.cancellationReason.isEmpty
                       //     ? const SizedBox()
                       //     :
-                      _buildDetailItem('Cancellation Reason', activity.cancellationReason),                    ],
+                      _buildDetailItem(
+                          'Cancellation Reason', activity.cancellationReason),
+                    ],
                   ),
                 ),
               ),

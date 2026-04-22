@@ -214,7 +214,7 @@ class ActivityLogsTicketRisedScreen extends StatelessWidget {
                                                     width,
                                                     height,
                                                   ),
-                                                                                                tableCellText(activity.assignedTo, width, height),
+                                                      tableCellText(activity.assignedTo, width, height),
                                                   tableCellText(activity.customerMessage, width, height),
                                                   TableCell(
                                                     child: Container(

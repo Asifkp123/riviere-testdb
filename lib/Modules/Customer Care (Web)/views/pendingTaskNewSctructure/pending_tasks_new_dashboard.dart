@@ -281,8 +281,8 @@ class LeftSidebar extends StatelessWidget {
                       return _buildMenuItem(
                         icon: "assets/icons/pendingTaskSupport.png",
                         title: 'Assigned to Call Centre',
-                        count:0,
-                            // pendingTasksProvider.totalAssignToCallCenterCount,
+                        count: 0,
+                        // pendingTasksProvider.totalAssignToCallCenterCount,
                         isSelected: provider.selectedCategory ==
                             'Assigned to Call Centre',
                         // onTap: () async => await provider.selectCategory('Assigned to Call Centre', context),
@@ -1252,7 +1252,7 @@ class TopHeader extends StatelessWidget {
                                                 : Colors.black),
                                         onChanged: (value) {
                                           value10.selectMonth(value);
-                                           value10.monthClear();
+                                          value10.monthClear();
                                         },
                                         buttonStyleData: ButtonStyleData(
                                             height: height / 5,

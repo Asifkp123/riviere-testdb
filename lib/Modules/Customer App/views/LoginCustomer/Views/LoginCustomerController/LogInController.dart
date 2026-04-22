@@ -239,10 +239,7 @@ LoginProvider(){
 
     try {
       // Generate a unique customer ID
-      String customerId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String customerId = 'CT${DateTime.now().millisecondsSinceEpoch.toString()}';
 
       // Create customer data map
       Map<String, dynamic> customerMap = {
@@ -1083,6 +1080,7 @@ LoginProvider(){
               custPro.fetchWaterPriceByRegion();
               custPro.fetchAllCartProducts();
               await custPro.fetchFiveGallon();
+              custPro.fetchTotalStock();
               custPro.fetchCartProducts();
               custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
               if(custPro.isFromToSubscribe == true) {

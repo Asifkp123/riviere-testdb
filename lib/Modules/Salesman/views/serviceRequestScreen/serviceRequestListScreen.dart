@@ -468,6 +468,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               customerId: customerDetailsModel
                                                   .customerId,
                                               logId: 'ENQUIRY',
+                                              isFromCustReq: true,
                                             ),
                                             context,
                                           );
@@ -530,6 +531,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               userJobRole: 'Sales Executive',
                                               taskId: taskId,
                                               isFromTask: true,
+                                              isFromCustReq: false,
                                               customerId: customerDetailsModel
                                                   .customerId,
                                               logId: myTicketModelSm.docId,

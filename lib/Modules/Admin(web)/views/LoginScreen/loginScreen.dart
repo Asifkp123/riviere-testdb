@@ -169,8 +169,8 @@ class _LoginForm extends StatelessWidget {
   }) {
     return SizedBox(
       height: 45,
-      child: Consumer2<LoginProvider,AdminProvider>(
-        builder: (context6,v,value,child) {
+      child: Consumer<LoginProvider>(
+        builder: (context6,v,child) {
           return TextFormField(
             controller: controller,
             keyboardType: keyboardType,
