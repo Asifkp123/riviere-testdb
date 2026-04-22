@@ -1069,7 +1069,7 @@ class TopHeader extends StatelessWidget {
                           iconSize: 20,
                         );
                       },
-                    );
+                    ),
                               const SizedBox(width: 5),
                               // carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
                               carePro.selectedCategory == "Tickets Raised"
