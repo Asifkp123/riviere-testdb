@@ -3198,7 +3198,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["FOLLOW_UP_DATE_MILLIS"] =
             enquiryFollowUpDate.millisecondsSinceEpoch;
         customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+        customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
         customerMap["NEW_REGISTERED"] = "FALSE";
+        customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
         customerMap["RECENTLY_ADDED"] = "YES";
         print("🟢 [28] REGION => $region ($regionId)");
 
@@ -3271,6 +3273,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           addMap["SECTION"] = enquiryCustomerBuildingSectionCt.text;
           addMap["LOCATION"] = enquiryCustomerLocationCt.text;
           addMap["REGION"] = region;
+          addMap["NEW_REGISTERED"] = "FALSE";
+          addMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
           addMap["REGION_ID"] = regionId;
           addMap["ROUTE_NUMBER"] = route;
           addMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
@@ -3737,6 +3742,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["ENQUIRY_DATE"] = now;
       customerMap["CUSTOMER_STATUS"] = "ACTIVE";
       customerMap["NEW_REGISTERED"] = "FALSE";
+      customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
       customerMap["CUSTOMER_ID"] = customerId;
       customerMap["ADDED_DATE"] = DateTime.now();
       customerMap["ADDED_BY_ID"] = ""; //its not show in referrals
@@ -4770,6 +4776,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
         data["NEW_REGISTERED"] = "FALSE";
+        data["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
         data["LAST_SERVICE_DATE"] = DateTime.now();
         data["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
         data["DSR_BOTTLES"] = depositQuantity + facilityQuantity;
@@ -4833,6 +4841,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["ENQUIRY_STATUS"] = "SALE";
     enquiryMap["CUSTOMER_STATUS"] = "ACTIVE";
     enquiryMap["NEW_REGISTERED"] = "FALSE";
+    enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
     enquiryMap["RECENTLY_ADDED"] = "YES";
     enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
 
