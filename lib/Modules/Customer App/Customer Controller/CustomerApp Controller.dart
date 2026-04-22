@@ -1602,8 +1602,7 @@ class CustomerProvider extends ChangeNotifier {
     String productImage = "";
 
     for (var doc in billQuerySnapshot.docs) {
-      print(doc.id);
-      print("sdhbggh");
+
       final map = Map<String, dynamic>.from(doc.data());
       final agreementType = (map["AGREEMENT_TYPE"] ?? "").toString();
       final existingCustomer = (map["EXISTING_CUSTOMER"] ?? "").toString();
