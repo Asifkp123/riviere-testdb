@@ -3568,5 +3568,34 @@ class CustomerProvider extends ChangeNotifier {
   }
 
 
+  int totalInHandCoupons = 0;
+
+  Future<void> fetchTotalStock() async {
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    String customerId = prefs.getString('customerId') ?? '';
+
+    final QuerySnapshot couponsSnapshot = await db
+        .collection('CUSTOMERS')
+        .doc(customerId)
+        .collection('COUPONS')
+        .get();
+
+    int sum = 0;
+
+    for (var doc in couponsSnapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final stock = data['CURRENT_STOCK'];
+
+      if (stock != null && stock is num) {
+        sum += stock.toInt();
+      }
+    }
+
+    totalInHandCoupons = sum;
+    debugPrint('Total Stock: $totalInHandCoupons');
+    notifyListeners();
+  }
+
 
 }
