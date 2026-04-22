@@ -23,6 +23,7 @@ import '../../../Controllers/pendingTasksProvider.dart';
 import '../../../Widgets/appbarWidget/navigation_row_widget.dart';
 import '../../../Widgets/paginationForCustomerCare/paginationForCustomerCare.dart';
 import '../../../modalClass/activityModel.dart';
+import '../../../Widgets/customer_message_editor.dart';
 import '../../HomeScreen_CustomerCare.dart';
 
 // Main Pending Tasks Dashboard
@@ -40,6 +41,8 @@ class ActivitiesNewStructure extends StatelessWidget {
         ChangeNotifierProvider.value(
             value: Provider.of<PendingTasksProvider>(context, listen: false)),
         ChangeNotifierProvider.value(
+            value: Provider.of<PendingTaskProviderNew>(context, listen: false)),
+        ChangeNotifierProvider.value(
             value: Provider.of<MainProvider>(context, listen: false)),
       ],
       child: const ActivitiesNewStructureDashboard(),
@@ -47,8 +50,26 @@ class ActivitiesNewStructure extends StatelessWidget {
   }
 }
 
-class ActivitiesNewStructureDashboard extends StatelessWidget {
+class ActivitiesNewStructureDashboard extends StatefulWidget {
   const ActivitiesNewStructureDashboard({super.key});
+
+  @override
+  State<ActivitiesNewStructureDashboard> createState() =>
+      _ActivitiesNewStructureDashboardState();
+}
+
+class _ActivitiesNewStructureDashboardState
+    extends State<ActivitiesNewStructureDashboard> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final carePro =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      carePro.fetchActivityRegions();
+      carePro.fetchInitalActivities("ALL");
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1986,7 +2007,6 @@ class TaskListItem extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-
         // Task Content
         Expanded(
           child: Column(
@@ -2101,6 +2121,20 @@ class TaskListItem extends StatelessWidget {
 
                   // Acknowledgment Status Badge
                   _buildAcknowledgmentBadge(task.acknowledgmentStatus),
+
+                  if (task.deliveryTime != "-" && task.deliveryTime.isNotEmpty) ...[
+                    const SizedBox(width: 24),
+                    Icon(Icons.access_time_outlined, size: 16, color: Colors.grey[600]),
+                    const SizedBox(width: 4),
+                    Text(
+                      task.deliveryTime,
+                      style: GoogleFonts.poppins(
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w400,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ],
@@ -2114,8 +2148,22 @@ class TaskListItem extends StatelessWidget {
 
         const SizedBox(width: 12),
 
-        // Status Display (not changeable)
-        _buildStatusDisplay(task),
+        // Status Display (changeable)
+        Consumer<PendingTaskProviderNew>(
+          builder: (context, pendingProNew, child) {
+            // Get current internal status for the dialog
+            String currentStatus = task.calledStatus ?? "";
+            
+            return pendingProNew.buildStatusChangeDialog(
+              currentStatus, 
+              task.id, 
+              task.callType, 
+              context, 
+              task,
+              child: _buildStatusDisplay(task)
+            );
+          },
+        ),
       ],
     );
   }
@@ -2151,14 +2199,18 @@ class TaskListItem extends StatelessWidget {
   }
 
   Widget _buildAcknowledgmentBadge(String status) {
+
     Color color;
     String label;
     IconData icon;
+    print(status);
+    print("status123");
 
     switch (status.toUpperCase()) {
+      // case 'ACCEPTED':
       case 'ACCEPTED':
         color = Colors.green[600]!;
-        label = 'Accepted';
+        label = status.toUpperCase() == 'ACCEPTED' ? 'Accepted' : 'ACCEPTED';
         icon = Icons.check_circle_outline;
         break;
       case 'REJECTED':
@@ -2555,7 +2607,21 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                               ],
                             ),
                             const SizedBox(height: 10),
-                            _buildStatusDisplay(task),
+                            Consumer<PendingTaskProviderNew>(
+                              builder: (context, pendingProNew, child) {
+                                // Get current internal status for the dialog
+                                String currentStatus = task.calledStatus ?? "";
+                                
+                                return pendingProNew.buildStatusChangeDialog(
+                                  currentStatus, 
+                                  task.id, 
+                                  task.callType, 
+                                  context, 
+                                  task,
+                                  child: _buildStatusDisplay(task)
+                                );
+                              },
+                            ),
                           ],
                         ),
                       ),
@@ -2623,8 +2689,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Customer Message Section
-                            _buildCustomerMessageCard(selectedActivity),
+                            _buildCustomerMessageCard(selectedActivity, context),
                             const SizedBox(height: 16),
 
                             // Call Type Specific Details Section
@@ -2649,7 +2714,7 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
     );
   }
 
-  Widget _buildCustomerMessageCard(ActivityModel activity) {
+  Widget _buildCustomerMessageCard(ActivityModel activity, BuildContext context) {
     IconData icon;
     Color iconColor;
     String? assetIcon;
@@ -2749,15 +2814,30 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  activity.customerMessage.isNotEmpty
-                      ? activity.customerMessage
-                      : "No message provided",
-                  style: GoogleFonts.poppins(
-                    color: black1111,
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        activity.customerMessage.isNotEmpty
+                            ? activity.customerMessage
+                            : "No message provided",
+                        style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontWeight: FontWeight.w500,
+                          fontSize: 14,
+                        ),
+                      ),
+                    ),
+                    if (activity.acknowledgmentStatus != 'ACCEPTED')
+                      IconButton(
+                        onPressed: () => CustomerMessageEditor.showEditDialog(context, activity),
+                        icon: const Icon(Icons.edit, size: 18, color: blue3F9D),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        tooltip: "Edit Message",
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -3151,6 +3231,8 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                       _buildDetailItem('Delivery Date',
                           _formatDeliveryDate(activity.phoneOrderDeliveryDate)),
                       const SizedBox(height: 16),
+                      _buildDetailItem('Delivery Time', activity.deliveryTime),
+                      const SizedBox(height: 16),
                       _buildDetailItem(
                           'Urgent Order', activity.urgentOrder ? 'Yes' : 'No'),
                       const SizedBox(height: 16),
@@ -3174,7 +3256,11 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                               'Assigned to', activity.assignedStaffName)
                           : _buildDetailItem(
                               'Assigned to', activity.assignedRoute),
-                    ],
+                      const SizedBox(height: 16),
+                      // activity.cancellationReason == '' || activity.cancellationReason.isEmpty
+                      //     ? const SizedBox()
+                      //     :
+                      _buildDetailItem('Cancellation Reason', activity.cancellationReason),                    ],
                   ),
                 ),
               ),

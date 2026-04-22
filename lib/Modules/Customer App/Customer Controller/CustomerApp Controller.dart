@@ -3000,13 +3000,12 @@ class CustomerProvider extends ChangeNotifier {
         'IMAGE': productImage,
       };
     }
+    String newCode = loginUserId!.replaceFirst("CT", "");
+    String docId = "EN${newCode}";
+    // String docId = "EN${DateTime.now().millisecondsSinceEpoch}";
 
-    String docId = "EN${DateTime.now().millisecondsSinceEpoch}";
-    print(docId);
-    print("docId");
     // if(fromWhere=="NEW"){
     enquiryId = docId;
-    String newCode = docId.replaceFirst("EN", "");
     customerId = loginUserId!;
     // }
 

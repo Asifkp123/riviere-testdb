@@ -1498,6 +1498,70 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  // Supplier related methods
+  Future<void> getSuppliers() async {
+    try {
+      final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
+
+      if (_suppliersList.isNotEmpty) return;
+      _suppliersList.clear();
+
+      _suppliersList = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+
+        return SupplierModel(
+          doc.id,
+          data['SUPPLIER_NAME'] ?? '',
+        );
+      }).toList();
+    } catch (e) {
+      print('Error fetching suppliers: $e');
+      _suppliersList = [];
+    }
+    notifyListeners();
+  }
+
+  List<String> getSupplierNames() {
+    return _suppliersList
+        .map((supplier) =>
+            supplier.SupplierName.trim()) // remove leading/trailing spaces
+        .where((name) => name.isNotEmpty) // filter out empty names
+        .toList();
+  }
+
+  Future<void> fetchSuppliers(String region) async {
+    print("Fetching suppliers for region: $region");
+    try {
+      filteredCurrentSupplierList.clear();
+      currentSupplierList.clear();
+
+      final QuerySnapshot querySnapshot =
+          await db.collection("SUPPLIERS").get();
+      if (querySnapshot.docs.isNotEmpty) {
+        currentSupplierList = querySnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return SupplierModel(
+            data["SUPPLIER_ID"] ?? "",
+            data["SUPPLIER_NAME"] ?? "",
+          );
+        }).toList();
+
+        // filter out empty or whitespace-only names
+        filteredCurrentSupplierList = currentSupplierList
+            .where((supplier) => supplier.SupplierName.trim().isNotEmpty)
+            .toList();
+        print("Suppliers count: ${filteredCurrentSupplierList.length}");
+        supplierNamesList = filteredCurrentSupplierList
+            .map((supplier) => supplier.SupplierName.trim().toLowerCase())
+            .toSet()
+            .toList();
+        notifyListeners();
+      }
+    } catch (error) {
+      print("Error fetching suppliers: $error");
+    }
+  }
+
   String _selectedRoute = '';
 
   // String get selectedRoute => _selectedRoute;
@@ -1559,6 +1623,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   TextEditingController customerfocController = TextEditingController();
   TextEditingController buildingLocationController = TextEditingController();
   TextEditingController currentSupplierController = TextEditingController();
+
+  // Supplier related variables
+  List<SupplierModel> _suppliersList = [];
+  List<SupplierModel> currentSupplierList = [];
+  List<SupplierModel> filteredCurrentSupplierList = [];
+  List<String> supplierNamesList = [];
+
   TextEditingController mobileNumberController = TextEditingController();
   TextEditingController whatsAppNumberController = TextEditingController();
   TextEditingController streetNameController = TextEditingController();
@@ -2634,7 +2705,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   }
 
   void addProductForCC(String productId, String productName, String category,
-      String region, AdminProvider adminProvider) {
+      String region) {
     // Find the selected product from the appropriate list
     NewProduct? selectedProduct;
     switch (category.toLowerCase()) {
@@ -2759,7 +2830,6 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String productId,
       String productName,
       String category,
-      AdminProvider adminProvider,
       ) {
     final selectedProduct = couponsListNewForPhoneOrder.firstWhere(
           (coupon) => coupon.couponId == productId,
@@ -2840,8 +2910,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     return selectedProductsForCC.any((item) => item.productID == productId);
   }
 
-  void updateProductPricesForRegion(
-      String newRegion, AdminProvider adminProvider) async {
+  void updateProductPricesForRegion(String newRegion) async {
     // Update prices for all products in selectedProductsForCC
     for (int i = 0; i < selectedProductsForCC.length; i++) {
       SelectedProduct product = selectedProductsForCC[i];
@@ -3018,8 +3087,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     print('Updated prices for all products for region: $newRegion');
   }
 
-  void addDefaultFiveGallonBottle(
-      String region, AdminProvider adminProvider) async {
+  void addDefaultFiveGallonBottle(String region) async {
     // First, check if a five gallon bottle is already in the list
     int existingBottleIndex = selectedProductsForCC.indexWhere((product) =>
     product.productCategory.toLowerCase() == 'five gallon bottle');
@@ -7554,7 +7622,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         querySnapshot = await db
             .collection("CUSTOMERS")
-            .where("CUSTOMER_ID", isEqualTo: phoneNumber)
+            .where("CUSTOMER_ID", isEqualTo: phoneNumber.toUpperCase())
             .get();
 
         print("here11111111");
@@ -7586,7 +7654,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         querySnapshot = await db
             .collection("CUSTOMERS")
-            .where("CUSTOMER_CODE", isEqualTo: phoneNumber)
+            .where("CUSTOMER_CODE", isEqualTo: phoneNumber.toUpperCase())
             .get();
 
         print("here11111111");
@@ -10935,6 +11003,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           map["CREDIT_CUSTOMER"]?.toString() ?? "-",
           completedBy,
           completedById,
+           map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
+         map["DELIVERY_TIME"]?.toString() ?? "-",
+          map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
         ));
 
       } catch (e, stacktrace) {
@@ -19032,259 +19103,404 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> getAllProducts(String? religion, String? customerPrice) async {
+  //   print("🔵 ========== getAllProducts START ==========");
+  //   print(
+  //       "🔵 Parameters - religion: '$religion', customerPrice: '$customerPrice'");
+  //
+  //   isLoadingProducts = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     // Clear all product lists at the start
+  //     print("🔵 Clearing all product lists...");
+  //     couponsListNew.clear();
+  //     accessoriesListNew.clear();
+  //     petBottlesListNew.clear();
+  //     fiveGallonListNew.clear();
+  //     couponsListNewForPhoneOrder.clear();
+  //     couponSelections.clear();
+  //     allProductNames.clear();
+  //     print(
+  //         "🔵 All lists cleared. allProductNames.length: ${allProductNames.length}");
+  //
+  //     // DON'T clear selectedProductsForCC when editing a phone order!
+  //     if (_isEditingPhoneOrder) {
+  //       print(
+  //           "✅ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
+  //     } else {
+  //       selectedProductsForCC.clear(); // Clear to avoid duplicates
+  //     }
+  //
+  //     // Fetch products from PRODUCTS collection
+  //     QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+  //
+  //     int couponsCount = 0;
+  //     int accessoriesCount = 0;
+  //     int petBottlesCount = 0;
+  //     int fiveGallonCount = 0;
+  //
+  //     for (var doc in snapshot.docs) {
+  //       NewProduct product = NewProduct.fromFirestore(
+  //         doc.data() as Map<String, dynamic>,
+  //         doc.id,
+  //       );
+  //       print(
+  //           "🔵 Product: ${product.productName} | Category: ${product.productCategoryName}");
+  //       print(
+  //           "product.productCategoryNameproduct.productCategoryName   customerPrice $customerPrice");
+  //
+  //       switch (product.productCategoryName.toLowerCase()) {
+  //         case 'coupons':
+  //           couponsCount++;
+  //           couponsListNew.add(product);
+  //           allProductNames.add(ProductSelection(
+  //             productId: product.productId,
+  //             productName: product.productName,
+  //           ));
+  //           print("🔵 Added to couponsListNew: ${product.productName}");
+  //           break;
+  //         case 'accessories':
+  //           accessoriesCount++;
+  //           accessoriesListNew.add(product);
+  //           allProductNames.add(ProductSelection(
+  //             productId: product.productId,
+  //             productName: product.productName,
+  //           ));
+  //           print("🔵 Added to accessoriesListNew: ${product.productName}");
+  //           break;
+  //         case 'pet bottles':
+  //           petBottlesCount++;
+  //           petBottlesListNew.add(product);
+  //           allProductNames.add(ProductSelection(
+  //             productId: product.productId,
+  //             productName: product.productName,
+  //           ));
+  //           print("🔵 Added to petBottlesListNew: ${product.productName}");
+  //           break;
+  //         case 'five gallon bottle':
+  //         // Skip adding five gallon bottle from PRODUCTS collection
+  //         // It will be fetched from FIVE_GALLON_BOTTLE collection instead
+  //           break;
+  //         default:
+  //           print("🔵 ⚠️ Unknown category: ${product.productCategoryName}");
+  //       }
+  //     }
+  //
+  //     // Remove product named "Empty Five Gallon Bottle"
+  //     selectedProductsForCC.removeWhere(
+  //           (product) =>
+  //       product.productName.trim().toLowerCase() ==
+  //           'empty five gallon bottle',
+  //     );
+  //
+  //     // Fetch coupons from COUPONS collection (filtered by region)
+  //     if (religion != null && religion.isNotEmpty) {
+  //       print("🔵 ========== Fetching from COUPONS collection ==========");
+  //       print("🔵 religion: '$religion'");
+  //       print("religionreligion");
+  //
+  //       final couponSnapshot = await db
+  //           .collection('COUPONS')
+  //           .where("REGION", isEqualTo: religion)
+  //           .get();
+  //
+  //       print(
+  //           "🔵 COUPONS collection - Total documents: ${couponSnapshot.docs.length}");
+  //
+  //       int couponsFromCouponsCollection = 0;
+  //       for (var doc in couponSnapshot.docs) {
+  //         final data = doc.data() as Map<String, dynamic>;
+  //         print("sdsdasdasdasdasdasdasd");
+  //         final coupon = CouponModelNew.fromFirestore(data, doc.id);
+  //
+  //         couponsListNewForPhoneOrder.add(coupon);
+  //         couponsFromCouponsCollection++;
+  //
+  //         allProductNames.add(ProductSelection(
+  //           productId: coupon.documentId,
+  //           productName: coupon.name,
+  //         ));
+  //         print("🔵 Added coupon from COUPONS collection: ${coupon.name}");
+  //       }
+  //
+  //       couponsListNewForPhoneOrder.forEach((c) {
+  //         couponSelections.add(CouponSelection(c));
+  //       });
+  //     } else {
+  //       print("🔵 ⚠️ Skipping COUPONS collection - religion is null or empty");
+  //     }
+  //
+  //     // Fetch Five Gallon Bottle from FIVE_GALLON_BOTTLE collection based on region
+  //     if (religion != null && religion.isNotEmpty) {
+  //       print(
+  //           "🔵 ========== Fetching Five Gallon Bottle from FIVE_GALLON_BOTTLE collection ==========");
+  //       print("🔵 Region: '$religion'");
+  //
+  //       try {
+  //         // First, fetch the product image from PRODUCTS collection
+  //         String productImageUrl = '';
+  //         try {
+  //           final productsSnapshot = await db
+  //               .collection('PRODUCTS')
+  //               .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
+  //               .limit(1)
+  //               .get();
+  //
+  //           if (productsSnapshot.docs.isNotEmpty) {
+  //             final productData = productsSnapshot.docs.first.data();
+  //             productImageUrl = productData['PRODUCT_IMAGE']?.toString() ?? '';
+  //             print(
+  //                 "🔵 Found Filled Five Gallon Bottle image in PRODUCTS: $productImageUrl");
+  //           } else {
+  //             print(
+  //                 "🔵 ⚠️ Filled Five Gallon Bottle not found in PRODUCTS collection");
+  //           }
+  //         } catch (e) {
+  //           print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
+  //         }
+  //
+  //         final fiveGallonDoc =
+  //         await db.collection('FIVE_GALLON_BOTTLE').doc(religion).get();
+  //
+  //         if (fiveGallonDoc.exists) {
+  //           final data = fiveGallonDoc.data();
+  //           if (data != null) {
+  //             final dataMap = data as Map<String, dynamic>;
+  //             final waterPrice =
+  //             (dataMap['WATER_PRICE'] as num? ?? 0).toDouble();
+  //             final bottlePrice =
+  //             (dataMap['BOTTLE_PRICE'] as num? ?? 0).toDouble();
+  //
+  //             print("🔵 Water Price: $waterPrice, Bottle Price: $bottlePrice");
+  //
+  //             // Create a NewProduct entry for Five Gallon Bottle
+  //             final fiveGallonProduct = NewProduct(
+  //               productId: 'FIVE_GALLON_BOTTLE_${religion}',
+  //               productName: 'Filled Five Gallon Bottle',
+  //               productCategoryName: 'Five Gallon Bottle',
+  //               productCategoryId: '',
+  //               productImage: productImageUrl,
+  //               productDescription: '',
+  //               addedBy: '',
+  //               addedByName: '',
+  //               addedTime: DateTime.now(),
+  //               productPrices: {
+  //                 religion: ProductPrice(
+  //                   price: waterPrice,
+  //                   offerPrice: 0.0,
+  //                   offPrice: 0.0,
+  //                 ),
+  //               },
+  //             );
+  //
+  //             fiveGallonListNew.add(fiveGallonProduct);
+  //             fiveGallonCount++;
+  //
+  //             // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
+  //             if (!accessoriesListNew
+  //                 .any((p) => p.productId == fiveGallonProduct.productId)) {
+  //               accessoriesListNew.add(fiveGallonProduct);
+  //               accessoriesCount++;
+  //               print(
+  //                   "🔵 Added Filled Five Gallon Bottle to accessoriesListNew from FIVE_GALLON_BOTTLE collection");
+  //             }
+  //
+  //             // Add to selectedProductsForCC with WATER_PRICE as price (automatically selected)
+  //             if (isEditingPhoneOrder == false) {
+  //               if (!selectedProductsForCC.any(
+  //                       (p) => p.productID == 'FIVE_GALLON_BOTTLE_${religion}')) {
+  //                 final selectedProduct = SelectedProduct(
+  //                   productID: 'FIVE_GALLON_BOTTLE_${religion}',
+  //                   productName: 'Filled Five Gallon Bottle',
+  //                   productCategory: 'Five Gallon Bottle',
+  //                   price: "${waterPrice.toStringAsFixed(2)} AED",
+  //                   quantity: 1.0,
+  //                 );
+  //                 // Ensure proQuantity controller is initialized with the quantity value
+  //                 selectedProduct.proQuantity.text = "0";
+  //                 selectedProductsForCC.add(selectedProduct);
+  //                 print(
+  //                     "🔵 Added Filled Five Gallon Bottle to selectedProductsForCC (automatically selected) with price: $waterPrice AED, quantity: ${selectedProduct.proQuantity.text}");
+  //               }
+  //             }
+  //
+  //             allProductNames.add(ProductSelection(
+  //               productId: 'FIVE_GALLON_BOTTLE_${religion}',
+  //               productName: 'Filled Five Gallon Bottle',
+  //             ));
+  //
+  //             print(
+  //                 "🔵 ✅ Successfully fetched Five Gallon Bottle from FIVE_GALLON_BOTTLE collection");
+  //           } else {
+  //             print("🔵 ⚠️ Document data is null for region: $religion");
+  //           }
+  //         } else {
+  //           print(
+  //               "🔵 ⚠️ No document found in FIVE_GALLON_BOTTLE collection for region: $religion");
+  //         }
+  //       } catch (e) {
+  //         print(
+  //             '❌ Error fetching Five Gallon Bottle from FIVE_GALLON_BOTTLE collection: $e');
+  //       }
+  //     } else {
+  //       print(
+  //           "🔵 ⚠️ Skipping FIVE_GALLON_BOTTLE collection - religion is null or empty");
+  //     }
+  //   } catch (e) {
+  //     print('❌ Error fetching products: $e');
+  //     print('❌ Stack trace: ${StackTrace.current}');
+  //   } finally {
+  //     isLoadingProducts = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<void> getAllProducts(String? religion, String? customerPrice) async {
     print("🔵 ========== getAllProducts START ==========");
-    print(
-        "🔵 Parameters - religion: '$religion', customerPrice: '$customerPrice'");
 
     isLoadingProducts = true;
     notifyListeners();
 
     try {
-      // Clear all product lists at the start
-      print("🔵 Clearing all product lists...");
-      couponsListNew.clear();
-      accessoriesListNew.clear();
-      petBottlesListNew.clear();
-      fiveGallonListNew.clear();
-      couponsListNewForPhoneOrder.clear();
-      couponSelections.clear();
-      allProductNames.clear();
-      print(
-          "🔵 All lists cleared. allProductNames.length: ${allProductNames.length}");
+      // 1. Prepare temporary lists to avoid modifying state incrementally
+      final List<NewProduct> tempCoupons = [];
+      final List<NewProduct> tempAccessories = [];
+      final List<NewProduct> tempPetBottles = [];
+      final List<NewProduct> tempFiveGallon = [];
+      final List<CouponModelNew> tempCouponsPhoneOrder = [];
+      final List<ProductSelection> tempAllProductNames = [];
 
-      // DON'T clear selectedProductsForCC when editing a phone order!
-      if (_isEditingPhoneOrder) {
-        print(
-            "✅ getAllProducts - Preserving selectedProductsForCC (${selectedProductsForCC.length} products - EDIT MODE)");
-      } else {
-        selectedProductsForCC.clear(); // Clear to avoid duplicates
+      // 2. Start all independent network requests in parallel
+      final bool hasReligion = religion != null && religion.isNotEmpty;
+
+      final List<Future> futures = [
+        db.collection('PRODUCTS').get(),
+      ];
+
+      if (hasReligion) {
+        futures.add(db.collection('COUPONS').where("REGION", isEqualTo: religion).get());
+        futures.add(db.collection('FIVE_GALLON_BOTTLE').doc(religion).get());
+        // Specific query for the image to avoid searching the whole list later
+        futures.add(db.collection('PRODUCTS').where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle').limit(1).get());
       }
 
-      // Fetch products from PRODUCTS collection
-      QuerySnapshot snapshot = await db.collection('PRODUCTS').get();
+      final results = await Future.wait(futures);
 
-      int couponsCount = 0;
-      int accessoriesCount = 0;
-      int petBottlesCount = 0;
-      int fiveGallonCount = 0;
+      // 3. Process PRODUCTS Collection
+      final QuerySnapshot productsSnapshot = results[0];
+      for (var doc in productsSnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final product = NewProduct.fromFirestore(data, doc.id);
+        final category = product.productCategoryName.toLowerCase();
 
-      for (var doc in snapshot.docs) {
-        NewProduct product = NewProduct.fromFirestore(
-          doc.data() as Map<String, dynamic>,
-          doc.id,
-        );
-        print(
-            "🔵 Product: ${product.productName} | Category: ${product.productCategoryName}");
-        print(
-            "product.productCategoryNameproduct.productCategoryName   customerPrice $customerPrice");
-
-        switch (product.productCategoryName.toLowerCase()) {
-          case 'coupons':
-            couponsCount++;
-            couponsListNew.add(product);
-            allProductNames.add(ProductSelection(
-              productId: product.productId,
-              productName: product.productName,
-            ));
-            print("🔵 Added to couponsListNew: ${product.productName}");
-            break;
-          case 'accessories':
-            accessoriesCount++;
-            accessoriesListNew.add(product);
-            allProductNames.add(ProductSelection(
-              productId: product.productId,
-              productName: product.productName,
-            ));
-            print("🔵 Added to accessoriesListNew: ${product.productName}");
-            break;
-          case 'pet bottles':
-            petBottlesCount++;
-            petBottlesListNew.add(product);
-            allProductNames.add(ProductSelection(
-              productId: product.productId,
-              productName: product.productName,
-            ));
-            print("🔵 Added to petBottlesListNew: ${product.productName}");
-            break;
-          case 'five gallon bottle':
-          // Skip adding five gallon bottle from PRODUCTS collection
-          // It will be fetched from FIVE_GALLON_BOTTLE collection instead
-            break;
-          default:
-            print("🔵 ⚠️ Unknown category: ${product.productCategoryName}");
+        // Logic: Only add to category lists, skip Five Gallon (handled separately)
+        if (category == 'coupons') {
+          tempCoupons.add(product);
+        } else if (category == 'accessories') {
+          tempAccessories.add(product);
+        } else if (category == 'pet bottles') {
+          tempPetBottles.add(product);
         }
-      }
 
-      // Remove product named "Empty Five Gallon Bottle"
-      selectedProductsForCC.removeWhere(
-            (product) =>
-        product.productName.trim().toLowerCase() ==
-            'empty five gallon bottle',
-      );
-
-      // Fetch coupons from COUPONS collection (filtered by region)
-      if (religion != null && religion.isNotEmpty) {
-        print("🔵 ========== Fetching from COUPONS collection ==========");
-        print("🔵 religion: '$religion'");
-        print("religionreligion");
-
-        final couponSnapshot = await db
-            .collection('COUPONS')
-            .where("REGION", isEqualTo: religion)
-            .get();
-
-        print(
-            "🔵 COUPONS collection - Total documents: ${couponSnapshot.docs.length}");
-
-        int couponsFromCouponsCollection = 0;
-        for (var doc in couponSnapshot.docs) {
-          final data = doc.data() as Map<String, dynamic>;
-          print("sdsdasdasdasdasdasdasd");
-          final coupon = CouponModelNew.fromFirestore(data, doc.id);
-
-          couponsListNewForPhoneOrder.add(coupon);
-          couponsFromCouponsCollection++;
-
-          allProductNames.add(ProductSelection(
-            productId: coupon.documentId,
-            productName: coupon.name,
+        if (category != 'five gallon bottle') {
+          tempAllProductNames.add(ProductSelection(
+            productId: product.productId,
+            productName: product.productName,
           ));
-          print("🔵 Added coupon from COUPONS collection: ${coupon.name}");
         }
-
-        couponsListNewForPhoneOrder.forEach((c) {
-          couponSelections.add(CouponSelection(c));
-        });
-      } else {
-        print("🔵 ⚠️ Skipping COUPONS collection - religion is null or empty");
       }
 
-      // Fetch Five Gallon Bottle from FIVE_GALLON_BOTTLE collection based on region
-      if (religion != null && religion.isNotEmpty) {
-        print(
-            "🔵 ========== Fetching Five Gallon Bottle from FIVE_GALLON_BOTTLE collection ==========");
-        print("🔵 Region: '$religion'");
+      // 4. Process COUPONS and Five Gallon (if religion exists)
+      if (hasReligion) {
+        final QuerySnapshot couponSnapshot = results[1];
+        final DocumentSnapshot fiveGallonDoc = results[2];
+        final QuerySnapshot imageSnapshot = results[3];
 
-        try {
-          // First, fetch the product image from PRODUCTS collection
-          String productImageUrl = '';
-          try {
-            final productsSnapshot = await db
-                .collection('PRODUCTS')
-                .where('PRODUCT_NAME', isEqualTo: 'Filled Five Gallon Bottle')
-                .limit(1)
-                .get();
-
-            if (productsSnapshot.docs.isNotEmpty) {
-              final productData = productsSnapshot.docs.first.data();
-              productImageUrl = productData['PRODUCT_IMAGE']?.toString() ?? '';
-              print(
-                  "🔵 Found Filled Five Gallon Bottle image in PRODUCTS: $productImageUrl");
-            } else {
-              print(
-                  "🔵 ⚠️ Filled Five Gallon Bottle not found in PRODUCTS collection");
-            }
-          } catch (e) {
-            print("🔵 ⚠️ Error fetching product image from PRODUCTS: $e");
-          }
-
-          final fiveGallonDoc =
-          await db.collection('FIVE_GALLON_BOTTLE').doc(religion).get();
-
-          if (fiveGallonDoc.exists) {
-            final data = fiveGallonDoc.data();
-            if (data != null) {
-              final dataMap = data as Map<String, dynamic>;
-              final waterPrice =
-              (dataMap['WATER_PRICE'] as num? ?? 0).toDouble();
-              final bottlePrice =
-              (dataMap['BOTTLE_PRICE'] as num? ?? 0).toDouble();
-
-              print("🔵 Water Price: $waterPrice, Bottle Price: $bottlePrice");
-
-              // Create a NewProduct entry for Five Gallon Bottle
-              final fiveGallonProduct = NewProduct(
-                productId: 'FIVE_GALLON_BOTTLE_${religion}',
-                productName: 'Filled Five Gallon Bottle',
-                productCategoryName: 'Five Gallon Bottle',
-                productCategoryId: '',
-                productImage: productImageUrl,
-                productDescription: '',
-                addedBy: '',
-                addedByName: '',
-                addedTime: DateTime.now(),
-                productPrices: {
-                  religion: ProductPrice(
-                    price: waterPrice,
-                    offerPrice: 0.0,
-                    offPrice: 0.0,
-                  ),
-                },
-              );
-
-              fiveGallonListNew.add(fiveGallonProduct);
-              fiveGallonCount++;
-
-              // Also add to accessoriesListNew so it appears in AddotherProduct_DropDown
-              if (!accessoriesListNew
-                  .any((p) => p.productId == fiveGallonProduct.productId)) {
-                accessoriesListNew.add(fiveGallonProduct);
-                accessoriesCount++;
-                print(
-                    "🔵 Added Filled Five Gallon Bottle to accessoriesListNew from FIVE_GALLON_BOTTLE collection");
-              }
-
-              // Add to selectedProductsForCC with WATER_PRICE as price (automatically selected)
-              if (isEditingPhoneOrder == false) {
-                if (!selectedProductsForCC.any(
-                        (p) => p.productID == 'FIVE_GALLON_BOTTLE_${religion}')) {
-                  final selectedProduct = SelectedProduct(
-                    productID: 'FIVE_GALLON_BOTTLE_${religion}',
-                    productName: 'Filled Five Gallon Bottle',
-                    productCategory: 'Five Gallon Bottle',
-                    price: "${waterPrice.toStringAsFixed(2)} AED",
-                    quantity: 1.0,
-                  );
-                  // Ensure proQuantity controller is initialized with the quantity value
-                  selectedProduct.proQuantity.text = "0";
-                  selectedProductsForCC.add(selectedProduct);
-                  print(
-                      "🔵 Added Filled Five Gallon Bottle to selectedProductsForCC (automatically selected) with price: $waterPrice AED, quantity: ${selectedProduct.proQuantity.text}");
-                }
-              }
-
-              allProductNames.add(ProductSelection(
-                productId: 'FIVE_GALLON_BOTTLE_${religion}',
-                productName: 'Filled Five Gallon Bottle',
-              ));
-
-              print(
-                  "🔵 ✅ Successfully fetched Five Gallon Bottle from FIVE_GALLON_BOTTLE collection");
-            } else {
-              print("🔵 ⚠️ Document data is null for region: $religion");
-            }
-          } else {
-            print(
-                "🔵 ⚠️ No document found in FIVE_GALLON_BOTTLE collection for region: $religion");
-          }
-        } catch (e) {
-          print(
-              '❌ Error fetching Five Gallon Bottle from FIVE_GALLON_BOTTLE collection: $e');
+        // Process Coupons
+        for (var doc in couponSnapshot.docs) {
+          final coupon = CouponModelNew.fromFirestore(doc.data() as Map<String, dynamic>, doc.id);
+          tempCouponsPhoneOrder.add(coupon);
+          tempAllProductNames.add(ProductSelection(productId: coupon.documentId, productName: coupon.name));
         }
-      } else {
-        print(
-            "🔵 ⚠️ Skipping FIVE_GALLON_BOTTLE collection - religion is null or empty");
+
+        // Process Five Gallon Bottle
+        if (fiveGallonDoc.exists) {
+          final dataMap = fiveGallonDoc.data() as Map<String, dynamic>?;
+          if (dataMap != null) {
+            final waterPrice = (dataMap['WATER_PRICE'] as num? ?? 0).toDouble();
+            String productImageUrl = '';
+
+            if (imageSnapshot.docs.isNotEmpty) {
+              productImageUrl = imageSnapshot.docs.first.get('PRODUCT_IMAGE')?.toString() ?? '';
+            }
+
+            final fiveGallonProduct = NewProduct(
+              productId: 'FIVE_GALLON_BOTTLE_$religion',
+              productName: 'Filled Five Gallon Bottle',
+              productCategoryName: 'Five Gallon Bottle',
+              productCategoryId: '',
+              productImage: productImageUrl,
+              productDescription: '',
+              addedBy: '', addedByName: '',
+              addedTime: DateTime.now(),
+              productPrices: {
+                religion!: ProductPrice(price: waterPrice, offerPrice: 0.0, offPrice: 0.0),
+              },
+            );
+
+            tempFiveGallon.add(fiveGallonProduct);
+            tempAccessories.add(fiveGallonProduct); // Logic preserved
+            tempAllProductNames.add(ProductSelection(
+              productId: fiveGallonProduct.productId,
+              productName: fiveGallonProduct.productName,
+            ));
+
+            // Handle selectedProductsForCC
+            if (!_isEditingPhoneOrder) {
+              final exists = selectedProductsForCC.any((p) => p.productID == fiveGallonProduct.productId);
+              if (!exists) {
+                final selectedProduct = SelectedProduct(
+                  productID: fiveGallonProduct.productId,
+                  productName: 'Filled Five Gallon Bottle',
+                  productCategory: 'Five Gallon Bottle',
+                  price: "${waterPrice.toStringAsFixed(2)} AED",
+                  quantity: 1.0,
+                );
+                selectedProduct.proQuantity.text = "0";
+                selectedProductsForCC.add(selectedProduct);
+              }
+            }
+          }
+        }
       }
+
+      // 5. Update State all at once
+      couponsListNew = tempCoupons;
+      accessoriesListNew = tempAccessories;
+      petBottlesListNew = tempPetBottles;
+      fiveGallonListNew = tempFiveGallon;
+      couponsListNewForPhoneOrder = tempCouponsPhoneOrder;
+      allProductNames = tempAllProductNames;
+
+      couponSelections.clear();
+      couponSelections.addAll(tempCouponsPhoneOrder.map((c) => CouponSelection(c)));
+
+      if (!_isEditingPhoneOrder) {
+        // Remove specific items if not in edit mode
+        selectedProductsForCC.removeWhere(
+              (p) => p.productName.trim().toLowerCase() == 'empty five gallon bottle',
+        );
+      }
+
+      print("✅ getAllProducts - Successfully processed ${allProductNames.length} items.");
+
     } catch (e) {
       print('❌ Error fetching products: $e');
-      print('❌ Stack trace: ${StackTrace.current}');
     } finally {
       isLoadingProducts = false;
       notifyListeners();
     }
   }
-
   // void updateQuantity(int index, double newQuantity) {
   //   if (newQuantity > 0) {
   //     selectedProducts[index].quantity = newQuantity;
@@ -19457,6 +19673,63 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
     print("klasmdals,d;lasd");
 
+    notifyListeners();
+  }
+
+  Future<void> updateCustomerMessage(ActivityModel log, String newMessage) async {
+    final db = FirebaseFirestore.instance;
+    WriteBatch batch = db.batch();
+
+    // 1. Universal Collections (Data exists here for almost all types)
+    List<String> universalCollections = [
+      'CUSTOMER_LOGS',
+      'CUSTOMER_CARE_PENDING_TASKS',
+      'CUSTOMER_CARE_LOGS',
+    ];
+
+    for (String coll in universalCollections) {
+      batch.set(
+        db.collection(coll).doc(log.id),
+        {'CUSTOMER_MESSAGE': newMessage},
+        SetOptions(merge: true),
+      );
+    }
+
+    // 2. Call-Type Specific Collections
+    String callType = (log.callType ?? "").trim().toUpperCase();
+
+    if (callType == "TICKET") {
+      batch.set(db.collection("TICKETS").doc(log.id), {
+        'CUSTOMER_MESSAGE': newMessage,
+      }, SetOptions(merge: true));
+    } else if (callType == "PHONEORDER") {
+      batch.set(db.collection("PHONE_ORDERS").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "OTHERCALL") {
+      batch.set(db.collection("OTHERCALL").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "SERVICE_REQUEST") {
+      batch.set(db.collection("SERVICE_REQUEST").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "PRODUCT RETURN") {
+      batch.set(db.collection("PRODUCT RETURN").doc(log.id), {
+        'CUSTOMER_MESSAGE': newMessage,
+      }, SetOptions(merge: true));
+    } else if (callType == "CALL_BACK") {
+      batch.set(db.collection("CALL_BACK").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "MARK VACATION") {
+      batch.set(db.collection("MARK VACATION").doc(log.id), {
+        'CUSTOMER_MESSAGE': newMessage,
+      }, SetOptions(merge: true));
+    } else if (callType == "NEW_CONNECTION" || callType == "NEW CUSTOMER") {
+      batch.set(db.collection("ENQUIRIES").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+      batch.set(db.collection("FOC_REQUESTS").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+      batch.set(db.collection("CUSTOMERS").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    } else if (callType == "SHIFT_LOCATION") {
+      batch.set(db.collection("CUSTOMER_LOGS").doc(log.id), {'CUSTOMER_MESSAGE': newMessage}, SetOptions(merge: true));
+    }
+
+    await batch.commit();
+
+    // Update local model for immediate UI refresh
+    log.customerMessage = newMessage;
     notifyListeners();
   }
 
@@ -21076,7 +21349,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     isLoadingConsumption = true;
     notifyListeners();
     print("entered _mapConsumptionDocs");
-    return docs.map((element) {
+    return docs
+        .where((element) {
+      Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+      return map["AGREEMENT_TYPE"]?.toString() != 'RETURN';
+    }).map((element) {
       Map<String, dynamic> map = element.data() as Map<String, dynamic>;
 
       DateTime addedDate = DateTime.now();
@@ -21473,6 +21750,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         for (var element in querySnapshot.docs) {
           Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          if (map["AGREEMENT_TYPE"]?.toString() == 'RETURN') continue;
 
           DateTime addedDate = DateTime.now();
           if (map['ADDED_BY_DATE'] is Timestamp) {

@@ -57,7 +57,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/utils/extention.dart';
 import '../../../../Constants/myColors.dart';
@@ -462,6 +462,7 @@ print(" task.selectedChannel");
   }
 
 
+
   Widget _buildCustomerMessageCard(ActivityModel task,BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
@@ -513,13 +514,18 @@ print(" task.selectedChannel");
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Customer Message',
-                            style: GoogleFonts.poppins(
-                              color:black5454,
-                              fontWeight: FontWeight.w400,
-                              fontSize: 14,
-                            ),
+                          Row(
+                            children: [
+                              Text(
+                                'Customer Message',
+                                style: GoogleFonts.poppins(
+                                  color:black5454,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              ],
+
                           ),
                           const SizedBox(height: 5),
                           Text(

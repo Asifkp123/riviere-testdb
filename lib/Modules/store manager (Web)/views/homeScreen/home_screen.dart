@@ -47,16 +47,16 @@ class _HomeScreenForStoreManagerWebState
   @override
   void initState() {
     super.initState();
- 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      final otherProvider =
-          Provider.of<StoreManagerWebProvider>(context, listen: false);
-      if (otherProvider.currentStaffDetails != null) {
-        print('🔵 [HomeScreenForStoreManagerWeb] clearFormFields() called');
-        otherProvider.clearFormFields();
-      }
-    });
+
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   if (!mounted) return;
+    //   final otherProvider =
+    //       Provider.of<StoreManagerWebProvider>(context, listen: false);
+    //   if (otherProvider.currentStaffDetails != null) {
+    //     print('🔵 [HomeScreenForStoreManagerWeb] clearFormFields() called');
+    //     otherProvider.clearFormFields();
+    //   }
+    // });
   }
 
   Widget _getSectionByIndex(int index) {

@@ -2768,15 +2768,11 @@ Widget _buildCategory(
 
               return InkWell(
                 onTap: () {
-                  final adminProvider =
-                      Provider.of<AdminProvider>(context, listen: false);
-
                   provider.addProductForCC(
                     item.productId,
                     item.productName,
                     title,
                     region,
-                    adminProvider,
                   );
 
                   provider.toggleDropdown();
@@ -2874,14 +2870,10 @@ Widget _buildCategoryForCoupon(
               return InkWell(
                 onTap: () {
                   print("hksjkd");
-                  final adminProvider =
-                      Provider.of<AdminProvider>(context, listen: false);
-
                   provider.addCoupenProductForCC(
                     item.couponId,
                     item.name,
                     "coupons",
-                    adminProvider,
                   );
 
                   provider.toggleDropdown();
