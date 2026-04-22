@@ -7841,32 +7841,31 @@ print("starting the sectoin....................");
       productsMap.forEach((key, value) {
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
+          print("PRODUCT: ${product['NAME']} QTY: ${product['QUANTITY']} FOC: ${product['FOC']}");
           final plan = product["PLAN"] ?? "";
           final category = product["CATEGORY"] ?? "";
-          final int focCount = (product["FOC"] ?? 0) as int;
-          final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+
           if (category == "Accessories" && plan == "Facility") {
             return;
           }
-          if (normalQty > 0) {
-            productsList.add({
-              'productName': product["NAME"] ?? "",
-              'category': product["CATEGORY"] ?? "",
-              'price': data["AGREEMENT_TYPE"] == "LOST"
-                  ? (product["PLAN"] == "Deposit"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble())
-                  : (product["PLAN"] == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
-              // 'qty': (product["QUANTITY"] ?? 0).toDouble(),
-              'qty': normalQty,
-              'agreementType': product["AGREEMENT_TYPE"] ?? "",
-              'plan': plan,
-              'productId': product["PRODUCT_ID"] ?? "",
-              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-              'imageUrl': product["IMAGE_URL"] ?? "",
-            });}
+          productsList.add({
+            'productName': product["NAME"] ?? "",
+            'category': product["CATEGORY"] ?? "",
+            'price': data["AGREEMENT_TYPE"] == "LOST"
+                ? (product["PLAN"] == "Deposit"
+                ? 0.0
+                : (product["PRICE"] ?? 0).toDouble())
+                : (product["PLAN"] == "Facility"
+                ? 0.0
+                : (product["PRICE"] ?? 0).toDouble()),
+            'qty': (product["QUANTITY"] ?? 0).toDouble(),
+            'agreementType': product["AGREEMENT_TYPE"] ?? "",
+            'plan': plan,
+            'productId': product["PRODUCT_ID"] ?? "",
+            'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+            'imageUrl': product["IMAGE_URL"] ?? "",
+          });
+          final int focCount = (product["FOC"] ?? 0) as int;
           if (focCount > 0) {
             productsList.add({
               'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -7954,6 +7953,7 @@ print("starting the sectoin....................");
         'products': productsList,
       });
     }
+
     // ================================================================
     // SERVICE AGREEMENTS
     // ================================================================
@@ -8747,32 +8747,31 @@ print("starting the sectoin....................");
       productsMap.forEach((key, value) {
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
+          print("PRODUCT: ${product['NAME']} QTY: ${product['QUANTITY']} FOC: ${product['FOC']}");
           final plan = product["PLAN"] ?? "";
           final category = product["CATEGORY"] ?? "";
-          final int focCount = (product["FOC"] ?? 0) as int;
-          final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+
           if (category == "Accessories" && plan == "Facility") {
             return;
           }
-          if (normalQty > 0) {
-            productsList.add({
-              'productName': product["NAME"] ?? "",
-              'category': product["CATEGORY"] ?? "",
-              'price': data["AGREEMENT_TYPE"] == "LOST"
-                  ? (product["PLAN"] == "Deposit"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble())
-                  : (product["PLAN"] == "Facility"
-                  ? 0.0
-                  : (product["PRICE"] ?? 0).toDouble()),
-              // 'qty': (product["QUANTITY"] ?? 0).toDouble(),
-              'qty': normalQty,
-              'agreementType': product["AGREEMENT_TYPE"] ?? "",
-              'plan': plan,
-              'productId': product["PRODUCT_ID"] ?? "",
-              'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-              'imageUrl': product["IMAGE_URL"] ?? "",
-            });}
+          productsList.add({
+            'productName': product["NAME"] ?? "",
+            'category': product["CATEGORY"] ?? "",
+            'price': data["AGREEMENT_TYPE"] == "LOST"
+                ? (product["PLAN"] == "Deposit"
+                ? 0.0
+                : (product["PRICE"] ?? 0).toDouble())
+                : (product["PLAN"] == "Facility"
+                ? 0.0
+                : (product["PRICE"] ?? 0).toDouble()),
+            'qty': (product["QUANTITY"] ?? 0).toDouble(),
+            'agreementType': product["AGREEMENT_TYPE"] ?? "",
+            'plan': plan,
+            'productId': product["PRODUCT_ID"] ?? "",
+            'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+            'imageUrl': product["IMAGE_URL"] ?? "",
+          });
+          final int focCount = (product["FOC"] ?? 0) as int;
           if (focCount > 0) {
             productsList.add({
               'productName': "${product["NAME"] ?? ""}(FOC)",
@@ -8860,6 +8859,7 @@ print("starting the sectoin....................");
         'products': productsList,
       });
     }
+
     // ================================================================
     // SERVICE AGREEMENTS
     // ================================================================
@@ -10211,7 +10211,7 @@ print("starting the sectoin....................");
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productId': product["PRODUCT_ID"] ?? "",
@@ -10248,7 +10248,7 @@ print("starting the sectoin....................");
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productName': product["NAME"] ?? "",
@@ -10937,7 +10937,7 @@ print("starting the sectoin....................");
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productId': product["PRODUCT_ID"] ?? "",
@@ -10974,7 +10974,7 @@ print("starting the sectoin....................");
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productName': product["NAME"] ?? "",
@@ -12560,7 +12560,7 @@ notifyListeners();
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
 
-      // ✅ Parse grand total safely
+
       double grandTotalAmount = 0;
       final grandTotal = data["CREDIT"];
       if (grandTotal is int) {
@@ -12573,8 +12573,26 @@ notifyListeners();
 
       totalSalesByCreditAmount += grandTotalAmount;
 
-      // ✅ Parse product list
+
       List<Map<String, dynamic>> productsList = [];
+      if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+        final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+
+        if (depositCount > 0) {
+          productsList.add({
+            'productName': "Five Gallon Deposit",
+            'category': "Five Gallon Deposit",
+            'price': 20.0,
+            'qty': depositCount.toDouble(),
+            'agreementType': '',
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
+          });
+        }
+      }
       if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
         int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         if (fiveGallon > 0) {
@@ -12608,20 +12626,21 @@ notifyListeners();
           });
         }
       }
-
-      if (data.containsKey("M_FOC_BOTTLES")) {
-        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-        if (mfoc > 0) {
+      if (data['M_FOC_BOTTLES'] != null) {
+        int mfocCount = (data['M_FOC_BOTTLES'] is int)
+            ? data['M_FOC_BOTTLES']
+            : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
+        if (mfocCount > 0) {
           productsList.add({
-            'productName': "M-FOC Bottle",
-            'category': "MFOC",
+            'productName': 'M-FOC Bottle',
+            'category': 'MFOC',
             'price': 0.0,
-            'qty': mfoc,
+            'qty': mfocCount.toDouble(),
             'agreementType': '',
-            'plan': "",
-            'productId': "",
-            'returnProductId': "",
-            'imageUrl': "",
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
           });
         }
       }
@@ -12659,6 +12678,20 @@ notifyListeners();
               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
               'imageUrl': product["IMAGE_URL"] ?? "",
             });
+            final int focCount = (product["FOC"] ?? 0) as int;
+            if (focCount > 0) {
+              productsList.add({
+                'productName': "${product["NAME"] ?? ""}(FOC)",
+                'category': product["CATEGORY"] ?? "",
+                'price': 0.0,
+                'qty': focCount.toDouble(),
+                'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                'plan': plan,
+                'productId': product["PRODUCT_ID"] ?? "",
+                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': product["IMAGE_URL"] ?? "",
+              });
+            }
           }
         });
       }
@@ -12791,7 +12824,7 @@ print("regionId................."+regionId);
     for (var doc in billsSnapshot.docs) {
       final data = doc.data();
 
-      // ✅ Parse grand total safely
+
       double grandTotalAmount = 0;
       final grandTotal = data["CREDIT"];
       if (grandTotal is int) {
@@ -12804,8 +12837,26 @@ print("regionId................."+regionId);
 
       totalSalesByCreditAmount += grandTotalAmount;
 
-      // ✅ Parse product list
+
       List<Map<String, dynamic>> productsList = [];
+      if (data.containsKey("FIVE_GALLON_BOTTLE")) {
+        final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
+        final depositCount = (fg["DEPOSIT"] ?? 0).toInt();
+
+        if (depositCount > 0) {
+          productsList.add({
+            'productName': "Five Gallon Deposit",
+            'category': "Five Gallon Deposit",
+            'price': 20.0,
+            'qty': depositCount.toDouble(),
+            'agreementType': '',
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
+          });
+        }
+      }
       if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
         int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
         if (fiveGallon > 0) {
@@ -12839,19 +12890,21 @@ print("regionId................."+regionId);
           });
         }
       }
-      if (data.containsKey("M_FOC_BOTTLES")) {
-        final mfoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
-        if (mfoc > 0) {
+      if (data['M_FOC_BOTTLES'] != null) {
+        int mfocCount = (data['M_FOC_BOTTLES'] is int)
+            ? data['M_FOC_BOTTLES']
+            : int.tryParse(data['M_FOC_BOTTLES'].toString()) ?? 0;
+        if (mfocCount > 0) {
           productsList.add({
-            'productName': "M-FOC Bottle",
-            'category': "MFOC",
+            'productName': 'M-FOC Bottle',
+            'category': 'MFOC',
             'price': 0.0,
-            'qty': mfoc,
+            'qty': mfocCount.toDouble(),
             'agreementType': '',
-            'plan': "",
-            'productId': "",
-            'returnProductId': "",
-            'imageUrl': "",
+            'plan': '',
+            'productId': '',
+            'returnProductId': '',
+            'imageUrl': '',
           });
         }
       }
@@ -12889,6 +12942,20 @@ print("regionId................."+regionId);
               'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
               'imageUrl': product["IMAGE_URL"] ?? "",
             });
+            final int focCount = (product["FOC"] ?? 0) as int;
+            if (focCount > 0) {
+              productsList.add({
+                'productName': "${product["NAME"] ?? ""}(FOC)",
+                'category': product["CATEGORY"] ?? "",
+                'price': 0.0,
+                'qty': focCount.toDouble(),
+                'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                'plan': plan,
+                'productId': product["PRODUCT_ID"] ?? "",
+                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                'imageUrl': product["IMAGE_URL"] ?? "",
+              });
+            }
           }
         });
       }

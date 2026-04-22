@@ -6179,7 +6179,10 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       case "CREDIT":
         billsSnapshot = await billsQuery()
-            .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
+            .where("CUSTOMER_CATEGORY", whereIn: [
+          "Corporate Customer",
+          "CORPORATE CUSTOMER"
+        ])
             .get();
         break;
 
@@ -6423,7 +6426,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productId': product["PRODUCT_ID"] ?? "",
@@ -6460,7 +6463,7 @@ class HeadCashierMainProvider with ChangeNotifier {
             }
             else {
               final int focCount = (product["FOC"] ?? 0) as int;
-              final double normalQty = ((product["QUANTITY"] ?? 0).toDouble()) - focCount;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
               if (normalQty > 0) {
                 productsList.add({
                   'productName': product["NAME"] ?? "",

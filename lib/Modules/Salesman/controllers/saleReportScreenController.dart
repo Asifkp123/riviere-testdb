@@ -1162,34 +1162,7 @@ print(1111111111111);
 
   List<Map<String, dynamic>> aggregatedProductsList = [];
 
-  // void aggregateProductsFromSalesByCash() {
-  //   aggregatedProductsList.clear();
-  //   notifyListeners();
-  //
-  //   Map<String, Map<String, dynamic>> aggregated = aggregateProducts(filterSalesByCashList);
-  //   aggregatedProductsList = aggregated.values.toList();
-  //   aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
-  //
-  //   notifyListeners();
-  // }
 
-  // void aggregateProductsFromSalesByCash() {
-  //   aggregatedProductsList.clear();
-  //   notifyListeners();
-  //
-  //   Map<String, Map<String, dynamic>> aggregatedProducts = aggregateProducts(filterSalesByCashList);
-  //
-  //   Map<String, Map<String, dynamic>> aggregateCoupons = aggregateCouponsForCash(filterSalesByCashList);
-  //
-  //   aggregatedProductsList = [
-  //     ...aggregatedProducts.values.toList(),
-  //     ...aggregateCoupons.values.toList(),
-  //   ];
-  //
-  //   aggregatedProductsList.sort((a, b) => b['qty'].compareTo(a['qty']));
-  //
-  //   notifyListeners();
-  // }
   void aggregateProductsFromSalesByCash() {
     aggregatedProductsList.clear();
     notifyListeners();
@@ -1229,14 +1202,27 @@ print(1111111111111);
             'details': [],
           };
         }
+        final double redeemedCount = name == "Water"
+            ? sale.couponDetails.fold(0.0, (sum, c) => sum + (c['redeemedCount'] ?? 0).toDouble())
+            : 0.0;
 
-        productMap[name]!['count'] += qty;
-        productMap[name]!['totalAmount'] += lineAmount;
+        final double actualQty = qty - redeemedCount;
+        final double actualAmount = actualQty * price;
+
+        productMap[name]!['count'] += actualQty;
+        productMap[name]!['totalAmount'] += actualAmount;
         productMap[name]!['details'].add({
-          'quantity': qty,
+          'quantity': actualQty,
           'unitPrice': price,
-          'amount': lineAmount,
+          'amount': actualAmount,
         });
+        // productMap[name]!['count'] += qty;
+        // productMap[name]!['totalAmount'] += lineAmount;
+        // productMap[name]!['details'].add({
+        //   'quantity': qty,
+        //   'unitPrice': price,
+        //   'amount': lineAmount,
+        // });
       }
 
       // ---- COUPON DATA ----
