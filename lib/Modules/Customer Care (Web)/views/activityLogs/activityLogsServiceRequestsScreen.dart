@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
+import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -572,7 +573,9 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                 fit: FlexFit.tight,
                 child: Container(
                   height: height / 1.2,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.white),
                   child: Column(
                     children: [
                       Flexible(
@@ -583,14 +586,20 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
-                                decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
+                                decoration: BoxDecoration(
+                                    color: tableblue,
+                                    borderRadius: BorderRadius.circular(8)),
                                 height: 54,
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     SizedBox(
                                       width: width / 19,
-                                      child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("  SL.No",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     // SizedBox(
                                     //   width: width / 8,
@@ -602,7 +611,11 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                     // ),
                                     SizedBox(
                                       width: width / 9,
-                                      child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Agent Name",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     // SizedBox(
                                     //   width: width / 7,
@@ -637,26 +650,45 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                     //   child: Text("Room Number", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
                                     // ),
 
-
                                     SizedBox(
                                       width: width / 8.5,
-                                      child: Text("Complaint", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Complaint",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 9,
-                                      child: Text("Complaint brief", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Complaint brief",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 9,
-                                      child: Text("Requested Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Requested Date",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 7,
-                                      child: Text("Requested Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Requested Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 10,
-                                      child: Text("Assigned To", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Assigned To",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 8,
@@ -688,7 +720,6 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                     physics: const BouncingScrollPhysics(),
                                     child: Consumer<ActivityLogsProvider>(
                                       builder: (context, tValue, _) {
-
                                         if (tValue.isLoadingFetchactivityLogs) {
                                           return Container(
                                             height: height / 2,
@@ -800,7 +831,6 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                             }),
                                           );
                                         }
-
                                       },
                                     ),
                                   ),
@@ -810,7 +840,8 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const ActivityLogPaginationWidget(callType: "SERVICE_REQUEST"),
+                      const ActivityLogPaginationWidget(
+                          callType: "SERVICE_REQUEST"),
                     ],
                   ),
                 ),

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/activityLogsProvider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/widgets/activityLogPaginationWidget.dart';
 
+import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -37,7 +38,9 @@ class Activitylogscallbackscreen extends StatelessWidget {
               fit: FlexFit.tight,
               child: Container(
                 height: height / 1.2,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: Colors.white),
                 child: Column(
                   children: [
                     Flexible(
@@ -50,59 +53,95 @@ class Activitylogscallbackscreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Container(
-                                  decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
+                                  decoration: BoxDecoration(
+                                      color: tableblue,
+                                      borderRadius: BorderRadius.circular(8)),
                                   height: 54,
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
                                       SizedBox(
                                         width: width / 12,
-                                        child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        child: Text("  SL.No",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
 
                                       SizedBox(
                                         width: width / 6,
-                                        child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        child: Text("Agent Name",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
                                       // SizedBox(
 
                                       SizedBox(
                                         width: width / 6,
-                                        child: Text("Call Back Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        child: Text("Call Back Date",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
                                       SizedBox(
                                         width: width / 6,
-                                        child: Text("Call Back Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        child: Text("Call Back Time",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
 
                                       SizedBox(
                                         width: width / 6,
-                                        child: Text("Assigned to", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        child: Text("Assigned to",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
                                       SizedBox(
                                         width: width / 6,
-                                        child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                        child: Text("Customer Message",
+                                            style: GoogleFonts.poppins(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: width / 120)),
                                       ),
                                       SizedBox(
                                         width: width / 6,
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
                                           children: [
-                                            Text("Status", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                            Text("Status",
+                                                style: GoogleFonts.poppins(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: width / 120)),
                                             const SizedBox(width: 8),
-                                            Image.asset("assets/images/sort icon.png", scale: height / 125),
+                                            Image.asset(
+                                                "assets/images/sort icon.png",
+                                                scale: height / 125),
                                           ],
                                         ),
                                       ),
                                       Scrollbar(
                                         controller: verticalScrollCT,
-                                        scrollbarOrientation: ScrollbarOrientation.right,
+                                        scrollbarOrientation:
+                                            ScrollbarOrientation.right,
                                         thumbVisibility: true,
                                         thickness: 8,
                                         child: SingleChildScrollView(
                                           controller: verticalScrollCT,
-                                          physics: const BouncingScrollPhysics(),
-                                          padding: const EdgeInsets.only(left: 8),
+                                          physics:
+                                              const BouncingScrollPhysics(),
+                                          padding:
+                                              const EdgeInsets.only(left: 8),
                                           scrollDirection: Axis.vertical,
                                           child: child,
                                         ),
@@ -116,30 +155,33 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                     scrollDirection: Axis.vertical,
                                     child: Consumer<ActivityLogsProvider>(
                                       builder: (context, tValue, _) {
-
-
                                         if (tValue.isLoadingFetchactivityLogs) {
                                           return Container(
                                             height: height / 2,
                                             width: width,
                                             alignment: Alignment.center,
                                             child: const Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 Center(
-                                                  child: CircularProgressIndicator(color: Colors.blue,),
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    color: Colors.blue,
+                                                  ),
                                                 ),
                                               ],
                                             ),
                                           );
-                                        }
-                                        else if (tValue.activityLogsList.isEmpty) {
+                                        } else if (tValue
+                                            .activityLogsList.isEmpty) {
                                           return Container(
                                             height: height / 2,
                                             width: width,
                                             alignment: Alignment.center,
                                             child: Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 Text(
                                                   "No records found",
@@ -175,16 +217,31 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                               7: FixedColumnWidth(width / 7),
                                               8: FixedColumnWidth(width / 6),
                                             },
-                                            children: List.generate(tValue.activityLogsList.length, (index) {
-                                              var activity = tValue.activityLogsList[index];
-                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                            children: List.generate(
+                                                tValue.activityLogsList.length,
+                                                (index) {
+                                              var activity = tValue
+                                                  .activityLogsList[index];
+                                              Color colorRow = index.isEven
+                                                  ? Colors.white
+                                                  : whiteF4F4;
                                               return TableRow(
-                                                decoration: BoxDecoration(color: colorRow),
+                                                decoration: BoxDecoration(
+                                                    color: colorRow),
                                                 children: [
-                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
+                                                  tableCellText(
+                                                      ('       ${activity.sl}')
+                                                          .toString(),
+                                                      width,
+                                                      height,
+                                                      customHeight:
+                                                          height / 15),
                                                   // tableCellText(activity.customerRegion, width, height),
                                                   // tableCellText(activity.customerRoute, width, height),
-                                                  tableCellText(activity.agentName, width, height),
+                                                  tableCellText(
+                                                      activity.agentName,
+                                                      width,
+                                                      height),
                                                   // tableCellText(activity.customerCategory, width, height),
                                                   // tableCellText(activity.customerName, width, height),
                                                   // tableCellText(activity.customerId, width, height),
@@ -193,12 +250,20 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                   // tableCellText(activity.customerBuildingName, width, height),
                                                   // tableCellText(activity.customerFloorNo, width, height),
                                                   // tableCellText(activity.customerRoomNo, width, height),
-                                                  tableCellText(activity.date, width, height),
-                                                  tableCellText(activity.time, width, height),
+                                                  tableCellText(activity.date,
+                                                      width, height),
+                                                  tableCellText(activity.time,
+                                                      width, height),
                                                   // tableCellText(activity.mainIssue, width, height),
                                                   // tableCellText(activity.complaintBrief, width, height),
-                                                  tableCellText(activity.assignedTo, width, height),
-                                                  tableCellText(activity.customerMessage, width, height),
+                                                  tableCellText(
+                                                      activity.assignedTo,
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.customerMessage,
+                                                      width,
+                                                      height),
                                                   TableCell(
                                                     child: Container(
                                                       alignment: Alignment.centerLeft,
@@ -226,7 +291,6 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                             }),
                                           );
                                         }
-
                                       },
                                     ),
                                   ),
@@ -248,14 +312,18 @@ class Activitylogscallbackscreen extends StatelessWidget {
     );
   }
 
-  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+  Widget tableCellText(String text, double width, double height,
+      {double? customHeight}) {
     return TableCell(
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
         child: Text(
           text,
-          style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+          style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135),
         ),
       ),
     );
