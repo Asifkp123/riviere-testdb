@@ -53,6 +53,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       taskId,
       logId;
   bool isFromTask;
+  bool isFromCustReq;
   final GlobalKey<FormState> formKey;
   AddEnquiryCorporate_Screen({
     super.key,
@@ -72,6 +73,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
     required this.taskId,
     required this.logId,
     required this.isFromTask,
+    required this.isFromCustReq,
   });
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
   Timer? phoneDebounce;
@@ -1830,7 +1832,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   fromWhere,
                                                   customerId,
                                                   logId,
-                                                  isFromTask);
+                                                  isFromTask,
+                                                isFromCustReq,);
                                               if(value3.discountedPetBottleList.isNotEmpty) {
                                                 value3
                                                     .addPetBottleDiscountRequest(
@@ -1898,6 +1901,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                   customerId,
                                                   logId,
                                                   isFromTask,
+                                                  isFromCustReq,
                                                 );
                                                 if(value3.discountedPetBottleList.isNotEmpty) {
                                                   value3
@@ -2040,6 +2044,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                               customerId,
                                               logId,
                                               isFromTask,
+                                              isFromCustReq,
                                             );
                                             if(value3.discountedPetBottleList.isNotEmpty) {
                                               value3
@@ -2094,6 +2099,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                                 customerId,
                                                 logId,
                                                 isFromTask,
+                                                isFromCustReq,
                                               );
                                               if(value3.discountedPetBottleList.isNotEmpty) {
                                                 value3

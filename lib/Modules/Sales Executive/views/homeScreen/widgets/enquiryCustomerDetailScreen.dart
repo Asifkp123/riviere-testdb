@@ -256,6 +256,7 @@ class _EnquiryCustomerDetailsScreenState
                                                             isFromTask: false,
                                                             customerId: '',
                                                             logId: '',
+                                                            isFromCustReq: false,
                                                           ),
                                                           context,
                                                         );

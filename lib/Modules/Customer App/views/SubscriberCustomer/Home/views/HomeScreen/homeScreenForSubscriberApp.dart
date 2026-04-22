@@ -399,106 +399,110 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     ),
 
                     // Coupons Refill Widget
-                    Container(
-                      width: double.infinity,
-                      height: 180,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(15),
-                        image: const DecorationImage(
-                          image: AssetImage('assets/CustomerApp/rifillCouponGroupImage.png'),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            top: 25,
-                            left: width * 0.4,
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                ShaderMask(
-                                  shaderCallback: (Rect bounds) {
-                                    return const LinearGradient(
-                                      colors: [Color(0xffFF5B5B), Color(0xffFF8E3C)],
-                                      begin: Alignment.topCenter,
-                                      end: Alignment.bottomCenter,
-                                    ).createShader(bounds);
-                                  },
-                                  child: Text(
-                                    '8',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 50,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                    Consumer<CustomerProvider>(
+                      builder: (context2,custPro,_) {
+                        return Container(
+                          width: double.infinity,
+                          height: 180,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            image: const DecorationImage(
+                              image: AssetImage('assets/CustomerApp/rifillCouponGroupImage.png'),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                          child: Stack(
+                            children: [
+                              Positioned(
+                                top: 25,
+                                left: width * 0.35,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    Text(
-                                      'Coupons left',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xff2C3F9D),
-                                        height: 1.1,
+                                    ShaderMask(
+                                      shaderCallback: (Rect bounds) {
+                                        return const LinearGradient(
+                                          colors: [Color(0xffFF5B5B), Color(0xffFF8E3C)],
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                        ).createShader(bounds);
+                                      },
+                                      child: Text(
+                                        custPro.totalInHandCoupons.toStringAsFixed(0),
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 45,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
-                                    Text(
-                                      'in your book',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 22,
-                                        fontWeight: FontWeight.w800,
-                                        color: const Color(0xff2C3F9D),
-                                        height: 1.1,
-                                      ),
+                                    const SizedBox(width: 8),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Coupons left',
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w800,
+                                            color: const Color(0xff2C3F9D),
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                        Text(
+                                          'in your book',
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 22,
+                                            fontWeight: FontWeight.w800,
+                                            color: const Color(0xff2C3F9D),
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: InkWell(
-                                onTap: () {
-                                  if(val.couponListLoader) return;
-                                  val.fetchCartProducts();
-                                  val.fetchCoupons();
-                                  callNext(CouponPageGuestApp(from: '',),context);
-                                },
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xffFEE700),
-                                    borderRadius: BorderRadius.circular(30),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.1),
-                                        blurRadius: 5,
-                                        offset: const Offset(0, 3),
+                              ),
+                              Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 12),
+                                  child: InkWell(
+                                    onTap: () {
+                                      if(val.couponListLoader) return;
+                                      val.fetchCartProducts();
+                                      val.fetchCoupons();
+                                      callNext(CouponPageGuestApp(from: '',),context);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 45, vertical: 10),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xffFEE700),
+                                        borderRadius: BorderRadius.circular(30),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.1),
+                                            blurRadius: 5,
+                                            offset: const Offset(0, 3),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                  child: Text(
-                                    'Refill Coupon',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.black,
+                                      child: Text(
+                                        'Refill Coupon',
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
-                        ],
-                      ),
+                        );
+                      }
                     ),
 
                     SizedBox(
