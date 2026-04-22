@@ -18,6 +18,11 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/add_customer.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../views/AdvancedSearch.dart';
 import '../../views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import '../../views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
 import '../Container/Information_TransparentContainer.dart';
@@ -253,16 +258,16 @@ class NavigationRowWidget extends StatelessWidget {
                     ),
 
                     // Call Logs
-                    _buildNavigationItem(
-                      from: from ?? 'home',
-                      context: context,
-                      label: "Call Logs",
-                      icon: "assets/customer_care/call_logs_icon.png",
-                      isSelected: selectedPage == "Call Logs",
-                      onTap: () {
-                        callNext(CallLoggs(fromWhere: 'home'), context);
-                      },
-                    ),
+                    // _buildNavigationItem(
+                    //   from: from ?? 'home',
+                    //   context: context,
+                    //   label: "Call Logs",
+                    //   icon: "assets/customer_care/call_logs_icon.png",
+                    //   isSelected: selectedPage == "Call Logs",
+                    //   onTap: () {
+                    //     callNext(CallLoggs(fromWhere: 'home'), context);
+                    //   },
+                    // ),
                     // Water Combinations
                     _buildNavigationItem(
                       from: from ?? 'home',
@@ -381,6 +386,52 @@ class NavigationRowWidget extends StatelessWidget {
                         );
                       },
                     ),
+                   from=='home'? Tooltip(
+                      message: "F9 - Advanced Search",
+                      waitDuration: Duration(milliseconds: 300),
+                      child: InkWell(
+                        onTap: () {
+                          final careProRead = context
+                              .read<CustomerCareWebMainProvider>();
+                          careProRead.loadMoreCount = 10;
+                          clearProValues(context);
+                          careProRead.setDeliveryDayName(null,
+                              -1); // Reset to null to show hint
+                          careProRead.toggleRegion(
+                              '', ''); // Reset to empty strings
+                          // _customerFormData.emiratesController.clear(); // Clear the controller
+                          // _customerMessageController.clear();
+                          callNext(const AdvancedSearch(), context);
+                        },
+                        child: Container(
+                          height: height,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius:
+                              BorderRadius.circular(12)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                            ),
+                            child: Row(
+                              children: [
+                                Image.asset(
+                                  "assets/icons/AdvancedSearch.png",
+                                  scale: 5.5,
+                                ),
+                                sizedBoxWT8,
+                                Text_Widget(
+                                  text: "Advanced Search",
+                                  fontSize: font14,
+                                  fontweight: wt700,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ):const SizedBox(width: 0,),
                   ],
                 ),
               ),

@@ -1030,7 +1030,47 @@ class TopHeader extends StatelessWidget {
                                       16, // Icon size
                                     )
                                   : const SizedBox(),
+                              const SizedBox(width: 10),
+                    Consumer2<CustomerCareWebMainProvider, PendingTaskProviderNew>(
+                      builder: (context, careProvider, pendingPro, child) {
 
+                        final selectedValueNotifier = ValueNotifier<String>(
+                          careProvider.selectedStatusFilter ?? 'Status',
+                        );
+
+                        // 🔥 Category → Status mapping
+                        final Map<String, List<String>> statusMap = {
+                          "Phone Orders": ['Status', 'Completed', 'Pending', 'Cancelled', 'Rescheduled'],
+                          "Ticket": ['Status', 'Completed', 'Pending', 'Requested'],
+                          "Shift Location": ['Status', 'Completed', 'Pending'],
+                          "New Customer": ['Status', 'Active', 'Pending'],
+                          "Service Request": ['Status', 'Completed', 'Pending'],
+                          "Product Return": ['Status', 'Completed', 'Pending'],
+                          "New Connection": ['Status', 'Completed', 'Pending'],
+                          "Other Call": ['Status', 'Completed', 'Pending'],
+                        };
+
+                        // 👉 Get current list or fallback
+                        final items = statusMap[pendingPro.selectedCategory] ?? ['Status'];
+
+                        return buildDropdownFieldService(
+                          label: 'Status',
+                          items: items,
+                          selectedValueNotifier: selectedValueNotifier,
+                          onChanged: (String? value) {
+                            selectedValueNotifier.value = value!;
+                            careProvider.setStatusFilter(
+                              value == 'Status' ? null : value,
+                            );
+                          },
+                          width: 120,
+                          height: 40,
+                          fontSize: baseFontSize,
+                          iconSize: 20,
+                        );
+                      },
+                    );
+                              const SizedBox(width: 5),
                               // carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
                               carePro.selectedCategory == "Tickets Raised"
                                   ?
