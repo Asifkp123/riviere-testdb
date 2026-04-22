@@ -2674,6 +2674,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String custId,
     String logId,
     bool isFromTask,
+    bool isFromCustReq,
   ) async {
     isEnquiryLoaderOn();
     try {
@@ -3432,7 +3433,9 @@ class SalesExecutiveProvider with ChangeNotifier {
                 logId != 'ENQUIRY' && fromWhere == "NEW_CONNECTION")) {
           navigatorKey.currentState?.pop();
         }
-        navigatorKey.currentState?.pop();
+        if(!isFromCustReq) {
+          navigatorKey.currentState?.pop();
+        }
       }
     } catch (e) {
       log("Error in addEnquiry: $e");

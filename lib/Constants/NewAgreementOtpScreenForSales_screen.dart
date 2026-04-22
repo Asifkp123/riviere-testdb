@@ -221,6 +221,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             '',
                             '',
                             isFromTask,
+                            false,
+
                           );
                           await provider.addEnquiryFromContinue(
                             docId,

@@ -3031,6 +3031,12 @@ class CustomerProvider extends ChangeNotifier {
     orderMap["ORDER_TYPE"] = 'ENQUIRY';
     orderMap["ORDER_STATUS"] = 'PENDING';
 
+    enquiryMap["ACKNOWLEDGMENT_STATUS"] = 'PENDING';
+    enquiryMap["ASSIGNED_EXECUTIVE_STAFF_ID"] = [];
+    enquiryMap["ASSIGNED_EXECUTIVE_STAFF_NAME"] = [];
+    enquiryMap["ASSIGNED_REGION_ID"] = '';
+    enquiryMap["ASSIGNED_STAFF_ID"] = [];
+
     enquiryMap["CUSTOMER_TAX_CATEGORY"] = 'INCLUDING';
 
     enquiryMap["CUSTOMER_NAME"] = loginUserName!;
