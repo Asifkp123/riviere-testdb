@@ -244,7 +244,7 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
                 )
                     : ListView.builder(
                   controller: _scrollController,
-                  // ✅ smooth scroll
+
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.only(
                       top: 8, bottom: 24, left: 16, right: 16),
