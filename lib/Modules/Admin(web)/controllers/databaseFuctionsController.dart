@@ -1,5 +1,7 @@
 
 
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -165,7 +167,7 @@ class DatabaseFunctionProviders with ChangeNotifier {
           final List<dynamic> list = data['sales'] ?? [];
           final newItems = list.map((e) => SaleItem.fromMap(e)).toList();
           if (isSearchActive) {
-            _filteredSales.addAll(newItems);
+            _filteredSales = newItems;
           } else {
             _sales.addAll(newItems);
             _filteredSales = List.from(_sales);
@@ -180,14 +182,13 @@ class DatabaseFunctionProviders with ChangeNotifier {
     }
   }
 
+  Timer? _debounceTimer;
+
   Future<void> search(String query) async {
-    final trimmed = query.trim().toLowerCase();
-    if (trimmed == _searchQuery) return;
+    _debounceTimer?.cancel();
 
-    _searchQuery = trimmed;
-
-
-    if (_searchQuery.isEmpty) {
+    if (query.trim().isEmpty) {
+      _searchQuery = '';
       _activeSearchToken = null;
       _filteredSales = List.from(_sales);
       _hasMore = true;
@@ -195,20 +196,26 @@ class DatabaseFunctionProviders with ChangeNotifier {
       return;
     }
 
-    final token = DateTime.now().millisecondsSinceEpoch.toString();
-    _activeSearchToken = token;
+    _debounceTimer = Timer(const Duration(milliseconds: 600), () async {
+      final trimmed = query.trim().toLowerCase();
+      if (trimmed == _searchQuery) return;
+      _searchQuery = trimmed;
 
-    _isSearching = true;
-    _filteredSales = [];
-    _lastDocId = null;
-    _hasMore = false;
-    notifyListeners();
+      final token = DateTime.now().millisecondsSinceEpoch.toString();
+      _activeSearchToken = token;
 
-    await _fetchNextBatchFromBackend();
-    if (_activeSearchToken != token) return;
+      _isSearching = true;
+      _filteredSales = [];
+      _lastDocId = null;
+      _hasMore = false;
+      notifyListeners();
 
-    _isSearching = false;
-    notifyListeners();
+      await _fetchNextBatchFromBackend();
+
+      if (_activeSearchToken != token) return;
+      _isSearching = false;
+      notifyListeners();
+    });
   }
 
   Future<void> deleteSale(SaleItem item) async {
