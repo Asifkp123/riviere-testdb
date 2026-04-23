@@ -15780,7 +15780,7 @@ selectedReportStaff = 'All';
 
       QuerySnapshot snap = await FirebaseFirestore.instance
           .collection("BILLS")
-          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("ADDED_BY_ID", isEqualTo: staffID)
           .where("COUPON_COUNT", isGreaterThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
