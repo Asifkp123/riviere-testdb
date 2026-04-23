@@ -176,8 +176,10 @@ class ServiceAgreementProvider with ChangeNotifier {
   //   notifyListeners();
   // }
   void setActivityAllDateClear() {
-    fromDate = DateTime.now().subtract(const Duration(days: 180));;
+    fromDate = DateTime.now().subtract(const Duration(days: 180));
     toDate = DateTime.now();
+    selectedWeek = "Select Week";
+    selectedMonth = "Select Month";
     notifyListeners();
   }
 
