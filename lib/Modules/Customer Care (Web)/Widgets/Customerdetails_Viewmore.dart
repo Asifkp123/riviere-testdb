@@ -1760,7 +1760,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
       children: [
         Row(children: [
           _buildDetailCell("Route", data['route'], context, value),
-          _buildDetailCell("Location", data['location'], context, value, isLink: true),
+          _buildDetailCell("Location", data['location'], context, value, isLink: true, isExpandedText: true),
           _buildDetailCell("Building Name", data['bldgName'], context, value),
         ]),
         sizedBoxHT20,
@@ -1818,7 +1818,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
       children: [
         Row(children: [
           _buildDetailCell("Route", data['route'], context, value),
-          _buildDetailCell("Location", data['location'], context, value, isLink: true),
+          _buildDetailCell("Location", data['location'], context, value, isLink: true, isExpandedText: true),
           _buildDetailCell("Building Name", data['bldgName'], context, value),
         ]),
         sizedBoxHT20,
@@ -1861,8 +1861,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           Row(
             children: [
               isExpandedText
-                  ? Expanded(child: Text_Widget(text: valueTxt, fontSize: font12, fontweight: isBold ? wt700 : wt400, color: color ?? (isLink ? blue3F9D : black1111)))
-                  : Text_Widget(text: valueTxt, fontSize: font12, fontweight: isBold ? wt700 : wt400, color: color ?? (isLink ? blue3F9D : black1111)),
+                  ? Expanded(child: Text_Widget(text: valueTxt, fontSize: font12, maxLine: 2, fontweight: isBold ? wt700 : wt400, color: color ?? (isLink ? blue3F9D : black1111)))
+                  : Text_Widget(text: valueTxt, fontSize: font12, maxLine: 2, fontweight: isBold ? wt700 : wt400, color: color ?? (isLink ? blue3F9D : black1111)),
               sizedBoxWT5,
               if (valueTxt != "-" && valueTxt != "Loading...") buildCopyIcon(textToCopy: valueTxt, context: context),
             ],

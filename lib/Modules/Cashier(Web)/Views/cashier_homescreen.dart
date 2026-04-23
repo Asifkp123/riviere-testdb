@@ -5152,7 +5152,7 @@ Widget _buildItemsTable(
   final List<Map<String, dynamic>> itemDetails = groupedData.values
       .where((item) {
     final name = item['item'].toString().toUpperCase();
-    if (name.contains('FIVE_GALLON_BOTTLE') && name.contains('FACILITY')) return false;
+    if (name.contains('FIVE_GALLON_BOTTLE') && name.contains('FACILITY') && !name.contains('LOST')) return false;
     return true;
   })
       .toList();
