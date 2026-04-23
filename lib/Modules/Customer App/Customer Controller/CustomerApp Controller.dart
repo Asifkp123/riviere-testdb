@@ -249,7 +249,7 @@ class CustomerProvider extends ChangeNotifier {
             customerId: '',
             registerType: '',
             customerName: '',
-            buildingLocation: '',
+            buildingLocation: '', regionName: '',
           ),
           context);
     }
@@ -1602,8 +1602,7 @@ class CustomerProvider extends ChangeNotifier {
     String productImage = "";
 
     for (var doc in billQuerySnapshot.docs) {
-      print(doc.id);
-      print("sdhbggh");
+
       final map = Map<String, dynamic>.from(doc.data());
       final agreementType = (map["AGREEMENT_TYPE"] ?? "").toString();
       final existingCustomer = (map["EXISTING_CUSTOMER"] ?? "").toString();
@@ -3166,6 +3165,7 @@ class CustomerProvider extends ChangeNotifier {
               registerType: registerType!,
               customerName: locationName,
               buildingLocation: buildingLocation!,
+              regionName: region,
             ),
         ),
             (route) => false,

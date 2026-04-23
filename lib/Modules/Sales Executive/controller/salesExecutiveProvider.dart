@@ -44,6 +44,7 @@ import '../models/routessModel.dart';
 import '../models/salesReportModelForSe.dart';
 import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
+import 'package:collection/collection.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
   // SalesManProvider salesmanPro;
@@ -3438,7 +3439,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 logId != 'ENQUIRY' && fromWhere == "NEW_CONNECTION")) {
           navigatorKey.currentState?.pop();
         }
-        if(!isFromCustReq) {
+        if (!isFromCustReq) {
           navigatorKey.currentState?.pop();
         }
       }
@@ -5250,6 +5251,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         Provider.of<SalesManProvider>(context, listen: false);
     // Add manual coupons
     for (var coupon in salesManProvider.getSelectedCouponItems()) {
+      final int qty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
       couponMap[coupon.couponName] = {
         'COUPON_ID': coupon.couponId,
         'PRODUCT_ID': coupon.couponId,
@@ -5261,11 +5263,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         'SYMBOL': coupon.symbol,
         'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
         'OFFER': coupon.couponOfferPrice,
-        'QUANTITY': 1,
+        'QUANTITY': qty,
         'COUPON_VAT_AMOUNT_TOTAL':
             customerData.customerTaxCategory == "INCLUDING"
-                ? coupon.couponPrice * 1
-                : (coupon.couponPrice * 1) * 1.05,
+                ? coupon.couponPrice * qty
+                : (coupon.couponPrice * qty) * 1.05,
       };
     }
 
@@ -5610,10 +5612,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         .collection("SERVICE_AGREEMENTS")
         .doc("Nw$documentId")
         .set(serviceAgreementMap);
-    await db.collection("ENQUIRIES").doc(enquiryId).update({
-      "AGREEMENT_ID": "Nw$documentId",
-      "COUPON_DETAILS": couponDetailsList,
-    });
+    if (enquiryId.isNotEmpty) {
+      await db.collection("ENQUIRIES").doc(enquiryId).update({
+        "AGREEMENT_ID": "Nw$documentId",
+        "COUPON_DETAILS": couponDetailsList,
+      });
+    }
     if (taskId.isNotEmpty) {
       addOtherCallCompletedStatus(taskId);
     }
@@ -7274,6 +7278,61 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
+  // void setSelectedBuildingNameOrNumber({required String from}) {
+  //   final nameQuery = enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
+  //   final numberQuery =
+  //       enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
+
+  //   BuildingModel? matchedBuilding;
+
+  //   if (from == "NAME") {
+  //     // 1️⃣ Try by NAME
+  //     if (nameQuery.isNotEmpty) {
+  //       matchedBuilding = buildingsList.firstWhere(
+  //         (b) => b.buildingName.toLowerCase() == nameQuery,
+  //         orElse: () => null,
+  //       );
+  //     }
+
+  //     // 2️⃣ FALLBACK → use NUMBER
+  //     if (matchedBuilding == null && numberQuery.isNotEmpty) {
+  //       matchedBuilding = buildingsList.firstWhere(
+  //         (b) => b.buildingNumber.toLowerCase() == numberQuery,
+  //         orElse: () => null,
+  //       );
+  //     }
+  //   }
+
+  //   if (from == "NUMBER") {
+  //     // 1️⃣ Try by NUMBER
+  //     if (numberQuery.isNotEmpty) {
+  //       matchedBuilding = buildingsList.firstWhere(
+  //         (b) => b.buildingNumber.toLowerCase() == numberQuery,
+  //         orElse: () => null,
+  //       );
+  //     }
+
+  //     // 2️⃣ FALLBACK → use NAME
+  //     if (matchedBuilding == null && nameQuery.isNotEmpty) {
+  //       matchedBuilding = buildingsList.firstWhere(
+  //         (b) => b.buildingName.toLowerCase() == nameQuery,
+  //         // orElse: () => null,
+  //       );
+  //     }
+  //   }
+
+  //   if (matchedBuilding != null) {
+  //     enquiryCustomerBuildingNameCt.text = matchedBuilding.buildingName;
+  //     enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
+  //     enquiryCustomerLocationCt.text = matchedBuilding.location ?? '';
+  //   } else {
+  //     print("elsecoming not clear.......................");
+  //     // enquiryCustomerLocationCt.clear();
+  //   }
+
+  //   notifyListeners();
+  // }
+
   void setSelectedBuildingNameOrNumber({required String from}) {
     final nameQuery = enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
     final numberQuery =
@@ -7282,37 +7341,27 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildingModel? matchedBuilding;
 
     if (from == "NAME") {
-      // 1️⃣ Try by NAME
       if (nameQuery.isNotEmpty) {
-        matchedBuilding = buildingsList.firstWhere(
+        matchedBuilding = buildingsList.firstWhereOrNull(
           (b) => b.buildingName.toLowerCase() == nameQuery,
-          // orElse: () => null,
         );
       }
-
-      // 2️⃣ FALLBACK → use NUMBER
       if (matchedBuilding == null && numberQuery.isNotEmpty) {
-        matchedBuilding = buildingsList.firstWhere(
+        matchedBuilding = buildingsList.firstWhereOrNull(
           (b) => b.buildingNumber.toLowerCase() == numberQuery,
-          // orElse: () => null,
         );
       }
     }
 
     if (from == "NUMBER") {
-      // 1️⃣ Try by NUMBER
       if (numberQuery.isNotEmpty) {
-        matchedBuilding = buildingsList.firstWhere(
+        matchedBuilding = buildingsList.firstWhereOrNull(
           (b) => b.buildingNumber.toLowerCase() == numberQuery,
-          // orElse: () => null,
         );
       }
-
-      // 2️⃣ FALLBACK → use NAME
       if (matchedBuilding == null && nameQuery.isNotEmpty) {
-        matchedBuilding = buildingsList.firstWhere(
+        matchedBuilding = buildingsList.firstWhereOrNull(
           (b) => b.buildingName.toLowerCase() == nameQuery,
-          // orElse: () => null,
         );
       }
     }
@@ -7323,7 +7372,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerLocationCt.text = matchedBuilding.location ?? '';
     } else {
       print("elsecoming not clear.......................");
-      // enquiryCustomerLocationCt.clear();
     }
 
     notifyListeners();
@@ -7415,7 +7463,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     // ✅ NEW: Sum selected coupon grid items (couponsDataList)
     double gridCouponTotal = salesmanPro.couponsDataList
         .where((c) => c.isSelected)
-        .fold(0.0, (sum, c) => sum + (c.couponPrice as num).toDouble());
+        .fold(0.0, (sum, c) => sum + ((c.couponPrice as num).toDouble() * c.selectedQuantity));
 
     saleGrandTotalAmount = fiveGallonTotal +
         petBottleTotal +

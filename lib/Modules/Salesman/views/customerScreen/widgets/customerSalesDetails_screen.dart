@@ -2319,27 +2319,12 @@ class _CustomerSalesDetailsScreenState
                                   onLongPress: () {
                                     showEditPriceDialog(context, item);
                                   },
-                                  onTap: () {
-                                    salesManPro.clearSelectedCoupons();
-                                    log("Customer ID: ${widget.customerData.customerId}, Name: ${widget.customerData.customerName}, Phone: ${widget.customerData.customerPhone}");
-                                    if (item.stock <= 0) {
-                                      print(
-                                          "No stock available for ${item.couponName}");
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            "No stock available for ${item.couponName}",
-                                            style: GoogleFonts.poppins(
-                                                fontSize: 12),
-                                          ),
-                                          backgroundColor: Colors.red,
-                                          duration: Duration(seconds: 2),
-                                        ),
-                                      );
-
+                                  onTap: () async {
+                                    if (!(await salesManPro.checkCouponStock(context, item, 1))) {
                                       return;
                                     }
+                                    salesManPro.clearSelectedCoupons();
+                                    log("Customer ID: ${widget.customerData.customerId}, Name: ${widget.customerData.customerName}, Phone: ${widget.customerData.customerPhone}");
                                     salesManPro.selectCoupon(item.couponId);
                                     bool hasQRProducts =
                                         salesExPro.checkForQRRequiredCoupons(
@@ -2455,12 +2440,92 @@ class _CustomerSalesDetailsScreenState
                                                         ),
                                                       ),
                                                     const Spacer(),
-                                                    Text_Widget(
-                                                      text:
-                                                          "Stock: ${item.stock}",
-                                                      fontSize: font10,
-                                                      color: Colors.grey,
-                                                    ),
+                                                    if (!item.isSelected)
+                                                      Row(
+                                                        children: [
+                                                          Text_Widget(
+                                                            text: "Stock: ${item.stock}",
+                                                            fontSize: font10,
+                                                            color: Colors.grey,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    if (item.isSelected)
+                                                      GestureDetector(
+                                                        onTap: () {}, // Prevent card's onTap
+                                                        child: Row(
+                                                          children: [
+                                                            InkWell(
+                                                              onTap: () {
+                                                                if (!item.isSelected) return;
+                                                                salesManPro.decrementSalesCouponQuantity(item.couponId, widget.customerData);
+                                                                bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                                if (hasQRProducts) {
+                                                                  salesExPro.startQRScanningProcessForCoupon(
+                                                                    productsList: salesManPro.couponsDataList,
+                                                                    context: context,
+                                                                  );
+                                                                }
+                                                                salesExPro.calculateOrderTotal(context);
+                                                                salesExPro.clearPaymentSelections();
+                                                              },
+                                                              child: const CircleAvatar(
+                                                                radius: 12,
+                                                                backgroundColor: blueF3FF,
+                                                                child: Icon(
+                                                                  CupertinoIcons.minus,
+                                                                  color: blue3F9D,
+                                                                  size: 14,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            Padding(
+                                                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                              child: Text_Widget(
+                                                                text: "${item.selectedQuantity}",
+                                                                fontSize: font12,
+                                                                fontweight: wt600,
+                                                                color: blue3F9D,
+                                                              ),
+                                                            ),
+                                                            InkWell(
+                                                              onTap: () async {
+                                                                if (!item.isSelected) {
+                                                                    if (!(await salesManPro.checkCouponStock(context, item, 1))) {
+                                                                      return;
+                                                                    }
+                                                                    salesManPro.clearSelectedCoupons();
+                                                                    salesManPro.selectCoupon(item.couponId);
+                                                                } else {
+                                                                    if (!(await salesManPro.checkCouponStock(context, item, item.selectedQuantity + 1))) {
+                                                                      return;
+                                                                    }
+                                                                    salesManPro.incrementSalesCouponQuantity(item.couponId, widget.customerData);
+                                                                }
+
+                                                                bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                                if (hasQRProducts) {
+                                                                  salesExPro.startQRScanningProcessForCoupon(
+                                                                    productsList: salesManPro.couponsDataList,
+                                                                    context: context,
+                                                                  );
+                                                                }
+                                                                salesExPro.calculateOrderTotal(context);
+                                                                salesExPro.clearPaymentSelections();
+                                                              },
+                                                              child: const CircleAvatar(
+                                                                radius: 12,
+                                                                backgroundColor: blueF3FF,
+                                                                child: Icon(
+                                                                  CupertinoIcons.plus,
+                                                                  color: blue3F9D,
+                                                                  size: 14,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
                                                   ],
                                                 ),
                                               ],
@@ -3224,13 +3289,13 @@ class _CustomerSalesDetailsScreenState
                                           children: [
                                             Expanded(
                                               child: Text_Widget(
-                                                text: item.couponName,
+                                                text: '${item.couponName} (${item.selectedQuantity})',
                                                 fontSize: font13,
                                                 fontweight: FontWeight.w400,
                                               ),
                                             ),
                                             Text_Widget(
-                                              text: '${item.couponPrice} AED',
+                                              text: '${(item.couponPrice * item.selectedQuantity).toStringAsFixed(2)} AED',
                                               fontSize: font13,
                                             )
                                           ],

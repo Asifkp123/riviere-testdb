@@ -188,7 +188,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                       carePro
                                                           .fetchCustomerDetailsForExistingCus(
                                                               logsPro
-                                                                  .selectedCustomerID);
+                                                                  .selectedCustomerID,
+                                                              collectionName: carePro.selectedSearchType == "CUSTOMER" ? "CUSTOMERS" : "ENQUIRIES"
+                                                          );
                                                     },
                                                     child: Padding(
                                                       padding:

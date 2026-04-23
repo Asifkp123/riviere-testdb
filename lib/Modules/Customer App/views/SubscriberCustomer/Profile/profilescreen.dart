@@ -589,7 +589,35 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     onTap: () {
                                       showImageOptions(context, custPro.custIDController.text,custPro);
                                     },
-                                    child: Container(
+                                    child: custPro.photoUrlController.text.isEmpty?Container(
+                                      height: 142,
+                                      width: 142,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: whiteFFFF,
+                                      ),
+                                      child: Center(
+                                        child: Container(
+                                          height: 135,
+                                          width: 135,
+                                          decoration: const BoxDecoration(
+                                            color: Colors.white,
+                                            shape: BoxShape.circle,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: greyEAED,
+                                                offset:
+                                                Offset(0, 0),
+                                                blurRadius: 10,
+                                                spreadRadius: 0.2,
+                                              ),
+                                            ]
+                                          ),
+                                          child: Icon(Icons.person,size: 92,color: Colors.grey.shade300,),
+                                        ),
+                                      ),
+                                    ):
+                                    Container(
                                       height: 142,
                                       width: 142,
                                       decoration: const BoxDecoration(
@@ -603,9 +631,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             image: DecorationImage(
-                                              image: custPro.photoUrlController.text.isEmpty
-                                                  ? const AssetImage("assets/images/profimggg.png")
-                                                  : NetworkImage(custPro.photoUrlController.text) as ImageProvider,
+                                              image: NetworkImage(custPro.photoUrlController.text) as ImageProvider,
                                               fit: BoxFit.cover,
                                             ),
                                           ),

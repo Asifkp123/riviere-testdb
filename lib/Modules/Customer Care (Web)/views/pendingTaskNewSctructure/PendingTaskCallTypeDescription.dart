@@ -474,6 +474,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
             if (task.completedBy.isNotEmpty)
               Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.completedBy))),
+            if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+              Expanded(child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark)),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -553,6 +555,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
             if (task.com.isNotEmpty)
               Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.completedBy))),
+            if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+              Expanded(child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark)),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -674,6 +678,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
                 if (task.completedBy.isNotEmpty)
                   Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.completedBy))),
+                if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                  Expanded(child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark)),
                 const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
@@ -782,6 +788,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(top: 16.0),
                     child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                  ),
+                if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16.0),
+                    child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                   ),
               ],
             ),
@@ -950,6 +961,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.only(top: 30.0),
                               child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                            ),
+                          if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                            Padding(
+                              padding: const EdgeInsets.only(top: 30.0),
+                              child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                             ),
                         ]
                     )
@@ -1143,6 +1159,8 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
             Expanded(child: _buildDetailItem('Added Agent', _getAgentName(task))),
             if (task.com.isNotEmpty)
               Expanded(child: _buildDetailItem('Completed by ', _getSafeString(task.com))),
+            if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+              Expanded(child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark)),
             Expanded(
               child: task.photo != null
                   ? InkWell(
@@ -1215,6 +1233,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 if (task.com.isNotEmpty)
                   Expanded(
                     child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                  ),
+                if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                  Expanded(
+                    child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                   ),
                 Expanded(
                   child: task.photo != null
@@ -1321,6 +1343,10 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                 if (task.com.isNotEmpty)
                   Expanded(
                     child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                  ),
+                if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                  Expanded(
+                    child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                   ),
                 Expanded(
                   child: _buildDetailItem('Assigned to', _getSafeString(task.assignedTo)),
@@ -1501,6 +1527,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 30.0),
                             child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                          ),
+                        if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                          Padding(
+                            padding: const EdgeInsets.only(top: 30.0),
+                            child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                           ),
                       ],
                     ),
@@ -1690,6 +1721,11 @@ class PendingTaskCallTypeDescription extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(top: 30.0),
                             child: _buildDetailItem('Completed by ', _getSafeString(task.com)),
+                          ),
+                        if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                          Padding(
+                            padding: const EdgeInsets.only(top: 30.0),
+                            child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                           ),
                       ],
                     ),
