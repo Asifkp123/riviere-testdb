@@ -1191,7 +1191,6 @@ class LoginProvider extends ChangeNotifier {
                         buildingLocation: buildingLocation,
                         regionName: region,),
                   ),
-                ),
                 (route) => false,
               );
             }
