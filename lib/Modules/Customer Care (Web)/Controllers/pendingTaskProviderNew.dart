@@ -32,7 +32,6 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'activityLogsProvider.dart';
 
-
 class PendingTaskProviderNew extends ChangeNotifier {
   String _selectedCategory = 'All';
   int _currentPage = 1;
@@ -57,7 +56,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       'label': 'Tickets Raised',
       'Image': 'assets/icons/ticketRaiseBlackColor.png',
       'tab': 'TICKET',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         carePro.fetchTicketCounts();
         await Future.wait([
@@ -70,7 +70,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       'label': 'Phone Orders',
       'Image': 'assets/icons/phoneoRDERbLACKcOLOR.png',
       'tab': 'PHONEORDER',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
         // carePro.fetchActivityRegions();
         await Future.wait([
           pendingPro.fetchInitalPendingTasks("PHONEORDER", context),
@@ -82,7 +83,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       'label': 'Location Shifted',
       'Image': 'assets/icons/locationShiftedBlbColor.jpg',
       'tab': 'SHIFT_LOCATION',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         await Future.wait([
           pendingPro.fetchInitalPendingTasks("SHIFT_LOCATION", context),
@@ -94,7 +96,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       'label': 'Other',
       'Image': 'assets/icons/otherIconBlkColor.png',
       'tab': 'OTHERCALL',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         await Future.wait([
           pendingPro.fetchInitalPendingTasks("OTHERCALL", context),
@@ -106,7 +109,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       'label': 'New Customer',
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'NEW CUSTOMER',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesNewCustomerCount();
         await Future.wait([
@@ -119,7 +123,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       'label': 'Return Product',
       'Image': 'assets/icons/newCusBlkColor.jpg',
       'tab': 'PRODUCT RETURN',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         await Future.wait([
           pendingPro.fetchInitalPendingTasks("PRODUCT RETURN", context),
@@ -129,9 +134,10 @@ class PendingTaskProviderNew extends ChangeNotifier {
     },
     {
       'label': 'Service Request',
-      'Image':'assets/icons/serviceBlKcOLORIcons.jpg',
+      'Image': 'assets/icons/serviceBlKcOLORIcons.jpg',
       'tab': 'SERVICE_REQUEST',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         carePro.fetchAllActivitiesServiceRequestCount();
         await Future.wait([
@@ -144,7 +150,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
       'label': 'New Connection',
       'Image': 'assets/icons/newCustomerBlkColor.png',
       'tab': 'NEW_CONNECTION',
-      'action': (CustomerCareWebMainProvider carePro, PendingTasksProvider pendingPro, BuildContext context) async {
+      'action': (CustomerCareWebMainProvider carePro,
+          PendingTasksProvider pendingPro, BuildContext context) async {
         carePro.fetchActivityRegions();
         await Future.wait([
           pendingPro.fetchInitalPendingTasks("NEW_CONNECTION", context),
@@ -154,9 +161,9 @@ class PendingTaskProviderNew extends ChangeNotifier {
     },
   ];
 
-  changeThisPageValue(String page){
+  changeThisPageValue(String page) {
     thisPage.value = page.toLowerCase();
-    if(page == 'description' ){
+    if (page == 'description') {
       _isCollapsed = true;
     }
     // Remove notifyListeners() since we're using ValueNotifier
@@ -164,14 +171,15 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   Future<void> selectCategory(String category, BuildContext context) async {
-    final pendingTaskPro = Provider.of<PendingTasksProvider>(context,listen: false);
+    final pendingTaskPro =
+        Provider.of<PendingTasksProvider>(context, listen: false);
     thisPage.value = 'listing';
     _selectedCategory = category;
     _currentPage = 1;
-notifyListeners();
+    notifyListeners();
     // Execute fetch action for the selected category
 
-    pendingTaskPro.resetAndFetchPendingTaskProvider(_selectedCategory,context);
+    pendingTaskPro.resetAndFetchPendingTaskProvider(_selectedCategory, context);
     // executeFetchAction(category, context);
     // Only notify listeners for ChangeNotifier properties, not ValueNotifier
   }
@@ -210,9 +218,9 @@ notifyListeners();
       print('executeFetchAction: "$category"');
 
       final carePro =
-      Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
       final pendingPro =
-      Provider.of<PendingTasksProvider>(context, listen: false);
+          Provider.of<PendingTasksProvider>(context, listen: false);
 
       final normalizedCategory = category.trim();
 
@@ -266,7 +274,7 @@ notifyListeners();
 
       /// ✅ STEP 4: DYNAMIC TAB HANDLING
       final tabOption = tabOptions.firstWhere(
-            (option) => option['label'] == normalizedCategory,
+        (option) => option['label'] == normalizedCategory,
         orElse: () => {},
       );
 
@@ -307,16 +315,17 @@ notifyListeners();
     }
   }
 
-
-
-
   // Method to get icon asset path for call types
-  String getIconForCallType(String callType,ActivityModel item) {
+  String getIconForCallType(String callType, ActivityModel item) {
     switch (callType.toUpperCase()) {
       case 'TICKET':
         return 'assets/icons/ticketRaiseBlackColor.png';
       case 'PHONEORDER':
-        return item.phoneOrderDeliveryStatus=="Rescheduled"?"assets/icons/reschedule.png":item.phoneOrderDeliveryStatus=="CANCELLED"?'assets/cancelled_icon.png':'assets/icons/phoneoRDERbLACKcOLOR.png';
+        return item.phoneOrderDeliveryStatus == "Rescheduled"
+            ? "assets/icons/reschedule.png"
+            : item.phoneOrderDeliveryStatus == "CANCELLED"
+                ? 'assets/cancelled_icon.png'
+                : 'assets/icons/phoneoRDERbLACKcOLOR.png';
       case 'SHIFT_LOCATION':
         return 'assets/icons/locationShiftedBlbColor.jpg';
       case 'OTHERCALL':
@@ -341,12 +350,14 @@ notifyListeners();
   }
 
   // Method to get color for call types
-  Color getColorForCallType(String callType,ActivityModel item) {
+  Color getColorForCallType(String callType, ActivityModel item) {
     switch (callType.toUpperCase()) {
       case 'TICKET':
         return Colors.orange[600]!;
       case 'PHONEORDER':
-        return item.phoneOrderDeliveryStatus=="CANCELLED"?Color(0xffFFCC00):Color(0xff0066FF);
+        return item.phoneOrderDeliveryStatus == "CANCELLED"
+            ? Color(0xffFFCC00)
+            : Color(0xff0066FF);
       case 'SHIFT_LOCATION':
         return Color(0xff00C6E1);
       case 'OTHERCALL':
@@ -441,9 +452,15 @@ notifyListeners();
       case 'pending':
         backgroundColor = Color(0xffFFF5CC);
         textColor = Color(0xffE5B800);
-        borderColor =  Color(0xffE5B800);
-        icon=null;
-        image =const Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,);
+        borderColor = Color(0xffE5B800);
+        icon = null;
+        image = const Image(
+          image: AssetImage(
+            "assets/pending_icon.png",
+          ),
+          height: 15,
+          width: 15,
+        );
         break;
       case 'attending':
         backgroundColor = Colors.purple[50]!;
@@ -474,7 +491,9 @@ notifyListeners();
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-         (icon==null&&image!=null)?image: Icon(icon, size: 14, color: textColor),
+          (icon == null && image != null)
+              ? image
+              : Icon(icon, size: 14, color: textColor),
           const SizedBox(width: 4),
           Text(
             status,
@@ -485,8 +504,8 @@ notifyListeners();
             ),
           ),
           // if (onTap != null) ...[
-            const SizedBox(width: 4),
-            Icon(Icons.keyboard_arrow_down, size: 18, color: textColor),
+          const SizedBox(width: 4),
+          Icon(Icons.keyboard_arrow_down, size: 18, color: textColor),
           // ],
         ],
       ),
@@ -504,7 +523,8 @@ notifyListeners();
   }
 
   // Handle status change with optional remark dialog
-  Future<void> _handleStatusSelection(String newStatus, String docId, String callType, BuildContext context, ActivityModel activity) async {
+  Future<void> _handleStatusSelection(String newStatus, String docId,
+      String callType, BuildContext context, ActivityModel activity) async {
     if (newStatus == 'Completed') {
       _showRemarkDialog(docId, newStatus, callType, context, activity);
     } else {
@@ -513,7 +533,8 @@ notifyListeners();
   }
 
   // Show dialog to enter remark
-  void _showRemarkDialog(String docId, String newStatus, String callType, BuildContext context, ActivityModel activity) {
+  void _showRemarkDialog(String docId, String newStatus, String callType,
+      BuildContext context, ActivityModel activity) {
     remarkController.clear();
     showDialog(
       context: context,
@@ -535,21 +556,25 @@ notifyListeners();
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
+            child:
+                Text('Cancel', style: GoogleFonts.poppins(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () async {
               String remark = remarkController.text.trim();
-              print("hbwfvujhwrbg "+docId);
+              print("hbwfvujhwrbg " + docId);
               Navigator.pop(context);
 
-              await changeStatus(docId, newStatus, callType, context, remark: remark);
+              await changeStatus(docId, newStatus, callType, context,
+                  remark: remark);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xff008ED0),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
-            child: Text('Submit', style: GoogleFonts.poppins(color: Colors.white)),
+            child:
+                Text('Submit', style: GoogleFonts.poppins(color: Colors.white)),
           ),
         ],
       ),
@@ -557,10 +582,14 @@ notifyListeners();
   }
 
   // Actual status change logic
-  Future<void> changeStatus(String docId, String newStatus, String callType, BuildContext context, {String? remark}) async {
-    print("changeStatus called: docId=$docId, newStatus=$newStatus, callType=$callType");
+  Future<void> changeStatus(
+      String docId, String newStatus, String callType, BuildContext context,
+      {String? remark}) async {
+    print(
+        "changeStatus called: docId=$docId, newStatus=$newStatus, callType=$callType");
 
-    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+    final pendingTasksProvider =
+        Provider.of<PendingTasksProvider>(context, listen: false);
 
     // Store original status for rollback in case of failure
     String? originalStatus;
@@ -571,7 +600,8 @@ notifyListeners();
 
     try {
       // Find the task and store original values
-      final taskIndex = pendingTasksProvider.pendingTaskList.indexWhere((task) => task.id == docId);
+      final taskIndex = pendingTasksProvider.pendingTaskList
+          .indexWhere((task) => task.id == docId);
       if (taskIndex == -1) {
         print("Task not found: $docId");
         return;
@@ -585,7 +615,7 @@ notifyListeners();
       originalCalledTime = task.calledTime;
 
       // Update local state immediately for optimistic UI
-      await _updateLocalTaskState(task, newStatus, callType,context);
+      await _updateLocalTaskState(task, newStatus, callType, context);
 
       // Show success message immediately
       if (context.mounted) {
@@ -599,19 +629,20 @@ notifyListeners();
         );
       }
 
-
       // Then update server in background
-      await _updateServerStatus(docId, newStatus, callType, pendingTasksProvider, context, task, remark: remark);
+      await _updateServerStatus(
+          docId, newStatus, callType, pendingTasksProvider, context, task,
+          remark: remark);
 
       // Refresh counts in background without showing loading
       _refreshCountsInBackground(pendingTasksProvider, callType, task);
-
     } catch (e) {
       print("Error changing status: $e");
 
       // Rollback local changes on failure
       if (originalStatus != null) {
-        final taskIndex = pendingTasksProvider.pendingTaskList.indexWhere((task) => task.id == docId);
+        final taskIndex = pendingTasksProvider.pendingTaskList
+            .indexWhere((task) => task.id == docId);
         if (taskIndex != -1) {
           final task = pendingTasksProvider.pendingTaskList[taskIndex];
           task.calledStatus = originalStatus;
@@ -636,7 +667,8 @@ notifyListeners();
   }
 
   // Update local task state immediately for optimistic UI
-  Future<void> _updateLocalTaskState(ActivityModel task, String newStatus, String callType,BuildContext context) async {
+  Future<void> _updateLocalTaskState(ActivityModel task, String newStatus,
+      String callType, BuildContext context) async {
     // Get user info for local updates
     final prefs = await SharedPreferences.getInstance();
     String userName = prefs.getString('user_name') ?? 'Unknown';
@@ -665,12 +697,13 @@ notifyListeners();
       // Check if Phone Order is Rescheduled or Cancelled - allow Completed
       bool isPhoneOrderRescheduledOrCancelled =
           callType.toUpperCase() == 'PHONEORDER' &&
-          (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
-           task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+              (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+                  task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
 
       // Check if it's a restricted call type that shouldn't allow Completed
-      bool isRestrictedCallType =
-          (callType.toUpperCase() == 'PHONEORDER' && !isPhoneOrderRescheduledOrCancelled) ||
+      // Logic: Allow Completed for almost all types now as per requirement to fix "Mark as Completed"
+      bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
+              !isPhoneOrderRescheduledOrCancelled) ||
           callType.toUpperCase() == 'SHIFT_LOCATION' ||
           callType.toUpperCase() == 'PRODUCT RETURN' ||
           callType.toUpperCase() == 'NEW_CUSTOMER' ||
@@ -688,65 +721,92 @@ notifyListeners();
     }
 
     // Notify listeners to update UI immediately
-    final pendingTasksProvider = Provider.of<PendingTasksProvider>(context, listen: false);
+    final pendingTasksProvider =
+        Provider.of<PendingTasksProvider>(context, listen: false);
     pendingTasksProvider.notifyListeners();
   }
 
   // Update server status in background
-  Future<void> _updateServerStatus(String docId, String newStatus, String callType,
-      PendingTasksProvider pendingTasksProvider, BuildContext context, ActivityModel activity, {String? remark}) async {
-
-
+  Future<void> _updateServerStatus(
+      String docId,
+      String newStatus,
+      String callType,
+      PendingTasksProvider pendingTasksProvider,
+      BuildContext context,
+      ActivityModel activity,
+      {String? remark}) async {
     // Check if Phone Order is Rescheduled or Cancelled - use different API
     if (callType.toUpperCase() == 'PHONEORDER' &&
         (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
-         activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')) {
-      print("Phone order with special status: ${activity.phoneOrderDeliveryStatus}");
-      await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId);
+            activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED')) {
+      print(
+          "Phone order with special status: ${activity.phoneOrderDeliveryStatus}");
+      await pendingTasksProvider.changeCallingStatusCancelledOrder(
+          newStatus, docId);
       return;
     }
 
     switch (callType.toUpperCase()) {
       case 'TICKET':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId,
+            remark: remark);
         break;
       case 'CALL_BACK':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId,
+            remark: remark);
         break;
       case 'PHONEORDER':
-        await pendingTasksProvider.changeCallingStatusForPhoneorder(newStatus, docId, remark: remark);
+        await pendingTasksProvider
+            .changeCallingStatusForPhoneorder(newStatus, docId, remark: remark);
         break;
       case 'SERVICE_REQUEST':
-        await pendingTasksProvider.changeCallingStatusForServiceRequest(newStatus, docId, context, remark: remark);
+        await pendingTasksProvider.changeCallingStatusForServiceRequest(
+            newStatus, docId, context,
+            remark: remark);
         break;
       case 'OTHERCALL':
-        await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context, remark: remark);
+        await pendingTasksProvider.changeCallingStatusForOtherCall(
+            newStatus, docId, context,
+            remark: remark);
         break;
       case 'NEW_CUSTOMER':
-        await pendingTasksProvider.changeCallingStatusForNewCustomer(newStatus, docId, context, remark: remark);
+        await pendingTasksProvider.changeCallingStatusForNewCustomer(
+            newStatus, docId, context,
+            remark: remark);
         break;
       case 'SHIFT_LOCATION':
-        await pendingTasksProvider.changeCallingStatusForShiftLocation(newStatus, docId, context, remark: remark);
+        await pendingTasksProvider.changeCallingStatusForShiftLocation(
+            newStatus, docId, context,
+            remark: remark);
         break;
       case 'PRODUCT RETURN':
-        await pendingTasksProvider.changeCallingStatusForOtherCall(newStatus, docId, context, remark: remark);
+        await pendingTasksProvider.changeCallingStatusForOtherCall(
+            newStatus, docId, context,
+            remark: remark);
         break;
       case 'NEW_CONNECTION':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId,
+            remark: remark);
         break;
       case 'EXISTING CUSTOMER':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId,
+            remark: remark);
         break;
       case 'CANCELLED_ORDER':
       case 'CANCELLED':
-        await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId, remark: remark);
+        await pendingTasksProvider.changeCallingStatusCancelledOrder(
+            newStatus, docId,
+            remark: remark);
         break;
       case 'RESCHEDULED_ORDER':
       case 'RESCHEDULED':
-        await pendingTasksProvider.changeCallingStatusCancelledOrder(newStatus, docId, remark: remark);
+        await pendingTasksProvider.changeCallingStatusCancelledOrder(
+            newStatus, docId,
+            remark: remark);
         break;
       case 'MARK VACATION':
-        await pendingTasksProvider.changeCallingStatus(newStatus, docId, remark: remark);
+        await pendingTasksProvider.changeCallingStatus(newStatus, docId,
+            remark: remark);
         break;
       default:
         print("Unknown call type: $callType");
@@ -755,7 +815,8 @@ notifyListeners();
   }
 
   // Refresh counts in background without showing loading
-  void _refreshCountsInBackground(PendingTasksProvider pendingTasksProvider, String callType, ActivityModel activity) {
+  void _refreshCountsInBackground(PendingTasksProvider pendingTasksProvider,
+      String callType, ActivityModel activity) {
     // Add a small delay to ensure server update completes first
     Future.delayed(const Duration(milliseconds: 500), () async {
       try {
@@ -793,7 +854,8 @@ notifyListeners();
             await pendingTasksProvider.fetchAllPendingTaskNewCustomerCount();
             break;
           case 'SHIFT_LOCATION':
-            await pendingTasksProvider.fetchAllPendingTaskLocationShiftedCount();
+            await pendingTasksProvider
+                .fetchAllPendingTaskLocationShiftedCount();
             break;
           case 'PRODUCT RETURN':
             await pendingTasksProvider.fetchAllPendingReturnProductCount();
@@ -886,8 +948,7 @@ notifyListeners();
               ),
             );
           }
-        }
-        else {
+        } else {
           // For TICKET, OTHERCALL, Rescheduled/Cancelled Phone Orders, and other call types
           // Show all three options including Completed
           if (actualStatus.toLowerCase() != 'pending') {
@@ -896,7 +957,13 @@ notifyListeners();
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,),
+                    Image(
+                      image: AssetImage(
+                        "assets/pending_icon.png",
+                      ),
+                      height: 15,
+                      width: 15,
+                    ),
                     const SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],
@@ -926,7 +993,8 @@ notifyListeners();
                 value: 'Completed',
                 child: Row(
                   children: [
-                    Icon(Icons.check_circle, size: 16, color: Colors.green[700]),
+                    Icon(Icons.check_circle,
+                        size: 16, color: Colors.green[700]),
                     const SizedBox(width: 8),
                     Text('Mark as Completed'),
                   ],
@@ -942,7 +1010,8 @@ notifyListeners();
   }
 
   // Build edit button with activity parameter for different call type flows
-  Widget buildEditButton(ActivityModel activity,bool isEditDetails, BuildContext context) {
+  Widget buildEditButton(
+      ActivityModel activity, bool isEditDetails, BuildContext context) {
     return Consumer<CustomerCareWebMainProvider>(
       builder: (context, provider1, child) {
         // Determine button color based on customer status (for new connection)
@@ -957,53 +1026,53 @@ notifyListeners();
         // }
 
         return Consumer<CustomerCareWebMainProvider>(
-            builder: (context,value10,child) {
-              return InkWell(
-                  onTap: () async {
-                    // _handleEditFlow(activity, context, value10);
-                    print('Handling edit flow for call type: ${activity.callType}');
+            builder: (context, value10, child) {
+          return InkWell(
+              onTap: () async {
+                // _handleEditFlow(activity, context, value10);
+                print('Handling edit flow for call type: ${activity.callType}');
 
-                    switch (activity.callType.toUpperCase()) {
-                    // case 'TICKET':
-                    //   _handleTicketEdit(activity, context, value10);
-                    //   break;
-                      default:
-                        _handleEditFlow(activity, isEditDetails,context, value10);
-                    }
-                  },
-
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: buttonColor,
-                      borderRadius: BorderRadius.circular(6),
+                switch (activity.callType.toUpperCase()) {
+                  // case 'TICKET':
+                  //   _handleTicketEdit(activity, context, value10);
+                  //   break;
+                  default:
+                    _handleEditFlow(activity, isEditDetails, context, value10);
+                }
+              },
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: buttonColor,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset('assets/icons/editbutton.png',
+                        width: 16, height: 16, color: textColor),
+                    // Icon(Icons.edit, size: 14, color: textColor),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Edit',
+                      style: GoogleFonts.poppins(
+                        color: textColor,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Image.asset('assets/icons/editbutton.png',width: 16,height: 16, color: textColor),
-                        // Icon(Icons.edit, size: 14, color: textColor),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Edit',
-                          style: GoogleFonts.poppins(
-                            color: textColor,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-              );
-            }
-        );
+                  ],
+                ),
+              ));
+        });
       },
     );
   }
 
   // Handle different edit flows based on call type
-  void _handleEditFlow(ActivityModel activity,bool isEditDetails ,BuildContext context, CustomerCareWebMainProvider provider) {
+  void _handleEditFlow(ActivityModel activity, bool isEditDetails,
+      BuildContext context, CustomerCareWebMainProvider provider) {
     print('Handling edit flow for call type: ${activity.callType}');
 
     switch (activity.callType.toUpperCase()) {
@@ -1011,7 +1080,7 @@ notifyListeners();
         _handleTicketEdit(activity, context, provider);
         break;
       case 'PHONEORDER':
-        _handlePhoneOrderEdit(activity,isEditDetails, context, provider);
+        _handlePhoneOrderEdit(activity, isEditDetails, context, provider);
         break;
       case 'SHIFT_LOCATION':
         _handleLocationShiftEdit(activity, context, provider);
@@ -1040,7 +1109,8 @@ notifyListeners();
   }
 
   // TICKET edit flow - using raise_a_ticket dialog
-  void _handleTicketEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+  void _handleTicketEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) {
     provider.initializeTicketData(
       mainIssue: activity.mainIssue,
       subIssue: activity.subIssue,
@@ -1069,7 +1139,8 @@ notifyListeners();
   }
 
   // Phone Order edit flow - using PhoneOrderPage_CustomerCareWeb
-  void _handlePhoneOrderEdit(ActivityModel activity,bool isEditDetails, BuildContext context, CustomerCareWebMainProvider provider) async {
+  void _handlePhoneOrderEdit(ActivityModel activity, bool isEditDetails,
+      BuildContext context, CustomerCareWebMainProvider provider) async {
     print("🔵 Step 1: Starting phone order edit");
 
     // Update phone order data in provider
@@ -1079,7 +1150,8 @@ notifyListeners();
     // Verify the data is actually set
     if (provider.selectedProductsForCC.isNotEmpty) {
       for (int i = 0; i < provider.selectedProductsForCC.length; i++) {
-        print("🔵 Product1111111 ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
+        print(
+            "🔵 Product1111111 ${i}: ${provider.selectedProductsForCC[i].productName}, Controller: '${provider.selectedProductsForCC[i].proQuantity.text}'");
       }
     }
 
@@ -1093,17 +1165,22 @@ notifyListeners();
     print("🔵 Step 3: Multiple notifyListeners called");
 
     // Get ActivityLogsProvider and set selected customer details
-    final activityPro = Provider.of<ActivityLogsProvider>(context, listen: false);
+    final activityPro =
+        Provider.of<ActivityLogsProvider>(context, listen: false);
     activityPro.selectedCustomerRegion = activity.customerRegion;
     activityPro.selectedCustomerID = activity.customerId;
     activityPro.selectedCustomerRouteId = activity.customerRoute;
 
     print("🔵 Step 4: About to navigate - final check:");
     if (provider.selectedProductsForCC.length > 2) {
-      print("🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
+      print(
+          "🔵 Five Gallon Bottle quantity before nav: '${provider.selectedProductsForCC[2].proQuantity.text}'");
     }
 
-    provider.getAllProducts(activity.customerRegion,activity.customerPrice.toString(),);
+    provider.getAllProducts(
+      activity.customerRegion,
+      activity.customerPrice.toString(),
+    );
     // Navigate to phone order edit screen
     callNext(
       PhoneOrderPage_CustomerCareWeb(
@@ -1121,7 +1198,8 @@ notifyListeners();
   }
 
   // Shift Location edit flow - using ShiftCustomer_showDialogue
-  void _handleLocationShiftEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+  void _handleLocationShiftEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) {
     print("Tapped  shiftlocation ");
     print("dddddd+${activity.id}");
     print("agfsgshgjshassigned to+${activity.assignedTo}");
@@ -1149,7 +1227,8 @@ notifyListeners();
   }
 
   // Service Request edit flow - using ServiceRequestForCustomerCare
-  void _handleServiceRequestEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+  void _handleServiceRequestEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) async {
     // Fetch complaint categories first, then service request data for editing
     await provider.fetchComplaintCategories();
     await provider.fetchServiceRequestDataToEdit(activity.id);
@@ -1159,33 +1238,34 @@ notifyListeners();
     showDialog(
       context: context,
       builder: (BuildContext context) {
-
-        return   ServiceRequestForCustomerCare(
+        return ServiceRequestForCustomerCare(
           cusID: activity.customerId,
           requestId: activity.id,
         );
       },
     );
 
-
     print("Service request edit initiated for: ${activity.id}");
   }
 
   // New Customer edit flow - using CustomerFormScreen
-  void _handleNewCustomerEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+  void _handleNewCustomerEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) async {
     // Fetch data for editing the customer
     provider.getCoupenProducts(activity.customerRegion);
 
     await provider.fetchDataForEdit(context, activity.customerId);
 
     // Print debug information
-    print("${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
+    print(
+        "${activity.id} trestttttttttt ${provider.bottlePriceController.text}  ${provider.weeklyConsumptionController.text}   ${provider.regionName}");
 
     // Fetch routes for the selected region
     provider.fetchRoutes(context, provider.regionName);
 
     // Fetch bottle price calculation based on weekly consumption
-    provider.fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
+    provider
+        .fetchBottlePriceCalculation(provider.weeklyConsumptionController.text);
 
     // Navigate to CustomerFormScreen for editing
     Navigator.push(
@@ -1204,7 +1284,8 @@ notifyListeners();
   }
 
   // Product Return edit flow - using ReturnProductShowDialog
-  void _handleProductReturnEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+  void _handleProductReturnEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) async {
     // Check if editing is allowed for completed orders
     if (activity.phoneOrderDeliveryStatus.toUpperCase() == "COMPLETED") {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -1222,9 +1303,11 @@ notifyListeners();
     }
 
     // Load in-hand product data and initialize return product
-    final custPro = Provider.of<CustomerDetailsProvider>(context, listen: false);
+    final custPro =
+        Provider.of<CustomerDetailsProvider>(context, listen: false);
     await custPro.loadInHandProductData(activity.customerId);
-    provider.initializeReturnProduct(activity.customerId, activity.id, activity);
+    provider.initializeReturnProduct(
+        activity.customerId, activity.id, activity);
 
     // Show return product dialog
     showDialog(
@@ -1241,10 +1324,11 @@ notifyListeners();
   }
 
   // New Connection edit flow - using CustomerFormScreen
-  void _handleNewConnectionEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+  void _handleNewConnectionEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) {
     // Fetch data for editing the new connection
     provider.fetchDataForEdit(context, activity.customerId);
-provider.getCoupenProducts(activity.customerRegion);
+    provider.getCoupenProducts(activity.customerRegion);
     // Print debug information
     print(activity.id + "trestttttttttt");
     print(activity.customerRegion + "eeeeeeeeeeeeee");
@@ -1268,20 +1352,21 @@ provider.getCoupenProducts(activity.customerRegion);
     );
   }
 
-  void _handleOtherCallEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) async {
+  void _handleOtherCallEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) async {
     print("🔵 Starting other call edit for: ${activity.id}");
-    
+
     // Fetch job roles first
     await provider.fetchOtherCallJobRoles();
-    
+
     // Fetch other call data for editing
     await provider.fetchOtherCallDataToEdit(activity.id);
-    
+
     // Note: Agents are loaded dynamically when job role is selected in the dialog
     // So we don't need to fetch them here - they'll be loaded when the user selects a job role
-    
+
     print("🔵 Other call data loaded, showing dialog");
-    
+
     // Show other call dialog with edit mode
     showDialog(
       context: context,
@@ -1296,7 +1381,8 @@ provider.getCoupenProducts(activity.customerRegion);
     );
   }
 
-  void _handleCallBackEdit(ActivityModel activity, BuildContext context, CustomerCareWebMainProvider provider) {
+  void _handleCallBackEdit(ActivityModel activity, BuildContext context,
+      CustomerCareWebMainProvider provider) {
     // TODO: Implement call back edit flow
     _showComingSoonDialog(context, 'Call Back Edit');
   }
@@ -1306,7 +1392,8 @@ provider.getCoupenProducts(activity.customerRegion);
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Edit Task'),
-        content: Text('Edit functionality for ${activity.callType} is not yet implemented.'),
+        content: Text(
+            'Edit functionality for ${activity.callType} is not yet implemented.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),

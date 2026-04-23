@@ -10,10 +10,11 @@ import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/activityLogsProvider.dart';
+import '../../Controllers/pendingTaskProviderNew.dart';
 import '../../modalClass/activityModel.dart';
 import '../../modalClass/modals.dart';
 
-  class Activitylogsphoneorder extends StatelessWidget {
+class Activitylogsphoneorder extends StatelessWidget {
   Activitylogsphoneorder({super.key});
 
   final selectedRouteNotifier = ValueNotifier<String?>(null);
@@ -27,7 +28,6 @@ import '../../modalClass/modals.dart';
     double baseIconSize = (screenWidth / 1920) * 20;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
 
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -559,7 +559,9 @@ import '../../modalClass/modals.dart';
                 fit: FlexFit.tight,
                 child: Container(
                   height: height / 1.2,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.white),
                   child: Column(
                     children: [
                       Flexible(
@@ -572,14 +574,21 @@ import '../../modalClass/modals.dart';
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
-                                    decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
+                                    decoration: BoxDecoration(
+                                        color: tableblue,
+                                        borderRadius: BorderRadius.circular(8)),
                                     height: 54,
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         SizedBox(
                                           width: width / 19,
-                                          child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("  SL.No",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         // SizedBox(
                                         //   width: width / 8,
@@ -591,7 +600,11 @@ import '../../modalClass/modals.dart';
                                         // ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Agent Name",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         // SizedBox(
                                         //   width: width / 7,
@@ -627,11 +640,19 @@ import '../../modalClass/modals.dart';
                                         // ),
                                         SizedBox(
                                           width: width / 6,
-                                          child: Text("Product", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Product",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Quantity", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Quantity",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         // Accessories headers
                                         // ...val.accessoriesListNew.map((product) {
@@ -669,45 +690,85 @@ import '../../modalClass/modals.dart';
                                         // Static headers
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Payment Type", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Payment Type",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Urgent Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Urgent Order",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Date Of Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Date Of Order",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Time Of Order", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Time Of Order",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
 
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Assigned To", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Assigned To",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Date Of Delivery", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Date Of Delivery",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Customer Message",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text("Remarks", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Remarks",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
                                           child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
                                             children: [
-                                              Text("Delivery Status", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                              Text("Delivery Status",
+                                                  style: GoogleFonts.poppins(
+                                                      color: Colors.black,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontSize: width / 120)),
                                               const SizedBox(width: 8),
-                                              Image.asset("assets/images/sort icon.png", scale: height / 125),
+                                              Image.asset(
+                                                  "assets/images/sort icon.png",
+                                                  scale: height / 125),
                                             ],
                                           ),
                                         ),
@@ -720,35 +781,41 @@ import '../../modalClass/modals.dart';
                                       scrollDirection: Axis.vertical,
                                       child: Consumer<ActivityLogsProvider>(
                                         builder: (context, tValue, _) {
-
-                                          if (tValue.isLoadingFetchactivityLogs) {
+                                          if (tValue
+                                              .isLoadingFetchactivityLogs) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
                                               alignment: Alignment.center,
                                               child: const Column(
-                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
                                                 children: [
                                                   Center(
-                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      color: Colors.blue,
+                                                    ),
                                                   ),
                                                 ],
                                               ),
                                             );
-                                          }
-                                          else if (tValue.activityLogsList.isEmpty) {
+                                          } else if (tValue
+                                              .activityLogsList.isEmpty) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
                                               alignment: Alignment.center,
                                               child: Column(
-                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
                                                 children: [
                                                   Text(
                                                     "No records found",
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black54,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: width / 80,
                                                     ),
                                                   ),
@@ -757,12 +824,13 @@ import '../../modalClass/modals.dart';
                                             );
                                           } else {
                                             return Table(
-
                                               columnWidths: {
-                                                0: FixedColumnWidth(width / 19), // SL.No
+                                                0: FixedColumnWidth(
+                                                    width / 19), // SL.No
                                                 // 1: FixedColumnWidth(width / 8), // Region
                                                 // 2: FixedColumnWidth(width / 9), // Route
-                                                1: FixedColumnWidth(width / 9), // Agent Name
+                                                1: FixedColumnWidth(
+                                                    width / 9), // Agent Name
                                                 // 4: FixedColumnWidth(width / 7), // Customer type
                                                 // 5: FixedColumnWidth(width / 10), // Customer Name
                                                 // 6: FixedColumnWidth(width / 9), // Customer ID
@@ -771,8 +839,10 @@ import '../../modalClass/modals.dart';
                                                 // 9: FixedColumnWidth(width / 9), // Building Name
                                                 // 10: FixedColumnWidth(width / 8), // Floor Number
                                                 // 11: FixedColumnWidth(width / 9), // Room Number
-                                                2: FixedColumnWidth(width / 6), // Product
-                                                3: FixedColumnWidth(width / 10), // Quantity
+                                                2: FixedColumnWidth(
+                                                    width / 6), // Product
+                                                3: FixedColumnWidth(
+                                                    width / 10), // Quantity
                                                 // Dynamic widths for Accessories products
                                                 // for (int i = 0; i < tValue.accessoriesListNew.length; i++)
                                                 //   14 + i: FixedColumnWidth(screenWidth / 9),
@@ -784,15 +854,24 @@ import '../../modalClass/modals.dart';
                                                 //   14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + i: FixedColumnWidth(screenWidth / 9),
                                                 ///
                                                 // Static widths for remaining columns
-                                                4 : FixedColumnWidth(width / 10), // Payment Type
-                                                5 : FixedColumnWidth(width / 10), // Urgent Order
-                                                6 : FixedColumnWidth(width / 10), // Date Of Order
-                                                7 : FixedColumnWidth(width / 10), // Time Of Order
-                                                8 : FixedColumnWidth(width / 10), // Assigned To
-                                                9 : FixedColumnWidth(width / 10), // Date Of Delivery
-                                                10 : FixedColumnWidth(width / 9), // Customer Message
-                                                11 : FixedColumnWidth(width / 9), // Remarks
-                                                12 : FixedColumnWidth(width / 9), // Delivery Status
+                                                4: FixedColumnWidth(
+                                                    width / 10), // Payment Type
+                                                5: FixedColumnWidth(
+                                                    width / 10), // Urgent Order
+                                                6: FixedColumnWidth(width /
+                                                    10), // Date Of Order
+                                                7: FixedColumnWidth(width /
+                                                    10), // Time Of Order
+                                                8: FixedColumnWidth(
+                                                    width / 10), // Assigned To
+                                                9: FixedColumnWidth(width /
+                                                    10), // Date Of Delivery
+                                                10: FixedColumnWidth(width /
+                                                    9), // Customer Message
+                                                11: FixedColumnWidth(
+                                                    width / 9), // Remarks
+                                                12: FixedColumnWidth(width /
+                                                    9), // Delivery Status
                                                 // 14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
                                                 // 15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
                                                 // 16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
@@ -802,11 +881,17 @@ import '../../modalClass/modals.dart';
                                                 // 20 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
                                                 // 21 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
                                               },
-                                              children: List.generate(tValue.activityLogsList.length, (index) {
-                                                var activity = tValue.activityLogsList[index];
-                                                Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                              children: List.generate(
+                                                  tValue.activityLogsList
+                                                      .length, (index) {
+                                                var activity = tValue
+                                                    .activityLogsList[index];
+                                                Color colorRow = index.isEven
+                                                    ? Colors.white
+                                                    : whiteF4F4;
                                                 // Collect all products with non-zero quantities
-                                                List<Map<String, dynamic>> productsList = [];
+                                                List<Map<String, dynamic>>
+                                                    productsList = [];
 
                                                 // // Accessories
                                                 // for (var product in tValue.accessoriesListNew) {
@@ -826,34 +911,51 @@ import '../../modalClass/modals.dart';
                                                 //     });
                                                 //   }
                                                 // }
-                                                for (var product in activity.productModel) {
-                                                  if (product.productCategory?.toLowerCase() == 'accessories' &&
-                                                      product.quantity != null &&
+                                                for (var product
+                                                    in activity.productModel) {
+                                                  if (product.productCategory
+                                                              ?.toLowerCase() ==
+                                                          'accessories' &&
+                                                      product.quantity !=
+                                                          null &&
                                                       product.quantity! > 0) {
-
                                                     productsList.add({
-                                                      'name': product.productName,
-                                                      'quantity': product.quantity.toString(),
+                                                      'name':
+                                                          product.productName,
+                                                      'quantity': product
+                                                          .quantity
+                                                          .toString(),
                                                     });
 
-                                                    print("🟢 Added accessory: ${product.productName}");
+                                                    print(
+                                                        "🟢 Added accessory: ${product.productName}");
                                                   }
                                                 }
                                                 // Pet Bottles
-                                                for (var product in tValue.petBottlesListNew) {
-                                                  var matchedProduct = activity.productModel.firstWhere(
-                                                        (p) => p.productID == product.productId,
-                                                    orElse: () => SelectedProduct(
-                                                        productID: '',
-                                                        productName: '',
-                                                        productCategory: '',
-                                                        price: '',
-                                                        quantity: 0),
+                                                for (var product in tValue
+                                                    .petBottlesListNew) {
+                                                  var matchedProduct = activity
+                                                      .productModel
+                                                      .firstWhere(
+                                                    (p) =>
+                                                        p.productID ==
+                                                        product.productId,
+                                                    orElse: () =>
+                                                        SelectedProduct(
+                                                            productID: '',
+                                                            productName: '',
+                                                            productCategory: '',
+                                                            price: '',
+                                                            quantity: 0),
                                                   );
-                                                  if (matchedProduct.quantity > 0) {
+                                                  if (matchedProduct.quantity >
+                                                      0) {
                                                     productsList.add({
-                                                      'name': product.productName,
-                                                      'quantity': matchedProduct.quantity.toString(),
+                                                      'name':
+                                                          product.productName,
+                                                      'quantity': matchedProduct
+                                                          .quantity
+                                                          .toString(),
                                                     });
                                                   }
                                                 }
@@ -878,50 +980,90 @@ import '../../modalClass/modals.dart';
                                                 //     });
                                                 //   }
                                                 // }
-                                                for (var product in activity.productModel) {
-                                                  if (product.productCategory?.toLowerCase().contains('gallon') == true &&
-                                                      product.quantity != null &&
+                                                for (var product
+                                                    in activity.productModel) {
+                                                  if (product.productCategory
+                                                              ?.toLowerCase()
+                                                              .contains(
+                                                                  'gallon') ==
+                                                          true &&
+                                                      product.quantity !=
+                                                          null &&
                                                       product.quantity! > 0) {
-
                                                     productsList.add({
-                                                      'name': product.productName,
-                                                      'quantity': product.quantity.toString(),
+                                                      'name':
+                                                          product.productName,
+                                                      'quantity': product
+                                                          .quantity
+                                                          .toString(),
                                                     });
 
-                                                    print("🟢 Added five gallon: ${product.productName}");
+                                                    print(
+                                                        "🟢 Added five gallon: ${product.productName}");
                                                   }
                                                 }
 
                                                 // 🔵 ADD COUPONS: Check productModel directly for coupons
-                                                for (var product in activity.productModel) {
+                                                for (var product
+                                                    in activity.productModel) {
                                                   // Check if it's a coupon (category is "coupons" or "coupon" or has couponId)
-                                                  String? category = product.productCategory?.toLowerCase();
-                                                  bool isCoupon = (category == 'coupons' || category == 'coupon') ||
-                                                                  (product.couponId != null && product.couponId!.isNotEmpty);
-                                                  
-                                                  if (isCoupon && product.quantity != null && product.quantity! > 0) {
+                                                  String? category = product
+                                                      .productCategory
+                                                      ?.toLowerCase();
+                                                  bool isCoupon =
+                                                      (category == 'coupons' ||
+                                                              category ==
+                                                                  'coupon') ||
+                                                          (product.couponId !=
+                                                                  null &&
+                                                              product.couponId!
+                                                                  .isNotEmpty);
+
+                                                  if (isCoupon &&
+                                                      product.quantity !=
+                                                          null &&
+                                                      product.quantity! > 0) {
                                                     // Check if not already added (to avoid duplicates)
-                                                    bool alreadyAdded = productsList.any((p) => p['name'] == product.productName);
+                                                    bool alreadyAdded =
+                                                        productsList.any((p) =>
+                                                            p['name'] ==
+                                                            product
+                                                                .productName);
                                                     if (!alreadyAdded) {
                                                       productsList.add({
-                                                        'name': product.productName,
-                                                        'quantity': product.quantity.toString(),
+                                                        'name':
+                                                            product.productName,
+                                                        'quantity': product
+                                                            .quantity
+                                                            .toString(),
                                                       });
-                                                      print("🟢 Added coupon to table in activityLogsPhoneOrder: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
+                                                      print(
+                                                          "🟢 Added coupon to table in activityLogsPhoneOrder: ${product.productName} (Qty: ${product.quantity}, Category: ${product.productCategory})");
                                                     }
                                                   }
                                                 }
 
-                                                print("🟡 activityLogsPhoneOrder - Total products in list: ${productsList.length}");
-                                                print("🟡 activityLogsPhoneOrder - Products: ${productsList.map((p) => '${p['name']} (${p['quantity']})').join(', ')}");
+                                                print(
+                                                    "🟡 activityLogsPhoneOrder - Total products in list: ${productsList.length}");
+                                                print(
+                                                    "🟡 activityLogsPhoneOrder - Products: ${productsList.map((p) => '${p['name']} (${p['quantity']})').join(', ')}");
                                                 return TableRow(
-
-                                                  decoration: BoxDecoration(color: colorRow),
+                                                  decoration: BoxDecoration(
+                                                      color: colorRow),
                                                   children: [
-                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
+                                                    tableCellText(
+                                                        ('       ${activity.sl}')
+                                                            .toString(),
+                                                        width,
+                                                        height,
+                                                        customHeight:
+                                                            height / 15),
                                                     // tableCellText(activity.customerRegion, width, height),
                                                     // tableCellText(activity.customerRoute, width, height),
-                                                    tableCellText(activity.agentName, width, height),
+                                                    tableCellText(
+                                                        activity.agentName,
+                                                        width,
+                                                        height),
                                                     // tableCellText(activity.customerCategory, width, height),
                                                     // tableCellText(activity.customerName, width, height),
                                                     // tableCellText(activity.customerId, width, height),
@@ -934,79 +1076,142 @@ import '../../modalClass/modals.dart';
                                                     TableCell(
                                                       child: Container(
                                                         // height: height/15,
-                                                        alignment: Alignment.center,
+                                                        alignment:
+                                                            Alignment.center,
                                                         child: Container(
                                                           width: width / 6,
-                                                          alignment: Alignment.centerLeft,
-                                                          height: productsList.isNotEmpty ? null : height / 15,
-                                                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: productsList.isNotEmpty
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          height: productsList
+                                                                  .isNotEmpty
+                                                              ? null
+                                                              : height / 15,
+                                                          padding: EdgeInsets
+                                                              .symmetric(
+                                                                  horizontal: 8,
+                                                                  vertical: 4),
+                                                          child: productsList
+                                                                  .isNotEmpty
                                                               ? Column(
-                                                            mainAxisAlignment: MainAxisAlignment.center,
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: productsList.map((product) {
-                                                              return Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  product['name'],
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
-                                                                  ),
-                                                                  overflow: TextOverflow.ellipsis,
-                                                                ),
-                                                              );
-                                                            }).toList(),
-                                                          )
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .center,
+                                                                  crossAxisAlignment:
+                                                                      CrossAxisAlignment
+                                                                          .start,
+                                                                  children:
+                                                                      productsList
+                                                                          .map(
+                                                                              (product) {
+                                                                    return Padding(
+                                                                      padding: EdgeInsets.symmetric(
+                                                                          vertical:
+                                                                              2),
+                                                                      child:
+                                                                          Text(
+                                                                        product[
+                                                                            'name'],
+                                                                        style: GoogleFonts
+                                                                            .poppins(
+                                                                          color:
+                                                                              Colors.black,
+                                                                          fontWeight:
+                                                                              FontWeight.w400,
+                                                                          fontSize:
+                                                                              width / 140,
+                                                                        ),
+                                                                        overflow:
+                                                                            TextOverflow.ellipsis,
+                                                                      ),
+                                                                    );
+                                                                  }).toList(),
+                                                                )
                                                               : Text(
-                                                            "No Products",
-                                                            style: GoogleFonts.poppins(
-                                                              color: Colors.grey,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: width / 140,
-                                                            ),
-                                                          ),
+                                                                  "No Products",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .grey,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
+                                                                  ),
+                                                                ),
                                                         ),
                                                       ),
                                                     ),
+
                                                     /// Quantity Column
                                                     TableCell(
                                                       child: Container(
                                                         // height: height/15,
-                                                        alignment: Alignment.center,
+                                                        alignment:
+                                                            Alignment.center,
                                                         child: Container(
                                                           width: width / 10,
-                                                          alignment: Alignment.centerLeft,
-                                                          height: productsList.isNotEmpty ? null : height / 15,
-                                                          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                          child: productsList.isNotEmpty
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          height: productsList
+                                                                  .isNotEmpty
+                                                              ? null
+                                                              : height / 15,
+                                                          padding: EdgeInsets
+                                                              .symmetric(
+                                                                  horizontal: 8,
+                                                                  vertical: 4),
+                                                          child: productsList
+                                                                  .isNotEmpty
                                                               ? Column(
-                                                            mainAxisAlignment: MainAxisAlignment.center,
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: productsList.map((product) {
-                                                              return Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  product['quantity'],
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w400,
-                                                                    fontSize: width / 140,
-                                                                  ),
-                                                                  textAlign: TextAlign.center,
-                                                                ),
-                                                              );
-                                                            }).toList(),
-                                                          )
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .center,
+                                                                  crossAxisAlignment:
+                                                                      CrossAxisAlignment
+                                                                          .start,
+                                                                  children:
+                                                                      productsList
+                                                                          .map(
+                                                                              (product) {
+                                                                    return Padding(
+                                                                      padding: EdgeInsets.symmetric(
+                                                                          vertical:
+                                                                              2),
+                                                                      child:
+                                                                          Text(
+                                                                        product[
+                                                                            'quantity'],
+                                                                        style: GoogleFonts
+                                                                            .poppins(
+                                                                          color:
+                                                                              Colors.black,
+                                                                          fontWeight:
+                                                                              FontWeight.w400,
+                                                                          fontSize:
+                                                                              width / 140,
+                                                                        ),
+                                                                        textAlign:
+                                                                            TextAlign.center,
+                                                                      ),
+                                                                    );
+                                                                  }).toList(),
+                                                                )
                                                               : Text(
-                                                            "—",
-                                                            style: GoogleFonts.poppins(
-                                                              color: Colors.grey,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: width / 140,
-                                                            ),
-                                                          ),
+                                                                  "—",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    color: Colors
+                                                                        .grey,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w400,
+                                                                    fontSize:
+                                                                        width /
+                                                                            140,
+                                                                  ),
+                                                                ),
                                                         ),
                                                       ),
                                                     ),
@@ -1049,15 +1254,48 @@ import '../../modalClass/modals.dart';
                                                     //     screenWidth,
                                                     //     screenHeight,
                                                     //   ),
-                                                    tableCellText(activity.paymentType, width, height), // Payment Type
-                                                    tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
-                                                    tableCellText(activity.date, width, height), // Date Of Order
-                                                    tableCellText(activity.time, width, height), // Time Of Order
+                                                    tableCellText(
+                                                        activity.paymentType,
+                                                        width,
+                                                        height), // Payment Type
+                                                    tableCellText(
+                                                        activity.urgentOrder ==
+                                                                true
+                                                            ? "Urgent Order"
+                                                            : "---",
+                                                        width,
+                                                        height), // Urgent Order
+                                                    tableCellText(
+                                                        activity.date,
+                                                        width,
+                                                        height), // Date Of Order
+                                                    tableCellText(
+                                                        activity.time,
+                                                        width,
+                                                        height), // Time Of Order
 
-                                                    tableCellText(activity.assignedTo, width, height), // Assigned To
-                                                    tableCellText(activity.deliveryDate, width, height), // Date Of Delivery
-                                                    tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
-                                                    tableCellText(activity.remarks.isEmpty ? "---" : activity.remarks, width, height), // Customer Message
+                                                    tableCellText(
+                                                        activity.assignedTo,
+                                                        width,
+                                                        height), // Assigned To
+                                                    tableCellText(
+                                                        activity.deliveryDate,
+                                                        width,
+                                                        height), // Date Of Delivery
+                                                    tableCellText(
+                                                        activity.customerMessage
+                                                                .isEmpty
+                                                            ? "------"
+                                                            : activity
+                                                                .customerMessage,
+                                                        width,
+                                                        height), // Customer Message
+                                                    tableCellText(
+                                                        activity.remarks.isEmpty
+                                                            ? "---"
+                                                            : activity.remarks,
+                                                        width,
+                                                        height), // Customer Message
                                                     TableCell(
                                                       child: Container(
                                                         alignment: Alignment.centerLeft,
@@ -1091,7 +1329,6 @@ import '../../modalClass/modals.dart';
                                               }),
                                             );
                                           }
-
                                         },
                                       ),
                                     ),
@@ -1114,20 +1351,26 @@ import '../../modalClass/modals.dart';
     );
   }
 
-  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+  Widget tableCellText(String text, double width, double height,
+      {double? customHeight}) {
     return TableCell(
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
         child: Text(
           text,
-          style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+          style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135),
         ),
       ),
     );
   }
 
   String formatDate(DateTime? date) {
-    return date != null ? "${date.day}/${date.month}/${date.year}" : "From Date";
+    return date != null
+        ? "${date.day}/${date.month}/${date.year}"
+        : "From Date";
   }
 }

@@ -155,6 +155,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  String selectedSearchType = "";
+
+  void setSearchType(String value) {
+    selectedSearchType = value;
+    searchController.clear();
+    notifyListeners();
+  }
+
   bool _isOrderDetailsVisible = false;
 
   bool get isOrderDetailsVisible => _isOrderDetailsVisible;
@@ -7135,15 +7144,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   /// Reusable function to fetch coupons from CUSTOMERS/{customerId}/COUPONS subcollection
   Future<Map<String, dynamic>> fetchCouponsForCustomer(
-      String customerId) async {
+      String customerId, {String collectionName = "CUSTOMERS"}) async {
     if (customerId.isEmpty) return {};
     try {
       final couponSnapshot = await db
-          .collection('CUSTOMERS')
+          .collection(collectionName)
           .doc(customerId)
           .collection('COUPONS')
           .get();
-      log("Fetched ${couponSnapshot.docs.length} coupon docs for customer: $customerId");
+      log("Fetched ${couponSnapshot.docs.length} coupon docs for $collectionName: $customerId");
       if (couponSnapshot.docs.isNotEmpty) {
         Map<String, dynamic> couponsMap = {};
         for (var doc in couponSnapshot.docs) {
@@ -7152,13 +7161,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         return couponsMap;
       }
     } catch (e) {
-      log("Error fetching coupons for customer $customerId: $e");
+      log("Error fetching coupons for $collectionName $customerId: $e");
     }
     return {};
   }
 
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsForExistingCus(
-      String cusID) async {
+      String cusID, {String collectionName = "CUSTOMERS"}) async {
     try {
       errorMessage = '';
       notifyListeners();
@@ -7169,7 +7178,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // If no customer found by ID, try finding by phone number
       // if (querySnapshot.docs.isEmpty) {
       var querySnapshot = await db
-          .collection("CUSTOMERS")
+          .collection(collectionName)
           .where("CUSTOMER_ID", isEqualTo: cusID)
           .get();
       // }
@@ -7182,12 +7191,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         remarkSavedBool = tempRemarkController.text.isNotEmpty;
 
         print(
-            "Customer found with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
+            "Customer found in $collectionName with ID: ${customerDetailsForExistingCustomer!["CUSTOMER_ID"]}");
 
         // Clear and fetch coupons from subcollection
         couponData = {};
         final customerId = data['CUSTOMER_ID']?.toString() ?? '';
-        couponData = await fetchCouponsForCustomer(customerId);
+        couponData = await fetchCouponsForCustomer(customerId, collectionName: collectionName);
 
         CustomerModel2 customer = CustomerModel2(
           customerCategory: data['CUSTOMER_CATEGORY'] ?? '-',
@@ -7561,7 +7570,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 //   }
   Map<String, dynamic> couponData = {};
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
-      String phoneNumber, BuildContext context) async {
+      String phoneNumber, BuildContext context, {String collectionName = "CUSTOMERS"}) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     try {
       errorMessage = '';
@@ -7584,10 +7593,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       // First, try searching by phone number if it matches phone pattern
       if (isPhone) {
-        print("h342322323 - Searching by phone number");
+        print("h342322323 - Searching by phone number in $collectionName");
 
         querySnapshot = await db
-            .collection("CUSTOMERS")
+            .collection(collectionName)
             .where("CUSTOMER_PHONE_NUMBERS", arrayContains: phoneNumber)
             .get();
 
@@ -7611,17 +7620,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           // Fetch coupons from subcollection for each customer found by phone
           for (var customerMap in customerDataForNewStructireHome) {
             final custId = customerMap['CUSTOMER_ID']?.toString() ?? '';
-            customerMap['COUPONS'] = await fetchCouponsForCustomer(custId);
+            customerMap['COUPONS'] = await fetchCouponsForCustomer(custId, collectionName: collectionName);
           }
         }
       }
 
       // If no results from phone search (or not a phone pattern), try customer ID search
       if (customerDataForNewStructireHome.isEmpty) {
-        print("hii1111 - Searching by customer ID");
+        print("hii1111 - Searching by customer ID in $collectionName");
 
         querySnapshot = await db
-            .collection("CUSTOMERS")
+            .collection(collectionName)
             .where("CUSTOMER_ID", isEqualTo: phoneNumber.toUpperCase())
             .get();
 
@@ -7645,15 +7654,15 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           // Fetch coupons from subcollection for each customer found by ID
           for (var customerMap in customerDataForNewStructireHome) {
             final custId = customerMap['CUSTOMER_ID']?.toString() ?? '';
-            customerMap['COUPONS'] = await fetchCouponsForCustomer(custId);
+            customerMap['COUPONS'] = await fetchCouponsForCustomer(custId, collectionName: collectionName);
           }
         }
       }
       if (customerDataForNewStructireHome.isEmpty) {
-        print("hii1111 - Searching by Customer Code");
+        print("hii1111 - Searching by Customer Code in $collectionName");
 
         querySnapshot = await db
-            .collection("CUSTOMERS")
+            .collection(collectionName)
             .where("CUSTOMER_CODE", isEqualTo: phoneNumber.toUpperCase())
             .get();
 
@@ -7677,7 +7686,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           // Fetch coupons from subcollection for each customer found by ID
           for (var customerMap in customerDataForNewStructireHome) {
             final custId = customerMap['CUSTOMER_ID']?.toString() ?? '';
-            customerMap['COUPONS'] = await fetchCouponsForCustomer(custId);
+            customerMap['COUPONS'] = await fetchCouponsForCustomer(custId, collectionName: collectionName);
           }
         }
       }
@@ -7699,7 +7708,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
               i, i + 10 > customerIds.length ? customerIds.length : i + 10);
 
           var connectionIdsQuerySnapshot = await db
-              .collection("CUSTOMERS")
+              .collection(collectionName)
               .where("CONNECTION_IDS", arrayContainsAny: chunk)
               .get();
 
@@ -7731,7 +7740,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         pro.selectedCustomerRegion =
             customerDataForNewStructireHome[0]['REGION'] ?? '';
 
-        await fetchCustomerDetailsForExistingCus(pro.selectedCustomerID);
+        await fetchCustomerDetailsForExistingCus(pro.selectedCustomerID, collectionName: collectionName);
       } else {
         pro.selectedCustomerID = '';
         setSelectedIndexNewStructure(-1);
@@ -9193,7 +9202,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             arrayContains: selectedProductName.value?.productId!);
         isActivityFilterActive = true;
       }
-
+      if (selectedStatusFilter != null &&
+          selectedStatusFilter != "Status") {
+        baseQuery = baseQuery.where(
+          "CALLED_STATUS",
+          whereIn: [selectedStatusFilter,selectedStatusFilter?.toUpperCase()],
+        );
+        isActivityFilterActive = true;
+      }
       if (selectedComplaintType.value != null &&
           selectedComplaintType.value?.name != "Complaint") {
         baseQuery = baseQuery.where("MAIN_ISSUE_ID",

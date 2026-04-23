@@ -1466,7 +1466,7 @@ print("hrer reachedddddd calltype= $type");
           pro.selectedStatusFilter != "Status") {
         baseQuery = baseQuery.where(
           "CALLED_STATUS",
-          isEqualTo: pro.selectedStatusFilter,
+          whereIn: [pro.selectedStatusFilter,pro.selectedStatusFilter?.toUpperCase()],
         );
         isPendingTskFilterActive = true;
       }
