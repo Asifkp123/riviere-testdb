@@ -2731,6 +2731,82 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                   ],
                                                 ),
+                                                if (item.isSelected)
+                                                  GestureDetector(
+                                                    onTap: () {}, // Prevent card's onTap
+                                                    child: Row(
+                                                      children: [
+                                                        InkWell(
+                                                          onTap: () {
+                                                            if (!item.isSelected) return;
+                                                            salesManPro.decrementSalesCouponQuantity(item.couponId);
+                                                            bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                            if (hasQRProducts) {
+                                                              salesExPro.startQRScanningProcessForCoupon(
+                                                                productsList: salesManPro.couponsDataList,
+                                                                context: context,
+                                                              );
+                                                            }
+                                                            salesExPro.calculateOrderTotal(context);
+                                                            salesExPro.clearPaymentSelections();
+                                                          },
+                                                          child: const CircleAvatar(
+                                                            radius: 12,
+                                                            backgroundColor: blueF3FF,
+                                                            child: Icon(
+                                                              CupertinoIcons.minus,
+                                                              color: blue3F9D,
+                                                              size: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                          child: Text_Widget(
+                                                            text: "${item.selectedQuantity}",
+                                                            fontSize: font12,
+                                                            fontweight: wt600,
+                                                            color: blue3F9D,
+                                                          ),
+                                                        ),
+                                                        InkWell(
+                                                          onTap: () async {
+                                                            if (!item.isSelected) {
+                                                                if (!(await salesManPro.checkCouponStock(context, item, 1))) {
+                                                                  return;
+                                                                }
+                                                                salesManPro.clearSelectedCoupons();
+                                                                salesManPro.selectCoupon(item.couponId);
+                                                            } else {
+                                                                if (!(await salesManPro.checkCouponStock(context, item, item.selectedQuantity + 1))) {
+                                                                  return;
+                                                                }
+                                                                salesManPro.incrementSalesCouponQuantity(item.couponId);
+                                                            }
+
+                                                            bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                            if (hasQRProducts) {
+                                                              salesExPro.startQRScanningProcessForCoupon(
+                                                                productsList: salesManPro.couponsDataList,
+                                                                context: context,
+                                                              );
+                                                            }
+                                                            salesExPro.calculateOrderTotal(context);
+                                                            salesExPro.clearPaymentSelections();
+                                                          },
+                                                          child: const CircleAvatar(
+                                                            radius: 12,
+                                                            backgroundColor: blueF3FF,
+                                                            child: Icon(
+                                                              CupertinoIcons.plus,
+                                                              color: blue3F9D,
+                                                              size: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
                                               ],
                                             ),
                                           ),
@@ -3536,13 +3612,13 @@ class _SalesDetailsScreen_AddEnquirySEState
                                           children: [
                                             Expanded(
                                               child: Text_Widget(
-                                                text: item.couponName,
+                                                text: '${item.couponName} (${item.selectedQuantity})',
                                                 fontSize: font13,
                                                 fontweight: FontWeight.w400,
                                               ),
                                             ),
                                             Text_Widget(
-                                              text: '${item.couponPrice} AED',
+                                              text: '${(item.couponPrice * item.selectedQuantity).toStringAsFixed(2)} AED',
                                               fontSize: font13,
                                             )
                                           ],
