@@ -1080,6 +1080,7 @@ LoginProvider(){
               custPro.fetchWaterPriceByRegion();
               custPro.fetchAllCartProducts();
               await custPro.fetchFiveGallon();
+              custPro.fetchTotalStock();
               custPro.fetchCartProducts();
               custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
               if(custPro.isFromToSubscribe == true) {

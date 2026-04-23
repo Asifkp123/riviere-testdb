@@ -9193,7 +9193,14 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             arrayContains: selectedProductName.value?.productId!);
         isActivityFilterActive = true;
       }
-
+      if (selectedStatusFilter != null &&
+          selectedStatusFilter != "Status") {
+        baseQuery = baseQuery.where(
+          "CALLED_STATUS",
+          whereIn: [selectedStatusFilter,selectedStatusFilter?.toUpperCase()],
+        );
+        isActivityFilterActive = true;
+      }
       if (selectedComplaintType.value != null &&
           selectedComplaintType.value?.name != "Complaint") {
         baseQuery = baseQuery.where("MAIN_ISSUE_ID",

@@ -1613,6 +1613,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'landmark': value.getCustomerValue("LAND_MARK", "-"),
             'remarks': value.getCustomerValue("REMARKS", "-"),
             'weekly': value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
+            'isNewEnquiry': value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "FALSE"),
+            'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
           };
 
           return Column(
@@ -1621,10 +1623,40 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text_Widget(
-                    text: "Customer Details",
-                    fontSize: _isDropdownVisible ? font14 : font18,
-                    fontweight: wt600,
+                  Row(
+                    children: [
+                      Text_Widget(
+                        text: "Customer Details",
+                        fontSize: _isDropdownVisible ? font14 : font18,
+                        fontweight: wt600,
+                      ),
+                      if (dataMap['isNewEnquiry'] == "TRUE") ...[
+                        sizedBoxWT10,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: Colors.orange.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(color: Colors.orange[900]!, width: 1)
+                          ),
+                          child: Text_Widget(
+                            text: "New Customer Enquiry",
+                            fontSize: font10,
+                            color: Colors.orange[900],
+                            fontweight: wt700,
+                          ),
+                        ),
+                      ],
+                      if (dataMap['dndStatus'] == "YES") ...[
+                        sizedBoxWT5,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(border: Border.all(color: Colors.red), borderRadius: BorderRadius.circular(4),color:
+                          redF575A),
+                          child: Text_Widget(text: "Do not disturb", fontSize: font10, color: Colors.white, fontweight: wt600),
+                        ),
+                      ],
+                    ],
                   ),
                   _buildHeaderActions(value, phoneNumbers, deliveryDay, finalLocation),
                 ],
@@ -1716,7 +1748,6 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         Text_Widget(text: "Customer Status", fontSize: font12),
         Row(children: [
           Text_Widget(text: data['status'], fontSize: font11, fontweight: wt700, color: Colors.greenAccent[700]),
-          sizedBoxWT5,
           if (data['status'] != "-") buildCopyIcon(textToCopy: data['status'], context: context),
         ]),
       ],
