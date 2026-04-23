@@ -1617,6 +1617,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getStoreManagerApprovalPendingRoute() async {
     try {
+      await stockTransferSubscription?.cancel();
       String regionId = currentStaffDetails?.staffRegionId ?? '';
       stockTransferSubscription = db
           .collection('ROUTES')
@@ -1672,6 +1673,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> getStoreManagerApprovalPendingExecutive() async {
     try {
+      await stockTransferSubscriptionExe?.cancel();
       String regionId = currentStaffDetails?.staffRegionId ?? '';
 
       stockTransferSubscriptionExe = FirebaseFirestore.instance
@@ -8340,8 +8342,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
+  bool _isStaffLoaded = false;
+
   // lode previus current user.......
   Future<void> loadSavedStaffDetails() async {
+    if (_isStaffLoaded) {
+      print("⚡ loadSavedStaffDetails() — already loaded, skipping.");
+      return;
+    }
+    _isStaffLoaded = true;
     print("=== loadSavedStaffDetails() STARTED ===");
 
     try {
@@ -10015,6 +10024,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       TextEditingController();
 
   void clearFormFields() {
+    _isStaffLoaded = false;
     filledFiveGallonBottle.clear();
     emptyFiveGallonBottle.clear();
     noonElectronics.clear();

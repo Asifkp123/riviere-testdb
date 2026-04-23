@@ -18,14 +18,16 @@ import '../../Controllers/store_manager_web_controller.dart';
 
 class Sidebar extends StatelessWidget {
   String? regionId;
-   Sidebar({super.key,this.regionId});
+  Sidebar({super.key, this.regionId});
 
   @override
   Widget build(BuildContext context) {
-    final sidebarProvider =
-        Provider.of<DashboardScreenProviderForStoreManager>(context,listen: false);
+    final sidebarProvider = Provider.of<DashboardScreenProviderForStoreManager>(
+        context,
+        listen: false);
 
-    return Consumer2<StoreManagerWebProvider,DbProviderForStoreOperator>(builder: (context1, value,dbpro, child) {
+    return Consumer2<StoreManagerWebProvider, DbProviderForStoreOperator>(
+        builder: (context1, value, dbpro, child) {
       return Container(
         padding: const EdgeInsets.symmetric(horizontal: 20),
         decoration: BoxDecoration(
@@ -64,15 +66,16 @@ class Sidebar extends StatelessWidget {
                       sidebarProvider.routeVisible = true;
                     }),
                 SidebarItem(
-                  unselectedicon: "assets/storeManager/unselectedstocktransfer.png",
+                  unselectedicon:
+                      "assets/storeManager/unselectedstocktransfer.png",
                   selectedicon: "assets/storeManager/selectedstocktransfer.png",
                   label: 'Stock Transfer',
                   selected: sidebarProvider.selectedIndex == 1,
                   onTap: () {
                     print(' clicked transfer details.....');
                     value.getPendingTransfer();
-                    value. getRegion();
-                   sidebarProvider.setSelectedIndex(1);
+                    value.getRegion();
+                    sidebarProvider.setSelectedIndex(1);
                     sidebarProvider.routeVisible = false;
                   },
                 ),
@@ -93,55 +96,57 @@ class Sidebar extends StatelessWidget {
                       ]);
                     }),
                 SidebarItem(
-                  unselectedicon:
-                      "assets/storeManager/unselectedinventoryreport.png",
-                  selectedicon: "assets/storeManager/selectedinventoryreport.png",
-                  label: 'Transfer Report',
-                  selected: sidebarProvider.selectedIndex == 3,
-                  onTap: () {
-                    Future.wait([
-                    value. calculateTotalPages(),
-                    value.calculateTotalPagesInvetry('Inventory In'),
-                    value.fetchAllStoreTransferReport(),
-                    value. getInventoryInOutReports("Inventory In"),
-                    ]);
-                    sidebarProvider.setSelectedIndex(3);
-                  }
-                ),
+                    unselectedicon:
+                        "assets/storeManager/unselectedinventoryreport.png",
+                    selectedicon:
+                        "assets/storeManager/selectedinventoryreport.png",
+                    label: 'Transfer Report',
+                    selected: sidebarProvider.selectedIndex == 3,
+                    onTap: () {
+                      Future.wait([
+                        value.calculateTotalPages(),
+                        value.calculateTotalPagesInvetry('Inventory In'),
+                        value.fetchAllStoreTransferReport(),
+                        value.getInventoryInOutReports("Inventory In"),
+                      ]);
+                      sidebarProvider.setSelectedIndex(3);
+                    }),
                 SidebarItem(
                     unselectedicon:
                         "assets/storeManager/unselectedcurrentstatus.png",
-                    selectedicon: "assets/storeManager/selectedcurrentstatus.png",
+                    selectedicon:
+                        "assets/storeManager/selectedcurrentstatus.png",
                     label: 'Current Status',
                     selected: sidebarProvider.selectedIndex == 4,
                     onTap: () {
                       sidebarProvider.setSelectedIndex(4);
                       print("clikeddddddddddd");
-                       value.fetchCurrentStockStatus();
+                      value.fetchCurrentStockStatus();
                     }),
                 SidebarItem(
                     unselectedicon:
                         "assets/storeManager/unselectedstoreoperator.png",
-                    selectedicon: "assets/storeManager/selectedstoreoperator.png",
+                    selectedicon:
+                        "assets/storeManager/selectedstoreoperator.png",
                     label: 'Vendors',
                     selected: sidebarProvider.selectedIndex == 5,
                     onTap: () {
                       sidebarProvider.setSelectedIndex(5);
                       value.fetchVendors();
                     }),
-            
                 SidebarItem(
                     unselectedicon:
                         "assets/storeManager/unselectedstoreoperator.png",
-                    selectedicon: "assets/storeManager/selectedstoreoperator.png",
+                    selectedicon:
+                        "assets/storeManager/selectedstoreoperator.png",
                     label: 'Store Operator',
                     selected: sidebarProvider.selectedIndex == 6,
                     onTap: () {
                       sidebarProvider.setSelectedIndex(6);
                     }),
                 SidebarItem(
-                    unselectedicon:
-                    "assets/storeManager/deliveryOrder.png",iconSize: 40,
+                    unselectedicon: "assets/storeManager/deliveryOrder.png",
+                    iconSize: 40,
                     selectedicon: "assets/storeManager/vector.png",
                     label: 'Delivery Order',
                     selected: sidebarProvider.selectedIndex == 7,
@@ -150,26 +155,29 @@ class Sidebar extends StatelessWidget {
                       value.clearRouteFilters();
                     }),
                 SidebarItem(
-                  showTrailsIcon: true,
-                    unselectedicon:
-                    "assets/storeManager/notification-02.png",
+                    showTrailsIcon: true,
+                    unselectedicon: "assets/storeManager/notification-02.png",
                     iconSize: 40,
                     selectedicon: "assets/storeManager/notification-01.png",
                     label: 'Notifications',
                     selected: sidebarProvider.selectedIndex == 8,
-                    onTap: ()  {
-                      StoreManagerNotificationProvider storeManagerNotificationProvider =
-                      Provider.of<StoreManagerNotificationProvider>(context, listen: false);
+                    onTap: () {
+                      StoreManagerNotificationProvider
+                          storeManagerNotificationProvider =
+                          Provider.of<StoreManagerNotificationProvider>(context,
+                              listen: false);
                       Future.wait([
-                       storeManagerNotificationProvider.fetchAdminNotifications(),
-                      storeManagerNotificationProvider.fetchLowStockProducts(),
-                      storeManagerNotificationProvider.changeNotificationStatus(),
+                        storeManagerNotificationProvider
+                            .fetchAdminNotifications(),
+                        storeManagerNotificationProvider
+                            .fetchLowStockProducts(),
+                        storeManagerNotificationProvider
+                            .changeNotificationStatus(),
                       ]);
                       // DateTime today = DateTime.now();
                       sidebarProvider.setSelectedIndex(8);
                       // value.getDeliveryOrder(today);
                     }),
-            
                 SidebarItem(
                     unselectedicon: 'assets/dashboardgray.png',
                     selectedicon: 'assets/dashboardgray.png',
@@ -177,7 +185,7 @@ class Sidebar extends StatelessWidget {
                     iconSize: 20,
                     selected: sidebarProvider.selectedIndex == 9,
                     onTap: () {
-                      dbpro.fetchDashboardDataStoreManager(regionId??'');
+                      dbpro.fetchDashboardDataStoreManager(regionId ?? '');
                       sidebarProvider.setSelectedIndex(9);
                       sidebarProvider.routeVisible = false;
                     }),
@@ -188,24 +196,27 @@ class Sidebar extends StatelessWidget {
                   iconSize: 20,
                   selected: sidebarProvider.selectedIndex == 10,
                   onTap: () {
-
                     sidebarProvider.setSelectedIndex(10);
                     sidebarProvider.routeVisible = false;
                     value.clearCashierSelection();
                     Future.wait([
-                    value.fetchCashiersForRegion(),
-                    value.fetchRegionCoupons(),
+                      value.fetchCashiersForRegion(),
+                      value.fetchRegionCoupons(),
                     ]);
                   },
                 ),
                 SidebarItem(
-                  unselectedicon: "assets/storeManager/unselectedinventoryreport.png",
-                  selectedicon: "assets/storeManager/selectedinventoryreport.png",
+                  unselectedicon:
+                      "assets/storeManager/unselectedinventoryreport.png",
+                  selectedicon:
+                      "assets/storeManager/selectedinventoryreport.png",
                   label: 'Damage Report',
                   iconSize: 20,
                   selected: sidebarProvider.selectedIndex == 11,
                   onTap: () {
-                    StoreManagerNotificationProvider damageProvider = Provider.of<StoreManagerNotificationProvider>(context, listen: false);
+                    StoreManagerNotificationProvider damageProvider =
+                        Provider.of<StoreManagerNotificationProvider>(context,
+                            listen: false);
                     damageProvider.initialize();
                     sidebarProvider.setSelectedIndex(11);
                     sidebarProvider.routeVisible = false;
@@ -230,9 +241,9 @@ class Sidebar extends StatelessWidget {
                             future: SharedPreferences.getInstance(),
                             builder: (context, snapshot) {
                               return Text_Widget(
-                                text:
-                                    snapshot.data?.getString('staffPhoneNumber') ??
-                                        '+0000000000',
+                                text: snapshot.data
+                                        ?.getString('staffPhoneNumber') ??
+                                    '+0000000000',
                                 fontSize: font14,
                                 color: blue3F9D,
                                 fontweight: wt600,
@@ -316,40 +327,38 @@ class ProfileDialog extends StatelessWidget {
 
           // Location text
 
-
           const SizedBox(height: 24),
 
           // Logout button
           Consumer<AuthProviderForStoreManager>(
-            builder: (context1,value1,child) {
-              return SizedBox(
-                width: 200,
-                child: ElevatedButton(
-                  onPressed: () async {
-                    // Fully reset auth state before navigating to login
-                    value1.resetState();
-                    _handleLogout(context);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: Colors.red,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                      side: const BorderSide(color: Colors.red),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+              builder: (context1, value1, child) {
+            return SizedBox(
+              width: 200,
+              child: ElevatedButton(
+                onPressed: () async {
+                  // Fully reset auth state before navigating to login
+                  value1.resetState();
+                  _handleLogout(context);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: Colors.red,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    side: const BorderSide(color: Colors.red),
                   ),
-                  child: const Text(
-                    'Log Out',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                child: const Text(
+                  'Log Out',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              );
-            }
-          ),
+              ),
+            );
+          }),
 
           const SizedBox(height: 16),
         ],

@@ -28,12 +28,34 @@ import '../widgets/filter_buttons_for_admin.dart';
 import 'admin_controllers.dart';
 
 class AdminWebProvider with ChangeNotifier {
+  bool _isLoggedOut = false;
+  bool get isLoggedOut => _isLoggedOut;
+
   String _selectedCategoryyy = "Inventory In";
 
   String get selectedCategoryy => _selectedCategoryyy;
 
   void setSelectedCategory(String category) {
     _selectedCategoryyy = category;
+    notifyListeners();
+  }
+
+  /// Call this method before any fetch operation to check if user is logged out
+  bool shouldAbortFetch() {
+    return _isLoggedOut;
+  }
+
+  /// Call this method when logging out to stop all fetch operations
+  void markAsLoggedOut() {
+    _isLoggedOut = true;
+    debugPrint("AdminWebProvider marked as logged out - all fetch operations will be aborted");
+    notifyListeners();
+  }
+
+  /// Reset the logout flag when logging in
+  void markAsLoggedIn() {
+    _isLoggedOut = false;
+    debugPrint("AdminWebProvider marked as logged in");
     notifyListeners();
   }
 
@@ -2031,6 +2053,7 @@ class AdminWebProvider with ChangeNotifier {
 
   @override
   void dispose() {
+    _isLoggedOut = true; // Mark as logged out on dispose
     _controllers.forEach((_, controller) => controller.dispose());
     _outControllers.forEach((_, controller) => controller.dispose());
     super.dispose();

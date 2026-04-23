@@ -20,7 +20,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/routsScreen/route_
 import 'package:riviere/Modules/store%20manager%20(Web)/views/routsScreen/route_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_info_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_screen.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart' hide StoreManagerWebProvider;
 import '../../../../Constants/myColors.dart';
 import '../../../Store Operator/views/DashBoard/dashBoardScreen.dart';
 import '../CouponTransfer/CouponTrasnferScreen.dart';
