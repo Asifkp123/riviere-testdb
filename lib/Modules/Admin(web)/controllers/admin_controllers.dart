@@ -113,6 +113,7 @@ class AdminProvider with ChangeNotifier {
     await Future.delayed(Duration(milliseconds: 300));
     if (!shouldAbortFetch()) {
       await fetchRegions();
+      await fetchJobRoles();
       await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
       await getLocations();
     }

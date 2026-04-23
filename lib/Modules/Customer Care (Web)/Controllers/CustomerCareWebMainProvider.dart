@@ -8526,6 +8526,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void setActivityAllDateClear() {
     fromDate = null;
     toDate = null;
+    selectedWeek = "Select Week";
+    selectedActivityMonth = "Select Month";
     notifyListeners();
   }
 
@@ -8611,6 +8613,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+  List<String> get dateRangesdd => dateRanges;
 
   List<String> dateRanges = [];
   String? _selectedDateRange;

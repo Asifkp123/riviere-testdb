@@ -1185,12 +1185,12 @@ class LoginProvider extends ChangeNotifier {
                 MaterialPageRoute(
                   builder: (context) =>
                       BottomNavigationBarForSubscriberCustomer(
-                    customerId: custId,
-                    registerType: registerType,
-                    customerName: name,
-                    buildingLocation: buildingLocation,
+                        customerId: custId,
+                        registerType: registerType,
+                        customerName: name,
+                        buildingLocation: buildingLocation,
+                        regionName: region,),
                   ),
-                ),
                 (route) => false,
               );
             }

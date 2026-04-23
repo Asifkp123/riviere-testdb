@@ -112,45 +112,257 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                   onTap: () {
                                     showDialog(
                                       context: context,
-                                      builder: (context) => AlertDialog(
-                                        title: const Text(" Date "),
-                                        content: SizedBox(
-                                          height: 300,
-                                          width: 300,
-                                          child: SfDateRangePicker(
-                                            maxDate: DateTime.now(),
-                                            selectionMode:
-                                            DateRangePickerSelectionMode
-                                                .range,
-                                            onSelectionChanged:
-                                                (DateRangePickerSelectionChangedArgs
-                                            args) {
-                                              if (args.value
-                                              is PickerDateRange) {
-                                                pendPro
-                                                    .setActivityAllDate(args);
-                                              }
-                                            },
-                                            initialSelectedRange:
-                                            PickerDateRange(
-                                                pendPro.fromDate,
-                                                pendPro.toDate),
-                                          ),
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(context),
-                                            child: const Text("OK"),
-                                          ),
-                                          TextButton(
-                                            onPressed: () {
-                                              pendPro.setActivityAllDateClear();
-                                            },
-                                            child: const Text("Clear"),
-                                          ),
-                                        ],
-                                      ),
+                                      builder: (context) {
+                                        bool isManual = false;
+
+                                        final startController =
+                                            TextEditingController(
+                                          text: pendPro.fromDate != null
+                                              ? "${pendPro.fromDate!.day.toString().padLeft(2, '0')}/${pendPro.fromDate!.month.toString().padLeft(2, '0')}/${pendPro.fromDate!.year}"
+                                              : "",
+                                        );
+                                        final endController = TextEditingController(
+                                          text: pendPro.toDate != null
+                                              ? "${pendPro.toDate!.day.toString().padLeft(2, '0')}/${pendPro.toDate!.month.toString().padLeft(2, '0')}/${pendPro.toDate!.year}"
+                                              : "",
+                                        );
+
+                                        String? startError;
+                                        String? endError;
+
+                                        return StatefulBuilder(
+                                            builder: (context, setState) {
+                                          // ✅ DD/MM/YYYY auto-format helper
+                                          void autoFormat(
+                                              TextEditingController controller,
+                                              String value) {
+                                            String digits =
+                                                value.replaceAll('/', '');
+                                            if (digits.length > 8)
+                                              digits = digits.substring(0, 8);
+
+                                            String formatted = '';
+                                            for (int i = 0;
+                                                i < digits.length;
+                                                i++) {
+                                              if (i == 2 || i == 4)
+                                                formatted += '/';
+                                              formatted += digits[i];
+                                            }
+
+                                            if (formatted != controller.text) {
+                                              controller.value = TextEditingValue(
+                                                text: formatted,
+                                                selection: TextSelection.collapsed(
+                                                    offset: formatted.length),
+                                              );
+                                            }
+                                          }
+
+                                          // ✅ Validate date string DD/MM/YYYY
+                                          DateTime? parseDate(String text) {
+                                            try {
+                                              final parts = text.trim().split('/');
+                                              if (parts.length != 3) return null;
+                                              final day = int.parse(parts[0]);
+                                              final month = int.parse(parts[1]);
+                                              final year = int.parse(parts[2]);
+                                              if (month < 1 || month > 12)
+                                                return null;
+                                              if (day < 1 || day > 31) return null;
+                                              if (year < 2000 || year > 2100)
+                                                return null;
+                                              return DateTime(year, month, day);
+                                            } catch (_) {
+                                              return null;
+                                            }
+                                          }
+
+                                          return AlertDialog(
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(20)),
+                                            title: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(
+                                                  isManual
+                                                      ? "Enter Dates"
+                                                      : "Select Date",
+                                                  style:
+                                                      const TextStyle(fontSize: 16),
+                                                ),
+                                                IconButton(
+                                                  icon: Icon(
+                                                    isManual
+                                                        ? Icons.calendar_month
+                                                        : Icons.edit,
+                                                    color: Colors.blue,
+                                                  ),
+                                                  onPressed: () {
+                                                    setState(() {
+                                                      isManual = !isManual;
+                                                      startError = null;
+                                                      endError = null;
+                                                    });
+                                                  },
+                                                ),
+                                              ],
+                                            ),
+                                            content: SizedBox(
+                                              height: 300,
+                                              width: 320,
+                                              child: isManual
+                                                  ? Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        const SizedBox(height: 20),
+
+                                                        // ✅ From Date field
+                                                        TextField(
+                                                          controller:
+                                                              startController,
+                                                          keyboardType:
+                                                              TextInputType.number,
+                                                          decoration:
+                                                              InputDecoration(
+                                                            labelText:
+                                                                "From Date (DD/MM/YYYY)",
+                                                            hintText: "01/01/2025",
+                                                            errorText: startError,
+                                                            border:
+                                                                OutlineInputBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(12),
+                                                            ),
+                                                          ),
+                                                          onChanged: (value) {
+                                                            autoFormat(
+                                                                startController,
+                                                                value);
+                                                            setState(() =>
+                                                                startError = null);
+                                                          },
+                                                        ),
+
+                                                        const SizedBox(height: 20),
+
+                                                        // ✅ To Date field
+                                                        TextField(
+                                                          controller: endController,
+                                                          keyboardType:
+                                                              TextInputType.number,
+                                                          decoration:
+                                                              InputDecoration(
+                                                            labelText:
+                                                                "To Date (DD/MM/YYYY)",
+                                                            hintText: "30/01/2025",
+                                                            errorText: endError,
+                                                            border:
+                                                                OutlineInputBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(12),
+                                                            ),
+                                                          ),
+                                                          onChanged: (value) {
+                                                            autoFormat(
+                                                                endController,
+                                                                value);
+                                                            setState(() =>
+                                                                endError = null);
+                                                          },
+                                                        ),
+                                                      ],
+                                                    )
+                                                  : SfDateRangePicker(
+                                                      selectionMode:
+                                                          DateRangePickerSelectionMode
+                                                              .range,
+                                                      onSelectionChanged: (args) {
+                                                        if (args.value
+                                                            is PickerDateRange) {
+                                                          pendPro
+                                                              .setActivityAllDate(
+                                                                  args);
+                                                        }
+                                                      },
+                                                      initialSelectedRange:
+                                                          PickerDateRange(
+                                                              pendPro.fromDate,
+                                                              pendPro.toDate),
+                                                      maxDate: DateTime.now(),
+                                                    ),
+                                            ),
+                                            actions: [
+                                              // Clear button
+                                              TextButton(
+                                                onPressed: () {
+                                                  pendPro.setActivityAllDateClear();
+                                                  Navigator.pop(context);
+                                                },
+                                                child: const Text("Clear",
+                                                    style: TextStyle(
+                                                        color: Colors.red)),
+                                              ),
+
+                                              // OK button
+                                              TextButton(
+                                                onPressed: () {
+                                                  if (isManual) {
+                                                    final start = parseDate(
+                                                        startController.text);
+                                                    final end = parseDate(
+                                                        endController.text);
+
+                                                    bool hasError = false;
+
+                                                    if (start == null) {
+                                                      setState(() => startError =
+                                                          "Invalid date (DD/MM/YYYY)");
+                                                      hasError = true;
+                                                    }
+                                                    if (end == null) {
+                                                      setState(() => endError =
+                                                          "Invalid date (DD/MM/YYYY)");
+                                                      hasError = true;
+                                                    }
+                                                    if (!hasError &&
+                                                        end!.isBefore(start!)) {
+                                                      setState(() => endError =
+                                                          "End date must be after start date");
+                                                      hasError = true;
+                                                    }
+                                                    if (!hasError &&
+                                                        start!.isAfter(
+                                                            DateTime.now())) {
+                                                      setState(() => startError =
+                                                          "Start date cannot be future date");
+                                                      hasError = true;
+                                                    }
+
+                                                    if (hasError) return;
+
+                                                    pendPro.setActivityAllDate(
+                                                      DateRangePickerSelectionChangedArgs(
+                                                        PickerDateRange(
+                                                            start!, end!),
+                                                      ),
+                                                    );
+                                                  }
+                                                  Navigator.pop(context);
+                                                },
+                                                child: const Text("OK",
+                                                    style: TextStyle(
+                                                        color: Colors.blue)),
+                                              ),
+                                            ],
+                                          );
+                                        });
+                                      },
                                     );
                                   },
                                   child: Container(
@@ -159,40 +371,45 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                         horizontal: 10, vertical: 8),
                                     decoration: BoxDecoration(
                                       border: Border.all(
-                                          color: Colors.grey.shade400),
+                                          color: const Color(0xfff9B9B9B)),
                                       borderRadius: BorderRadius.circular(30),
                                     ),
                                     child: Row(
                                       children: [
                                         const Icon(Icons.calendar_month,
-                                            size: 16, color: Colors.black26),
+                                            size: 16, color: Colors.black),
                                         const SizedBox(width: 5),
-                                        Text(
-                                          pendPro.fromDate != null &&
-                                              pendPro.toDate != null
-                                              ? "${pendPro.fromDate!.day}/${pendPro.fromDate!.month}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day}/${pendPro.toDate!.month}/${pendPro.toDate!.year}"
-                                              : " Date ",
-                                          style: TextStyle(
-                                            fontSize: 14,
-                                            color: pendPro.fromDate != null &&
-                                                pendPro.toDate != null
-                                                ? Colors.black
-                                                : grey9B9B,
+                                          Text(
+                                            pendPro.fromDate != null &&
+                                                    pendPro.toDate != null
+                                                ? "${pendPro.fromDate!.day.toString().padLeft(2, '0')}/${pendPro.fromDate!.month.toString().padLeft(2, '0')}/${pendPro.fromDate!.year} - ${pendPro.toDate!.day.toString().padLeft(2, '0')}/${pendPro.toDate!.month.toString().padLeft(2, '0')}/${pendPro.toDate!.year}"
+                                                : "Date",
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: pendPro.fromDate != null &&
+                                                      pendPro.toDate != null
+                                                  ? Colors.black
+                                                  : grey9B9B,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                    sizedBoxWT10,
+                                    InkWell(
+                                      onTap: () {
+                                        pendPro.setActivityAllDateClear();
+                                      },
+                                      child: const Icon(Icons.replay_rounded,
+                                          size: 20, color: Colors.blue),
                                     ),
-                                  ),
-                                );
+                                  ],
+                                ),
+                              ),
+                            );
                               },
                             ),
-                            sizedBoxWT10,
-
                           ],
                         );
 
-
-                      },
+                        },
                     ),
                   ],
                 ),
@@ -456,7 +673,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   final startIndex = tValue.consumptionCurrentPageIndex * tValue.consumptionPageSize;
                                                   // Collect all products with non-zero quantities
                                                   List<Map<String, dynamic>> productsList = [];
-                                                  
+
                                                   // Separate filled five gallon by Deposit and Facility
                                                   Map<String, dynamic> filledFiveGallonDeposit = {};
                                                   Map<String, dynamic> filledFiveGallonFacility = {};
@@ -465,7 +682,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   // EXACTLY LIKE SERVICE AGREEMENT: Check fiveGallonBottle map first
                                                   if (activity.fiveGallonBottle != null && activity.fiveGallonBottle!.isNotEmpty) {
                                                     print("Using fiveGallonBottle map: ${activity.fiveGallonBottle}");
-                                                    
+
                                                     // Check for DEPOSIT
                                                     if (activity.fiveGallonBottle!.containsKey('DEPOSIT') &&
                                                         (double.tryParse(activity.fiveGallonBottle!['DEPOSIT']!.toString() ?? '0') ?? 0) > 0) {
@@ -477,9 +694,9 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         'saleType': 'Deposit',
                                                       };
                                                     }
-                                                    
+
                                                     // Check for FACILITY
-                                                    if (activity.fiveGallonBottle!.containsKey('FACILITY') && 
+                                                    if (activity.fiveGallonBottle!.containsKey('FACILITY') &&
                                                         (double.tryParse(activity.fiveGallonBottle!['FACILITY']!.toString() ?? '0') ?? 0) > 0) {
                                                       filledFiveGallonFacility = {
                                                         'name': 'Five Gallon (Facility)',
@@ -488,9 +705,9 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                         'saleType': 'Facility',
                                                       };
                                                     }
-                                                    
+
                                                     // Add Water row if TOTAL_COUNT exists and > 0
-                                                    if (activity.fiveGallonBottle!.containsKey('TOTAL_COUNT') && 
+                                                    if (activity.fiveGallonBottle!.containsKey('TOTAL_COUNT') &&
                                                         (double.tryParse(activity.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0) > 0) {
                                                       double totalCount = double.tryParse(activity.fiveGallonBottle!['TOTAL_COUNT']?.toString() ?? '0') ?? 0;
                                                       double customerPrice = double.tryParse(activity.customerPrice) ?? 0;
@@ -504,9 +721,9 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   } else {
                                                     // Fallback: Use filledFiveGallonCount if fiveGallonBottle map doesn't exist
                                                     if (activity.filledFiveGallonCount != "" && activity.filledFiveGallonCount != '0') {
-                                                      double calculatedPrice = ((double.tryParse(activity.customerPrice) ?? 0) * 
+                                                      double calculatedPrice = ((double.tryParse(activity.customerPrice) ?? 0) *
                                                                                (double.tryParse(activity.filledFiveGallonCount) ?? 0));
-                                                      
+
                                                       if (calculatedPrice > 0) {
                                                         // Has price = Deposit
                                                         filledFiveGallonDeposit = {
@@ -530,16 +747,16 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   // Add all OTHER products from activity.productModel (excluding Five Gallon bottles)
                                                   for (var product in activity.productModel) {
                                                     // Check if it's a Five Gallon product
-                                                    bool isFiveGallon = product.productName.toUpperCase().contains('FIVE GALLON') || 
+                                                    bool isFiveGallon = product.productName.toUpperCase().contains('FIVE GALLON') ||
                                                                         product.productCategory.toUpperCase().contains('FIVE GALLON');
-                                                    
+
                                                     // Skip Five Gallon bottles as they're handled separately above
                                                     if (product.quantity > 0 && !isFiveGallon) {
                                                       productsList.add({
                                                         'name': product.productName,
                                                         'quantity': product.quantity.toString(),
-                                                        'price': product.productPlan == 'Facility' 
-                                                            ? '0' 
+                                                        'price': product.productPlan == 'Facility'
+                                                            ? '0'
                                                             : '${(product.quantity * product.productPrice).toStringAsFixed(0)}',
                                                         'saleType': product.productPlan ?? 'Facility',
                                                       });
@@ -571,7 +788,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                   }
 
                                                   // Calculate row height based on number of products and coupons - including both deposit and facility and water and FOC
-                                                  int totalProductCount = productsList.length + 
+                                                  int totalProductCount = productsList.length +
                                                                           (filledFiveGallonDeposit.isNotEmpty ? 1 : 0) +
                                                                           (filledFiveGallonFacility.isNotEmpty ? 1 : 0) +
                                                                           (waterProduct.isNotEmpty ? 1 : 0) +
@@ -911,8 +1128,8 @@ class ConsumptionHistoryLog extends StatelessWidget {
                                                           height: rowHeight,
                                                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                                           child: Text(
-                                                            _shouldShowZeroForFOC(activity, filledFiveGallonDeposit, filledFiveGallonFacility, waterProduct, productsList) 
-                                                                ? "0" 
+                                                            _shouldShowZeroForFOC(activity, filledFiveGallonDeposit, filledFiveGallonFacility, waterProduct, productsList)
+                                                                ? "0"
                                                                 : activity.totalAmount.toString(),
                                                             style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135)
                                                           ),

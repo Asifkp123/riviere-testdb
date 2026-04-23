@@ -6,6 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/previousloc_customer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -583,14 +584,18 @@ void alertloc(
             sizedBoxWT5,
             Expanded(
               child: TextButton(
-                onPressed: () {
+                onPressed: () async {
                   // back(context);
+                  SharedPreferences prefs = await SharedPreferences.getInstance();
+                  String? regionName =
+                  prefs.getString("region");
                   callNext(
                       BottomNavigationBarForSubscriberCustomer(
                         customerId: '',
                         registerType: '',
                         customerName: '',
                         buildingLocation: '',
+                        regionName: regionName!,
                       ),
                       context);
                 },

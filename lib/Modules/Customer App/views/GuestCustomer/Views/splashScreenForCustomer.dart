@@ -53,7 +53,6 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
       custPro.getAllRegions();
 
       if (customerId == null) {
-        prefs.setString('region', "Al Barsha");
         callNextReplacement(Addlocationscreen(), context);
       } else {
         loginPro.userAuthorized(customerPhone, context);
