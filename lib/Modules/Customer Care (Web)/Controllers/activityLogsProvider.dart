@@ -155,6 +155,8 @@ class ActivityLogsProvider with ChangeNotifier {
   void setActivityAllDateClear() {
     fromDate = null;
     toDate = null;
+    selectedWeek = "Select Week";
+    selectedMonth = "Select Month";
     notifyListeners();
   }
 
