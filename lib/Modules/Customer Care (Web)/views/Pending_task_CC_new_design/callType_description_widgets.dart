@@ -817,6 +817,10 @@ print(" task.selectedChannel");
             Expanded(
                 child: _buildDetailItem(
                     'Completed by ', _getSafeString(task.completedBy))),
+            if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+              Expanded(
+                  child: _buildDetailItem(
+                      'Completion Remark', task.customerCareCompletionRemark)),
           ],
         ),
       ],
@@ -989,9 +993,10 @@ print(" task.selectedChannel");
                     child: _buildDetailItem('Building Number',
                         _getSafeString(task.shiftedBuildingNumber))),
                 Expanded(
-                    child: _buildDetailItem(
-                        'Completed by', _getSafeString(task.completedBy))),
-
+                    child: _buildDetailItem('Completed by', _getSafeString(task.completedBy))),
+                if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                    Expanded(
+                        child: _buildDetailItem('Completion Remark', task.customerCareCompletionRemark)),
                 // const Expanded(child: SizedBox()), // Empty space
                 const Expanded(child: SizedBox()), // Empty space
               ],
@@ -1118,7 +1123,9 @@ print(" task.selectedChannel");
                     _buildDetailItem('Added Agent', _getAgentName(task)),
                     const SizedBox(width: 50),
                     _buildDetailItem(
-                        'Completed by', _getSafeString(task.completedBy)),
+                        'Completed by', _getSafeString(task.completedBy)
+                       ),
+
                     const SizedBox(width: 50),
                   ],
                 ),
@@ -1334,8 +1341,11 @@ print(" task.selectedChannel");
                           const SizedBox(height: 30),
                           _buildDetailItem('Added Agent', _getAgentName(task)),
                           const SizedBox(height: 30),
-                          _buildDetailItem(
-                              'Completed by', _getSafeString(task.completedBy)),
+                          _buildDetailItem('Completed by', _getSafeString(task.completedBy)),
+                          if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                            const SizedBox(height: 30),
+                          if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                            _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                         ]),
                     const SizedBox(),
                   ])),
@@ -1701,6 +1711,16 @@ print(" task.selectedChannel");
                   child: _buildDetailItem(
                       'Completed by', _getSafeString(task.completedBy)),
                 ),
+                if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                SizedBox(
+                  width: 10,
+                ),
+                if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                SizedBox(
+                  width: 190,
+                  child: _buildDetailItem(
+                      'Completion Remark', task.customerCareCompletionRemark),
+                ),
                 SizedBox(
                   width: 10,
                 ),
@@ -1811,6 +1831,11 @@ print(" task.selectedChannel");
                 Expanded(
                   child: _buildDetailItem(
                       'Completed by', _getSafeString(task.completedBy)),
+                ),
+                if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                Expanded(
+                  child: _buildDetailItem(
+                      'Completion Remark', task.customerCareCompletionRemark),
                 ),
               ],
             ),
@@ -2014,6 +2039,10 @@ print(" task.selectedChannel");
                         const SizedBox(height: 15),
                         _buildDetailItem(
                             'Completed by', _getSafeString(task.completedBy)),
+                        if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                          const SizedBox(height: 30),
+                        if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                          _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                       ],
                     ),
                   ),
@@ -2235,6 +2264,10 @@ print(" task.selectedChannel");
                         const SizedBox(height: 30),
                         _buildDetailItem(
                             'Completed by', _getSafeString(task.completedBy)),
+                        if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                          const SizedBox(height: 30),
+                        if (task.customerCareCompletionRemark.isNotEmpty && task.customerCareCompletionRemark != "-")
+                          _buildDetailItem('Completion Remark', task.customerCareCompletionRemark),
                       ],
                     ),
                   ),
@@ -2436,6 +2469,7 @@ print(" task.selectedChannel");
           String totalPrice = productData['TOTAL_PRICE']?.toString() ?? '0';
 
           // Display product with category if available
+          
           String displayName =
               category.isNotEmpty ? '$productName ($category)' : productName;
 

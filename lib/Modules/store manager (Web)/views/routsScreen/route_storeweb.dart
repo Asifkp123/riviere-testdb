@@ -42,7 +42,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
         Provider.of<StoreManagerWebProvider>(context, listen: false);
 
     // This fetches the closing counts (pending/closed stats)
-    provider.fetchDailyClosingCounts(regionId: widget.regionId ?? '');
+    // provider.fetchDailyClosingCounts(regionId: widget.regionId ?? '');
 
     // ✅ ADD THIS — this populates storeManagerAprovePendingListRoute
     provider.getStoreManagerApprovalPendingRoute();
@@ -74,8 +74,8 @@ class _RouteStorewebState extends State<RouteStoreweb> {
       ),
       child: Row(
         children: [
-          Icon(Icons.calendar_today, color: Colors.blue, size: 22),
-          SizedBox(width: 12),
+          const Icon(Icons.calendar_today, color: Colors.blue, size: 22),
+          const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -86,7 +86,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
                   color: Colors.grey.shade600,
                 ),
               ),
-              SizedBox(height: 2),
+              const SizedBox(height: 2),
               Text(
                 DateFormat('dd-MM-yyyy')
                     .format(driver.selectedDate ?? DateTime.now()),
