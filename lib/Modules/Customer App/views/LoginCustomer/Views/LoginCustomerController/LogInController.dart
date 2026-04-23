@@ -1102,7 +1102,8 @@ LoginProvider(){
                         customerId: custId,
                         registerType: registerType,
                         customerName: name,
-                        buildingLocation: buildingLocation,),
+                        buildingLocation: buildingLocation,
+                        regionName: region,),
                   ),
                       (route) => false,
                 );
