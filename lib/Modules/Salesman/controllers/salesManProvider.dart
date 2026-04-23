@@ -5589,7 +5589,8 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> _showInsufficientStockDialog(
     BuildContext context,
     List<Map<String, dynamic>> insufficientProducts,
-  ) async {
+  )
+  async {
     await showDialog(
       context: context,
       barrierDismissible: false,
