@@ -160,6 +160,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
   void setSearchType(String value) {
     selectedSearchType = value;
+    searchController.clear();
     notifyListeners();
   }
 

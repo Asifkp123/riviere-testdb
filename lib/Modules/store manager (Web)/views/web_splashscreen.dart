@@ -49,7 +49,7 @@ class _SplashScreenForStoreManagerState
 
       // 1. WAIT for the data to actually load from Firebase/Local
       // We use await here to ensure the Provider is populated
-      await _prefetchData();
+      // await _prefetchData();
 
       final routeIdList = localPrefs.getStringList('staffRouteId');
       final routeId =
@@ -67,17 +67,17 @@ class _SplashScreenForStoreManagerState
     }
   }
 
-  Future<void> _prefetchData() async {
-    try {
-      // These are non-UI blocking background fetches
-      await Future.wait([
-        _notificationProvider?.fetchLowStockProducts() ?? Future.value(),
-        _storeManagerProvider?.loadSavedStaffDetails() ?? Future.value(),
-      ]);
-    } catch (e) {
-      print('Prefetching error: $e');
-    }
-  }
+  // Future<void> _prefetchData() async {
+  //   try {
+  //     await Future.wait([
+  //       _notificationProvider?.fetchLowStockProducts() ?? Future.value(),
+  //       if (_storeManagerProvider?.currentStaffDetails == null)
+  //         _storeManagerProvider?.loadSavedStaffDetails() ?? Future.value(),
+  //     ]);
+  //   } catch (e) {
+  //     print('Prefetching error: $e');
+  //   }
+  // }
 
   Future<void> _navigateToHome(String regionId, String? routeId) async {
     if (!mounted) return;
