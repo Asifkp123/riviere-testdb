@@ -224,7 +224,7 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
           print("Navigating to ExistingCustomer_Details");
           print(activityLogPro.selectedCustomerRegion);
 
-
+          carePro.searchController.clear();
 
           callNext(
             ExistingCustomer_Details(
