@@ -15,8 +15,8 @@ import 'package:provider/provider.dart';
 import 'package:ant_design_flutter/src/style/color.dart' as AntColors;
 import 'package:flutter/material.dart' as MaterialColors;
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/locationModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Providers/MainProvider.dart';
@@ -34,31 +34,34 @@ import '../../../Login Screen/otpScreen.dart';
 import '../../../SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 
-
 class LoginProvider extends ChangeNotifier {
   //LogIn home screen coupon expiry change container
   FirebaseAuth auth = FirebaseAuth.instance;
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
 
-LoginProvider(){
-  dev.log("LoginProvider initialized");
-  getPackageName();
-  getAppVersion();
-  lockApp();
-  fixedOtpChecking();
-  // firbaseOtpHeader();
-}
+  LoginProvider() {
+    dev.log("LoginProvider initialized");
+    getPackageName();
+    getAppVersion();
+    lockApp();
+    fixedOtpChecking();
+    // firbaseOtpHeader();
+  }
 
   void lockApp() {
     mRootReference.child("0").onValue.listen((event) {
       if (event.snapshot.value != null) {
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
-        List<String> versions = map[!Platform.isIOS ? 'CUSTOMER_VERSION' : 'iOSVersion'].toString().split(',');
+        List<String> versions =
+            map[!Platform.isIOS ? 'CUSTOMER_VERSION' : 'iOSVersion']
+                .toString()
+                .split(',');
         print(versions);
-        print(appVersion.toString()+"app version22222");
+        print("${appVersion}app version22222");
         if (!versions.contains(appVersion)) {
-          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String ADDRESS =
+              map[!Platform.isIOS ? 'ADDRESS' : 'ADDRESS_iOS'].toString();
           String button = map['BUTTON'].toString();
           String text = map['TEXT'].toString();
           runApp(MaterialApp(
@@ -74,21 +77,18 @@ LoginProvider(){
     });
   }
 
-
-
   String? appVersion;
-  String currentVersion='';
-  String buildNumber="";
+  String currentVersion = '';
+  String buildNumber = "";
   Future<void> getAppVersion() async {
     PackageInfo.fromPlatform().then((value) {
-      currentVersion=value.version;
+      currentVersion = value.version;
       buildNumber = value.buildNumber;
-      appVersion=buildNumber;
-      print(appVersion.toString()+"edfesappversion111111");
+      appVersion = buildNumber;
+      print("${appVersion}edfesappversion111111");
 
       notifyListeners();
     });
-
   }
 
   String? packageName;
@@ -97,8 +97,7 @@ LoginProvider(){
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     packageName = packageInfo.packageName;
     notifyListeners();
-    print("${packageName}  packagenameee");
-
+    print("$packageName  packagenameee");
   }
 
   int number = 25;
@@ -171,10 +170,94 @@ LoginProvider(){
   final whatsappNumberController = TextEditingController();
   final regionController = TextEditingController();
   final buildingNameController = TextEditingController();
+  final buildingNumberController = TextEditingController();
   final floorController = TextEditingController();
   final roomNumberController = TextEditingController();
   final referralCodeController = TextEditingController();
 
+  TextEditingController customerLocationCt = TextEditingController();
+
+  // Building location (map pin)
+  final buildingLocationController = TextEditingController();
+  double buildingLocationLatitude = 0.0;
+  double buildingLocationLongitude = 0.0;
+  final streetNameController = TextEditingController();
+  final landmarkController = TextEditingController();
+
+  void pickBuildingLocation(double lat, double lng, String address) {
+    buildingLocationLatitude = lat;
+    buildingLocationLongitude = lng;
+    buildingLocationController.text = address;
+    notifyListeners();
+  }
+
+  // List<LocationModel> locationList = [];
+  // List<LocationModel> filteredLocationList = [];
+  // bool isLocationLoading = false;
+  // //fetch locations
+  // Future<void> fetchLocation(String identifier) async {
+  //   try {
+  //     if (identifier.isEmpty) {
+  //       dev.log("Identifier is empty");
+  //       return;
+  //     }
+
+  //     isLocationLoading = true;
+  //     notifyListeners();
+  //     filteredLocationList.clear();
+  //     locationList.clear();
+
+  //     // Parse piped identifier (handles both single value and piped ID|Name)
+  //     final parts = identifier.split('|');
+  //     final String targetId = parts[0].trim().toLowerCase();
+  //     final String targetName =
+  //         (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
+
+  //     dev.log("Fetching for  ID: $targetId | Name: $targetName");
+
+  //     // Robust Query: Try both String and Integer for route number to handle type inconsistencies
+  //     final QuerySnapshot querySnapshot = await db
+  //         .collection("LOCATIONS")
+  //         .where("LOCATION_ROUTE_ID", isEqualTo: targetId).get();
+
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       locationList = querySnapshot.docs.where((doc) {
+  //         final data = doc.data() as Map<String, dynamic>;
+  //         String locRegion = data["LOCATION_REGION"]?.toString() ?? "";
+  //         String locRegionId = data["LOCATION_REGION_ID"]?.toString() ?? "";
+
+  //         // Match against EITHER provided ID OR provided Name
+  //         return locRegion.trim().toLowerCase() == targetName ||
+  //             locRegionId.trim().toLowerCase() == targetId ||
+  //             locRegion.trim().toLowerCase() == targetId;
+  //       }).map((doc) {
+  //         final data = doc.data() as Map<String, dynamic>;
+  //         return LocationModel(
+  //           data["LOCATION_ID"]?.toString() ?? "",
+  //           data["LOCATION_NAME"]?.toString() ?? "",
+  //           data["LOCATION_REGION"]?.toString() ?? "",
+  //           data["LOCATION_ROUTE"]?.toString() ?? "",
+  //         );
+  //       }).toList();
+
+  //       debugPrint(
+  //           "Raw route total: ${querySnapshot.docs.length} | Matches: ${locationList.length}");
+  //     } else {
+  //       locationList = [];
+  //       debugPrint("No locations found for route: $route");
+  //     }
+
+  //     // ✅ Print count
+  //     debugPrint("Final Location count: ${locationList.length}");
+
+  //     filteredLocationList = locationList;
+  //   } catch (error) {
+  //     debugPrint("Error fetching locations: $error");
+  //   } finally {
+  //     isLocationLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   bool registerLoad = false;
 
@@ -183,7 +266,17 @@ LoginProvider(){
     notifyListeners();
   }
 
-  void clearCARegistration(BuildContext context){
+  // setSelectedLocation() {
+  //   debugPrint("dddddddddddddd ${customerLocationCt.text}");
+  //   filteredLocationList = locationList
+  //       .where((location) => location.locationName
+  //           .toLowerCase()
+  //           .contains(customerLocationCt.text.toLowerCase()))
+  //       .toList();
+  //   notifyListeners();
+  // }
+
+  void clearCARegistration(BuildContext context) {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
     customerNameController.clear();
     mobileNumberController.clear();
@@ -196,6 +289,13 @@ LoginProvider(){
     referralCodeController.clear();
     isSameAsMobileCA = false;
     custPro.selectedRegionId = "";
+    buildingNumberController.clear();
+    customerLocationCt.clear();
+    buildingLocationController.clear();
+    buildingLocationLatitude = 0.0;
+    buildingLocationLongitude = 0.0;
+    streetNameController.clear();
+    landmarkController.clear();
     notifyListeners();
   }
 
@@ -204,16 +304,14 @@ LoginProvider(){
 
     String customerName = customerNameController.text.trim();
     String mobileNumber = mobileNumberController.text.trim();
-    String whatsappNumber = isSameAsMobileCA
-        ? mobileNumber
-        : whatsappNumberController.text.trim();
+    String whatsappNumber =
+        isSameAsMobileCA ? mobileNumber : whatsappNumberController.text.trim();
     String region = custPro.regionController.text.trim();
     String buildingName = buildingNameController.text.trim();
     String floor = floorController.text.trim();
     String roomNumber = roomNumberController.text.trim();
     String referralCode = referralCodeController.text.trim();
     String regionId = custPro.selectedRegionId;
-
 
     Future<bool> checkNumberExist(String mobileNumber) async {
       final snapshot = await db
@@ -239,7 +337,8 @@ LoginProvider(){
 
     try {
       // Generate a unique customer ID
-      String customerId = 'CT${DateTime.now().millisecondsSinceEpoch.toString()}';
+      String customerId =
+          'CT${DateTime.now().millisecondsSinceEpoch.toString()}';
 
       // Create customer data map
       Map<String, dynamic> customerMap = {
@@ -263,15 +362,23 @@ LoginProvider(){
         "BUILDING_NAME_SEARCH": buildingName.toLowerCase(),
         "FLOOR": floor,
         "ROOM_NUMBER": roomNumber,
+        "BUILDING_NUMBER":buildingNumberController.text.trim(),
+        "LOCATION": customerLocationCt.text.trim(),
+        "BUILDING_LOCATION": buildingLocationController.text.trim(),
+        "LATITUDE": buildingLocationLatitude,
+        "LONGITUDE": buildingLocationLongitude,
+        "STREET_NAME": streetNameController.text.trim(),
+        "LANDMARK": landmarkController.text.trim(),
 
         // Additional info
         "REFERRAL_CODE": referralCode,
-        'LOGIN_USER_TYPE':'CUSTOMER',
-        'NEW_REGISTERED':'TRUE'
-
+        'LOGIN_USER_TYPE': 'CUSTOMER',
+        'NEW_REGISTERED': 'TRUE'
       };
 
       // Add data to Firestore
+      dev.log("CUSTOMER ID ||$customerId");
+
       await FirebaseFirestore.instance
           .collection("CUSTOMERS")
           .doc(customerId)
@@ -289,37 +396,35 @@ LoginProvider(){
     } catch (e) {
       print("Error during registration: $e");
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          backgroundColor: MaterialColors.Colors.red,
-          content: Text("Registration failed. Please try again."),
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Registration failed. Please try again."),
         duration: Duration(milliseconds: 3000),
       ));
     } finally {
-    // Hide loading indicator
-    setRegisterLoad(false); // Reset loading state using provider
+      // Hide loading indicator
+      setRegisterLoad(false); // Reset loading state using provider
     }
   }
-
 
   String VerificationId = "";
   String apiHeaderLock = "";
   String firbaseOtp = "";
   String randomOtp = "";
 
-  String loginUserid='';
+  String loginUserid = '';
 
-  String loginName='';
-  String loginAddress='';
-  String loginPhone='';
-
+  String loginName = '';
+  String loginAddress = '';
+  String loginPhone = '';
 
   bool loader = false;
   bool otpLoader = false;
   bool showLoading = false;
   bool _isResending = false;
 
-  TextEditingController Loginphnnumber=TextEditingController();
-  TextEditingController LoginUserName=TextEditingController();
-  TextEditingController LoginUserAddress=TextEditingController();
+  TextEditingController Loginphnnumber = TextEditingController();
+  TextEditingController LoginUserName = TextEditingController();
+  TextEditingController LoginUserAddress = TextEditingController();
   TextEditingController otpverifycontroller = TextEditingController();
   String currentOtp = "";
 
@@ -333,17 +438,11 @@ LoginProvider(){
     return fixedOtpMap?[phone]?.toString() ?? "";
   }
 
+  String hashedOtp = "";
 
-  String hashedOtp="";
-
-  Future<bool> getOtpApi(
-      String phone,
-      String loginUserId,
-      String loginUserName,
+  Future<bool> getOtpApi(String phone, String loginUserId, String loginUserName,
       BuildContext context,
-      {bool isResend = false}
-      ) async {
-
+      {bool isResend = false}) async {
     if (isResend) {
       _isResending = true;
       notifyListeners();
@@ -385,7 +484,6 @@ LoginProvider(){
         return false;
       }
 
-
       if (isFixedNumber(phone)) {
         randomOtp = getFixedOtp(phone);
         currentOtp = randomOtp;
@@ -420,8 +518,8 @@ LoginProvider(){
 
         return true;
       }
-      /// ------------------------------------------------
 
+      /// ------------------------------------------------
 
       Random random = Random();
       int otpNumber = 100000 + random.nextInt(900000);
@@ -446,7 +544,6 @@ LoginProvider(){
       );
 
       if (response.statusCode == 200) {
-
         hashedOtp = response.data["hashedOtp"] ?? "";
 
         /// Update OTP count in Firestore
@@ -499,7 +596,6 @@ LoginProvider(){
       ));
 
       return false;
-
     } catch (e) {
       print("Error sending OTP: $e");
 
@@ -518,7 +614,6 @@ LoginProvider(){
       return false;
     }
   }
-
 
   int _countdown = 60;
   Timer? _timer;
@@ -560,13 +655,15 @@ LoginProvider(){
     notifyListeners();
   }
 
-  Future<bool> resendOtp(String phone, String loginUserId, String loginUserName, BuildContext context) async {
+  Future<bool> resendOtp(String phone, String loginUserId, String loginUserName,
+      BuildContext context) async {
     // Only allow resend if countdown is complete
     if (_countdown > 0 || _isResending) {
       return false;
     }
 
-    return await getOtpApi(phone, loginUserId, loginUserName, context, isResend: true);
+    return await getOtpApi(phone, loginUserId, loginUserName, context,
+        isResend: true);
   }
 
   // Future<void> verifyApi(String pin, BuildContext context,String userId,String userName) async {
@@ -626,7 +723,8 @@ LoginProvider(){
   }) async {
     final Dio dio = Dio();
 
-    const String apiUrl = "https://otpmaxco-395736832032.us-central1.run.app/verify-otp";
+    const String apiUrl =
+        "https://otpmaxco-395736832032.us-central1.run.app/verify-otp";
 
     try {
       final response = await dio.post(
@@ -655,11 +753,7 @@ LoginProvider(){
   }
 
   Future<void> verifyApi(
-      String pin,
-      BuildContext context,
-      String userId,
-      String userName
-      ) async {
+      String pin, BuildContext context, String userId, String userName) async {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
 
     otpLoader = true;
@@ -671,27 +765,63 @@ LoginProvider(){
           loginPhone,
           pin,
           context,
-
         );
+      } else {
+        final dio = Dio();
+        String phone = loginPhone.trim();
 
-      }
-    else{
-      final dio = Dio();
-      String phone = loginPhone.trim();
+        /// CASE 1: INTERNATIONAL NUMBER → VERIFY VIA API
 
-     /// CASE 1: INTERNATIONAL NUMBER → VERIFY VIA API
+        if (!phone.startsWith("91") && !phone.startsWith("+91")) {
+          int status = await verifyOtp(
+            hashedOtp: hashedOtp,
+            otp: pin,
+          );
 
-      if (!phone.startsWith("91") && !phone.startsWith("+91")) {
+          if (status == 200) {
+            /// Success login
+            userAuthorized(phone, context);
 
-        int status = await verifyOtp(
-          hashedOtp: hashedOtp,
-          otp: pin,
-        );
+            // notifyListeners();
+            //
+            // callNext(
+            //   BottomNavigationBarForLoginCustomer(
+            //     userId: userId,
+            //     userName: userName,
+            //   ),
+            //   context,
+            // );
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: MaterialColors.Colors.green,
+                content: Text("Login Success"),
+                duration: Duration(milliseconds: 3000),
+              ),
+            );
+          } else {
+            otpLoader = false;
+            notifyListeners();
 
-        if (status == 200) {
-          /// Success login
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: MaterialColors.Colors.red,
+                content: Text("Invalid OTP. Please check your entered code"),
+              ),
+            );
+          }
+
+          return;
+        }
+
+        /// -------------------------------------------------------
+        /// CASE 2: INDIA (+91) → NORMAL MATCH WITH randomOtp
+        /// -------------------------------------------------------
+        if (pin == randomOtp) {
+          print("Expected OTP: $randomOtp");
+
           userAuthorized(phone, context);
 
+          // otpLoader = false;
           // notifyListeners();
           //
           // callNext(
@@ -701,6 +831,7 @@ LoginProvider(){
           //   ),
           //   context,
           // );
+
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               backgroundColor: MaterialColors.Colors.green,
@@ -719,49 +850,7 @@ LoginProvider(){
             ),
           );
         }
-
-        return;
       }
-
-      /// -------------------------------------------------------
-      /// CASE 2: INDIA (+91) → NORMAL MATCH WITH randomOtp
-      /// -------------------------------------------------------
-      if (pin == randomOtp) {
-        print("Expected OTP: $randomOtp");
-
-        userAuthorized(phone, context);
-
-        // otpLoader = false;
-        // notifyListeners();
-        //
-        // callNext(
-        //   BottomNavigationBarForLoginCustomer(
-        //     userId: userId,
-        //     userName: userName,
-        //   ),
-        //   context,
-        // );
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: MaterialColors.Colors.green,
-            content: Text("Login Success"),
-            duration: Duration(milliseconds: 3000),
-          ),
-        );
-      } else {
-        otpLoader = false;
-        notifyListeners();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: MaterialColors.Colors.red,
-            content: Text("Invalid OTP. Please check your entered code"),
-          ),
-        );
-      }
-      }
-
     } catch (e) {
       otpLoader = false;
       notifyListeners();
@@ -774,8 +863,6 @@ LoginProvider(){
       );
     }
   }
-
-
 
   Map<dynamic, dynamic>? fixedOtpMap;
   Future<void> fetchFixedOtpData() async {
@@ -795,7 +882,6 @@ LoginProvider(){
     super.dispose();
   }
 
-
   bool isFixedMobileNumber(String mobileNumber) {
     print(fixedOtpMap);
     return fixedOtpMap?.containsKey(mobileNumber) ?? false;
@@ -805,6 +891,7 @@ LoginProvider(){
     final correctOtp = fixedOtpMap?[mobileNumber];
     return correctOtp == enteredOtp;
   }
+
   List<String> fixedOtpList = [];
   void fixedOtpChecking() {
     fixedOtpList.clear();
@@ -819,17 +906,17 @@ LoginProvider(){
       notifyListeners();
     });
   }
+
   Future<void> checkValueForKey(
-      String targetKey,
-      String pin,
-      BuildContext context,
-      ) async {
+    String targetKey,
+    String pin,
+    BuildContext context,
+  ) async {
     otpLoader = true;
     notifyListeners();
 
     try {
-      final event =
-      await mRootReference.child("FIXED_OTP").once();
+      final event = await mRootReference.child("FIXED_OTP").once();
 
       if (!event.snapshot.exists) {
         otpLoader = false;
@@ -837,8 +924,7 @@ LoginProvider(){
         return;
       }
 
-      final map = Map<String, dynamic>.from(
-          event.snapshot.value as Map);
+      final map = Map<String, dynamic>.from(event.snapshot.value as Map);
 
       if (!map.containsKey(targetKey)) {
         otpLoader = false;
@@ -877,17 +963,17 @@ LoginProvider(){
       print("OTP ERROR: $e");
     }
   }
+
   Future<void> checkValueForKeyForAdmin(
-      String targetKey,
-      String pin,
-      BuildContext context,
-      ) async {
+    String targetKey,
+    String pin,
+    BuildContext context,
+  ) async {
     otpLoader = true;
     notifyListeners();
 
     try {
-      final event =
-      await mRootReference.child("FIXED_OTP").once();
+      final event = await mRootReference.child("FIXED_OTP").once();
 
       if (!event.snapshot.exists) {
         otpLoader = false;
@@ -895,8 +981,7 @@ LoginProvider(){
         return;
       }
 
-      final map = Map<String, dynamic>.from(
-          event.snapshot.value as Map);
+      final map = Map<String, dynamic>.from(event.snapshot.value as Map);
 
       if (!map.containsKey(targetKey)) {
         otpLoader = false;
@@ -935,6 +1020,7 @@ LoginProvider(){
       print("OTP ERROR: $e");
     }
   }
+
   void firbaseOtpHeader() {
     print("fvkjfnvjkfv");
     mRootReference.child('0').child('CURRENT_OTP').onValue.listen((event) {
@@ -1017,13 +1103,11 @@ LoginProvider(){
   // }
 
   Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
-
     if (phoneNumber == null || phoneNumber.isEmpty) {
       throw Exception("Phone number is null or empty");
     }
 
     try {
-
       var querySnapshot = await db
           .collection("CUSTOMERS")
           .where("CUSTOMER_PHONE", isEqualTo: phoneNumber)
@@ -1033,7 +1117,6 @@ LoginProvider(){
         final SharedPreferences pref = await SharedPreferences.getInstance();
         pref.clear();
         pref.setString("CUSTOMER_PHONE", phoneNumber);
-
 
         for (var element in querySnapshot.docs) {
           SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -1065,48 +1148,52 @@ LoginProvider(){
           prefs.setString('routeNo', routeNo);
 
           if (!kIsWeb) {
-            final provider = Provider.of<AuthProviderForSE>(context, listen: false);
+            final provider =
+                Provider.of<AuthProviderForSE>(context, listen: false);
 
             await pref.setString("CUSTOMER_PHONE", phone);
 
             // if (type == "CUSTOMER") {
-              CustomerProvider custPro = Provider.of<CustomerProvider>(context, listen: false);
-              custPro.photoUrlController.text = imageUrl;
-                 custPro.fetchCustDetails(id);
-              await custPro.getCurrentLocationDetails();
-              custPro.fetchBanners();
-              custPro.fetchCoupons();
-              custPro.fetchPetBottlesAndAccessories();
-              custPro.fetchWaterPriceByRegion();
-              custPro.fetchAllCartProducts();
-              await custPro.fetchFiveGallon();
-              custPro.fetchTotalStock();
-              custPro.fetchCartProducts();
-              custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
-              if(custPro.isFromToSubscribe == true) {
-                custPro.isNewUnregisteredCustomer = true;
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) =>
-                      SubscribeDetailsScreen(
-                        item: custPro.productFiveGallonList.first,),
+            CustomerProvider custPro =
+                Provider.of<CustomerProvider>(context, listen: false);
+            custPro.photoUrlController.text = imageUrl;
+            custPro.fetchCustDetails(id);
+            await custPro.getCurrentLocationDetails();
+            custPro.fetchBanners();
+            custPro.fetchCoupons();
+            custPro.fetchPetBottlesAndAccessories();
+            custPro.fetchWaterPriceByRegion();
+            custPro.fetchAllCartProducts();
+            await custPro.fetchFiveGallon();
+            custPro.fetchTotalStock();
+            custPro.fetchCartProducts();
+            custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
+            if (custPro.isFromToSubscribe == true) {
+              custPro.isNewUnregisteredCustomer = true;
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => SubscribeDetailsScreen(
+                    item: custPro.productFiveGallonList.first,
                   ),
-                      (route) => false,
-                );
-              }
-              else {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) =>
+                ),
+                (route) => false,
+              );
+            } else {
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
                       BottomNavigationBarForSubscriberCustomer(
                         customerId: custId,
                         registerType: registerType,
                         customerName: name,
-                        buildingLocation: buildingLocation,),
+                        buildingLocation: buildingLocation,
+                        regionName: region,),
                   ),
-                      (route) => false,
-                );
-              }
+                (route) => false,
+              );
+            }
             // }
           }
         }
@@ -1117,7 +1204,7 @@ LoginProvider(){
 
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
-              (Route<dynamic> route) => false,
+          (Route<dynamic> route) => false,
         );
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1143,7 +1230,7 @@ LoginProvider(){
     notifyListeners();
   }
 
-  void clearLogin(){
+  void clearLogin() {
     mobileNumberController.clear();
     otpController.clear();
     notifyListeners();
@@ -1172,8 +1259,8 @@ LoginProvider(){
                 ),
                 child: TextButton(
                     child:
-                    const Text('No', style: TextStyle(color: Colors.black)),
-                    onPressed: () async{
+                        const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () async {
                       Navigator.pop(context);
                       // final prefs = await SharedPreferences.getInstance();
                       // await prefs.clear();
@@ -1193,7 +1280,8 @@ LoginProvider(){
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
                       clearLogin();
                       prefs.clear();
                       pushAndRemoveUntil(Getotpscreen(), context);
@@ -1215,7 +1303,6 @@ LoginProvider(){
     );
   }
 
-
   ///admin authorized
   TextEditingController loginPhoneController = TextEditingController();
   TextEditingController otpController = TextEditingController();
@@ -1223,9 +1310,9 @@ LoginProvider(){
   bool sendOtpLoading = false;
 
   Future<void> adminAuthorized(
-      String? phoneNumber,
-      BuildContext context,
-      ) async {
+    String? phoneNumber,
+    BuildContext context,
+  ) async {
     var adWebPro = Provider.of<AdminWebProvider>(
       context,
       listen: false,
@@ -1236,16 +1323,17 @@ LoginProvider(){
         throw Exception("Phone number is null or empty.");
       }
       var phone = phoneNumber.trim();
-          String adminName='';
-          String adminPhone='';
-          String adminId='';
-      var adminDoc =
-      await db.collection("ADMINS").where("ADMIN_PHONE", isEqualTo: phone).get();
+      String adminName = '';
+      String adminPhone = '';
+      String adminId = '';
+      var adminDoc = await db
+          .collection("ADMINS")
+          .where("ADMIN_PHONE", isEqualTo: phone)
+          .get();
       if (adminDoc.docs.isNotEmpty && kIsWeb) {
         debugPrint("dfghj");
         // Handle admin login for web
-        var adminDoc =
-        await db
+        var adminDoc = await db
             .collection("ADMINS")
             .where("ADMIN_PHONE", isEqualTo: phone)
             .get();
@@ -1265,22 +1353,24 @@ LoginProvider(){
           await pref.setString('adminName', adminName);
           await pref.setString('adminId', adminId);
           adWebPro.fetchInitialEnquiriesAlgolia(
-              fromDate: adWebPro.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+              fromDate: adWebPro.fromEnquiryDate ??
+                  DateTime.now().subtract(Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second)),
               toDate: adWebPro.toEnquiryDate ?? DateTime.now(),
-              statusQuery:'SAVED'
-          );
+              statusQuery: 'SAVED');
           if (kIsWeb && context.mounted) {
             try {
-
               // callNextReplacement(
-                callNextReplacement(
-                  HomeScreenForAdmin(
-                    addedByName: adminName,
-                    addedById: adminId,
-                    addedByPhone: adminPhone,
-                  ),
-                  context,
-                );
+              callNextReplacement(
+                HomeScreenForAdmin(
+                  addedByName: adminName,
+                  addedById: adminId,
+                  addedByPhone: adminPhone,
+                ),
+                context,
+              );
               //   (
               //     // adminId: adminPhone,
               //     adminName: adminName,
@@ -1293,11 +1383,11 @@ LoginProvider(){
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   // backgroundColor,
-                  duration: Duration(milliseconds: 3000),
+                  duration: const Duration(milliseconds: 3000),
                   content: Text(
                     "Failed to load admin dashboard: $e",
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 15,
                       fontFamily: 'Amikosemi',
                       color: Colors.white,
@@ -1349,7 +1439,7 @@ LoginProvider(){
               errorMessage,
               textAlign: TextAlign.center,
               softWrap: true,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
                 fontFamily: 'Amikosemi',
                 color: Colors.white,
@@ -1361,5 +1451,3 @@ LoginProvider(){
     }
   }
 }
-
-

@@ -23,7 +23,7 @@ class Addlocationscreen extends StatelessWidget {
         body: Container(
           height: height,
           width: width,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             image: DecorationImage(
                 image:AssetImage("assets/gif/customerAppbg.gif") ,
               fit: BoxFit.fill,
@@ -37,7 +37,7 @@ class Addlocationscreen extends StatelessWidget {
             child: Container(
               height: height/2,
               width: width/2,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 image: DecorationImage(image: AssetImage("assets/images/location_bg.png")),
 
               ),
@@ -50,10 +50,10 @@ class Addlocationscreen extends StatelessWidget {
                     SizedBox(
                       height: height/4,
                     ),
-                    Text_Widget(text: "Please Add Your",fontSize: 28,fontweight: FontWeight.w600,color: blue9CFE,),
-                    Text_Widget(text: "Location",fontSize: 28,fontweight: FontWeight.w700,color: whiteFFFF,),
+                    const Text_Widget(text: "Please Add Your",fontSize: 28,fontweight: FontWeight.w600,color: blue9CFE,),
+                    const Text_Widget(text: "Emirate",fontSize: 28,fontweight: FontWeight.w700,color: whiteFFFF,),
                     sizedBoxHT15,
-                    Text_Widget(text: "Adding your location will help us find delivery options available in your area.",fontSize: 12,fontweight: FontWeight.w400,color: whiteFFFF,),
+                    const Text_Widget(text: "Adding your Emirate will help us find delivery options available in your area.",fontSize: 12,fontweight: FontWeight.w400,color: whiteFFFF,),
 
                     SizedBox(height: height/16,),
                     InkWell(
@@ -68,8 +68,8 @@ class Addlocationscreen extends StatelessWidget {
                           color: blue3F9D,
                           borderRadius: BorderRadius.circular(50)
                         ),
-                        child: Center(child:
-                        Text_Widget(text: "Add current location", fontSize: 16,fontweight: FontWeight.w600,color: whiteFFFF,)),
+                        child: const Center(child:
+                        Text_Widget(text: "Add current Emirate", fontSize: 16,fontweight: FontWeight.w600,color: whiteFFFF,)),
                       ),
                     ),
                     SizedBox(height: height/14,),

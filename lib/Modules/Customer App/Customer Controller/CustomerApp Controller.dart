@@ -249,7 +249,7 @@ class CustomerProvider extends ChangeNotifier {
             customerId: '',
             registerType: '',
             customerName: '',
-            buildingLocation: '',
+            buildingLocation: '', regionName: '',
           ),
           context);
     }
@@ -3165,6 +3165,7 @@ class CustomerProvider extends ChangeNotifier {
               registerType: registerType!,
               customerName: locationName,
               buildingLocation: buildingLocation!,
+              regionName: region,
             ),
         ),
             (route) => false,
