@@ -114,7 +114,9 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                     ),
                   ],
                 ),
+
                 sizedBoxHT10,
+
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: const BoxDecoration(
@@ -331,9 +333,15 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                             await adminProvider.fetchAdminRoutes();
                             print("✅ Routes fetched successfully");
                           },
-                          items: adminProvider.allRegionsList
-                              .map((e) => e.regionName ?? '')
-                              .toList(),
+                          items: () {
+                            print(
+                                "🔵 allRegionsList length: ${adminProvider.allRegionsList.length}");
+                            print(
+                                "🔵 allRegionsList data: ${adminProvider.allRegionsList.map((e) => e.regionName).toList()}");
+                            return adminProvider.allRegionsList
+                                .map((e) => e.regionName ?? '')
+                                .toList();
+                          }(),
                           showShadow: true,
                         ),
                       ),
