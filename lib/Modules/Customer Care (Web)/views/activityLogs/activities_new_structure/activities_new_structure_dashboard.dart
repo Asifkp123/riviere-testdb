@@ -1040,18 +1040,20 @@ class TopHeader extends StatelessWidget {
 
                         // 🔥 Category → Status mapping
                         final Map<String, List<String>> statusMap = {
+                          "All": ['Status', 'Completed', 'Pending', 'Cancelled', 'Rescheduled',"Active",'Requested'],
+                          "ALL": ['Status', 'Completed', 'Pending', 'Cancelled', 'Rescheduled',"Active",'Requested'],
                           "Phone Orders": ['Status', 'Completed', 'Pending', 'Cancelled', 'Rescheduled'],
-                          "Ticket": ['Status', 'Completed', 'Pending', 'Requested'],
-                          "Shift Location": ['Status', 'Completed', 'Pending'],
+                          "Tickets Raised": ['Status', 'Completed', 'Pending', 'Requested'],
+                          'Location Shifted': ['Status', 'Completed', 'Pending'],
                           "New Customer": ['Status', 'Active', 'Pending'],
                           "Service Request": ['Status', 'Completed', 'Pending'],
-                          "Product Return": ['Status', 'Completed', 'Pending'],
+                          "Return Product": ['Status', 'Completed', 'Pending'],
                           "New Connection": ['Status', 'Completed', 'Pending'],
-                          "Other Call": ['Status', 'Completed', 'Pending'],
+                          "Other": ['Status', 'Completed', 'Pending'],
                         };
 
                         // 👉 Get current list or fallback
-                        final items = statusMap[pendingPro.selectedCategory] ?? ['Status'];
+                        final items = statusMap[carePro.selectedCategory] ?? ['Status'];
 
                         return buildDropdownFieldService(
                           label: 'Status',
