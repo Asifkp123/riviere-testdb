@@ -160,7 +160,6 @@ class DatabaseFunctionProviders with ChangeNotifier {
           "searchQuery": _searchQuery,
         }),
       ).timeout(const Duration(seconds: 30));
-
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         if (data['success'] == true) {
@@ -206,13 +205,62 @@ class DatabaseFunctionProviders with ChangeNotifier {
 
       _isSearching = true;
       _filteredSales = [];
-      _lastDocId = null;
-      _hasMore = false;
       notifyListeners();
 
-      await _fetchNextBatchFromBackend();
+      final now = DateTime.now();
+      final todayStart = Timestamp.fromDate(DateTime(now.year, now.month, now.day, 0, 0, 0));
+      final todayEnd = Timestamp.fromDate(DateTime(now.year, now.month, now.day, 23, 59, 59));
+      final qTitle = trimmed[0].toUpperCase() + trimmed.substring(1).toLowerCase();
+      final qUpper = trimmed.toUpperCase();
+
+
+      final futures = await Future.wait([
+
+        _db.collection('BILLS')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: todayStart)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: todayEnd)
+            .get(),
+      ]);
 
       if (_activeSearchToken != token) return;
+
+      final seenIds = <String>{};
+      final results = <SaleItem>[];
+
+      for (final snap in futures) {
+        for (final doc in snap.docs) {
+          if (seenIds.contains(doc.id)) continue;
+
+          final data = doc.data() as Map<String, dynamic>;
+
+          // today filter
+          final dateTs = data['ADDED_BY_DATE'];
+          if (dateTs == null) continue;
+          final dateMs = (dateTs as Timestamp).millisecondsSinceEpoch;
+          if (dateMs < todayStart.millisecondsSinceEpoch ||
+              dateMs > todayEnd.millisecondsSinceEpoch) continue;
+
+          final name = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase();
+          final phone = (data['CUSTOMER_PHONE'] ?? '').toString();
+          final addedBy = (data['ADDED_BY_NAME'] ?? '').toString().toLowerCase();
+          final route = (data['ROUTE_NUMBER'] ?? '').toString();
+
+          final matched = name.contains(trimmed) ||
+              phone.contains(trimmed) ||
+              addedBy.contains(trimmed) ||
+              route == trimmed ||
+              route == qUpper;
+
+          if (!matched) continue;
+
+          seenIds.add(doc.id);
+          results.add(SaleItem.fromFirestore(doc, 'BILLS'));
+        }
+      }
+
+      results.sort((a, b) => b.addedByDate.compareTo(a.addedByDate));
+
+      _filteredSales = results;
       _isSearching = false;
       notifyListeners();
     });
