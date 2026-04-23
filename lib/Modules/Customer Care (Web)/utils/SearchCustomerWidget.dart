@@ -171,7 +171,11 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       carePro.notifyListeners();
 
       try {
-        var customers = await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+        var customers = await carePro.fetchCustomerDetailsNewStructure(
+            searchText, 
+            context,
+            collectionName: carePro.selectedSearchType == "CUSTOMER" ? "CUSTOMERS" : "ENQUIRIES"
+        );
         print(customers);
         print("Customers fetched#########################: $customers");
         if (customers != null && customers.isNotEmpty) {
@@ -265,6 +269,117 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
     // Re-request focus after search
 
   }
+  void _handleSearchClick(
+      BuildContext context,
+      String value,
+      carePro,
+      activityLogPro,
+      customerPro,
+      salesProvider,
+      ) {
+    if (carePro.selectedSearchType.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Please select Customer or Enquiry"),
+        ),
+      );
+      return;
+    }
+
+    if (value.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Enter Mobile number or ID"),
+        ),
+      );
+      return;
+    }
+
+    // Both CUSTOMER and ENQUIRY types now use the same logic
+    handleSearch(
+      context,
+      value,
+      carePro,
+      activityLogPro,
+      customerPro,
+      salesProvider,
+    );
+  }
+  Widget _buildTypeButton({
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+    required double height,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: color, width: 1.5),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectedType({
+    required String label,
+    required Color color,
+    required VoidCallback onClose,
+    required double height,
+  }) {
+    return Container(
+      height: height,
+      padding: const EdgeInsets.only(left: 14, right: 4),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.3),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            onPressed: onClose,
+            icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            splashRadius: 18,
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Replace with your actual width and height calculations
@@ -286,77 +401,206 @@ class _SearchCustomerWidgetState extends State<SearchCustomerWidget> {
       builder: (context, carePro, pendingTasksPro, activityLogPro,custPro,salesProvider, child) {
         return Container(
           height: height / 12,
-          width: width / 2.35,
+          width: width / 2.2,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: TextFormField(
+                  children: [
 
-                    controller: carePro.searchController,
-                    focusNode: _focusNode,
-                    style: TextStyle(fontSize: font16, fontWeight: wt800, color: Colors.black),
-                    decoration: InputDecoration(
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 5),
-                      hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
-                      hintStyle: TextStyle(
-                        fontSize: font14,
-                        fontWeight: wt500,
-                        color: grey5454,
-                        fontFamily: 'Poppins',
-                      ),
-                      border: InputBorder.none,
-                    ),
-                    onFieldSubmitted: (value) => handleSearch(context, value, carePro, activityLogPro, custPro,salesProvider),
-                  ),
-                ),
-                Consumer<CustomerDetailsProvider>(
-                  builder: (context, customerPro, child) {
-                    return InkWell(
-                      onTap: () => handleSearch(context, carePro.searchController.text, carePro, activityLogPro, customerPro,
-                          salesProvider
-
-                      ),
-                      child: carePro.isLoadingCustomerData
-                          ? const CircularProgressIndicator(color: Colors.black)
-                          : Container(
-                        width: width / 12,
+                    /// 🔽 SEARCH TYPE SELECTION (Buttons)
+                    if (carePro.selectedSearchType.isEmpty) ...[
+                      _buildTypeButton(
+                        label: "Customer",
+                        color: const Color(0xFF2C3F9D), // Primary Blue
+                        onTap: () => carePro.setSearchType("CUSTOMER"),
                         height: height / 18,
-                        decoration: BoxDecoration(
-                          color: blue7BD9,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: "Search",
-                              fontSize: font14,
-                              fontweight: wt700,
-                              color: whiteFFFF,
-                            ),
-                            sizedBoxWT3,
-                            const Icon(
-                              Icons.search,
-                              color: whiteFFFF,
-                              size: 15,
-                            ),
-                          ],
-                        ),
                       ),
-                    );
-                  },
-                ),
-              ],
-            ),
+                      const SizedBox(width: 8),
+                      _buildTypeButton(
+                        label: "Enquiry",
+                        color: const Color(0xFF2C3F9D), // Primary Blue
+                        onTap: () => carePro.setSearchType("ENQUIRY"),
+                        height: height / 18,
+                      ),
+                    ] else ...[
+                      _buildSelectedType(
+                        label: carePro.selectedSearchType == "CUSTOMER"
+                            ? "Customer"
+                            : "Enquiry",
+                        color: const Color(0xFF2C3F9D), // Primary Blue
+                        onClose: () => carePro.setSearchType(""),
+                        height: height / 18,
+                      ),
+                    ],
+
+                    const SizedBox(width: 8),
+
+                    /// 🔍 TEXTFIELD
+                    Expanded(
+                      child: TextFormField(
+                        controller: carePro.searchController,
+                        focusNode: _focusNode,
+                        style: TextStyle(
+                          fontSize: font16,
+                          fontWeight: wt800,
+                          color: Colors.black,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: "Mobile / Customer ID",
+                          hintStyle: TextStyle(
+                            fontSize: font14,
+                            color: grey5454,
+                          ),
+                          border: InputBorder.none,
+                        ),
+                        onFieldSubmitted: (value) {
+                          _handleSearchClick(
+                            context,
+                            value,
+                            carePro,
+                            activityLogPro,
+                            custPro,
+                            salesProvider,
+                          );
+                        },
+                      ),
+                    ),
+
+                    /// 🔎 SEARCH BUTTON
+                    Consumer<CustomerDetailsProvider>(
+                      builder: (context, customerPro, child) {
+                        return InkWell(
+                          onTap: () {
+                            _handleSearchClick(
+                              context,
+                              carePro.searchController.text,
+                              carePro,
+                              activityLogPro,
+                              customerPro,
+                              salesProvider,
+                            );
+                          },
+                          child: carePro.isLoadingCustomerData
+                              ? const Padding(
+                            padding: EdgeInsets.all(8.0),
+                            child: SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            ),
+                          )
+                              : Container(
+                            width: width / 12,
+                          height: height / 18,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: blue7BD9,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text_Widget(
+                                  text: "Search",
+                                  fontSize: font14,
+                                  fontweight: wt700,
+                                  color: whiteFFFF,
+                                ),
+                                sizedBoxWT3,
+                                const Icon(
+                                  Icons.search,
+                                  color: whiteFFFF,
+                                  size: 15,
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                )
+
           ),
         );
+        //   Container(
+        //   height: height / 12,
+        //   width: width / 2.35,
+        //   decoration: BoxDecoration(
+        //     color: whiteFFFF,
+        //     borderRadius: BorderRadius.circular(12),
+        //   ),
+        //   child: Padding(
+        //     padding: const EdgeInsets.symmetric(horizontal: 10),
+        //     child: Row(
+        //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //       children: [
+        //         Expanded(
+        //           child: TextFormField(
+        //
+        //             controller: carePro.searchController,
+        //             focusNode: _focusNode,
+        //             style: TextStyle(fontSize: font16, fontWeight: wt800, color: Colors.black),
+        //             decoration: InputDecoration(
+        //               contentPadding: const EdgeInsets.symmetric(horizontal: 5),
+        //               hintText: carePro.isTyping ? "" : "Mobile Number or CustomerID",
+        //               hintStyle: TextStyle(
+        //                 fontSize: font14,
+        //                 fontWeight: wt500,
+        //                 color: grey5454,
+        //                 fontFamily: 'Poppins',
+        //               ),
+        //               border: InputBorder.none,
+        //             ),
+        //             onFieldSubmitted: (value) => handleSearch(context, value, carePro, activityLogPro, custPro,salesProvider),
+        //           ),
+        //         ),
+        //         Consumer<CustomerDetailsProvider>(
+        //           builder: (context, customerPro, child) {
+        //             return InkWell(
+        //               onTap: () => handleSearch(context, carePro.searchController.text, carePro, activityLogPro, customerPro,
+        //                   salesProvider
+        //
+        //               ),
+        //               child: carePro.isLoadingCustomerData
+        //                   ? const CircularProgressIndicator(color: Colors.black)
+        //                   : Container(
+        //                 width: width / 12,
+        //                 height: height / 18,
+        //                 decoration: BoxDecoration(
+        //                   color: blue7BD9,
+        //                   borderRadius: BorderRadius.circular(15),
+        //                 ),
+        //                 child: Row(
+        //                   mainAxisAlignment: MainAxisAlignment.center,
+        //                   children: [
+        //                     Text_Widget(
+        //                       text: "Search",
+        //                       fontSize: font14,
+        //                       fontweight: wt700,
+        //                       color: whiteFFFF,
+        //                     ),
+        //                     sizedBoxWT3,
+        //                     const Icon(
+        //                       Icons.search,
+        //                       color: whiteFFFF,
+        //                       size: 15,
+        //                     ),
+        //                   ],
+        //                 ),
+        //               ),
+        //             );
+        //           },
+        //         ),
+        //       ],
+        //     ),
+        //   ),
+        // );
       },
     );
   }
