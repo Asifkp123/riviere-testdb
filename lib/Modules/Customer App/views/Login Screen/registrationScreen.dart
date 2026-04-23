@@ -596,7 +596,7 @@ class _OutlinedDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
-      initialValue: value,
+      // initialValue: value,
       items: items,
       validator: validator,
       onChanged: onChanged,
@@ -730,7 +730,7 @@ class CustomDropdownFormField extends StatelessWidget {
         color: whiteFFFF,
       ),
       child: DropdownButtonFormField<String>(
-        initialValue: value,
+        // initialValue: value,
         items: items,
         validator: validator,
         onChanged: onChanged,
