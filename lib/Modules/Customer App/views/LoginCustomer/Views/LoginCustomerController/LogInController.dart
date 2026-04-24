@@ -12,20 +12,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:ant_design_flutter/src/style/color.dart' as AntColors;
+
 import 'package:flutter/material.dart' as MaterialColors;
-import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Sales%20Executive/models/locationModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../Constants/my_functions.dart';
-import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../updateScreen.dart';
-import '../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
-import '../../../../../Admin(web)/widgets/sideBar.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../Models/customerModel.dart';
@@ -33,7 +28,6 @@ import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen
 import '../../../Login Screen/getOtpScreen.dart';
 import '../../../Login Screen/otpScreen.dart';
 import '../../../SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
-import '../BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 
 class LoginProvider extends ChangeNotifier {
   //LogIn home screen coupon expiry change container

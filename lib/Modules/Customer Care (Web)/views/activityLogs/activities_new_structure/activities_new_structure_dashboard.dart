@@ -1034,35 +1034,100 @@ class TopHeader extends StatelessWidget {
                     Consumer2<CustomerCareWebMainProvider, PendingTaskProviderNew>(
                       builder: (context, careProvider, pendingPro, child) {
 
-                        final selectedValueNotifier = ValueNotifier<String>(
-                          careProvider.selectedStatusFilter ?? 'Status',
-                        );
 
-                        // 🔥 Category → Status mapping
-                        final Map<String, List<String>> statusMap = {
-                          "All": ['Status', 'Completed', 'Pending', 'Cancelled', 'Rescheduled',"Active",'Requested'],
-                          "ALL": ['Status', 'Completed', 'Pending', 'Cancelled', 'Rescheduled',"Active",'Requested'],
-                          "Phone Orders": ['Status', 'Completed', 'Pending', 'Cancelled', 'Rescheduled'],
-                          "Tickets Raised": ['Status', 'Completed', 'Pending', 'Requested'],
-                          'Location Shifted': ['Status', 'Completed', 'Pending'],
-                          "New Customer": ['Status', 'Active', 'Pending'],
-                          "Service Request": ['Status', 'Completed', 'Pending'],
-                          "Return Product": ['Status', 'Completed', 'Pending'],
-                          "New Connection": ['Status', 'Completed', 'Pending'],
-                          "Other": ['Status', 'Completed', 'Pending'],
+                        final Map<String, Map<String, String>> statusMap = {
+
+                          "All": {
+                            'Status': 'Status',
+                            'Resolved': 'Completed', // 👈 key = UI, value = actual
+                            'Pending': 'Pending',
+                            'Cancelled': 'Cancelled',
+                            'Rescheduled': 'Rescheduled',
+                            'Attending': 'Active',
+                            'Requested': 'Requested',
+                          },
+                          "Phone Orders": {
+                            'Status': 'Status',
+                            'Delivered': 'Completed',
+                            'Pending': 'Pending',
+                            'Cancelled': 'Cancelled',
+                            'Rescheduled': 'Rescheduled',
+                          },
+                          "Tickets Raised":{
+                            'Status': 'Status',
+                            'Resolved': 'Completed',
+                            'Pending': 'Pending',
+                            'Requested': 'Requested',
+                          },
+                          "Location Shifted":{
+                            'Status': 'Status',
+                            'Verified': 'Completed',
+                            'Pending': 'Pending',
+                          },
+                          "New Customer":{
+                            'Status': 'Status',
+                            'Active': 'Active',
+                            'Pending': 'Pending',
+                          },
+                          "Service Request":{
+                            'Status': 'Status',
+                            'Resolved': 'Completed',
+                            'Pending': 'Pending',
+                          },
+                          "Return Product":{
+                            'Status': 'Status',
+                            'Completed': 'Completed',
+                            'Pending': 'Pending',
+                          },
+                          "New Connection":{
+                            'Status': 'Status',
+                            'Completed': 'Completed',
+                            'Pending': 'Pending',
+                          },
+                          "Other":{
+                            'Status': 'Status',
+                            'Completed': 'Completed',
+                            'Pending': 'Pending',
+                          },
+ // add others same way
                         };
 
                         // 👉 Get current list or fallback
-                        final items = statusMap[carePro.selectedCategory] ?? ['Status'];
+                        // final items = statusMap[carePro.selectedCategory] ?? ['Status'];
+                        final category = careProvider.selectedCategory ?? "ALL";
 
+                        final statusItemsMap = statusMap[category] ?? {'Status': 'Status'};
+                        String getDisplayValue(
+                            Map<String, String> map,
+                            String? actualValue,
+                            ) {
+                          if (actualValue == null) return 'Status';
+
+                          return map.entries
+                              .firstWhere(
+                                (e) => e.value == actualValue,
+                            orElse: () => const MapEntry('Status', 'Status'),
+                          )
+                              .key;
+                        }
+                        final selectedValueNotifier = ValueNotifier<String>(
+                          getDisplayValue(
+                            statusItemsMap,
+                            careProvider.selectedStatusFilter,
+                          ),
+                        );
+// UI labels
+                        final items = statusItemsMap.keys.toList();
                         return buildDropdownFieldService(
                           label: 'Status',
                           items: items,
                           selectedValueNotifier: selectedValueNotifier,
                           onChanged: (String? value) {
+                            final actualValue = statusItemsMap[value];
                             selectedValueNotifier.value = value!;
+
                             careProvider.setStatusFilter(
-                              value == 'Status' ? null : value,
+                              value == 'Status' ? null : actualValue,
                             );
                           },
                           width: 120,

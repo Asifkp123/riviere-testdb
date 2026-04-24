@@ -92,6 +92,7 @@ class CustomerDetailsModel {
   int? extraRequestedMFOCCount;
   final Map<String, dynamic> petBottleProducts;
   final String? productStatus;
+  final String orderStatus;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -182,6 +183,7 @@ class CustomerDetailsModel {
     this.extraRequestedMFOCCount,
     this.petBottleProducts = const {},
     this.productStatus,
+    this.orderStatus = '',
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -219,6 +221,7 @@ class CustomerDetailsModel {
       totalVatAmount: 0,
       sameCustomerStatus: "",
       petBottleProducts: order.petBottleProducts ?? {},
+      orderStatus: '',
     );
   }
 
@@ -329,7 +332,8 @@ class CustomerDetailsModel {
         inActiveDate: DateTime.now(),
         section: "Section A",
         totalVatAmount: 0,
-        petBottleProducts: const {});
+        petBottleProducts: const {},
+        orderStatus: '');
   }
 
   // ✅ FIXED copyWith - now includes extraRequestedStatus and extraRequestedCount
@@ -420,6 +424,7 @@ class CustomerDetailsModel {
     int? extraApprovedFocCount, // ✅ ADDED
     int? extraRequestedMFOCCount,
     Map<String, dynamic>? petBottleProducts,
+    String? orderStatus,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -516,6 +521,7 @@ class CustomerDetailsModel {
       extraRequestedMFOCCount:
           extraRequestedMFOCCount ?? this.extraRequestedMFOCCount, // ✅ FIXED
       petBottleProducts: petBottleProducts ?? this.petBottleProducts,
+      orderStatus: orderStatus ?? this.orderStatus,
     );
   }
 
@@ -681,6 +687,7 @@ class CustomerDetailsModel {
       extraApprovedFocCount: extraApprovedFocCount, // ✅ ADDED
       extraRequestedMFOCCount: extraRequestedMFOCCount, // ✅ ADDED
       petBottleProducts: Map.from(petBottleProducts),
+      orderStatus: orderStatus,
     );
   }
 
@@ -925,6 +932,7 @@ class CustomerDetailsModel {
           (map['EXTRA_MFOC_REQUESTED'] as num?)?.toInt() ?? 0,
       petBottleProducts: petBottleProducts,
       productStatus: map['PRODUCT_STATUS'] ?? '',
+      orderStatus: map['ORDER_STATUS'] ?? '',
     );
   }
 
@@ -1031,6 +1039,7 @@ class CustomerDetailsModel {
       'EXTRA_MFOC_REQUESTED': extraRequestedMFOCCount ?? 0,
       'PET_BOTTLE_PRODUCTS': petBottleProducts,
       'PRODUCT_STATUS': productStatus,
+      'ORDER_STATUS': orderStatus,
     };
   }
 }

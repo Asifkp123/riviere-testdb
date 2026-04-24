@@ -54,6 +54,7 @@ class EnquiryModel {
   String paymentMode;
   String paymentTerm;
   String currentSupplier;
+  String orderStatus;
 
 
   EnquiryModel(
@@ -101,7 +102,7 @@ class EnquiryModel {
       this.paymentMode,
       this.paymentTerm,
       this.currentSupplier,
-
+      this.orderStatus,
       );
 
   // Dummy Data Constructor
@@ -150,8 +151,8 @@ class EnquiryModel {
       '',
       '',
       '',
+      '',
       ''
-
     );
   }
 
@@ -204,6 +205,7 @@ class EnquiryModel {
       order.region,
       order.location,
         order.salesexecutive,
+        order.salesexecutive,
         '','','','','',''
         // Safely parse longitude
 
@@ -245,7 +247,8 @@ class EnquiryModel {
         double.tryParse(order.customerlong) ?? 0.0,
       order.salesexecutive,
       order.region,order.location,
-      order.salesexecutive,'','','','','',''
+      order.salesexecutive,
+      '','','','','','',''
     );
   }
 
@@ -283,7 +286,7 @@ class EnquiryModel {
        '',
      0,// followUpDate
       0,
-      '','','','','','','','','',''
+        '','','','','','','','','','',''
     );
   }
 
@@ -321,7 +324,7 @@ class EnquiryModel {
         order.addedBy??"",
         order.addedBy??"",// followUpDate (default to 7 days later)
         order.customerLatitude??0, // followUpDate
-        order.customerLongitude??0,'',order.region??"",'','','','','','','',''
+        order.customerLongitude??0,'',order.region??"",'','','','','','','','',''
     );
   }
   factory EnquiryModel.convertToEnquiry(SalesManagerPhoneOrderModel order) {
@@ -359,7 +362,7 @@ class EnquiryModel {
       order.addedBy??"",
       order.addedBy??"",// followUpDate (default to 7 days later)
       double.tryParse(order.customerlat ?? '') ?? 0.0,
-      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','','','','','','','',''
+      double.tryParse(order.customerlong ?? '') ?? 0.0,'',order.region??'','','','','','','','','',''
     );
   }
 
@@ -407,7 +410,7 @@ class EnquiryModel {
       "", // Default, as CustomerModel doesn't have section
        "", // Default, as CustomerModel doesn't have creditLimit
       customer.paymentType.isNotEmpty ? customer.paymentType.join(", ") : "", // Join paymentType list
-       "",'' // Default, as CustomerModel doesn't have paymentTerm
+       "",'', '' // Default, as CustomerModel doesn't have paymentTerm
     );
   }
   factory EnquiryModel.fromMap(Map<String, dynamic> map) {
@@ -460,6 +463,7 @@ class EnquiryModel {
         _parseString(map["PAYMENT_MODE"]),
         _parseString(map["PAYMENT_TERM"]),
         _parseString(map["CURRENT_SUPPLIER"]),
+        _parseString(map["ORDER_STATUS"]),
       );
     } catch (e) {
       print("EnquiryModel.fromMap error: $e");
@@ -598,6 +602,7 @@ class EnquiryModel {
       "PAYMENT_TERM": paymentTerm,
       "CURRENT_SUPPLIER": currentSupplier,
       "SERVICE_DAY": serviceDay,
+      "ORDER_STATUS": orderStatus,
     };
   }
 }
