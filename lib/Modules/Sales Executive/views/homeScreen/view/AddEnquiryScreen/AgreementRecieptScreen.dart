@@ -3239,18 +3239,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                              // DataColumn(
-                              //   label: Text(
-                              //     "SERIAL NUMBER",
-                              //     textAlign: TextAlign.center,
-                              //     style: GoogleFonts.inter(
-                              //       fontSize: 8,
-                              //       color: Colors.black,
-                              //       fontWeight: FontWeight.w600,
-                              //     ),
-                              //     maxLines: 1,
-                              //   ),
-                              // ),
+
                               DataColumn(
                                 label: Text(
                                   "SALE TYPE",

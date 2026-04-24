@@ -14459,7 +14459,7 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void incrementSalesCouponQuantity(String couponId, CustomerDetailsModel customerData) {
+  void incrementSalesCouponQuantity(String couponId, [CustomerDetailsModel? customerData]) {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         if (coupon.selectedQuantity < coupon.stock) {
@@ -14482,7 +14482,9 @@ class SalesManProvider extends ChangeNotifier {
               selectedQuantity: existing.selectedQuantity + 1,
             );
           }
-          salesDetailsGrandTotalSum(customerData);
+          if (customerData != null) {
+            salesDetailsGrandTotalSum(customerData);
+          }
           notifyListeners();
         }
         break;
@@ -14490,7 +14492,7 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  void decrementSalesCouponQuantity(String couponId, CustomerDetailsModel customerData) {
+  void decrementSalesCouponQuantity(String couponId, [CustomerDetailsModel? customerData]) {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         if (coupon.selectedQuantity > 1) {
@@ -14513,7 +14515,9 @@ class SalesManProvider extends ChangeNotifier {
               selectedQuantity: existing.selectedQuantity - 1,
             );
           }
-          salesDetailsGrandTotalSum(customerData);
+          if (customerData != null) {
+            salesDetailsGrandTotalSum(customerData);
+          }
           notifyListeners();
         } else if (coupon.selectedQuantity == 1) {
           // Deselect if quantity reaches 0 (or stays 1 and user clicks again, but here it's decrement buttons)

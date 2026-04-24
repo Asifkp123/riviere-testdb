@@ -97,7 +97,11 @@ class SameCustomersScreen extends StatelessWidget {
           ...dbProvider.regionModelList.map((r) => RegionModel(r.regionId,
               r.regionName, dbProvider.selectedCity == r.regionName)),
         ];
-
+        print("🔵 regions list length: ${regions.length}");
+        print("🔵 regions data: ${regions.map((e) => e.regionName).toList()}");
+        print("🔵 dbProvider type: ${dbProvider.runtimeType}");
+        print(
+            "🔵 dbProvider regionList: ${dbProvider.regionModelList?.length}");
         return Container(
           alignment: Alignment.centerLeft,
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
@@ -178,6 +182,7 @@ class SameCustomersScreen extends StatelessWidget {
                   //     ),
                   //   );
                   // }).toList(),
+
                   SizedBox(
                     width: 250,
                     height: 45,
@@ -192,15 +197,11 @@ class SameCustomersScreen extends StatelessWidget {
                       textColor: grey5454,
                       fontSize: 16,
                       fontWeight: wt400,
-                      selectedValue:
-                      dbProvider.selectedCity,
+                      selectedValue: dbProvider.selectedCity,
                       onChanged: (val) async {
                         dbProvider.setSelectedCity(val!);
-
                       },
-                      items:regions
-                          .map((e) => e.regionName ?? '')
-                          .toList(),
+                      items: regions.map((e) => e.regionName ?? '').toList(),
                       showShadow: true,
                     ),
                   ),
