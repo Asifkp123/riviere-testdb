@@ -21672,7 +21672,7 @@ class AdminProvider with ChangeNotifier {
 
       final snapshot = await db
           .collection("PRODUCTS")
-          .where("PRODUCT_CATEGORY_NAME", whereIn: ["Accessories", "PetBottles"])
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ["Accessories", "Pet Bottles"])
           .get();
 
       _couponProductsList = snapshot.docs

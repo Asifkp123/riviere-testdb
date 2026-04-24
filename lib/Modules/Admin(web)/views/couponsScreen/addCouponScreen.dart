@@ -49,6 +49,7 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
             title: functionProvider.isCouponEditMode ? 'Edit Coupon' : 'Add Coupon',
             onBackPressed: () {
               functionProvider.clearCoupon();
+              functionProvider.clearSelectedCouponProducts();
               provider.backToPreviousScreen();
             },
             fontSize: 16,
@@ -245,10 +246,22 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                                 fontweight: wt400,
                                 color: grey5454,
                               ),
-                              CouponProductSection(),
                             ],
                           ),
                         ),
+                        sizedBoxWT15,
+
+
+                        SizedBox(
+                          width: 260,
+                          child:
+                          // addValue.productNameController.text.trim().isEmpty
+                          //     ? const SizedBox.shrink()
+                          //     :
+                          const CouponProductSection(),
+
+                        ),
+                        Spacer(),
                       ],
                     ),
 
@@ -783,22 +796,22 @@ class _CouponProductDialogState extends State<_CouponProductDialog> {
         }
 
         return Dialog(
-          shape:
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           child: SizedBox(
             width: 400,
             height: 500,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header
+                // ── Header ──
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      const Text('Select Product',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w600)),
+                      const Text(
+                        'Select Product',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
                       const Spacer(),
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
@@ -809,7 +822,7 @@ class _CouponProductDialogState extends State<_CouponProductDialog> {
                 ),
                 const Divider(height: 1),
 
-                // Product List
+                // ── Product List ──
                 Expanded(
                   child: isLoading
                       ? const Center(child: CircularProgressIndicator())
@@ -821,6 +834,7 @@ class _CouponProductDialogState extends State<_CouponProductDialog> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Category Header
                           Padding(
                             padding: const EdgeInsets.symmetric(
                                 vertical: 6, horizontal: 4),
@@ -833,32 +847,38 @@ class _CouponProductDialogState extends State<_CouponProductDialog> {
                               ),
                             ),
                           ),
+
+                          // Products
                           ...entry.value.map((product) {
-                            final isSelected = _selectedProduct?[
-                            'PRODUCT_ID'] ==
+                            final isSelected = _selectedProduct?['PRODUCT_ID'] ==
                                 product['PRODUCT_ID'];
+
+                            final alreadySelected = provider.selectedCouponProducts
+                                .any((p) => p['PRODUCT_ID'] == product['PRODUCT_ID']);
+
                             return GestureDetector(
-                              onTap: () {
+                              onTap: alreadySelected
+                                  ? null
+                                  : () {
                                 setState(() {
                                   _selectedProduct = product;
                                   _priceController.clear();
                                 });
                               },
                               child: Container(
-                                margin: const EdgeInsets.only(
-                                    bottom: 6),
+                                margin: const EdgeInsets.only(bottom: 6),
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 12, vertical: 10),
                                 decoration: BoxDecoration(
-                                  color: isSelected
+                                  color: alreadySelected
+                                      ? const Color(0xffE8E8E8)
+                                      : isSelected
                                       ? const Color(0xffE8EFFE)
                                       : const Color(0xffF4F4F4),
-                                  borderRadius:
-                                  BorderRadius.circular(8),
+                                  borderRadius: BorderRadius.circular(8),
                                   border: isSelected
                                       ? Border.all(
-                                      color: const Color(
-                                          0xff5B5EFC),
+                                      color: const Color(0xff5B5EFC),
                                       width: 1.5)
                                       : null,
                                 ),
@@ -866,41 +886,57 @@ class _CouponProductDialogState extends State<_CouponProductDialog> {
                                   children: [
                                     // Product Image
                                     ClipRRect(
-                                      borderRadius:
-                                      BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(6),
                                       child: Image.network(
                                         "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${product['PRODUCT_IMAGE'] ?? ''}",
                                         width: 40,
                                         height: 40,
                                         fit: BoxFit.cover,
-                                        errorBuilder: (_, __, ___) =>
-                                            Container(
-                                              width: 40,
-                                              height: 40,
-                                              color: Colors.grey[200],
-                                              child: const Icon(
-                                                  Icons.image,
-                                                  size: 20),
-                                            ),
+                                        errorBuilder: (_, __, ___) => Container(
+                                          width: 40,
+                                          height: 40,
+                                          color: Colors.grey[200],
+                                          child: const Icon(Icons.image, size: 20),
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 10),
+
+                                    // Product Name
                                     Expanded(
                                       child: Text(
-                                        product['PRODUCT_NAME'] ??
-                                            '',
-                                        style: const TextStyle(
-                                            fontSize: 13,
-                                            fontWeight:
-                                            FontWeight.w500),
-                                        overflow:
-                                        TextOverflow.ellipsis,
+                                        product['PRODUCT_NAME'] ?? '',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                          color: alreadySelected
+                                              ? Colors.grey
+                                              : Colors.black,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    if (isSelected)
-                                      const Icon(Icons.check_circle,
-                                          color: Color(0xff5B5EFC),
-                                          size: 18),
+
+                                    if (alreadySelected)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey[300],
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: const Text(
+                                          'Added',
+                                          style: TextStyle(
+                                              fontSize: 10, color: Colors.grey),
+                                        ),
+                                      )
+                                    else if (isSelected)
+                                      const Icon(
+                                        Icons.check_circle,
+                                        color: Color(0xff5B5EFC),
+                                        size: 18,
+                                      ),
                                   ],
                                 ),
                               ),
@@ -948,16 +984,18 @@ class _CouponProductDialogState extends State<_CouponProductDialog> {
                                 horizontal: 20, vertical: 12),
                           ),
                           onPressed: () {
-                            final price =
-                                double.tryParse(_priceController.text.trim()) ??
-                                    0.0;
+                            final price = double.tryParse(
+                                _priceController.text.trim()) ??
+                                0.0;
                             if (price <= 0) return;
                             provider.addSelectedCouponProduct(
                                 _selectedProduct!, price);
                             Navigator.pop(context);
                           },
-                          child: const Text('OK',
-                              style: TextStyle(color: Colors.white)),
+                          child: const Text(
+                            'OK',
+                            style: TextStyle(color: Colors.white),
+                          ),
                         ),
                       ],
                     ),
