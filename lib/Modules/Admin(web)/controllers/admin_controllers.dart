@@ -113,6 +113,8 @@ class AdminProvider with ChangeNotifier {
     await Future.delayed(Duration(milliseconds: 300));
     if (!shouldAbortFetch()) {
       await fetchRegions();
+      await getRegionsForAdmin();
+      await fetchJobRoles();
       await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
       await getLocations();
     }
@@ -140,7 +142,7 @@ class AdminProvider with ChangeNotifier {
     final backgroundTasks = [
       // Light tasks (fast)
       () => fetchStaffTypes(),
-      () => getRegionsForAdmin(),
+      // () => getRegionsForAdmin(),
       () => fetchFiltersFromBills(),
       () => Future.sync(() => getRegionsForAddRoute()), // Wrap void function
       () => getSuppliers(),
@@ -11694,6 +11696,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> fetchRegions() async {
     try {
+      allRegionsList.clear();
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)

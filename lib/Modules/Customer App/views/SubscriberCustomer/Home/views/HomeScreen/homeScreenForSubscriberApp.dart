@@ -30,6 +30,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
   String customerId;
   String customerName;
   String registerType;
+  String regionName;
   final SubscriberProvider subValue = SubscriberProvider();
 
   final List<Widget> pages = [
@@ -45,9 +46,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
       {super.key,
       required this.customerId,
       required this.registerType,
-      required this.customerName});
+      required this.customerName,required this.regionName,});
   @override
   Widget build(BuildContext context) {
+
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
     return Consumer<SubscriberProvider>(builder: (context, value, child) {
@@ -64,45 +66,44 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(16),
-                                  topRight: Radius.circular(16),
-                                ),
-                              ),
-                              builder: (context) =>
-                                  LocationSelectionWidgetSubApp(),
-                            );
-                          },
-                          child: Image.asset(
-                            "assets/icons/locationIconForLoginCustomer.png",
-                            scale: 4,
-                          ),
-                        ),
-                        SizedBox(width: width / 45.67),
-                        Consumer<CustomerProvider>(
-                            builder: (context, custPro, _) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: custPro.cityName,
+                            // showModalBottomSheet(
+                      //   context: context,
+                      //   isScrollControlled: true,
+                      //   shape: const RoundedRectangleBorder(
+                      //     borderRadius: BorderRadius.only(
+                      //       topLeft: Radius.circular(16),
+                      //       topRight: Radius.circular(16),
+                      //     ),
+                      //   ),
+                      //   builder: (context) => LocationSelectionWidgetSubApp(),
+                      // );
+                    },
+                    child: Image.asset(
+                      "assets/icons/locationIconForLoginCustomer.png",
+                      scale: 4,
+                    ),
+                  ),
+                  SizedBox(width: width / 45.67),
+                  Consumer<CustomerProvider>(
+                      builder: (context,custPro,_) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                              text: regionName,
                                 fontSize: font16,
                                 fontweight: wt600,
                               ),
-                              Text_Widget(
-                                text: custPro.subLocality,
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: grey5454,
-                              ),
-                            ],
-                          );
-                        }),
+                              // Text_Widget(
+                            //   text: custPro.subLocality,
+                            //   fontSize: font12,
+                            //   fontweight: wt400,
+                            //   color: grey5454,
+                            // ),
+                          ],
+                        );
+                      }),
                       ],
                     ),
                     const Spacer(),
@@ -814,27 +815,35 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Row(
-                        children: [
-                          Image.asset(
-                            'assets/CustomerApp/locationIcon.png',
-                            scale: 4,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(custPro.cityName,
-                              style: GoogleFonts.poppins(
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 16,
-                                  color: cl000000)),
-                          const Icon(Icons.keyboard_arrow_down,
-                              color: Colors.black, size: 20),
-                        ],
-                      ),
                       InkWell(
-                        onTap: () {
-                          callNext(NotificationScreenSubscribed_CA(), context);
-                        },
-                        child: const Stack(
+                            onTap: (){
+                              showModalBottomSheet(
+                                context: context,
+                                isScrollControlled: true,
+                                shape: const RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: Radius.circular(16),
+                                    topRight: Radius.circular(16),
+                                  ),
+                                ),
+                                builder: (context) => LocationSelectionWidgetSubApp(),
+                              );
+                            },
+                            child: Row(
+                              children: [
+                                Image.asset('assets/CustomerApp/locationIcon.png',scale: 4,
+                               ),
+                          const SizedBox(width: 5),
+                                Text(regionName, style: GoogleFonts.poppins(fontWeight: FontWeight.w700, fontSize: 16,color: cl000000)),
+                               const Icon(Icons.keyboard_arrow_down, color: Colors.black, size: 20),
+                              ],
+                            ),
+                          ),
+                          InkWell(
+                            onTap: (){
+                              callNext(NotificationScreenSubscribed_CA(), context);
+                            },
+                            child: const Stack(
                           children: [
                             Icon(Icons.notifications_none, size: 30),
                             Positioned(
@@ -853,10 +862,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       )
                     ],
                   ),
-                  Text(custPro.subLocality,
-                      style:
-                          GoogleFonts.poppins(fontSize: 12, color: cl000000)),
-                  const SizedBox(height: 15),
+                  // Text(custPro.subLocality, style: GoogleFonts.poppins(fontSize: 12, color: cl000000)),
+                     const SizedBox(height: 15),
                   Image.asset(
                       "assets/CustomerApp/customerAppHomeTopRiviereIcon.png",
                       height: 21),
@@ -885,26 +892,24 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                 Image.asset(
                                   'assets/CustomerApp/dirhamIcon.png',
                                   scale: 4.5,
+                                ),    Text(
+                                      custPro.productFiveGallonList.isNotEmpty
+                                          ?
+                                      " ${custPro.productFiveGallonList[0].offerPrice}"
+                                          : "AED 6.50",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 15,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.black,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  custPro.productFiveGallonList.isNotEmpty
-                                      ? " ${custPro.productFiveGallonList[0].offerPrice}"
-                                      : "AED 6.50",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/CustomerApp/dirhamIcon.png',
-                                  scale: 4.5,
+                                Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.center,
+                                    children: [
+                                      Image.asset('assets/CustomerApp/dirhamIcon.png',scale: 4.5,
                                 ),
                                 RichText(
                                   text: TextSpan(
@@ -933,11 +938,11 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                             const SizedBox(height: 15),
                             ElevatedButton(
                               onPressed: () async {
-                                if (custPro.productFiveGallonLoader) return;
-                                await custPro.fetchFiveGallon();
-                                custPro.quantityController;
-                                custPro.isNewUnregisteredCustomer = false;
-                                custPro.isFromToSubscribe = false;
+                                // if (custPro.productFiveGallonLoader) return;
+                                    // await custPro.fetchFiveGallon();
+                                    custPro.quantityController;
+                                    custPro.isNewUnregisteredCustomer = false;
+                                    custPro.isFromToSubscribe = false;
 
                                 callNext(
                                   SubscribeDetailsScreen(

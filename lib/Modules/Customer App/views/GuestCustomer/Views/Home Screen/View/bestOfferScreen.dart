@@ -309,7 +309,7 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                                   image: NetworkImage(
                                                       item.couponImage,
                                                       scale: 2),
-                                                  fit: BoxFit.cover,
+                                                  fit: BoxFit.fitHeight,
                                                 ),
                                               ),
                                             ),

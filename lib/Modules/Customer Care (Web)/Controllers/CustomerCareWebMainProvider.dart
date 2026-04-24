@@ -8526,6 +8526,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void setActivityAllDateClear() {
     fromDate = null;
     toDate = null;
+    selectedWeek = "Select Week";
+    selectedActivityMonth = "Select Month";
     notifyListeners();
   }
 
@@ -8611,6 +8613,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
+  List<String> get dateRangesdd => dateRanges;
 
   List<String> dateRanges = [];
   String? _selectedDateRange;
@@ -9202,14 +9206,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             arrayContains: selectedProductName.value?.productId!);
         isActivityFilterActive = true;
       }
-      if (selectedStatusFilter != null &&
-          selectedStatusFilter != "Status") {
-        baseQuery = baseQuery.where(
-          "CALLED_STATUS",
-          whereIn: [selectedStatusFilter,selectedStatusFilter?.toUpperCase()],
-        );
-        isActivityFilterActive = true;
-      }
+
       if (selectedComplaintType.value != null &&
           selectedComplaintType.value?.name != "Complaint") {
         baseQuery = baseQuery.where("MAIN_ISSUE_ID",
@@ -9285,22 +9282,98 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       // Execute final query with ordering and pagination
       final dataFuture = baseQuery
           .orderBy("CREATED_AT", descending: true)
-          .limit(activityPageSize)
+          // .limit(activityPageSize)
           .get();
 
       final querySnapshot = await dataFuture;
+      List<QueryDocumentSnapshot> results = querySnapshot.docs;
+      // ✅ APPLY MULTI-FIELD STATUS FILTER HERE
+      if (selectedStatusFilter != null &&
+          selectedStatusFilter != "Status") {
+        final status = selectedStatusFilter?.toUpperCase();
+if(callType=='ALL'||callType=='All'){
+          results = results.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
 
+            final callType = data["CALL_TYPE"]?.toString().toUpperCase();
+
+            switch (callType) {
+
+              case "PHONEORDER":
+                return data["PHONE_ORDER_STATUS"]?.toString().toUpperCase() == status;
+
+              case "TICKET":
+              case "OTHERCALL":
+                return data["CALL_TYPE_STATUS"]?.toString().toUpperCase() == status;
+
+              case "SHIFT_LOCATION":
+                return data["SHIFTED_STATUS"]?.toString().toUpperCase() == status;
+
+              case "NEW CUSTOMER":
+              case "SERVICE_REQUEST":
+              case "NEW_CONNECTION":
+                return data["CUSTOMER_STATUS"]?.toString().toUpperCase() == status;
+
+              case "PRODUCT RETURN":
+                return data["RETURN_STATUS"]?.toString().toUpperCase() == status;
+
+              default:
+                return false;
+            }
+
+          }).toList();
+        }else{
+  results = results.where((doc) {
+    final data = doc.data() as Map<String, dynamic>;
+
+    switch (callType) {
+
+      case "PHONEORDER":
+        return data["PHONE_ORDER_STATUS"]?.toString().toUpperCase() == status;
+
+      case "TICKET":
+      case "OTHERCALL":
+        return data["CALL_TYPE_STATUS"]?.toString().toUpperCase() == status;
+
+      case "SHIFT_LOCATION":
+        return data["SHIFTED_STATUS"]?.toString().toUpperCase() == status;
+
+      case "NEW CUSTOMER":
+      case "SERVICE_REQUEST":
+      case "NEW_CONNECTION":
+        return data["CUSTOMER_STATUS"]?.toString().toUpperCase() == status;
+
+      case "PRODUCT RETURN":
+        return data["RETURN_STATUS"]?.toString().toUpperCase() == status;
+
+      default:
+        return false;
+    }
+
+  }).toList();
+
+}
+
+        isActivityFilterActive = true;
+      }
+      activityDocCount = results.length ?? 0;
+      // 🔹 Apply final page size after filtering
+      results = results.take(activityPageSize).toList();
       // Process results
-      if (querySnapshot.docs.isNotEmpty) {
-        activityPages.clear();
+      if (results.isNotEmpty) {
         activityList.clear();
         filterActivityList.clear();
-
-        List<QueryDocumentSnapshot> results = querySnapshot.docs;
-
-        activityPages = [results];
+        // ✅ Reset pages only for initial load
+        activityPages.clear();
+        // ✅ Ensure index 0 exists
+        while (activityPages.length <= 0) {
+          activityPages.add([]);
+        }
+        // ✅ Store first page
+        activityPages[0] = results;
         activityCurrentPageIndex = 0;
-        activityLastDocument = results.last;
+        // ✅ Safe last document
+        activityLastDocument = results.isNotEmpty ? results.last : null;
         processFetchedActivities(results);
       } else {
         activityList.clear();
@@ -9308,13 +9381,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       isLoadingFetchActivity = false;
       notifyListeners();
-
       // 🔥 Now await count in background
       final countSnapshot = await countFuture;
-
-      activityDocCount = countSnapshot.count ?? 0;
       print("Total documents found: $activityDocCount");
-
       notifyListeners(); // update UI later
     } catch (e) {
       print("Error fetching activities: $e");
@@ -9329,6 +9398,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedProductName.value?.productName = "Product";
     selectedProductName = ValueNotifier<ProductSelection?>(null);
     selectedComplaintType.value = null;
+    _selectedStatusFilter=null;
     // Reset date filters
     fromDate = null;
     toDate = null;
@@ -9410,13 +9480,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     resetActivityFilters();
-    fetchInitalActivities(type);
+    applyInitialActivityFilter(type);
     fetchAllActivitiesCount();
     isActivityFilterActive = false;
     notifyListeners();
   }
 
-  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
+  Future<void> fetchActivityAtPages(int pageIndex, String callType) async {
     if (pageIndex < 0 ||
         pageIndex >= (activityDocCount / activityPageSize).ceil()) {
       print(
@@ -9472,8 +9542,276 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
 
+    int totalPages = (activityDocCount / activityPageSize).ceil();
+
+    if (pageIndex < 0 || pageIndex >= totalPages) {
+      print("Invalid pageIndex");
+      return;
+    }
+
+    // ✅ If already cached → use directly
+    if (pageIndex < activityPages.length &&
+        activityPages[pageIndex].isNotEmpty) {
+
+      print("Using cached page $pageIndex");
+
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityPages[pageIndex]);
+      notifyListeners();
+      return;
+    }
+
+    // ❌ Prevent multiple calls
+    if (isLoadingFetchActivity) return;
+
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // 🔥 IMPORTANT: Fetch missing pages sequentially
+      for (int i = 0; i <= pageIndex; i++) {
+
+        if (i < activityPages.length &&
+            activityPages[i].isNotEmpty) {
+          continue; // already cached
+        }
+
+        print("Fetching page $i");
+
+        await fetchSpecificActivityPage(i, callType);
+      }
+
+      // ✅ Show requested page
+      if (pageIndex < activityPages.length) {
+        activityCurrentPageIndex = pageIndex;
+        processFetchedActivities(activityPages[pageIndex]);
+      }
+
+    } catch (e) {
+      print("Error: $e");
+    }
+
+    isLoadingFetchActivity = false;
+    notifyListeners();
+  }
   Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
+    try {
+      print("Fetching page: $pageIndex, callType: $callType");
+
+      firestore.Query<Map<String, dynamic>> query =
+      db.collection("CUSTOMER_CARE_LOGS");
+
+      // 🔹 Call type filter
+      if (callType != "ALL") {
+        if (callType == "MARK VACATION") {
+          query = query
+              .where("CALL_TYPE", isEqualTo: "MARK VACATION")
+              .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
+        } else if (callType == "PRODUCT RETURN") {
+          query = query.where("CALL_TYPE", isEqualTo: "PRODUCT RETURN");
+        } else if (callType != "Pending") {
+          query = query.where("CALL_TYPE", isEqualTo: callType);
+        }
+      }
+
+      // 🔹 Search
+      if (activitySearchController.text.isNotEmpty) {
+        query = query.where(
+          "SEARCHABLE_FIELD",
+          arrayContainsAny: [activitySearchController.text.toLowerCase()],
+        );
+      }
+
+      // 🔹 Product
+      if (selectedProductName.value != null &&
+          selectedProductName.value?.productName != "Product") {
+        query = query.where(
+          "PRODUCTS_IDS",
+          arrayContains: selectedProductName.value?.productId!,
+        );
+      }
+
+      // 🔹 Complaint
+      if (selectedComplaintType.value != null &&
+          selectedComplaintType.value?.name != "Complaint") {
+        query = query.where(
+          "MAIN_ISSUE_ID",
+          isEqualTo: selectedComplaintType.value?.id,
+        );
+      }
+
+      // 🔹 Date filters
+      if (fromDate != null) {
+        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: fromDate);
+      }
+
+      if (toDate != null) {
+        DateTime endOfDay =
+        DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+
+        query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
+      }
+
+      // 🔹 Region
+      if (selectedActivityRegionn != null &&
+          selectedActivityRegionn!.isNotEmpty &&
+          selectedActivityRegionn != "Select Region") {
+        query = query.where("REGION", isEqualTo: selectedActivityRegionn);
+      }
+
+      // 🔹 Channel
+      if (selectedChannelFilter != null &&
+          selectedChannelFilter != "Channel") {
+        query = query.where(
+          "SELECTED_CHANNEL",
+          isEqualTo: selectedChannelFilter,
+        );
+      }
+
+      // 🔹 Agent
+      if (selectedAgentFilter != null &&
+          selectedAgentFilter != "Agent") {
+        query = query.where(
+          "ADDED_BY_NAME",
+          isEqualTo: selectedAgentFilter,
+        );
+      }
+
+      // 🔹 Route
+      if (selectedActivityRoute.value != null &&
+          selectedActivityRoute.value!.isNotEmpty &&
+          selectedActivityRoute.value != "Select Route") {
+        if (callType == "SHIFT_LOCATION") {
+          query = query.where(
+            "SHIFTED_ROUTE",
+            isEqualTo: selectedActivityRoute.value,
+          );
+        } else {
+          query = query.where(
+            "ROUTE_NUMBER",
+            isEqualTo: selectedActivityRoute.value,
+          );
+        }
+      }
+
+      // 🔹 Issue filter
+      if (callType == "TICKET" || callType == "SERVICE_REQUEST") {
+        if (selectedActivityComplaint.value != null) {
+          query = query.where(
+            "ISSUE",
+            isEqualTo: selectedActivityComplaint.value,
+          );
+        }
+      }
+
+      // ✅ ORDER MUST BE BEFORE CURSOR
+      query = query.orderBy("CREATED_AT", descending: true);
+      query=query.startAfterDocument(activityLastDocument!);
+      final allData=query.get() ;
+print("////////////////////////////////////////////////////////$pageIndex/////////////////////////////////////////////////////////");
+      // 🔥 Skip previous pages using cursor
+      int skip = pageIndex * activityPageSize;
+      print("////////////////////////////////////////////////////////$skip/////////////////////////////////////////////////////////");
+      DocumentSnapshot? lastDoc;
+      // if(activityLastDocument!=null) {
+      //   // query = query.startAfterDocument(activityLastDocument!);
+      //   lastDoc=activityLastDocument;
+      // }
+
+      if (skip > 0) {
+        final cursorSnap = await query.limit(skip).get();
+
+        if (cursorSnap.docs.length == skip) {
+          lastDoc = cursorSnap.docs.last;
+        } else {
+          print("Not enough docs for page $pageIndex");
+          return;
+        }
+      }
+
+      // 🔥 FETCH UNTIL PAGE FULL
+      List<QueryDocumentSnapshot> finalResults = [];
+
+      while (finalResults.length < activityPageSize) {
+
+        var pagedQuery = query.limit(activityPageSize * 2);
+
+        if (lastDoc != null) {
+          pagedQuery = pagedQuery.startAfterDocument(lastDoc);
+        }
+
+        final snapshot = await pagedQuery.get();
+
+        if (snapshot.docs.isEmpty) break;
+
+        List<QueryDocumentSnapshot> batch = snapshot.docs;
+
+        // ✅ APPLY STATUS FILTER
+        if (selectedStatusFilter != null &&
+            selectedStatusFilter != "Status") {
+
+          final status = selectedStatusFilter!.toUpperCase();
+
+          batch = batch.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+
+            final type = callType == "ALL"
+                ? data["CALL_TYPE"]?.toString().toUpperCase()
+                : callType.toUpperCase();
+
+            switch (type) {
+              case "PHONEORDER":
+                return data["PHONE_ORDER_STATUS"]?.toString().toUpperCase() == status;
+
+              case "TICKET":
+              case "OTHERCALL":
+                return data["CALL_TYPE_STATUS"]?.toString().toUpperCase() == status;
+
+              case "SHIFT_LOCATION":
+                return data["SHIFTED_STATUS"]?.toString().toUpperCase() == status;
+
+              case "NEW CUSTOMER":
+              case "SERVICE_REQUEST":
+              case "NEW_CONNECTION":
+                return data["CUSTOMER_STATUS"]?.toString().toUpperCase() == status;
+
+              case "PRODUCT RETURN":
+                return data["RETURN_STATUS"]?.toString().toUpperCase() == status;
+
+              default:
+                return false;
+            }
+          }).toList();
+        }
+
+        finalResults.addAll(batch);
+
+        lastDoc = snapshot.docs.last;
+
+        // Stop if no more docs
+        if (snapshot.docs.length < activityPageSize * 2) break;
+      }
+
+      // ✅ FINAL PAGE SIZE
+      finalResults = finalResults.take(activityPageSize).toList();
+
+      print("Final page size: ${finalResults.length}");
+      activityLastDocument=finalResults.last;
+      // ✅ STORE IN CACHE
+      while (activityPages.length <= pageIndex) {
+        activityPages.add([]);
+      }
+
+      activityPages[pageIndex] = finalResults;
+
+    } catch (e) {
+      print("Error fetching page $pageIndex: $e");
+      throw e;
+    }
+  }
+  Future<void> fetchSpecificActivityPages(int pageIndex, String callType) async {
     try {
       print(
           "Fetching specific activity page: $pageIndex for callType: $callType");

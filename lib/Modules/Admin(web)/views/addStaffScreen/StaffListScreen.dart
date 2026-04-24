@@ -1314,6 +1314,9 @@ Widget buildStaffRoleFilters() {
     builder: (context, provider, child) {
       final roles = provider.jobRoles;
 
+      print("🔴 jobRoles length: ${roles.length}");
+      print("🔴 jobRoles data: $roles");
+
       return SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(

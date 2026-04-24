@@ -113,10 +113,12 @@ class SidebarForAdmin extends StatelessWidget {
               unselectedicon: "assets/adminImages/same_customer.png",
               label: 'Same Customer',
               selected: sidebarProvider.selectedIndex == 2,
-              onTap: () {
+              onTap: () async {
                 sidebarProvider.setSelectedIndex(2);
                 adminProvider.sameCusRefresh(adminWebProvider);
+
                 adminProvider.changeClasses("SameCustomer");
+                await adminProvider.fetchRegions();
 
                 // adminProvider.fetchInitialSameCustomers();
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
@@ -428,6 +430,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(3);
                 adminProvider.sameCusRefresh(adminWebProvider);
+                adminProvider.fetchRegions();
                 adminProvider.changeClasses("SameCustomer");
               },
             ),
