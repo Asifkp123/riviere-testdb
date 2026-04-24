@@ -204,7 +204,7 @@ class ServiceAgreementsScreen extends StatelessWidget {
                                                         ),
                                                         Text_Widget(
                                                             text: '${productItem
-                                                                .price * productItem
+                                                                .customerPrice * productItem
                                                                 .quantity} AED',
                                                             fontSize: font12h,
                                                             fontweight: wt400,
@@ -254,7 +254,7 @@ class ServiceAgreementsScreen extends StatelessWidget {
                                                           text: '${accessoriesItem
                                                               .plans == "Sale"
                                                               ? accessoriesItem
-                                                              .price *
+                                                              .customerPrice *
                                                               accessoriesItem
                                                                   .quantity
                                                               : 0} AED',

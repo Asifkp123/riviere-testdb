@@ -177,7 +177,7 @@ class SmallBottleScreen extends StatelessWidget {
                                               String? custId =  prefs.getString("customerId");
                                               if (custId == null || custId.isEmpty) {
                                                 custPro.getAllRegions();
-                                                callNext(RegistrationscreenForCA(), context);
+                                                callNext(RegistrationscreenForCA(from: '',), context);
                                               }
                                               else{
                                                 callNext(PaymentPageSubApp(), context);

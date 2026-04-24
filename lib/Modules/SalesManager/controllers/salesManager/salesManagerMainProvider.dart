@@ -1663,6 +1663,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               (map["PAYMENT_MODE"] ?? "").toString(),
               (map["PAYMENT_TERM"] ?? "").toString(),
               (map["CURRENT_SUPPLIER"] ?? "").toString(),
+              (map["ORDER_STATUS"] ?? "").toString(),
             ),
           );
           // salesExecutiveEnquiryList.add(
@@ -10709,6 +10710,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["PAYMENT_MODE"] ?? "",
           map["PAYMENT_TERM"] ?? "",
           map["CURRENT_SUPPLIER"] ?? "",
+          map["ORDER_STATUS"] ?? "",
         ));
       }
 
@@ -10973,6 +10975,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               map["PAYMENT_MODE"] ?? "",
               map["PAYMENT_TERM"] ?? "",
               map["CURRENT_SUPPLIER"] ?? "",
+              map["ORDER_STATUS"] ?? "",
             ));
           }
         }

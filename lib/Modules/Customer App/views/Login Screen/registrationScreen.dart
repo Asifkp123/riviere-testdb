@@ -22,7 +22,8 @@ import 'getOtpScreen.dart';
 import 'otpScreen.dart';
 
 class RegistrationscreenForCA extends StatelessWidget {
-  RegistrationscreenForCA({super.key});
+  String from;
+  RegistrationscreenForCA({super.key,required this.from});
 
   final formKey = GlobalKey<FormState>();
 
@@ -334,7 +335,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                           const SizedBox(height: 6),
                           _OutlinedTextField(
                             controller: provider.floorController,
-                            keyboardType: TextInputType.number,
+                            // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
                             //     return 'Please enter Floor';
@@ -355,7 +356,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                           const SizedBox(height: 6),
                           _OutlinedTextField(
                             controller: provider.roomNumberController,
-                            keyboardType: TextInputType.number,
+                            // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
                             //     return 'Please enter Room';
