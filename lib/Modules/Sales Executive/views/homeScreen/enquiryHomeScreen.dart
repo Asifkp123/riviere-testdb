@@ -13,11 +13,20 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../models/customerDetailsModel.dart';
+import '../../models/EnquiryModel.dart';
 import '../../salesDetails_Screen.dart';
 
 class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
-  String userId,userName,userPhone,region,regionId;
-  EnquiryHomeScreen_salesExecutive({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId});
+  String userId, userName, userPhone, region, regionId;
+  final bool isCancelled;
+  EnquiryHomeScreen_salesExecutive(
+      {super.key,
+      required this.userId,
+      required this.userName,
+      required this.userPhone,
+      required this.region,
+      required this.regionId,
+      this.isCancelled = false});
 
 
   @override
@@ -26,37 +35,51 @@ class EnquiryHomeScreen_salesExecutive extends StatelessWidget {
     return Consumer2<SalesExecutiveProvider,MainProvider>(
       builder: (context58,provider,mainPro,child) {
         print("provider.filterEnquiriesList.length ${provider.filterEnquiriesList.length}");
-        return provider.isHomeListLoading?
-        Image.asset('assets/loading.gif', scale: 4.5,):
-        provider.filterEnquiriesList.isEmpty?SizedBox(
-          height: height/2,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
-              Text_Widget(
-                text: "No ${mainPro.currentTabHome} found",
-                fontSize: font14,
-                fontweight: wt500,
-                color: Colors.black,
-              ),
-              mainPro.currentTabHome!="Sales"?
-              Text_Widget(
-                text: "You haven't created any enquiries",
-                fontSize: 12,
-                fontweight: wt500,
-                color: Colors.black54,
-              ):const SizedBox.shrink(),
-            ],
-          ),
-        ):
-          ListView.builder(
-            itemCount: provider.filterEnquiriesList.length,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context49, index) {
-              var item=provider.filterEnquiriesList[index];
+        final List<EnquiryModel> filteredList = provider.filterEnquiriesList
+            .where((e) => isCancelled
+                ? e.orderStatus == "CANCEL"
+                : e.orderStatus != "CANCEL")
+            .toList();
+
+        return provider.isHomeListLoading
+            ? Image.asset(
+                'assets/loading.gif',
+                scale: 4.5,
+              )
+            : filteredList.isEmpty
+                ? SizedBox(
+                    height: height / 2,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/saleExecutive/emptyEnquiryList.png",
+                          scale: 1.1,
+                        ),
+                        Text_Widget(
+                          text: "No ${mainPro.currentTabHome} found",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: Colors.black,
+                        ),
+                        mainPro.currentTabHome != "Sales"
+                            ? Text_Widget(
+                                text: "You haven't created any enquiries",
+                                fontSize: 12,
+                                fontweight: wt500,
+                                color: Colors.black54,
+                              )
+                            : const SizedBox.shrink(),
+                      ],
+                    ),
+                  )
+                : ListView.builder(
+                    itemCount: filteredList.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context49, index) {
+                      var item = filteredList[index];
               return InkWell(
                 onTap: () => runOnce(() async {
                   print("dsadsdasdasda");

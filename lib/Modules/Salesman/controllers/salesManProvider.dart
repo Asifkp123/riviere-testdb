@@ -2239,6 +2239,7 @@ class SalesManProvider extends ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
+            map["ORDER_STATUS"] ?? "",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
