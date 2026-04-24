@@ -14,7 +14,7 @@ class CouponDetailsModel {
   int stock;
   num couponLeafCalculationPrice;
   String serialNumber;
-
+  Map<String, dynamic> couponProducts;
   int selectedQuantity;
 
   CouponDetailsModel(
@@ -33,7 +33,8 @@ class CouponDetailsModel {
       this.stock,
       this.couponLeafCalculationPrice,
       this.serialNumber,
-      {this.selectedQuantity = 0}
+      {this.selectedQuantity = 0,
+      this.couponProducts = const {}}
       );
 
   CouponDetailsModel copyWith({
@@ -53,6 +54,7 @@ class CouponDetailsModel {
     num? couponLeafCalculationPrice,
     String? serialNumber,
     int? selectedQuantity,
+    Map<String, dynamic>? couponProducts,
   }) {
     return CouponDetailsModel(
       couponId ?? this.couponId,
@@ -71,6 +73,8 @@ class CouponDetailsModel {
       couponLeafCalculationPrice ?? this.couponLeafCalculationPrice,
       serialNumber ?? this.serialNumber,
       selectedQuantity: selectedQuantity ?? this.selectedQuantity,
+      couponProducts: couponProducts ?? this.couponProducts,
+
     );
   }
 }

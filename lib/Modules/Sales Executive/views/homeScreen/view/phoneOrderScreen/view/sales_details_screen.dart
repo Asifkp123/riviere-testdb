@@ -3837,42 +3837,42 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               },
                             ),
 
-                            // if (totalCoupons > 4) ...[
-                            //   const SizedBox(height: 10),
-                            //   Container(
-                            //     width: width,
-                            //     margin: const EdgeInsets.symmetric(vertical: 4),
-                            //     child: TextButton.icon(
-                            //       style: TextButton.styleFrom(
-                            //         backgroundColor:
-                            //             blueF3FF, // keep container color visible
-                            //         shape: const RoundedRectangleBorder(
-                            //           borderRadius: BorderRadius.all(
-                            //             Radius.circular(16),
-                            //           ),
-                            //         ),
-                            //       ),
-                            //       onPressed: () {
-                            //         salesManPro.couponToggle();
-                            //       },
-                            //       icon: Icon(
-                            //         salesManPro.couponViewMore
-                            //             ? Icons.keyboard_arrow_up_outlined
-                            //             : Icons.keyboard_arrow_down_outlined,
-                            //         color: blue3F9D,
-                            //         size: 26,
-                            //       ),
-                            //       label: Text_Widget(
-                            //         text: salesManPro.couponViewMore
-                            //             ? 'View Less'
-                            //             : 'View More',
-                            //         fontSize: font13,
-                            //         color: blue3F9D,
-                            //         fontweight: wt500,
-                            //       ),
-                            //     ),
-                            //   ),
-                            // ],
+                            if (totalCoupons > 4) ...[
+                              const SizedBox(height: 10),
+                              Container(
+                                width: width,
+                                margin: const EdgeInsets.symmetric(vertical: 4),
+                                child: TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    backgroundColor:
+                                        blueF3FF, // keep container color visible
+                                    shape: const RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(16),
+                                      ),
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    salesManPro.couponToggle();
+                                  },
+                                  icon: Icon(
+                                    salesManPro.couponViewMore
+                                        ? Icons.keyboard_arrow_up_outlined
+                                        : Icons.keyboard_arrow_down_outlined,
+                                    color: blue3F9D,
+                                    size: 26,
+                                  ),
+                                  label: Text_Widget(
+                                    text: salesManPro.couponViewMore
+                                        ? 'View Less'
+                                        : 'View More',
+                                    fontSize: font13,
+                                    color: blue3F9D,
+                                    fontweight: wt500,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
                         );
                       },

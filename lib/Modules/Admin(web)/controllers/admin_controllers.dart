@@ -21657,6 +21657,60 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  List<Map<String, dynamic>> _couponProductsList = [];
+  List<Map<String, dynamic>> _selectedCouponProducts = [];
+  bool _isLoadingCouponProducts = false;
+
+  List<Map<String, dynamic>> get couponProductsList => _couponProductsList;
+  List<Map<String, dynamic>> get selectedCouponProducts => _selectedCouponProducts;
+  bool get isLoadingCouponProducts => _isLoadingCouponProducts;
+
+  Future<void> fetchCouponProducts() async {
+    try {
+      _isLoadingCouponProducts = true;
+      notifyListeners();
+
+      final snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", whereIn: ["Accessories", "Pet Bottles"])
+          .get();
+
+      _couponProductsList = snapshot.docs
+          .map((doc) => {'DOC_ID': doc.id, ...doc.data()})
+          .toList();
+    } catch (e) {
+      print("Error fetching coupon products: $e");
+    } finally {
+      _isLoadingCouponProducts = false;
+      notifyListeners();
+    }
+  }
+
+  void addSelectedCouponProduct(Map<String, dynamic> product, double price) {
+    final exists = _selectedCouponProducts
+        .any((p) => p['PRODUCT_ID'] == product['PRODUCT_ID']);
+    if (!exists) {
+      _selectedCouponProducts.add({
+        'NAME': product['PRODUCT_NAME'] ?? '',
+        'CATEGORY': product['PRODUCT_CATEGORY_NAME'] ?? '',
+        'PRICE': price,
+        'PRODUCT_ID': product['PRODUCT_ID'] ?? '',
+        'QUANTITY': 1,
+        'RETURN_PRODUCT_ID': product['RETURN_PRODUCT_ID'] ?? product['PRODUCT_ID'] ?? '',
+      });
+      notifyListeners();
+    }
+  }
+
+  void removeSelectedCouponProduct(String productId) {
+    _selectedCouponProducts.removeWhere((p) => p['PRODUCT_ID'] == productId);
+    notifyListeners();
+  }
+
+  void clearSelectedCouponProducts() {
+    _selectedCouponProducts.clear();
+    notifyListeners();
+  }
   Future<void> addCoupon(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? 'Unknown';
@@ -21792,6 +21846,19 @@ class AdminProvider with ChangeNotifier {
             "ADDED_BY_NAME": userName,
             "ADDED_ADMIN_TYPE": jobRole,
             "ADDED_TIME": DateTime.now(),
+            if (_selectedCouponProducts.isNotEmpty)
+              "COUPON_PRODUCTS": {
+                for (var cp in _selectedCouponProducts)
+                  cp['PRODUCT_ID']: {
+                    "NAME": cp['NAME'],
+                    "CATEGORY": cp['CATEGORY'],
+                    "PRICE": cp['PRICE'],
+                    "PRODUCT_ID": cp['PRODUCT_ID'],
+                    "QUANTITY": cp['QUANTITY'],
+                    "RETURN_PRODUCT_ID": cp['RETURN_PRODUCT_ID'],
+                    "COUPON_ID": couponId,
+                  }
+              },
           };
 
           /// ADD COUPON
@@ -21821,6 +21888,12 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+
+
+
+
 
   bool isLoadingAdminCoupons = false;
   List<Map<String, dynamic>> adminCouponsList = [];
