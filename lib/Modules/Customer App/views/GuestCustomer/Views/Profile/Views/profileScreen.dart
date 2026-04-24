@@ -165,7 +165,7 @@ class ProfileScreen extends StatelessWidget {
 
                       onPressed: () {
                         custPro.getAllRegions();
-                        callNext(RegistrationscreenForCA(), context);
+                        callNext(RegistrationscreenForCA(from: '',), context);
                       },
                     );
                   }

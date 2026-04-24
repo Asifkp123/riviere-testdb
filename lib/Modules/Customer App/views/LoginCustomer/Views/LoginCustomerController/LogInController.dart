@@ -28,6 +28,7 @@ import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Admin(web)/widgets/sideBar.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../Models/customerModel.dart';
 import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../Login Screen/getOtpScreen.dart';
 import '../../../Login Screen/otpScreen.dart';
@@ -426,6 +427,24 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
+  void fetchToEditCust(SubscribedCustomerModel c) {
+    customerNameController.text     = c.customerName        != '_' ? c.customerName        : '';
+    mobileNumberController.text     = c.customerPhone       != '_' ? c.customerPhone       : '';
+    secondaryNumberController.text  = c.phoneNumbers.length > 1 ? c.phoneNumbers[1].toString() : '';
+    whatsappNumberController.text   = c.whatsAppNumber    != '_' ? c.whatsAppNumber    : '';
+    whatsAppCountryCode             = c.countryCode != '_' ? c.countryCode : '+91';
+    buildingNameController.text     = c.buildingName     != '_' ? c.buildingName     : '';
+    buildingNumberController.text   = c.buildingNumber   != '_' ? c.buildingNumber   : '';
+    buildingLocationController.text = c.buildingLocation != '_' ? c.buildingLocation : '';
+    customerLocationCt.text         = c.location    != '_' ? c.location    : '';
+    streetNameController.text       = c.streetName  != '_' ? c.streetName  : '';
+    landmarkController.text         = c.landmark    != '_' ? c.landmark    : '';
+    floorController.text            = c.floor       != '_' ? c.floor       : '';
+    roomNumberController.text       = c.roomNumber  != '_' ? c.roomNumber  : '';
+    isSameAsMobileCA       =  c.isSameAsMobile ?? false;
+    notifyListeners();
+  }
+
   String VerificationId = "";
   String apiHeaderLock = "";
   String firbaseOtp = "";
@@ -503,6 +522,8 @@ class LoginProvider extends ChangeNotifier {
         );
         return false;
       }
+      final customerData = querySnapshot.docs.first.data();
+      final String countryCode = customerData['COUNTRY_CODE'] ?? '+91';
 
       if (isFixedNumber(phone)) {
         randomOtp = getFixedOtp(phone);
@@ -554,7 +575,7 @@ class LoginProvider extends ChangeNotifier {
       final response = await dio.post(
         "https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp",
         data: {
-          "mobileNumber": "+91$phone",
+          "mobileNumber": "$countryCode$phone",
           "projectName": "riviere",
           "otp": randomOtp,
         },
@@ -685,58 +706,6 @@ class LoginProvider extends ChangeNotifier {
     return await getOtpApi(phone, loginUserId, loginUserName, context,
         isResend: true);
   }
-
-  // Future<void> verifyApi(String pin, BuildContext context,String userId,String userName) async {
-  //   notifyListeners();
-  //   otpLoader = true;
-  //   MainProvider mainpro =
-  //   Provider.of<MainProvider>(context, listen: false);
-  //   try {
-  //     // LoginProvider loginProvider = LoginProvider();
-  //     // var phone = phonenum!.substring(3, 13);
-  //     var phone = loginPhone.trim();
-  //     if (pin == randomOtp) {
-  //       print("Expected OTP: $randomOtp");
-  //       userAuthorized(phone,context);
-  //       // callNextReplacement(WardHomeScreen(), context);
-  //
-  //       otpLoader = true;
-  //
-  //       notifyListeners();
-  //       callNext(BottomNavigationBarForLoginCustomer(userId: userId, userName: userName,), context);
-  //       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-  //         backgroundColor: MaterialColors.Colors.green,
-  //         content: Text("Login Success"),
-  //         duration: Duration(milliseconds: 3000),
-  //       ));
-  //     }
-  //     else {
-  //
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(
-  //           backgroundColor: MaterialColors.Colors.red,
-  //           content: Text("Invalid OTP. Please check your entered code"),
-  //         ),
-  //       );
-  //       otpverifycontroller.clear();
-  //     }
-  //     otpLoader = false;
-  //     notifyListeners();
-  //
-  //
-  //     if (kDebugMode) {
-  //       print("Login Success");
-  //     }
-  //   } catch (e) {
-  //     otpLoader = false;
-  //     notifyListeners();
-  //     const snackBar = SnackBar(
-  //       content: Text('Otp failed'),
-  //     );
-  //
-  //     ScaffoldMessenger.of(context).showSnackBar(snackBar);
-  //   }
-  // }
   Future<int> verifyOtp({
     required String hashedOtp,
     required String otp,
@@ -802,15 +771,6 @@ class LoginProvider extends ChangeNotifier {
             /// Success login
             userAuthorized(phone, context);
 
-            // notifyListeners();
-            //
-            // callNext(
-            //   BottomNavigationBarForLoginCustomer(
-            //     userId: userId,
-            //     userName: userName,
-            //   ),
-            //   context,
-            // );
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 backgroundColor: MaterialColors.Colors.green,
@@ -841,16 +801,6 @@ class LoginProvider extends ChangeNotifier {
 
           userAuthorized(phone, context);
 
-          // otpLoader = false;
-          // notifyListeners();
-          //
-          // callNext(
-          //   BottomNavigationBarForLoginCustomer(
-          //     userId: userId,
-          //     userName: userName,
-          //   ),
-          //   context,
-          // );
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -1052,76 +1002,6 @@ class LoginProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
-  //   if (phoneNumber == null || phoneNumber.isEmpty) {
-  //     throw Exception("Phone number is null or empty");
-  //   }
-  //   var querySnapshot = await db
-  //       .collection("CUSTOMERS")
-  //       .where("PHONE", isEqualTo: phoneNumber.toString())
-  //       .get();
-  //   // print(packageName.toString()+"jhfvnjksnjdf");
-  //
-  //   if (querySnapshot.docs.isNotEmpty) {
-  //     // startLoad();
-  //     final SharedPreferences pref = await SharedPreferences.getInstance();
-  //     await pref.setString("PHONE",phoneNumber);
-  //
-  //     print(phoneNumber.toString() + ' DIWOJDIOJD23');
-  //     for (var element in querySnapshot.docs) {
-  //       Map<dynamic, dynamic> map = element.data();
-  //       String name = map['NAME'].toString();
-  //       String id = element.id;
-  //       String phone = map['PHONE'].toString();
-  //       String type = map['LOGIN_USER_TYPE'].toString();
-  //
-  //       if (!kIsWeb) {
-  //         final provider = Provider.of<AuthProviderForSE>(context, listen: false);
-  //         if (provider.packageName.toString() == "com.spine.pest_control") {
-  //           print("khrfdkjeknj");
-  //           final SharedPreferences pref = await SharedPreferences.getInstance();
-  //           await pref.setString("PHONE", phoneNumber);
-  //           print(id + 'LSALDMLASD ' + type);
-  //           if (type == "CUSTOMER") {
-  //             MainProvider mainpro =
-  //             Provider.of<MainProvider>(context, listen: false);
-  //             print("asdfasdf");
-  //             print("asdfasdf2323");
-  //             // mainpro.getProductsAll(id);
-  //             // mainpro.getCategories(id);
-  //             // mainpro.setLastSaleNumber();
-  //             // mainpro.getSavedBillList(id);
-  //             callNextReplacement(
-  //               BottomNavigationBarForLoginCustomer(userId: id, userName: name,),
-  //               context,
-  //             );
-  //           }
-  //           else{}
-  //         }
-  //         else{}
-  //       }
-  //     }
-  //     // stopLoad();
-  //   } else {
-  //     // stopLoad();
-  //     SharedPreferences prefs =
-  //     await SharedPreferences.getInstance();
-  //     prefs.clear();
-  //     Navigator.of(context).pushAndRemoveUntil(
-  //         MaterialPageRoute(
-  //             builder: (context) =>
-  //             LoginScreen()),
-  //             (Route<dynamic> route) => false);
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(
-  //           content: Text("User Not Found!"),
-  //           duration: Duration(milliseconds: 3000),));
-  //     Loginphnnumber.clear();
-  //     otpverifycontroller.clear();
-  //
-  //   }
-  // }
-
   Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
     if (phoneNumber == null || phoneNumber.isEmpty) {
       throw Exception("Phone number is null or empty");
@@ -1255,6 +1135,7 @@ class LoginProvider extends ChangeNotifier {
   }
 
   logOutAlert(BuildContext context) {
+    CustomerProvider custPro = Provider.of<CustomerProvider>(context, listen: false);
     AlertDialog alert = AlertDialog(
       backgroundColor: Colors.white,
       scrollable: true,
@@ -1301,6 +1182,8 @@ class LoginProvider extends ChangeNotifier {
                       SharedPreferences prefs =
                           await SharedPreferences.getInstance();
                       clearLogin();
+                      custPro.otpControllerCA.clear();
+                      clearCARegistration(context);
                       prefs.clear();
                       pushAndRemoveUntil(Getotpscreen(), context);
 
@@ -1389,13 +1272,6 @@ class LoginProvider extends ChangeNotifier {
                 ),
                 context,
               );
-              //   (
-              //     // adminId: adminPhone,
-              //     adminName: adminName,
-              //     // adminPhone: loginNumber,
-              //   ),
-              //   context,
-              // );
             } catch (e) {
               debugPrint("Error in admin web flow: $e");
               ScaffoldMessenger.of(context).showSnackBar(
@@ -1440,7 +1316,7 @@ class LoginProvider extends ChangeNotifier {
       }
     } catch (e) {
       if (context.mounted) {
-        debugPrint("Error in userAuthorized: $e");
+        debugPrint("Error in userAuthorizedddddd: $e");
 
         String errorMessage = "Sorry, Some Error Occurred: $e";
 

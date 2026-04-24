@@ -223,7 +223,7 @@ class SubscriptionScreen extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       custPro.getAllRegions();
-                      callNext(RegistrationscreenForCA(), context);
+                      callNext(RegistrationscreenForCA(from: '',), context);
                     },
                       child: FittedBox(child: RoundedBlueButton( width: width, text: "Subscribe Now")));
                 }

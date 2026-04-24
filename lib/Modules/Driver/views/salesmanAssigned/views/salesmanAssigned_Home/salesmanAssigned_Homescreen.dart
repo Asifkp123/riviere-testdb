@@ -385,7 +385,7 @@ class SharedBuildingTile extends StatelessWidget {
                             ),
                             sizedBoxWT10,
                             Text(
-                              building.name,
+                              building.customerName,
                               style: const TextStyle(color: Colors.white, fontSize: 14),
                             ),
                           ],
@@ -497,14 +497,14 @@ class SharedFloorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpanded = provider.isFloorExpanded(building.key, floor.name);
+    final isExpanded = provider.isFloorExpanded(building.key, floor.customerName);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
       child: Column(
         children: [
           // Floor header (always visible)
           InkWell(
-            onTap: () => provider.toggleFloor(building.key, floor.name),
+            onTap: () => provider.toggleFloor(building.key, floor.customerName),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
@@ -526,7 +526,7 @@ class SharedFloorTile extends StatelessWidget {
                   const SizedBox(width: 10),
 
                   Text(
-                    'Floor: ${floor.name}',
+                    'Floor: ${floor.customerName}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: blue3F9D,

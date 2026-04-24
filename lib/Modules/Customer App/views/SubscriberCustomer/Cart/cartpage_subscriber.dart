@@ -560,7 +560,7 @@ class CartpageSubscriber extends StatelessWidget {
 
                             if (custId == null || custId.isEmpty) {
                               custPro.getAllRegions();
-                              callNext(RegistrationscreenForCA(), context);
+                              callNext(RegistrationscreenForCA(from: '',), context);
                             } else {
                               if (registerType == "TRUE") {
                                 custPro.addEnquiry(

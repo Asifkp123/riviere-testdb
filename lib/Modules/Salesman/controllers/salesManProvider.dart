@@ -6371,8 +6371,8 @@ class SalesManProvider extends ChangeNotifier {
                 // 1. Try customer-specific price (from agreement).
                 // 2. Fallback to originalPrice from agreement.
                 // 3. Final fallback to master regional price (currently in list).
-                final double effectivePrice = (product.price > 0)
-                    ? product.price
+                final double effectivePrice = (product.customerPrice > 0)
+                    ? product.customerPrice
                     : (product.originalPrice > 0
                         ? product.originalPrice
                         : petBottlesWithTissueList[index].price);
@@ -6402,8 +6402,8 @@ class SalesManProvider extends ChangeNotifier {
               // 1. Try customer-specific price (from agreement).
               // 2. Fallback to originalPrice from agreement.
               // 3. Final fallback to master regional price (currently in list).
-              final double effectivePrice = (product.price > 0)
-                  ? product.price
+              final double effectivePrice = (product.customerPrice > 0)
+                  ? product.customerPrice
                   : (product.originalPrice > 0
                       ? product.originalPrice
                       : petBottlesWithTissueList[index].price);
@@ -8916,12 +8916,12 @@ class SalesManProvider extends ChangeNotifier {
       'PRODUCT_ID': item.productId,
       'NAME': item.productName,
       'IMAGE_URL': item.productImage,
-      'PRICE': isReturn ? 0 : item.price,
+      'PRICE': isReturn ? 0 : item.customerPrice,
 
       'PRODUCT_VAT_AMOUNT_TOTAL': taxCategory == "INCLUDING"
-          ? (isReturn ? 0 : item.price) * item.salesCount
-          : ((isReturn ? 0 : item.price) * item.salesCount) * 1.05,
-      if (isReturn) 'ORIGINAL_PRICE': item.price,
+          ? (isReturn ? 0 : item.customerPrice) * item.salesCount
+          : ((isReturn ? 0 : item.customerPrice) * item.salesCount) * 1.05,
+      if (isReturn) 'ORIGINAL_PRICE': item.customerPrice,
       // 'QUANTITY': isCancel? item.quantity:item.salesCount,
       'QUANTITY': item.salesCount,
       'PLAN': item.plans,

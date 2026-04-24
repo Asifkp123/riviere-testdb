@@ -549,7 +549,7 @@ class FilterButtonsForWithUnderline extends StatelessWidget {
             children: items.map((item) {
               final bool isSelected = isStatusFilter
                   ? selectedIndex == items.indexOf(item)
-                  : selectedCity == item.name;
+                  : selectedCity == item.customerName;
 
               return GestureDetector(
                 onTap: () {
@@ -575,7 +575,7 @@ class FilterButtonsForWithUnderline extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Text(
-                              item.name ?? item.toString(),
+                              item.customerName ?? item.toString(),
                               style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
                                   fontSize: 15,
@@ -591,7 +591,7 @@ class FilterButtonsForWithUnderline extends StatelessWidget {
                     if (isSelected)
                       Container(
                         height: 2,
-                        width: (item.name ?? item.toString()).length * 10.0,
+                        width: (item.customerName ?? item.toString()).length * 10.0,
                         color: blue3F9D,
                       ),
                   ],

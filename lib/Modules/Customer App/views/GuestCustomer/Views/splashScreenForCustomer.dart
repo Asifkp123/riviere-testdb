@@ -48,7 +48,7 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
       if (!mounted) return;
 
       var customerId = prefs.getString("customerId");
-      var customerPhone = prefs.getString("customerPhone");
+      var customerPhone = prefs.getString("whatsAppNumber");
 
       custPro.getAllRegions();
 

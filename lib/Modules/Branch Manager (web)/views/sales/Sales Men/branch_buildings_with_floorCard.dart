@@ -161,7 +161,7 @@ class BuildingTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - ${building.name}",
+                          "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - ${building.customerName}",
                           style: const TextStyle(color: Colors.white, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
@@ -299,7 +299,7 @@ class FloorTile extends StatefulWidget {
 class _FloorTileState extends State<FloorTile> {
   @override
   Widget build(BuildContext context) {
-    final isExpanded = widget.provider.isFloorExpanded(  "${widget.building.buildingId}_${widget.building.buildingNumber}",widget.floor.name);
+    final isExpanded = widget.provider.isFloorExpanded(  "${widget.building.buildingId}_${widget.building.buildingNumber}",widget.floor.customerName);
 
     return Column(
       children: [
@@ -307,7 +307,7 @@ class _FloorTileState extends State<FloorTile> {
         InkWell(
           onTap: (){
             setState(() {
-              widget.provider.toggleFloor(  "${widget.building.buildingId}_${widget.building.buildingNumber}",widget.floor.name);
+              widget.provider.toggleFloor(  "${widget.building.buildingId}_${widget.building.buildingNumber}",widget.floor.customerName);
             });
           },
           child: Container(
@@ -329,7 +329,7 @@ class _FloorTileState extends State<FloorTile> {
                 const Icon(Icons.layers_outlined, color: blue3F9D),
                 const SizedBox(width: 10),
                 Text(
-                  'Floor: ${widget.floor.name}',
+                  'Floor: ${widget.floor.customerName}',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: blue3F9D,
