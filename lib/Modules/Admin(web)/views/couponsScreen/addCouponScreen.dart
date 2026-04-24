@@ -49,6 +49,7 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
             title: functionProvider.isCouponEditMode ? 'Edit Coupon' : 'Add Coupon',
             onBackPressed: () {
               functionProvider.clearCoupon();
+              functionProvider.clearSelectedCouponProducts();
               provider.backToPreviousScreen();
             },
             fontSize: 16,
@@ -248,6 +249,19 @@ class _AddCouponScreenState extends State<AddCouponScreen> {
                             ],
                           ),
                         ),
+                        sizedBoxWT15,
+
+
+                        SizedBox(
+                          width: 260,
+                          child:
+                          // addValue.productNameController.text.trim().isEmpty
+                          //     ? const SizedBox.shrink()
+                          //     :
+                          const CouponProductSection(),
+
+                        ),
+                        Spacer(),
                       ],
                     ),
 
@@ -639,4 +653,359 @@ Widget buildTextField(
       ],
     ),
   );
+}
+
+
+
+class CouponProductSection extends StatelessWidget {
+  const CouponProductSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, provider, _) {
+        final selected = provider.selectedCouponProducts;
+
+        if (selected.isNotEmpty) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ...selected.map((product) => _SelectedProductTile(
+                product: product,
+                onRemove: () => provider.removeSelectedCouponProduct(
+                    product['PRODUCT_ID']),
+              )),
+
+              TextButton.icon(
+                onPressed: () => _showProductDialog(context, provider),
+                icon: const Icon(Icons.add, size: 16),
+                label: const Text('Add More Products',
+                    style: TextStyle(fontSize: 13)),
+              ),
+            ],
+          );
+        }
+
+        return SizedBox(
+          width: 270,
+          child: OutlinedButton.icon(
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              side: const BorderSide(color: Color(0xff5B5EFC)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8)),
+            ),
+            onPressed: () => _showProductDialog(context, provider),
+            icon: const Icon(Icons.add, color: Color(0xff5B5EFC)),
+            label: const Text(
+              'Add Product',
+              style: TextStyle(color: Color(0xff5B5EFC), fontSize: 14),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showProductDialog(BuildContext context, AdminProvider provider) {
+    provider.fetchCouponProducts();
+    showDialog(
+      context: context,
+      builder: (_) => const _CouponProductDialog(),
+    );
+  }
+}
+
+// ─── Selected Product Tile ───
+class _SelectedProductTile extends StatelessWidget {
+  final Map<String, dynamic> product;
+  final VoidCallback onRemove;
+
+  const _SelectedProductTile({required this.product, required this.onRemove});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 270,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xffF4F4F4),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product['NAME'] ?? '',
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  'AED ${product['PRICE']}',
+                  style:
+                  const TextStyle(fontSize: 12, color: Color(0xff545454)),
+                ),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: onRemove,
+            child: const Icon(Icons.close, size: 18, color: Colors.red),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CouponProductDialog extends StatefulWidget {
+  const _CouponProductDialog();
+
+  @override
+  State<_CouponProductDialog> createState() => _CouponProductDialogState();
+}
+
+class _CouponProductDialogState extends State<_CouponProductDialog> {
+  Map<String, dynamic>? _selectedProduct;
+  final TextEditingController _priceController = TextEditingController();
+
+  @override
+  void dispose() {
+    _priceController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, provider, _) {
+        final products = provider.couponProductsList;
+        final isLoading = provider.isLoadingCouponProducts;
+
+        // Category group
+        final Map<String, List<Map<String, dynamic>>> grouped = {};
+        for (final p in products) {
+          final cat = (p['PRODUCT_CATEGORY_NAME'] ?? 'Other').toString();
+          grouped.putIfAbsent(cat, () => []);
+          grouped[cat]!.add(p);
+        }
+
+        return Dialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          child: SizedBox(
+            width: 400,
+            height: 500,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Header ──
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      const Text(
+                        'Select Product',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: const Icon(Icons.close),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+
+                // ── Product List ──
+                Expanded(
+                  child: isLoading
+                      ? const Center(child: CircularProgressIndicator())
+                      : products.isEmpty
+                      ? const Center(child: Text('No products found'))
+                      : ListView(
+                    padding: const EdgeInsets.all(8),
+                    children: grouped.entries.map((entry) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Category Header
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 6, horizontal: 4),
+                            child: Text(
+                              entry.key,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xff545454),
+                              ),
+                            ),
+                          ),
+
+                          // Products
+                          ...entry.value.map((product) {
+                            final isSelected = _selectedProduct?['PRODUCT_ID'] ==
+                                product['PRODUCT_ID'];
+
+                            final alreadySelected = provider.selectedCouponProducts
+                                .any((p) => p['PRODUCT_ID'] == product['PRODUCT_ID']);
+
+                            return GestureDetector(
+                              onTap: alreadySelected
+                                  ? null
+                                  : () {
+                                setState(() {
+                                  _selectedProduct = product;
+                                  _priceController.clear();
+                                });
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: alreadySelected
+                                      ? const Color(0xffE8E8E8)
+                                      : isSelected
+                                      ? const Color(0xffE8EFFE)
+                                      : const Color(0xffF4F4F4),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: isSelected
+                                      ? Border.all(
+                                      color: const Color(0xff5B5EFC),
+                                      width: 1.5)
+                                      : null,
+                                ),
+                                child: Row(
+                                  children: [
+                                    // Product Image
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(6),
+                                      child: Image.network(
+                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${product['PRODUCT_IMAGE'] ?? ''}",
+                                        width: 40,
+                                        height: 40,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Container(
+                                          width: 40,
+                                          height: 40,
+                                          color: Colors.grey[200],
+                                          child: const Icon(Icons.image, size: 20),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+
+                                    // Product Name
+                                    Expanded(
+                                      child: Text(
+                                        product['PRODUCT_NAME'] ?? '',
+                                        style: TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w500,
+                                          color: alreadySelected
+                                              ? Colors.grey
+                                              : Colors.black,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+
+                                    if (alreadySelected)
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey[300],
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: const Text(
+                                          'Added',
+                                          style: TextStyle(
+                                              fontSize: 10, color: Colors.grey),
+                                        ),
+                                      )
+                                    else if (isSelected)
+                                      const Icon(
+                                        Icons.check_circle,
+                                        color: Color(0xff5B5EFC),
+                                        size: 18,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }),
+                        ],
+                      );
+                    }).toList(),
+                  ),
+                ),
+
+                if (_selectedProduct != null) ...[
+                  const Divider(height: 1),
+                  Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: const Color(0xffF4F4F4),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: TextField(
+                              controller: _priceController,
+                              keyboardType: TextInputType.number,
+                              decoration: const InputDecoration(
+                                hintText: 'Enter Price (AED)',
+                                border: OutlineInputBorder(
+                                    borderSide: BorderSide.none),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xff5B5EFC),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8)),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 12),
+                          ),
+                          onPressed: () {
+                            final price = double.tryParse(
+                                _priceController.text.trim()) ??
+                                0.0;
+                            if (price <= 0) return;
+                            provider.addSelectedCouponProduct(
+                                _selectedProduct!, price);
+                            Navigator.pop(context);
+                          },
+                          child: const Text(
+                            'OK',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

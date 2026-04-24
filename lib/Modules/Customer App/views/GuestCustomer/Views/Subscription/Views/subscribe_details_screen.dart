@@ -212,7 +212,7 @@ class SubscribeDetailsScreen extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () {
                         custPro.isFromToSubscribe = true;
-                        callNext(RegistrationscreenForCA(), context);
+                        callNext(RegistrationscreenForCA(from: '',), context);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xff2C3F9D),

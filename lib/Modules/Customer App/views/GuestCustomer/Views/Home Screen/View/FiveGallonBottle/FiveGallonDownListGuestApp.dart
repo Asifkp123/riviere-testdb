@@ -209,7 +209,7 @@ Widget GallonPageDownListWidget(BuildContext context) {
                               onPressed: () {
                                 // callNext(PaymentPageSubApp(), context);
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
+                                callNext(RegistrationscreenForCA(from: '',), context);
                               },
                               style: OutlinedButton.styleFrom(
                                 backgroundColor: Colors.white,

@@ -11,6 +11,7 @@ class CustomerScreenTabBar extends StatelessWidget {
   final int EnqiriesCount;
   final int SalesCount;
   final int Follow_UpCount;
+  final int CancelledCount; // New
   final String fromWhere; // 👈 new field
 
   const CustomerScreenTabBar({
@@ -21,6 +22,7 @@ class CustomerScreenTabBar extends StatelessWidget {
     required this.EnqiriesCount,
     required this.SalesCount,
     required this.Follow_UpCount,
+    required this.CancelledCount, // New
     required this.fromWhere, // 👈 new param
   });
 
@@ -52,6 +54,8 @@ class CustomerScreenTabBar extends StatelessWidget {
             _buildTab("Sales", SalesCount),
             sizedBoxWT10,
             _buildTab("Follow-Up", Follow_UpCount),
+            sizedBoxWT10,
+            _buildTab("Cancelled", CancelledCount),
             sizedBoxWT10,
           ],
         ),

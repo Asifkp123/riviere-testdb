@@ -1,0 +1,143 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class SubscribedCustomerModel {
+  final String customerName;
+  final String customerPhone;
+  final String whatsAppNumber;
+  final String countryCode;
+  final String customerId;
+  final String buildingName;
+  final String buildingNumber;
+  final String buildingLocation;
+  final String region;
+  final String location;
+  final String streetName;
+  final String mainRoad;
+  final String landmark;
+  final String route;
+  final String floor;
+  final String roomNumber;
+  final String nextServiceDate;
+  final String customerPrice;
+  final String serviceDay;
+  final List<dynamic> phoneNumbers;
+  final String customerImage;
+  final bool isSameAsMobile;
+
+  const SubscribedCustomerModel({
+    this.customerName = '_',
+    this.customerPhone = '_',
+    this.whatsAppNumber = '_',
+    this.countryCode = '_',
+    this.customerId = '_',
+    this.buildingName = '_',
+    this.buildingNumber = '_',
+    this.buildingLocation = '_',
+    this.region = '_',
+    this.location = '_',
+    this.streetName = '_',
+    this.mainRoad = '_',
+    this.landmark = '_',
+    this.route = '_',
+    this.floor = '_',
+    this.roomNumber = '_',
+    this.nextServiceDate = '-',
+    this.customerPrice = '_',
+    this.serviceDay = '_',
+    this.phoneNumbers = const [],
+    this.customerImage = '',
+    this.isSameAsMobile = false,
+  });
+
+  factory SubscribedCustomerModel.fromMap(Map<String, dynamic> map) {
+    // Compute next service date from LAST_SERVICE_DATE
+    String nextServiceDate = '-';
+    if (map['LAST_SERVICE_DATE'] != null) {
+      final DateTime lastService =
+      (map['LAST_SERVICE_DATE'] as Timestamp).toDate();
+      final DateTime next = lastService.add(const Duration(days: 7));
+      nextServiceDate =
+      '${next.day.toString().padLeft(2, '0')}/${next.month.toString().padLeft(2, '0')}/${next.year}';
+    }
+
+    return SubscribedCustomerModel(
+      customerName: map['CUSTOMER_NAME'] ?? '_',
+      customerPhone: map['CUSTOMER_PHONE'] ?? '_',
+      whatsAppNumber: map['WHATSAPP_NUMBER'] ?? '_',
+      countryCode: map['COUNTRY_CODE'] ?? '_',
+      customerId: map['CUSTOMER_ID'] ?? '_',
+      buildingName: map['BUILDING_NAME'] ?? '_',
+      buildingNumber: map['BUILDING_NUMBER'] ?? '_',
+      buildingLocation: map['BUILDING_LOCATION'] ?? '_',
+      region: map['REGION'] ?? '_',
+      location: map['LOCATION'] ?? '_',
+      streetName: map['STREET_NAME'] ?? '_',
+      mainRoad: map['MAIN_ROAD'] ?? '_',
+      landmark: map['LANDMARK'] ?? '_',
+      route: map['ROUTE_NUMBER'] ?? '_',
+      floor: map['FLOOR'] ?? '_',
+      roomNumber: map['ROOM_NUMBER'] ?? '_',
+      customerPrice: map['CUSTOMER_PRICE']?.toString() ?? '_',
+      serviceDay: map['DELIVERY_DAY'] is List
+          ? (map['DELIVERY_DAY'] as List).join(', ')
+          : (map['DELIVERY_DAY']?.toString() ?? '_'),
+      phoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ?? [],
+      customerImage: map['CUSTOMER_IMAGE'] ?? '',
+      nextServiceDate: nextServiceDate,
+      isSameAsMobile:  map['SAME_AS_MOBILE'] ?? '',
+    );
+  }
+
+  /// Returns an empty/default model (useful before data loads)
+  factory SubscribedCustomerModel.empty() => const SubscribedCustomerModel();
+
+  SubscribedCustomerModel copyWith({
+    String? name,
+    String? phone,
+    String? whatsApp,
+    String? countryCode,
+    String? customerId,
+    String? buildingName,
+    String? buildingNumber,
+    String? buildingLocation,
+    String? region,
+    String? location,
+    String? streetName,
+    String? mainRoad,
+    String? landmark,
+    String? route,
+    String? floor,
+    String? roomNumber,
+    String? nextServiceDate,
+    String? price,
+    String? serviceDay,
+    List<dynamic>? phoneNumbers,
+    String? photoUrl,
+    bool? isSameAsMobile,
+  }) {
+    return SubscribedCustomerModel(
+      customerName: name ?? this.customerName,
+      customerPhone: phone ?? this.customerPhone,
+      whatsAppNumber: whatsApp ?? this.whatsAppNumber,
+      countryCode: countryCode ?? this.countryCode,
+      customerId: customerId ?? this.customerId,
+      buildingName: buildingName ?? this.buildingName,
+      buildingNumber: buildingNumber ?? this.buildingNumber,
+      buildingLocation: buildingLocation ?? this.buildingLocation,
+      region: region ?? this.region,
+      location: location ?? this.location,
+      streetName: streetName ?? this.streetName,
+      mainRoad: mainRoad ?? this.mainRoad,
+      landmark: landmark ?? this.landmark,
+      route: route ?? this.route,
+      floor: floor ?? this.floor,
+      roomNumber: roomNumber ?? this.roomNumber,
+      nextServiceDate: nextServiceDate ?? this.nextServiceDate,
+      customerPrice: price ?? this.customerPrice,
+      serviceDay: serviceDay ?? this.serviceDay,
+      phoneNumbers: phoneNumbers ?? this.phoneNumbers,
+      customerImage: photoUrl ?? this.customerImage,
+      isSameAsMobile: isSameAsMobile ?? this.isSameAsMobile,
+    );
+  }
+}

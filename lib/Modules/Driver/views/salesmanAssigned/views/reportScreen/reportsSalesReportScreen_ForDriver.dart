@@ -544,7 +544,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: '${items.name}',
+                                                  text: '${items.customerName}',
                                                   fontSize: font11,
                                                 ),
                                                 Text_Widget(
