@@ -8126,12 +8126,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String docId = querySnapshot.docs.first.id;
 
         // Create a map of the updated fields, including the list of phone numbers
+        final phoneNumbers = customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] as List<dynamic>? ?? [];
         Map<String, dynamic> updatedFields = {
           "CUSTOMER_MESSAGE": messageController.text,
           "CUSTOMER_NAME": customerNameController.text,
-          "CUSTOMER_PHONE_NUMBERS":
-          customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] ??
-              [],
+          "CUSTOMER_PHONE_NUMBERS": phoneNumbers,
+          "CUSTOMER_PHONE": phoneNumbers.isNotEmpty ? phoneNumbers[0] : "", // Sync primary phone
           "WHATSAPP_NUMBER": whatsAppNumberController.text,
           "EMAIL_ID": emailController.text,
           "FLOOR": floorController.text,
