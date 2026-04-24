@@ -470,6 +470,16 @@ class _TotalSalesAmountForCashierState extends State<TotalSalesAmountForCashier>
       return (qty > 0 || amount > 0) && (unitPrice > 0 || amount > 0);
     }).toList();
 
+    // Arranging: "other" (no coupon) first, "coupondata" (with coupon) second
+    details.sort((a, b) {
+      bool aHasCoupon = a['couponName'] != null && a['couponName'].toString().trim().isNotEmpty;
+      bool bHasCoupon = b['couponName'] != null && b['couponName'].toString().trim().isNotEmpty;
+
+      if (!aHasCoupon && bHasCoupon) return -1; // 'other' comes before 'coupondata'
+      if (aHasCoupon && !bHasCoupon) return 1;  // 'coupondata' comes after 'other'
+      return 0; // maintain relative order otherwise
+    });
+
     return Container(
       width: double.infinity,
       color:
