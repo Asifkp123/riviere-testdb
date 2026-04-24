@@ -76,7 +76,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                 ),
                 sizedBoxHT25,
                 Text(
-                  'Register',
+                  from == 'profile'?'Edit Profile':'Register',
                   style: GoogleFonts.poppins(
                     fontSize: 24,
                     fontWeight: wt700,
@@ -84,7 +84,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 2),
-                Text(
+                if(from != 'profile')Text(
                   'Enter your details to proceed',
                   style: GoogleFonts.poppins(
                     fontSize: font14,
@@ -458,7 +458,7 @@ class RegistrationscreenForCA extends StatelessWidget {
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Column(
+              child: from != 'profile'?Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -536,6 +536,45 @@ class RegistrationscreenForCA extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 10),
+                ],
+              ):
+              Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  sizedBoxHT10,
+                  Consumer<LoginProvider>(
+                    builder: (context1, logPro, _) {
+                      return logPro.registerLoad
+                          ? const Center(
+                          child: CircularProgressIndicator(color: blue2C3F))
+                          : SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: () {
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: blue2C3F,
+                            foregroundColor: whiteFFFF,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: Text(
+                            'Edit',
+                            style: GoogleFonts.poppins(
+                              fontSize: font16,
+                              fontWeight: wt600,
+                              color: whiteFFFF,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  sizedBoxHT20,
                 ],
               ),
             ),
@@ -657,6 +696,7 @@ class _OutlinedDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
       // initialValue: value,
+      value: value,
       items: items,
       validator: validator,
       onChanged: onChanged,

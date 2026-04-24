@@ -10,6 +10,7 @@ class SubscribedCustomerModel {
   final String buildingNumber;
   final String buildingLocation;
   final String region;
+  final String regionId;
   final String location;
   final String streetName;
   final String mainRoad;
@@ -22,6 +23,7 @@ class SubscribedCustomerModel {
   final String serviceDay;
   final List<dynamic> phoneNumbers;
   final String customerImage;
+  final String referralCode;
   final bool isSameAsMobile;
 
   const SubscribedCustomerModel({
@@ -34,6 +36,7 @@ class SubscribedCustomerModel {
     this.buildingNumber = '_',
     this.buildingLocation = '_',
     this.region = '_',
+    this.regionId = '_',
     this.location = '_',
     this.streetName = '_',
     this.mainRoad = '_',
@@ -46,6 +49,7 @@ class SubscribedCustomerModel {
     this.serviceDay = '_',
     this.phoneNumbers = const [],
     this.customerImage = '',
+    this.referralCode = '',
     this.isSameAsMobile = false,
   });
 
@@ -70,6 +74,7 @@ class SubscribedCustomerModel {
       buildingNumber: map['BUILDING_NUMBER'] ?? '_',
       buildingLocation: map['BUILDING_LOCATION'] ?? '_',
       region: map['REGION'] ?? '_',
+      regionId: map['REGION_ID'] ?? '_',
       location: map['LOCATION'] ?? '_',
       streetName: map['STREET_NAME'] ?? '_',
       mainRoad: map['MAIN_ROAD'] ?? '_',
@@ -83,6 +88,7 @@ class SubscribedCustomerModel {
           : (map['DELIVERY_DAY']?.toString() ?? '_'),
       phoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ?? [],
       customerImage: map['CUSTOMER_IMAGE'] ?? '',
+      referralCode: map['REFERRAL_CODE'] ?? '',
       nextServiceDate: nextServiceDate,
       isSameAsMobile:  map['SAME_AS_MOBILE'] ?? '',
     );
@@ -101,6 +107,7 @@ class SubscribedCustomerModel {
     String? buildingNumber,
     String? buildingLocation,
     String? region,
+    String? regionId,
     String? location,
     String? streetName,
     String? mainRoad,
@@ -113,6 +120,7 @@ class SubscribedCustomerModel {
     String? serviceDay,
     List<dynamic>? phoneNumbers,
     String? photoUrl,
+    String? referralCode,
     bool? isSameAsMobile,
   }) {
     return SubscribedCustomerModel(
@@ -125,6 +133,7 @@ class SubscribedCustomerModel {
       buildingNumber: buildingNumber ?? this.buildingNumber,
       buildingLocation: buildingLocation ?? this.buildingLocation,
       region: region ?? this.region,
+      regionId: regionId ?? this.regionId,
       location: location ?? this.location,
       streetName: streetName ?? this.streetName,
       mainRoad: mainRoad ?? this.mainRoad,
@@ -137,6 +146,7 @@ class SubscribedCustomerModel {
       serviceDay: serviceDay ?? this.serviceDay,
       phoneNumbers: phoneNumbers ?? this.phoneNumbers,
       customerImage: photoUrl ?? this.customerImage,
+      referralCode: referralCode ?? this.referralCode,
       isSameAsMobile: isSameAsMobile ?? this.isSameAsMobile,
     );
   }

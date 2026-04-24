@@ -143,9 +143,9 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     child: Consumer2<CustomerProvider,LoginProvider>(
                                       builder: (context3,custPro,logPro,_) {
                                         return InkWell(
-                                          onTap:  () {
-                                                  custPro.getAllRegions();
-                                                  logPro.fetchToEditCust(custPro.customer);
+                                          onTap:  () async {
+                                                   custPro.setSelectedRegion(custPro.customer.regionId);
+                                                  logPro.fetchToEditCustomer(custPro.customer);
                                                   callNext(RegistrationscreenForCA(from: 'profile',), context);
                                               },
                                           child: Container(
