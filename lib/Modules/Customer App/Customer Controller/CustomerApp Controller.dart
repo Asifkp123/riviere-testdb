@@ -34,6 +34,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart' as m;
 import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/cartModel.dart';
+import '../Models/customerModel.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/customerComplaintModel.dart';
 import '../Models/myOrdersModel.dart';
@@ -654,6 +655,8 @@ class CustomerProvider extends ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? regionId = prefs.getString("regionId");
 
+    print(regionId);
+    print('fhvggdasvgvghsgv');
     final query = await db
         .collection("COUPONS")
         .where("REGION_ID", isEqualTo: regionId)
@@ -1122,75 +1125,74 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  TextEditingController custNameController = TextEditingController();
-  TextEditingController custPhoneController = TextEditingController();
-  TextEditingController custWhatsAppController = TextEditingController();
-  TextEditingController custIDController = TextEditingController();
-  TextEditingController custBuildingNameController = TextEditingController();
-  TextEditingController custRegionNameController = TextEditingController();
-  TextEditingController custLocationController = TextEditingController();
-  TextEditingController custStreetNameController = TextEditingController();
-  TextEditingController custMainRoadController = TextEditingController();
-  TextEditingController custRegionController = TextEditingController();
-  TextEditingController custRouteController = TextEditingController();
-  TextEditingController custFloorController = TextEditingController();
-  TextEditingController custRoomNumController = TextEditingController();
-  TextEditingController custNextServiceDateController = TextEditingController();
-  TextEditingController custPriceController = TextEditingController();
-  TextEditingController custServiceDayController = TextEditingController();
+  // Future<void> fetchCustDetails(String custID) async {
+  //   try {
+  //     DocumentSnapshot doc = await db.collection("CUSTOMERS").doc(custID).get();
+  //     if (doc.exists) {
+  //       Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
+  //
+  //       custNameController.text = map["CUSTOMER_NAME"] ?? "_";
+  //       custPhoneController.text = map["CUSTOMER_PHONE"] ?? "_";
+  //       custCountryCodeController.text = map["COUNTRY_CODE"] ?? "_";
+  //       custWhatsAppController.text = map["WHATSAPP_NUMBER"] ?? "_";
+  //       custLandMarkController.text = map["LANDMARK"] ?? "_";
+  //       custLocationController.text = map["LOCATION"] ?? "_";
+  //       custStreetNameController.text = map["STREET_NAME"] ?? "_";
+  //       custMainRoadController.text = map["MAIN_ROAD"] ?? "_";
+  //       custRegionController.text = map["REGION"] ?? "_";
+  //       custRouteController.text = map["ROUTE_NUMBER"] ?? "_";
+  //       custFloorController.text = map["FLOOR"] ?? "_";
+  //       custRoomNumController.text = map["ROOM_NUMBER"] ?? "_";
+  //       custIDController.text = map["CUSTOMER_ID"] ?? "_";
+  //       custBuildingNameController.text = map["BUILDING_NAME"] ?? "_";
+  //       custBuildingNumberController.text = map["BUILDING_NUMBER"] ?? "_";
+  //       custBuildingLocationController.text = map["BUILDING_LOCATION"] ?? "_";
+  //       custRegionNameController.text = map["REGION"] ?? "_";
+  //       customerPhoneNumbers = map["CUSTOMER_PHONE_NUMBERS"] ?? [];
+  //       custPriceController.text =
+  //       map["CUSTOMER_PRICE"] != null
+  //           ? map["CUSTOMER_PRICE"].toString()
+  //           : "_";
+  //       custServiceDayController.text = (map["DELIVERY_DAY"] is List) ? (map["DELIVERY_DAY"] as List).join(', ') : (map["DELIVERY_DAY"]?.toString() ?? "_");
+  //
+  //       if (map["LAST_SERVICE_DATE"] != null) {
+  //         Timestamp lastServiceTimestamp = map["LAST_SERVICE_DATE"];
+  //         DateTime lastServiceDate = lastServiceTimestamp.toDate();
+  //
+  //         DateTime nextServiceDate =
+  //         lastServiceDate.add(const Duration(days: 7));
+  //
+  //         custNextServiceDateController.text =
+  //         "${nextServiceDate.day.toString().padLeft(2, '0')}/"
+  //             "${nextServiceDate.month.toString().padLeft(2, '0')}/"
+  //             "${nextServiceDate.year}";
+  //       } else {
+  //         custNextServiceDateController.text = "-";
+  //       }
+  //
+  //     } else {
+  //       debugPrint("Customer document not found!");
+  //     }
+  //   } catch (e) {
+  //     debugPrint("failed to fetch customer : $e");
+  //   }
+  //
+  //   notifyListeners();
+  // }
+  SubscribedCustomerModel _customer = SubscribedCustomerModel.empty();
+  SubscribedCustomerModel get customer => _customer;
 
   Future<void> fetchCustDetails(String custID) async {
     try {
-      DocumentSnapshot doc = await db.collection("CUSTOMERS").doc(custID).get();
+      final doc = await db.collection('CUSTOMERS').doc(custID).get();
       if (doc.exists) {
-        Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
-
-        custNameController.text = map["CUSTOMER_NAME"] ?? "";
-        custPhoneController.text = map["CUSTOMER_PHONE"] ?? "";
-
-        // List whatsappList = map["CUSTOMER_WHATSAPP_NUMBERS"] ?? [];
-        // custWhatsAppController.text =
-        //     whatsappList.isNotEmpty ? whatsappList[0] : "";
-
-        custWhatsAppController.text = map["WHATSAPP_NUMBER"] ?? "";
-        custLocationController.text = map["LOCATION"] ?? "";
-        custStreetNameController.text = map["STREET_NAME"] ?? "";
-        custMainRoadController.text = map["MAIN_ROAD"] ?? "";
-        custRegionController.text = map["REGION"] ?? "";
-        custRouteController.text = map["ROUTE_NUMBER"] ?? "";
-        custFloorController.text = map["FLOOR"] ?? "";
-        custRoomNumController.text = map["ROOM_NUMBER"] ?? "";
-        custIDController.text = map["CUSTOMER_ID"] ?? "";
-        custBuildingNameController.text = map["BUILDING_NAME"] ?? "";
-        custRegionNameController.text = map["REGION"] ?? "";
-        custPriceController.text =
-        map["CUSTOMER_PRICE"] != null
-            ? map["CUSTOMER_PRICE"].toString()
-            : "";
-        custServiceDayController.text = (map["DELIVERY_DAY"] is List) ? (map["DELIVERY_DAY"] as List).join(', ') : (map["DELIVERY_DAY"]?.toString() ?? "");
-
-        if (map["LAST_SERVICE_DATE"] != null) {
-          Timestamp lastServiceTimestamp = map["LAST_SERVICE_DATE"];
-          DateTime lastServiceDate = lastServiceTimestamp.toDate();
-
-          DateTime nextServiceDate =
-          lastServiceDate.add(const Duration(days: 7));
-
-          custNextServiceDateController.text =
-          "${nextServiceDate.day.toString().padLeft(2, '0')}/"
-              "${nextServiceDate.month.toString().padLeft(2, '0')}/"
-              "${nextServiceDate.year}";
-        } else {
-          custNextServiceDateController.text = "";
-        }
-
+        _customer = SubscribedCustomerModel.fromMap(doc.data() as Map<String, dynamic>);
       } else {
-        debugPrint("Customer document not found!");
+        debugPrint('Customer document not found!');
       }
     } catch (e) {
-      debugPrint("failed to fetch customer : $e");
+      debugPrint('Failed to fetch customer: $e');
     }
-
     notifyListeners();
   }
 

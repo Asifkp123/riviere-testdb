@@ -94,7 +94,7 @@ Widget LastList() {
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(),
+                                callNext(RegistrationscreenForCA(from: '',),
                                     context);
                                 return;
                               }

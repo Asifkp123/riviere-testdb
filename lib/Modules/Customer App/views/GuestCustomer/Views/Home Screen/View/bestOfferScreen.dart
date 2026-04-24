@@ -57,7 +57,7 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                   String? custId = prefs.getString("customerId");
                   if (custId == null || custId.isEmpty) {
                     subValue.getAllRegions();
-                    callNext(RegistrationscreenForCA(), context);
+                    callNext(RegistrationscreenForCA(from: '',), context);
                   } else{
                     await subValue.addToCart(
                       productId: couponData.couponId,
@@ -454,7 +454,7 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                     if (custId == null || custId.isEmpty) {
                                       custPro.getAllRegions();
                                       callNext(
-                                          RegistrationscreenForCA(), context);
+                                          RegistrationscreenForCA(from: '',), context);
                                     } else {
                                       if (registerType == "TRUE") {
                                         custPro.addEnquiry(
@@ -1134,7 +1134,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
+                                callNext(RegistrationscreenForCA(from: '',), context);
                                 return;
                               } else {
                                 await custPro.addToCart(
@@ -1232,7 +1232,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
+                                callNext(RegistrationscreenForCA(from: '',), context);
                               } else {
                                 if (registerType == "TRUE") {
                                   custPro.addEnquiry(
@@ -1878,7 +1878,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                               //   });
                               // }
                               subValue.getAllRegions();
-                              callNext(RegistrationscreenForCA(), context);
+                              callNext(RegistrationscreenForCA(from: '',), context);
                             },
                             child: Container(
                               height: height / 14,
@@ -1945,7 +1945,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
+                                callNext(RegistrationscreenForCA(from: '',), context);
                               } else {
                                 if (registerType == "TRUE") {
                                   custPro.addEnquiry(
@@ -2607,7 +2607,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
+                                callNext(RegistrationscreenForCA(from: '',), context);
                                 return;
                               } else {
                                 await custPro.addToCart(
@@ -2681,7 +2681,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
+                                callNext(RegistrationscreenForCA(from: '',), context);
                               } else {
                                 if (registerType == "TRUE") {
                                   custPro.addEnquiry(

@@ -1384,7 +1384,7 @@ class ServiceAgreementsPdfExportInDbforSE {
         tableData.add([
           item.productName,
           item.plans,
-          item.price,
+          item.customerPrice,
           item.quantity.toString(),
           item.amount.toString(),
         ]);
@@ -1742,9 +1742,9 @@ class ServiceAgreementsPdfExportInDbforSE {
       tableData.add([
         item.productName,
         item.productCategory=="Accessories"? item.plans:"Sale",
-        item.price.toStringAsFixed(2),
+        item.customerPrice.toStringAsFixed(2),
         item.quantity.toString(),
-        (item.price * item.quantity).toStringAsFixed(2)
+        (item.customerPrice * item.quantity).toStringAsFixed(2)
       ]);
     }
 
@@ -2050,9 +2050,9 @@ class ServiceAgreementsPdfExportInDbforSE {
       tableData.add([
         item.productName,
         item.productCategory=="Accessories"? item.plans:"Sale",
-        item.price.toStringAsFixed(2),
+        item.customerPrice.toStringAsFixed(2),
         item.quantityController.toString(),
-        (item.price * item.quantity).toStringAsFixed(2)
+        (item.customerPrice * item.quantity).toStringAsFixed(2)
       ]);
     }
 
