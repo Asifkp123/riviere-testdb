@@ -660,7 +660,7 @@ class SalesManProvider extends ChangeNotifier {
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
 
       'CREATED_AT': FieldValue.serverTimestamp(),
-      // 'CALL_TYPE': "CANCELLED_ORDER",
+      'CALL_TYPE': "CANCELLED_ORDER",
     };
 
     final smData = await fetchSMSharedPrefs();

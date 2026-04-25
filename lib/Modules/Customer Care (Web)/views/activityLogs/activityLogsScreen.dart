@@ -24,6 +24,7 @@ import 'activityLogsPhoneOrder.dart';
 import 'activityLogsProductReturn.dart';
 import 'activityLogsServiceRequestsScreen.dart';
 import 'activyLogsTicketRised.dart';
+import 'activityLogsCancelledOrderScreen.dart';
 
 class Activitylogsscreen extends StatefulWidget {
   const Activitylogsscreen({super.key});
@@ -567,8 +568,9 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
                   TabContent(tabName: "On vacation"), // Index 3
                   TabContent(tabName: "Return Product"), // Index 4
                   TabContent(tabName: "Other"), // Index 5
-                  TabContent(tabName: "New Connection"), // Index 6
-                  TabContent(tabName: "Service Request"), // Index 7
+                  TabContent(tabName: "New Connection"), // Index 7
+                  TabContent(tabName: "Service Request"), // Index 8
+                  TabContent(tabName: "Cancelled Orders"), // Index 9
                 ]),
               ),
             ],
@@ -667,6 +669,8 @@ class TabContent extends StatelessWidget {
         return ActivityLogsNewConnectionScreen();
       case "Return Product":
         return ActivityLogsProductReturn();
+      case "Cancelled Orders":
+        return ActivityLogsCancelledOrderScreen();
       default:
         print("No matching tab for: $tabName");
         return SizedBox();

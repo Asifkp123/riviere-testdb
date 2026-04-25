@@ -309,7 +309,7 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                                   image: NetworkImage(
                                                       item.couponImage,
                                                       scale: 2),
-                                                  fit: BoxFit.fitHeight,
+                                                  fit: BoxFit.cover,
                                                 ),
                                               ),
                                             ),
@@ -328,6 +328,17 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                                                   style: const TextStyle(
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w700,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  item.description,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: const TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.w500,
                                                     color: Colors.black,
                                                   ),
                                                 ),
@@ -600,50 +611,50 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(height: 5),
-                                Text(
-                                  "Buy 56 Bottle ${accessoryData.offerPrice} AED",
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Container(
-                                  height: height / 20,
-                                  width: width / 4,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFF8E1),
-                                    borderRadius: BorderRadius.circular(26),
-                                  ),
-                                  child: const Center(
-                                    child: Text(
-                                      "Add-One",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w400,
-                                        color: Color(0xFFD64700),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  "8 FIVE GALLON +",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const Text(
-                                  "DISPENSER FREE",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
+                                // Text(
+                                //   "Buy 56 Bottle ${accessoryData.offerPrice} AED",
+                                //   style: const TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
+                                // const SizedBox(height: 10),
+                                // Container(
+                                //   height: height / 20,
+                                //   width: width / 4,
+                                //   decoration: BoxDecoration(
+                                //     color: const Color(0xFFFFF8E1),
+                                //     borderRadius: BorderRadius.circular(26),
+                                //   ),
+                                //   child: const Center(
+                                //     child: Text(
+                                //       "Add-One",
+                                //       style: TextStyle(
+                                //         fontSize: 12,
+                                //         fontWeight: FontWeight.w400,
+                                //         color: Color(0xFFD64700),
+                                //       ),
+                                //     ),
+                                //   ),
+                                // ),
+                                // const SizedBox(height: 10),
+                                // const Text(
+                                //   "8 FIVE GALLON +",
+                                //   style: TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
+                                // const Text(
+                                //   "DISPENSER FREE",
+                                //   style: TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
                               ],
                             ),
                             sizedBoxWT20,
@@ -875,60 +886,73 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                                           CrossAxisAlignment
                                                               .start,
                                                       children: [
-                                                        Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .end,
-                                                          children: [
-                                                            Container(
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .symmetric(
-                                                                      horizontal:
-                                                                          12),
-                                                              height: 30,
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: const Color(
-                                                                    0xFFFFF8E1),
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            26),
-                                                              ),
-                                                              child:
-                                                                  const Center(
-                                                                child: Text(
-                                                                  "10 Gallon Free",
-                                                                  style:
-                                                                      TextStyle(
-                                                                    fontSize:
-                                                                        12,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                    color: Color(
-                                                                        0xFFD64700),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                        const Text_Widget(
+                                                        // Row(
+                                                        //   mainAxisAlignment:
+                                                        //       MainAxisAlignment
+                                                        //           .end,
+                                                        //   children: [
+                                                        //     Container(
+                                                        //       padding:
+                                                        //           const EdgeInsets
+                                                        //               .symmetric(
+                                                        //               horizontal:
+                                                        //                   12),
+                                                        //       height: 30,
+                                                        //       decoration:
+                                                        //           BoxDecoration(
+                                                        //         color: const Color(
+                                                        //             0xFFFFF8E1),
+                                                        //         borderRadius:
+                                                        //             BorderRadius
+                                                        //                 .circular(
+                                                        //                     26),
+                                                        //       ),
+                                                        //       child:
+                                                        //           const Center(
+                                                        //         child: Text(
+                                                        //           "10 Gallon Free",
+                                                        //           style:
+                                                        //               TextStyle(
+                                                        //             fontSize:
+                                                        //                 12,
+                                                        //             fontWeight:
+                                                        //                 FontWeight
+                                                        //                     .w400,
+                                                        //             color: Color(
+                                                        //                 0xFFD64700),
+                                                        //           ),
+                                                        //         ),
+                                                        //       ),
+                                                        //     ),
+                                                        //   ],
+                                                        // ),
+                                                        // const Text_Widget(
+                                                        //   text:
+                                                        //       "28 bottle + Cooler",
+                                                        //   fontSize: 13,
+                                                        //   fontweight:
+                                                        //       FontWeight.w600,
+                                                        //   color: black1111,
+                                                        //   textOverflow:
+                                                        //       TextOverflow
+                                                        //           .ellipsis,
+                                                        // ),
+                                                        sizedBoxHT25,
+                                                        Text_Widget(
                                                           text:
-                                                              "28 bottle + Cooler",
-                                                          fontSize: 13,
+                                                              item.productName,
+                                                          fontSize:
+                                                              width / 34.45,
                                                           fontweight:
-                                                              FontWeight.w600,
-                                                          color: black1111,
+                                                              FontWeight.w500,
+                                                          color: Colors.black,
                                                           textOverflow:
                                                               TextOverflow
                                                                   .ellipsis,
                                                         ),
                                                         Text_Widget(
                                                           text:
-                                                              item.productName,
+                                                              item.productDescription,
                                                           fontSize:
                                                               width / 34.45,
                                                           fontweight:
@@ -1344,51 +1368,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                     color: Colors.black,
                                   ),
                                 ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  "Buy 56 Bottle ${petBottleData.offerPrice} AED",
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
                                 const SizedBox(height: 10),
-                                Container(
-                                  height: height / 20,
-                                  width: width / 4,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFF8E1),
-                                    borderRadius: BorderRadius.circular(26),
-                                  ),
-                                  child: const Center(
-                                    child: Text(
-                                      "Add-One",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w400,
-                                        color: Color(0xFFD64700),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  "8 FIVE GALLON +",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const Text(
-                                  "DISPENSER FREE",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
                               ],
                             ),
                             sizedBoxWT20,
@@ -1620,52 +1600,65 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                                           CrossAxisAlignment
                                                               .start,
                                                       children: [
-                                                        Row(
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .end,
-                                                          children: [
-                                                            Container(
-                                                              padding:
-                                                                  const EdgeInsets
-                                                                      .symmetric(
-                                                                      horizontal:
-                                                                          12),
-                                                              height: 30,
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: const Color(
-                                                                    0xFFFFF8E1),
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            26),
-                                                              ),
-                                                              child:
-                                                                  const Center(
-                                                                child: Text(
-                                                                  "10 Gallon Free",
-                                                                  style:
-                                                                      TextStyle(
-                                                                    fontSize:
-                                                                        12,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w400,
-                                                                    color: Color(
-                                                                        0xFFD64700),
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                        const Text_Widget(
+                                                        // Row(
+                                                        //   mainAxisAlignment:
+                                                        //       MainAxisAlignment
+                                                        //           .end,
+                                                        //   children: [
+                                                        //     Container(
+                                                        //       padding:
+                                                        //           const EdgeInsets
+                                                        //               .symmetric(
+                                                        //               horizontal:
+                                                        //                   12),
+                                                        //       height: 30,
+                                                        //       decoration:
+                                                        //           BoxDecoration(
+                                                        //         color: const Color(
+                                                        //             0xFFFFF8E1),
+                                                        //         borderRadius:
+                                                        //             BorderRadius
+                                                        //                 .circular(
+                                                        //                     26),
+                                                        //       ),
+                                                        //       child:
+                                                        //           const Center(
+                                                        //         child: Text(
+                                                        //           "10 Gallon Free",
+                                                        //           style:
+                                                        //               TextStyle(
+                                                        //             fontSize:
+                                                        //                 12,
+                                                        //             fontWeight:
+                                                        //                 FontWeight
+                                                        //                     .w400,
+                                                        //             color: Color(
+                                                        //                 0xFFD64700),
+                                                        //           ),
+                                                        //         ),
+                                                        //       ),
+                                                        //     ),
+                                                        //   ],
+                                                        // ),
+                                                        // const Text_Widget(
+                                                        //   text:
+                                                        //       "28 bottle + Cooler",
+                                                        //   fontSize: 13,
+                                                        //   fontweight:
+                                                        //       FontWeight.w600,
+                                                        //   color: black1111,
+                                                        //   textOverflow:
+                                                        //       TextOverflow
+                                                        //           .ellipsis,
+                                                        // ),
+                                                        sizedBoxHT20,
+                                                        Text_Widget(
                                                           text:
-                                                              "28 bottle + Cooler",
-                                                          fontSize: 13,
+                                                              item.productName,
+                                                          fontSize:
+                                                              width / 34.45,
                                                           fontweight:
-                                                              FontWeight.w600,
+                                                              FontWeight.w500,
                                                           color: black1111,
                                                           textOverflow:
                                                               TextOverflow
@@ -1673,13 +1666,12 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                                         ),
                                                         Text_Widget(
                                                           text:
-                                                              item.productName,
+                                                              item.productDescription,
                                                           fontSize:
                                                               width / 34.45,
                                                           fontweight:
                                                               FontWeight.w400,
-                                                          color: const Color(
-                                                              0xff1C526A),
+                                                          color: black1111,
                                                           textOverflow:
                                                               TextOverflow
                                                                   .ellipsis,

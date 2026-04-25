@@ -173,6 +173,16 @@ Widget LastList() {
                               overflow: TextOverflow.ellipsis,
                             ),
                             SizedBox(height: width * 0.01),
+                            Text(
+                              item.productDescription,
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 28.34,
+                                fontWeight: wt400,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(height: width * 0.01),
                             // Price Row with dirham icon
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.center,

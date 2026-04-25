@@ -34,6 +34,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart' as m;
 import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/cartModel.dart';
+import '../Models/subScribedCustomerRegion.dart';
 import '../Models/subscribedCustomerModel.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/customerComplaintModel.dart';
@@ -750,13 +751,20 @@ class CustomerProvider extends ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? region = prefs.getString("region");
 
+      const List<String> excludedProducts = [
+        "Coupon cooler",
+        "Serviced Hot and Cool Dispenser",
+        "Damaged Hot and Cool Dispenser",
+      ];
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
           whereIn: {"Accessories", "Pet Bottles"}).get();
 
       for (var document in snapshot.docs) {
         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+        String productName = map['PRODUCT_NAME'] ?? '';
 
+        if (excludedProducts.contains(productName)) continue;
         double price = 0;
         double offerPrice = 0;
 
@@ -780,12 +788,12 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
@@ -807,13 +815,18 @@ class CustomerProvider extends ChangeNotifier {
   bool productAccessoriesLoader = false;
 
   Future<void> fetchAccessories() async {
-
     try {
       productAccessoriesList.clear();
       productAccessoriesLoader = true;
       notifyListeners();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? region = prefs.getString("region");
+
+      const List<String> excludedProducts = [
+        "Coupon cooler",
+        "Serviced Hot and Cool Dispenser",
+        "Damaged Hot and Cool Dispenser",
+      ];
 
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
@@ -823,9 +836,12 @@ class CustomerProvider extends ChangeNotifier {
       for (var document in snapshot.docs) {
         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
 
+        String productName = map['PRODUCT_NAME'] ?? '';
+
+        if (excludedProducts.contains(productName)) continue;
+
         double price = 0;
         double offerPrice = 0;
-
         Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
         Map<String, dynamic>? regionMap = productPrice?[region];
 
@@ -867,7 +883,6 @@ class CustomerProvider extends ChangeNotifier {
     productAccessoriesLoader = false;
     notifyListeners();
   }
-
   List<MergedProductModel> similarAccessoriesList = [];
 
   bool similarAccessoriesLoader = false;
@@ -883,6 +898,12 @@ class CustomerProvider extends ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? region = prefs.getString("region");
 
+      const List<String> excludedProducts = [
+        "Coupon cooler",
+        "Serviced Hot and Cool Dispenser",
+        "Damaged Hot and Cool Dispenser",
+      ];
+
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Accessories")
@@ -894,6 +915,9 @@ class CustomerProvider extends ChangeNotifier {
 
         double price = 0;
         double offerPrice = 0;
+        String productName = map['PRODUCT_NAME'] ?? '';
+
+        if (excludedProducts.contains(productName)) continue;
 
         Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
         Map<String, dynamic>? regionMap = productPrice?[region];
@@ -1071,7 +1095,7 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<RegionModel> regionModelList = [];
+  List<SubscribedCustomerRegion> regionModelList = [];
 
   bool isLoadingRegions = false;
 
@@ -1095,9 +1119,10 @@ class CustomerProvider extends ChangeNotifier {
           final reg = element.data() as Map<String, dynamic>;
 
           regionModelList.add(
-            RegionModel(
+            SubscribedCustomerRegion(
               element.id,
               reg["REGION_NAME"]?.toString() ?? "",
+              reg["ARABIC_REGION_NAME"]?.toString() ?? "",
               false,
             ),
           );
