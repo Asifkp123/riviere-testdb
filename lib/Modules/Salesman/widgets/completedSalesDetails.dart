@@ -1283,7 +1283,7 @@ class _CompletedSalesDetailsScreenState
                                                       .spaceBetween,
                                               children: [
                                                 Text_Widget(
-                                                  text: '${item.customerName}',
+                                                  text: '${item.name}',
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(

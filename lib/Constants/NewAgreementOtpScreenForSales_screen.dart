@@ -255,7 +255,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             // Fetch standalone cooler price from DB for the specific region
                             double dbCoolerPrice = 0.0;
                             bool foundCoolerPackage = customerDetailsModel.coupons?.values.any((v) {
-                              final nameLower = v.customerName.toLowerCase();
+                              final nameLower = v.name.toLowerCase();
                               return v.couponId == "1774249286458" || 
                                   (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
                             }) ?? false;

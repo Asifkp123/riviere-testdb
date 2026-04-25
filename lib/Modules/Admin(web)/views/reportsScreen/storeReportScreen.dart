@@ -2750,7 +2750,7 @@ class StoreReportScreen extends StatelessWidget {
               value: unit.id,
               child: Padding(
                 padding: const EdgeInsets.only(left: 12),
-                child: Text(unit.customerName),
+                child: Text(unit.name),
               ),
             );
           }).toList(),
@@ -2822,7 +2822,7 @@ class StoreReportScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.only(left: 12),
                         child: Text(
-                          unit.customerName,
+                          unit.name,
                           style: TextStyle(
                             color: Colors.black,
                             fontSize: 14,

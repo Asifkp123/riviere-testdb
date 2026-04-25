@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SubscribedCustomerModel {
-  final String customerName;
+  final String name;
   final String customerPhone;
   final String whatsAppNumber;
   final String countryCode;
@@ -27,7 +27,7 @@ class SubscribedCustomerModel {
   final bool isSameAsMobile;
 
   const SubscribedCustomerModel({
-    this.customerName = '_',
+    this.name = '_',
     this.customerPhone = '_',
     this.whatsAppNumber = '_',
     this.countryCode = '_',
@@ -65,7 +65,7 @@ class SubscribedCustomerModel {
     }
 
     return SubscribedCustomerModel(
-      customerName: map['CUSTOMER_NAME'] ?? '_',
+      name: map['CUSTOMER_NAME'] ?? '_',
       customerPhone: map['CUSTOMER_PHONE'] ?? '_',
       whatsAppNumber: map['WHATSAPP_NUMBER'] ?? '_',
       countryCode: map['COUNTRY_CODE'] ?? '_',
@@ -124,7 +124,7 @@ class SubscribedCustomerModel {
     bool? isSameAsMobile,
   }) {
     return SubscribedCustomerModel(
-      customerName: name ?? this.customerName,
+      name: name ?? this.name,
       customerPhone: phone ?? this.customerPhone,
       whatsAppNumber: whatsApp ?? this.whatsAppNumber,
       countryCode: countryCode ?? this.countryCode,

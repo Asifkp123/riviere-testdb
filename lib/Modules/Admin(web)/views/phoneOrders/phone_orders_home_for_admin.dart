@@ -367,7 +367,7 @@ class OrderCard extends StatelessWidget {
                       height: 24,
                     ),
                     sizedBoxWT8,
-                    Text(order.customerName,
+                    Text(order.name,
                         style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,

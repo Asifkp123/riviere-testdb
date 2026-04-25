@@ -162,7 +162,7 @@ class BuildingTile extends StatelessWidget {
                       children: [
                         Text(
                           // "${building.routeNumber} ${building.section.replaceFirst('Section ', '')} - "+building.name,
-                          "${building.buildingNumber} ${building.section.replaceFirst('Section ', '')} - ${building.customerName}",
+                          "${building.buildingNumber} ${building.section.replaceFirst('Section ', '')} - ${building.name}",
                           style: const TextStyle(color: Colors.white, fontSize: 14),
                         ),
                         const SizedBox(height: 10),
@@ -324,7 +324,7 @@ class FloorTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final isExpanded = provider.isFloorExpanded(
       "${building.buildingId}_${building.buildingNumber}",
-      floor.customerName,
+      floor.name,
     );    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
       child: Column(
@@ -333,7 +333,7 @@ class FloorTile extends StatelessWidget {
           InkWell(
             onTap: () => provider.toggleFloor(
     "${building.buildingId}_${building.buildingNumber}",
-      floor.customerName,
+      floor.name,
     ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -356,7 +356,7 @@ class FloorTile extends StatelessWidget {
                   const SizedBox(width: 10),
 
                   Text(
-                    'Floor: ${floor.customerName}',
+                    'Floor: ${floor.name}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: blue3F9D,

@@ -12759,7 +12759,7 @@ class ServiceAgreementsPdfExportInDb {
     for (var coupon in summaryData.couponDataList.values) {
       total += calculateNetAmount(coupon.customerPrice, coupon.qty);
       print(
-          "Added coupon sale to total: ${coupon.customerName}, price: ${coupon.customerPrice}, qty: ${coupon.qty}");
+          "Added coupon sale to total: ${coupon.name}, price: ${coupon.customerPrice}, qty: ${coupon.qty}");
     }
     if (summaryData.fiveGallonBottle.facility != 0 &&
         summaryData.agreementType == "LOST") {

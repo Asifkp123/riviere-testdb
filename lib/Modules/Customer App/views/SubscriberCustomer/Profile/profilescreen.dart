@@ -206,7 +206,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
-                                            text:  val.customer.customerName,
+                                            text:  val.customer.name,
                                             fontSize: 20,
                                             fontweight: FontWeight.w600,
                                             color: black1111,

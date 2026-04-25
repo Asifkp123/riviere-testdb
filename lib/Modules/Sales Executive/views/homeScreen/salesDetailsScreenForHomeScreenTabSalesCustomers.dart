@@ -1381,7 +1381,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                   (key, value) {
                                                             items.add({
                                                               'name':
-                                                                  value.customerName,
+                                                                  value.name,
                                                               'type': 'Sale',
                                                               'quantity': 1,
                                                               'rate': value
@@ -1714,7 +1714,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                           .forEach(
                                                               (key, value) {
                                                         items.add({
-                                                          'name': value.customerName,
+                                                          'name': value.name,
                                                           'type': 'Sale',
                                                           'quantity': 1,
                                                           'rate': value.customerPrice
@@ -2187,7 +2187,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                           children: [
                                             Expanded(
                                               child: Text_Widget(
-                                                text: "${item.customerName ?? ''}",
+                                                text: "${item.name ?? ''}",
                                                 fontSize: font14,
                                               ),
                                             ),
@@ -2493,7 +2493,7 @@ int totalFacilityBottles=0;
       // --- Coupons processing (Added) ---
       double dbCoolerPrice = 0.0;
       bool foundCoolerPackage = widget.customerData.coupons.values.any((v) {
-        final nameLower = v.customerName.toLowerCase();
+        final nameLower = v.name.toLowerCase();
         return v.couponId == "1774249286458" || 
             (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
       });
@@ -2518,7 +2518,7 @@ int totalFacilityBottles=0;
       }
 
       widget.customerData.coupons.forEach((key, value) {
-        final nameLower = value.customerName.toLowerCase();
+        final nameLower = value.name.toLowerCase();
         final isCoolerCoupon = value.couponId == "1774249286458" || 
             (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
         
@@ -2540,7 +2540,7 @@ int totalFacilityBottles=0;
           }
         } else {
           items.add({
-            'name': value.customerName,
+            'name': value.name,
             'type': 'Purchase',
             'rate': rateValue.toString(),
             'quantity': qty,
@@ -2717,7 +2717,7 @@ int totalFacilityBottles=0;
       // --- Coupons processing (Added) ---
       double dbCoolerPriceView = 0.0;
       bool foundCoolerPackageView = widget.customerData.coupons.values.any((v) {
-        final nameLower = v.customerName.toLowerCase();
+        final nameLower = v.name.toLowerCase();
         return v.couponId == "1774249286458" || 
             (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
       });
@@ -2742,7 +2742,7 @@ int totalFacilityBottles=0;
       }
 
       widget.customerData.coupons.forEach((key, value) {
-        final nameLower = value.customerName.toLowerCase();
+        final nameLower = value.name.toLowerCase();
         final isCoolerCoupon = value.couponId == "1774249286458" || 
             (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
         
@@ -2764,7 +2764,7 @@ int totalFacilityBottles=0;
           }
         } else {
           items.add({
-            'name': value.customerName,
+            'name': value.name,
             'type': 'Purchase',
             'rate': rateValue.toString(),
             'quantity': qty,

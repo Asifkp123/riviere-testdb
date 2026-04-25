@@ -952,7 +952,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text_Widget(
-                                            text: '${items.customerName}',
+                                            text: '${items.name}',
                                             fontSize: font11,
                                           ),
                                           Text_Widget(
