@@ -682,7 +682,7 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                   3.5), // Customer Message
                                               5: FixedColumnWidth(width /
                                                   3.5), // Customer Message
-                                                  6: FixedColumnWidth(width / 5),
+                                              6: FixedColumnWidth(width / 5),
                                             },
                                             children: List.generate(
                                                 tValue.activityLogsList.length,
@@ -733,55 +733,88 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                                           "N/A",
                                                       width,
                                                       height),
-                                                 TableCell(
-  child: Container(
-    alignment: Alignment.centerLeft,
-    height: height / 15,
-    child: SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Status Badge
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8), // ✅ fixed width-ന് പകരം padding
-            height: height / 26,
-            decoration: BoxDecoration(
-              color: activity.otherCallStatus.trim().toLowerCase() == "completed"
-                  ? webFC7
-                  : webBC8,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: Text_Widget(
-                text: activity.otherCallStatus,
-                fontSize: width / 135,
-                color: Colors.black,
-                fontweight: FontWeight.w500,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          // Status Change Button
-          Consumer<ActivityLogsProvider>(
-            builder: (context, activityProvider, child) {
-              return GestureDetector(
-                onTap: () {},
-                child: activityProvider.buildStatusChangeDialog(
-                  activity.otherCallStatus,
-                  activity.id,
-                  activity.callType,
-                  context,
-                  activity,
-                ),
-              );
-            },
-          ),
-        ],
-      ),
-    ),
-  ),
-),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment:
+                                                          Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child:
+                                                          SingleChildScrollView(
+                                                        scrollDirection:
+                                                            Axis.horizontal,
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            // Status Badge
+                                                            Container(
+                                                              padding: const EdgeInsets
+                                                                  .symmetric(
+                                                                  horizontal:
+                                                                      8), // ✅ fixed width-ന് പകരം padding
+                                                              height:
+                                                                  height / 26,
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                color: activity
+                                                                            .otherCallStatus
+                                                                            .trim()
+                                                                            .toLowerCase() ==
+                                                                        "completed"
+                                                                    ? webFC7
+                                                                    : webBC8,
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            12),
+                                                              ),
+                                                              child: Center(
+                                                                child:
+                                                                    Text_Widget(
+                                                                  text: activity
+                                                                      .otherCallStatus,
+                                                                  fontSize:
+                                                                      width /
+                                                                          135,
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontweight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            const SizedBox(
+                                                                width: 8),
+                                                            // Status Change Button - only show when assigned to Customer Care
+                                                            if (activity.assignedTo == "Customer Care")
+                                                              Consumer<
+                                                                  ActivityLogsProvider>(
+                                                                builder: (context,
+                                                                    activityProvider,
+                                                                    child) {
+                                                                  return GestureDetector(
+                                                                    onTap:
+                                                                        () {},
+                                                                    child: activityProvider
+                                                                        .buildStatusChangeDialog(
+                                                                      activity
+                                                                          .otherCallStatus,
+                                                                      activity
+                                                                          .id,
+                                                                      activity
+                                                                          .callType,
+                                                                      context,
+                                                                      activity,
+                                                                    ),
+                                                                  );
+                                                                },
+                                                              ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ],
                                               );
                                             }),

@@ -17,6 +17,8 @@ import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../../Sales Executive/activity_Screen.dart';
+import '../../../../Sales Executive/controller/salesExecutiveProvider.dart';
+import '../../../../Salesman/controllers/customerDetailScreenController.dart';
 import '../../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Controllers/pendingTaskProviderNew.dart';
 import '../../../Controllers/pendingTasksProvider.dart';
@@ -25,6 +27,8 @@ import '../../../Widgets/paginationForCustomerCare/paginationForCustomerCare.dar
 import '../../../modalClass/activityModel.dart';
 import '../../../Widgets/customer_message_editor.dart';
 import '../../HomeScreen_CustomerCare.dart';
+import '../../ExistingCustomer_Details.dart';
+import '../../../Controllers/activityLogsProvider.dart';
 
 // Main Pending Tasks Dashboard
 class ActivitiesNewStructure extends StatelessWidget {
@@ -1031,112 +1035,119 @@ class TopHeader extends StatelessWidget {
                                     )
                                   : const SizedBox(),
                               const SizedBox(width: 10),
-                    Consumer2<CustomerCareWebMainProvider, PendingTaskProviderNew>(
-                      builder: (context, careProvider, pendingPro, child) {
+                              Consumer2<CustomerCareWebMainProvider,
+                                  PendingTaskProviderNew>(
+                                builder:
+                                    (context, careProvider, pendingPro, child) {
+                                  final Map<String, Map<String, String>>
+                                      statusMap = {
+                                    "All": {
+                                      'Status': 'Status',
+                                      'Resolved':
+                                          'Completed', // 👈 key = UI, value = actual
+                                      'Pending': 'Pending',
+                                      'Cancelled': 'Cancelled',
+                                      'Rescheduled': 'Rescheduled',
+                                      'Attending': 'Active',
+                                      'Requested': 'Requested',
+                                    },
+                                    "Phone Orders": {
+                                      'Status': 'Status',
+                                      'Delivered': 'Completed',
+                                      'Pending': 'Pending',
+                                      'Cancelled': 'Cancelled',
+                                      'Rescheduled': 'Rescheduled',
+                                    },
+                                    "Tickets Raised": {
+                                      'Status': 'Status',
+                                      'Resolved': 'Completed',
+                                      'Pending': 'Pending',
+                                      'Requested': 'Requested',
+                                    },
+                                    "Location Shifted": {
+                                      'Status': 'Status',
+                                      'Verified': 'Completed',
+                                      'Pending': 'Pending',
+                                    },
+                                    "New Customer": {
+                                      'Status': 'Status',
+                                      'Active': 'Active',
+                                      'Pending': 'Pending',
+                                    },
+                                    "Service Request": {
+                                      'Status': 'Status',
+                                      'Resolved': 'Completed',
+                                      'Pending': 'Pending',
+                                    },
+                                    "Return Product": {
+                                      'Status': 'Status',
+                                      'Completed': 'Completed',
+                                      'Pending': 'Pending',
+                                    },
+                                    "New Connection": {
+                                      'Status': 'Status',
+                                      'Completed': 'Completed',
+                                      'Pending': 'Pending',
+                                    },
+                                    "Other": {
+                                      'Status': 'Status',
+                                      'Completed': 'Completed',
+                                      'Pending': 'Pending',
+                                    },
+                                    // add others same way
+                                  };
 
+                                  // 👉 Get current list or fallback
+                                  // final items = statusMap[carePro.selectedCategory] ?? ['Status'];
+                                  final category =
+                                      careProvider.selectedCategory ?? "ALL";
 
-                        final Map<String, Map<String, String>> statusMap = {
+                                  final statusItemsMap = statusMap[category] ??
+                                      {'Status': 'Status'};
+                                  String getDisplayValue(
+                                    Map<String, String> map,
+                                    String? actualValue,
+                                  ) {
+                                    if (actualValue == null) return 'Status';
 
-                          "All": {
-                            'Status': 'Status',
-                            'Resolved': 'Completed', // 👈 key = UI, value = actual
-                            'Pending': 'Pending',
-                            'Cancelled': 'Cancelled',
-                            'Rescheduled': 'Rescheduled',
-                            'Attending': 'Active',
-                            'Requested': 'Requested',
-                          },
-                          "Phone Orders": {
-                            'Status': 'Status',
-                            'Delivered': 'Completed',
-                            'Pending': 'Pending',
-                            'Cancelled': 'Cancelled',
-                            'Rescheduled': 'Rescheduled',
-                          },
-                          "Tickets Raised":{
-                            'Status': 'Status',
-                            'Resolved': 'Completed',
-                            'Pending': 'Pending',
-                            'Requested': 'Requested',
-                          },
-                          "Location Shifted":{
-                            'Status': 'Status',
-                            'Verified': 'Completed',
-                            'Pending': 'Pending',
-                          },
-                          "New Customer":{
-                            'Status': 'Status',
-                            'Active': 'Active',
-                            'Pending': 'Pending',
-                          },
-                          "Service Request":{
-                            'Status': 'Status',
-                            'Resolved': 'Completed',
-                            'Pending': 'Pending',
-                          },
-                          "Return Product":{
-                            'Status': 'Status',
-                            'Completed': 'Completed',
-                            'Pending': 'Pending',
-                          },
-                          "New Connection":{
-                            'Status': 'Status',
-                            'Completed': 'Completed',
-                            'Pending': 'Pending',
-                          },
-                          "Other":{
-                            'Status': 'Status',
-                            'Completed': 'Completed',
-                            'Pending': 'Pending',
-                          },
- // add others same way
-                        };
+                                    return map.entries
+                                        .firstWhere(
+                                          (e) => e.value == actualValue,
+                                          orElse: () => const MapEntry(
+                                              'Status', 'Status'),
+                                        )
+                                        .key;
+                                  }
 
-                        // 👉 Get current list or fallback
-                        // final items = statusMap[carePro.selectedCategory] ?? ['Status'];
-                        final category = careProvider.selectedCategory ?? "ALL";
-
-                        final statusItemsMap = statusMap[category] ?? {'Status': 'Status'};
-                        String getDisplayValue(
-                            Map<String, String> map,
-                            String? actualValue,
-                            ) {
-                          if (actualValue == null) return 'Status';
-
-                          return map.entries
-                              .firstWhere(
-                                (e) => e.value == actualValue,
-                            orElse: () => const MapEntry('Status', 'Status'),
-                          )
-                              .key;
-                        }
-                        final selectedValueNotifier = ValueNotifier<String>(
-                          getDisplayValue(
-                            statusItemsMap,
-                            careProvider.selectedStatusFilter,
-                          ),
-                        );
+                                  final selectedValueNotifier =
+                                      ValueNotifier<String>(
+                                    getDisplayValue(
+                                      statusItemsMap,
+                                      careProvider.selectedStatusFilter,
+                                    ),
+                                  );
 // UI labels
-                        final items = statusItemsMap.keys.toList();
-                        return buildDropdownFieldService(
-                          label: 'Status',
-                          items: items,
-                          selectedValueNotifier: selectedValueNotifier,
-                          onChanged: (String? value) {
-                            final actualValue = statusItemsMap[value];
-                            selectedValueNotifier.value = value!;
+                                  final items = statusItemsMap.keys.toList();
+                                  return buildDropdownFieldService(
+                                    label: 'Status',
+                                    items: items,
+                                    selectedValueNotifier:
+                                        selectedValueNotifier,
+                                    onChanged: (String? value) {
+                                      final actualValue = statusItemsMap[value];
+                                      selectedValueNotifier.value = value!;
 
-                            careProvider.setStatusFilter(
-                              value == 'Status' ? null : actualValue,
-                            );
-                          },
-                          width: 120,
-                          height: 40,
-                          fontSize: baseFontSize,
-                          iconSize: 20,
-                        );
-                      },
-                    ),
+                                      careProvider.setStatusFilter(
+                                        value == 'Status' ? null : actualValue,
+                                      );
+                                    },
+                                    width: 120,
+                                    height: 40,
+                                    fontSize: baseFontSize,
+                                    iconSize: 20,
+                                  );
+                                },
+                              ),
                               const SizedBox(width: 5),
                               // carePro.tabOptions[ carePro. selectedTabIndex]['label']=="Tickets Raised"?
                               carePro.selectedCategory == "Tickets Raised"
@@ -2738,7 +2749,6 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                             //   },
                             // ),
                             _buildStatusDisplay(task),
-
                           ],
                         ),
                       ),
@@ -2958,6 +2968,95 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
                         tooltip: "Edit Message",
                       ),
                   ],
+                ),
+                const SizedBox(height: 12),
+
+                // Customer Master Navigation Link
+                Consumer3<CustomerCareWebMainProvider, ActivityLogsProvider,
+                    CustomerDetailsProvider>(
+                  builder:
+                      (context, carePro, activityLogPro, customerPro, child) {
+                    return InkWell(
+                      onTap: () {
+                        final salesProvider =
+                            Provider.of<SalesExecutiveProvider>(context,
+                                listen: false);
+
+                        // Determine the search text - prefer customer ID, fallback to phone number
+                        String searchId = activity.callType == "NEW_CONNECTION"
+                            ? activity.addedCustomerID
+                            : activity.customerId;
+
+                        // If customer ID is invalid, try phone number
+                        if (searchId.isEmpty ||
+                            searchId == "N/A" ||
+                            searchId == "-" ||
+                            searchId.length < 5) {
+                          // Try to get phone number
+                          if (activity.customerPhoneNumber != null &&
+                              activity.customerPhoneNumber.isNotEmpty &&
+                              activity.customerPhoneNumber[0] != null) {
+                            searchId =
+                                activity.customerPhoneNumber[0].toString();
+                            print("Using phone number for search: $searchId");
+                          } else {
+                            print("No valid customer ID or phone number found");
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text(
+                                    'Customer ID not available for this activity'),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                            return;
+                          }
+                        }
+
+                        print("Final search ID: $searchId");
+
+                        handleSearchForCustomerMaster(
+                          context,
+                          searchId,
+                          carePro,
+                          activityLogPro,
+                          customerPro,
+                          salesProvider,
+                        );
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2.0),
+                            child: Image.asset(
+                              'assets/icons/1Person.png',
+                              width: 14,
+                              height: 14,
+                              color: const Color(0xff008ED0),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            "Customer Master",
+                            style: GoogleFonts.poppins(
+                              color: const Color(0xff008ED0),
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                            ),
+                          ),
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2.0),
+                            child: Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 14,
+                              color: Color(0xff008ED0),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -5371,4 +5470,142 @@ String _getSafeListAsString(List<dynamic>? values) {
   }
 
   return filtered.join(', ');
+}
+
+// Handle Search function for Customer Master navigation
+Future<void> handleSearchForCustomerMaster(
+  BuildContext context,
+  String searchText,
+  CustomerCareWebMainProvider carePro,
+  ActivityLogsProvider activityLogPro,
+  CustomerDetailsProvider customerPro,
+  SalesExecutiveProvider salesProvider,
+) async {
+  print("handleSearchForCustomerMaster called with input: $searchText");
+  print("searchText isEmpty: ${searchText.isEmpty}");
+  print("searchText trim: '${searchText.trim()}'");
+
+  if (searchText.isNotEmpty &&
+      searchText.trim() != "N/A" &&
+      searchText.trim() != "-" &&
+      searchText.trim() != "") {
+    print("Starting search process");
+    carePro.tempCustomerMessageController.clear();
+    carePro.messageSavedBool = false;
+    carePro.messageController.clear();
+    carePro.notifyListeners();
+
+    try {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return Center(
+            child: Image.asset(
+              'assets/loading.gif',
+              height: 300,
+              width: 300,
+            ),
+          );
+        },
+      );
+
+      print("Calling fetchCustomerDetailsNewStructure with: $searchText");
+      var customers =
+          await carePro.fetchCustomerDetailsNewStructure(searchText, context);
+      print("Customers returned: $customers");
+      print("Customers fetched: ${customers?.length ?? 0}");
+
+      if (customers != null && customers.isNotEmpty) {
+        print("Customer found! First customer data:");
+        print("CUSTOMER_ID: ${customers.first['CUSTOMER_ID']}");
+        print("CUSTOMER_NAME: ${customers.first['CUSTOMER_NAME']}");
+
+        String? customerStatus =
+            customers.first['CUSTOMER_STATUS']?.toString() ?? '-';
+        String? region = customers.first['REGION']?.toString() ?? '-';
+        String? cusID = customers.first['CUSTOMER_ID']?.toString() ?? '-';
+        String? routeID = (customers.first['ROUTE_ID'] != null &&
+                customers.first['ROUTE_ID'].toString().isNotEmpty)
+            ? customers.first['ROUTE_ID'].toString()
+            : customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+        String? routNumber = customers.first['ROUTE_NUMBER']?.toString() ?? '-';
+        String? customerPrice =
+            customers.first['CUSTOMER_PRICE']?.toString() ?? '-';
+
+        int? customerDsrBottles = customers.first['DSR_BOTTLES'] ?? 0;
+
+        await carePro.setCustomerID(
+          customerStatus,
+          cusID,
+          context,
+          region.isNotEmpty ? region : '-',
+          routeID.isNotEmpty ? routeID : '-',
+          routNumber.isNotEmpty ? routNumber : '-',
+          customerPrice.isNotEmpty ? customerPrice : '0',
+          (customerDsrBottles != null ? customerDsrBottles ?? 0 : 0),
+        );
+
+        print("Customer ID set: ${activityLogPro.selectedCustomerID}");
+        print("Customer ID set: ${activityLogPro.selectedCustomerRouteId}");
+
+        carePro.fetchLast3ConsumptionHistory(activityLogPro.selectedCustomerID);
+        carePro.fetchAllConsumptionHistory(activityLogPro.selectedCustomerID);
+        carePro.getGreetingMessage();
+        carePro.getAllProducts(region, customerPrice);
+        carePro.getCoupenProducts(region);
+
+        activityLogPro.applyInitalActivityLogs("");
+        activityLogPro
+            .fetchLastThreeActivityLogs(activityLogPro.selectedCustomerID);
+        activityLogPro.getUserName();
+        salesProvider
+            .fetchPetBottlesAndAccessories(carePro.regionList[0].regionName);
+        salesProvider
+            .weeklyAverageConsumption(activityLogPro.selectedCustomerID);
+
+        await customerPro
+            .loadInHandProductData(activityLogPro.selectedCustomerID);
+        print("Navigating to ExistingCustomer_Details");
+        print(activityLogPro.selectedCustomerRegion);
+
+        if (context.mounted) {
+          Navigator.of(context).pop(); // Close loading dialog
+          callNext(
+            ExistingCustomer_Details(
+              customer: activityLogPro.selectedCustomerID,
+              region: activityLogPro.selectedCustomerRegion,
+              customers: customers,
+              from: "Customer Care",
+            ),
+            context,
+          );
+        }
+      } else {
+        print("No customers found or fetch failed");
+        if (context.mounted) {
+          Navigator.of(context).pop(); // Close loading dialog
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.red,
+              content: Text('No customers found for the provided data.'),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      print("Error in handleSearchForCustomerMaster: $e");
+      if (context.mounted) {
+        Navigator.of(context).pop(); // Close loading dialog
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.red,
+            content: Text('Error: $e'),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
 }
