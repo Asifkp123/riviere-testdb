@@ -103,7 +103,7 @@ Widget AccessoriesListWidget(BuildContext context) {
 
                                         if (custId == null || custId.isEmpty) {
                                           custPro.getAllRegions();
-                                          callNext(RegistrationscreenForCA(from: '',),
+                                          callNext(RegistrationscreenForCA(),
                                               context);
                                           return;
                                         } else {
@@ -251,7 +251,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                   custId.isEmpty) {
                                                 custPro.getAllRegions();
                                                 callNext(
-                                                    RegistrationscreenForCA(from: '',),
+                                                    RegistrationscreenForCA(),
                                                     context);
                                               } else {
                                                 if (registerType == "TRUE") {

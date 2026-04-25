@@ -23,6 +23,7 @@ import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../Customer Controller/subscriberController.dart';
 import '../../../../Models/customerModel.dart';
 import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../Login Screen/getOtpScreen.dart';
@@ -444,51 +445,74 @@ class LoginProvider extends ChangeNotifier {
 
   Future<void> editCustomer(BuildContext context) async {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
+    final subScriberPro = Provider.of<SubscriberProvider>(context, listen: false);
 
-    String customerName   = customerNameController.text.trim();
-    String mobileNumber   = mobileNumberController.text.trim();
-    String secondaryNumber = secondaryNumberController.text.trim();
-    String whatsappNumber = whatsappNumberController.text.trim();
-    String countryCode    = whatsAppCountryCode;
-    String region         = custPro.regionController.text.trim();
-    String regionId       = custPro.selectedRegionId;
-
-    List<String> customerPhoneNumbers = [mobileNumber];
-    if (secondaryNumber.isNotEmpty) {
-      customerPhoneNumbers.add(secondaryNumber);
-    }
+    String customerName = customerNameController.text.trim();
+    String region       = custPro.regionController.text.trim();
+    String regionId     = custPro.selectedRegionId;
 
     setRegisterLoad(true);
 
     try {
       Map<String, dynamic> updatedMap = {
-        // User info
-        "CUSTOMER_NAME":        customerName,
-        "NAME_SEARCH":          customerName.toLowerCase(),
-
-        // Location info
-        "REGION":              region,
-        "REGION_ID":           regionId,
-        "BUILDING_NAME":       buildingNameController.text.trim(),
-        "BUILDING_NAME_SEARCH": buildingNameController.text.trim().toLowerCase(),
-        "BUILDING_NUMBER":     buildingNumberController.text.trim(),
-        "FLOOR":               floorController.text.trim(),
-        "ROOM_NUMBER":         roomNumberController.text.trim(),
-        "LOCATION":            customerLocationCt.text.trim(),
-        "BUILDING_LOCATION":   buildingLocationController.text.trim(),
-        "LATITUDE":            buildingLocationLatitude,
-        "LONGITUDE":           buildingLocationLongitude,
-        "STREET_NAME":         streetNameController.text.trim(),
-        "LANDMARK":            landmarkController.text.trim(),
-
-        // Additional info
-        "REFERRAL_CODE":       referralCodeController.text.trim(),
+        "CUSTOMER_NAME":         customerName,
+        "NAME_SEARCH":           customerName.toLowerCase(),
+        "REGION":                region,
+        "REGION_ID":             regionId,
+        "BUILDING_NAME":         buildingNameController.text.trim(),
+        "BUILDING_NAME_SEARCH":  buildingNameController.text.trim().toLowerCase(),
+        "BUILDING_NUMBER":       buildingNumberController.text.trim(),
+        "FLOOR":                 floorController.text.trim(),
+        "ROOM_NUMBER":           roomNumberController.text.trim(),
+        "LOCATION":              customerLocationCt.text.trim(),
+        "BUILDING_LOCATION":     buildingLocationController.text.trim(),
+        "LATITUDE":              buildingLocationLatitude,
+        "LONGITUDE":             buildingLocationLongitude,
+        "STREET_NAME":           streetNameController.text.trim(),
+        "LANDMARK":              landmarkController.text.trim(),
+        "REFERRAL_CODE":         referralCodeController.text.trim(),
       };
 
-      await FirebaseFirestore.instance
+      final docRef = FirebaseFirestore.instance
           .collection("CUSTOMERS")
-          .doc(custPro.customer.customerId)  // use existing customer ID
-          .set(updatedMap, SetOptions(merge: true));
+          .doc(custPro.customer.customerId);
+
+      await docRef.set(updatedMap, SetOptions(merge: true));
+
+      final updatedDoc = await docRef.get();
+
+      if (!updatedDoc.exists) {
+        throw Exception("Customer document not found after update.");
+      }
+
+      Map<String, dynamic> map = updatedDoc.data()!;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String name              = map['CUSTOMER_NAME'] ?? '';
+      String id                = updatedDoc.id;
+      String custId            = map['CUSTOMER_ID'] ?? '';
+      String phone             = map['CUSTOMER_PHONE'] ?? '';
+      String registerType      = map['NEW_REGISTERED'] ?? '';
+      String whatsAppNumber    = map['WHATSAPP_NUMBER'] ?? '';
+      String fetchedRegion     = map['REGION'] ?? '';
+      String fetchedRegionId   = map['REGION_ID'] ?? '';
+      String dndStatus         = map['DND_STATUS'] ?? '';
+      String vacationStatus    = map['VACATION_STATUS'] ?? '';
+      String buildingLocation  = map['BUILDING_LOCATION'] ?? '';
+      String imageUrl          = map['CUSTOMER_IMAGE'] ?? '';
+      String routeNo           = map['ROUTE_NUMBER'] ?? '';
+
+      await prefs.setString('customerId', custId);
+      await prefs.setString('customerPhone', phone);
+      await prefs.setString('customerName', name);
+      await prefs.setString('region', fetchedRegion);
+      await prefs.setString('registerType', registerType);
+      await prefs.setString('whatsAppNumber', whatsAppNumber);
+      await prefs.setString('regionId', fetchedRegionId);
+      await prefs.setString('dndStatus', dndStatus);
+      await prefs.setString('vacationStatus', vacationStatus);
+      await prefs.setString('buildingLocation', buildingLocation);
+      await prefs.setString('routeNo', routeNo);
 
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: MaterialColors.Colors.green,
@@ -496,8 +520,36 @@ class LoginProvider extends ChangeNotifier {
         duration: Duration(milliseconds: 3000),
       ));
 
-      Navigator.pop(context); // or navigate wherever needed
+      if (!kIsWeb) {
+        await prefs.setString("CUSTOMER_PHONE", phone); // Fixed: was `pref`
 
+        custPro.photoUrlController.text = imageUrl;
+        custPro.fetchCustDetails(id);
+        await custPro.getCurrentLocationDetails();
+        custPro.fetchBanners();
+        custPro.fetchCoupons();
+        custPro.fetchPetBottlesAndAccessories();
+        custPro.fetchWaterPriceByRegion();
+        custPro.fetchAllCartProducts();
+        await custPro.fetchFiveGallon();
+        custPro.fetchTotalStock();
+        custPro.fetchCartProducts();
+        custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
+        subScriberPro.updateSubscriberAppBottomBarIndex(3);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => BottomNavigationBarForSubscriberCustomer(
+              customerId: custId,
+              registerType: registerType,
+              customerName: name,
+              buildingLocation: buildingLocation,
+              regionName: fetchedRegion,
+            ),
+          ),
+              (route) => false,
+        );
+      }
     } catch (e) {
       print("Error during edit: $e");
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(

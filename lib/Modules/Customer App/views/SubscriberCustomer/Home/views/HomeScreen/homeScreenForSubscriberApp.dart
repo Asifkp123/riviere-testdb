@@ -1080,7 +1080,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     Provider.of<LoginProvider>(context, listen: false)
                         .clearCARegistration(context);
                     custPro.getAllRegions();
-                    callNext(RegistrationscreenForCA(from: '',), context);
+                    callNext(RegistrationscreenForCA(), context);
                   },
                   child: Container(
                     width: width / 2.35,
@@ -1334,7 +1334,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
 
                 if (custId == null || custId.isEmpty) {
                   custPro.getAllRegions();
-                  callNext(RegistrationscreenForCA(from: '',), context);
+                  callNext(RegistrationscreenForCA(), context);
                   return;
                 }
               },
@@ -1396,7 +1396,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
 
                         if (custId == null || custId.isEmpty) {
                           custPro.getAllRegions();
-                          callNext(RegistrationscreenForCA(from: '',), context);
+                          callNext(RegistrationscreenForCA(), context);
                           return;
                         }
                       },

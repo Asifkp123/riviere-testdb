@@ -98,7 +98,7 @@ class addToCartGuestApp extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () {
                         custPro.getAllRegions();
-                        callNext(RegistrationscreenForCA(from: '',), context);
+                        callNext(RegistrationscreenForCA(), context);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.blue[900],

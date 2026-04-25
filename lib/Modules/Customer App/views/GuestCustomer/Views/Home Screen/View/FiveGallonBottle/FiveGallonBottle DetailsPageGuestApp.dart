@@ -237,7 +237,7 @@ class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
 
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(from: '',), context);
+                                callNext(RegistrationscreenForCA(), context);
                               }
                               else{
                                 showDialog(
@@ -301,7 +301,7 @@ class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
                               String? custId =  prefs.getString("customerId");
                               if (custId == null || custId.isEmpty) {
                                 custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(from: '',), context);
+                                callNext(RegistrationscreenForCA(), context);
                               }
                               else{
                                 callNext(PaymentPageSubApp(), context);
