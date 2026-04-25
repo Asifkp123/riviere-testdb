@@ -1195,8 +1195,10 @@ class ActivityLogs_Widget extends StatelessWidget {
                                 ? log.customerMessage
                                 : title == "Call Back"
                                     ? log.customerMessage
-                                    : title == "New Connection"
-                                        ? log.customerName
+                                    : title == "Cancelled Order"
+                                        ? log.cancellationReason
+                                        : title == "New Connection"
+                                            ? log.customerName
                                         : (log.complaintBrief != null &&
                                                 log.complaintBrief.isNotEmpty &&
                                                 log.complaintBrief != "-" &&
