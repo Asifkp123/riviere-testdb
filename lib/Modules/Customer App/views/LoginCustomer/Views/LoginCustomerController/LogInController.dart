@@ -424,9 +424,9 @@ class LoginProvider extends ChangeNotifier {
 
   void fetchToEditCustomer(SubscribedCustomerModel c) {
     customerNameController.text     = c.name        != '_' ? c.name        : '';
-    mobileNumberController.text     = c.customerPhone       != '_' ? c.customerPhone       : '';
+    mobileNumberController.text     = c.phone       != '_' ? c.phone       : '';
     secondaryNumberController.text  = c.phoneNumbers.length > 1 ? c.phoneNumbers[1].toString() : '';
-    whatsappNumberController.text   = c.whatsAppNumber    != '_' ? c.whatsAppNumber    : '';
+    whatsappNumberController.text   = c.whatsApp    != '_' ? c.whatsApp    : '';
     whatsAppCountryCode             = c.countryCode != '_' ? c.countryCode : '+91';
     buildingNameController.text     = c.buildingName     != '_' ? c.buildingName     : '';
     buildingNumberController.text   = c.buildingNumber   != '_' ? c.buildingNumber   : '';

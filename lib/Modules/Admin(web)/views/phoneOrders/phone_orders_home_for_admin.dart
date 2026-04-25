@@ -392,7 +392,7 @@ class OrderCard extends StatelessWidget {
                 Row(
                   children: [
                     _infoRow(
-                        'assets/icons/call.png', 'Phone:', order.customerPhone),
+                        'assets/icons/call.png', 'Phone:', order.phone),
                     sizedBoxWT10,
                     _infoRow('assets/icons/customer id.png', 'Customer ID',
                         order.customerId),

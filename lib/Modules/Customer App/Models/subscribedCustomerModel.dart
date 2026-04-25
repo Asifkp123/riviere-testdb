@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SubscribedCustomerModel {
   final String name;
-  final String customerPhone;
-  final String whatsAppNumber;
+  final String phone;
+  final String whatsApp;
   final String countryCode;
   final String customerId;
   final String buildingName;
@@ -28,8 +28,8 @@ class SubscribedCustomerModel {
 
   const SubscribedCustomerModel({
     this.name = '_',
-    this.customerPhone = '_',
-    this.whatsAppNumber = '_',
+    this.phone = '_',
+    this.whatsApp = '_',
     this.countryCode = '_',
     this.customerId = '_',
     this.buildingName = '_',
@@ -66,8 +66,8 @@ class SubscribedCustomerModel {
 
     return SubscribedCustomerModel(
       name: map['CUSTOMER_NAME'] ?? '_',
-      customerPhone: map['CUSTOMER_PHONE'] ?? '_',
-      whatsAppNumber: map['WHATSAPP_NUMBER'] ?? '_',
+      phone: map['CUSTOMER_PHONE'] ?? '_',
+      whatsApp: map['WHATSAPP_NUMBER'] ?? '_',
       countryCode: map['COUNTRY_CODE'] ?? '_',
       customerId: map['CUSTOMER_ID'] ?? '_',
       buildingName: map['BUILDING_NAME'] ?? '_',
@@ -125,8 +125,8 @@ class SubscribedCustomerModel {
   }) {
     return SubscribedCustomerModel(
       name: name ?? this.name,
-      customerPhone: phone ?? this.customerPhone,
-      whatsAppNumber: whatsApp ?? this.whatsAppNumber,
+      phone: phone ?? this.phone,
+      whatsApp: whatsApp ?? this.whatsApp,
       countryCode: countryCode ?? this.countryCode,
       customerId: customerId ?? this.customerId,
       buildingName: buildingName ?? this.buildingName,

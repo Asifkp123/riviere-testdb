@@ -522,7 +522,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: "${ val.customer.countryCode} ${ val.customer.whatsAppNumber}",
+                                              text: "${ val.customer.countryCode} ${ val.customer.whatsApp}",
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
