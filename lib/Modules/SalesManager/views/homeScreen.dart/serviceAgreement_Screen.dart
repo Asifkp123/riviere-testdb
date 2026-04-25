@@ -932,7 +932,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                                   color: Colors.black),
                                               Text_Widget(
                                                   text:
-                                                      '${productItem.customerPrice * productItem.quantity} AED',
+                                                      '${productItem.price * productItem.quantity} AED',
                                                   fontSize: font12h,
                                                   fontweight: wt400,
                                                   color: Colors.black)
@@ -975,7 +975,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context) {
                                               color: Colors.black),
                                           Text_Widget(
                                               text:
-                                                  '${accessoriesItem.plans == "Sale" ? accessoriesItem.customerPrice * accessoriesItem.quantity : 0} AED',
+                                                  '${accessoriesItem.plans == "Sale" ? accessoriesItem.price * accessoriesItem.quantity : 0} AED',
                                               fontSize: font12h,
                                               fontweight: wt400,
                                               color: Colors.black)

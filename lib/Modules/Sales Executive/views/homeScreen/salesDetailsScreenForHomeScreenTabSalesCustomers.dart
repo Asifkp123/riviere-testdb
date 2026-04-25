@@ -1345,10 +1345,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                                 : 'Sale';
                                                             final amount = value.plans == 'Facility'
                                                                 ? 0.0
-                                                                : (value.customerPrice ?? 0.0) * (value.quantity ?? 0);
+                                                                : (value.price ?? 0.0) * (value.quantity ?? 0);
                                                             final rate = value.plans == 'Facility'
                                                                 ? '0.0'
-                                                                : (value.customerPrice ?? 0.0).toString();
+                                                                : (value.price ?? 0.0).toString();
 
                                                             if ((value.quantity ?? 0) > 0) {
                                                               items.add({
@@ -1385,11 +1385,11 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                               'type': 'Sale',
                                                               'quantity': 1,
                                                               'rate': value
-                                                                      .customerPrice
+                                                                      .price
                                                                       ?.toString() ??
                                                                   '0.00',
                                                               'amount': value
-                                                                  .customerPrice
+                                                                  .price
                                                                   .toString(),
                                                             });
                                                           });
@@ -1680,10 +1680,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                             : 'Sale';
                                                         final amount = value.plans == 'Facility'
                                                             ? 0.0
-                                                            : (value.customerPrice ?? 0.0) * (value.quantity ?? 0);
+                                                            : (value.price ?? 0.0) * (value.quantity ?? 0);
                                                         final rate = value.plans == 'Facility'
                                                             ? '0.0'
-                                                            : (value.customerPrice ?? 0.0).toString();
+                                                            : (value.price ?? 0.0).toString();
 
                                                         if ((value.quantity ?? 0) > 0) {
                                                           items.add({
@@ -1717,10 +1717,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                           'name': value.name,
                                                           'type': 'Sale',
                                                           'quantity': 1,
-                                                          'rate': value.customerPrice
+                                                          'rate': value.price
                                                                   ?.toString() ??
                                                               '0.00',
-                                                          'amount': value.customerPrice
+                                                          'amount': value.price
                                                               .toString(),
                                                         });
                                                       });
@@ -2113,7 +2113,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                                         text: item.plans ==
                                                                 'Facility'
                                                             ? '0.0 AED'
-                                                            : "${(item.customerPrice * item.quantity).toStringAsFixed(2)} AED",
+                                                            : "${(item.price * item.quantity).toStringAsFixed(2)} AED",
                                                         fontSize: font14,
                                                       ),
                                                     ],
@@ -2192,7 +2192,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                               ),
                                             ),
                                             Text_Widget(
-                                              text: "${item.customerPrice ?? '0'} AED",
+                                              text: "${item.price ?? '0'} AED",
                                               fontSize: font14,
                                             ),
                                           ],
@@ -2226,7 +2226,7 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                             0.0,
                                             (sum, item) =>
                                                 sum +
-                                                (item.customerPrice * item.quantity));
+                                                (item.price * item.quantity));
 
                                     // Total deposit amount (excluded from VAT)
                                     double totalDepositAmount =
@@ -2459,9 +2459,9 @@ int totalFacilityBottles=0;
           if (value.productCategory == "Accessories") {
             final planType = value.plans ?? 'Sale';
             final amount =
-                planType == 'Facility' ? 0.0 : value.customerPrice * value.quantity;
+                planType == 'Facility' ? 0.0 : value.price * value.quantity;
             final rate =
-                planType == 'Facility' ? '0.0' : value.customerPrice.toString();
+                planType == 'Facility' ? '0.0' : value.price.toString();
 
             items.add({
               'name': value.productName,
@@ -2475,9 +2475,9 @@ int totalFacilityBottles=0;
           if (value.productCategory == "Accessories" && value.plans != 'Sale') {
             final planType = value.plans ?? 'Sale';
             final amount =
-                planType == 'Facility' ? 0.0 : value.customerPrice * value.quantity;
+                planType == 'Facility' ? 0.0 : value.price * value.quantity;
             final rate =
-                planType == 'Facility' ? '0.0' : value.customerPrice.toString();
+                planType == 'Facility' ? '0.0' : value.price.toString();
 
             items.add({
               'name': value.productName,
@@ -2525,7 +2525,7 @@ int totalFacilityBottles=0;
         double qty = value.qty.toDouble();
         if (isCoolerCoupon && qty == 0) qty = 1.0;
         
-        final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : value.customerPrice.toDouble();
+        final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : value.price.toDouble();
         final double totalAmount = qty * rateValue;
 
         if (isCoolerCoupon) {
@@ -2683,9 +2683,9 @@ int totalFacilityBottles=0;
           if (value.productCategory == "Accessories") {
             final planType = value.plans ?? 'Sale';
             final amount =
-                planType == 'Facility' ? 0.0 : value.customerPrice * value.quantity;
+                planType == 'Facility' ? 0.0 : value.price * value.quantity;
             final rate =
-                planType == 'Facility' ? '0.0' : value.customerPrice.toString();
+                planType == 'Facility' ? '0.0' : value.price.toString();
 
             items.add({
               'name': value.productName,
@@ -2699,9 +2699,9 @@ int totalFacilityBottles=0;
           if (value.productCategory == "Accessories" && value.plans != 'Sale') {
             final planType = value.plans ?? 'Sale';
             final amount =
-                planType == 'Facility' ? 0.0 : value.customerPrice * value.quantity;
+                planType == 'Facility' ? 0.0 : value.price * value.quantity;
             final rate =
-                planType == 'Facility' ? '0.0' : value.customerPrice.toString();
+                planType == 'Facility' ? '0.0' : value.price.toString();
 
             items.add({
               'name': value.productName,
@@ -2749,7 +2749,7 @@ int totalFacilityBottles=0;
         double qty = value.qty.toDouble();
         if (isCoolerCoupon && qty == 0) qty = 1.0;
         
-        final double rateValue = (isCoolerCoupon && dbCoolerPriceView > 0) ? dbCoolerPriceView : value.customerPrice.toDouble();
+        final double rateValue = (isCoolerCoupon && dbCoolerPriceView > 0) ? dbCoolerPriceView : value.price.toDouble();
         final double totalAmount = qty * rateValue;
 
         if (isCoolerCoupon) {

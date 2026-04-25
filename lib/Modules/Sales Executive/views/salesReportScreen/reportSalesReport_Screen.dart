@@ -912,7 +912,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                                   fontSize: font11,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${items.customerPrice * items.quantity} AED',
+                                                  text: '${items.price * items.quantity} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
@@ -1053,7 +1053,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                                           ),
                                           Text_Widget(
                                             text: items.plans=="Facility"?'0 AED':
-                                            '${items.customerPrice * items.quantity} AED',
+                                            '${items.price * items.quantity} AED',
                                             fontSize: font13,
                                           ),
                                         ],

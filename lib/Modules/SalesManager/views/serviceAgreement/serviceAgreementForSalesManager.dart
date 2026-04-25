@@ -283,7 +283,7 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                                 color: Colors.black
                                             ),
                                             Text_Widget(
-                                                text: '${productItem.customerPrice*productItem.quantity} AED',
+                                                text: '${productItem.price*productItem.quantity} AED',
                                                 fontSize: font12h,
                                                 fontweight: wt400,
                                                 color: Colors.black
@@ -317,7 +317,7 @@ class ServiceAgreementForSalesManager extends StatelessWidget {
                                             ),
                                           ),
                                           Text_Widget(
-                                              text: '${accessoriesItem.plans=="Sale"||accessoriesItem.agreementType=="LOST"?accessoriesItem.customerPrice*accessoriesItem.quantity:0} AED',
+                                              text: '${accessoriesItem.plans=="Sale"||accessoriesItem.agreementType=="LOST"?accessoriesItem.price*accessoriesItem.quantity:0} AED',
                                               fontSize: font12h,
                                               fontweight: wt400,
                                               color: Colors.black

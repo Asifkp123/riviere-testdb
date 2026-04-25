@@ -912,9 +912,9 @@ Future<Uint8List> generatePdf(customerData, products, userPhone) async {
         [
         products.productName,
         products.plans,
-        products.customerPrice.toString(),
+        products.price.toString(),
         "1",
-        products.customerPrice.toString(),
+        products.price.toString(),
         ]
         ],
         headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8),
@@ -936,7 +936,7 @@ Future<Uint8List> generatePdf(customerData, products, userPhone) async {
         pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Text(
-        "Total Amount: ${products.customerPrice} AED",
+        "Total Amount: ${products.price} AED",
         style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
         ),
         ),

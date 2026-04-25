@@ -24,7 +24,7 @@ import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../Customer Controller/subscriberController.dart';
-import '../../../../Models/customerModel.dart';
+import '../../../../Models/subscribedCustomerModel.dart';
 import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../Login Screen/getOtpScreen.dart';
 import '../../../Login Screen/otpScreen.dart';

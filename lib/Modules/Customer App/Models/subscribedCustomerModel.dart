@@ -19,7 +19,7 @@ class SubscribedCustomerModel {
   final String floor;
   final String roomNumber;
   final String nextServiceDate;
-  final String customerPrice;
+  final String price;
   final String serviceDay;
   final List<dynamic> phoneNumbers;
   final String customerImage;
@@ -45,7 +45,7 @@ class SubscribedCustomerModel {
     this.floor = '_',
     this.roomNumber = '_',
     this.nextServiceDate = '-',
-    this.customerPrice = '_',
+    this.price = '_',
     this.serviceDay = '_',
     this.phoneNumbers = const [],
     this.customerImage = '',
@@ -82,7 +82,7 @@ class SubscribedCustomerModel {
       route: map['ROUTE_NUMBER'] ?? '_',
       floor: map['FLOOR'] ?? '_',
       roomNumber: map['ROOM_NUMBER'] ?? '_',
-      customerPrice: map['CUSTOMER_PRICE']?.toString() ?? '_',
+      price: map['CUSTOMER_PRICE']?.toString() ?? '_',
       serviceDay: map['DELIVERY_DAY'] is List
           ? (map['DELIVERY_DAY'] as List).join(', ')
           : (map['DELIVERY_DAY']?.toString() ?? '_'),
@@ -142,7 +142,7 @@ class SubscribedCustomerModel {
       floor: floor ?? this.floor,
       roomNumber: roomNumber ?? this.roomNumber,
       nextServiceDate: nextServiceDate ?? this.nextServiceDate,
-      customerPrice: price ?? this.customerPrice,
+      price: price ?? this.price,
       serviceDay: serviceDay ?? this.serviceDay,
       phoneNumbers: phoneNumbers ?? this.phoneNumbers,
       customerImage: photoUrl ?? this.customerImage,

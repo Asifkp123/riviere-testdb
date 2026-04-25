@@ -398,7 +398,7 @@ class OrderCard extends StatelessWidget {
                         order.customerId),
                     sizedBoxWT10,
                     _infoRow('assets/icons/price.png', 'Price:',
-                        order.customerPrice.toString()),
+                        order.price.toString()),
                   ],
                 ),
                 sizedBoxHT12,

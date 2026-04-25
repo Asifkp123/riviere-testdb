@@ -34,7 +34,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart' as m;
 import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/cartModel.dart';
-import '../Models/customerModel.dart';
+import '../Models/subscribedCustomerModel.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/customerComplaintModel.dart';
 import '../Models/myOrdersModel.dart';

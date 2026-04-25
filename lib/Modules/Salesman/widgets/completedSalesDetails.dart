@@ -1252,7 +1252,7 @@ class _CompletedSalesDetailsScreenState
                                                       ? const SizedBox.shrink()
                                                       : Text_Widget(
                                                           text:
-                                                              '${item.customerPrice * item.quantity} AED',
+                                                              '${item.price * item.quantity} AED',
                                                           fontSize: font13,
                                                         )
                                                 ],
@@ -1287,7 +1287,7 @@ class _CompletedSalesDetailsScreenState
                                                   fontSize: font13,
                                                 ),
                                                 Text_Widget(
-                                                  text: '${item.customerPrice} AED',
+                                                  text: '${item.price} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
@@ -1424,14 +1424,14 @@ class _CompletedSalesDetailsScreenState
                                                   "LOST") {
                                                 displayPrice = item.plans ==
                                                         "Facility"
-                                                    ? item.customerPrice * item.quantity
+                                                    ? item.price * item.quantity
                                                     : 0.0;
                                               } else {
                                                 // For non-LOST: Show price for Sale plan or tissue
                                                 displayPrice = (item.plans ==
                                                             "Sale" ||
                                                         isTissue)
-                                                    ? item.customerPrice * item.quantity
+                                                    ? item.price * item.quantity
                                                     : 0.0;
                                               }
 
@@ -1523,7 +1523,7 @@ class _CompletedSalesDetailsScreenState
                                                 ),
                                                 Text_Widget(
                                                   text:
-                                                      '${item.customerPrice * item.quantity} AED',
+                                                      '${item.price * item.quantity} AED',
                                                   fontSize: font13,
                                                 )
                                               ],
@@ -1562,7 +1562,7 @@ class _CompletedSalesDetailsScreenState
                                             0.0,
                                             (sum, item) =>
                                                 sum +
-                                                (item.customerPrice * item.quantity));
+                                                (item.price * item.quantity));
 
                                     // Total deposit amount (excluded from VAT)
                                     double totalDepositAmount =
@@ -1592,7 +1592,7 @@ class _CompletedSalesDetailsScreenState
                                             0.0,
                                             (sum, item) =>
                                                 sum +
-                                                (item.customerPrice * item.quantity));
+                                                (item.price * item.quantity));
 
                                     // Include Accessories with Sale plan OR Tissue (case-insensitive check)
                                     double accessoriesSaleAmount = summary
@@ -1608,7 +1608,7 @@ class _CompletedSalesDetailsScreenState
                                             0.0,
                                             (sum, item) =>
                                                 sum +
-                                                (item.customerPrice * item.quantity));
+                                                (item.price * item.quantity));
 
                                     // Include Others category products (includes tissue)
                                     double othersAmount = summary
@@ -1626,7 +1626,7 @@ class _CompletedSalesDetailsScreenState
                                             0.0,
                                             (sum, item) =>
                                                 sum +
-                                                (item.customerPrice * item.quantity));
+                                                (item.price * item.quantity));
 
                                     // ========== COUPON PRICE CALCULATION - ADDED ==========
                                     // Calculate total coupon price from couponDataList
@@ -1642,7 +1642,7 @@ class _CompletedSalesDetailsScreenState
                                             // Fallback: try to access as dynamic map
                                             try {
                                               final price =
-                                                  (coupon as dynamic).customerPrice ??
+                                                  (coupon as dynamic).price ??
                                                       0.0;
                                               final qty =
                                                   (coupon as dynamic).qty ?? 0;

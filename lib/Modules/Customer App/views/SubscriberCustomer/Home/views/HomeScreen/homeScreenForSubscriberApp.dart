@@ -1378,7 +1378,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                         scale: 4.8,
                         color: const Color(0xff2C3F9D),
                       ),
-                      Text(" ${item.customerPrice ?? '10.00'}",
+                      Text(" ${item.price ?? '10.00'}",
                           style: GoogleFonts.poppins(
                               color: const Color(0xff2C3F9D),
                               fontWeight: FontWeight.bold,
