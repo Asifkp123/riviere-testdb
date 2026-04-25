@@ -333,7 +333,7 @@ class FloorTile extends StatelessWidget {
           InkWell(
             onTap: () => provider.toggleFloor(
     "${building.buildingId}_${building.buildingNumber}",
-      floor.name,
+              floor.name,
     ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
