@@ -1298,28 +1298,86 @@ class Activitylogsphoneorder extends StatelessWidget {
                                                         height), // Customer Message
                                                     TableCell(
                                                       child: Container(
-                                                        alignment: Alignment.centerLeft,
-                                                        // height: height / 15,
-                                                        child: Container(
-                                                          width: width / 18,
-                                                          height: height / 26,
-                                                          decoration: BoxDecoration(
-                                                            color:activity.phoneOrderDeliveryStatus=="PENDING" ?
-
-                                                            webBC8:activity.phoneOrderDeliveryStatus=="CANCELLED"?webBC8:webFC7,
-// webBC8 : webFC7,
-                                                            borderRadius: BorderRadius.circular(12),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text_Widget(
-                                                              text: activity.phoneOrderDeliveryStatus=="PENDING"?"Pending":
-                                                              activity.phoneOrderDeliveryStatus=="CANCELLED"?"Cancelled":
-                                                              activity.phoneOrderDeliveryStatus=="Rescheduled"?"Rescheduled":
-                                                              "Delivered",
-                                                              fontSize: width / 135,
-                                                              color: Colors.black,
-                                                              fontweight: FontWeight.w500,
-                                                            ),
+                                                        alignment: Alignment
+                                                            .centerLeft,
+                                                        child:
+                                                            SingleChildScrollView(
+                                                          scrollDirection:
+                                                              Axis.horizontal,
+                                                          child: Row(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            children: [
+                                                              Container(
+                                                                width:
+                                                                    width / 18,
+                                                                height:
+                                                                    height / 26,
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: activity
+                                                                              .phoneOrderDeliveryStatus ==
+                                                                          "PENDING"
+                                                                      ? webBC8
+                                                                      : activity.phoneOrderDeliveryStatus ==
+                                                                              "CANCELLED"
+                                                                          ? webBC8
+                                                                          : webFC7,
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              12),
+                                                                ),
+                                                                child: Center(
+                                                                  child:
+                                                                      Text_Widget(
+                                                                    text: activity.phoneOrderDeliveryStatus ==
+                                                                            "PENDING"
+                                                                        ? "Pending"
+                                                                        : activity.phoneOrderDeliveryStatus ==
+                                                                                "CANCELLED"
+                                                                            ? "Cancelled"
+                                                                            : activity.phoneOrderDeliveryStatus == "Rescheduled"
+                                                                                ? "Rescheduled"
+                                                                                : "Delivered",
+                                                                    fontSize:
+                                                                        width /
+                                                                            135,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontweight:
+                                                                        FontWeight
+                                                                            .w500,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              SizedBox(
+                                                                  width:
+                                                                      8), // sizedBoxWT5 → horizontal spacing
+                                                              Consumer<
+                                                                  ActivityLogsProvider>(
+                                                                builder: (context,
+                                                                    activityProvider,
+                                                                    child) {
+                                                                  return GestureDetector(
+                                                                    onTap:
+                                                                        () {},
+                                                                    child: activityProvider
+                                                                        .buildStatusChangeDialog(
+                                                                      activity
+                                                                          .otherCallStatus,
+                                                                      activity
+                                                                          .id,
+                                                                      activity
+                                                                          .callType,
+                                                                      context,
+                                                                      activity,
+                                                                    ),
+                                                                  );
+                                                                },
+                                                              ),
+                                                            ],
                                                           ),
                                                         ),
                                                       ),

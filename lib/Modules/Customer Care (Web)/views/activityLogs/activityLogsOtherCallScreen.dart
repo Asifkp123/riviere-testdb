@@ -501,7 +501,9 @@ class Activitylogsothercallscreen extends StatelessWidget {
                 fit: FlexFit.tight,
                 child: Container(
                   height: height / 1.2,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.white),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -513,14 +515,20 @@ class Activitylogsothercallscreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Container(
-                                decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
+                                decoration: BoxDecoration(
+                                    color: tableblue,
+                                    borderRadius: BorderRadius.circular(8)),
                                 height: 54,
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.start,
                                   children: [
                                     SizedBox(
                                       width: width / 15,
-                                      child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("  SL.No",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     // SizedBox(
                                     //   width: width / 10,
@@ -532,7 +540,11 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                     // ),
                                     SizedBox(
                                       width: width / 6,
-                                      child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Agent Name",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     // SizedBox(
                                     //   width: width / 7,
@@ -556,19 +568,43 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                     // ),
                                     SizedBox(
                                       width: width / 9,
-                                      child: Text("Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Date",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 8,
-                                      child: Text("Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Time",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 4,
-                                      child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Customer Message",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                     SizedBox(
                                       width: width / 4,
-                                      child: Text("Customer Remark", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                      child: Text("Customer Remark",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
+                                    ),
+                                    SizedBox(
+                                      width: width / 5,
+                                      child: Text("Status",
+                                          style: GoogleFonts.poppins(
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: width / 120)),
                                     ),
                                   ],
                                 ),
@@ -585,29 +621,33 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                     physics: const BouncingScrollPhysics(),
                                     child: Consumer<ActivityLogsProvider>(
                                       builder: (context, tValue, _) {
-
                                         if (tValue.isLoadingFetchactivityLogs) {
                                           return Container(
                                             height: height / 2,
                                             width: width,
                                             alignment: Alignment.center,
                                             child: const Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 Center(
-                                                  child: CircularProgressIndicator(color: Colors.blue,),
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    color: Colors.blue,
+                                                  ),
                                                 ),
                                               ],
                                             ),
                                           );
-                                        }
-                                        else if (tValue.activityLogsList.isEmpty) {
+                                        } else if (tValue
+                                            .activityLogsList.isEmpty) {
                                           return Container(
                                             height: height / 2,
                                             width: width,
                                             alignment: Alignment.center,
                                             child: Column(
-                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 Text(
                                                   "No records found",
@@ -623,45 +663,130 @@ class Activitylogsothercallscreen extends StatelessWidget {
                                         } else {
                                           return Table(
                                             columnWidths: {
-                                              0: FixedColumnWidth(width / 14), // SL.No
+                                              0: FixedColumnWidth(
+                                                  width / 14), // SL.No
                                               // 1: FixedColumnWidth(width / 10), // Region
                                               // 2: FixedColumnWidth(width / 10), // Route
-                                              1: FixedColumnWidth(width / 7), // Agent Name
+                                              1: FixedColumnWidth(
+                                                  width / 7), // Agent Name
                                               // 4: FixedColumnWidth(width / 7), // Customer Type
                                               // 5: FixedColumnWidth(width / 7), // Customer Name
                                               // 6: FixedColumnWidth(width / 9), // Customer ID
                                               // 7: FixedColumnWidth(width / 9), // Mobile Number
                                               // 8: FixedColumnWidth(width / 9.5), // Service Day
-                                              2: FixedColumnWidth(width / 8), // Date
-                                              3: FixedColumnWidth(width /8), // Time
-                                              4: FixedColumnWidth(width / 3.5), // Customer Message
-                                              5: FixedColumnWidth(width / 3.5), // Customer Message
+                                              2: FixedColumnWidth(
+                                                  width / 8), // Date
+                                              3: FixedColumnWidth(
+                                                  width / 8), // Time
+                                              4: FixedColumnWidth(width /
+                                                  3.5), // Customer Message
+                                              5: FixedColumnWidth(width /
+                                                  3.5), // Customer Message
+                                                  6: FixedColumnWidth(width / 5),
                                             },
-                                            children: List.generate(tValue.activityLogsList.length, (index) {
-                                              var activity = tValue.activityLogsList[index];
-                                              Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                            children: List.generate(
+                                                tValue.activityLogsList.length,
+                                                (index) {
+                                              var activity = tValue
+                                                  .activityLogsList[index];
+                                              Color colorRow = index.isEven
+                                                  ? Colors.white
+                                                  : whiteF4F4;
                                               return TableRow(
-                                                decoration: BoxDecoration(color: colorRow),
+                                                decoration: BoxDecoration(
+                                                    color: colorRow),
                                                 children: [
-                                                  tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
+                                                  tableCellText(
+                                                      ('       ${activity.sl}')
+                                                          .toString(),
+                                                      width,
+                                                      height,
+                                                      customHeight:
+                                                          height / 15),
                                                   // tableCellText(activity.customerRegion ?? "N/A", width, height),
                                                   // tableCellText(activity.customerRoute ?? "N/A", width, height),
-                                                  tableCellText(activity.agentName ?? "N/A", width, height),
+                                                  tableCellText(
+                                                      activity.agentName ??
+                                                          "N/A",
+                                                      width,
+                                                      height),
                                                   // tableCellText(activity.customerCategory ?? "N/A", width, height),
                                                   // tableCellText(activity.customerName ?? "N/A", width, height),
                                                   // tableCellText(activity.customerId ?? "N/A", width, height),
                                                   // tableCellText("${activity.customerPhoneNumber[0]}", width, height),
                                                   // tableCellText(activity.deliveryDay ?? "N/A", width, height),
-                                                  tableCellText(activity.date ?? "N/A", width, height),
-                                                  tableCellText(activity.time ?? "N/A", width, height),
-                                                  tableCellText(activity.customerMessage ?? "N/A", width, height),
-                                                  tableCellText(activity.complaintBrief ?? "N/A", width, height,),
+                                                  tableCellText(
+                                                      activity.date ?? "N/A",
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.time ?? "N/A",
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.customerMessage ??
+                                                          "N/A",
+                                                      width,
+                                                      height),
+                                                  tableCellText(
+                                                      activity.complaintBrief ??
+                                                          "N/A",
+                                                      width,
+                                                      height),
+                                                 TableCell(
+  child: Container(
+    alignment: Alignment.centerLeft,
+    height: height / 15,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Status Badge
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8), // ✅ fixed width-ന് പകരം padding
+            height: height / 26,
+            decoration: BoxDecoration(
+              color: activity.otherCallStatus.trim().toLowerCase() == "completed"
+                  ? webFC7
+                  : webBC8,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Center(
+              child: Text_Widget(
+                text: activity.otherCallStatus,
+                fontSize: width / 135,
+                color: Colors.black,
+                fontweight: FontWeight.w500,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          // Status Change Button
+          Consumer<ActivityLogsProvider>(
+            builder: (context, activityProvider, child) {
+              return GestureDetector(
+                onTap: () {},
+                child: activityProvider.buildStatusChangeDialog(
+                  activity.otherCallStatus,
+                  activity.id,
+                  activity.callType,
+                  context,
+                  activity,
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    ),
+  ),
+),
                                                 ],
                                               );
                                             }),
                                           );
                                         }
-
                                       },
                                     ),
                                   ),
@@ -683,20 +808,26 @@ class Activitylogsothercallscreen extends StatelessWidget {
     );
   }
 
-  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+  Widget tableCellText(String text, double width, double height,
+      {double? customHeight}) {
     return TableCell(
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
         child: Text(
           text,
-          style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+          style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135),
         ),
       ),
     );
   }
 
   String formatDate(DateTime? date) {
-    return date != null ? "${date.day}/${date.month}/${date.year}" : "Select Date";
+    return date != null
+        ? "${date.day}/${date.month}/${date.year}"
+        : "Select Date";
   }
 }

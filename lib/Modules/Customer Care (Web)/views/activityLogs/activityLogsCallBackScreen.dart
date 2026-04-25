@@ -266,22 +266,52 @@ class Activitylogscallbackscreen extends StatelessWidget {
                                                       height),
                                                   TableCell(
                                                     child: Container(
-                                                      alignment: Alignment.centerLeft,
+                                                      alignment:
+                                                          Alignment.centerLeft,
                                                       height: height / 15,
-                                                      child: Container(
-                                                        width: width / 18,
-                                                        height: height / 26,
-                                                        decoration: BoxDecoration(
-                                                          color: activity.calledStatus.trim().toLowerCase() == "completed" ? webFC7 : webBC8,
-                                                          borderRadius: BorderRadius.circular(12),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: activity.calledStatus,
-                                                            fontSize: width / 135,
-                                                            color: Colors.black,
-                                                            fontweight: FontWeight.w500,
-                                                          ),
+                                                      child: SingleChildScrollView(
+                                                        scrollDirection: Axis.horizontal,
+                                                        child: Row(
+                                                          children: [
+                                                            // Existing status badge
+                                                            Container(
+                                                              width: width / 18,
+                                                              height: height / 26,
+                                                              decoration: BoxDecoration(
+                                                                color: activity.calledStatus.trim().toLowerCase() == "completed" ? webFC7 : webBC8,
+                                                                borderRadius: BorderRadius.circular(12),
+                                                              ),
+                                                              child: Center(
+                                                                child: Text_Widget(
+                                                                  text: activity.calledStatus,
+                                                                  fontSize: width / 135,
+                                                                  color: Colors.black,
+                                                                  fontweight: FontWeight.w500,
+                                                                ),
+                                                              ),
+                                                            ),
+                                                            sizedBoxWT5,
+                                                            // Status change dropdown
+                                                            Consumer<
+                                                                ActivityLogsProvider>(
+                                                              builder: (context,
+                                                                  activityProvider,
+                                                                  child) {
+                                                                return GestureDetector(
+                                                                  onTap: () {},
+                                                                  child: activityProvider
+                                                                      .buildStatusChangeDialog(
+                                                                    activity
+                                                                        .calledStatus,
+                                                                    activity.id,
+                                                                    activity.callType,
+                                                                    context,
+                                                                    activity,
+                                                                  ),
+                                                                );
+                                                              },
+                                                            ),
+                                                          ],
                                                         ),
                                                       ),
                                                     ),
