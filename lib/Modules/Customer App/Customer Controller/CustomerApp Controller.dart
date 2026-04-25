@@ -1497,7 +1497,7 @@ class CustomerProvider extends ChangeNotifier {
     cartModelList.removeWhere((e) => e.productId == productId);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Phone order saved successfully')),
+        SnackBar(content:   Text('Phone order saved successfully',), backgroundColor:greenC5000),
       );
     }
     notifyListeners();
@@ -3408,7 +3408,7 @@ class CustomerProvider extends ChangeNotifier {
       }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Phone order saved successfully')),
+          const SnackBar(content: Text('Phone order saved successfully'),backgroundColor:greenC5000,),
         );
       }
     } catch (e) {
