@@ -21222,12 +21222,11 @@ if(callType=='ALL'||callType=='All'){
     }
   }
 
-  firestore.Query<Map<String, dynamic>> _buildConsumptionBaseQuery(
+  Future<firestore.Query<Map<String, dynamic>>> _buildConsumptionBaseQuery(
       String customerId, {
         DateTime? fromDate,
         DateTime? toDate,
-        String? productName,
-      }) {
+      }) async{
     print(customerId);
     print("customerIdcustomerId");
     var query = db
@@ -21246,9 +21245,17 @@ if(callType=='ALL'||callType=='All'){
       query = query.where("ADDED_BY_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(toDate));
     }
-if(productName!=null){
-  query=query.where("PRODUCT_CATEGORIES",arrayContains: productName);
-}
+    var docSnap = await db
+        .collection("PRODUCTS")
+        .doc(selectedProductName.value!.productId)
+        .get();
+    String productName = docSnap.data()?['productName'] ?? "";
+    if (productName.isNotEmpty) {
+      query = query.where(
+        "PRODUCT_CATEGORIES",
+        arrayContains: productName,
+      );
+    }
     return query;
   }
 
@@ -21257,15 +21264,17 @@ if(productName!=null){
       String customerId, {
         DateTime? fromDate,
         DateTime? toDate,
-        String? productName,
         bool isInitial = false,
       }) async {
     DateTime? initialDate = fromDate;
     DateTime? endDate = toDate;
     if (isInitial) {
+
       initialDate = DateTime.now().subtract(const Duration(days: 180));
       endDate = DateTime.now();
+      selectedProductName.value?.productName="Filled Five Gallon Bottle";
     }
+
     print("entered fetchInitialConsumptionHistory");
     consumptionList.clear();
     _consumptionPageDocs.clear();
@@ -21274,20 +21283,36 @@ if(productName!=null){
     notifyListeners();
 
     try {
-      var baseQuery = _buildConsumptionBaseQuery(
-        customerId,
-        fromDate: initialDate,
-        toDate: endDate,
-        productName: productName,
-      );
+
+      var query = db
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("STATUS", isEqualTo: "COMPLETED");
+
+      if (fromDate != null) {
+        query = query.where("ADDED_BY_DATE",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+      }
+
+      if (toDate != null) {
+        query = query.where("ADDED_BY_DATE",
+            isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      }
+
+      if (selectedProductName.value != null) {
+        query = query.where(
+          "PRODUCT_CATEGORIES",
+          arrayContains: selectedProductName.value!.productName,
+        );
+      }
 
       // Count total documents
-      final countSnap = await baseQuery.count().get();
+      final countSnap = await query.count().get();
       totalConsumptionDocCount = countSnap.count ?? 0;
       print("Total documents found with filters: $totalConsumptionDocCount");
 
       // Get first page
-      var firstPageQuery = baseQuery
+      var firstPageQuery = query
           .orderBy("ADDED_BY_DATE", descending: true)
           .limit(consumptionPageSize);
 
@@ -21305,8 +21330,24 @@ if(productName!=null){
             (totalConsumptionDocCount / consumptionPageSize).ceil();
       }
     } catch (e) {
+      print("##############################################################################\n${selectedProductName.value?.productName}"
+          "##############################################################################\n##############################################################################\n"
+          "##############################################################################\n##############################################################################\n"
+          "######################################### cache  #####################################\n##############################################################################\n"
+          "##############################################################################\n##############################################################################\n"
+          "##############################################################################\n##############################################################################\n"
+          ""
+          "");
       print("Error fetching initial history: $e");
     } finally {
+      print("##############################################################################\n${selectedProductName.value?.productName}"
+          "########################################## finally ####################################\n##############################################################################\n"
+          "##############################################################################\n##############################################################################\n"
+          "##############################################################################\n##############################################################################\n"
+          "##############################################################################\n##############################################################################\n"
+          "##############################################################################\n##############################################################################\n"
+          ""
+          "");
       isLoadingConsumption = false;
       notifyListeners();
     }
@@ -21374,13 +21415,35 @@ if(productName!=null){
     notifyListeners();
 
     try {
-      var baseQuery = _buildConsumptionBaseQuery(
-        customerId,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
+      var query = db
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("STATUS", isEqualTo: "COMPLETED");
 
-      final querySnapshot = await baseQuery
+      print(
+          "gggggggggggggg fromDate=$fromDate  toDate=$toDate  customerId= $customerId");
+
+      if (fromDate != null) {
+        query = query.where("ADDED_BY_DATE",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+      }
+      if (toDate != null) {
+        query = query.where("ADDED_BY_DATE",
+            isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      }
+      var docSnap = await db
+          .collection("PRODUCTS")
+          .doc(selectedProductName.value!.productId)
+          .get();
+      String productName = docSnap.data()?['productName'] ?? "";
+      if (productName.isNotEmpty) {
+        query = query.where(
+          "PRODUCT_CATEGORIES",
+          arrayContains: productName,
+        );
+      }
+
+      final querySnapshot = await query
           .orderBy("ADDED_BY_DATE", descending: true)
           .startAfterDocument(_lastConsumptionDoc!)
           .limit(consumptionPageSize)
@@ -21450,13 +21513,35 @@ if(productName!=null){
     notifyListeners();
 
     try {
-      var baseQuery = _buildConsumptionBaseQuery(
-        customerId,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
+      var query = db
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("STATUS", isEqualTo: "COMPLETED");
 
-      final querySnapshot = await baseQuery
+      print(
+          "gggggggggggggg fromDate=$fromDate  toDate=$toDate  customerId= $customerId");
+
+      if (fromDate != null) {
+        query = query.where("ADDED_BY_DATE",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+      }
+      if (toDate != null) {
+        query = query.where("ADDED_BY_DATE",
+            isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      }
+      var docSnap = await db
+          .collection("PRODUCTS")
+          .doc(selectedProductName.value!.productId)
+          .get();
+      String productName = docSnap.data()?['productName'] ?? "";
+      if (productName.isNotEmpty) {
+        query = query.where(
+          "PRODUCT_CATEGORIES",
+          arrayContains: productName,
+        );
+      }
+
+      final querySnapshot = await query
           .orderBy("ADDED_BY_DATE", descending: true)
           .endBeforeDocument(_firstConsumptionDoc!)
           .limitToLast(consumptionPageSize)
@@ -21639,25 +21724,48 @@ if(productName!=null){
     notifyListeners();
 
     try {
-      var baseQuery = _buildConsumptionBaseQuery(
-        customerId,
-        fromDate: fromDate,
-        toDate: toDate,
-      ).orderBy("ADDED_BY_DATE", descending: true);
+      var query = db
+          .collection("BILLS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("STATUS", isEqualTo: "COMPLETED");
+
+      print(
+          "gggggggggggggg fromDate=$fromDate  toDate=$toDate  customerId= $customerId");
+
+      if (fromDate != null) {
+        query = query.where("ADDED_BY_DATE",
+            isGreaterThanOrEqualTo: Timestamp.fromDate(fromDate));
+      }
+      if (toDate != null) {
+        query = query.where("ADDED_BY_DATE",
+            isLessThanOrEqualTo: Timestamp.fromDate(toDate));
+      }
+      var docSnap = await db
+          .collection("PRODUCTS")
+          .doc(selectedProductName.value!.productId)
+          .get();
+      String productName = docSnap.data()?['productName'] ?? "";
+      if (productName.isNotEmpty) {
+        query = query.where(
+          "PRODUCT_CATEGORIES",
+          arrayContains: productName,
+        );
+      }
+      query=query. orderBy("ADDED_BY_DATE", descending: true);
 
       // Calculate how many docs to skip
       int itemsToSkip = pageIndex * consumptionPageSize;
-      firestore.Query<Map<String, dynamic>> query =
-      baseQuery.limit(consumptionPageSize);
+      firestore.Query<Map<String, dynamic>> queries =
+      query.limit(consumptionPageSize);
 
       if (itemsToSkip > 0) {
-        final skippedDocs = await baseQuery.limit(itemsToSkip).get();
+        final skippedDocs = await query.limit(itemsToSkip).get();
         if (skippedDocs.docs.isNotEmpty) {
-          query = query.startAfterDocument(skippedDocs.docs.last);
+          queries = queries.startAfterDocument(skippedDocs.docs.last);
         }
       }
 
-      final querySnapshot = await query.get();
+      final querySnapshot = await queries.get();
 
       if (querySnapshot.docs.isNotEmpty) {
         _lastConsumptionDoc = querySnapshot.docs.last;
