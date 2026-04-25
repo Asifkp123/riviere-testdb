@@ -551,7 +551,7 @@ class StaffListPage extends StatelessWidget {
                       if (adminValue.selectedIndex != index) {
                         adminValue.setSelectedStaffIndex(index);
 
-                        adminValue.setActiveVaction(item.customerName);
+                        adminValue.setActiveVaction(item.name);
                         print(adminValue.selectedStaffRole);
                         print(adminValue.selectedRegionId);
                         print(adminValue.selectedStatuss);

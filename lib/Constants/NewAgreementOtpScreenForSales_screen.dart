@@ -255,7 +255,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             // Fetch standalone cooler price from DB for the specific region
                             double dbCoolerPrice = 0.0;
                             bool foundCoolerPackage = customerDetailsModel.coupons?.values.any((v) {
-                              final nameLower = v.customerName.toLowerCase();
+                              final nameLower = v.name.toLowerCase();
                               return v.couponId == "1774249286458" || 
                                   (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
                             }) ?? false;
@@ -419,10 +419,10 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     : 'Sale';
                                 final amount = value.plans == 'Facility'
                                     ? '0.0'
-                                    : (value.customerPrice * value.quantity).toString();
+                                    : (value.price * value.quantity).toString();
                                 final rate = value.plans == 'Facility'
                                     ? '0.0'
-                                    : value.customerPrice?.toString();
+                                    : value.price?.toString();
 
                                 final item = {
                                   'name': value.productName,
@@ -455,8 +455,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     'name': value.productName,
                                     'type': value.plans,
                                     'quantity': value.quantity,
-                                    'rate': value.customerPrice?.toString(),
-                                    'amount': (value.customerPrice * value.quantity).toString(),
+                                    'rate': value.price?.toString(),
+                                    'amount': (value.price * value.quantity).toString(),
                                   };
 
                                   agreementItems.add(item);

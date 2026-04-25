@@ -9,6 +9,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/ServiceAgrementProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Customer Care Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../Controllers/CustomerCareWebMainProvider.dart';
 import '../../Controllers/activityLogsProvider.dart';
 import '../../modalClass/modals.dart';
@@ -411,6 +412,26 @@ class ConsumptionHistoryLog extends StatelessWidget {
 
                         },
                     ),
+                    const SizedBox(width: 10),
+                    Consumer<CustomerCareWebMainProvider>(
+                      builder: (context,carePro,child) {
+                        return buildProductDropdownField(
+                          'Products',
+                          carePro
+                              .allProductNames, // List of categories
+                          carePro
+                              .selectedProductName, // ValueNotifier for selected category
+                              (value) {
+                            carePro.selectedProductName.value =
+                                value; // Update selected category
+                          },
+                          150, // Width
+                          40, // Height
+                          width / 125, // Font size
+                          16, // Icon size
+                        );
+                      }
+                    )
                   ],
                 ),
                 Consumer2<CustomerCareWebMainProvider,ServiceAgreementProvider>(
@@ -431,6 +452,7 @@ class ConsumptionHistoryLog extends StatelessWidget {
                             customerId,
                             fromDate: servPro.fromDate!,
                             toDate: servPro.toDate ?? servPro.fromDate!,
+                            productName: provider.selectedProductName.value?.productName
                           );
                         },
                         child: Container(

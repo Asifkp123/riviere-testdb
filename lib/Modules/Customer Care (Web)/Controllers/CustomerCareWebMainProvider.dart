@@ -21227,6 +21227,7 @@ if(callType=='ALL'||callType=='All'){
       String customerId, {
         DateTime? fromDate,
         DateTime? toDate,
+        String? productName,
       }) {
     print(customerId);
     print("customerIdcustomerId");
@@ -21246,7 +21247,9 @@ if(callType=='ALL'||callType=='All'){
       query = query.where("ADDED_BY_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(toDate));
     }
-
+if(productName!=null){
+  query=query.where("PRODUCT_CATEGORIES",arrayContains: productName);
+}
     return query;
   }
 
@@ -21255,6 +21258,7 @@ if(callType=='ALL'||callType=='All'){
       String customerId, {
         DateTime? fromDate,
         DateTime? toDate,
+        String? productName,
         bool isInitial = false,
       }) async {
     DateTime? initialDate = fromDate;
@@ -21275,6 +21279,7 @@ if(callType=='ALL'||callType=='All'){
         customerId,
         fromDate: initialDate,
         toDate: endDate,
+        productName: productName,
       );
 
       // Count total documents
@@ -21774,6 +21779,7 @@ if(callType=='ALL'||callType=='All'){
     consumptionCurrentPageIndex = 0;
     _lastConsumptionDoc = null;
     _firstConsumptionDoc = null;
+    selectedProductName = ValueNotifier(null);
     _consumptionPageDocs = [];
 
     await fetchInitialConsumptionHistory(customerId);

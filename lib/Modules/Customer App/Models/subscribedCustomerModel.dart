@@ -1,15 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SubscribedCustomerModel {
-  final String customerName;
-  final String customerPhone;
-  final String whatsAppNumber;
+  final String name;
+  final String phone;
+  final String whatsApp;
   final String countryCode;
   final String customerId;
   final String buildingName;
   final String buildingNumber;
   final String buildingLocation;
   final String region;
+  final String regionId;
   final String location;
   final String streetName;
   final String mainRoad;
@@ -18,22 +19,24 @@ class SubscribedCustomerModel {
   final String floor;
   final String roomNumber;
   final String nextServiceDate;
-  final String customerPrice;
+  final String price;
   final String serviceDay;
   final List<dynamic> phoneNumbers;
   final String customerImage;
+  final String referralCode;
   final bool isSameAsMobile;
 
   const SubscribedCustomerModel({
-    this.customerName = '_',
-    this.customerPhone = '_',
-    this.whatsAppNumber = '_',
+    this.name = '_',
+    this.phone = '_',
+    this.whatsApp = '_',
     this.countryCode = '_',
     this.customerId = '_',
     this.buildingName = '_',
     this.buildingNumber = '_',
     this.buildingLocation = '_',
     this.region = '_',
+    this.regionId = '_',
     this.location = '_',
     this.streetName = '_',
     this.mainRoad = '_',
@@ -42,10 +45,11 @@ class SubscribedCustomerModel {
     this.floor = '_',
     this.roomNumber = '_',
     this.nextServiceDate = '-',
-    this.customerPrice = '_',
+    this.price = '_',
     this.serviceDay = '_',
     this.phoneNumbers = const [],
     this.customerImage = '',
+    this.referralCode = '',
     this.isSameAsMobile = false,
   });
 
@@ -61,15 +65,16 @@ class SubscribedCustomerModel {
     }
 
     return SubscribedCustomerModel(
-      customerName: map['CUSTOMER_NAME'] ?? '_',
-      customerPhone: map['CUSTOMER_PHONE'] ?? '_',
-      whatsAppNumber: map['WHATSAPP_NUMBER'] ?? '_',
+      name: map['CUSTOMER_NAME'] ?? '_',
+      phone: map['CUSTOMER_PHONE'] ?? '_',
+      whatsApp: map['WHATSAPP_NUMBER'] ?? '_',
       countryCode: map['COUNTRY_CODE'] ?? '_',
       customerId: map['CUSTOMER_ID'] ?? '_',
       buildingName: map['BUILDING_NAME'] ?? '_',
       buildingNumber: map['BUILDING_NUMBER'] ?? '_',
       buildingLocation: map['BUILDING_LOCATION'] ?? '_',
       region: map['REGION'] ?? '_',
+      regionId: map['REGION_ID'] ?? '_',
       location: map['LOCATION'] ?? '_',
       streetName: map['STREET_NAME'] ?? '_',
       mainRoad: map['MAIN_ROAD'] ?? '_',
@@ -77,12 +82,13 @@ class SubscribedCustomerModel {
       route: map['ROUTE_NUMBER'] ?? '_',
       floor: map['FLOOR'] ?? '_',
       roomNumber: map['ROOM_NUMBER'] ?? '_',
-      customerPrice: map['CUSTOMER_PRICE']?.toString() ?? '_',
+      price: map['CUSTOMER_PRICE']?.toString() ?? '_',
       serviceDay: map['DELIVERY_DAY'] is List
           ? (map['DELIVERY_DAY'] as List).join(', ')
           : (map['DELIVERY_DAY']?.toString() ?? '_'),
       phoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ?? [],
       customerImage: map['CUSTOMER_IMAGE'] ?? '',
+      referralCode: map['REFERRAL_CODE'] ?? '',
       nextServiceDate: nextServiceDate,
       isSameAsMobile:  map['SAME_AS_MOBILE'] ?? '',
     );
@@ -101,6 +107,7 @@ class SubscribedCustomerModel {
     String? buildingNumber,
     String? buildingLocation,
     String? region,
+    String? regionId,
     String? location,
     String? streetName,
     String? mainRoad,
@@ -113,18 +120,20 @@ class SubscribedCustomerModel {
     String? serviceDay,
     List<dynamic>? phoneNumbers,
     String? photoUrl,
+    String? referralCode,
     bool? isSameAsMobile,
   }) {
     return SubscribedCustomerModel(
-      customerName: name ?? this.customerName,
-      customerPhone: phone ?? this.customerPhone,
-      whatsAppNumber: whatsApp ?? this.whatsAppNumber,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      whatsApp: whatsApp ?? this.whatsApp,
       countryCode: countryCode ?? this.countryCode,
       customerId: customerId ?? this.customerId,
       buildingName: buildingName ?? this.buildingName,
       buildingNumber: buildingNumber ?? this.buildingNumber,
       buildingLocation: buildingLocation ?? this.buildingLocation,
       region: region ?? this.region,
+      regionId: regionId ?? this.regionId,
       location: location ?? this.location,
       streetName: streetName ?? this.streetName,
       mainRoad: mainRoad ?? this.mainRoad,
@@ -133,10 +142,11 @@ class SubscribedCustomerModel {
       floor: floor ?? this.floor,
       roomNumber: roomNumber ?? this.roomNumber,
       nextServiceDate: nextServiceDate ?? this.nextServiceDate,
-      customerPrice: price ?? this.customerPrice,
+      price: price ?? this.price,
       serviceDay: serviceDay ?? this.serviceDay,
       phoneNumbers: phoneNumbers ?? this.phoneNumbers,
       customerImage: photoUrl ?? this.customerImage,
+      referralCode: referralCode ?? this.referralCode,
       isSameAsMobile: isSameAsMobile ?? this.isSameAsMobile,
     );
   }

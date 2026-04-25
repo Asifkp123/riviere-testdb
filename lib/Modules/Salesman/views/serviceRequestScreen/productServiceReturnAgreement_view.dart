@@ -883,10 +883,10 @@ Future<Uint8List> generatePdf(customerData, products, userPhone) async {
         pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-        pw.Text(customerData.customerName,
+        pw.Text(customerData.name,
         style: pw.TextStyle(fontSize: 10, fontWeight: pw.FontWeight.bold)),
         pw.Text(customerData.customerId, style: pw.TextStyle(fontSize: 8)),
-        pw.Text(customerData.customerPhone, style: pw.TextStyle(fontSize: 8)),
+        pw.Text(customerData.phone, style: pw.TextStyle(fontSize: 8)),
         pw.Text(customerData.email, style: pw.TextStyle(fontSize: 8)),
         ],
         ),
@@ -912,9 +912,9 @@ Future<Uint8List> generatePdf(customerData, products, userPhone) async {
         [
         products.productName,
         products.plans,
-        products.customerPrice.toString(),
+        products.price.toString(),
         "1",
-        products.customerPrice.toString(),
+        products.price.toString(),
         ]
         ],
         headerStyle: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 8),
@@ -936,7 +936,7 @@ Future<Uint8List> generatePdf(customerData, products, userPhone) async {
         pw.Align(
         alignment: pw.Alignment.centerRight,
         child: pw.Text(
-        "Total Amount: ${products.customerPrice} AED",
+        "Total Amount: ${products.price} AED",
         style: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
         ),
         ),
@@ -947,7 +947,7 @@ Future<Uint8List> generatePdf(customerData, products, userPhone) async {
         pw.Text(
         "This is agreed between both parties on ${DateTime.now().toString().split(' ').first}. "
         "Riviere Mineral Water desalination & filling factory shall be called first party and "
-        "${customerData.customerName} shall be called second party.",
+        "${customerData.name} shall be called second party.",
         style: pw.TextStyle(fontSize: 8),
         ),
 
@@ -1081,12 +1081,12 @@ async {
                 pw.Column(
                   crossAxisAlignment: pw.CrossAxisAlignment.start,
                   children: [
-                    pw.Text(customerData.customerName,
+                    pw.Text(customerData.name,
                         style: pw.TextStyle(
                             fontSize: 10, fontWeight: pw.FontWeight.bold)),
                     pw.Text(customerData.customerId,
                         style: pw.TextStyle(fontSize: 8)),
-                    pw.Text(customerData.customerPhone,
+                    pw.Text(customerData.phone,
                         style: pw.TextStyle(fontSize: 8)),
                     pw.Text(customerData.email,
                         style: pw.TextStyle(fontSize: 8)),
@@ -1160,7 +1160,7 @@ async {
             pw.Text(
               "This is agreed between both parties on ${DateTime.now().toString().split(' ').first}. "
                   "Riviere Mineral Water desalination & filling factory shall be called first party and "
-                  "${customerData.customerName} shall be called second party.",
+                  "${customerData.name} shall be called second party.",
               style: pw.TextStyle(fontSize: 8),
             ),
             pw.SizedBox(height: 15),

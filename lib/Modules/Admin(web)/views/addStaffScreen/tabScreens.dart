@@ -229,10 +229,10 @@ class EmployeeDetailScreen extends StatelessWidget {
                     adminController.setSelectedIndex(index);
 
                     // Handle filter selection
-                    if (item.toString().contains('Active') || item.customerName == 'Active') {
+                    if (item.toString().contains('Active') || item.name == 'Active') {
                       print('active clicked');
                       adminController.getFilteredStaffList(adminController.addStaffDetailsList, true, index);
-                    } else if (item.toString().contains('Vacation') || item.customerName == 'Vacation') {
+                    } else if (item.toString().contains('Vacation') || item.name == 'Vacation') {
                       print('vacationclicked0');
                       adminController.getFilteredStaffList(adminController.addStaffDetailsList, false, index);
                     } else {

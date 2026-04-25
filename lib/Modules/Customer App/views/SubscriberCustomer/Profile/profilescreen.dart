@@ -143,10 +143,10 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     child: Consumer2<CustomerProvider,LoginProvider>(
                                       builder: (context3,custPro,logPro,_) {
                                         return InkWell(
-                                          onTap:  () {
-                                                  custPro.getAllRegions();
-                                                  logPro.fetchToEditCust(custPro.customer);
-                                                  callNext(RegistrationscreenForCA(from: 'profile',), context);
+                                          onTap:  () async {
+                                                   custPro.setSelectedRegion(custPro.customer.regionId);
+                                                  logPro.fetchToEditCustomer(custPro.customer);
+                                                  callNext(EditSubscribedCustomer(), context);
                                               },
                                           child: Container(
                                             width: width/4.7,
@@ -206,7 +206,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
-                                            text:  val.customer.customerName,
+                                            text:  val.customer.name,
                                             fontSize: 20,
                                             fontweight: FontWeight.w600,
                                             color: black1111,
@@ -484,7 +484,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text:  val.customer.customerPrice,
+                                                      text:  val.customer.price,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -522,7 +522,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: "${ val.customer.countryCode} ${ val.customer.whatsAppNumber}",
+                                              text: "${ val.customer.countryCode} ${ val.customer.whatsApp}",
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -1531,7 +1531,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
                                   onPressed: () {
                                     custPro.getAllRegions();
-                                    callNext(RegistrationscreenForCA(from: '',), context);
+                                    callNext(RegistrationscreenForCA(), context);
                                   },
                                 );
                               }
