@@ -167,7 +167,7 @@ class Getotpscreen extends StatelessWidget {
                       ),
                       GestureDetector(
                         onTap: () {
-                          callNext(RegistrationscreenForCA(from: '',), context);
+                          callNext(RegistrationscreenForCA(), context);
                         },
                         child: Text(
                           'Register',
@@ -415,7 +415,7 @@ class _OutlinedTextField extends StatelessWidget {
             
                         InkWell(
                           onTap: () {
-                            callNext(RegistrationscreenForCA(from: '',), context);
+                            callNext(RegistrationscreenForCA(), context);
                           },
                           child: Center(
                               child: Text(

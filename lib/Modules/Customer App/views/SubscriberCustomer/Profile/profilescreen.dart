@@ -143,10 +143,10 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     child: Consumer2<CustomerProvider,LoginProvider>(
                                       builder: (context3,custPro,logPro,_) {
                                         return InkWell(
-                                          onTap:  () {
-                                                  custPro.getAllRegions();
-                                                  logPro.fetchToEditCust(custPro.customer);
-                                                  callNext(RegistrationscreenForCA(from: 'profile',), context);
+                                          onTap:  () async {
+                                                   custPro.setSelectedRegion(custPro.customer.regionId);
+                                                  logPro.fetchToEditCustomer(custPro.customer);
+                                                  callNext(EditSubscribedCustomer(), context);
                                               },
                                           child: Container(
                                             width: width/4.7,
@@ -1531,7 +1531,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
                                   onPressed: () {
                                     custPro.getAllRegions();
-                                    callNext(RegistrationscreenForCA(from: '',), context);
+                                    callNext(RegistrationscreenForCA(), context);
                                   },
                                 );
                               }

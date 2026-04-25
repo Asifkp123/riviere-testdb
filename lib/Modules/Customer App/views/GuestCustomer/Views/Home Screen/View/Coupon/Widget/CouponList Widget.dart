@@ -125,7 +125,7 @@ Widget CouponListWidget(BuildContext context) {
 
                                         if (custId == null || custId.isEmpty) {
                                           custPro.getAllRegions();
-                                          callNext(RegistrationscreenForCA(from: '',),
+                                          callNext(RegistrationscreenForCA(),
                                               context);
                                         } else {
                                           if (registerType == "TRUE") {

@@ -134,7 +134,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
 
                                 if (custId == null || custId.isEmpty) {
                                   custPro.getAllRegions();
-                                  callNext(RegistrationscreenForCA(from: '',), context);
+                                  callNext(RegistrationscreenForCA(), context);
                                   return;
                                 }
 
@@ -258,7 +258,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                         String? registerType =  prefs.getString("registerType");
                                         if (custId == null || custId.isEmpty) {
                                           custPro.getAllRegions();
-                                          callNext(RegistrationscreenForCA(from: '',), context);
+                                          callNext(RegistrationscreenForCA(), context);
                                         }
                                         else{
                                           if (registerType == "TRUE") {

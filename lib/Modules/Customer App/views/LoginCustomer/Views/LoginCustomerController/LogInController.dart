@@ -23,6 +23,7 @@ import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../Customer Controller/subscriberController.dart';
 import '../../../../Models/customerModel.dart';
 import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../Login Screen/getOtpScreen.dart';
@@ -421,7 +422,7 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
-  void fetchToEditCust(SubscribedCustomerModel c) {
+  void fetchToEditCustomer(SubscribedCustomerModel c) {
     customerNameController.text     = c.customerName        != '_' ? c.customerName        : '';
     mobileNumberController.text     = c.customerPhone       != '_' ? c.customerPhone       : '';
     secondaryNumberController.text  = c.phoneNumbers.length > 1 ? c.phoneNumbers[1].toString() : '';
@@ -435,8 +436,130 @@ class LoginProvider extends ChangeNotifier {
     landmarkController.text         = c.landmark    != '_' ? c.landmark    : '';
     floorController.text            = c.floor       != '_' ? c.floor       : '';
     roomNumberController.text       = c.roomNumber  != '_' ? c.roomNumber  : '';
+    regionController.text       = c.region  != '_' ? c.region  : '';
     isSameAsMobileCA       =  c.isSameAsMobile ?? false;
+    referralCodeController.text       = c.referralCode  != '_' ? c.referralCode  : '';
+    referralCodeController.text       = c.referralCode  != '_' ? c.referralCode  : '';
     notifyListeners();
+  }
+
+  Future<void> editCustomer(BuildContext context) async {
+    final custPro = Provider.of<CustomerProvider>(context, listen: false);
+    final subScriberPro = Provider.of<SubscriberProvider>(context, listen: false);
+
+    String customerName = customerNameController.text.trim();
+    String region       = custPro.regionController.text.trim();
+    String regionId     = custPro.selectedRegionId;
+
+    setRegisterLoad(true);
+
+    try {
+      Map<String, dynamic> updatedMap = {
+        "CUSTOMER_NAME":         customerName,
+        "NAME_SEARCH":           customerName.toLowerCase(),
+        "REGION":                region,
+        "REGION_ID":             regionId,
+        "BUILDING_NAME":         buildingNameController.text.trim(),
+        "BUILDING_NAME_SEARCH":  buildingNameController.text.trim().toLowerCase(),
+        "BUILDING_NUMBER":       buildingNumberController.text.trim(),
+        "FLOOR":                 floorController.text.trim(),
+        "ROOM_NUMBER":           roomNumberController.text.trim(),
+        "LOCATION":              customerLocationCt.text.trim(),
+        "BUILDING_LOCATION":     buildingLocationController.text.trim(),
+        "LATITUDE":              buildingLocationLatitude,
+        "LONGITUDE":             buildingLocationLongitude,
+        "STREET_NAME":           streetNameController.text.trim(),
+        "LANDMARK":              landmarkController.text.trim(),
+        "REFERRAL_CODE":         referralCodeController.text.trim(),
+      };
+
+      final docRef = FirebaseFirestore.instance
+          .collection("CUSTOMERS")
+          .doc(custPro.customer.customerId);
+
+      await docRef.set(updatedMap, SetOptions(merge: true));
+
+      final updatedDoc = await docRef.get();
+
+      if (!updatedDoc.exists) {
+        throw Exception("Customer document not found after update.");
+      }
+
+      Map<String, dynamic> map = updatedDoc.data()!;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String name              = map['CUSTOMER_NAME'] ?? '';
+      String id                = updatedDoc.id;
+      String custId            = map['CUSTOMER_ID'] ?? '';
+      String phone             = map['CUSTOMER_PHONE'] ?? '';
+      String registerType      = map['NEW_REGISTERED'] ?? '';
+      String whatsAppNumber    = map['WHATSAPP_NUMBER'] ?? '';
+      String fetchedRegion     = map['REGION'] ?? '';
+      String fetchedRegionId   = map['REGION_ID'] ?? '';
+      String dndStatus         = map['DND_STATUS'] ?? '';
+      String vacationStatus    = map['VACATION_STATUS'] ?? '';
+      String buildingLocation  = map['BUILDING_LOCATION'] ?? '';
+      String imageUrl          = map['CUSTOMER_IMAGE'] ?? '';
+      String routeNo           = map['ROUTE_NUMBER'] ?? '';
+
+      await prefs.setString('customerId', custId);
+      await prefs.setString('customerPhone', phone);
+      await prefs.setString('customerName', name);
+      await prefs.setString('region', fetchedRegion);
+      await prefs.setString('registerType', registerType);
+      await prefs.setString('whatsAppNumber', whatsAppNumber);
+      await prefs.setString('regionId', fetchedRegionId);
+      await prefs.setString('dndStatus', dndStatus);
+      await prefs.setString('vacationStatus', vacationStatus);
+      await prefs.setString('buildingLocation', buildingLocation);
+      await prefs.setString('routeNo', routeNo);
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.green,
+        content: Text("Customer updated successfully."),
+        duration: Duration(milliseconds: 3000),
+      ));
+
+      if (!kIsWeb) {
+        await prefs.setString("CUSTOMER_PHONE", phone); // Fixed: was `pref`
+
+        custPro.photoUrlController.text = imageUrl;
+        custPro.fetchCustDetails(id);
+        await custPro.getCurrentLocationDetails();
+        custPro.fetchBanners();
+        custPro.fetchCoupons();
+        custPro.fetchPetBottlesAndAccessories();
+        custPro.fetchWaterPriceByRegion();
+        custPro.fetchAllCartProducts();
+        await custPro.fetchFiveGallon();
+        custPro.fetchTotalStock();
+        custPro.fetchCartProducts();
+        custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
+        subScriberPro.updateSubscriberAppBottomBarIndex(3);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => BottomNavigationBarForSubscriberCustomer(
+              customerId: custId,
+              registerType: registerType,
+              customerName: name,
+              buildingLocation: buildingLocation,
+              regionName: fetchedRegion,
+            ),
+          ),
+              (route) => false,
+        );
+      }
+    } catch (e) {
+      print("Error during edit: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Update failed. Please try again."),
+        duration: Duration(milliseconds: 3000),
+      ));
+    } finally {
+      setRegisterLoad(false);
+    }
   }
 
   String VerificationId = "";
