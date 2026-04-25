@@ -75,7 +75,7 @@ class CouponPageGuestApp extends StatelessWidget {
                       crossAxisCount: 2,
                       mainAxisSpacing: 16,
                       crossAxisSpacing: 16,
-                      childAspectRatio: 1, // Adjusted for card height
+                      childAspectRatio: 0.90, // Adjusted for card height
                     ),
                     itemCount: allCoupons.length,
                     itemBuilder: (context, index) {
@@ -108,7 +108,7 @@ class CouponPageGuestApp extends StatelessWidget {
                             children: [
                               // Top Image Section
                               Expanded(
-                                flex: 5,
+                                flex: 4,
                                 child: Stack(
                                   children: [
                                     Container(
@@ -158,6 +158,16 @@ class CouponPageGuestApp extends StatelessWidget {
                                         style: GoogleFonts.poppins(
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700,
+                                          color: Colors.black,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      Text(
+                                        item.description,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
                                           color: Colors.black,
                                         ),
                                         maxLines: 1,
