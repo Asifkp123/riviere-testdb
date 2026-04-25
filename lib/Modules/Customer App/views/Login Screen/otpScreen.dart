@@ -165,7 +165,10 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                     ),
                     pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                     showCursor: true,
-                    onCompleted: (pin) => print(pin),
+                    onCompleted: (pin) => {
+                    loginProvider.verifyApi(value.otpControllerCA.text,
+                    context, widget.customerId, widget.customerName),
+                    },
                   ),
                   sizedBoxHT30,
                   Consumer<LoginProvider>(builder: (context, logPro, _) {

@@ -2239,6 +2239,7 @@ class SalesManProvider extends ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
+            map["ORDER_STATUS"] ?? "",
           ));
         }
         print("nfjnfienin : ${advancedSearchList.length}");
@@ -8146,8 +8147,9 @@ class SalesManProvider extends ChangeNotifier {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
+    int cpIndex = 0;
+    int baseTime = DateTime.now().millisecondsSinceEpoch;
 
-    // Identify if a cooler or dispenser coupon is currently selected
     bool hasCoolerCoupon = couponsDataList
         .where((coupon) => coupon.isSelected)
         .any((coupon) =>
@@ -8155,50 +8157,42 @@ class SalesManProvider extends ChangeNotifier {
             coupon.couponName.toLowerCase().contains('dispenser'));
     print("DEBUG: hasCoolerCoupon identified = $hasCoolerCoupon");
 
-    // 1. COOLER AUTO-SELECT (Sync with manual Extra Agreement logic)
+
     if (hasCoolerCoupon) {
-      try {
-        // Ensure accessories list is loaded for the current region
-        if (salesExecutiveProvider.extraAgreementAccessoriesList.isEmpty) {
-          print(
-              "DEBUG: Accessories list empty, fetching for region ${customerData.region}...");
-          await salesExecutiveProvider
-              .fetchPetBottlesAndAccessories(customerData.region);
-        }
 
-        // Search robustly for the cooler/dispenser in the list
-        var coolerItems = salesExecutiveProvider.extraAgreementAccessoriesList
-            .where((item) =>
-                item.productId == "1774249286458" ||
-                item.productName.toLowerCase().contains("cooler"))
-            .toList();
+      final selectedCoolerCoupon = couponsDataList
+          .where((c) => c.isSelected)
+          .firstWhere((c) =>
+      c.couponName.toLowerCase().contains('cooler') ||
+          c.couponName.toLowerCase().contains('dispenser'));
 
-        if (coolerItems.isNotEmpty) {
-          final cooler = coolerItems.first;
-          print(
-              "DEBUG: Auto-selecting Cooler '${cooler.productName}' (ID: ${cooler.productId}) for agreement.");
-          cooler.isSelected = true;
-          // Only increment if not already selected manually to avoid duplicates
-          if (cooler.salesCount == 0) {
-            cooler.salesCount = 1;
-          }
-          if (cooler.plans.isEmpty) cooler.plans = "Sale";
+      final couponProducts = selectedCoolerCoupon.couponProducts;
 
-          this.isCoolerAdded = true;
-          extraGrandTotal();
-        } else {
-          print(
-              "WARNING: No Cooler/Dispenser found in Accessories list after search.");
-          // Fallback: If not found in the list, we MUST still mark it as cooler added
-          // so the UI shows the buttons, even if the table is empty.
-          this.isCoolerAdded = true;
-        }
-      } catch (e) {
-        print("DEBUG: Error in Cooler auto-select: $e");
-      }
+      couponProducts.forEach((productId, productData) {
+        final pd = productData as Map<String, dynamic>;
+        final productKey = "${baseTime}_cp_$cpIndex";
+
+        extraProductsMap[productKey] = {
+          "AGREEMENT_TYPE": "EXTRA",
+          "BILL_ID": "${customerData.route}_$key",
+          "CATEGORY": pd['CATEGORY'] ?? '',
+          "IMAGE_URL": '',
+          "NAME": pd['NAME'] ?? '',
+          "PLAN": "Sale",
+          "PRICE": (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+          "PRODUCT_ID": pd['PRODUCT_ID'] ?? '',
+          "PRODUCT_VAT_AMOUNT_TOTAL": (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+          "QUANTITY": pd['QUANTITY'] ?? 1,
+          "RETURN_PRODUCT_ID": pd['RETURN_PRODUCT_ID'] ?? '',
+          "COUPON_ID": selectedCoolerCoupon.couponId,
+        };
+        cpIndex++;
+      });
+
+      this.isCoolerAdded = true;
+      extraGrandTotal();
     }
 
-    // 2. STANDARD MANUAL LOGIC + AUTO-ADDED COOLER
     if (selectedSaleAgreements.contains(AgreementType.extra) ||
         (customerData.extraRequestedCount ?? 0) > 0 ||
         (customerData.extraRequestedMFOCCount ?? 0) > 0 ||
@@ -8215,9 +8209,9 @@ class SalesManProvider extends ChangeNotifier {
       //           (soldFocBottles - (customerData.extraRequestedCount ?? 0));
       // }
     }
-
+    //
     int index = 0;
-    int baseTime = DateTime.now().millisecondsSinceEpoch;
+    // int baseTime = DateTime.now().millisecondsSinceEpoch;
     // This loop now picks up the Cooler because we set it to isSelected above!
     for (var accessory
         in getSelectedExtraAgreementItems().where((item) => item.isSelected)) {
@@ -14312,6 +14306,8 @@ class SalesManProvider extends ChangeNotifier {
               map["STOCK"] ?? 0,
               map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
               map["SERIAL_NUMBER"] ?? '',
+              couponProducts: Map<String, dynamic>.from(
+                  map['COUPON_PRODUCTS'] ?? {}),
             ));
           }
         }

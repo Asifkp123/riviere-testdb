@@ -138,28 +138,39 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  // val.isExpandedsub?SizedBox():Align(
-                                  //   alignment: Alignment.topRight,
-                                  //   child: Container(
-                                  //     width: width/2.8,
-                                  //     padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),6
-                                  //     decoration: BoxDecoration(
-                                  //         borderRadius: BorderRadius.circular(21),
-                                  //         color: whiteFFFF
-                                  //     ),
-                                  //     child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                                  //       children: [
-                                  //         Icon(Icons.edit_outlined,color: blue2C3F,size: 15,),
-                                  //         sizedBoxWT5,
-                                  //         Text_Widget(text: "Edit Request",
-                                  //           fontSize: 12,fontweight: FontWeight.w400,color: blue2C3F,),
-                                  //       ],
-                                  //     ),
-                                  //   ),
-                                  // ),
+                                  val.isExpandedsub?SizedBox():Align(
+                                    alignment: Alignment.topRight,
+                                    child: Consumer2<CustomerProvider,LoginProvider>(
+                                      builder: (context3,custPro,logPro,_) {
+                                        return InkWell(
+                                          onTap:  () async {
+                                                   custPro.setSelectedRegion(custPro.customer.regionId);
+                                                  logPro.fetchToEditCustomer(custPro.customer);
+                                                  callNext(EditSubscribedCustomer(), context);
+                                              },
+                                          child: Container(
+                                            width: width/4.7,
+                                            padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(21),
+                                                color: whiteFFFF
+                                            ),
+                                            child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Icon(Icons.edit_outlined,color: blue2C3F,size: 17,),
+                                                sizedBoxWT5,
+                                                Text_Widget(text: "Edit",
+                                                  fontSize: 13,fontweight: FontWeight.w400,color: blue2C3F,),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    ),
+                                  ),
                                   sizedBoxHT65,
                                   Align(
-                                    alignment: Alignment.topRight,
+                                    alignment: Alignment.topLeft,
                                     child: RichText(
                                       text: TextSpan(
                                         children: [
@@ -172,7 +183,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                           ),
                                           TextSpan(
-                                            text: val.custServiceDayController.text,
+                                            text: val.customer.serviceDay,
                                             style: GoogleFonts.poppins(
                                               fontSize: 14,
                                               color: black1111,
@@ -195,13 +206,13 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
-                                            text: val.custNameController.text,
+                                            text:  val.customer.name,
                                             fontSize: 20,
                                             fontweight: FontWeight.w600,
                                             color: black1111,
                                           ),
                                           Text_Widget(
-                                            text: "+971 ${val.custPhoneController.text}",
+                                            text: val.customer.phoneNumbers.join(', '),
                                             fontSize: 12,
                                             fontweight: FontWeight.w400,
                                             color: black1111,
@@ -219,7 +230,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   ),
                                                 ),
                                                 TextSpan(
-                                                  text: val.custIDController.text,
+                                                  text:  val.customer.customerId,
                                                   style: GoogleFonts.poppins(
                                                     fontSize: 12,
                                                     color: black1111,
@@ -269,15 +280,60 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               CrossAxisAlignment.start,
                                           children: [
                                             sizedBoxHT10,
+                                            Row(mainAxisAlignment: MainAxisAlignment.start,
+                                              children: [
+                                                SizedBox(
+                                                  width:width/2,
+                                                  child: const Text_Widget(
+                                                    text: "Building Name",
+                                                    fontSize: 12,
+                                                    fontweight: FontWeight.w400,
+                                                    color: grey5454,
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width:width/3,
+                                                  child: const Text_Widget(
+                                                    text: "Building Number",
+                                                    fontSize: 12,
+                                                    fontweight: FontWeight.w400,
+                                                    color: grey5454,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            sizedBoxHT5,
+                                            Row(mainAxisAlignment: MainAxisAlignment.start,
+                                              children: [
+                                                SizedBox(
+                                                  width:width/2,
+                                                  child: Text_Widget(
+                                                    text:  val.customer.buildingName,
+                                                    fontSize: 14,
+                                                    fontweight: FontWeight.w400,
+                                                    color: black1111,
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width:width/3,
+                                                  child: Text_Widget(
+                                                    text:  val.customer.buildingNumber,
+                                                    fontSize: 14,
+                                                    fontweight: FontWeight.w400,
+                                                    color: black1111,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            sizedBoxHT10,
                                             const Text_Widget(
-                                              text: "Building Name",
+                                              text: "Building Location",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
                                             ),
-                                            sizedBoxHT5,
                                             Text_Widget(
-                                              text: val.custBuildingNameController.text,
+                                              text:  val.customer.buildingLocation,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -299,7 +355,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: val.custRegionNameController.text,
+                                                      text:  val.customer.region,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -318,7 +374,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: val.custRouteController.text,
+                                                      text:  val.customer.route,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -337,7 +393,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: val.custFloorController.text,
+                                                      text:  val.customer.floor,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -356,7 +412,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: val.custRoomNumController.text,
+                                                      text:  val.customer.roomNumber,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -366,10 +422,6 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               ],
                                             ),
                                             sizedBoxHT15,
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.spaceBetween,
-                                              children: [
                                                 Column(
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
@@ -384,7 +436,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     SizedBox(
                                                       width: width,
                                                       child: Text_Widget(
-                                                        text: val.custServiceDayController.text,
+                                                        text:  val.customer.serviceDay,
                                                         fontSize: 14,
                                                         fontweight: FontWeight.w400,
                                                         color: black1111,
@@ -392,28 +444,29 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                   ],
                                                 ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    const Text_Widget(
-                                                      text: "Next Service date",
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
+
+                                            sizedBoxHT15,
+                                                    Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment.start,
+                                                      children: [
+                                                        const Text_Widget(
+                                                          text: "Next Service date",
+                                                          fontSize: 12,
+                                                          fontweight: FontWeight.w400,
+                                                          color: grey5454,
+                                                        ),
+                                                        sizedBoxHT5,
+                                                        Text_Widget(
+                                                          text:  val.customer.nextServiceDate,
+                                                          fontSize: 14,
+                                                          fontweight: FontWeight.w400,
+                                                          color: black1111,
+                                                        ),
+                                                      ],
                                                     ),
-                                                    sizedBoxHT5,
-                                                    Text_Widget(
-                                                      text: val.custNextServiceDateController.text,
-                                                      fontSize: 14,
-                                                      fontweight: FontWeight.w400,
-                                                      color: black1111,
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox()
-                                              ],
-                                            ),
+
+                                                // const SizedBox(),
                                             sizedBoxHT15,
                                             Row(
                                               mainAxisAlignment:
@@ -431,7 +484,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: val.custPriceController.text,
+                                                      text:  val.customer.price,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -450,7 +503,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text: val.custIDController.text,
+                                                      text:  val.customer.customerId,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -469,7 +522,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: val.custWhatsAppController.text,
+                                              text: "${ val.customer.countryCode} ${ val.customer.whatsApp}",
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -483,7 +536,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: val.custLocationController.text,
+                                              text:  val.customer.location,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -497,7 +550,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: val.custStreetNameController.text,
+                                              text:  val.customer.streetName,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -511,7 +564,20 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: val.custMainRoadController.text,
+                                              text:  val.customer.mainRoad,
+                                              fontSize: 14,
+                                              fontweight: FontWeight.w400,
+                                              color: black1111,
+                                            ), sizedBoxHT15,
+                                            const Text_Widget(
+                                              text: "Land Mark",
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                            sizedBoxHT5,
+                                            Text_Widget(
+                                              text:  val.customer.landmark,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
@@ -587,9 +653,9 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 builder: (context1,custPro,_) {
                                   return InkWell(
                                     onTap: () {
-                                      showImageOptions(context, custPro.custIDController.text,custPro);
+                                      showImageOptions(context,  custPro.customer.customerId,custPro);
                                     },
-                                    child: custPro.photoUrlController.text.isEmpty?Container(
+                                    child:  custPro.customer.customerImage.isEmpty?Container(
                                       height: 142,
                                       width: 142,
                                       decoration: const BoxDecoration(
@@ -631,7 +697,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             image: DecorationImage(
-                                              image: NetworkImage(custPro.photoUrlController.text) as ImageProvider,
+                                              image: NetworkImage( custPro.customer.customerImage) as ImageProvider,
                                               fit: BoxFit.cover,
                                             ),
                                           ),

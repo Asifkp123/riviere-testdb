@@ -26,6 +26,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasks
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Constants/myColors.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
@@ -989,7 +990,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Phone order saved successfully')),
+           SnackBar(content: Text('Phone order saved successfully',),backgroundColor: greenC5000,),
         );
       }
     } catch (e, stackTrace) {
@@ -8126,12 +8127,12 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         String docId = querySnapshot.docs.first.id;
 
         // Create a map of the updated fields, including the list of phone numbers
+        final phoneNumbers = customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] as List<dynamic>? ?? [];
         Map<String, dynamic> updatedFields = {
           "CUSTOMER_MESSAGE": messageController.text,
           "CUSTOMER_NAME": customerNameController.text,
-          "CUSTOMER_PHONE_NUMBERS":
-          customerDetailsForExistingCustomer?['CUSTOMER_PHONE_NUMBERS'] ??
-              [],
+          "CUSTOMER_PHONE_NUMBERS": phoneNumbers,
+          "CUSTOMER_PHONE": phoneNumbers.isNotEmpty ? phoneNumbers[0] : "", // Sync primary phone
           "WHATSAPP_NUMBER": whatsAppNumberController.text,
           "EMAIL_ID": emailController.text,
           "FLOOR": floorController.text,
@@ -8842,6 +8843,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   bool isLoadingFetchActivity = false;
   int activityDocCount = 0;
   List<ActivityModel> activityList = [];
+  List<QueryDocumentSnapshot<Map<String, dynamic>>> allFilteredActivityList = [];
   List<ActivityModel> completeActivityList = [];
 
   List<ActivityModel> filterActivityList = [];
@@ -9206,14 +9208,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             arrayContains: selectedProductName.value?.productId!);
         isActivityFilterActive = true;
       }
-      if (selectedStatusFilter != null &&
-          selectedStatusFilter != "Status") {
-        baseQuery = baseQuery.where(
-          "CALLED_STATUS",
-          whereIn: [selectedStatusFilter,selectedStatusFilter?.toUpperCase()],
-        );
-        isActivityFilterActive = true;
-      }
+
       if (selectedComplaintType.value != null &&
           selectedComplaintType.value?.name != "Complaint") {
         baseQuery = baseQuery.where("MAIN_ISSUE_ID",
@@ -9283,28 +9278,106 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       //     isActivityFilterActive = true;
       //   }
       // }
-      final countFuture = baseQuery.count().get();
+      // final countFuture = baseQuery.count().get();
       // Get total document count
 
       // Execute final query with ordering and pagination
       final dataFuture = baseQuery
           .orderBy("CREATED_AT", descending: true)
-          .limit(activityPageSize)
+          // .limit(activityPageSize)
           .get();
 
       final querySnapshot = await dataFuture;
+      List<QueryDocumentSnapshot<Map<String, dynamic>>> results = querySnapshot.docs;
+      // ✅ APPLY MULTI-FIELD STATUS FILTER HERE
+      if (selectedStatusFilter != null &&
+          selectedStatusFilter != "Status") {
+        final status = selectedStatusFilter?.toUpperCase();
+if(callType=='ALL'||callType=='All'){
+          results = results.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
 
+            final callType = data["CALL_TYPE"]?.toString().toUpperCase();
+
+            switch (callType) {
+
+              case "PHONEORDER":
+                return data["PHONE_ORDER_STATUS"]?.toString().toUpperCase() == status;
+
+              case "TICKET":
+              case "OTHERCALL":
+                return data["CALL_TYPE_STATUS"]?.toString().toUpperCase() == status;
+
+              case "SHIFT_LOCATION":
+                return data["SHIFTED_STATUS"]?.toString().toUpperCase() == status;
+
+              case "NEW CUSTOMER":
+              case "SERVICE_REQUEST":
+              case "NEW_CONNECTION":
+                return data["CUSTOMER_STATUS"]?.toString().toUpperCase() == status;
+
+              case "PRODUCT RETURN":
+                return data["RETURN_STATUS"]?.toString().toUpperCase() == status;
+
+              default:
+                return false;
+            }
+
+          }).toList();
+        }else{
+  results = results.where((doc) {
+    final data = doc.data() as Map<String, dynamic>;
+
+    switch (callType) {
+
+      case "PHONEORDER":
+        return data["PHONE_ORDER_STATUS"]?.toString().toUpperCase() == status;
+
+      case "TICKET":
+      case "OTHERCALL":
+        return data["CALL_TYPE_STATUS"]?.toString().toUpperCase() == status;
+
+      case "SHIFT_LOCATION":
+        return data["SHIFTED_STATUS"]?.toString().toUpperCase() == status;
+
+      case "NEW CUSTOMER":
+      case "SERVICE_REQUEST":
+      case "NEW_CONNECTION":
+        return data["CUSTOMER_STATUS"]?.toString().toUpperCase() == status;
+
+      case "PRODUCT RETURN":
+        return data["RETURN_STATUS"]?.toString().toUpperCase() == status;
+
+      default:
+        return false;
+    }
+
+  }).toList();
+
+}
+
+        isActivityFilterActive = true;
+      }
+      allFilteredActivityList.clear();
+      activityDocCount = results.length ?? 0;
+      allFilteredActivityList=results;
+      // 🔹 Apply final page size after filtering
+      results = results.take(activityPageSize).toList();
       // Process results
-      if (querySnapshot.docs.isNotEmpty) {
-        activityPages.clear();
+      if (results.isNotEmpty) {
         activityList.clear();
         filterActivityList.clear();
-
-        List<QueryDocumentSnapshot> results = querySnapshot.docs;
-
-        activityPages = [results];
+        // ✅ Reset pages only for initial load
+        activityPages.clear();
+        // ✅ Ensure index 0 exists
+        while (activityPages.length <= 0) {
+          activityPages.add([]);
+        }
+        // ✅ Store first page
+        activityPages[0] = results;
         activityCurrentPageIndex = 0;
-        activityLastDocument = results.last;
+        // ✅ Safe last document
+        activityLastDocument = results.isNotEmpty ? results.last : null;
         processFetchedActivities(results);
       } else {
         activityList.clear();
@@ -9312,13 +9385,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       }
       isLoadingFetchActivity = false;
       notifyListeners();
-
       // 🔥 Now await count in background
-      final countSnapshot = await countFuture;
-
-      activityDocCount = countSnapshot.count ?? 0;
+      // final countSnapshot = await countFuture;
       print("Total documents found: $activityDocCount");
-
       notifyListeners(); // update UI later
     } catch (e) {
       print("Error fetching activities: $e");
@@ -9333,6 +9402,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     selectedProductName.value?.productName = "Product";
     selectedProductName = ValueNotifier<ProductSelection?>(null);
     selectedComplaintType.value = null;
+    _selectedStatusFilter=null;
     // Reset date filters
     fromDate = null;
     toDate = null;
@@ -9414,13 +9484,13 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     }
 
     resetActivityFilters();
-    fetchInitalActivities(type);
+    applyInitialActivityFilter(type);
     fetchAllActivitiesCount();
     isActivityFilterActive = false;
     notifyListeners();
   }
 
-  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
+  Future<void> fetchActivityAtPages(int pageIndex, String callType) async {
     if (pageIndex < 0 ||
         pageIndex >= (activityDocCount / activityPageSize).ceil()) {
       print(
@@ -9476,8 +9546,83 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+  Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
 
+    int totalPages = (activityDocCount / activityPageSize).ceil();
+
+    if (pageIndex < 0 || pageIndex >= totalPages) {
+      print("Invalid pageIndex");
+      return;
+    }
+
+    // ✅ If already cached → use directly
+    if (pageIndex < activityPages.length &&
+        activityPages[pageIndex].isNotEmpty) {
+
+      print("Using cached page $pageIndex");
+
+      activityCurrentPageIndex = pageIndex;
+      processFetchedActivities(activityPages[pageIndex]);
+      notifyListeners();
+      return;
+    }
+
+    // ❌ Prevent multiple calls
+    if (isLoadingFetchActivity) return;
+
+    isLoadingFetchActivity = true;
+    notifyListeners();
+
+    try {
+      // 🔥 IMPORTANT: Fetch missing pages sequentially
+      for (int i = 0; i <= pageIndex; i++) {
+
+        if (i < activityPages.length &&
+            activityPages[i].isNotEmpty) {
+          continue; // already cached
+        }
+
+        print("Fetching page $i");
+
+        await fetchSpecificActivityPage(i, callType);
+      }
+
+      // ✅ Show requested page
+      if (pageIndex < activityPages.length) {
+        activityCurrentPageIndex = pageIndex;
+        processFetchedActivities(activityPages[pageIndex]);
+      }
+
+    } catch (e) {
+      print("Error: $e");
+    }
+
+    isLoadingFetchActivity = false;
+    notifyListeners();
+  }
   Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
+    try {
+      List<QueryDocumentSnapshot> result =
+      List.from(allFilteredActivityList);
+
+      int skip = pageIndex * activityPageSize;
+
+      result = result.skip(skip).take(activityPageSize).toList();
+
+      // ✅ Ensure page exists
+      while (activityPages.length <= pageIndex) {
+        activityPages.add([]);
+      }
+
+      activityPages[pageIndex] = result;
+      activityCurrentPageIndex = pageIndex;
+
+    } catch (e) {
+      print("Error fetching page $pageIndex: $e");
+      throw e;
+    }
+  }
+  Future<void> fetchSpecificActivityPages(int pageIndex, String callType) async {
     try {
       print(
           "Fetching specific activity page: $pageIndex for callType: $callType");
@@ -21082,6 +21227,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerId, {
         DateTime? fromDate,
         DateTime? toDate,
+        String? productName,
       }) {
     print(customerId);
     print("customerIdcustomerId");
@@ -21101,7 +21247,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       query = query.where("ADDED_BY_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(toDate));
     }
-
+if(productName!=null){
+  query=query.where("PRODUCT_CATEGORIES",arrayContains: productName);
+}
     return query;
   }
 
@@ -21110,6 +21258,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       String customerId, {
         DateTime? fromDate,
         DateTime? toDate,
+        String? productName,
         bool isInitial = false,
       }) async {
     DateTime? initialDate = fromDate;
@@ -21130,6 +21279,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         customerId,
         fromDate: initialDate,
         toDate: endDate,
+        productName: productName,
       );
 
       // Count total documents
@@ -21629,6 +21779,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     consumptionCurrentPageIndex = 0;
     _lastConsumptionDoc = null;
     _firstConsumptionDoc = null;
+    selectedProductName = ValueNotifier(null);
     _consumptionPageDocs = [];
 
     await fetchInitialConsumptionHistory(customerId);
@@ -24784,7 +24935,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     switch (category) {
       case 'All':
       // fetchActivityRegions();
-        fetchInitalActivities("ALL");
+        applyInitialActivityFilter("ALL");
         Future.microtask(() {
           fetchTicketCounts();
           fetchAllActivitiesTicketRaisedCount();
@@ -24792,7 +24943,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'Tickets Raised':
       // fetchActivityRegions();
-        fetchInitalActivities("TICKET");
+        applyInitialActivityFilter("TICKET");
         Future.microtask(() {
           fetchTicketCounts();
           fetchAllActivitiesTicketRaisedCount();
@@ -24801,21 +24952,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'Phone Orders':
       // fetchActivityRegions();
 
-        fetchInitalActivities("PHONEORDER");
+        applyInitialActivityFilter("PHONEORDER");
         Future.microtask(() {
           fetchAllActivitiesPhoneOrderCount();
         });
         break;
       case 'Location Shifted':
       // fetchActivityRegions();
-        fetchInitalActivities("SHIFT_LOCATION");
+        applyInitialActivityFilter("SHIFT_LOCATION");
         Future.microtask(() {
           fetchAllActivitiesLocationShiftedCount();
         });
         break;
       case 'On Vacation':
       // fetchActivityRegions();
-        fetchInitalActivities("MARK VACATION");
+        applyInitialActivityFilter("MARK VACATION");
         Future.microtask(() {
           fetchAllVacationCount();
         });
@@ -24823,7 +24974,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'Return Product':
       // fetchActivityRegions();
 
-        fetchInitalActivities("PRODUCT RETURN");
+        applyInitialActivityFilter("PRODUCT RETURN");
         Future.microtask(() {
           fetchAllActivitiesReturnProductCount();
         });
@@ -24831,7 +24982,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'Other':
       // fetchActivityRegions();
 
-        fetchInitalActivities("OTHERCALL");
+        applyInitialActivityFilter("OTHERCALL");
         Future.microtask(() {
           fetchAllActivitiesOtherCount();
         });
@@ -24839,7 +24990,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'New Connection':
       // fetchActivityRegions();
 
-        fetchInitalActivities("NEW_CONNECTION");
+        applyInitialActivityFilter("NEW_CONNECTION");
         Future.microtask(() {
           fetchAllNewConnectionCount();
         });
@@ -24847,7 +24998,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'Service Request':
       // fetchActivityRegions();
 
-        fetchInitalActivities("SERVICE_REQUEST");
+        applyInitialActivityFilter("SERVICE_REQUEST");
         Future.microtask(() {
           fetchAllActivitiesServiceRequestCount();
         });
@@ -24855,19 +25006,19 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'New Customer':
       // fetchActivityRegions();
 
-        fetchInitalActivities("NEW CUSTOMER");
+        applyInitialActivityFilter("NEW CUSTOMER");
         Future.microtask(() {
           fetchAllActivitiesNewCustomerCount();
         });
         break;
       case 'Existing Customer':
       // fetchActivityRegions();
-        fetchInitalActivities("EXISTING CUSTOMER");
+        applyInitialActivityFilter("EXISTING CUSTOMER");
         break;
       default:
       // fetchActivityRegions();
       // fetchAllActivitiesCount();
-        fetchInitalActivities("");
+        applyInitialActivityFilter("");
         break;
     }
     notifyListeners();

@@ -75,7 +75,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                 ),
                 sizedBoxHT25,
                 Text(
-                  'Register',
+                 'Register',
                   style: GoogleFonts.poppins(
                     fontSize: 24,
                     fontWeight: wt700,
@@ -334,7 +334,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                           const SizedBox(height: 6),
                           _OutlinedTextField(
                             controller: provider.floorController,
-                            keyboardType: TextInputType.number,
+                            // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
                             //     return 'Please enter Floor';
@@ -355,7 +355,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                           const SizedBox(height: 6),
                           _OutlinedTextField(
                             controller: provider.roomNumberController,
-                            keyboardType: TextInputType.number,
+                            // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
                             //     return 'Please enter Room';
@@ -544,6 +544,333 @@ class RegistrationscreenForCA extends StatelessWidget {
   }
 }
 
+class EditSubscribedCustomer extends StatelessWidget {
+  EditSubscribedCustomer({super.key});
+
+  final formKey = GlobalKey<FormState>();
+
+  @override
+  Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+
+    final provider = Provider.of<LoginProvider>(context, listen: false);
+
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Form(
+          key: formKey,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                  image: AssetImage('assets/CustomerApp/Register.png'),
+                  fit: BoxFit.fill),
+              color: clFFFFFF
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                sizedBoxHT45,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    InkWell(
+                      onTap: () {
+                        back(context);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: const BoxDecoration(
+                            shape: BoxShape.circle, color: clFFFFFF),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new,
+                          size: 18,
+                          color: cl000000,
+                        ),
+                      ),
+                    ),
+                    Image.asset(
+                        "assets/CustomerApp/customerAppHomeTopRiviereIcon.png",
+                        height: 21),
+                    const SizedBox(),
+                  ],
+                ),
+                sizedBoxHT25,
+                Text(
+                  'Edit Profile',
+                  style: GoogleFonts.poppins(
+                    fontSize: 24,
+                    fontWeight: wt700,
+                    color: black0000,
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Name
+                const _FieldLabel(label: 'Name', required: true),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.customerNameController,
+                  keyboardType: TextInputType.name,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your name';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+
+                // Region
+                const _FieldLabel(label: 'Emirate', required: true),
+                const SizedBox(height: 6),
+                Consumer<CustomerProvider>(
+                  builder: (context, custPro, _) {
+                    return _OutlinedDropdown(
+                      value: custPro.selectedRegionId.isEmpty
+                          ? null
+                          : custPro.selectedRegionId,
+                      items: custPro.regionModelList.map((region) {
+                        return DropdownMenuItem(
+                          value: region.regionId,
+                          child: Text(
+                            region.regionName,
+                            style: GoogleFonts.poppins(fontSize: font14),
+                          ),
+                        );
+                      }).toList(),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please select an Emirate';
+                        }
+                        return null;
+                      },
+                      onChanged: (value) {
+                        custPro.setSelectedRegion(value!);
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                const _FieldLabel(label: 'Location', required: false),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.customerLocationCt,
+                ),
+                const SizedBox(height: 16),
+
+                //building number
+                const _FieldLabel(label: 'Building Number', required: true),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.buildingNumberController,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Building Number';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // Building Name
+                const _FieldLabel(label: 'Building Name', required: true),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.buildingNameController,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Building Name';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // Floor & Room Number — side by side
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _FieldLabel(label: 'Floor', required: false),
+                          const SizedBox(height: 6),
+                          _OutlinedTextField(
+                            controller: provider.floorController,
+                            // keyboardType: TextInputType.number,
+                            // validator: (value) {
+                            //   if (value == null || value.isEmpty) {
+                            //     return 'Please enter Floor';
+                            //   }
+                            //   return null;
+                            // },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _FieldLabel(
+                              label: 'Room Number', required: false),
+                          const SizedBox(height: 6),
+                          _OutlinedTextField(
+                            controller: provider.roomNumberController,
+                            // keyboardType: TextInputType.number,
+                            // validator: (value) {
+                            //   if (value == null || value.isEmpty) {
+                            //     return 'Please enter Room';
+                            //   }
+                            //   return null;
+                            // },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                //building location
+                const _FieldLabel(label: 'Building Location', required: false),
+                const SizedBox(height: 6),
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, _) {
+                    return Container(
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xffE7E7E7)),
+                      ),
+                      child: LocationTextfield_Widget(
+                        controller: logPro.buildingLocationController,
+                        readOnly: true,
+                        onPressed: () {
+                          callNext(
+                            DetailedMapScreen(
+                              onLocationPicked: (LatLng location,
+                                  String address, String streetName) {
+                                logPro.pickBuildingLocation(
+                                  location.latitude,
+                                  location.longitude,
+                                  address,
+                                );
+                                Navigator.pop(context);
+                              },
+                            ),
+                            context,
+                          );
+                        },
+                        validator: (_) => null,
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // Street Name
+                const _FieldLabel(label: 'Street Name', required: false),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.streetNameController,
+                  validator: (_) => null,
+                ),
+                const SizedBox(height: 16),
+
+                // Landmark
+                const _FieldLabel(label: 'Landmark', required: false),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.landmarkController,
+                  validator: (_) => null,
+                ),
+                const SizedBox(height: 16),
+
+                // Referral Code
+                const _FieldLabel(label: 'Referral Code', required: false),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.referralCodeController,
+                  validator: (value) {
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 15),
+
+              ], // inner Column children
+            ),
+          ), // inner Column
+        ),
+      ),
+        bottomNavigationBar:SafeArea(
+          child: Container(
+            decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -5),
+                  ),
+                ],
+              borderRadius: BorderRadius.only(topLeft: Radius.circular(15),topRight: Radius.circular(15)),
+                  color: clFFFFFF
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  sizedBoxHT10,
+                  Consumer<LoginProvider>(
+                    builder: (context1, logPro, _) {
+                      return logPro.registerLoad
+                          ? const Center(
+                          child: CircularProgressIndicator(color: blue2C3F))
+                          : SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            logPro.editCustomer(context);
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: blue2C3F,
+                            foregroundColor: whiteFFFF,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: Text(
+                            'Edit',
+                            style: GoogleFonts.poppins(
+                              fontSize: font16,
+                              fontWeight: wt600,
+                              color: whiteFFFF,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  sizedBoxHT20,
+                ],
+              ),
+            ),
+          ),
+        ),
+    );
+  }
+}
+
 class _FieldLabel extends StatelessWidget {
   final String label;
   final bool required;
@@ -656,6 +983,7 @@ class _OutlinedDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
       // initialValue: value,
+      value: value,
       items: items,
       validator: validator,
       onChanged: onChanged,

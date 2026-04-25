@@ -9,7 +9,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart' hide SecondaryButton_Widget;
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveHomeScreenProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/EditCustomerProfileScreen/editCustomerDetails.dart';
@@ -19,6 +19,7 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -74,6 +75,30 @@ class _EnquiryCustomerDetailsScreenState
           .fetchPetBottleDiscountByCustomerId(widget.customerData.customerId);
       log("Region Id ${widget.region}");
     });
+  }
+
+  void _showCancelConfirmationDialog(
+      BuildContext context, SalesExecutiveProvider provider) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Confirm Cancel"),
+        content: const Text("Are you sure you want to cancel this enquiry?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("No"),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(context);
+              provider.cancelEnquiry(widget.customerData.enquiryId);
+            },
+            child: const Text("Yes", style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -163,7 +188,9 @@ class _EnquiryCustomerDetailsScreenState
                                       ),
                                       Visibility(
                                         visible: widget.fromWhere !=
-                                            'BRANCH_MANAGER',
+                                                'BRANCH_MANAGER' &&
+                                            widget.customerData.orderStatus !=
+                                                "CANCEL",
                                         child: Consumer<SalesExecutiveProvider>(
                                             builder:
                                                 (context2, provider, child) {
@@ -1966,171 +1993,106 @@ class _EnquiryCustomerDetailsScreenState
                           textAlign: TextAlign.center,
                         ),
                       )
-                    : Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: PrimaryButton_Widget(
-                            text: 'Continue',
-                            width: width / 1.1,
-                            onPressed: () async {
-                              // if(!provider.isNotFollowUp){
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (context) => Center(
-                                  child: Image.asset('assets/loading.gif',
-                                      scale: 5),
+                    : widget.customerData.orderStatus == "CANCEL"
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: PrimaryButton_Widget(
+                                      text: 'Continue',
+                                      width: double.infinity,
+                                      onPressed: () async {
+                                        // if(!provider.isNotFollowUp){
+                                        showDialog(
+                                          context: context,
+                                          barrierDismissible: false,
+                                          builder: (context) => Center(
+                                            child: Image.asset('assets/loading.gif',
+                                                scale: 5),
+                                          ),
+                                        );
+                                        salesManPro.getCustomerCoupons(widget.region,
+                                            customerId:
+                                                widget.customerData.customerId);
+                                        provider.clearAddEnquiryControllers();
+                                        provider.setCustomerWaterPrice(
+                                            widget.customerData.customerPrice);
+                                        provider.continueEnquiryOff();
+                                        provider.updateIndex(
+                                            widget.customerData.classification);
+                                        for (var element
+                                            in salesManPro.couponsDataList) {
+                                          element.isSelected = false;
+                                        }
+                                        // provider.fetchPetBottlesAndAccessories(widget.region);
+                                        if (provider.petBottleList.isEmpty) {
+                                          await provider
+                                              .fetchPetBottlesAndAccessories(
+                                                  widget.region);
+                                        }
+                                        await provider.fetchPetBottleFocStatus(
+                                            widget.customerData.customerId);
+                                        await provider
+                                            .fetchPetBottleDiscountByCustomerId(
+                                                widget.customerData.customerId);
+
+                                        print(
+                                            "🔴 products length: ${widget.customerData.products.length}");
+                                        if (widget.customerData.products.isNotEmpty) {
+                                          await provider
+                                              .preloadProductsSelectionsWithOriginalPrice(
+                                                  widget.customerData.products);
+                                        }
+                                        // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
+                                        ///ASIF COMMENTED FOR WEB
+                                        if (context.mounted) Navigator.pop(context);
+                                        callNext(
+                                            CustomerSalesDetailsScreen(
+                                              docId: widget.customerData.enquiryId,
+                                              userId: widget.userId,
+                                              userName: widget.userName,
+                                              userPhone: widget.userPhone,
+                                              region: widget.region,
+                                              regionId: widget.regionId,
+                                              route: widget.customerData.route,
+                                              fromWhere: 'NEW',
+                                              loginUserType: 'Sales Executive',
+                                              customerId:
+                                                  widget.customerData.customerId,
+                                              fromAddedEnquiry: '',
+                                              customerCategory:
+                                                  widget.customerData.classification,
+                                              customerData: widget.customerData,
+                                              taskId: widget.taskId,
+                                            ),
+                                            context);
+
+                                        // }
+                                      }),
                                 ),
-                              );
-                              salesManPro.getCustomerCoupons(widget.region,
-                                  customerId: widget.customerData.customerId);
-                              provider.clearAddEnquiryControllers();
-                              provider.setCustomerWaterPrice(
-                                  widget.customerData.customerPrice);
-                              provider.continueEnquiryOff();
-                              provider.updateIndex(
-                                  widget.customerData.classification);
-                              for (var element in salesManPro.couponsDataList) {
-                                element.isSelected = false;
-                              }
-                              // provider.fetchPetBottlesAndAccessories(widget.region);
-                              if (provider.petBottleList.isEmpty) {
-                                await provider.fetchPetBottlesAndAccessories(
-                                    widget.region);
-                              }
-                              await provider.fetchPetBottleFocStatus(
-                                  widget.customerData.customerId);
-                              await provider.fetchPetBottleDiscountByCustomerId(
-                                  widget.customerData.customerId);
-
-                              print(
-                                  "🔴 products length: ${widget.customerData.products.length}");
-                              if (widget.customerData.products.isNotEmpty) {
-                                await provider
-                                    .preloadProductsSelectionsWithOriginalPrice(
-                                        widget.customerData.products);
-                              }
-                              // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
-                              ///ASIF COMMENTED FOR WEB
-                              if (context.mounted) Navigator.pop(context);
-                              callNext(
-                                  CustomerSalesDetailsScreen(
-                                    docId: widget.customerData.enquiryId,
-                                    userId: widget.userId,
-                                    userName: widget.userName,
-                                    userPhone: widget.userPhone,
-                                    region: widget.region,
-                                    regionId: widget.regionId,
-                                    route: widget.customerData.route,
-                                    fromWhere: 'NEW',
-                                    loginUserType: 'Sales Executive',
-                                    customerId: widget.customerData.customerId,
-                                    fromAddedEnquiry: '',
-                                    customerCategory:
-                                        widget.customerData.classification,
-                                    customerData: widget.customerData,
-                                    taskId: widget.taskId,
-                                  ),
-                                  context);
-
-                              // }
-                              // else{
-                              //   showDialog(
-                              //     context: context,
-                              //     barrierDismissible: false,
-                              //     builder: (BuildContext context58) {
-                              //       return AlertDialog(
-                              //         backgroundColor: whiteFFFF,
-                              //         shape: RoundedRectangleBorder(
-                              //           borderRadius: BorderRadius.circular(15),
-                              //         ),
-                              //         content: Column(
-                              //           mainAxisSize: MainAxisSize.min,
-                              //           children: [
-                              //             Column(
-                              //               crossAxisAlignment: CrossAxisAlignment.start,
-                              //               children: [
-                              //                 Text_Widget(
-                              //                   text: 'Cancel',
-                              //                   fontSize: font16,
-                              //                   fontweight: wt500,
-                              //                 ),
-                              //                 Text_Widget(
-                              //                   text:
-                              //                   'Are you sure you want to cancel this?',
-                              //                   fontSize: font12,
-                              //                   fontweight: wt400,
-                              //                 ),
-                              //               ],
-                              //             ),
-                              //             sizedBoxHT25,
-                              //             Row(
-                              //               mainAxisAlignment: MainAxisAlignment.end,
-                              //               children: [
-                              //                 // Cancel Button
-                              //                 InkWell(
-                              //                   onTap: () {
-                              //                     Navigator.pop(context);
-                              //                   },
-                              //                   child: Container(
-                              //                     height: height / 23,
-                              //                     width: width / 5,
-                              //                     decoration: BoxDecoration(
-                              //                       borderRadius: BorderRadius.circular(8),
-                              //                       color: greyF4F4,
-                              //                     ),
-                              //                     child: Center(
-                              //                       child: Text_Widget(
-                              //                         text: "Cancel",
-                              //                         fontSize: font14,
-                              //                         fontweight: wt600,
-                              //                         color: black1111,
-                              //                       ),
-                              //                     ),
-                              //                   ),
-                              //                 ),
-                              //                 sizedBoxWT10,
-                              //                 Consumer<SalesExecutiveProvider>(
-                              //                     builder: (context23,saleExPro,child) {
-                              //                       return InkWell(
-                              //                         onTap: () {
-                              //                           provider.updateNotRequiredFollowup(customerData);
-                              //                           finish(context);
-                              //                           finish(context);
-                              //                         },
-                              //                         child: Container(
-                              //                           height: height / 23,
-                              //                           width: width / 5,
-                              //                           decoration: BoxDecoration(
-                              //                             borderRadius: BorderRadius.circular(8),
-                              //                             color: blue3F9D,
-                              //                           ),
-                              //                           child: Center(
-                              //                             child: Text_Widget(
-                              //                               text: "Confirm",
-                              //                               fontSize: font14,
-                              //                               fontweight: wt600,
-                              //                               color: whiteFFFF,
-                              //                             ),
-                              //                           ),
-                              //                         ),
-                              //                       );
-                              //                     }
-                              //                 ),
-                              //               ],
-                              //             )
-                              //           ],
-                              //         ),
-                              //       );
-                              //     },
-                              //   );
-                              //
-                              // }
-                            }),
-                      ));
-          }),
+                                sizedBoxWT10,
+                                Expanded(
+                                  child: SecondaryButton_Widget(
+                                      text: 'Cancel',
+                                      textColor: whiteFFFF,
+                                      backgroundColor: Colors.red,
+                                      borderColor: Colors.red,
+                                      width: double.infinity,
+                                      onPressed: () {
+                                        _showCancelConfirmationDialog(
+                                            context, provider);
+                                      }),
+                                ),
+                              ],
+                            ),
+                        )
+                  );
+                }),
+          ),
         ),
-      ),
-    );
+      );
   }
 }
 

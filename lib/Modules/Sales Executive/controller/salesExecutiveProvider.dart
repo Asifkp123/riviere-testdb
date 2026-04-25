@@ -2898,6 +2898,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         enquiryMap["ENQUIRY_DATE"] = now;
         enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
+        enquiryMap["ORDER_STATUS"] = "PENDING";
         enquiryMap["FOLLOWUP_STATUS"] = "NOT_VIEWED";
         enquiryMap["ENQUIRY_ID"] = enquiryId;
         enquiryMap["CUSTOMER_ID"] = customerId;
@@ -3405,7 +3406,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryCustomerCreditLimitCt.text,
           paymentMode,
           paymentTerm,
-          paymentTerm);
+          paymentTerm,'PENDING');
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         if (filterEnquiriesList.isEmpty ||
             filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -3453,6 +3454,42 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
     } finally {
       isEnquiryLoaderOff();
+    }
+  }
+
+  Future<void> cancelEnquiry(String enquiryId) async {
+    isEnquiryLoaderOn();
+    try {
+      await db.collection("ENQUIRIES").doc(enquiryId).update({
+        "ORDER_STATUS": "CANCEL",
+      });
+
+      // Update local list
+      int index =
+          filterEnquiriesList.indexWhere((e) => e.enquiryId == enquiryId);
+      if (index != -1) {
+        filterEnquiriesList[index].orderStatus = "CANCEL";
+        notifyListeners();
+      }
+
+      ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
+        const SnackBar(
+          content: Text("Enquiry cancelled successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+      navigatorKey.currentState?.pop(); // Go back from details screen
+    } catch (e) {
+      debugPrint("Error in cancelEnquiry: $e");
+      ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
+        SnackBar(
+          content: Text("Failed to cancel enquiry: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      isEnquiryLoaderOff();
+      notifyListeners();
     }
   }
 
@@ -4300,7 +4337,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       '',
       enquiryCustomerRemarkCt.text,
       enquiryCustomerBuildingSectionCt.text,
-      enquiryCustomerCreditLimitCt.text, paymentMode, paymentTerm, paymentTerm,
+      enquiryCustomerCreditLimitCt.text, paymentMode, paymentTerm, paymentTerm,'PENDING',
     );
     if (fromWhere == "NEW") {
       if (filterEnquiriesList.isEmpty ||
@@ -7984,6 +8021,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               map["PAYMENT_MODE"] ?? "",
               map["PAYMENT_TERM"] ?? "",
               map["CURRENT_SUPPLIER"] ?? "",
+              map["ORDER_STATUS"] ?? "",
             ));
           } catch (e) {
             log("Error fetching enquiry: $e");
@@ -8138,6 +8176,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     String text;
     switch (statusName) {
       case "Enquiries":
+        text = "SAVED";
+        break;
+      case "Cancelled":
         text = "SAVED";
         break;
       case "Sales":
@@ -9153,6 +9194,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
+            map["ORDER_STATUS"] ?? "",
           ));
         }
         filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -9502,6 +9544,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
+            map["ORDER_STATUS"] ?? "",
           ));
         }
       }
