@@ -98,106 +98,7 @@ class CouponSaleForCashier extends StatelessWidget {
                                       MainAxisAlignment.spaceBetween,
                                   children: [
                                     SizedBox(),
-                                    // Container(
-                                    //   width: 150,
-                                    //   height: 35,
-                                    //   decoration: BoxDecoration(
-                                    //     color: yellowEB,
-                                    //     borderRadius: BorderRadius.circular(16),
-                                    //     boxShadow: [
-                                    //       BoxShadow(
-                                    //         color: grey.withOpacity(0.2),
-                                    //         spreadRadius: 1,
-                                    //         blurRadius: 4,
-                                    //         offset: const Offset(0, 1),
-                                    //       ),
-                                    //     ],
-                                    //   ),
-                                    //   child: Center(
-                                    //     child: Consumer<CashierProvider>(
-                                    //         builder:
-                                    //             (context58, casheirPro, child) {
-                                    //       return InkWell(
-                                    //         onTap: () async {
-                                    //           DateTime? pickedDate =
-                                    //               await showDatePicker(
-                                    //             context: context,
-                                    //             initialDate: DateTime.now(),
-                                    //             firstDate: DateTime(2000),
-                                    //             lastDate: DateTime.now(),
-                                    //             builder: (context, child) {
-                                    //               return Theme(
-                                    //                 data: Theme.of(context).copyWith(
-                                    //                     colorScheme:
-                                    //                         ColorScheme.light(
-                                    //                             primary:
-                                    //                                 blue3F9D)),
-                                    //                 child: child!,
-                                    //               );
-                                    //             },
-                                    //           );
-                                    //           if (pickedDate != null) {
-                                    //             DateTime now = pickedDate;
-                                    //             DateTime startOfDay = DateTime(
-                                    //                 now.year,
-                                    //                 now.month,
-                                    //                 now.day);
-                                    //             DateTime endOfDay = startOfDay
-                                    //                 .add(Duration(days: 1));
-                                    //             casheirPro
-                                    //                 .setFilterDate(pickedDate);
-                                    //             if (fromWhere == 'FINANCE') {
-                                    //               casheirPro
-                                    //                   .fetchCouponReportsByRouteHeadCashier(
-                                    //                       startOfDay,
-                                    //                       endOfDay,
-                                    //                       '',
-                                    //                       'FM');
-                                    //             } else {
-                                    //               casheirPro
-                                    //                   .fetchCouponReportsByRoute2(
-                                    //                       casheirPro
-                                    //                               .searchStaffRoute[
-                                    //                           0]
-                                    //                       startOfDay,
-                                    //                       endOfDay,
-                                    //                       casheirPro
-                                    //                           .searchStaffId,
-                                    //                       routeSelected);
-                                    //             }
-                                    //           }
-                                    //         },
-                                    //         child: Container(
-                                    //           padding:
-                                    //               const EdgeInsets.symmetric(
-                                    //                   vertical: 6,
-                                    //                   horizontal: 12),
-                                    //           width: 150,
-                                    //           child: Center(
-                                    //             child: Row(
-                                    //               children: [
-                                    //                 Icon(Icons.calendar_month),
-                                    //                 SizedBox(
-                                    //                   width: 5,
-                                    //                 ),
-                                    //                 Text(
-                                    //                   casheirPro.showFilterDate,
-                                    //                   style:
-                                    //                       GoogleFonts.poppins(
-                                    //                     fontSize: 14,
-                                    //                     color: Colors.black,
-                                    //                     fontWeight:
-                                    //                         FontWeight.w400,
-                                    //                   ),
-                                    //                 ),
-                                    //               ],
-                                    //             ),
-                                    //           ),
-                                    //         ),
-                                    //       );
-                                    //     }),
-                                    //   ),
-                                    // ),
+
                                     Row(
                                       children: [
                                         Consumer<CashierProvider>(builder:
@@ -782,116 +683,71 @@ class CouponSaleForCashier extends StatelessWidget {
                 children: [
                   Image.asset('assets/finantialManager/couponbooksale.png',
                       scale: 4),
-                  sizedBoxWT8,
+                  const SizedBox(width: 8),
                   Text(
                     'Coupon Sale',
                     style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            fontSize: 14, fontWeight: wt600, color: black1111)),
+                        textStyle: const TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.w600, color: Colors.black)),
                   ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 15),
-          fromWhere == "HC"
-              ? Consumer<HeadCashierMainProvider>(
+
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Builder(builder: (context) {
+              if (fromWhere == "HC") {
+                return Consumer<HeadCashierMainProvider>(
                   builder: (context21, cashierPro, child) {
-                    print("count......." +
-                        cashierPro.totalSalesCouponCount.toString());
-                    print("amount......." +
-                        cashierPro.totalSalesCouponAmount.toString());
                     return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _buildSummaryColumn(
-                            '${cashierPro.totalSalesCouponCount}', 'Count'),
-                        _buildSummaryColumn(
-                            '${amountFormat(cashierPro.totalSalesCouponAmount)} AED',
-                            'Payments'),
+                        _buildSummaryColumn('${cashierPro.totalSalesCouponCount}', 'Count'),
+                        const SizedBox(width: 30),
+                        _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
                       ],
                     );
                   },
-                )
-              : fromWhere == "FINANCE" || fromWhere == "BM" || fromWhere == "GM"
-                  ? Consumer<CashierProvider>(
-                      builder: (context21, cashierPro, child) {
-                        print("count......." +
-                            cashierPro.totalSalesCouponCount.toString());
-                        print("amount......." +
-                            cashierPro.totalSalesCouponAmount.toString());
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            _buildSummaryColumn(
-                                '${cashierPro.couponLeafWiseReportMap.values.toList().length}',
-                                'Count'),
-                            _buildSummaryColumn(
-                                '${cashierPro.totalCouponQuantity.toStringAsFixed(0)}',
-                                'Qty'),
-                            _buildSummaryColumn(
-                                '${cashierPro.totalCouponPrice.toStringAsFixed(2)}',
-                                'Price'),
-                            _buildSummaryColumn(
-                                '${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}',
-                                'Customers'),
-                          ],
-                        );
-                      },
-                    )
-                  : fromWhere == "sale"
-                      ? Consumer<CashierProvider>(
-                          builder: (context21, cashierPro, child) {
-                          print("count cash.......PPPP  " +
-                              cashierPro.totalSalesCouponCount.toString());
-                          print("amount cash......." +
-                              cashierPro.totalSalesCouponAmount.toString());
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildSummaryColumn(
-                                  '${cashierPro.couponLeafWiseReportMap.values.toList().length}',
-                                  'Count'),
-                              _buildSummaryColumn(
-                                  '${cashierPro.totalCouponQuantity.toStringAsFixed(0)}',
-                                  'Qty'),
-                              _buildSummaryColumn(
-                                  '${cashierPro.totalCouponPrice.toStringAsFixed(2)}',
-                                  'Price'),
-                              _buildSummaryColumn(
-                                  '${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}',
-                                  'Customers'),
-                              // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
-                            ],
-                          );
-                        })
-                      : Consumer<CashierProvider>(
-                          builder: (context21, cashierPro, child) {
-                          print("count cash..casher.....PPPP  " +
-                              cashierPro.totalSalesCouponCount.toString());
-                          print("amount cash......." +
-                              cashierPro.totalSalesCouponAmount.toString());
-                          print("amount cash.coponnnnnnn....casheir.." +
-                              cashierPro.totalCouponPrice.toString());
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildSummaryColumn(
-                                  '${cashierPro.couponLeafWiseReportMap.values.toList().length}',
-                                  'Count'),
-                              _buildSummaryColumn(
-                                  '${cashierPro.totalCouponQuantity.toStringAsFixed(0)}',
-                                  'Qty'),
-                              _buildSummaryColumn(
-                                  '${cashierPro.totalCouponPrice.toStringAsFixed(2)}',
-                                  'Price'),
-                              _buildSummaryColumn(
-                                  '${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}',
-                                  'Customers'),
-                              // _buildSummaryColumn('${amountFormat(cashierPro.totalSalesCouponAmount)} AED', 'Payments'),
-                            ],
-                          );
-                        }),
+                );
+              } else if (fromWhere == "FINANCE" || fromWhere == "BM" || fromWhere == "GM") {
+                return Consumer<CashierProvider>(
+                  builder: (context21, cashierPro, child) {
+                    return Row(
+                      children: [
+                        _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.length}', 'Count'),
+                        const SizedBox(width: 30),
+                        _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(0)}', 'Qty'),
+                        const SizedBox(width: 30),
+                        _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(2)}', 'Price'),
+                        const SizedBox(width: 30),
+                        _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}', 'Customers'),
+                      ],
+                    );
+                  },
+                );
+              } else {
+                // sale and others
+                return Consumer<CashierProvider>(
+                  builder: (context21, cashierPro, child) {
+                    return Row(
+                      children: [
+                        _buildSummaryColumn('${cashierPro.couponLeafWiseReportMap.values.length}', 'Count'),
+                        const SizedBox(width: 30),
+                        _buildSummaryColumn('${cashierPro.totalCouponQuantity.toStringAsFixed(0)}', 'Qty'),
+                        const SizedBox(width: 30),
+                        _buildSummaryColumn('${cashierPro.totalCouponPrice.toStringAsFixed(2)}', 'Price'),
+                        const SizedBox(width: 30),
+                        _buildSummaryColumn('${cashierPro.totalUniqueCustomers.toStringAsFixed(0)}', 'Customers'),
+                      ],
+                    );
+                  },
+                );
+              }
+            }),
+          ),
         ],
       ),
     );

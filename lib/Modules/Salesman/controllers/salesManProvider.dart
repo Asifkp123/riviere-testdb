@@ -8184,6 +8184,7 @@ class SalesManProvider extends ChangeNotifier {
           "PRODUCT_VAT_AMOUNT_TOTAL": (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
           "QUANTITY": pd['QUANTITY'] ?? 1,
           "RETURN_PRODUCT_ID": pd['RETURN_PRODUCT_ID'] ?? '',
+          "PRODUCT_STATUS": "COUPON_PRODUCT",
           "COUPON_ID": selectedCoolerCoupon.couponId,
         };
         cpIndex++;
