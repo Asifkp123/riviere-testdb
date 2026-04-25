@@ -206,7 +206,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
-                                            text:  val.customer.customerName,
+                                            text:  val.customer.name,
                                             fontSize: 20,
                                             fontweight: FontWeight.w600,
                                             color: black1111,
@@ -484,7 +484,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                     sizedBoxHT5,
                                                     Text_Widget(
-                                                      text:  val.customer.customerPrice,
+                                                      text:  val.customer.price,
                                                       fontSize: 14,
                                                       fontweight: FontWeight.w400,
                                                       color: black1111,
@@ -522,7 +522,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text: "${ val.customer.countryCode} ${ val.customer.whatsAppNumber}",
+                                              text: "${ val.customer.countryCode} ${ val.customer.whatsApp}",
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,

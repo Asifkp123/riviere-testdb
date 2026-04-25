@@ -26,6 +26,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTasks
 import 'package:riviere/Modules/Customer%20Care%20(Web)/modalClass/modals.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../Constants/myColors.dart';
 import '../../../Models/ComplaintTypeModel.dart';
 import '../../../Models/callBackModel.dart';
 import '../../../Models/newProductModel.dart';
@@ -989,7 +990,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Phone order saved successfully')),
+           SnackBar(content: Text('Phone order saved successfully',),backgroundColor: greenC5000,),
         );
       }
     } catch (e, stackTrace) {

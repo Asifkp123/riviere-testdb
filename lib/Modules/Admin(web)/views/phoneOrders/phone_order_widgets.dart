@@ -86,12 +86,12 @@ class RegionFilterBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           boxShadow: [
             BoxShadow(
-                color: cl000000.withValues(alpha: 0.05),
+                color: cl000000.withOpacity(0.05),
                 offset: Offset(0, 4),
                 blurRadius: 4,
                 spreadRadius: -1),
             BoxShadow(
-                color: cl000000.withValues(alpha: 0.10),
+                color: cl000000.withOpacity(0.10),
                 offset: Offset(0, 4),
                 blurRadius: 4,
                 spreadRadius: -1),
@@ -339,12 +339,12 @@ class ActionButtonsRow extends StatelessWidget {
                     ? []
                     : [
                         BoxShadow(
-                            color: cl000000.withValues(alpha: 0.05),
+                            color: cl000000.withOpacity(0.05),
                             offset: Offset(0, 4),
                             blurRadius: 4,
                             spreadRadius: -1),
                         BoxShadow(
-                            color: cl000000.withValues(alpha: 0.10),
+                            color: cl000000.withOpacity(0.10),
                             offset: Offset(0, 4),
                             blurRadius: 4,
                             spreadRadius: -1),

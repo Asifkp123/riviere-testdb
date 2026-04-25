@@ -8838,11 +8838,11 @@ class ServiceAgreementsPdfExportInDb {
                 ? "${item.productName} Foc"
                 : item.productName,
             item.plans,
-            item.plans == "Facility" ? '0' : item.customerPrice.toStringAsFixed(2),
+            item.plans == "Facility" ? '0' : item.price.toStringAsFixed(2),
             item.quantity.toString(),
             item.plans == "Facility"
                 ? '0.0'
-                : (item.customerPrice * item.quantity).toStringAsFixed(2),
+                : (item.price * item.quantity).toStringAsFixed(2),
           ]);
         }
       } else {
@@ -8854,10 +8854,10 @@ class ServiceAgreementsPdfExportInDb {
                 ? "${item.productName} Foc"
                 : item.productName,
             item.plans,
-            agreementType == "Lost" ? item.customerPrice.toStringAsFixed(2) : '0',
+            agreementType == "Lost" ? item.price.toStringAsFixed(2) : '0',
             item.quantity.toString(),
             agreementType == "Lost"
-                ? (item.customerPrice * item.quantity).toStringAsFixed(2)
+                ? (item.price * item.quantity).toStringAsFixed(2)
                 : '0.0',
           ]);
         }
@@ -11415,9 +11415,9 @@ class ServiceAgreementsPdfExportInDb {
       tableData.add([
         item.productName,
         item.productCategory == "Accessories" ? item.plans : "Sale",
-        item.customerPrice.toStringAsFixed(2),
+        item.price.toStringAsFixed(2),
         item.quantity.toString(),
-        (item.customerPrice * item.quantity).toStringAsFixed(2)
+        (item.price * item.quantity).toStringAsFixed(2)
       ]);
     }
 
@@ -12346,7 +12346,7 @@ class ServiceAgreementsPdfExportInDb {
     print("Total products in summary: ${summaryData.products.length}");
     for (var item in summaryData.products.values) {
       print(
-          "Processing product: ${item.productName}, Category: ${item.productCategory}, Plan: ${item.plans}, Quantity: ${item.quantity}, Price: ${item.customerPrice}");
+          "Processing product: ${item.productName}, Category: ${item.productCategory}, Plan: ${item.plans}, Quantity: ${item.quantity}, Price: ${item.price}");
 
       // Check if it's tissue (case-insensitive)
       bool isTissue = item.productName.toLowerCase().contains("tissue");
@@ -12386,7 +12386,7 @@ class ServiceAgreementsPdfExportInDb {
       }
 
       if (shouldInclude && item.quantity > 0) {
-        double rate = item.customerPrice;
+        double rate = item.price;
         int quantity = item.quantity;
         double unitPrice = calculateUnitPrice(rate, taxCategory);
         double grossAmount = calculateGrossAmount(unitPrice, quantity);
@@ -12746,7 +12746,7 @@ class ServiceAgreementsPdfExportInDb {
       }
 
       if (shouldInclude && item.quantity > 0) {
-        double itemTotal = calculateNetAmount(item.customerPrice, item.quantity);
+        double itemTotal = calculateNetAmount(item.price, item.quantity);
         total += itemTotal;
         print("ADDED TO TOTAL: ${item.productName} - Amount: $itemTotal");
       } else {
@@ -12757,9 +12757,9 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     for (var coupon in summaryData.couponDataList.values) {
-      total += calculateNetAmount(coupon.customerPrice, coupon.qty);
+      total += calculateNetAmount(coupon.price, coupon.qty);
       print(
-          "Added coupon sale to total: ${coupon.customerName}, price: ${coupon.customerPrice}, qty: ${coupon.qty}");
+          "Added coupon sale to total: ${coupon.name}, price: ${coupon.price}, qty: ${coupon.qty}");
     }
     if (summaryData.fiveGallonBottle.facility != 0 &&
         summaryData.agreementType == "LOST") {

@@ -98,7 +98,7 @@ class AddStaffPage extends StatelessWidget {
                                     width: 120,
                                     height: 120,
                                     decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.4),
+                                      color: Colors.black.withOpacity(0.4),
                                       borderRadius: BorderRadius.circular(30),
                                     ),
                                     child: const Center(

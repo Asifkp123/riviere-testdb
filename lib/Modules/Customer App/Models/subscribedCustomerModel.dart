@@ -1,9 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class SubscribedCustomerModel {
-  final String customerName;
-  final String customerPhone;
-  final String whatsAppNumber;
+  final String name;
+  final String phone;
+  final String whatsApp;
   final String countryCode;
   final String customerId;
   final String buildingName;
@@ -19,7 +19,7 @@ class SubscribedCustomerModel {
   final String floor;
   final String roomNumber;
   final String nextServiceDate;
-  final String customerPrice;
+  final String price;
   final String serviceDay;
   final List<dynamic> phoneNumbers;
   final String customerImage;
@@ -27,9 +27,9 @@ class SubscribedCustomerModel {
   final bool isSameAsMobile;
 
   const SubscribedCustomerModel({
-    this.customerName = '_',
-    this.customerPhone = '_',
-    this.whatsAppNumber = '_',
+    this.name = '_',
+    this.phone = '_',
+    this.whatsApp = '_',
     this.countryCode = '_',
     this.customerId = '_',
     this.buildingName = '_',
@@ -45,7 +45,7 @@ class SubscribedCustomerModel {
     this.floor = '_',
     this.roomNumber = '_',
     this.nextServiceDate = '-',
-    this.customerPrice = '_',
+    this.price = '_',
     this.serviceDay = '_',
     this.phoneNumbers = const [],
     this.customerImage = '',
@@ -65,9 +65,9 @@ class SubscribedCustomerModel {
     }
 
     return SubscribedCustomerModel(
-      customerName: map['CUSTOMER_NAME'] ?? '_',
-      customerPhone: map['CUSTOMER_PHONE'] ?? '_',
-      whatsAppNumber: map['WHATSAPP_NUMBER'] ?? '_',
+      name: map['CUSTOMER_NAME'] ?? '_',
+      phone: map['CUSTOMER_PHONE'] ?? '_',
+      whatsApp: map['WHATSAPP_NUMBER'] ?? '_',
       countryCode: map['COUNTRY_CODE'] ?? '_',
       customerId: map['CUSTOMER_ID'] ?? '_',
       buildingName: map['BUILDING_NAME'] ?? '_',
@@ -82,7 +82,7 @@ class SubscribedCustomerModel {
       route: map['ROUTE_NUMBER'] ?? '_',
       floor: map['FLOOR'] ?? '_',
       roomNumber: map['ROOM_NUMBER'] ?? '_',
-      customerPrice: map['CUSTOMER_PRICE']?.toString() ?? '_',
+      price: map['CUSTOMER_PRICE']?.toString() ?? '_',
       serviceDay: map['DELIVERY_DAY'] is List
           ? (map['DELIVERY_DAY'] as List).join(', ')
           : (map['DELIVERY_DAY']?.toString() ?? '_'),
@@ -124,9 +124,9 @@ class SubscribedCustomerModel {
     bool? isSameAsMobile,
   }) {
     return SubscribedCustomerModel(
-      customerName: name ?? this.customerName,
-      customerPhone: phone ?? this.customerPhone,
-      whatsAppNumber: whatsApp ?? this.whatsAppNumber,
+      name: name ?? this.name,
+      phone: phone ?? this.phone,
+      whatsApp: whatsApp ?? this.whatsApp,
       countryCode: countryCode ?? this.countryCode,
       customerId: customerId ?? this.customerId,
       buildingName: buildingName ?? this.buildingName,
@@ -142,7 +142,7 @@ class SubscribedCustomerModel {
       floor: floor ?? this.floor,
       roomNumber: roomNumber ?? this.roomNumber,
       nextServiceDate: nextServiceDate ?? this.nextServiceDate,
-      customerPrice: price ?? this.customerPrice,
+      price: price ?? this.price,
       serviceDay: serviceDay ?? this.serviceDay,
       phoneNumbers: phoneNumbers ?? this.phoneNumbers,
       customerImage: photoUrl ?? this.customerImage,

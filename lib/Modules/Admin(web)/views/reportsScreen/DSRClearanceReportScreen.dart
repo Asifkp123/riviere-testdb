@@ -318,7 +318,7 @@ class DSRClearanceReportScreen extends StatelessWidget {
                 color: whiteFFFF,
                 boxShadow: [
                   BoxShadow(
-                    color: cl000000.withValues(alpha: 0.12),
+                    color: cl000000.withOpacity(0.12),
                     spreadRadius: 0,
                     blurRadius: 15,
                     offset: const Offset(1, 4),

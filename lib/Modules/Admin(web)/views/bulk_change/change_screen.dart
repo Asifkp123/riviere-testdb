@@ -309,7 +309,7 @@ class ChangeScreen extends StatelessWidget {
                             builder: (context, va, child) {
                               if (va.isLoadingCustomers) {
                                 return Container(
-                                  color: Colors.white.withValues(alpha: 0.5),
+                                  color: Colors.white.withOpacity(0.5),
                                   padding: const EdgeInsets.all(40),
                                   child: const CircularProgressIndicator(
                                       color: blue0DED),
@@ -445,7 +445,7 @@ class ChangeScreen extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             spreadRadius: 0,
-            color: cl000000.withValues(alpha: 0.04),
+            color: cl000000.withOpacity(0.04),
             blurRadius: 15,
             offset: const Offset(0, 0),
           ),

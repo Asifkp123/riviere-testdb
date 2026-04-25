@@ -211,7 +211,9 @@ Widget SmallBottleViewWidget(BuildContext context) {
                           children: [
                             Text_Widget(text: petBottle.productName, fontSize: font14,),
                             sizedBoxHT4,
-                            Text_Widget(text: "Riviere 1.5 Ltr x 12 Psc", fontSize: font12,color: grey5454,),
+                            // Text_Widget(text: "Riviere 1.5 Ltr x 12 Psc", fontSize: font12,color: grey5454,),
+                            // sizedBoxHT4,
+                            Text_Widget(text: petBottle.productDescription, fontSize: font12,color: grey5454,),
                             sizedBoxHT4,
                             // Price, MRP, and Offer
                             sizedBoxHT4,

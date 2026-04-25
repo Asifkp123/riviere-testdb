@@ -1644,11 +1644,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     if (enteredPrice != null && enteredPrice >= minAllowedPrice) {
       // ✅ Valid
-      item.customerPrice = enteredPrice;
+      item.price = enteredPrice;
       calculateOrderTotal(context);
     } else {
       // ❌ Reset to original fetched price
-      item.customerPrice = item.fetchedPrice ?? 0;
+      item.price = item.fetchedPrice ?? 0;
       item.priceController.text = item.fetchedPrice!.toStringAsFixed(2);
       item.priceController.selection = TextSelection.fromPosition(
         TextPosition(offset: item.priceController.text.length),

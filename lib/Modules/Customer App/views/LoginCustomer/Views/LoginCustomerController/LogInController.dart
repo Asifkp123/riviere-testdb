@@ -24,7 +24,7 @@ import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../Customer Controller/subscriberController.dart';
-import '../../../../Models/customerModel.dart';
+import '../../../../Models/subscribedCustomerModel.dart';
 import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../Login Screen/getOtpScreen.dart';
 import '../../../Login Screen/otpScreen.dart';
@@ -423,10 +423,10 @@ class LoginProvider extends ChangeNotifier {
   }
 
   void fetchToEditCustomer(SubscribedCustomerModel c) {
-    customerNameController.text     = c.customerName        != '_' ? c.customerName        : '';
-    mobileNumberController.text     = c.customerPhone       != '_' ? c.customerPhone       : '';
+    customerNameController.text     = c.name        != '_' ? c.name        : '';
+    mobileNumberController.text     = c.phone       != '_' ? c.phone       : '';
     secondaryNumberController.text  = c.phoneNumbers.length > 1 ? c.phoneNumbers[1].toString() : '';
-    whatsappNumberController.text   = c.whatsAppNumber    != '_' ? c.whatsAppNumber    : '';
+    whatsappNumberController.text   = c.whatsApp    != '_' ? c.whatsApp    : '';
     whatsAppCountryCode             = c.countryCode != '_' ? c.countryCode : '+91';
     buildingNameController.text     = c.buildingName     != '_' ? c.buildingName     : '';
     buildingNumberController.text   = c.buildingNumber   != '_' ? c.buildingNumber   : '';

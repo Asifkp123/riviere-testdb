@@ -32,7 +32,14 @@ class LocationScreenCa extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: whiteF9F9,
-        title: Text_Widget(text: 'Emirate', fontSize: font18,fontweight: wt500,),
+        title:Text(
+          'Choose Your Region',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.elMessiri(
+            fontSize: font19,
+            fontWeight: wt700,
+          ),
+        ),
         centerTitle: true,
         leading: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.back,size: 20,),),
       ),
@@ -53,86 +60,85 @@ class LocationScreenCa extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                     children: [
-                      // Consumer<CustomerProvider>(
-                      //   builder: (context,custPro,_) {
-                      //     return ElevatedButton(
-                      //       style: ElevatedButton.styleFrom(
-                      //         padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                      //         backgroundColor:blue3F9D,
-                      //         elevation: 5,
-                      //         shape: RoundedRectangleBorder(
-                      //           borderRadius: BorderRadius.circular(20), // Rounded corners
-                      //         ),
-                      //       ),
-                      //       onPressed: () async {
-                      //        await custPro.getCurrentLocationDetails();
-                      //        custPro.fetchBanners();
-                      //        custPro.fetchCoupons();
-                      //        custPro.fetchFiveGallon();
-                      //        custPro.fetchPetBottlesAndAccessories();
-                      //         callNext(BottomNavigationBarForSubscriberCustomer(customerId: '', registerType: '', customerName: '', buildingLocation: '',), context);
-                      //       },
-                      //       child: Row(
-                      //         mainAxisSize: MainAxisSize.min,
-                      //         children: [
-                      //           SvgPicture.asset('assets/icons/location-05.svg'),
-                      //           sizedBoxWT12,
-                      //           Text_Widget(text: "Use my current location", fontSize: font14,fontweight: wt500,color: whiteFFFF,)
-                      //
-                      //         ],
-                      //       ),
-                      //     );
-                      //   }
-                      // ),
-                      // sizedBoxHT27,
-                      Row(
-                        children: [
-                          Expanded(child: Divider(color: greyEDED,height: 1,indent: 10,endIndent: 10,)),
-                          Expanded(child: Text_Widget(text: 'Choose Your Emirate', fontSize: font14,fontweight: wt500,color: grey5454,)),
-                          Expanded(child: Divider(color: greyEDED,height: 1,endIndent: 10,)),
-                        ],
-                      ),
                       sizedBoxHT15,
                       Consumer<CustomerProvider>(
-                        builder: (context1,custPro,_) {
+                        builder: (context1, custPro, _) {
                           return Expanded(
-                            child: ListView.separated(
-                              separatorBuilder: (BuildContext context, int index){
-                                return sizedBoxHT10;
-                              },
+                            child: GridView.builder(
+                              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 1.1, // adjust to taste
+                              ),
                               itemCount: custPro.regionModelList.length,
-                              shrinkWrap: true,
-                              physics: ScrollPhysics(),
                               itemBuilder: (context, index) {
                                 var item = custPro.regionModelList[index];
-                              return  InkWell(
-                                    onTap: () async {
-                                      prefs.setString('region', item.regionName);
-                                      prefs.setString('regionId', item.regionId);
-                                      custPro.setSelectedRegion(item.regionId);
-                                      custPro.fetchBanners();
-                                             custPro.fetchCoupons();
-                                             await custPro.fetchFiveGallon();
-                                             custPro.fetchPetBottlesAndAccessories();
-                                              callNext(BottomNavigationBarForSubscriberCustomer(customerId: '', registerType: '', customerName: '', buildingLocation: '', regionName: item.regionName,), context);
-
-                                    },
-                                child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 18,horizontal: 25),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(
-                                        color: greyEDED, width: 1
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(15),
+                                  onTap: () async {
+                                    prefs.setString('region', item.regionName);
+                                    prefs.setString('regionId', item.regionId);
+                                    custPro.setSelectedRegion(item.regionId);
+                                    custPro.fetchBanners();
+                                    custPro.fetchCoupons();
+                                    await custPro.fetchFiveGallon();
+                                    custPro.fetchPetBottlesAndAccessories();
+                                    callNext(
+                                      BottomNavigationBarForSubscriberCustomer(
+                                        customerId: '',
+                                        registerType: '',
+                                        customerName: '',
+                                        buildingLocation: '',
+                                        regionName: item.regionName,
                                       ),
+                                      context,
+                                    );
+                                  },
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: Color(0xffB9B9B9), width: 1),
                                       borderRadius: BorderRadius.circular(15),
+                                      color: Colors.white,
                                     ),
-                                    child: Text_Widget(text: item.regionName, fontSize: font14,fontweight: wt500,),
-                                  ),
-                              );
-                              },),
-                          );
-                        }
-                      )
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        // City illustration image
+                                        Expanded(
+                                          child: Padding(
+                                            padding: EdgeInsets.fromLTRB(12, 12, 12, 6),
+                                            child: Image.asset(
+                                              'assets/CustomerApp/regionImage.png',
+                                              fit: BoxFit.contain,
+                                            ),
+                                          ),
+                                        ),
 
+                                        // City name: English - Arabic
+                                        Padding(
+                                          padding: EdgeInsets.only(bottom: 12, left: 8, right: 8),
+                                          child: Text(
+                                            '${item.regionName} - ${item.regionNameInArabic ?? ''}',
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.elMessiri(
+                                              fontSize: font14,
+                                              fontWeight: wt600,
+                                            ),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      )
                     ],
                   ),
               ),

@@ -266,7 +266,7 @@ class BuildingTileForSm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isExpanded = provider.isBuildingExpanded(building.customerName);
+    final isExpanded = provider.isBuildingExpanded(building.name);
 
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 7),
@@ -284,7 +284,7 @@ class BuildingTileForSm extends StatelessWidget {
         children: [
           // Building header (always visible)
           InkWell(
-            onTap: () => provider.toggleBuilding(building.customerName),
+            onTap: () => provider.toggleBuilding(building.name),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
@@ -311,7 +311,7 @@ class BuildingTileForSm extends StatelessWidget {
                             sizedBoxWT10,
                             Expanded(
                               child: Text(
-                                building.customerName,
+                                building.name,
                                 style: GoogleFonts.poppins(
                                   color: Colors.white,
                                   fontSize: 15,
@@ -480,14 +480,14 @@ class FloorTileForSm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
      log("Buidling : ${building}");
-    final isExpanded = provider.isFloorExpanded(building.customerName, floor.customerName);
+    final isExpanded = provider.isFloorExpanded(building.name, floor.name);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
       child: Column(
         children: [
           // Floor header (always visible)
           InkWell(
-            onTap: () => provider.toggleFloor(building.customerName, floor.customerName),
+            onTap: () => provider.toggleFloor(building.name, floor.name),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
@@ -509,7 +509,7 @@ class FloorTileForSm extends StatelessWidget {
                   const SizedBox(width: 10),
 
                   Text(
-                    'Floor: ${floor.customerName}',
+                    'Floor: ${floor.name}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: blue3F9D,

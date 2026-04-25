@@ -17,12 +17,12 @@ class ComplaintCategoryScreen extends StatelessWidget {
       decoration: BoxDecoration(color: clFFFFFF, boxShadow: [
       BoxShadow(
           spreadRadius: -4,
-          color: Color(0xff0C0C0D).withValues(alpha: 0.05),
+          color: Color(0xff0C0C0D).withOpacity(0.05),
           offset: Offset(0, 4),
           blurRadius: 4),
       BoxShadow(
           spreadRadius: -8,
-          color: Color(0xff0C0C0D).withValues(alpha: 0.10),
+          color: Color(0xff0C0C0D).withOpacity(0.10),
           offset: Offset(0, 16),
           blurRadius: 16),
     ]),
