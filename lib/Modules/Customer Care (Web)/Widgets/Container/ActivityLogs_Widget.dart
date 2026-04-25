@@ -137,6 +137,9 @@ class ActivityLogs_Widget extends StatelessWidget {
                           case "PRODUCT RETURN":
                             return _buildReturnProductCard(
                                 context, log, index, height, width);
+                          case "CANCELLED_ORDER":
+                            return _buildLogCard(
+                                context, log, "Cancelled Order", height, width);
                           default:
                             return const SizedBox
                                 .shrink(); // Handle unknown call types
@@ -1106,10 +1109,18 @@ class ActivityLogs_Widget extends StatelessWidget {
                                                     .toLowerCase() ==
                                                 "rescheduled"
                                             ? Color(0xffFFAFDDF3)
-                                            : log.customerStatus
-                                                        .trim()
-                                                        .toLowerCase() ==
-                                                    "active"
+                                            : title == "Cancelled Order"
+                                                ? log.calledStatus.trim().toLowerCase() == "pending"
+                                                    ? Color(0XFFFFC471)
+                                                    : log.calledStatus.trim().toLowerCase() == "attending"
+                                                        ? Colors.purple[100]!
+                                                        : log.calledStatus.trim().toLowerCase() == "completed"
+                                                            ? Color(0XFFB4FFC7)
+                                                            : Color(0xffC3ECFF)
+                                                : log.customerStatus
+                                                            .trim()
+                                                            .toLowerCase() ==
+                                                        "active"
                                                 ? Color(0XFFB4FFC7)
                                                 : Color(0xffC3ECFF),
                         borderRadius: BorderRadius.circular(18),
@@ -1138,6 +1149,10 @@ class ActivityLogs_Widget extends StatelessWidget {
                                                       : log.otherCallStatus
                                                   : title == "Product Return"
                                                       ? log.returnStatus
+                                                      : title == "Cancelled Order"
+                                                          ? log.calledStatus == "Pending"
+                                                              ? "PENDING"
+                                                              : log.calledStatus
                                                       : log.customerStatus ==
                                                               "Resolved"
                                                           ? "Resolved"
@@ -1182,8 +1197,10 @@ class ActivityLogs_Widget extends StatelessWidget {
                                 ? log.customerMessage
                                 : title == "Call Back"
                                     ? log.customerMessage
-                                    : title == "New Connection"
-                                        ? log.customerName
+                                    : title == "Cancelled Order"
+                                        ? log.cancellationReason
+                                        : title == "New Connection"
+                                            ? log.customerName
                                         : (log.complaintBrief != null &&
                                                 log.complaintBrief.isNotEmpty &&
                                                 log.complaintBrief != "-" &&

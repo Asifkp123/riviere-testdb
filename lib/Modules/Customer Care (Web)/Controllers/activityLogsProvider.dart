@@ -3105,6 +3105,15 @@ class ActivityLogsProvider with ChangeNotifier {
         carePro.applyInitalActivityLogs("SERVICE_REQUEST");
       },
     },
+    {
+      'label': 'Cancelled Orders',
+      'Image': 'assets/icons/orderCancel.png', // Or another appropriate icon
+      'tab': 'CANCELLED_ORDER',
+      'action': (ActivityLogsProvider carePro) {
+        carePro.fetchActivityRegions();
+        carePro.applyInitalActivityLogs("CANCELLED_ORDER");
+      },
+    },
   ];
 
   void resetFilterActivityLogsFilters() {
