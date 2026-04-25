@@ -481,6 +481,8 @@ class PendingTaskProviderNew extends ChangeNotifier {
         icon = Icons.info;
     }
 
+    print('Building status widget with status: $status');
+
     Widget statusWidget = Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -582,42 +584,157 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Actual status change logic
+  // Future<void> changeStatus(
+  //     String docId, String newStatus, String callType, BuildContext context,
+  //     {String? remark}) async {
+  //   print(
+  //       "changeStatus called: docId=$docId, newStatus=$newStatus, callType=$callType");
+
+  //   final pendingTasksProvider =
+  //       Provider.of<PendingTasksProvider>(context, listen: false);
+
+  //   // Store original status for rollback in case of failure
+  //   String? originalStatus;
+  //   String? originalAttendingBy;
+  //   String? originalCalledBy;
+  //   String? originalCalledDate;
+  //   String? originalCalledTime;
+
+  //   try {
+  //     // Find the task and store original values
+  //     final taskIndex = pendingTasksProvider.pendingTaskList
+  //         .indexWhere((task) => task.id == docId);
+  //     if (taskIndex == -1) {
+  //       print("Task not found: $docId");
+  //       return;
+  //     }
+
+  //     ActivityModel task = pendingTasksProvider.pendingTaskList[taskIndex];
+  //     originalStatus = task.calledStatus;
+  //     originalAttendingBy = task.attentingBy;
+  //     originalCalledBy = task.calledBy;
+  //     originalCalledDate = task.calledDate;
+  //     originalCalledTime = task.calledTime;
+
+  //     // Update local state immediately for optimistic UI
+  //     await _updateLocalTaskState(task, newStatus, callType, context);
+
+  //     // Show success message immediately
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text('Status updated to $newStatus'),
+  //           backgroundColor: Colors.green,
+  //           duration: const Duration(seconds: 2),
+  //           behavior: SnackBarBehavior.floating,
+  //         ),
+  //       );
+  //     }
+
+  //     // Then update server in background
+  //     await _updateServerStatus(
+  //         docId, newStatus, callType, pendingTasksProvider, context, task,
+  //         remark: remark);
+
+  //     // Refresh counts in background without showing loading
+  //     _refreshCountsInBackground(pendingTasksProvider, callType, task);
+  //   } catch (e) {
+  //     print("Error changing status: $e");
+
+  //     // Rollback local changes on failure
+  //     if (originalStatus != null) {
+  //       final taskIndex = pendingTasksProvider.pendingTaskList
+  //           .indexWhere((task) => task.id == docId);
+  //       if (taskIndex != -1) {
+  //         final task = pendingTasksProvider.pendingTaskList[taskIndex];
+  //         task.calledStatus = originalStatus;
+  //         task.attentingBy = originalAttendingBy ?? "";
+  //         task.calledBy = originalCalledBy ?? "";
+  //         task.calledDate = originalCalledDate ?? "";
+  //         task.calledTime = originalCalledTime ?? "";
+  //         pendingTasksProvider.notifyListeners();
+  //       }
+  //     }
+
+  //     if (context.mounted) {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(
+  //           content: Text("Failed to update status: $e"),
+  //           backgroundColor: Colors.red,
+  //           duration: const Duration(seconds: 3),
+  //         ),
+  //       );
+  //     }
+  //   }
+  // }
+
   Future<void> changeStatus(
       String docId, String newStatus, String callType, BuildContext context,
-      {String? remark}) async {
+      {String? remark, ActivityModel? activity}) async {
     print(
         "changeStatus called: docId=$docId, newStatus=$newStatus, callType=$callType");
 
     final pendingTasksProvider =
         Provider.of<PendingTasksProvider>(context, listen: false);
+    final activityLogsProvider =
+        Provider.of<ActivityLogsProvider>(context, listen: false);
 
-    // Store original status for rollback in case of failure
     String? originalStatus;
     String? originalAttendingBy;
     String? originalCalledBy;
     String? originalCalledDate;
     String? originalCalledTime;
 
+    ActivityModel? task;
+    bool isFromPendingList = false;
+
     try {
-      // Find the task and store original values
-      final taskIndex = pendingTasksProvider.pendingTaskList
-          .indexWhere((task) => task.id == docId);
-      if (taskIndex == -1) {
-        print("Task not found: $docId");
+      final taskIndex =
+          pendingTasksProvider.pendingTaskList.indexWhere((t) => t.id == docId);
+
+      if (taskIndex != -1) {
+        task = pendingTasksProvider.pendingTaskList[taskIndex];
+        isFromPendingList = true;
+        print("Task found in pendingTaskList");
+      } else {
+        final logIndex =
+            activityLogsProvider.ThreeitemfilteractivityLogsList.indexWhere(
+                (t) => t.id == docId);
+        if (logIndex != -1) {
+          task = activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex];
+          print("Task found in ThreeitemfilteractivityLogsList");
+        } else {
+          // ✅ STEP 3: Full activityLogsList-ൽ നോക്കുക
+          final fullLogIndex = activityLogsProvider.activityLogsList
+              .indexWhere((t) => t.id == docId);
+          if (fullLogIndex != -1) {
+            task = activityLogsProvider.activityLogsList[fullLogIndex];
+            print("Task found in activityLogsList");
+          }
+        }
+      }
+
+      // ✅ STEP 4: parameter ആയി വന്ന activity use ചെയ്യുക (last resort)
+      if (task == null && activity != null) {
+        task = activity;
+        print("Using activity parameter as task");
+      }
+
+      if (task == null) {
+        print("Task not found anywhere: $docId");
         return;
       }
 
-      ActivityModel task = pendingTasksProvider.pendingTaskList[taskIndex];
+      // Store original values for rollback
       originalStatus = task.calledStatus;
       originalAttendingBy = task.attentingBy;
       originalCalledBy = task.calledBy;
       originalCalledDate = task.calledDate;
       originalCalledTime = task.calledTime;
 
-      // Update local state immediately for optimistic UI
+      // ✅ Local state update (both lists sync ആകും)
       await _updateLocalTaskState(task, newStatus, callType, context);
 
-      // Show success message immediately
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -629,29 +746,28 @@ class PendingTaskProviderNew extends ChangeNotifier {
         );
       }
 
-      // Then update server in background
+      // Server update
       await _updateServerStatus(
           docId, newStatus, callType, pendingTasksProvider, context, task,
           remark: remark);
 
-      // Refresh counts in background without showing loading
+      // Refresh counts
       _refreshCountsInBackground(pendingTasksProvider, callType, task);
     } catch (e) {
       print("Error changing status: $e");
 
-      // Rollback local changes on failure
-      if (originalStatus != null) {
-        final taskIndex = pendingTasksProvider.pendingTaskList
-            .indexWhere((task) => task.id == docId);
-        if (taskIndex != -1) {
-          final task = pendingTasksProvider.pendingTaskList[taskIndex];
-          task.calledStatus = originalStatus;
-          task.attentingBy = originalAttendingBy ?? "";
-          task.calledBy = originalCalledBy ?? "";
-          task.calledDate = originalCalledDate ?? "";
-          task.calledTime = originalCalledTime ?? "";
+      // Rollback
+      if (task != null && originalStatus != null) {
+        task.calledStatus = originalStatus;
+        task.attentingBy = originalAttendingBy ?? "";
+        task.calledBy = originalCalledBy ?? "";
+        task.calledDate = originalCalledDate ?? "";
+        task.calledTime = originalCalledTime ?? "";
+
+        if (isFromPendingList) {
           pendingTasksProvider.notifyListeners();
         }
+        activityLogsProvider.notifyListeners();
       }
 
       if (context.mounted) {
@@ -667,41 +783,101 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Update local task state immediately for optimistic UI
+  // Future<void> _updateLocalTaskState(ActivityModel task, String newStatus,
+  //     String callType, BuildContext context) async {
+  //   // Get user info for local updates
+  //   final prefs = await SharedPreferences.getInstance();
+  //   String userName = prefs.getString('user_name') ?? 'Unknown';
+  //   String userID = prefs.getString('id') ?? 'Unknown';
+
+  //   final now = DateTime.now().toLocal();
+  //   final dateFormatter = DateFormat('yyyy-MM-dd');
+  //   final timeFormatter = DateFormat('HH:mm:ss');
+
+  //   // Update task properties based on new status
+  //   if (newStatus == "Attending") {
+  //     task.calledStatus = "ATTENDING";
+  //     task.attentingBy = userName;
+  //     task.calledBy = "";
+  //     // task.attentingDate = dateFormatter.format(now);
+  //     // task.attentingTime = timeFormatter.format(now);
+  //   } else if (newStatus == "Pending") {
+  //     task.calledStatus = "Pending";
+  //     task.calledBy = "";
+  //     task.attentingBy = "";
+  //     task.calledDate = "";
+  //     task.calledTime = "";
+  //     // task.attentingDate = "";
+  //     // task.attentingTime = "";
+  //   } else if (newStatus == "Completed") {
+  //     // Check if Phone Order is Rescheduled or Cancelled - allow Completed
+  //     bool isPhoneOrderRescheduledOrCancelled =
+  //         callType.toUpperCase() == 'PHONEORDER' &&
+  //             (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
+  //                 task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+
+  //     // Check if it's a restricted call type that shouldn't allow Completed
+  //     // Logic: Allow Completed for almost all types now as per requirement to fix "Mark as Completed"
+  //     bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
+  //             !isPhoneOrderRescheduledOrCancelled) ||
+  //         callType.toUpperCase() == 'SHIFT_LOCATION' ||
+  //         callType.toUpperCase() == 'PRODUCT RETURN' ||
+  //         callType.toUpperCase() == 'NEW_CUSTOMER' ||
+  //         callType.toUpperCase() == 'SERVICE_REQUEST' ||
+  //         callType.toUpperCase() == 'NEW_CONNECTION' ||
+  //         callType.toUpperCase() == 'OTHERCALL';
+
+  //     // Only apply Completed status if not restricted
+  //     if (!isRestrictedCallType) {
+  //       task.calledStatus = "Completed";
+  //       task.calledBy = userName;
+  //       task.calledDate = dateFormatter.format(now);
+  //       task.calledTime = timeFormatter.format(now);
+  //     }
+  //   }
+
+  //   // Notify listeners to update UI immediately
+  //   final pendingTasksProvider =
+  //       Provider.of<PendingTasksProvider>(context, listen: false);
+  //   pendingTasksProvider.notifyListeners();
+  //   final activityLogsProvider =
+  //       Provider.of<ActivityLogsProvider>(context, listen: false);
+
+  //   final logIndex =
+  //       activityLogsProvider.ThreeitemfilteractivityLogsList.indexWhere(
+  //           (t) => t.id == task.id);
+  //   if (logIndex != -1) {
+  //     activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
+  //         .calledStatus = task.calledStatus;
+  //     activityLogsProvider.notifyListeners();
+  //   }
+  // }
+
   Future<void> _updateLocalTaskState(ActivityModel task, String newStatus,
       String callType, BuildContext context) async {
-    // Get user info for local updates
     final prefs = await SharedPreferences.getInstance();
     String userName = prefs.getString('user_name') ?? 'Unknown';
-    String userID = prefs.getString('id') ?? 'Unknown';
 
     final now = DateTime.now().toLocal();
     final dateFormatter = DateFormat('yyyy-MM-dd');
     final timeFormatter = DateFormat('HH:mm:ss');
 
-    // Update task properties based on new status
     if (newStatus == "Attending") {
       task.calledStatus = "ATTENDING";
       task.attentingBy = userName;
       task.calledBy = "";
-      // task.attentingDate = dateFormatter.format(now);
-      // task.attentingTime = timeFormatter.format(now);
     } else if (newStatus == "Pending") {
       task.calledStatus = "Pending";
       task.calledBy = "";
       task.attentingBy = "";
       task.calledDate = "";
       task.calledTime = "";
-      // task.attentingDate = "";
-      // task.attentingTime = "";
     } else if (newStatus == "Completed") {
-      // Check if Phone Order is Rescheduled or Cancelled - allow Completed
       bool isPhoneOrderRescheduledOrCancelled =
           callType.toUpperCase() == 'PHONEORDER' &&
               (task.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
                   task.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
 
-      // Check if it's a restricted call type that shouldn't allow Completed
-      // Logic: Allow Completed for almost all types now as per requirement to fix "Mark as Completed"
       bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
               !isPhoneOrderRescheduledOrCancelled) ||
           callType.toUpperCase() == 'SHIFT_LOCATION' ||
@@ -711,7 +887,6 @@ class PendingTaskProviderNew extends ChangeNotifier {
           callType.toUpperCase() == 'NEW_CONNECTION' ||
           callType.toUpperCase() == 'OTHERCALL';
 
-      // Only apply Completed status if not restricted
       if (!isRestrictedCallType) {
         task.calledStatus = "Completed";
         task.calledBy = userName;
@@ -720,10 +895,52 @@ class PendingTaskProviderNew extends ChangeNotifier {
       }
     }
 
-    // Notify listeners to update UI immediately
+    // ✅ PendingTasksProvider notify
     final pendingTasksProvider =
         Provider.of<PendingTasksProvider>(context, listen: false);
     pendingTasksProvider.notifyListeners();
+
+    // ✅ ActivityLogsProvider — ThreeitemfilteractivityLogsList sync
+    try {
+      final activityLogsProvider =
+          Provider.of<ActivityLogsProvider>(context, listen: false);
+
+      final logIndex =
+          activityLogsProvider.ThreeitemfilteractivityLogsList.indexWhere(
+              (t) => t.id == task.id);
+      if (logIndex != -1) {
+        activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
+            .calledStatus = task.calledStatus;
+        activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
+            .attentingBy = task.attentingBy;
+        activityLogsProvider
+            .ThreeitemfilteractivityLogsList[logIndex].calledBy = task.calledBy;
+        activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
+            .calledDate = task.calledDate;
+        activityLogsProvider.ThreeitemfilteractivityLogsList[logIndex]
+            .calledTime = task.calledTime;
+      }
+
+      // ✅ Full activityLogsList-ഉം sync
+      final fullLogIndex = activityLogsProvider.activityLogsList
+          .indexWhere((t) => t.id == task.id);
+      if (fullLogIndex != -1) {
+        activityLogsProvider.activityLogsList[fullLogIndex].calledStatus =
+            task.calledStatus;
+        activityLogsProvider.activityLogsList[fullLogIndex].attentingBy =
+            task.attentingBy;
+        activityLogsProvider.activityLogsList[fullLogIndex].calledBy =
+            task.calledBy;
+        activityLogsProvider.activityLogsList[fullLogIndex].calledDate =
+            task.calledDate;
+        activityLogsProvider.activityLogsList[fullLogIndex].calledTime =
+            task.calledTime;
+      }
+
+      activityLogsProvider.notifyListeners();
+    } catch (e) {
+      print("ActivityLogsProvider sync error: $e");
+    }
   }
 
   // Update server status in background
@@ -880,20 +1097,24 @@ class PendingTaskProviderNew extends ChangeNotifier {
   }
 
   // Build status change dialog
-  Widget buildStatusChangeDialog(String currentStatus, String docId, String callType, BuildContext context, ActivityModel activity, {Widget? child}) {
+  Widget buildStatusChangeDialog(String currentStatus, String docId,
+      String callType, BuildContext context, ActivityModel activity,
+      {Widget? child}) {
     // ✅ FIX: Always use the actual status from activity object, not the parameter
     // This ensures consistent status display across all views (All, Cancelled, Rescheduled)
-    String actualStatus = (activity.calledStatus?.isNotEmpty == true) 
-        ? activity.calledStatus! 
+    String actualStatus = (activity.calledStatus?.isNotEmpty == true)
+        ? activity.calledStatus!
         : currentStatus;
-    
-    print("buildStatusChangeDialog called with: status=$actualStatus (from activity), parameter=$currentStatus, docId=$docId, callType=$callType");
+
+    print(
+        "buildStatusChangeDialog called with: status=$actualStatus (from activity), parameter=$currentStatus, docId=$docId, callType=$callType");
     return PopupMenuButton<String>(
       child: child ?? buildStatusChip(actualStatus),
       onSelected: (newStatus) async {
         print("Status change selected: $newStatus");
         if (newStatus != actualStatus) {
-          await _handleStatusSelection(newStatus, docId, callType, context, activity);
+          await _handleStatusSelection(
+              newStatus, docId, callType, context, activity);
         }
       },
       itemBuilder: (context) {
@@ -903,14 +1124,14 @@ class PendingTaskProviderNew extends ChangeNotifier {
         print(activity.phoneOrderDeliveryStatus.toUpperCase());
         print("statussssssedddddd");
         // Check if Phone Order is Rescheduled or Cancelled - show Completed option
-        bool isPhoneOrderRescheduledOrCancelled =
-            callType.toUpperCase() == 'PHONEORDER' &&
+        bool isPhoneOrderRescheduledOrCancelled = callType.toUpperCase() ==
+                'PHONEORDER' &&
             (activity.phoneOrderDeliveryStatus.toUpperCase() == 'RESCHEDULED' ||
-             activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
+                activity.phoneOrderDeliveryStatus.toUpperCase() == 'CANCELLED');
 
         // Check if it's a regular Phone Order or special call types - no Completed option
-        bool isRestrictedCallType =
-            (callType.toUpperCase() == 'PHONEORDER' && !isPhoneOrderRescheduledOrCancelled) ||
+        bool isRestrictedCallType = (callType.toUpperCase() == 'PHONEORDER' &&
+                !isPhoneOrderRescheduledOrCancelled) ||
             callType.toUpperCase() == 'SHIFT_LOCATION' ||
             callType.toUpperCase() == 'PRODUCT RETURN' ||
             callType.toUpperCase() == 'NEW_CUSTOMER' ||
@@ -925,7 +1146,13 @@ class PendingTaskProviderNew extends ChangeNotifier {
                 value: 'Pending',
                 child: Row(
                   children: [
-                    Image(image: AssetImage("assets/pending_icon.png",),height: 15,width: 15,),
+                    Image(
+                      image: AssetImage(
+                        "assets/pending_icon.png",
+                      ),
+                      height: 15,
+                      width: 15,
+                    ),
                     const SizedBox(width: 8),
                     Text('Mark as Pending'),
                   ],

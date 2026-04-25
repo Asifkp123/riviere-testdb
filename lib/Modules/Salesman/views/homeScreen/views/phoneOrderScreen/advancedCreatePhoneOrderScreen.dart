@@ -560,13 +560,13 @@ class _CustomAutocompleteState<T extends Object>
             color: clFFFFFF,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+                color: const Color(0xff0C0C0D).withOpacity(0.05),
                 spreadRadius: -1,
                 blurRadius: 4,
                 offset: const Offset(0, 4),
               ),
               BoxShadow(
-                color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+                color: const Color(0xff0C0C0D).withOpacity(0.10),
                 spreadRadius: -1,
                 blurRadius: 4,
                 offset: const Offset(0, 4),

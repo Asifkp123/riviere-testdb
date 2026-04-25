@@ -447,7 +447,7 @@ Widget buildFiltersRow(BuildContext context) {
           color: whiteFFFF,
           boxShadow: [
             BoxShadow(
-              color: cl000000.withValues(alpha: 0.10),
+              color: cl000000.withOpacity(0.10),
               spreadRadius: 0,
               blurRadius: 15,
               offset: const Offset(1, 4),
@@ -501,7 +501,7 @@ Widget buildFiltersRow(BuildContext context) {
             //     selectedColor: const Color(0xff2C3F9D),
             //     backgroundColor: clFFFFFF,
             //     elevation: 4,
-            //     shadowColor: const Color(0xff0C0C0D).withValues(alpha: 0.15),
+            //     shadowColor: const Color(0xff0C0C0D).withOpacity(0.15),
             //     shape: RoundedRectangleBorder(
             //       borderRadius: BorderRadius.circular(30),
             //       side: BorderSide(
