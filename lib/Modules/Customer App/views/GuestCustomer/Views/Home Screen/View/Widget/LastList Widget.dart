@@ -86,44 +86,31 @@ Widget LastList() {
                           padding: EdgeInsets.all(width * 0.02),
                           child: InkWell(
                             onTap: () async {
-                              SharedPreferences prefs =
-                              await SharedPreferences
-                                  .getInstance();
-                              String? custId =
-                              prefs.getString("customerId");
+                              await custPro.addToCart(
+                                productId: item.productId,
+                                productName: item.productName,
+                                productImage: item.productImage,
+                                price: item.price,
+                                offerPrice: item.offerPrice,
+                                offerPercentage: item.offerPercentage,
+                                productCategory: item.productCategory,
+                                productPrice: item.productPrice,
+                              );
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) {
+                                  return Center(
+                                    child: Image.asset(
+                                        "assets/gif/cartLoading.gif"),
+                                  );
+                                },
+                              );
+                              // Wait for 2 seconds
+                              await Future.delayed(
+                                  const Duration(seconds: 3));
 
-                              if (custId == null || custId.isEmpty) {
-                                custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(),
-                                    context);
-                                return;
-                              }
-                              else {
-                                await custPro.addToCart(
-                                  productId: item.productId,
-                                  productName: item.productName,
-                                  productImage: item.productImage,
-                                  price: item.price,
-                                  offerPrice: item.offerPrice,
-                                  offerPercentage: item.offerPercentage,
-                                  productCategory: item.productCategory,
-                                );
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (_) {
-                                    return Center(
-                                      child: Image.asset(
-                                          "assets/gif/cartLoading.gif"),
-                                    );
-                                  },
-                                );
-                                // Wait for 2 seconds
-                                await Future.delayed(
-                                    const Duration(seconds: 3));
-
-                                Navigator.of(context).pop();
-                              }
+                              Navigator.of(context).pop();
                             },
                             child: isInCart
                                 ? Image.asset(
