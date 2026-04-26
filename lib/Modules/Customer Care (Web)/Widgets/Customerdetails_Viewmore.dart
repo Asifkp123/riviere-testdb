@@ -1617,6 +1617,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'weekly': value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
             'isNewEnquiry': value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "FALSE"),
             'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
+            'added_by': value.getCustomerValue("ADDED_BY_NAME", "-"),
+
           };
 
           return Column(
@@ -1816,6 +1818,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         ]),
         sizedBoxHT10,
         _buildRemarksSection(data['remarks'], context, value),
+        _buildAddedBySection(data['added_by']??'', context, value),
+
       ],
     );
   }
@@ -1918,6 +1922,23 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text_Widget(text: "Remarks", fontSize: font13),
+            Row(children: [
+              Text_Widget(text: remarks, fontSize: font12),
+              sizedBoxWT5,
+              if (remarks != "-") buildCopyIcon(textToCopy: remarks, context: context),
+            ]),
+          ],
+        ),
+      ],
+    );
+  }
+  Widget _buildAddedBySection(String remarks, BuildContext context, CustomerCareWebMainProvider value) {
+    return Row(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(text: "Added By", fontSize: font13),
             Row(children: [
               Text_Widget(text: remarks, fontSize: font12),
               sizedBoxWT5,

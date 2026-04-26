@@ -29,7 +29,7 @@ class Text_Widget extends StatelessWidget {
     return Text(
       text,
       maxLines: (maxLine == null || maxLine == 0) ? null : maxLine,
-      overflow: textOverflow, // ✅ CORRECT PLACE
+      overflow: textOverflow,
       textAlign: textAlign,
       style: GoogleFonts.poppins(
         textStyle: TextStyle(
@@ -43,6 +43,7 @@ class Text_Widget extends StatelessWidget {
     );
   }
 }
+
 class GradientText extends StatelessWidget {
   final String text;
   final TextStyle style;
@@ -68,4 +69,3 @@ class GradientText extends StatelessWidget {
     );
   }
 }
-

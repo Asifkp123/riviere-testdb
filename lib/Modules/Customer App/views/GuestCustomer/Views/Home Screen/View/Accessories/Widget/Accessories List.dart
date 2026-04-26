@@ -178,6 +178,15 @@ Widget AccessoriesListWidget(BuildContext context) {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     sizedBoxHT5,
+                                    Text(
+                                      accessory.productDescription,
+                                      style: GoogleFonts.inter(
+                                        fontSize: width / 34.34,
+                                        fontWeight: wt400,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    sizedBoxHT5,
                                     // Price, MRP, and Offer
                                     Row(
                                       mainAxisAlignment:

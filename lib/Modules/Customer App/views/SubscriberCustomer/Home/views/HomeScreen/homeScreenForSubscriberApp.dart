@@ -628,7 +628,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                       child: Text("No Coupons Available"),
                                     ))
                                   : SizedBox(
-                                      height: 200,
+                                      height: 205,
                                       child: ListView.builder(
                                         scrollDirection: Axis.horizontal,
                                         itemCount:
@@ -1274,6 +1274,9 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     Text(item.couponName ?? "10+1 Coupons",
                         style: GoogleFonts.poppins(
                             fontWeight: FontWeight.bold, fontSize: 14)),
+                    Text(item.description ?? "10+1 Coupons",
+                        style: GoogleFonts.poppins(
+                            fontWeight: FontWeight.w500, fontSize: 12)),
                     const SizedBox(height: 4),
                     Row(
                       children: [

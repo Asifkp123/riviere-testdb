@@ -636,7 +636,7 @@ class ActivityModel {
     String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
     String phoneOrderTransactionStatus =
         map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
-    String cancellationReason = map["CANCELLATION_REASON"]?.toString() ?? "-";
+    String cancellationReason = map["CANCELLATION_REASON"]?.toString() ?? map["REASON"]?.toString() ?? "-";
     double shiftLocLat = (map["SHIFTED_STREET_LAT"] is num)
         ? (map["SHIFTED_STREET_LAT"] as num).toDouble()
         : 0.0;
