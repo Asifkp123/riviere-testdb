@@ -164,6 +164,40 @@ class LoginProvider extends ChangeNotifier {
   final customerNameController = TextEditingController();
   final mobileNumberController = TextEditingController();
   final secondaryNumberController = TextEditingController();
+  List<TextEditingController> additionalPhoneControllers = [];
+
+  bool addPhoneField() {
+    bool canAdd = true;
+    if (additionalPhoneControllers.isEmpty) {
+      if (secondaryNumberController.text.trim().isEmpty) {
+        canAdd = false;
+      }
+    } else {
+      if (additionalPhoneControllers.last.text.trim().isEmpty) {
+        canAdd = false;
+      }
+    }
+
+    if (!canAdd) {
+      return false;
+    }
+
+    if (additionalPhoneControllers.length < 4) {
+      additionalPhoneControllers.add(TextEditingController());
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  void removePhoneField(int index) {
+    if (index >= 0 && index < additionalPhoneControllers.length) {
+      additionalPhoneControllers[index].dispose();
+      additionalPhoneControllers.removeAt(index);
+      notifyListeners();
+    }
+  }
+
   final whatsappNumberController = TextEditingController();
   final regionController = TextEditingController();
   final buildingNameController = TextEditingController();
@@ -285,6 +319,10 @@ class LoginProvider extends ChangeNotifier {
     customerNameController.clear();
     mobileNumberController.clear();
     secondaryNumberController.clear();
+    for (var controller in additionalPhoneControllers) {
+      controller.dispose();
+    }
+    additionalPhoneControllers.clear();
     whatsappNumberController.clear();
     regionController.clear();
     buildingNameController.clear();
@@ -316,9 +354,14 @@ class LoginProvider extends ChangeNotifier {
     //     isSameAsMobileCA ? mobileNumber : whatsappNumberController.text.trim();
 
     String countryCode = whatsAppCountryCode;
-    List<String> customerPhoneNumbers = [mobileNumber];
+    List<String> customerPhoneNumbers = [];
     if (secondaryNumber.isNotEmpty) {
       customerPhoneNumbers.add(secondaryNumber);
+    }
+    for (var controller in additionalPhoneControllers) {
+      if (controller.text.trim().isNotEmpty) {
+        customerPhoneNumbers.add(controller.text.trim());
+      }
     }
 
     String region = custPro.regionController.text.trim();
@@ -425,7 +468,22 @@ class LoginProvider extends ChangeNotifier {
   void fetchToEditCustomer(SubscribedCustomerModel c) {
     customerNameController.text     = c.name        != '_' ? c.name        : '';
     mobileNumberController.text     = c.phone       != '_' ? c.phone       : '';
-    secondaryNumberController.text  = c.phoneNumbers.length > 1 ? c.phoneNumbers[1].toString() : '';
+    secondaryNumberController.text  = c.phoneNumbers.isNotEmpty ? c.phoneNumbers[0].toString() : '';
+    
+    // Clear existing additional controllers
+    for (var controller in additionalPhoneControllers) {
+      controller.dispose();
+    }
+    additionalPhoneControllers.clear();
+    
+    // Add additional controllers for phone numbers beyond secondary
+    if (c.phoneNumbers.length > 1) {
+      for (int i = 1; i < c.phoneNumbers.length; i++) {
+        var controller = TextEditingController(text: c.phoneNumbers[i].toString());
+        additionalPhoneControllers.add(controller);
+      }
+    }
+    
     whatsappNumberController.text   = c.whatsApp    != '_' ? c.whatsApp    : '';
     whatsAppCountryCode             = c.countryCode != '_' ? c.countryCode : '+91';
     buildingNameController.text     = c.buildingName     != '_' ? c.buildingName     : '';
@@ -454,9 +512,20 @@ class LoginProvider extends ChangeNotifier {
     setRegisterLoad(true);
 
     try {
+      List<String> customerPhoneNumbers = [];
+      if (secondaryNumberController.text.trim().isNotEmpty) {
+        customerPhoneNumbers.add(secondaryNumberController.text.trim());
+      }
+      for (var controller in additionalPhoneControllers) {
+        if (controller.text.trim().isNotEmpty) {
+          customerPhoneNumbers.add(controller.text.trim());
+        }
+      }
+
       Map<String, dynamic> updatedMap = {
         "CUSTOMER_NAME":         customerName,
         "NAME_SEARCH":           customerName.toLowerCase(),
+        "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
         "REGION":                region,
         "REGION_ID":             regionId,
         "BUILDING_NAME":         buildingNameController.text.trim(),

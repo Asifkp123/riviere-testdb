@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:io';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -34,6 +35,7 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart' as m;
 import '../../Salesman/models/serviceRequestSalesman.dart';
 import '../Models/cartModel.dart';
+import '../Models/subScribedCustomerRegion.dart';
 import '../Models/subscribedCustomerModel.dart';
 import '../Models/mergedProductModel.dart';
 import '../Models/customerComplaintModel.dart';
@@ -320,6 +322,43 @@ class CustomerProvider extends ChangeNotifier {
   final photoUrlController =
       TextEditingController(); // Will store the URL after upload
 
+  // Shifting Location Controllers (7 fields from image)
+  final shiftingMainRoadController = TextEditingController();
+  final shiftingStreetController = TextEditingController();
+  final shiftingLandmarkController = TextEditingController();
+  final shiftingBuildingNameController = TextEditingController();
+  final shiftingBuildingNumberController = TextEditingController();
+  
+  String? selectedShiftingRegionId;
+  String? selectedShiftingRegionName;
+  LatLng? selectedShiftingLocation;
+  String selectedShiftingAddress = "";
+
+  void setShiftingLocation(LatLng location, String address) {
+    selectedShiftingLocation = location;
+    selectedShiftingAddress = address;
+    notifyListeners();
+  }
+
+  void setShiftingRegion(String id, String name) {
+    selectedShiftingRegionId = id;
+    selectedShiftingRegionName = name;
+    notifyListeners();
+  }
+
+  void clearShiftingControllers() {
+    shiftingMainRoadController.clear();
+    shiftingStreetController.clear();
+    shiftingLandmarkController.clear();
+    shiftingBuildingNameController.clear();
+    shiftingBuildingNumberController.clear();
+    selectedShiftingRegionId = null;
+    selectedShiftingRegionName = null;
+    selectedShiftingLocation = null;
+    selectedShiftingAddress = "";
+    notifyListeners();
+  }
+
   bool serviceRequestLoad = false;
 
   void setServiceRequestLoad(bool value) {
@@ -434,6 +473,117 @@ class CustomerProvider extends ChangeNotifier {
     } finally {
       // Hide loading indicator
       setServiceRequestLoad(false);
+    }
+  }
+
+  bool isShiftingLoading = false;
+
+  Future<void> submitShiftingRequest(BuildContext context, String customerId) async {
+    if (selectedShiftingRegionId == null || selectedShiftingRegionId!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar( SnackBar(
+        content: Text("Please select an Emirate"),
+        backgroundColor: red40000,
+      ));
+      return;
+    }
+
+    if (selectedShiftingLocation == null) {
+      ScaffoldMessenger.of(context).showSnackBar( SnackBar(
+        content: Text("Please select a location on the map"),
+        backgroundColor: red40000,
+      ));
+      return;
+    }
+
+    isShiftingLoading = true;
+    notifyListeners();
+
+    try {
+      // Fetch customer details for the request map
+      DocumentSnapshot customerDoc = await db.collection('CUSTOMERS').doc(customerId).get();
+      if (!customerDoc.exists) throw Exception("Customer not found");
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+      // Searchable fields (prefixes)
+      final prefixes = <String>{};
+      void addPrefixes(String s) {
+        for (int i = 1; i <= s.length; i++) prefixes.add(s.substring(0, i));
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
+
+      final ticketData = <String, dynamic>{
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? [],
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        
+        'CALL_TYPE': "SHIFT_LOCATION",
+        'CALL_TYPE_STATUS': 'PENDING',
+        'SHIFTED_STATUS': "PENDING",
+        'CALLED_STATUS': "Pending",
+        'DOC_ID': docId,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'DATE': formattedDate,
+        'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
+        // Shifting Details (7 Fields: Region, Map, Main Road, Street, Landmark, Bld Name, Bld No)
+        'SHIFTING_DATE': formattedDate,
+        'SHIFTING_LOCATION': selectedShiftingAddress, // Map Address
+        'SHIFTED_MAIN_ROAD': shiftingMainRoadController.text.trim(),
+        'SHIFTED_STREET_NAME': shiftingStreetController.text.trim(),
+        'SHIFTED_LAND_MARK': shiftingLandmarkController.text.trim(),
+        'SHIFTED_BUILDING_NAME': shiftingBuildingNameController.text.trim(),
+        'SHIFTED_BUILDING_NUMBER': shiftingBuildingNumberController.text.trim(),
+        'SHIFTED_STREET_LAT': selectedShiftingLocation!.latitude,
+        'SHIFTED_STREET_LONG': selectedShiftingLocation!.longitude,
+        'SHIFTED_REGION': selectedShiftingRegionName,
+        'SHIFTED_REGION_ID': selectedShiftingRegionId,
+        'DSR_IN_SHIFT': '', // Not in UI
+        'REQUIRED_BOTTLES': 0, // Not in UI
+
+        // HARDCODED ASSIGNMENT
+        'ASSIGNED_TO': "SalesManager",
+        'ASSIGNED_STAFF_ID': ["1234567789"],
+        'ASSIGNED_STAFF_NAME': ["SalesManager"],
+        'FORWARDED_BY_NAME': "Customer App",
+        'FORWARDED_BY_ID': customerId,
+      };
+
+      // Firestore writes
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData);
+      await db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData);
+
+      clearShiftingControllers();
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Shift location request submitted successfully"),
+        backgroundColor: greenCB00,
+      ));
+
+      Navigator.pop(context);
+    } catch (e) {
+      print("Error submitting shifting request: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Failed to submit request"),
+        backgroundColor: redFF3B30,
+      ));
+    } finally {
+      isShiftingLoading = false;
+      notifyListeners();
     }
   }
 
@@ -750,13 +900,20 @@ class CustomerProvider extends ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? region = prefs.getString("region");
 
+      const List<String> excludedProducts = [
+        "Coupon cooler",
+        "Serviced Hot and Cool Dispenser",
+        "Damaged Hot and Cool Dispenser",
+      ];
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
           whereIn: {"Accessories", "Pet Bottles"}).get();
 
       for (var document in snapshot.docs) {
         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+        String productName = map['PRODUCT_NAME'] ?? '';
 
+        if (excludedProducts.contains(productName)) continue;
         double price = 0;
         double offerPrice = 0;
 
@@ -780,16 +937,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -807,13 +965,18 @@ class CustomerProvider extends ChangeNotifier {
   bool productAccessoriesLoader = false;
 
   Future<void> fetchAccessories() async {
-
     try {
       productAccessoriesList.clear();
       productAccessoriesLoader = true;
       notifyListeners();
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? region = prefs.getString("region");
+
+      const List<String> excludedProducts = [
+        "Coupon cooler",
+        "Serviced Hot and Cool Dispenser",
+        "Damaged Hot and Cool Dispenser",
+      ];
 
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
@@ -823,9 +986,12 @@ class CustomerProvider extends ChangeNotifier {
       for (var document in snapshot.docs) {
         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
 
+        String productName = map['PRODUCT_NAME'] ?? '';
+
+        if (excludedProducts.contains(productName)) continue;
+
         double price = 0;
         double offerPrice = 0;
-
         Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
         Map<String, dynamic>? regionMap = productPrice?[region];
 
@@ -846,16 +1012,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -867,7 +1034,6 @@ class CustomerProvider extends ChangeNotifier {
     productAccessoriesLoader = false;
     notifyListeners();
   }
-
   List<MergedProductModel> similarAccessoriesList = [];
 
   bool similarAccessoriesLoader = false;
@@ -883,6 +1049,12 @@ class CustomerProvider extends ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? region = prefs.getString("region");
 
+      const List<String> excludedProducts = [
+        "Coupon cooler",
+        "Serviced Hot and Cool Dispenser",
+        "Damaged Hot and Cool Dispenser",
+      ];
+
       final QuerySnapshot snapshot = await db
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Accessories")
@@ -894,6 +1066,9 @@ class CustomerProvider extends ChangeNotifier {
 
         double price = 0;
         double offerPrice = 0;
+        String productName = map['PRODUCT_NAME'] ?? '';
+
+        if (excludedProducts.contains(productName)) continue;
 
         Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
         Map<String, dynamic>? regionMap = productPrice?[region];
@@ -915,16 +1090,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -981,16 +1157,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -1049,16 +1226,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -1071,7 +1249,7 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<RegionModel> regionModelList = [];
+  List<SubscribedCustomerRegion> regionModelList = [];
 
   bool isLoadingRegions = false;
 
@@ -1095,9 +1273,10 @@ class CustomerProvider extends ChangeNotifier {
           final reg = element.data() as Map<String, dynamic>;
 
           regionModelList.add(
-            RegionModel(
+            SubscribedCustomerRegion(
               element.id,
               reg["REGION_NAME"]?.toString() ?? "",
+              reg["ARABIC_REGION_NAME"]?.toString() ?? "",
               false,
             ),
           );
@@ -1291,6 +1470,20 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<String> getGuestOrCustomerId() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? customerId = prefs.getString("customerId");
+
+    if (customerId == null || customerId.isEmpty) {
+      customerId = prefs.getString("guestId");
+      if (customerId == null || customerId.isEmpty) {
+        customerId = "GUEST_${DateTime.now().millisecondsSinceEpoch}";
+        await prefs.setString("guestId", customerId);
+      }
+    }
+    return customerId!;
+  }
+
   bool addToCartLoader = false;
 
   Future<void> addToCart({
@@ -1301,17 +1494,13 @@ class CustomerProvider extends ChangeNotifier {
     required num offerPrice,
     required num offerPercentage,
     required String productCategory,
+    Map<String, dynamic>? productPrice,
   }) async {
     addToCartLoader = true;
     notifyListeners();
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final String? customerId = prefs.getString("customerId");
-
-      if (customerId == null || customerId.isEmpty) {
-        throw Exception("Customer ID not found");
-      }
+      final String customerId = await getGuestOrCustomerId();
 
       final cartCollection = db.collection("CART");
 
@@ -1328,9 +1517,10 @@ class CustomerProvider extends ChangeNotifier {
 
           final currentQty = (doc["QUANTITY"] ?? 1) as int;
 
-          transaction.update(docRef, {
-            "QUANTITY": currentQty + quantityController,
-          });
+              transaction.update(docRef, {
+                "QUANTITY": currentQty + quantityController,
+                "PRODUCT_PRICE": productPrice,
+              });
         } else {
           String id = DateTime.now().millisecondsSinceEpoch.toString();
           final cartDocRef = cartCollection.doc(id);
@@ -1339,12 +1529,13 @@ class CustomerProvider extends ChangeNotifier {
             "PRODUCT_ID": productId,
             "PRODUCT_NAME": productName,
             "PRODUCT_IMAGE": productImage,
-            "PRICE": offerPrice,
-            "OFFER_PRICE": price,
+            "PRICE": price,
+            "OFFER_PRICE": offerPrice,
             "OFFER_PERCENTAGE": offerPercentage,
             "PRODUCT_CATEGORY": productCategory,
             "QUANTITY": quantityController,
             "CUSTOMER_ID": customerId,
+            "PRODUCT_PRICE": productPrice,
             "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           });
         }
@@ -1375,10 +1566,7 @@ class CustomerProvider extends ChangeNotifier {
     try {
       cartProductIds.clear();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? customerId = prefs.getString("customerId");
-
-      if (customerId == null || customerId.isEmpty) return;
+      final String customerId = await getGuestOrCustomerId();
 
       final snapshot = await db
           .collection("CART")
@@ -1403,15 +1591,7 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? customerId = prefs.getString("customerId");
-
-      if (customerId == null || customerId.isEmpty) {
-        cartModelList.clear();
-        cartLoader = false;
-        notifyListeners();
-        return;
-      }
+      final String customerId = await getGuestOrCustomerId();
 
       final snapshot = await db
           .collection("CART")
@@ -1422,8 +1602,11 @@ class CustomerProvider extends ChangeNotifier {
       cartModelList.clear();
       // cartProductIds.clear();
 
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionName = prefs.getString("region");
+
       for (var doc in snapshot.docs) {
-        final cartItem = CartModel.fromFirestore(doc);
+        final cartItem = CartModel.fromFirestore(doc, regionName: regionName);
         cartModelList.add(cartItem);
       }
     } catch (e) {
@@ -1472,8 +1655,8 @@ class CustomerProvider extends ChangeNotifier {
       productId: cartModelList[index].productId,
       productName: cartModelList[index].productName,
       productImage: cartModelList[index].productImage,
-      price: cartModelList[index].offerPrice,
-      offerPrice: cartModelList[index].price,
+      price: cartModelList[index].price,
+      offerPrice: cartModelList[index].offerPrice,
       offerPercentage: cartModelList[index].offerPercentage,
       productCategory: cartModelList[index].productCategory,
       quantity: isIncrement ? currentQty + 1 : currentQty - 1,
@@ -1497,7 +1680,7 @@ class CustomerProvider extends ChangeNotifier {
     cartModelList.removeWhere((e) => e.productId == productId);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content:   Text('Phone order saved successfully',), backgroundColor:greenC5000),
+        SnackBar(content:   Text('Removed from cart successfully',), backgroundColor:redFF3010),
       );
     }
     notifyListeners();
@@ -1505,8 +1688,7 @@ class CustomerProvider extends ChangeNotifier {
 
   Future<void> clearCartByCustomerId() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final String? customerId = prefs.getString("customerId");
+      final String customerId = await getGuestOrCustomerId();
 
       if (customerId == null || customerId.isEmpty) return;
 
@@ -2355,6 +2537,7 @@ class CustomerProvider extends ChangeNotifier {
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -2420,6 +2603,7 @@ class CustomerProvider extends ChangeNotifier {
             region,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -3096,7 +3280,7 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["CURRENT_PRICE"] = 0.0;
     enquiryMap["LATITUDE"] = 0.0;
     enquiryMap["LONGITUDE"] = 0.0;
-    enquiryMap["BUILDING_LOCATION"] = '';
+    enquiryMap["BUILDING_LOCATION"] = buildingLocation ?? '';
     enquiryMap["CURRENT_SUPPLIER"] = '';
     enquiryMap["CURRENT_SUPPLIER_ID"] = '';
     enquiryMap["FOLLOW_UP_DATE"] = now;
@@ -3240,6 +3424,7 @@ class CustomerProvider extends ChangeNotifier {
       final customerDoc =
           await db.collection('CUSTOMERS').doc(customerId).get();
       final customerData = customerDoc.data() ?? {};
+      final buildingLocation = prefs.getString('buildingLocation') ?? '';
 
       Map<String, Map<String, dynamic>> convertProductsToMap = {};
       if (fromWhere == 'cart') {
@@ -3251,6 +3436,7 @@ class CustomerProvider extends ChangeNotifier {
             'TOTAL_PRICE': item.offerPrice * item.quantity,
             'CATEGORY': item.productCategory,
             'IMAGE': item.productImage,
+            'LOCATION': buildingLocation,
           };
         }
       }

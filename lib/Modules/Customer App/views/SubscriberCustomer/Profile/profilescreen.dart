@@ -45,7 +45,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
   final List<String> gridtitle = [
     'Mark Vacation',
-    // 'Shift Location',
+    'Shift Location',
     'Register a Complaint',
     'DND\nDo not Disturb',
     'Service Request'
@@ -1060,7 +1060,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                       Consumer3<CustomerProvider,ServiceAgreementProviderForSalesMan,Servicerequestcontrollers>(
                           builder: (context1,custPro,servicePro,serviceRequest,_) {
                           return GridView.builder(
-                            itemCount: 4,//5
+                            itemCount: 5,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -1075,6 +1075,14 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 custPro.clearCustomerMessage();
                                 custPro.clearSelectedImage();
                                 if(index == 0) {
+                                  if (custPro.customer.newRegistered == 'FALSE') {
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                      backgroundColor: Colors.red,
+                                      content: Text("Action not allowed before initial sale."),
+                                      duration: Duration(milliseconds: 3000),
+                                    ));
+                                    return;
+                                  }
                                   custPro.isVacationActive = await custPro.hasVacationActive();
                                   custPro.fetchUpcomingCustomerVacation();
                                   if(custPro.isVacationActive){
@@ -1084,10 +1092,10 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     callNext(MarkVacationScreen(), context);
                                   }
                                 }
-                               // else if(index == 1) {
-                               //    callNext(ShiftlocCustomer(),context);
-                               //  }
-                                else if(index == 1) {
+                               else if(index == 1) {
+                                  callNext(ShiftlocCustomer(),context);
+                                }
+                                else if(index == 2) {
                                   custPro.getCustomerDetails(custId!).then((
                                       customerDetailsModel) async {
                                     callNext(RegisterComplaintScreen(customerData: customerDetailsModel!,),context);
@@ -1095,8 +1103,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
                                   });
                                 }
-                                // else if(index == 3) {
-                                 if(index == 2) {
+                                else if(index == 3) {
                                   servicePro.fetchDNDStatus(custId!);
                                   custPro.getCustomerDetails(custId!).then((
                                       customerDetailsModel) async {
@@ -1105,7 +1112,15 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
                                   });
                                 }
-                                else if(index == 3) {
+                                else if(index == 4) {
+                                  if (custPro.customer.newRegistered == 'FALSE') {
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                      backgroundColor: Colors.red,
+                                      content: Text("Action not allowed before initial sale."),
+                                      duration: Duration(milliseconds: 3000),
+                                    ));
+                                    return;
+                                  }
                                   serviceRequest.setSubmittingRequest(false);
                                   serviceRequest.clearRequestControllers();
                                   custPro.getCustomerDetails(custId!).then((
@@ -1557,48 +1572,52 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
       borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
     ),
     builder: (sheetContext) {   // <- sheetContext is bottom sheet
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.camera_alt),
-            title: const Text("Camera"),
-            onTap: () async {
-              Navigator.pop(sheetContext); // ONLY close sheet
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text("Camera"),
+              onTap: () async {
+                Navigator.pop(sheetContext); // ONLY close sheet
+        
+                await custPro.pickImage(
 
-              await custPro.pickImage(
-                ImageSource.camera,
-                customerId,
-                parentContext,  // <- Use parent for dialogs
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo),
-            title: const Text("Gallery"),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-
-              await custPro.pickImage(
-                ImageSource.gallery,
-                customerId,
-                parentContext, // <- Use parent for dialogs
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.delete, color: Colors.red),
-            title: const Text("Remove Image", style: TextStyle(color: Colors.red)),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-
-               custPro.confirmRemoveImage(
-                parentContext, // <- Use parent for dialogs
-                customerId,
-              );
-            },
-          ),
-        ],
+                  ImageSource.camera,
+                  customerId,
+                  parentContext,  // <- Use parent for dialogs
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo),
+              title: const Text("Gallery"),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+        
+                await custPro.pickImage(
+                  ImageSource.gallery,
+                  customerId,
+                  parentContext, // <- Use parent for dialogs
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: const Text("Remove Image", style: TextStyle(color: Colors.red)),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+        
+                 custPro.confirmRemoveImage(
+                  parentContext, // <- Use parent for dialogs
+                  customerId,
+                );
+              },
+            ),
+        
+          ],
+        ),
       );
     },
   );

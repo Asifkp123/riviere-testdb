@@ -95,18 +95,6 @@ Widget AccessoriesListWidget(BuildContext context) {
                                     padding: EdgeInsets.all(8.0),
                                     child: GestureDetector(
                                       onTap: () async {
-                                        SharedPreferences prefs =
-                                            await SharedPreferences
-                                                .getInstance();
-                                        String? custId =
-                                            prefs.getString("customerId");
-
-                                        if (custId == null || custId.isEmpty) {
-                                          custPro.getAllRegions();
-                                          callNext(RegistrationscreenForCA(),
-                                              context);
-                                          return;
-                                        } else {
                                           await custPro.addToCart(
                                             productId: accessory.productId,
                                             productName: accessory.productName,
@@ -118,6 +106,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                 accessory.offerPercentage,
                                             productCategory:
                                                 accessory.productCategory,
+                                            productPrice: accessory.productPrice,
                                           );
                                           showDialog(
                                             context: context,
@@ -135,7 +124,6 @@ Widget AccessoriesListWidget(BuildContext context) {
 
                                           // Close Dialog
                                           Navigator.of(context).pop();
-                                        }
 
                                         // Change the Icon
                                         // setState(() {
@@ -188,6 +176,15 @@ Widget AccessoriesListWidget(BuildContext context) {
                                         fontWeight: FontWeight.w400,
                                       ),
                                       overflow: TextOverflow.ellipsis,
+                                    ),
+                                    sizedBoxHT5,
+                                    Text(
+                                      accessory.productDescription,
+                                      style: GoogleFonts.inter(
+                                        fontSize: width / 34.34,
+                                        fontWeight: wt400,
+                                        color: Colors.grey,
+                                      ),
                                     ),
                                     sizedBoxHT5,
                                     // Price, MRP, and Offer

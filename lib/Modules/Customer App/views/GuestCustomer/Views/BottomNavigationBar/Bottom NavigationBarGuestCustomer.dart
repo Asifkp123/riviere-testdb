@@ -6,12 +6,14 @@ import 'package:riviere/Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import '../../../SubscriberCustomer/Cart/cartpage_subscriber.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:async';
 import '../AddToCart/AddToCartGuestApp.dart';
 import '../Home Screen/View/Coupon/CouponPage.dart';
 import '../Home Screen/View/FiveGallonBottle/FiveGallonBottle DetailsPageGuestApp.dart';
 import '../Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 import '../Profile/Views/profileScreen.dart';
-import '../Subscription/Views/subscribeNowScreen.dart';
 import '../Subscription/Views/subscriptionScreen.dart';
 
 class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
@@ -32,7 +34,14 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
               HomeScreenForGuestCustomerApp(),
               SubscriptionScreen(),
               CouponPageGuestApp(from: '',),
-              addToCartGuestApp(),
+              customerValue.cartModelList.isEmpty
+                  ? const addToCartGuestApp()
+                  : const CartpageSubscriber(
+                      customerId: "",
+                      registerType: "FALSE",
+                      customerName: "Guest",
+                      buildingLocation: "",
+                    ),
               ProfileScreen(),
             ],
           ),
@@ -43,8 +52,12 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
             child: BottomNavigationBar(
               backgroundColor: Colors.white,
               currentIndex: customerValue.currentIndex,
-              onTap: (index) =>
-                  customerValue.updatedIndexForCustomerAppBottomBar(index),
+              onTap: (index) {
+                customerValue.updatedIndexForCustomerAppBottomBar(index);
+                if (index == 3) {
+                  customerValue.fetchAllCartProducts();
+                }
+              },
               type: BottomNavigationBarType.fixed,
               selectedItemColor: Color(0xff2C3F9D).withOpacity(1),
               unselectedItemColor: black0000,
