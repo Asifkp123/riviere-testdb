@@ -13,6 +13,7 @@ class MergedProductModel {
   String region;
   String? returnProductId;
   String productDescription;
+  Map<String, dynamic>? productPrice;
 
   MergedProductModel(
       this.productId,
@@ -28,5 +29,6 @@ class MergedProductModel {
       this.region,
       this.returnProductId,
       this.productDescription,
+      this.productPrice,
       );
 }

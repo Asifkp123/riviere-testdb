@@ -55,10 +55,6 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                 onTap: () async {
                   SharedPreferences prefs = await SharedPreferences.getInstance();
                   String? custId = prefs.getString("customerId");
-                  if (custId == null || custId.isEmpty) {
-                    subValue.getAllRegions();
-                    callNext(RegistrationscreenForCA(), context);
-                  } else{
                     await subValue.addToCart(
                       productId: couponData.couponId,
                       productName: couponData.couponName,
@@ -82,7 +78,6 @@ class BestOfferScreenForCoupons extends StatelessWidget {
 
                     // Close Dialog
                     Navigator.of(context).pop();
-                  }
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -1156,11 +1151,6 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
 
-                              if (custId == null || custId.isEmpty) {
-                                custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
-                                return;
-                              } else {
                                 await custPro.addToCart(
                                   productId: accessoryData.productId,
                                   productName: accessoryData.productName,
@@ -1171,6 +1161,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                       accessoryData.offerPercentage,
                                   productCategory:
                                       accessoryData.productCategory,
+                                  productPrice: accessoryData.productPrice,
                                 );
                                 showDialog(
                                   context: context,
@@ -1189,7 +1180,6 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                 // Close Dialog
                                 Navigator.of(context).pop();
                                 finish(context);
-                              }
                             },
                             child: Container(
                               height: height / 14,
@@ -1845,7 +1835,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                       Consumer<CustomerProvider>(
                         builder: (context, subValue, child) {
                           return InkWell(
-                            onTap: () {
+                            onTap: () async {
                               // if (subValue.buttonText == "Go to Cart") {
                               //   // Navigate to CartpageSubscriber
                               //   Navigator.of(context).push(
@@ -1869,8 +1859,35 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                               //     subValue.updateButtonText("Go to Cart");
                               //   });
                               // }
-                              subValue.getAllRegions();
-                              callNext(RegistrationscreenForCA(), context);
+                                await subValue.addToCart(
+                                  productId: petBottleData.productId,
+                                  productName: petBottleData.productName,
+                                  productImage: petBottleData.productImage,
+                                  price: petBottleData.price,
+                                  offerPrice: petBottleData.offerPrice,
+                                  offerPercentage:
+                                      petBottleData.offerPercentage,
+                                  productCategory:
+                                      petBottleData.productCategory,
+                                  productPrice: petBottleData.productPrice,
+                                );
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (_) {
+                                    return Center(
+                                      child: Image.asset(
+                                          "assets/gif/cartLoading.gif"),
+                                    );
+                                  },
+                                );
+                                // Wait for 2 seconds
+                                await Future.delayed(
+                                    const Duration(seconds: 3));
+
+                                // Close Dialog
+                                Navigator.of(context).pop();
+                                finish(context);
                             },
                             child: Container(
                               height: height / 14,
@@ -2597,11 +2614,6 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
 
-                              if (custId == null || custId.isEmpty) {
-                                custPro.getAllRegions();
-                                callNext(RegistrationscreenForCA(), context);
-                                return;
-                              } else {
                                 await custPro.addToCart(
                                   productId: accessoryData.productId,
                                   productName: accessoryData.productName,
@@ -2612,6 +2624,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                       accessoryData.offerPercentage,
                                   productCategory:
                                       accessoryData.productCategory,
+                                  productPrice: accessoryData.productPrice,
                                 );
                                 showDialog(
                                   context: context,
@@ -2630,7 +2643,6 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                 // Close Dialog
                                 Navigator.of(context).pop();
                                 finish(context);
-                              }
                             },
                             child: Container(
                               height: height / 14,

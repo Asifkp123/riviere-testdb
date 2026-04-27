@@ -129,15 +129,6 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                 if(custPro.isEnquiryLoading){
                                   return;
                                 }
-                                SharedPreferences prefs = await SharedPreferences.getInstance();
-                                String? custId = prefs.getString("customerId");
-
-                                if (custId == null || custId.isEmpty) {
-                                  custPro.getAllRegions();
-                                  callNext(RegistrationscreenForCA(), context);
-                                  return;
-                                }
-
                                 else{
                                   await custPro.addToCart(
                                     productId: petBottle.productId,
@@ -147,6 +138,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                     offerPrice: petBottle.offerPrice,
                                     offerPercentage: petBottle.offerPercentage,
                                     productCategory: petBottle.productCategory,
+                                    productPrice: petBottle.productPrice,
                                   );
                                   showDialog(
                                     context: context,

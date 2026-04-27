@@ -95,18 +95,6 @@ Widget AccessoriesListWidget(BuildContext context) {
                                     padding: EdgeInsets.all(8.0),
                                     child: GestureDetector(
                                       onTap: () async {
-                                        SharedPreferences prefs =
-                                            await SharedPreferences
-                                                .getInstance();
-                                        String? custId =
-                                            prefs.getString("customerId");
-
-                                        if (custId == null || custId.isEmpty) {
-                                          custPro.getAllRegions();
-                                          callNext(RegistrationscreenForCA(),
-                                              context);
-                                          return;
-                                        } else {
                                           await custPro.addToCart(
                                             productId: accessory.productId,
                                             productName: accessory.productName,
@@ -118,6 +106,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                 accessory.offerPercentage,
                                             productCategory:
                                                 accessory.productCategory,
+                                            productPrice: accessory.productPrice,
                                           );
                                           showDialog(
                                             context: context,
@@ -135,7 +124,6 @@ Widget AccessoriesListWidget(BuildContext context) {
 
                                           // Close Dialog
                                           Navigator.of(context).pop();
-                                        }
 
                                         // Change the Icon
                                         // setState(() {

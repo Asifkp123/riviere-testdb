@@ -798,6 +798,7 @@ class CustomerProvider extends ChangeNotifier {
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -862,16 +863,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -939,16 +941,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -1005,16 +1008,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -1073,16 +1077,17 @@ class CustomerProvider extends ChangeNotifier {
             map["PRODUCT_ID"] ?? "",
             map["PRODUCT_IMAGE"] ?? "",
             map["PRODUCT_NAME"] ?? "",
-            offerPrice,
+            price,
             0,
             false,
             '',
             map["PRODUCT_CATEGORY_NAME"] ?? "",
-            price,
+            offerPrice,
             offerPercentage,
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -1316,6 +1321,20 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<String> getGuestOrCustomerId() async {
+    final prefs = await SharedPreferences.getInstance();
+    String? customerId = prefs.getString("customerId");
+
+    if (customerId == null || customerId.isEmpty) {
+      customerId = prefs.getString("guestId");
+      if (customerId == null || customerId.isEmpty) {
+        customerId = "GUEST_${DateTime.now().millisecondsSinceEpoch}";
+        await prefs.setString("guestId", customerId);
+      }
+    }
+    return customerId!;
+  }
+
   bool addToCartLoader = false;
 
   Future<void> addToCart({
@@ -1326,17 +1345,13 @@ class CustomerProvider extends ChangeNotifier {
     required num offerPrice,
     required num offerPercentage,
     required String productCategory,
+    Map<String, dynamic>? productPrice,
   }) async {
     addToCartLoader = true;
     notifyListeners();
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final String? customerId = prefs.getString("customerId");
-
-      if (customerId == null || customerId.isEmpty) {
-        throw Exception("Customer ID not found");
-      }
+      final String customerId = await getGuestOrCustomerId();
 
       final cartCollection = db.collection("CART");
 
@@ -1353,9 +1368,10 @@ class CustomerProvider extends ChangeNotifier {
 
           final currentQty = (doc["QUANTITY"] ?? 1) as int;
 
-          transaction.update(docRef, {
-            "QUANTITY": currentQty + quantityController,
-          });
+              transaction.update(docRef, {
+                "QUANTITY": currentQty + quantityController,
+                "PRODUCT_PRICE": productPrice,
+              });
         } else {
           String id = DateTime.now().millisecondsSinceEpoch.toString();
           final cartDocRef = cartCollection.doc(id);
@@ -1364,12 +1380,13 @@ class CustomerProvider extends ChangeNotifier {
             "PRODUCT_ID": productId,
             "PRODUCT_NAME": productName,
             "PRODUCT_IMAGE": productImage,
-            "PRICE": offerPrice,
-            "OFFER_PRICE": price,
+            "PRICE": price,
+            "OFFER_PRICE": offerPrice,
             "OFFER_PERCENTAGE": offerPercentage,
             "PRODUCT_CATEGORY": productCategory,
             "QUANTITY": quantityController,
             "CUSTOMER_ID": customerId,
+            "PRODUCT_PRICE": productPrice,
             "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           });
         }
@@ -1400,10 +1417,7 @@ class CustomerProvider extends ChangeNotifier {
     try {
       cartProductIds.clear();
 
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? customerId = prefs.getString("customerId");
-
-      if (customerId == null || customerId.isEmpty) return;
+      final String customerId = await getGuestOrCustomerId();
 
       final snapshot = await db
           .collection("CART")
@@ -1428,15 +1442,7 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? customerId = prefs.getString("customerId");
-
-      if (customerId == null || customerId.isEmpty) {
-        cartModelList.clear();
-        cartLoader = false;
-        notifyListeners();
-        return;
-      }
+      final String customerId = await getGuestOrCustomerId();
 
       final snapshot = await db
           .collection("CART")
@@ -1447,8 +1453,11 @@ class CustomerProvider extends ChangeNotifier {
       cartModelList.clear();
       // cartProductIds.clear();
 
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? regionName = prefs.getString("region");
+
       for (var doc in snapshot.docs) {
-        final cartItem = CartModel.fromFirestore(doc);
+        final cartItem = CartModel.fromFirestore(doc, regionName: regionName);
         cartModelList.add(cartItem);
       }
     } catch (e) {
@@ -1497,8 +1506,8 @@ class CustomerProvider extends ChangeNotifier {
       productId: cartModelList[index].productId,
       productName: cartModelList[index].productName,
       productImage: cartModelList[index].productImage,
-      price: cartModelList[index].offerPrice,
-      offerPrice: cartModelList[index].price,
+      price: cartModelList[index].price,
+      offerPrice: cartModelList[index].offerPrice,
       offerPercentage: cartModelList[index].offerPercentage,
       productCategory: cartModelList[index].productCategory,
       quantity: isIncrement ? currentQty + 1 : currentQty - 1,
@@ -1530,8 +1539,7 @@ class CustomerProvider extends ChangeNotifier {
 
   Future<void> clearCartByCustomerId() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final String? customerId = prefs.getString("customerId");
+      final String customerId = await getGuestOrCustomerId();
 
       if (customerId == null || customerId.isEmpty) return;
 
@@ -2380,6 +2388,7 @@ class CustomerProvider extends ChangeNotifier {
             region!,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -2445,6 +2454,7 @@ class CustomerProvider extends ChangeNotifier {
             region,
             map["RETURN_PRODUCT_ID"] ?? "",
             map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
           ),
         );
       }
@@ -3121,7 +3131,7 @@ class CustomerProvider extends ChangeNotifier {
     enquiryMap["CURRENT_PRICE"] = 0.0;
     enquiryMap["LATITUDE"] = 0.0;
     enquiryMap["LONGITUDE"] = 0.0;
-    enquiryMap["BUILDING_LOCATION"] = '';
+    enquiryMap["BUILDING_LOCATION"] = buildingLocation ?? '';
     enquiryMap["CURRENT_SUPPLIER"] = '';
     enquiryMap["CURRENT_SUPPLIER_ID"] = '';
     enquiryMap["FOLLOW_UP_DATE"] = now;
@@ -3265,6 +3275,7 @@ class CustomerProvider extends ChangeNotifier {
       final customerDoc =
           await db.collection('CUSTOMERS').doc(customerId).get();
       final customerData = customerDoc.data() ?? {};
+      final buildingLocation = prefs.getString('buildingLocation') ?? '';
 
       Map<String, Map<String, dynamic>> convertProductsToMap = {};
       if (fromWhere == 'cart') {
@@ -3276,6 +3287,7 @@ class CustomerProvider extends ChangeNotifier {
             'TOTAL_PRICE': item.offerPrice * item.quantity,
             'CATEGORY': item.productCategory,
             'IMAGE': item.productImage,
+            'LOCATION': buildingLocation,
           };
         }
       }

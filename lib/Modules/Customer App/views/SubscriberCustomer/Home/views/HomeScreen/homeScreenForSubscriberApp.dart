@@ -1332,14 +1332,29 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
           children: [
             InkWell(
               onTap: () async {
-                SharedPreferences prefs = await SharedPreferences.getInstance();
-                String? custId = prefs.getString("customerId");
+                await custPro.addToCart(
+                  productId: item.productId,
+                  productName: item.productName,
+                  productImage: item.productImage,
+                  price: item.price,
+                  offerPrice: item.offerPrice,
+                  offerPercentage: item.offerPercentage,
+                  productCategory: item.productCategory,
+                  productPrice: item.productPrice,
+                );
+                showDialog(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) {
+                    return Center(
+                      child: Image.asset("assets/gif/cartLoading.gif"),
+                    );
+                  },
+                );
+                // Wait for 3 seconds
+                await Future.delayed(const Duration(seconds: 3));
 
-                if (custId == null || custId.isEmpty) {
-                  custPro.getAllRegions();
-                  callNext(RegistrationscreenForCA(), context);
-                  return;
-                }
+                Navigator.of(context).pop();
               },
               child: Align(
                   alignment: Alignment.topRight,
@@ -1351,8 +1366,13 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                         //   shape: BoxShape.circle,
                         //   color: Colors.green.withOpacity(0.1)
                         // ),
-                        child:
-                            const Icon(Icons.shopping_cart_outlined, size: 16),
+                        child: custPro.cartProductIds.contains(item.productId)
+                            ? Image.asset(
+                                "assets/cartImageGreen.png",
+                                fit: BoxFit.contain,
+                                height: 28,
+                              )
+                            : const Icon(Icons.shopping_cart_outlined, size: 16),
                       ))),
             ),
             Expanded(

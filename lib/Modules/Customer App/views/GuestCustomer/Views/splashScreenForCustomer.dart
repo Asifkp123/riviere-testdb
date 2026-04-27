@@ -61,6 +61,8 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
   }
 
   @override
+
+
   void dispose() {
     _splashTimer?.cancel();
     super.dispose();

@@ -569,7 +569,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(10),
                                         boxShadow: const [
                                           BoxShadow(
-                                            color: grey0D0D,
+                                            color: Color(0x4D9E9E9E),
                                             blurRadius: 1,
                                             spreadRadius: 1,
                                           ),
@@ -642,7 +642,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(10),
                                         boxShadow: const [
                                           BoxShadow(
-                                            color: grey0D0D,
+                                            color: Color(0x4D9E9E9E),
                                             blurRadius: 1,
                                             spreadRadius: 1,
                                           ),
@@ -714,7 +714,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(10),
                                         boxShadow: const [
                                           BoxShadow(
-                                            color: grey0D0D,
+                                            color: Color(0x4D9E9E9E),
                                             blurRadius: 1,
                                             spreadRadius: 1,
                                           ),
@@ -784,7 +784,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(10),
                                         boxShadow: const [
                                           BoxShadow(
-                                            color: grey0D0D,
+                                            color: Color(0x4D9E9E9E),
                                             blurRadius: 1,
                                             spreadRadius: 1,
                                           ),
@@ -865,7 +865,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                           borderRadius: BorderRadius.circular(5),
                                           boxShadow: const [
                                             BoxShadow(
-                                              color: grey0D0D,
+                                              color: Color(0x4D9E9E9E),
                                               blurRadius: 1,
                                               spreadRadius: 1,
                                             ),
