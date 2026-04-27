@@ -164,6 +164,40 @@ class LoginProvider extends ChangeNotifier {
   final customerNameController = TextEditingController();
   final mobileNumberController = TextEditingController();
   final secondaryNumberController = TextEditingController();
+  List<TextEditingController> additionalPhoneControllers = [];
+
+  bool addPhoneField() {
+    bool canAdd = true;
+    if (additionalPhoneControllers.isEmpty) {
+      if (secondaryNumberController.text.trim().isEmpty) {
+        canAdd = false;
+      }
+    } else {
+      if (additionalPhoneControllers.last.text.trim().isEmpty) {
+        canAdd = false;
+      }
+    }
+
+    if (!canAdd) {
+      return false;
+    }
+
+    if (additionalPhoneControllers.length < 4) {
+      additionalPhoneControllers.add(TextEditingController());
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  void removePhoneField(int index) {
+    if (index >= 0 && index < additionalPhoneControllers.length) {
+      additionalPhoneControllers[index].dispose();
+      additionalPhoneControllers.removeAt(index);
+      notifyListeners();
+    }
+  }
+
   final whatsappNumberController = TextEditingController();
   final regionController = TextEditingController();
   final buildingNameController = TextEditingController();
@@ -285,6 +319,10 @@ class LoginProvider extends ChangeNotifier {
     customerNameController.clear();
     mobileNumberController.clear();
     secondaryNumberController.clear();
+    for (var controller in additionalPhoneControllers) {
+      controller.dispose();
+    }
+    additionalPhoneControllers.clear();
     whatsappNumberController.clear();
     regionController.clear();
     buildingNameController.clear();
@@ -316,9 +354,14 @@ class LoginProvider extends ChangeNotifier {
     //     isSameAsMobileCA ? mobileNumber : whatsappNumberController.text.trim();
 
     String countryCode = whatsAppCountryCode;
-    List<String> customerPhoneNumbers = [mobileNumber];
+    List<String> customerPhoneNumbers = [];
     if (secondaryNumber.isNotEmpty) {
       customerPhoneNumbers.add(secondaryNumber);
+    }
+    for (var controller in additionalPhoneControllers) {
+      if (controller.text.trim().isNotEmpty) {
+        customerPhoneNumbers.add(controller.text.trim());
+      }
     }
 
     String region = custPro.regionController.text.trim();
@@ -378,7 +421,7 @@ class LoginProvider extends ChangeNotifier {
         "BUILDING_NAME_SEARCH": buildingName.toLowerCase(),
         "FLOOR": floor,
         "ROOM_NUMBER": roomNumber,
-        "BUILDING_NUMBER":buildingNumberController.text.trim(),
+        "BUILDING_NUMBER": buildingNumberController.text.trim(),
         "LOCATION": customerLocationCt.text.trim(),
         "BUILDING_LOCATION": buildingLocationController.text.trim(),
         "LATITUDE": buildingLocationLatitude,
@@ -423,54 +466,86 @@ class LoginProvider extends ChangeNotifier {
   }
 
   void fetchToEditCustomer(SubscribedCustomerModel c) {
-    customerNameController.text     = c.name        != '_' ? c.name        : '';
-    mobileNumberController.text     = c.phone       != '_' ? c.phone       : '';
-    secondaryNumberController.text  = c.phoneNumbers.length > 1 ? c.phoneNumbers[1].toString() : '';
-    whatsappNumberController.text   = c.whatsApp    != '_' ? c.whatsApp    : '';
-    whatsAppCountryCode             = c.countryCode != '_' ? c.countryCode : '+91';
-    buildingNameController.text     = c.buildingName     != '_' ? c.buildingName     : '';
-    buildingNumberController.text   = c.buildingNumber   != '_' ? c.buildingNumber   : '';
-    buildingLocationController.text = c.buildingLocation != '_' ? c.buildingLocation : '';
-    customerLocationCt.text         = c.location    != '_' ? c.location    : '';
-    streetNameController.text       = c.streetName  != '_' ? c.streetName  : '';
-    landmarkController.text         = c.landmark    != '_' ? c.landmark    : '';
-    floorController.text            = c.floor       != '_' ? c.floor       : '';
-    roomNumberController.text       = c.roomNumber  != '_' ? c.roomNumber  : '';
-    regionController.text       = c.region  != '_' ? c.region  : '';
-    isSameAsMobileCA       =  c.isSameAsMobile ?? false;
-    referralCodeController.text       = c.referralCode  != '_' ? c.referralCode  : '';
-    referralCodeController.text       = c.referralCode  != '_' ? c.referralCode  : '';
+    customerNameController.text = c.name != '_' ? c.name : '';
+    mobileNumberController.text = c.phone != '_' ? c.phone : '';
+    secondaryNumberController.text =
+        c.phoneNumbers.isNotEmpty ? c.phoneNumbers[0].toString() : '';
+
+    // Clear existing additional controllers
+    for (var controller in additionalPhoneControllers) {
+      controller.dispose();
+    }
+    additionalPhoneControllers.clear();
+
+    // Add additional controllers for phone numbers beyond secondary
+    if (c.phoneNumbers.length > 1) {
+      for (int i = 1; i < c.phoneNumbers.length; i++) {
+        var controller =
+            TextEditingController(text: c.phoneNumbers[i].toString());
+        additionalPhoneControllers.add(controller);
+      }
+    }
+
+    whatsappNumberController.text = c.whatsApp != '_' ? c.whatsApp : '';
+    whatsAppCountryCode = c.countryCode != '_' ? c.countryCode : '+91';
+    buildingNameController.text = c.buildingName != '_' ? c.buildingName : '';
+    buildingNumberController.text =
+        c.buildingNumber != '_' ? c.buildingNumber : '';
+    buildingLocationController.text =
+        c.buildingLocation != '_' ? c.buildingLocation : '';
+    customerLocationCt.text = c.location != '_' ? c.location : '';
+    streetNameController.text = c.streetName != '_' ? c.streetName : '';
+    landmarkController.text = c.landmark != '_' ? c.landmark : '';
+    floorController.text = c.floor != '_' ? c.floor : '';
+    roomNumberController.text = c.roomNumber != '_' ? c.roomNumber : '';
+    regionController.text = c.region != '_' ? c.region : '';
+    isSameAsMobileCA = c.isSameAsMobile ?? false;
+    referralCodeController.text = c.referralCode != '_' ? c.referralCode : '';
+    referralCodeController.text = c.referralCode != '_' ? c.referralCode : '';
     notifyListeners();
   }
 
   Future<void> editCustomer(BuildContext context) async {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
-    final subScriberPro = Provider.of<SubscriberProvider>(context, listen: false);
+    final subScriberPro =
+        Provider.of<SubscriberProvider>(context, listen: false);
 
     String customerName = customerNameController.text.trim();
-    String region       = custPro.regionController.text.trim();
-    String regionId     = custPro.selectedRegionId;
+    String region = custPro.regionController.text.trim();
+    String regionId = custPro.selectedRegionId;
 
     setRegisterLoad(true);
 
     try {
+      List<String> customerPhoneNumbers = [];
+      if (secondaryNumberController.text.trim().isNotEmpty) {
+        customerPhoneNumbers.add(secondaryNumberController.text.trim());
+      }
+      for (var controller in additionalPhoneControllers) {
+        if (controller.text.trim().isNotEmpty) {
+          customerPhoneNumbers.add(controller.text.trim());
+        }
+      }
+
       Map<String, dynamic> updatedMap = {
-        "CUSTOMER_NAME":         customerName,
-        "NAME_SEARCH":           customerName.toLowerCase(),
-        "REGION":                region,
-        "REGION_ID":             regionId,
-        "BUILDING_NAME":         buildingNameController.text.trim(),
-        "BUILDING_NAME_SEARCH":  buildingNameController.text.trim().toLowerCase(),
-        "BUILDING_NUMBER":       buildingNumberController.text.trim(),
-        "FLOOR":                 floorController.text.trim(),
-        "ROOM_NUMBER":           roomNumberController.text.trim(),
-        "LOCATION":              customerLocationCt.text.trim(),
-        "BUILDING_LOCATION":     buildingLocationController.text.trim(),
-        "LATITUDE":              buildingLocationLatitude,
-        "LONGITUDE":             buildingLocationLongitude,
-        "STREET_NAME":           streetNameController.text.trim(),
-        "LANDMARK":              landmarkController.text.trim(),
-        "REFERRAL_CODE":         referralCodeController.text.trim(),
+        "CUSTOMER_NAME": customerName,
+        "NAME_SEARCH": customerName.toLowerCase(),
+        "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
+        "REGION": region,
+        "REGION_ID": regionId,
+        "BUILDING_NAME": buildingNameController.text.trim(),
+        "BUILDING_NAME_SEARCH":
+            buildingNameController.text.trim().toLowerCase(),
+        "BUILDING_NUMBER": buildingNumberController.text.trim(),
+        "FLOOR": floorController.text.trim(),
+        "ROOM_NUMBER": roomNumberController.text.trim(),
+        "LOCATION": customerLocationCt.text.trim(),
+        "BUILDING_LOCATION": buildingLocationController.text.trim(),
+        "LATITUDE": buildingLocationLatitude,
+        "LONGITUDE": buildingLocationLongitude,
+        "STREET_NAME": streetNameController.text.trim(),
+        "LANDMARK": landmarkController.text.trim(),
+        "REFERRAL_CODE": referralCodeController.text.trim(),
       };
 
       final docRef = FirebaseFirestore.instance
@@ -547,7 +622,7 @@ class LoginProvider extends ChangeNotifier {
               regionName: fetchedRegion,
             ),
           ),
-              (route) => false,
+          (route) => false,
         );
       }
     } catch (e) {
@@ -823,6 +898,7 @@ class LoginProvider extends ChangeNotifier {
     return await getOtpApi(phone, loginUserId, loginUserName, context,
         isResend: true);
   }
+
   Future<int> verifyOtp({
     required String hashedOtp,
     required String otp,
@@ -917,7 +993,6 @@ class LoginProvider extends ChangeNotifier {
           print("Expected OTP: $randomOtp");
 
           userAuthorized(phone, context);
-
 
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -1200,12 +1275,13 @@ class LoginProvider extends ChangeNotifier {
                 MaterialPageRoute(
                   builder: (context) =>
                       BottomNavigationBarForSubscriberCustomer(
-                        customerId: custId,
-                        registerType: registerType,
-                        customerName: name,
-                        buildingLocation: buildingLocation,
-                        regionName: region,),
+                    customerId: custId,
+                    registerType: registerType,
+                    customerName: name,
+                    buildingLocation: buildingLocation,
+                    regionName: region,
                   ),
+                ),
                 (route) => false,
               );
             }
@@ -1252,7 +1328,8 @@ class LoginProvider extends ChangeNotifier {
   }
 
   logOutAlert(BuildContext context) {
-    CustomerProvider custPro = Provider.of<CustomerProvider>(context, listen: false);
+    CustomerProvider custPro =
+        Provider.of<CustomerProvider>(context, listen: false);
     AlertDialog alert = AlertDialog(
       backgroundColor: Colors.white,
       scrollable: true,

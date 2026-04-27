@@ -53,8 +53,12 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                 child: BottomNavigationBar(
                   backgroundColor: Colors.white,
                   currentIndex: customerValue.subscriberCurrentIndex,
-                  onTap: (index) =>
-                      customerValue.updateSubscriberAppBottomBarIndex(index),
+                  onTap: (index) {
+                    customerValue.updateSubscriberAppBottomBarIndex(index);
+                    if (index == 2) {
+                      custPro.fetchAllCartProducts();
+                    }
+                  },
                   type: BottomNavigationBarType.fixed,
                   selectedItemColor: Color(0xff2C3F9D).withOpacity(1),
                   unselectedItemColor: black0000,

@@ -16,22 +16,53 @@ import '../BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 
-class CartpageSubscriber extends StatelessWidget {
-  String customerId;
-  String customerName;
-  String registerType;
-  String buildingLocation;
-  CartpageSubscriber({super.key,required this.customerId,required this.customerName,required this.registerType,required this.buildingLocation,});
+class CartpageSubscriber extends StatefulWidget {
+  final String customerId;
+  final String customerName;
+  final String registerType;
+  final String buildingLocation;
 
-  final List<String> demoImage = [
-    'assets/bottle_Img.png',
-    'assets/petBottles/2bottles.png',
-  ];
+  const CartpageSubscriber({
+    super.key,
+    required this.customerId,
+    required this.customerName,
+    required this.registerType,
+    required this.buildingLocation,
+  });
 
-  final List<String> head = [
-    '5 Gallon Bottles',
-    'Riviere 1.5 Ltr x 12 Psc',
-  ];
+  @override
+  State<CartpageSubscriber> createState() => _CartpageSubscriberState();
+}
+
+class _CartpageSubscriberState extends State<CartpageSubscriber> {
+  String _customerName = "";
+  String _buildingLocation = "";
+
+  @override
+  void initState() {
+    super.initState();
+    _customerName = widget.customerName.isEmpty ? "Guest" : widget.customerName;
+    _buildingLocation = (widget.buildingLocation == null || widget.buildingLocation.isEmpty) ? "Location not set" : widget.buildingLocation;
+
+    // Fallback for Guest users or empty storage
+    if (_customerName == "Guest" || _buildingLocation == "Location not set") {
+      _loadSavedData();
+    }
+  }
+
+  Future<void> _loadSavedData() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) {
+      setState(() {
+        if (_customerName == "Guest") {
+          _customerName = prefs.getString("customerName") ?? "Guest";
+        }
+        if (_buildingLocation == "Location not set") {
+          _buildingLocation = prefs.getString("buildingLocation") ?? "Location not set";
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +100,7 @@ class CartpageSubscriber extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      const Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
@@ -111,14 +142,14 @@ class CartpageSubscriber extends StatelessWidget {
                       ),
                       sizedBoxHT8,
                       Text_Widget(
-                        text: customerName,
+                        text: _customerName,
                         fontSize: 16,
                         fontweight: FontWeight.w400,
                         color: black1111,
                       ),
                       sizedBoxHT8,
                       Text_Widget(
-                        text: buildingLocation,
+                        text: _buildingLocation,
                         fontSize: 10,
                         fontweight: FontWeight.w300,
                         color: black1111,
@@ -172,11 +203,27 @@ class CartpageSubscriber extends StatelessWidget {
                       child: ListView.builder(
                         itemCount: custPro.cartModelList.length,
                         shrinkWrap: true,
-                        physics: ScrollPhysics(),
+                        physics: const AlwaysScrollableScrollPhysics(),
                         itemBuilder: (BuildContext context, int index) {
                           final item = custPro.cartModelList[index];
 
+                          // Handle potential field swapping in DB or missing offer price
+                          num mainUnitPrice = item.offerPrice;
+                          num strikethroughPrice = item.price;
+                          num actualPercentage = item.offerPercentage;
+
+                          if (item.price > 0 && item.offerPrice > 0 && item.price < item.offerPrice) {
+                            mainUnitPrice = item.price;
+                            strikethroughPrice = item.offerPrice;
+                            actualPercentage = ((strikethroughPrice - mainUnitPrice) / strikethroughPrice) * 100;
+                          } else if (item.offerPrice == 0 || (item.price > 0 && item.offerPrice == item.price)) {
+                            mainUnitPrice = item.price;
+                            strikethroughPrice = item.price;
+                            actualPercentage = 0;
+                          }
+
                           return Stack(
+                            clipBehavior: Clip.none,
                             children: [
                               Container(
                                 width: width,
@@ -231,7 +278,7 @@ class CartpageSubscriber extends StatelessWidget {
                                                     ),
                                                   ),
                                                   Text_Widget(
-                                                    text: "${item.offerPrice} AED",
+                                                    text: "${mainUnitPrice} AED",
                                                     fontSize: 14,
                                                     fontweight: FontWeight.w500,
                                                     color: black1111,
@@ -241,38 +288,45 @@ class CartpageSubscriber extends StatelessWidget {
 
                                               sizedBoxHT5,
 
-                                              // PRICE + DISCOUNT + QUANTITY
+                                              // PRICE + DISCOUNT + TOTAL + QUANTITY
                                               Row(
                                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                crossAxisAlignment: CrossAxisAlignment.center,
                                                 children: [
-                                                  if(item.offerPercentage >0)Row(
+                                                  Column(
+                                                    crossAxisAlignment: CrossAxisAlignment.start,
                                                     children: [
-                                                      Text(
-                                                        "${item.price} AED",
-                                                        style: GoogleFonts.poppins(
-                                                          decoration: TextDecoration.lineThrough,
-                                                          fontWeight: wt400,
-                                                          fontSize: 12,
-                                                          color: grey9B9B,
+                                                      if (actualPercentage > 0)
+                                                        Row(
+                                                          children: [
+                                                            Text(
+                                                              "${strikethroughPrice} AED",
+                                                              style: GoogleFonts.poppins(
+                                                                decoration: TextDecoration.lineThrough,
+                                                                fontWeight: wt400,
+                                                                fontSize: 12,
+                                                                color: grey9B9B,
+                                                              ),
+                                                            ),
+                                                            sizedBoxWT10,
+                                                            Text_Widget(
+                                                              text: "${actualPercentage.toStringAsFixed(0)}% off",
+                                                              fontSize: 12,
+                                                              fontweight: FontWeight.w400,
+                                                              color: orangeD64700,
+                                                            ),
+                                                          ],
                                                         ),
-                                                      ),
-                                                      sizedBoxWT10,
+                                                      if (actualPercentage > 0) sizedBoxHT5,
                                                       Text_Widget(
-                                                        text:
-                                                        "${item.offerPercentage.toStringAsFixed(0)}% off",
+                                                        text: "Total: ${(mainUnitPrice * item.quantity)} AED",
                                                         fontSize: 12,
-                                                        fontweight: FontWeight.w400,
-                                                        color: orangeD64700,
+                                                        fontweight: FontWeight.w300,
+                                                        color: grey9B9B,
                                                       ),
                                                     ],
                                                   ),
-                                                  if(item.offerPercentage <=0)Text_Widget(
-                                                    text:
-                                                    "Total: ${(item.offerPrice * item.quantity)} AED",
-                                                    fontSize: 12,
-                                                    fontweight: FontWeight.w300,
-                                                    color: grey9B9B,
-                                                  ),
+
                                                   // QUANTITY CONTROLS
                                                   Row(
                                                     children: [
@@ -284,7 +338,7 @@ class CartpageSubscriber extends StatelessWidget {
                                                           );
                                                         },
                                                         child: const CircleAvatar(
-                                                          radius: 12,
+                                                          radius: 13,
                                                           backgroundColor: blue008E,
                                                           child: Icon(
                                                             CupertinoIcons.minus,
@@ -309,7 +363,7 @@ class CartpageSubscriber extends StatelessWidget {
                                                           );
                                                         },
                                                         child: const CircleAvatar(
-                                                          radius: 12,
+                                                          radius: 13,
                                                           backgroundColor: blue008E,
                                                           child: Icon(
                                                             CupertinoIcons.add,
@@ -321,17 +375,6 @@ class CartpageSubscriber extends StatelessWidget {
                                                     ],
                                                   ),
                                                 ],
-                                              ),
-
-                                              if(item.offerPercentage >0) sizedBoxHT5,
-
-                                              // TOTAL PRICE (offerPrice * qty)
-                                              if(item.offerPercentage >0)Text_Widget(
-                                                text:
-                                                "Total: ${(item.offerPrice * item.quantity)} AED",
-                                                fontSize: 12,
-                                                fontweight: FontWeight.w300,
-                                                color: grey9B9B,
                                               ),
                                             ],
                                           ),
@@ -364,9 +407,10 @@ class CartpageSubscriber extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                    child: Image.asset(
-                                      "assets/icons/delete.png",
-                                      scale: 4,
+                                    child: const Icon(
+                                      CupertinoIcons.delete,
+                                      color: Colors.red,
+                                      size: 18,
                                     ),
                                   ),
                                 ),

@@ -45,7 +45,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
   final List<String> gridtitle = [
     'Mark Vacation',
-    // 'Shift Location',
+    'Shift Location',
     'Register a Complaint',
     'DND\nDo not Disturb',
     'Service Request'
@@ -1057,104 +1057,162 @@ class ProfilescreenSubscriber extends StatelessWidget {
                       //   ),
                       // ),
                       sizedBoxHT15,
-                      Consumer3<CustomerProvider,ServiceAgreementProviderForSalesMan,Servicerequestcontrollers>(
-                          builder: (context1,custPro,servicePro,serviceRequest,_) {
+                      Consumer3<CustomerProvider, ServiceAgreementProviderForSalesMan,
+                          Servicerequestcontrollers>(
+                        builder: (context1, custPro, servicePro, serviceRequest, _) {
+
                           return GridView.builder(
-                            itemCount: 4,//5
+                            itemCount: 5,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                mainAxisExtent: 50,
-                                mainAxisSpacing: 10,
-                                crossAxisSpacing: 10),
-                            itemBuilder: (context, index) => InkWell(
-                              onTap: () async {
-                                SharedPreferences prefs = await SharedPreferences.getInstance();
-                                String? custId = prefs.getString("customerId");
-                                custPro.clearCustomerMessage();
-                                custPro.clearSelectedImage();
-                                if(index == 0) {
-                                  custPro.isVacationActive = await custPro.hasVacationActive();
-                                  custPro.fetchUpcomingCustomerVacation();
-                                  if(custPro.isVacationActive){
-                                  callNext(YouAreOnVacationScreen(customerId: custId!,), context);
-                                  }
-                                  else {
-                                    callNext(MarkVacationScreen(), context);
-                                  }
-                                }
-                               // else if(index == 1) {
-                               //    callNext(ShiftlocCustomer(),context);
-                               //  }
-                                else if(index == 1) {
-                                  custPro.getCustomerDetails(custId!).then((
-                                      customerDetailsModel) async {
-                                    callNext(RegisterComplaintScreen(customerData: customerDetailsModel!,),context);
-                                    // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
-                                    // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
-                                  });
-                                }
-                                // else if(index == 3) {
-                                 if(index == 2) {
-                                  servicePro.fetchDNDStatus(custId!);
-                                  custPro.getCustomerDetails(custId!).then((
-                                      customerDetailsModel) async {
-                                    callNext(DoNotDisturbScreen(customerData: customerDetailsModel!,),context);
-                                    // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
-                                    // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
-                                  });
-                                }
-                                else if(index == 3) {
-                                  serviceRequest.setSubmittingRequest(false);
-                                  serviceRequest.clearRequestControllers();
-                                  custPro.getCustomerDetails(custId!).then((
-                                      customerDetailsModel) async {
-                                    callNext(ServiceRequestForCustomer(customerData: customerDetailsModel!,),context);
-                                  });
-                                }
-
-                              },
-                              child: Container(
-                                width: width / 2,
-                                padding: const EdgeInsets.only(
-                                  left: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white, // Background color
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(
-                                          0x1A000000), // Matches #0000000F
-                                      offset:
-                                      Offset(0, 0), // Centered shadow (no offset)
-                                      blurRadius: 10, // Blur effect
-                                      spreadRadius: 0.2, // Slight expansion of shadow
-                                    ),
-                                  ],
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Image.asset(
-                                      gridimg[index],
-                                      scale: 4,
-                                    ),
-                                    const SizedBox(
-                                      width: 4,
-                                    ),
-                                    Text_Widget(
-                                      text: gridtitle[index],
-                                      fontSize: width / 32,
-                                      fontweight: FontWeight.w400,
-                                      color: black1111,
-                                    ),
-                                  ],
-                                ),
-                              ),
+                              crossAxisCount: 2,
+                              mainAxisExtent: 50,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10,
                             ),
+                            itemBuilder: (context, index) {
+                              return InkWell(
+                                onTap: custPro.loadingIndex != null
+                                    ? null
+                                    : () async {
+
+                                  custPro.setLoadingIndex(index);
+
+                                  try {
+                                    SharedPreferences prefs =
+                                    await SharedPreferences.getInstance();
+                                    String? custId = prefs.getString("customerId");
+
+                                    custPro.clearCustomerMessage();
+                                    custPro.clearSelectedImage();
+
+                                    if (index == 0) {
+                                      if (custPro.customer.newRegistered == 'FALSE') {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text(
+                                                "Action not allowed before initial sale."),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      custPro.isVacationActive =
+                                      await custPro.hasVacationActive();
+                                      custPro.fetchUpcomingCustomerVacation();
+
+                                      if (custPro.isVacationActive) {
+                                        callNext(
+                                            YouAreOnVacationScreen(customerId: custId!),
+                                            context);
+                                      } else {
+                                        callNext(MarkVacationScreen(), context);
+                                      }
+                                    }
+
+                                    else if (index == 1) {
+                                      callNext(ShiftlocCustomer(), context);
+                                    }
+
+                                    else if (index == 2) {
+                                      final data =
+                                      await custPro.getCustomerDetails(custId!);
+                                      callNext(
+                                        RegisterComplaintScreen(customerData: data!),
+                                        context,
+                                      );
+                                    }
+
+                                    else if (index == 3) {
+                                      await servicePro.fetchDNDStatus(custId!);
+                                      final data =
+                                      await custPro.getCustomerDetails(custId);
+                                      callNext(
+                                        DoNotDisturbScreen(customerData: data!),
+                                        context,
+                                      );
+                                    }
+
+                                    else if (index == 4) {
+                                      if (custPro.customer.newRegistered == 'FALSE') {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text(
+                                                "Action not allowed before initial sale."),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      serviceRequest.setSubmittingRequest(false);
+                                      serviceRequest.clearRequestControllers();
+
+                                      final data =
+                                      await custPro.getCustomerDetails(custId!);
+                                      callNext(
+                                        ServiceRequestForCustomer(
+                                            customerData: data!),
+                                        context,
+                                      );
+                                    }
+                                  } catch (e) {
+                                    debugPrint("Error: $e");
+                                  } finally {
+                                    custPro.setLoadingIndex(null);
+                                  }
+                                },
+
+                                child: custPro.loadingIndex == index
+                                    ? Center(
+                                  child: CircleAvatar(
+                                    radius: 14,
+                                    backgroundColor: Colors.grey.shade200,
+                                    child: const SizedBox(
+                                      height: 15,
+                                      width: 15,
+                                      child: CircularProgressIndicator(strokeWidth: 2),
+                                    ),
+                                  ),
+                                )
+                                    : Container(
+                                  width: MediaQuery.of(context).size.width / 2,
+                                  padding: const EdgeInsets.only(left: 10),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x1A000000),
+                                        offset: Offset(0, 0),
+                                        blurRadius: 10,
+                                        spreadRadius: 0.2,
+                                      ),
+                                    ],
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        gridimg[index],
+                                        scale: 4,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Text_Widget(
+                                        text: gridtitle[index],
+                                        fontSize:
+                                        MediaQuery.of(context).size.width / 32,
+                                        fontweight: FontWeight.w400,
+                                        color: black1111,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
                           );
-                        }
+                        },
                       ),
                       sizedBoxHT15,
                       SizedBox(
@@ -1557,48 +1615,52 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
       borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
     ),
     builder: (sheetContext) {   // <- sheetContext is bottom sheet
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.camera_alt),
-            title: const Text("Camera"),
-            onTap: () async {
-              Navigator.pop(sheetContext); // ONLY close sheet
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text("Camera"),
+              onTap: () async {
+                Navigator.pop(sheetContext); // ONLY close sheet
+        
+                await custPro.pickImage(
 
-              await custPro.pickImage(
-                ImageSource.camera,
-                customerId,
-                parentContext,  // <- Use parent for dialogs
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo),
-            title: const Text("Gallery"),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-
-              await custPro.pickImage(
-                ImageSource.gallery,
-                customerId,
-                parentContext, // <- Use parent for dialogs
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.delete, color: Colors.red),
-            title: const Text("Remove Image", style: TextStyle(color: Colors.red)),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-
-               custPro.confirmRemoveImage(
-                parentContext, // <- Use parent for dialogs
-                customerId,
-              );
-            },
-          ),
-        ],
+                  ImageSource.camera,
+                  customerId,
+                  parentContext,  // <- Use parent for dialogs
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo),
+              title: const Text("Gallery"),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+        
+                await custPro.pickImage(
+                  ImageSource.gallery,
+                  customerId,
+                  parentContext, // <- Use parent for dialogs
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: const Text("Remove Image", style: TextStyle(color: Colors.red)),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+        
+                 custPro.confirmRemoveImage(
+                  parentContext, // <- Use parent for dialogs
+                  customerId,
+                );
+              },
+            ),
+        
+          ],
+        ),
       );
     },
   );

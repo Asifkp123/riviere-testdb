@@ -8,6 +8,9 @@ import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/previousloc_customer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:riviere/GoogleMapLocation/locationPicker.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/registrationScreen.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Branch Manager (web)/Branch Controller/branchProvider.dart';
@@ -21,606 +24,339 @@ class ShiftlocCustomer extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: whiteFFFF,
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: whiteFFFF,
+        leading: IconButton(
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 20),
+        ),
+        title: Text(
+          'Shift location',
+          style: GoogleFonts.poppins(
+            color: Colors.black,
+            fontWeight: wt600,
+            fontSize: width / 20,
+          ),
+        ),
+        centerTitle: false,
+      ),
       body: SafeArea(
-        child: Column(
-          children: [
-            AppBar(
-              scrolledUnderElevation: 0,
-              leading: IconButton(
-                onPressed: () {
-                  back(context);
-                },
-                icon: Icon(
-                  Icons.arrow_back_ios,
-                  size: 18,
-                ),
-              ),
-              centerTitle: true,
-              title: Text(
-                'Shift Location',
-                style: GoogleFonts.poppins(
-                  color: Colors.black,
-                  fontWeight: wt500,
-                  fontSize: width / 22.83,
-                ),
-              ),
-              backgroundColor: Colors.grey.withOpacity(0.10),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                  child: Column(
-                    children: [
-                      Container(
-                        width: width,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color:
-                              Colors.white, // Background color of the container
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                  0x0F000000), // Equivalent to #0000000F
-                              offset: Offset(
-                                  0, 0), // No horizontal or vertical offset
-                              blurRadius: 10, // Creates a 10px blur
-                              spreadRadius:
-                                  0.2, // Spreads the shadow outward by 0.2px
-                            ),
-                          ],
-                        ),
-                        child: Center(
+        child: Consumer<CustomerProvider>(
+          builder: (context1, val, _) {
+            if (val.regionModelList.isEmpty && !val.isLoadingRegions) {
+              Future.microtask(() => val.getAllRegions());
+            }
+            return Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                    child: Column(
+                      children: [
+                        // Illustration card
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.03),
+                                blurRadius: 20,
+                                offset: const Offset(0, 10),
+                              ),
+                            ],
+                            border: Border.all(color: Colors.grey.withOpacity(0.1)),
+                          ),
                           child: Column(
                             children: [
-                              Container(
-                                width: width / 3,
-                                height: 250,
-                                decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                        image: AssetImage("assets/gif/loc.gif"),
-                                        fit: BoxFit.fill)),
+                              Image.asset(
+                                "assets/gif/loc.gif", // Assuming this is the illustration
+                                height: 180,
+                                fit: BoxFit.contain,
                               ),
-                              InkWell(
-                                onTap: () {
-                                  callNext(PreviouslocCustomer(), context);
-                                },
-                                child: Container(
-                                  width: width / 2.5,
-                                  padding: EdgeInsets.symmetric(vertical: 10),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: Colors
-                                        .white, // Background color of the container
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: const Color(
-                                            0x1A000000), // Equivalent to #0000001A
-                                        offset: Offset(0,
-                                            0), // Horizontal and vertical offsets
-                                        blurRadius: 0, // No blur
-                                        spreadRadius:
-                                            1, // Spread outward by 1px
-                                      ),
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: "Previous Locations",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w600,
-                                      color: blue2C3F,
-                                    ),
-                                  ),
+                              const SizedBox(height: 10),
+                              Text(
+                                "Shift location",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: wt500,
+                                  color: Colors.black,
                                 ),
                               ),
-                              sizedBoxHT10,
-                              SizedBox(
-                                width: width / 1.4,
-                                child: Text_Widget(
-                                  textAlign: TextAlign.center,
-                                  text:
-                                      "Click on Previous History to view previously shifted locations.",
-                                  fontSize: 12,
-                                  fontweight: FontWeight.w400,
-                                  color: black1111,
-                                ),
-                              ),
-                              sizedBoxHT15
                             ],
                           ),
                         ),
-                      ),
-                      sizedBoxHT15,
-                      Container(
-                          width: width,
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors
-                                .white, // Background color of the container
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                    0x1A000000), // Equivalent to #0000000F
-                                offset: Offset(
-                                    0, 0), // No horizontal or vertical offset
-                                blurRadius: 10, // Creates a 10px blur
-                                spreadRadius:
-                                    0.2, // Spreads the shadow outward by 0.2px
+                        const SizedBox(height: 25),
+
+                        // 1. Emirates Dropdown
+                        _buildImageStyleInput(
+                          title: "Emirates",
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              isExpanded: true,
+                              value: val.selectedShiftingRegionId,
+                              hint: Text(
+                                "Select Emirates",
+                                style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey),
                               ),
-                            ],
+                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
+                              items: val.regionModelList.map((region) {
+                                return DropdownMenuItem<String>(
+                                  value: region.regionId,
+                                  child: Text(
+                                    region.regionName,
+                                    style: GoogleFonts.poppins(fontSize: 15, fontWeight: wt500, color: Colors.black),
+                                  ),
+                                );
+                              }).toList(),
+                              onChanged: (id) {
+                                if (id != null) {
+                                  final reg = val.regionModelList.firstWhere((r) => r.regionId == id);
+                                  val.setShiftingRegion(id, reg.regionName);
+                                }
+                              },
+                            ),
                           ),
-                          child: TextFormField(
-                            style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: black1111),
-                            decoration: InputDecoration(
-                                border: InputBorder.none,
-                                labelText: "Emirates",
-                                labelStyle: GoogleFonts.poppins(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w300,
-                                    color: grey9B9B)),
-                          )),
-                      sizedBoxHT15,
-                      Container(
-                          width: width,
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors
-                                .white, // Background color of the container
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                    0x1A000000), // Equivalent to #0000000F
-                                offset: Offset(
-                                    0, 0), // No horizontal or vertical offset
-                                blurRadius: 10, // Creates a 10px blur
-                                spreadRadius:
-                                    0.2, // Spreads the shadow outward by 0.2px
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 2. Location (Map Picker)
+                        _buildImageStyleInput(
+                          title: "Location",
+                          onTap: () {
+                            callNext(
+                              DetailedMapScreen(
+                                onLocationPicked: (loc, addr, street) {
+                                  val.setShiftingLocation(loc, addr);
+                                },
                               ),
-                            ],
-                          ),
+                              context);
+                          },
                           child: Row(
                             children: [
                               Expanded(
-                                child: TextFormField(
+                                child: Text(
+                                  val.selectedShiftingAddress.isEmpty
+                                      ? "Select location"
+                                      : val.selectedShiftingAddress,
                                   style: GoogleFonts.poppins(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: blue008E),
-                                  decoration: InputDecoration(
-                                      border: InputBorder.none,
-                                      labelText: "Location",
-                                      labelStyle: GoogleFonts.poppins(
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w300,
-                                          color: grey9B9B)),
+                                    fontSize: 14,
+                                    fontWeight: wt500,
+                                    color: val.selectedShiftingAddress.isEmpty ? Colors.grey : const Color(0xFF00B2FF),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              Image.asset(
-                                "assets/icons/map.png",
-                                scale: 3,
-                              )
-                            ],
-                          )),
-                      sizedBoxHT15,
-                      Container(
-                          width: width,
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors
-                                .white, // Background color of the container
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                    0x1A000000), // Equivalent to #0000000F
-                                offset: Offset(
-                                    0, 0), // No horizontal or vertical offset
-                                blurRadius: 10, // Creates a 10px blur
-                                spreadRadius:
-                                    0.2, // Spreads the shadow outward by 0.2px
+                              Container(
+                                padding: const EdgeInsets.all(5),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Image.asset("assets/icons/map.png", height: 30, errorBuilder: (c, e, s) => const Icon(Icons.location_on, size: 20, color: Colors.red)),
                               ),
                             ],
                           ),
-                          child: TextFormField(
-                            style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: black1111),
-                            decoration: InputDecoration(
-                                border: InputBorder.none,
-                                labelText: "Street Name",
-                                labelStyle: GoogleFonts.poppins(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w300,
-                                    color: grey9B9B)),
-                          )),
-                      sizedBoxHT15,
-                      Container(
-                          width: width,
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors
-                                .white, // Background color of the container
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                    0x1A000000), // Equivalent to #0000000F
-                                offset: Offset(
-                                    0, 0), // No horizontal or vertical offset
-                                blurRadius: 10, // Creates a 10px blur
-                                spreadRadius:
-                                    0.2, // Spreads the shadow outward by 0.2px
-                              ),
-                            ],
-                          ),
-                          child: TextFormField(
-                            style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: black1111),
-                            decoration: InputDecoration(
-                                border: InputBorder.none,
-                                labelText: "Landmark",
-                                labelStyle: GoogleFonts.poppins(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w300,
-                                    color: grey9B9B)),
-                          )),
-                      sizedBoxHT15,
-                      Container(
-                          width: width,
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors
-                                .white, // Background color of the container
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                    0x1A000000), // Equivalent to #0000000F
-                                offset: Offset(
-                                    0, 0), // No horizontal or vertical offset
-                                blurRadius: 10, // Creates a 10px blur
-                                spreadRadius:
-                                    0.2, // Spreads the shadow outward by 0.2px
-                              ),
-                            ],
-                          ),
-                          child: TextFormField(
-                            style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: black1111),
-                            decoration: InputDecoration(
-                                border: InputBorder.none,
-                                labelText: "Building Name",
-                                labelStyle: GoogleFonts.poppins(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w300,
-                                    color: grey9B9B)),
-                          )),
-                      sizedBoxHT15,
-                      Container(
-                          width: width,
-                          padding:
-                              EdgeInsets.symmetric(horizontal: 15, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: Colors
-                                .white, // Background color of the container
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(
-                                    0x1A000000), // Equivalent to #0000000F
-                                offset: Offset(
-                                    0, 0), // No horizontal or vertical offset
-                                blurRadius: 10, // Creates a 10px blur
-                                spreadRadius:
-                                    0.2, // Spreads the shadow outward by 0.2px
-                              ),
-                            ],
-                          ),
-                          child: TextFormField(
-                            style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: black1111),
-                            decoration: InputDecoration(
-                                border: InputBorder.none,
-                                labelText: "Building Number",
-                                labelStyle: GoogleFonts.poppins(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w300,
-                                    color: grey9B9B)),
-                          )),
-                    ],
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 3. Main Road
+                        _buildImageStyleTextField(
+                          title: "Main Road",
+                          controller: val.shiftingMainRoadController,
+                          hint: "Main Road Name",
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 4. Street Name
+                        _buildImageStyleTextField(
+                          title: "Street Name",
+                          controller: val.shiftingStreetController,
+                          hint: "Street Name",
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 5. Landmark
+                        _buildImageStyleTextField(
+                          title: "Landmark",
+                          controller: val.shiftingLandmarkController,
+                          hint: "Landmark Name",
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 6. Building Name
+                        _buildImageStyleTextField(
+                          title: "Building Name",
+                          controller: val.shiftingBuildingNameController,
+                          hint: "Building Name",
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 7. Building Number
+                        _buildImageStyleTextField(
+                          title: "Building Number",
+                          controller: val.shiftingBuildingNumberController,
+                          hint: "Building Number",
+                        ),
+                        const SizedBox(height: 30),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ),
-          ],
+                
+                // Continue Button
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                  child: Container(
+                    width: double.infinity,
+                    height: 55,
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF2E4095).withOpacity(0.2),
+                          blurRadius: 10,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: ElevatedButton(
+                      onPressed: val.isShiftingLoading
+                          ? null
+                          : () => val.submitShiftingRequest(context, val.customer.customerId),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF2E4095), // Matches the dark blue in image
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                        elevation: 0,
+                      ),
+                      child: val.isShiftingLoading
+                          ? const CircularProgressIndicator(color: Colors.white)
+                          : Text(
+                              "Continue",
+                              style: GoogleFonts.poppins(
+                                color: Colors.white,
+                                fontWeight: wt600,
+                                fontSize: 16,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    );
+  }
+
+  Widget _buildImageStyleInput({required String title, required Widget child, VoidCallback? onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(15),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(15),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+          border: Border.all(color: Colors.grey.withOpacity(0.05)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            InkWell(
-              onTap: () {
-                back(context);
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 15),
-                width: width / 3,
-                decoration: BoxDecoration(
-                    color: Colors.white, // Background color of the container
-                    boxShadow: [
-                      BoxShadow(
-                        color:
-                            const Color(0x1A000000), // Equivalent to #0000000F
-                        offset:
-                            Offset(0, 0), // No horizontal or vertical offset
-                        blurRadius: 10, // Creates a 10px blur
-                        spreadRadius:
-                            0.2, // Spreads the shadow outward by 0.2px
-                      ),
-                    ], // Background color of the container
-                    borderRadius: BorderRadius.circular(50)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text_Widget(
-                      text: "Cancel",
-                      fontSize: 14,
-                      fontweight: FontWeight.w600,
-                      color: blue2C3F,
-                    ),
-                  ],
-                ),
-              ),
+            Text(
+              title,
+              style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.withOpacity(0.8), fontWeight: wt400),
             ),
-            InkWell(
-              onTap: () {
-                alertloc(context);
-              },
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 15),
-                width: width / 1.8,
-                decoration: BoxDecoration(
-                    color: blue2C3F, // Background color of the container
-                    borderRadius: BorderRadius.circular(50)),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text_Widget(
-                      text: "Shift Location",
-                      fontSize: 14,
-                      fontweight: FontWeight.w600,
-                      color: whiteFFFF,
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            const SizedBox(height: 2),
+            child,
           ],
         ),
       ),
     );
   }
+
+  Widget _buildImageStyleTextField({required String title, required TextEditingController controller, required String hint}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: Colors.grey.withOpacity(0.05)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.withOpacity(0.8), fontWeight: wt400),
+          ),
+          TextFormField(
+            controller: controller,
+            style: GoogleFonts.poppins(fontSize: 15, fontWeight: wt500, color: Colors.black),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: GoogleFonts.poppins(fontSize: 15, color: Colors.grey.withOpacity(0.5)),
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: const EdgeInsets.only(top: 5, bottom: 5),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
+class _FieldLabel extends StatelessWidget{
+  final String label;
+  final bool required;
+  const _FieldLabel({required this.label, required this.required});
 
-void alertloc(
-  BuildContext context,
-) {
-  List<String> names = [
-    "Carry it with you.",
-    "Give over the items to the salesman.",
-  ];
-  var width = MediaQuery.of(context).size.width;
-  var height = MediaQuery.of(context).size.height;
-
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text_Widget(
-        textAlign: TextAlign.center,
-        text: "Shift Location Instructions",
-        fontSize: 16,
-        fontweight: FontWeight.w600,
-        color: black1111,
-      ),
-      insetPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-      contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-      backgroundColor: whiteFFFF,
-      content: Container(
-        width: width,
-        child: Consumer<CustomerProvider>(builder: (context, val, child) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: width / 0.5,
-                child: Text_Widget(
-                  textAlign: TextAlign.center,
-                  text:
-                      "You've requested a location change. Please either keep your belongings or hand them over to the salesman.",
-                  fontSize: 14,
-                  fontweight: FontWeight.w400,
-                  color: black1111,
-                ),
-              ),
-              sizedBoxHT10,
-              Text_Widget(
-                textAlign: TextAlign.center,
-                text: "Choose your choice",
-                fontSize: 16,
-                fontweight: FontWeight.w500,
-                color: black1111,
-              ),
-              sizedBoxHT10,
-              ListView.builder(
-                shrinkWrap: true,
-                itemCount: names.length,
-                itemBuilder: (context, index) {
-                  return Consumer<CustomerProvider>(
-                    builder: (context, val, child) {
-                      return Container(
-                        width: width,
-                        margin: EdgeInsets.only(bottom: 10),
-                        padding: EdgeInsets.symmetric(vertical: 5),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color:
-                              Colors.white, // Background color of the container
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                  0x1A000000), // Equivalent to #0000000F
-                              offset: Offset(
-                                  0, 0), // No horizontal or vertical offset
-                              blurRadius: 10, // Creates a 10px blur
-                              spreadRadius:
-                                  0.2, // Spreads the shadow outward by 0.2px
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(left: 8.0),
-                              child: Text_Widget(
-                                text: names[index],
-                                fontSize: 14,
-                                fontweight: FontWeight.w400,
-                                color: black1111,
-                              ),
-                            ),
-                            Transform.scale(
-                              scale: 1.2,
-                              child: Checkbox(
-                                activeColor: green34C7,
-                                shape: const CircleBorder(),
-                                checkColor: Colors.white,
-                                value: val.selectedIndex == index,
-                                side:
-                                    const BorderSide(color: grey9B9B, width: 1),
-                                onChanged: (bool? value) {
-                                  if (value == true) {
-                                    val.selectIndex(index);
-                                  }
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-            ],
-          );
-        }),
-      ),
-      actions: [
-        Row(
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5, left: 2),
+      child: RichText(
+        text: TextSpan(
           children: [
-            Expanded(
-              child: TextButton(
-                onPressed: () {
-                  back(context);
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 15),
-                  width: width / 2,
-                  decoration: BoxDecoration(
-                      color: Colors.white, // Background color of the container
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(
-                              0x1A000000), // Equivalent to #0000000F
-                          offset:
-                              Offset(0, 0), // No horizontal or vertical offset
-                          blurRadius: 10, // Creates a 10px blur
-                          spreadRadius:
-                              0.2, // Spreads the shadow outward by 0.2px
-                        ),
-                      ], // Background color of the container
-                      borderRadius: BorderRadius.circular(50)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text_Widget(
-                        text: "Cancel",
-                        fontSize: 12,
-                        fontweight: FontWeight.w600,
-                        color: blue2C3F,
-                      ),
-                    ],
-                  ),
-                ),
+            TextSpan(
+              text: label,
+              style: GoogleFonts.poppins(
+                color: Colors.black87,
+                fontSize: 12,
+                fontWeight: wt500,
               ),
             ),
-            sizedBoxWT5,
-            Expanded(
-              child: TextButton(
-                onPressed: () async {
-                  // back(context);
-                  SharedPreferences prefs = await SharedPreferences.getInstance();
-                  String? regionName =
-                  prefs.getString("region");
-                  callNext(
-                      BottomNavigationBarForSubscriberCustomer(
-                        customerId: '',
-                        registerType: '',
-                        customerName: '',
-                        buildingLocation: '',
-                        regionName: regionName!,
-                      ),
-                      context);
-                },
-                child: Container(
-                  width: width / 2,
-                  padding: EdgeInsets.symmetric(vertical: 15),
-                  decoration: BoxDecoration(
-                      color: blue2C3F, borderRadius: BorderRadius.circular(50)),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text_Widget(
-                        text: "Submit",
-                        fontSize: 12,
-                        fontweight: FontWeight.w600,
-                        color: whiteFFFF,
-                      ),
-                    ],
-                  ),
-                ),
+            if (required)
+              const TextSpan(
+                text: " *",
+                style: TextStyle(color: Colors.red, fontSize: 14),
               ),
-            ),
           ],
         ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 }

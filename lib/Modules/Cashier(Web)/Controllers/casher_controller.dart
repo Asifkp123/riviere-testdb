@@ -4921,8 +4921,7 @@ class CashierProvider with ChangeNotifier {
             .where("REGION_ID", isEqualTo: actualRegionId)
             .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: end)
-            .where('ADDED_BY_DESIGNATION',
-                whereIn: ['SALESMAN', 'DRIVER']).get();
+            .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER']).get();
       } else {
         snapshot = await db
             .collection('BILLS')
@@ -8929,6 +8928,9 @@ selectedReportStaff = 'All';
         for (var entry in productsMap.entries) {
           final productData = Map<String, dynamic>.from(entry.value);
 
+          final productStatus = (productData["PRODUCT_STATUS"] ?? "").toString();
+          if (productStatus == "COUPON_PRODUCT") continue;
+
           final name = (productData["NAME"] ?? "").toString();
           final quantity = (productData["QUANTITY"] ?? 0).toDouble();
           final price = (productData["PRICE"] ?? 0).toDouble();
@@ -9356,7 +9358,8 @@ selectedReportStaff = 'All';
 
         for (var entry in productsMap.entries) {
           final productData = Map<String, dynamic>.from(entry.value);
-
+          final productStatus = (productData["PRODUCT_STATUS"] ?? "").toString();
+          if (productStatus == "COUPON_PRODUCT") continue;
           final name = (productData["NAME"] ?? "").toString();
           final quantity = (productData["QUANTITY"] ?? 0).toDouble();
           final price = (productData["PRICE"] ?? 0).toDouble();
@@ -16046,7 +16049,8 @@ selectedReportStaff = 'All';
           .collection("BILLS")
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("REGION_ID", isEqualTo: regionId)
-          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("COUPON_COUNT", isGreaterThan: 0)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE", isLessThan: endOfDay)
           .get();
@@ -20435,6 +20439,7 @@ selectedReportStaff = 'All';
   })
   async {
     try {
+      print("routeNumsdsdssdsdsber.........." + routeNumber);
       couponReceivedEditDone.clear();
       couponReceivedQuantity.clear();
 
@@ -20442,6 +20447,7 @@ selectedReportStaff = 'All';
           .collection('BILLS')
           .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
           .where('ADDED_BY_DATE', isLessThan: endOfDay)

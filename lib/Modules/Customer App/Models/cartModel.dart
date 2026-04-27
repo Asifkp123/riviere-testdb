@@ -9,6 +9,7 @@ class CartModel {
   final num offerPrice;
   final num offerPercentage;
   final String productCategory;
+  final Map<String, dynamic>? productPrice;
   final int quantity;
   final Timestamp? addedByDate;
 
@@ -21,22 +22,39 @@ class CartModel {
     required this.offerPrice,
     required this.offerPercentage,
     required this.productCategory,
+    this.productPrice,
     required this.quantity,
     required this.addedByDate,
   });
 
-  factory CartModel.fromFirestore(DocumentSnapshot doc) {
+  factory CartModel.fromFirestore(DocumentSnapshot doc, {String? regionName}) {
     final data = doc.data() as Map<String, dynamic>;
+
+    num price = data["PRICE"] ?? 0;
+    num offerPrice = data["OFFER_PRICE"] ?? 0;
+    Map<String, dynamic>? productPriceMap = data["PRODUCT_PRICE"];
+
+    if (regionName != null && productPriceMap != null && productPriceMap[regionName] != null) {
+      final regionData = productPriceMap[regionName] as Map<String, dynamic>;
+      price = regionData["PRICE"] ?? price;
+      offerPrice = regionData["OFFER_PRICE"] ?? offerPrice;
+    }
+
+    double offerPercentage = 0;
+    if (price > 0 && offerPrice > 0 && offerPrice < price) {
+      offerPercentage = ((price - offerPrice) / price) * 100;
+    }
 
     return CartModel(
       cartId: doc.id,
       productId: data["PRODUCT_ID"] ?? "",
       productName: data["PRODUCT_NAME"] ?? "",
       productImage: data["PRODUCT_IMAGE"] ?? "",
-      price: data["PRICE"] ?? 0,
-      offerPrice: data["OFFER_PRICE"] ?? 0,
-      offerPercentage: data["OFFER_PERCENTAGE"] ?? 0,
+      price: price,
+      offerPrice: offerPrice,
+      offerPercentage: offerPercentage,
       productCategory: data["PRODUCT_CATEGORY"] ?? "",
+      productPrice: productPriceMap,
       quantity: data["QUANTITY"] ?? 1,
       addedByDate: data["ADDED_BY_DATE"],
     );

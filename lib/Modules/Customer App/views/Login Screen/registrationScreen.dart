@@ -211,7 +211,34 @@ class RegistrationscreenForCA extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 // Secondary Phone Number
-                const _FieldLabel(label: 'Secondary Phone Number', required: false),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const _FieldLabel(label: 'Secondary Phone Number', required: false),
+                    Consumer<LoginProvider>(
+                      builder: (context, provider, child) {
+                        if (provider.additionalPhoneControllers.length >= 4) {
+                          return const SizedBox();
+                        }
+                        return IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          icon: const Icon(Icons.add_circle, color: blue2C3F, size: 24),
+                          onPressed: () {
+                            bool added = provider.addPhoneField();
+                            if (!added) {
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text("Please fill the current phone number before adding a new one."),
+                                duration: Duration(milliseconds: 2000),
+                              ));
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
                   controller: provider.secondaryNumberController,
@@ -227,7 +254,49 @@ class RegistrationscreenForCA extends StatelessWidget {
                     return null;
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 5),
+
+                Consumer<LoginProvider>(
+                  builder: (context, provider, child) {
+                    if (provider.additionalPhoneControllers.isEmpty) {
+                      return const SizedBox();
+                    }
+                    return ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: provider.additionalPhoneControllers.length,
+                      itemBuilder: (context, index) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _FieldLabel(label: 'Additional Phone Number ${index + 1}', required: false),
+                                IconButton(
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                  icon: const Icon(Icons.remove_circle, color: Colors.red, size: 24),
+                                  onPressed: () {
+                                    provider.removePhoneField(index);
+                                  },
+                                ),
+                              ],
+                            ),
+                            _OutlinedTextField(
+                              controller: provider.additionalPhoneControllers[index],
+                              keyboardType: TextInputType.phone,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(12),
+                              ],
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
 
                 // Region
                 const _FieldLabel(label: 'Emirate', required: true),
@@ -294,21 +363,6 @@ class RegistrationscreenForCA extends StatelessWidget {
                   controller: provider.customerLocationCt,
                 ),
                 const SizedBox(height: 16),
-
-                //building number
-                const _FieldLabel(label: 'Building Number', required: true),
-                const SizedBox(height: 6),
-                _OutlinedTextField(
-                  controller: provider.buildingNumberController,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your Building Number';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 16),
-
                 // Building Name
                 const _FieldLabel(label: 'Building Name', required: true),
                 const SizedBox(height: 6),
@@ -323,7 +377,20 @@ class RegistrationscreenForCA extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Floor & Room Number — side by side
+                //building number
+                const _FieldLabel(label: 'Building Number', required: true),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.buildingNumberController,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Building Number';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                     // Floor & Room Number — side by side
                 Row(
                   children: [
                     Expanded(
