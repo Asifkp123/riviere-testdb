@@ -1686,7 +1686,7 @@ class CustomerProvider extends ChangeNotifier {
     cartModelList.removeWhere((e) => e.productId == productId);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content:   Text('Phone order saved successfully',), backgroundColor:greenC5000),
+        SnackBar(content:   Text('Removed from cart successfully',), backgroundColor:redFF3010),
       );
     }
     notifyListeners();
