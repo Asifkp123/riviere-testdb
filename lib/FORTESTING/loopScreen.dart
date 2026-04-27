@@ -282,7 +282,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
   void deleteCustomers1() async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
-    await firestore.collection('CUSTOMERS').where("ROUTE_NUMBER", isEqualTo: "").get().then((value) async {
+    await firestore.collection('CUSTOMERS').where("ROUTE_NUMBER", isEqualTo: "9048").get().then((value) async {
       if(value.docs.isNotEmpty){
         for(var element in value.docs){
           print('element docs count');
@@ -424,7 +424,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "2030")
+        .where("ROUTE_NUMBER", isEqualTo: "9048")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -1749,9 +1749,9 @@ class _LoopScreenState extends State<LoopScreen> {
                 //     testPro.importBulkFixedOtp([
                 // "501501501501","502502502502","503503503503","504504504504"
                 //     ]);
-                      deleteCustomers1();
+                      deleteCustomersWhereKwottappadiNew();
                     },
-                    child: const Text('Import Fixed Otp',style: TextStyle(
+                    child: const Text('Import Fixed Otpss',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -1827,7 +1827,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      deleteCouponsByRegion("1739871714485000");
+                      deleteCustomers1();
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
                       // deleteExcelCustomers();
