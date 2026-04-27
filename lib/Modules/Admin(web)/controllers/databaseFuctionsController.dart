@@ -391,12 +391,14 @@ class DatabaseFunctionProviders with ChangeNotifier {
 
 
   /// Delete from DeletedEntries...........
-  static const int _reportPageSize = 10; // _pageSize മാറ്റി
+  static const int _reportPageSize = 10;
+  static const int _reportLargeFetch = 500;
 
   List<Map<String, String>> allRoutes = [];
   List<Map<String, String>> allRegions = [];
   bool routesLoading = false;
   bool regionsLoading = false;
+
 
   String _fRouteNo = '';
   String _fRegionId = '';
@@ -406,14 +408,19 @@ class DatabaseFunctionProviders with ChangeNotifier {
   DateTime? _fDate;
 
   List<DeletedEntryItem> entries = [];
-  bool isReportLoading = false; // isLoading മാറ്റി
-  bool isReportFetchingMore = false; // isFetchingMore മാറ്റി
-  bool reportHasMore = false; // hasMore മാറ്റി
-  DocumentSnapshot? _lastReportDoc; // _lastDoc മാറ്റി
-  String? reportError; // error മാറ്റി
+  bool isReportLoading = false;
+  bool isReportFetchingMore = false;
+  bool reportHasMore = false;
+  DocumentSnapshot? _lastReportDoc;
+  String? reportError;
   bool _hasFetchedReportOnce = false;
-
   bool get hasFetchedReportOnce => _hasFetchedReportOnce;
+
+
+  bool get _hasTextFilters =>
+      _fCustomerName.isNotEmpty ||
+          _fPhone.isNotEmpty ||
+          _fAddedBy.isNotEmpty;
 
   Future<void> loadDropdowns() async {
     await Future.wait([_loadRoutes(), _loadRegions()]);
@@ -425,7 +432,7 @@ class DatabaseFunctionProviders with ChangeNotifier {
     try {
       final snap = await _db.collection('ROUTES').get();
       allRoutes = snap.docs.map((doc) {
-        final data = doc.data();
+        final data = doc.data() as Map<String, dynamic>;
         return {
           'no': (data['ROUTE_NO'] ?? '').toString(),
           'name': (data['REGION_NAME'] ?? '').toString(),
@@ -445,7 +452,7 @@ class DatabaseFunctionProviders with ChangeNotifier {
     try {
       final snap = await _db.collection('REGIONS').get();
       allRegions = snap.docs.map((doc) {
-        final data = doc.data();
+        final data = doc.data() as Map<String, dynamic>;
         return {
           'id': (data['REGION_ID'] ?? doc.id).toString(),
           'name': (data['REGION_NAME'] ?? '').toString(),
@@ -473,62 +480,94 @@ class DatabaseFunctionProviders with ChangeNotifier {
     _fPhone = phone.trim();
     _fAddedBy = addedBy.trim().toLowerCase();
     _fDate = date;
-    _entries_reset_report();
+
+    _resetReportState();
     _fetchReportBatch(isInitial: true);
   }
 
-  void _entries_reset_report() {
+  void _resetReportState() {
     entries = [];
     _lastReportDoc = null;
     reportHasMore = false;
     reportError = null;
   }
 
-  Query _buildReportQuery() {
+  Query _buildReportQuery({required int fetchLimit}) {
     Query q = _db.collection('DELETED_ENTRIES');
-    if (_fRouteNo.isNotEmpty) q = q.where('ROUTE_NUMBER', isEqualTo: _fRouteNo);
-    if (_fRegionId.isNotEmpty) q = q.where('REGION_ID', isEqualTo: _fRegionId);
+
+    if (_fRouteNo.isNotEmpty) {
+      q = q.where('ROUTE_NUMBER', isEqualTo: _fRouteNo);
+    }
+    if (_fRegionId.isNotEmpty) {
+      q = q.where('REGION_ID', isEqualTo: _fRegionId);
+    }
     if (_fDate != null) {
       final start = Timestamp.fromDate(
           DateTime(_fDate!.year, _fDate!.month, _fDate!.day, 0, 0, 0));
       final end = Timestamp.fromDate(
           DateTime(_fDate!.year, _fDate!.month, _fDate!.day, 23, 59, 59));
-      q = q.where('DELETED_AT', isGreaterThanOrEqualTo: start).where(
-          'DELETED_AT', isLessThanOrEqualTo: end);
+      q = q
+          .where('DELETED_AT', isGreaterThanOrEqualTo: start)
+          .where('DELETED_AT', isLessThanOrEqualTo: end);
     }
-    q = q.orderBy('DELETED_AT', descending: true).limit(_reportPageSize);
+
+    q = q.orderBy('DELETED_AT', descending: true).limit(fetchLimit);
     return q;
   }
 
   bool _matchReportClient(DeletedEntryItem item) {
     if (_fCustomerName.isNotEmpty &&
-        !item.customerName.toLowerCase().contains(_fCustomerName)) return false;
-    if (_fPhone.isNotEmpty && !item.customerPhone.contains(_fPhone))
+        !item.customerName.toLowerCase().contains(_fCustomerName)) {
       return false;
+    }
+    if (_fPhone.isNotEmpty && !item.customerPhone.contains(_fPhone)) {
+      return false;
+    }
     if (_fAddedBy.isNotEmpty &&
-        !item.addedByName.toLowerCase().contains(_fAddedBy)) return false;
+        !item.addedByName.toLowerCase().contains(_fAddedBy)) {
+      return false;
+    }
     return true;
   }
 
+  // ── Fetch batch ───────────────────────────────────────────────
   Future<void> _fetchReportBatch({required bool isInitial}) async {
-    if (isInitial)
+    if (isInitial) {
       isReportLoading = true;
-    else
+    } else {
       isReportFetchingMore = true;
+    }
     notifyListeners();
+
     try {
-      Query q = _buildReportQuery();
-      if (!isInitial && _lastReportDoc != null)
+      final limit =
+      _hasTextFilters ? _reportLargeFetch : _reportPageSize;
+
+      Query q = _buildReportQuery(fetchLimit: limit);
+
+      if (!isInitial && _lastReportDoc != null) {
         q = q.startAfterDocument(_lastReportDoc!);
+      }
+
       final snap = await q.get();
-      final newItems = snap.docs.map((d) => DeletedEntryItem.fromFirestore(d))
+
+      final newItems = snap.docs
+          .map((d) => DeletedEntryItem.fromFirestore(d))
           .where(_matchReportClient)
           .toList();
-      if (isInitial)
+
+      if (isInitial) {
         entries = newItems;
-      else
+      } else {
         entries.addAll(newItems);
-      reportHasMore = snap.docs.length >= _reportPageSize;
+      }
+
+      if (_hasTextFilters) {
+        reportHasMore = false;
+      } else {
+        reportHasMore = snap.docs.length >= _reportPageSize;
+      }
+
       if (snap.docs.isNotEmpty) _lastReportDoc = snap.docs.last;
       _hasFetchedReportOnce = true;
       reportError = null;
@@ -536,6 +575,7 @@ class DatabaseFunctionProviders with ChangeNotifier {
       reportError = e.toString();
       debugPrint('fetchReport error: $e');
     }
+
     isReportLoading = false;
     isReportFetchingMore = false;
     notifyListeners();
@@ -553,7 +593,7 @@ class DatabaseFunctionProviders with ChangeNotifier {
     _fPhone = '';
     _fAddedBy = '';
     _fDate = null;
-    _entries_reset_report();
+    _resetReportState();
     _hasFetchedReportOnce = false;
     notifyListeners();
   }

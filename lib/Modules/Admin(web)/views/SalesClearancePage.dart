@@ -118,7 +118,7 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
         actions: [
         Consumer<DatabaseFunctionProviders>(
             builder: (context, provider, _) => IconButton(
-              icon: provider.isLoading  
+              icon: provider.isLoading
                   ? const SizedBox(
                 width: 20,
                 height: 20,
@@ -150,7 +150,7 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
                   children: [
 
                     Expanded(
-                      flex: 2,
+                      flex: 1,
                       child: TextField(
                         controller: _searchController,
                         onChanged: (val) => provider.search(val),
