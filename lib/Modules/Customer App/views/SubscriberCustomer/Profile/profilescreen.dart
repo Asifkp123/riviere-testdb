@@ -1572,48 +1572,52 @@ void showImageOptions(BuildContext parentContext, String customerId, CustomerPro
       borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
     ),
     builder: (sheetContext) {   // <- sheetContext is bottom sheet
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ListTile(
-            leading: const Icon(Icons.camera_alt),
-            title: const Text("Camera"),
-            onTap: () async {
-              Navigator.pop(sheetContext); // ONLY close sheet
+      return SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.camera_alt),
+              title: const Text("Camera"),
+              onTap: () async {
+                Navigator.pop(sheetContext); // ONLY close sheet
+        
+                await custPro.pickImage(
 
-              await custPro.pickImage(
-                ImageSource.camera,
-                customerId,
-                parentContext,  // <- Use parent for dialogs
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.photo),
-            title: const Text("Gallery"),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-
-              await custPro.pickImage(
-                ImageSource.gallery,
-                customerId,
-                parentContext, // <- Use parent for dialogs
-              );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.delete, color: Colors.red),
-            title: const Text("Remove Image", style: TextStyle(color: Colors.red)),
-            onTap: () async {
-              Navigator.pop(sheetContext);
-
-               custPro.confirmRemoveImage(
-                parentContext, // <- Use parent for dialogs
-                customerId,
-              );
-            },
-          ),
-        ],
+                  ImageSource.camera,
+                  customerId,
+                  parentContext,  // <- Use parent for dialogs
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo),
+              title: const Text("Gallery"),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+        
+                await custPro.pickImage(
+                  ImageSource.gallery,
+                  customerId,
+                  parentContext, // <- Use parent for dialogs
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: const Text("Remove Image", style: TextStyle(color: Colors.red)),
+              onTap: () async {
+                Navigator.pop(sheetContext);
+        
+                 custPro.confirmRemoveImage(
+                  parentContext, // <- Use parent for dialogs
+                  customerId,
+                );
+              },
+            ),
+        
+          ],
+        ),
       );
     },
   );
