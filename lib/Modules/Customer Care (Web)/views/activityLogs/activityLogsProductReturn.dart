@@ -688,28 +688,32 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                                 ),
                                                               ),
                                                               sizedBoxWT5,
-                                                              Consumer<
-                                                                  ActivityLogsProvider>(
-                                                                builder: (context,
-                                                                    activityProvider,
-                                                                    child) {
-                                                                  return GestureDetector(
-                                                                    onTap:
-                                                                        () {},
-                                                                    child: activityProvider
-                                                                        .buildStatusChangeDialog(
-                                                                      activity
-                                                                          .calledStatus,
-                                                                      activity
-                                                                          .id,
-                                                                      activity
-                                                                          .callType,
-                                                                      context,
-                                                                      activity,
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              ),
+                                                              // Status change dropdown - only show when assigned to Customer Care
+                                                              if (activity
+                                                                      .assignedTo ==
+                                                                  "Customer Care")
+                                                                Consumer<
+                                                                    ActivityLogsProvider>(
+                                                                  builder: (context,
+                                                                      activityProvider,
+                                                                      child) {
+                                                                    return GestureDetector(
+                                                                      onTap:
+                                                                          () {},
+                                                                      child: activityProvider
+                                                                          .buildStatusChangeDialog(
+                                                                        activity
+                                                                            .calledStatus,
+                                                                        activity
+                                                                            .id,
+                                                                        activity
+                                                                            .callType,
+                                                                        context,
+                                                                        activity,
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                ),
                                                             ],
                                                           ),
                                                         ),

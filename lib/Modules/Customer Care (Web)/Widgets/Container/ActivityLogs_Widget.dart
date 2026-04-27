@@ -243,20 +243,22 @@ class ActivityLogs_Widget extends StatelessWidget {
                       ),
                     ),
                     sizedBoxWT10,
-                    Consumer<ActivityLogsProvider>(
-                      builder: (context, activityProvider, child) {
-                        return GestureDetector(
-                          onTap: () {},
-                          child: activityProvider.buildStatusChangeDialog(
-                            log.calledStatus,
-                            log.id,
-                            log.callType,
-                            context,
-                            log,
-                          ),
-                        );
-                      },
-                    ),
+                    // Show status change button only when assigned to Customer Care
+                    if (log.assignedTo == "Customer Care")
+                      Consumer<ActivityLogsProvider>(
+                        builder: (context, activityProvider, child) {
+                          return GestureDetector(
+                            onTap: () {},
+                            child: activityProvider.buildStatusChangeDialog(
+                              log.calledStatus,
+                              log.id,
+                              log.callType,
+                              context,
+                              log,
+                            ),
+                          );
+                        },
+                      ),
                   ],
                 ),
               ],
