@@ -115,6 +115,7 @@ class AdminProvider with ChangeNotifier {
       await fetchRegions();
       await getRegionsForAdmin();
       await fetchJobRoles();
+      getJobRollForAdmin();
       await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
       await getLocations();
     }
@@ -21662,7 +21663,8 @@ class AdminProvider with ChangeNotifier {
   bool _isLoadingCouponProducts = false;
 
   List<Map<String, dynamic>> get couponProductsList => _couponProductsList;
-  List<Map<String, dynamic>> get selectedCouponProducts => _selectedCouponProducts;
+  List<Map<String, dynamic>> get selectedCouponProducts =>
+      _selectedCouponProducts;
   bool get isLoadingCouponProducts => _isLoadingCouponProducts;
 
   Future<void> fetchCouponProducts() async {
@@ -21670,10 +21672,9 @@ class AdminProvider with ChangeNotifier {
       _isLoadingCouponProducts = true;
       notifyListeners();
 
-      final snapshot = await db
-          .collection("PRODUCTS")
-          .where("PRODUCT_CATEGORY_NAME", whereIn: ["Accessories", "Pet Bottles"])
-          .get();
+      final snapshot = await db.collection("PRODUCTS").where(
+          "PRODUCT_CATEGORY_NAME",
+          whereIn: ["Accessories", "Pet Bottles"]).get();
 
       _couponProductsList = snapshot.docs
           .map((doc) => {'DOC_ID': doc.id, ...doc.data()})
@@ -21696,7 +21697,8 @@ class AdminProvider with ChangeNotifier {
         'PRICE': price,
         'PRODUCT_ID': product['PRODUCT_ID'] ?? '',
         'QUANTITY': 1,
-        'RETURN_PRODUCT_ID': product['RETURN_PRODUCT_ID'] ?? product['PRODUCT_ID'] ?? '',
+        'RETURN_PRODUCT_ID':
+            product['RETURN_PRODUCT_ID'] ?? product['PRODUCT_ID'] ?? '',
       });
       notifyListeners();
     }
@@ -21711,6 +21713,7 @@ class AdminProvider with ChangeNotifier {
     _selectedCouponProducts.clear();
     notifyListeners();
   }
+
   Future<void> addCoupon(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? 'Unknown';
@@ -21888,12 +21891,6 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-
-
-
-
-
 
   bool isLoadingAdminCoupons = false;
   List<Map<String, dynamic>> adminCouponsList = [];
