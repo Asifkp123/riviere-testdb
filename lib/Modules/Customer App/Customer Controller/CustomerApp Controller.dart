@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:io';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -321,6 +322,49 @@ class CustomerProvider extends ChangeNotifier {
   final photoUrlController =
       TextEditingController(); // Will store the URL after upload
 
+  // Shifting Location Controllers
+  final shiftingStreetController = TextEditingController();
+  final shiftingLandmarkController = TextEditingController();
+  final shiftingBuildingNameController = TextEditingController();
+  final shiftingBuildingNumberController = TextEditingController();
+  final shiftingFloorController = TextEditingController();
+  final shiftingRoomController = TextEditingController();
+  final shiftingBottlesCarriedController = TextEditingController();
+  final shiftingBottlesNeededController = TextEditingController();
+  
+  String? selectedShiftingRegionId;
+  String? selectedShiftingRegionName;
+  LatLng? selectedShiftingLocation;
+  String selectedShiftingAddress = "";
+
+  void setShiftingLocation(LatLng location, String address) {
+    selectedShiftingLocation = location;
+    selectedShiftingAddress = address;
+    notifyListeners();
+  }
+
+  void setShiftingRegion(String id, String name) {
+    selectedShiftingRegionId = id;
+    selectedShiftingRegionName = name;
+    notifyListeners();
+  }
+
+  void clearShiftingControllers() {
+    shiftingStreetController.clear();
+    shiftingLandmarkController.clear();
+    shiftingBuildingNameController.clear();
+    shiftingBuildingNumberController.clear();
+    shiftingFloorController.clear();
+    shiftingRoomController.clear();
+    shiftingBottlesCarriedController.clear();
+    shiftingBottlesNeededController.clear();
+    selectedShiftingRegionId = null;
+    selectedShiftingRegionName = null;
+    selectedShiftingLocation = null;
+    selectedShiftingAddress = "";
+    notifyListeners();
+  }
+
   bool serviceRequestLoad = false;
 
   void setServiceRequestLoad(bool value) {
@@ -435,6 +479,117 @@ class CustomerProvider extends ChangeNotifier {
     } finally {
       // Hide loading indicator
       setServiceRequestLoad(false);
+    }
+  }
+
+  bool isShiftingLoading = false;
+
+  Future<void> submitShiftingRequest(BuildContext context, String customerId) async {
+    if (selectedShiftingRegionId == null || selectedShiftingRegionId!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar( SnackBar(
+        content: Text("Please select an Emirate"),
+        backgroundColor: red40000,
+      ));
+      return;
+    }
+
+    if (selectedShiftingLocation == null) {
+      ScaffoldMessenger.of(context).showSnackBar( SnackBar(
+        content: Text("Please select a location on the map"),
+        backgroundColor: red40000,
+      ));
+      return;
+    }
+
+    isShiftingLoading = true;
+    notifyListeners();
+
+    try {
+      // Fetch customer details for the request map
+      DocumentSnapshot customerDoc = await db.collection('CUSTOMERS').doc(customerId).get();
+      if (!customerDoc.exists) throw Exception("Customer not found");
+      Map<String, dynamic> customerData = customerDoc.data() as Map<String, dynamic>;
+
+      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      String formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+      // Searchable fields (prefixes)
+      final prefixes = <String>{};
+      void addPrefixes(String s) {
+        for (int i = 1; i <= s.length; i++) prefixes.add(s.substring(0, i));
+      }
+      addPrefixes((customerData['CUSTOMER_NAME'] ?? '').toString().toLowerCase());
+      addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
+      addPrefixes(customerId.toLowerCase());
+
+      final ticketData = <String, dynamic>{
+        'CUSTOMER_ID': customerId,
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? [],
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        
+        'CALL_TYPE': "SHIFT_LOCATION",
+        'CALL_TYPE_STATUS': 'PENDING',
+        'SHIFTED_STATUS': "PENDING",
+        'CALLED_STATUS': "Pending",
+        'DOC_ID': docId,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'DATE': formattedDate,
+        'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
+        // Shifting Details
+        'SHIFTING_DATE': formattedDate,
+        'SHIFTING_LOCATION': selectedShiftingAddress,
+        'SHIFTED_STREET_NAME': shiftingStreetController.text.trim(),
+        'SHIFTED_LAND_MARK': shiftingLandmarkController.text.trim(),
+        'SHIFTED_BUILDING_NAME': shiftingBuildingNameController.text.trim(),
+        'SHIFTED_BUILDING_NUMBER': shiftingBuildingNumberController.text.trim(),
+        'SHIFTED_FLOOR': shiftingFloorController.text.trim(),
+        'SHIFTED_ROOM_NUMBER': shiftingRoomController.text.trim(),
+        'SHIFTED_STREET_LAT': selectedShiftingLocation!.latitude,
+        'SHIFTED_STREET_LONG': selectedShiftingLocation!.longitude,
+        'SHIFTED_REGION': selectedShiftingRegionName,
+        'SHIFTED_REGION_ID': selectedShiftingRegionId,
+        'DSR_IN_SHIFT': shiftingBottlesCarriedController.text.trim(),
+        'REQUIRED_BOTTLES': int.tryParse(shiftingBottlesNeededController.text.trim()) ?? 0,
+
+        // HARDCODED ASSIGNMENT
+        'ASSIGNED_TO': "SalesManager",
+        'ASSIGNED_STAFF_ID': ["1234567789"],
+        'ASSIGNED_STAFF_NAME': ["SalesManager"],
+        'FORWARDED_BY_NAME': "Customer App",
+        'FORWARDED_BY_ID': customerId,
+      };
+
+      // Firestore writes
+      await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData);
+      await db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData);
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Shift location request submitted successfully"),
+        backgroundColor: greenB315,
+      ));
+
+      clearShiftingControllers();
+      Navigator.pop(context); // Close the dialog/screen
+    } catch (e) {
+      debugPrint("Error submitting shifting request: $e");
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Failed to submit request: $e"),
+        backgroundColor: red40000,
+      ));
+    } finally {
+      isShiftingLoading = false;
+      notifyListeners();
     }
   }
 

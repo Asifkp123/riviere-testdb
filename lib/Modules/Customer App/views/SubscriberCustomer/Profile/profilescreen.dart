@@ -45,7 +45,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
   final List<String> gridtitle = [
     'Mark Vacation',
-    // 'Shift Location',
+    'Shift Location',
     'Register a Complaint',
     'DND\nDo not Disturb',
     'Service Request'
@@ -1060,7 +1060,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                       Consumer3<CustomerProvider,ServiceAgreementProviderForSalesMan,Servicerequestcontrollers>(
                           builder: (context1,custPro,servicePro,serviceRequest,_) {
                           return GridView.builder(
-                            itemCount: 4,//5
+                            itemCount: 5,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -1084,10 +1084,10 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     callNext(MarkVacationScreen(), context);
                                   }
                                 }
-                               // else if(index == 1) {
-                               //    callNext(ShiftlocCustomer(),context);
-                               //  }
-                                else if(index == 1) {
+                               else if(index == 1) {
+                                  callNext(ShiftlocCustomer(),context);
+                                }
+                                else if(index == 2) {
                                   custPro.getCustomerDetails(custId!).then((
                                       customerDetailsModel) async {
                                     callNext(RegisterComplaintScreen(customerData: customerDetailsModel!,),context);
@@ -1095,8 +1095,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
                                   });
                                 }
-                                // else if(index == 3) {
-                                 if(index == 2) {
+                                else if(index == 3) {
                                   servicePro.fetchDNDStatus(custId!);
                                   custPro.getCustomerDetails(custId!).then((
                                       customerDetailsModel) async {
@@ -1105,7 +1104,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
                                   });
                                 }
-                                else if(index == 3) {
+                                else if(index == 4) {
                                   serviceRequest.setSubmittingRequest(false);
                                   serviceRequest.clearRequestControllers();
                                   custPro.getCustomerDetails(custId!).then((
