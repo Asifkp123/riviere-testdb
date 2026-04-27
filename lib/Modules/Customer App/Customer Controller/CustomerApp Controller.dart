@@ -322,15 +322,12 @@ class CustomerProvider extends ChangeNotifier {
   final photoUrlController =
       TextEditingController(); // Will store the URL after upload
 
-  // Shifting Location Controllers
+  // Shifting Location Controllers (7 fields from image)
+  final shiftingMainRoadController = TextEditingController();
   final shiftingStreetController = TextEditingController();
   final shiftingLandmarkController = TextEditingController();
   final shiftingBuildingNameController = TextEditingController();
   final shiftingBuildingNumberController = TextEditingController();
-  final shiftingFloorController = TextEditingController();
-  final shiftingRoomController = TextEditingController();
-  final shiftingBottlesCarriedController = TextEditingController();
-  final shiftingBottlesNeededController = TextEditingController();
   
   String? selectedShiftingRegionId;
   String? selectedShiftingRegionName;
@@ -350,14 +347,11 @@ class CustomerProvider extends ChangeNotifier {
   }
 
   void clearShiftingControllers() {
+    shiftingMainRoadController.clear();
     shiftingStreetController.clear();
     shiftingLandmarkController.clear();
     shiftingBuildingNameController.clear();
     shiftingBuildingNumberController.clear();
-    shiftingFloorController.clear();
-    shiftingRoomController.clear();
-    shiftingBottlesCarriedController.clear();
-    shiftingBottlesNeededController.clear();
     selectedShiftingRegionId = null;
     selectedShiftingRegionName = null;
     selectedShiftingLocation = null;
@@ -546,21 +540,20 @@ class CustomerProvider extends ChangeNotifier {
         'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
         'SEARCHABLE_FIELD': prefixes.toList(),
 
-        // Shifting Details
+        // Shifting Details (7 Fields: Region, Map, Main Road, Street, Landmark, Bld Name, Bld No)
         'SHIFTING_DATE': formattedDate,
-        'SHIFTING_LOCATION': selectedShiftingAddress,
+        'SHIFTING_LOCATION': selectedShiftingAddress, // Map Address
+        'SHIFTED_MAIN_ROAD': shiftingMainRoadController.text.trim(),
         'SHIFTED_STREET_NAME': shiftingStreetController.text.trim(),
         'SHIFTED_LAND_MARK': shiftingLandmarkController.text.trim(),
         'SHIFTED_BUILDING_NAME': shiftingBuildingNameController.text.trim(),
         'SHIFTED_BUILDING_NUMBER': shiftingBuildingNumberController.text.trim(),
-        'SHIFTED_FLOOR': shiftingFloorController.text.trim(),
-        'SHIFTED_ROOM_NUMBER': shiftingRoomController.text.trim(),
         'SHIFTED_STREET_LAT': selectedShiftingLocation!.latitude,
         'SHIFTED_STREET_LONG': selectedShiftingLocation!.longitude,
         'SHIFTED_REGION': selectedShiftingRegionName,
         'SHIFTED_REGION_ID': selectedShiftingRegionId,
-        'DSR_IN_SHIFT': shiftingBottlesCarriedController.text.trim(),
-        'REQUIRED_BOTTLES': int.tryParse(shiftingBottlesNeededController.text.trim()) ?? 0,
+        'DSR_IN_SHIFT': '', // Not in UI
+        'REQUIRED_BOTTLES': 0, // Not in UI
 
         // HARDCODED ASSIGNMENT
         'ASSIGNED_TO': "SalesManager",
@@ -574,18 +567,19 @@ class CustomerProvider extends ChangeNotifier {
       await db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId).set(ticketData);
       await db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData);
 
+      clearShiftingControllers();
+
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         content: Text("Shift location request submitted successfully"),
-        backgroundColor: greenB315,
+        backgroundColor: greenCB00,
       ));
 
-      clearShiftingControllers();
-      Navigator.pop(context); // Close the dialog/screen
+      Navigator.pop(context);
     } catch (e) {
-      debugPrint("Error submitting shifting request: $e");
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text("Failed to submit request: $e"),
-        backgroundColor: red40000,
+      print("Error submitting shifting request: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Failed to submit request"),
+        backgroundColor: redFF3B30,
       ));
     } finally {
       isShiftingLoading = false;
