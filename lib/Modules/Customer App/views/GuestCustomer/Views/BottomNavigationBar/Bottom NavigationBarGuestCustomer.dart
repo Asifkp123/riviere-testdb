@@ -36,8 +36,8 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
               CouponPageGuestApp(from: '',),
               customerValue.cartModelList.isEmpty
                   ? const addToCartGuestApp()
-                  : CartpageSubscriber(
-                      customerId: "", // Will be fetched inside CartpageSubscriber fallback
+                  : const CartpageSubscriber(
+                      customerId: "",
                       registerType: "FALSE",
                       customerName: "Guest",
                       buildingLocation: "",

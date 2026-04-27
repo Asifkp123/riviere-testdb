@@ -16976,6 +16976,208 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// add customer complaint in customerapp
+  Future<void> addCustomerComplaintCustApp(
+      String userId,
+      String userName,
+      String selectedComplaints,
+      String bottleType,
+      int bottleCount,
+      String mainSubIssue,
+      String complaintDetails,
+      String fiveGallonId, {
+        Map<String, dynamic>? additionalData,
+        CustomerDetailsModel? customerDataSalesMan,
+      }) async {
+    String complaintId =
+        'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
+    String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
+    final prefs = await SharedPreferences.getInstance();
+
+    String? userIdSalesMn = prefs.getString('customerId');
+    String? region = prefs.getString('region');
+    String? regionId = prefs.getString('regionId');
+    // String? jobRole = prefs.getString('job_role');
+    // String? section = prefs.getString('section');
+    final isBottleRelated =
+    ['Replacement', 'Quality'].contains(selectedComplaints);
+
+    if ((bottleType == "Water Quality") && (bottleCount > 0)) {
+      bottleType = 'Five Gallon Bottle';
+    }
+
+    Map<String, dynamic> complaintData = {
+      "COMPLAINT_ID": complaintId,
+      "COMPLAINT_TYPES": selectedComplaints,
+      "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
+      "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
+      "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
+      "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
+      "COMPLAINT_DETAILS": complaintDetails,
+      "STATUS": "PENDING",
+      "CALL_TYPE_STATUS": "PENDING",
+    'ADDED_FROM':'CUSTOMER_APP',
+
+    "CUSTOMER_ID": userId,
+      "CUSTOMER_NAME": userName,
+      "ADDED_DATE": DateTime.now(),
+      "ADDED_BY": userId,
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+    };
+    Map<String, dynamic> complaintDataSalesMan = {
+      "COMPLAINT_ID": complaintIdSale,
+      "DOC_ID": complaintIdSale,
+      "CALLED_STATUS": "Pending",
+    'ADDED_FROM':'CUSTOMER_APP',
+
+    "ADDED_BY_ID": userIdSalesMn,
+      // "ADDED_BY": jobRole,
+      "REGION_ID": regionId,
+      "CALL_TYPE": selectedComplaints,
+      "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
+      "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,
+      "MAIN_ISSUE": !isBottleRelated ? bottleType : '',
+      "SUB_ISSUE": !isBottleRelated ? mainSubIssue : '',
+      "COMPLAINT_DETAILS": complaintDetails,
+      "CALL_TYPE_STATUS": "PENDING",
+      "ADDED_DATE": DateTime.now(),
+      "CREATED_AT": DateTime.now(),
+      'FILLED_FIVE_GALLON_BOTTLE_ID': fiveGallonId,
+      "ASSIGNED_ROUTE": customerDataSalesMan?.route ?? '',
+      if (customerDataSalesMan != null) ...{
+        'CUSTOMER_PHONE': customerDataSalesMan.customerPhone,
+        'CUSTOMER_NAME': customerDataSalesMan.customerName,
+        'CUSTOMER_ID': customerDataSalesMan.customerId,
+        // 'CUSTOMER_PHONE_NUMBERS': customerDataSalesMan.customerPhoneNumbers,
+        'BUILDING_NAME': customerDataSalesMan.buildingName,
+        'BUILDING_NUMBER': customerDataSalesMan.buildingNumber,
+        'LOCATION': customerDataSalesMan.location,
+        'REGION': customerDataSalesMan.region,
+        'ROUTE_NUMBER': customerDataSalesMan.route,
+        'ROOM_NUMBER': customerDataSalesMan.roomNumber,
+        'MAIN_ROAD': customerDataSalesMan.mainRoad,
+        'LAND_MARK': customerDataSalesMan.landMark,
+
+        'EMAIL_ID': customerDataSalesMan.email,
+        'STREET_NAME': customerDataSalesMan.streetName,
+        'CUSTOMER_WHATSAP': customerDataSalesMan.whatsappNumber,
+        // 'CUSTOMER_WHATSAPP_NUMBERS': customerDataSalesMan.customerWhatsappNumbers ?? [],
+        'CUSTOMER_PRICE': customerDataSalesMan.customerPrice,
+        'CUSTOMER_STATUS': customerDataSalesMan.customerStatus,
+        'DND_STATUS': customerDataSalesMan.dndStatus,
+        // 'PAYMENT_MODE': customerDataSalesMan.paymentMode,
+        // 'PAYMENT_TYPE': customerDataSalesMan.paymentType,
+        'LATITUDE': customerDataSalesMan.latitude,
+        'LONGITUDE': customerDataSalesMan.longitude,
+        'SECTION': customerDataSalesMan.section,
+        'REMARKS': customerDataSalesMan.remarks,
+        'WEEKLY_CONSUMPTION': customerDataSalesMan.weeklyConsumption,
+        'CUSTOMER_BACHELOR': customerDataSalesMan.isBachelor,
+        'CREDIT_CUSTOMER': customerDataSalesMan.isCreditCustomer,
+        'APPROVED_CREDIT_CUSTOMER': customerDataSalesMan.approvedCreditCustomer,
+        'DSR_BOTTLES': customerDataSalesMan.dsrBottles,
+        'CUSTOMER_CATEGORY': customerDataSalesMan.classification,
+      },
+    };
+
+    // Add any additional data if provided
+    if (additionalData != null) {
+      complaintData.addAll(additionalData);
+    }
+
+    // For specific complaint types, include the appropriate issues lists
+    if (bottleType == 'Water Quality') {
+      complaintData['WATER_QUALITY_ISSUES'] =
+          additionalData?['waterQualityIssues'] ?? [];
+    } else if (bottleType == 'Bottle Quality') {
+      complaintData['BOTTLE_QUALITY_ISSUES'] =
+          additionalData?['bottleQualityIssues'] ?? [];
+    } else if (bottleType == 'Delivery Problems') {
+      complaintData['DELIVERY_PROBLEMS'] =
+          additionalData?['deliveryProblems'] ?? [];
+    } else if (bottleType == 'Salesman Behavior') {
+      complaintData['SALESMAN_BEHAVIOR_ISSUES'] =
+          additionalData?['salesmanBehavior'] ?? [];
+    } else if (bottleType == 'Subscription Issues') {
+      complaintData['SUBSCRIPTION_ISSUES'] =
+          additionalData?['subscriptionIssues'] ?? [];
+    } else if (bottleType == 'Cooler Problems') {
+      complaintData['COOLER_PROBLEMS'] =
+          additionalData?['coolerProblems'] ?? [];
+    } else if (bottleType == 'Bottle Dispenser Issues') {
+      complaintData['BOTTLE_DISPENSER_ISSUES'] =
+          additionalData?['bottleDispenserIssue'] ?? [];
+    }
+
+    DocumentSnapshot customerDoc =
+    await db.collection("CUSTOMERS").doc(userId).get();
+
+    if (!customerDoc.exists) {}
+
+    Map<String, dynamic> customerData =
+    customerDoc.data() as Map<String, dynamic>;
+
+    // Retrieve forwarded user details from SharedPreferences
+
+    String forwardedById = prefs.getString('customerId') ?? 'Unknown';
+    String forwardedByName = prefs.getString('customerName') ?? 'Unknown';
+    // String designationID = prefs.getString('job_role') ?? 'Unknown';
+    // String? type = prefs.getString('job_role');
+
+    final ticketData = {
+      'CUSTOMER_ID': userId,
+    'ADDED_FROM':'CUSTOMER_APP',
+    'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+      'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+      'FLOOR': customerData['FLOOR'] ?? '',
+      'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+      'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+      'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+      'REGION': customerData['REGION'] ?? '',
+      'REGION_ID': customerData['REGION_ID'] ?? '',
+      'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+      'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
+      'ADDED_BY_NAME': forwardedByName,
+      'SEARCHABLE_FIELD': [
+        customerData['CUSTOMER_NAME']?.toLowerCase() ?? '',
+        customerData['CUSTOMER_PHONE'] ?? '',
+        userId.toLowerCase()
+      ],
+      'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+      'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+      'FORWARDED_BY_ID': forwardedById,
+      'FORWARDED_BY_NAME': forwardedByName,
+      'MAIN_ISSUE': bottleType,
+      // 'SUB_ISSUE': additionalData,
+      'SUB_ISSUE': (additionalData != null && additionalData.values.isNotEmpty)
+          ? additionalData.values.first.toString()
+          : '',
+      // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
+      'CREATED_AT': FieldValue.serverTimestamp(),
+      'CALL_TYPE': "TICKET",
+      'CUSTOMER_STATUS': "PENDING",
+      'ADDED_FROM':'CUSTOMER_APP'
+      // 'ADDED_ADMIN_TYPE': type,
+    };
+    String key = DateTime.now().microsecondsSinceEpoch.toString();
+    print('$complaintIdSale complaint idsss $complaintId');
+    db
+        .collection("CUSTOMER_LOGS")
+        .doc(complaintIdSale)
+        .set(ticketData, SetOptions(merge: true));
+    db
+        .collection("CUSTOMER_COMPLAINTS")
+        .doc(complaintId)
+        .set(complaintData, SetOptions(merge: true));
+    db
+        .collection("CUSTOMER_CARE_LOGS")
+        .doc(complaintIdSale)
+        .set(complaintDataSalesMan, SetOptions(merge: true));
+
+    // getCustomerComplaints();
+    notifyListeners();
+  }
   /// replace update code....
 
   Future<void> updateReplacementStatus(

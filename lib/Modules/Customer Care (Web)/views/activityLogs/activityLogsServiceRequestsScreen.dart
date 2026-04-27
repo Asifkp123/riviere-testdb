@@ -871,65 +871,80 @@ class ActivitylogsServiceRequestsScreen extends StatelessWidget {
                                                       alignment:
                                                           Alignment.centerLeft,
                                                       height: height / 15,
-                                                      child: Row(
-                                                        children: [
-                                                          Container(
-                                                            width: width / 18,
-                                                            height: height / 26,
-                                                            decoration:
-                                                                BoxDecoration(
-                                                              color: activity
-                                                                          .customerStatus
-                                                                          ?.trim()
-                                                                          .toLowerCase() ==
-                                                                      "resolved"
-                                                                  ? webFC7
-                                                                  : webBC8,
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          12),
-                                                            ),
-                                                            child: Center(
-                                                              child:
-                                                                  Text_Widget(
-                                                                text: activity
-                                                                        .customerStatus ??
-                                                                    "N/A",
-                                                                fontSize:
-                                                                    width / 135,
-                                                                color: Colors
-                                                                    .black,
-                                                                fontweight:
-                                                                    FontWeight
-                                                                        .w500,
+                                                      child:
+                                                          SingleChildScrollView(
+                                                        scrollDirection:
+                                                            Axis.horizontal,
+                                                        child: Row(
+                                                          mainAxisSize:
+                                                              MainAxisSize.min,
+                                                          children: [
+                                                            Container(
+                                                              width: width / 18,
+                                                              height:
+                                                                  height / 26,
+                                                              decoration:
+                                                                  BoxDecoration(
+                                                                color: activity
+                                                                            .customerStatus
+                                                                            ?.trim()
+                                                                            .toLowerCase() ==
+                                                                        "resolved"
+                                                                    ? webFC7
+                                                                    : webBC8,
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            12),
+                                                              ),
+                                                              child: Center(
+                                                                child:
+                                                                    Text_Widget(
+                                                                  text: activity
+                                                                          .customerStatus ??
+                                                                      "N/A",
+                                                                  fontSize:
+                                                                      width /
+                                                                          135,
+                                                                  color: Colors
+                                                                      .black,
+                                                                  fontweight:
+                                                                      FontWeight
+                                                                          .w500,
+                                                                ),
                                                               ),
                                                             ),
-                                                          ),
-                                                          SizedBox(
-                                                              width:
-                                                                  8), // sizedBoxWT5 → horizontal spacing
-                                                          Consumer<
-                                                              ActivityLogsProvider>(
-                                                            builder: (context,
-                                                                activityProvider,
-                                                                child) {
-                                                              return GestureDetector(
-                                                                onTap: () {},
-                                                                child: activityProvider
-                                                                    .buildStatusChangeDialog(
-                                                                  activity
-                                                                      .otherCallStatus,
-                                                                  activity.id,
-                                                                  activity
-                                                                      .callType,
-                                                                  context,
-                                                                  activity,
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-                                                        ],
+                                                            SizedBox(
+                                                                width:
+                                                                    8), // sizedBoxWT5 → horizontal spacing
+                                                            // Status change dropdown - only show when assigned to Customer Care
+                                                            if (activity
+                                                                    .assignedTo ==
+                                                                "Customer Care")
+                                                              Consumer<
+                                                                  ActivityLogsProvider>(
+                                                                builder: (context,
+                                                                    activityProvider,
+                                                                    child) {
+                                                                  return GestureDetector(
+                                                                    onTap:
+                                                                        () {},
+                                                                    child: activityProvider
+                                                                        .buildStatusChangeDialog(
+                                                                      activity
+                                                                          .otherCallStatus,
+                                                                      activity
+                                                                          .id,
+                                                                      activity
+                                                                          .callType,
+                                                                      context,
+                                                                      activity,
+                                                                    ),
+                                                                  );
+                                                                },
+                                                              ),
+                                                          ],
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
