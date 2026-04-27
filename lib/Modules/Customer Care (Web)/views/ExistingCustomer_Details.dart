@@ -507,7 +507,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                         onTap: () {
                                                           // value. clearselectedProducts();
                                                           // value. clearselectedProducts();
-                                                          // value.getAllProducts();
+                                                          // value.getAllProducts(region,"");
         
                                                           value.selectedPhoneOrderRouteId =
                                                               "";

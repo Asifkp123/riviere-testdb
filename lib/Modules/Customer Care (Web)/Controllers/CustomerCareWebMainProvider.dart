@@ -21245,17 +21245,7 @@ if(callType=='ALL'||callType=='All'){
     if (toDate != null) {
       query = query.where("ADDED_BY_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(toDate));
-    }
-    var docSnap = await db
-        .collection("PRODUCTS")
-        .doc(selectedProductName.value!.productId)
-        .get();
-    String productName = docSnap.data()?['productName'] ?? "";
-    if (productName.isNotEmpty) {
-      query = query.where(
-        "PRODUCT_CATEGORIES",
-        arrayContains: productName,
-      );
+
     }
     return query;
   }
@@ -21273,7 +21263,9 @@ if(callType=='ALL'||callType=='All'){
 
       initialDate = DateTime.now().subtract(const Duration(days: 180));
       endDate = DateTime.now();
-      selectedProductName.value?.productName="Filled Five Gallon Bottle";
+      // selectedProductName.value!
+      //   ..productName = "Filled Five Gallon Bottle"
+      //   ..productId = "1747818474929";
     }
 
     print("entered fetchInitialConsumptionHistory");
@@ -21299,8 +21291,7 @@ if(callType=='ALL'||callType=='All'){
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-
-      if (selectedProductName.value != null) {
+      if (selectedProductName.value!=null) {
         query = query.where(
           "PRODUCT_CATEGORIES",
           arrayContains: selectedProductName.value!.productName,
@@ -21331,24 +21322,10 @@ if(callType=='ALL'||callType=='All'){
             (totalConsumptionDocCount / consumptionPageSize).ceil();
       }
     } catch (e) {
-      print("##############################################################################\n${selectedProductName.value?.productName}"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "######################################### cache  #####################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          ""
-          "");
+
       print("Error fetching initial history: $e");
     } finally {
-      print("##############################################################################\n${selectedProductName.value?.productName}"
-          "########################################## finally ####################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          ""
-          "");
+
       isLoadingConsumption = false;
       notifyListeners();
     }
@@ -21432,15 +21409,10 @@ if(callType=='ALL'||callType=='All'){
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      var docSnap = await db
-          .collection("PRODUCTS")
-          .doc(selectedProductName.value!.productId)
-          .get();
-      String productName = docSnap.data()?['productName'] ?? "";
-      if (productName.isNotEmpty) {
+      if (selectedProductName.value!=null) {
         query = query.where(
           "PRODUCT_CATEGORIES",
-          arrayContains: productName,
+          arrayContains: selectedProductName.value!.productName,
         );
       }
 
@@ -21530,17 +21502,7 @@ if(callType=='ALL'||callType=='All'){
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      var docSnap = await db
-          .collection("PRODUCTS")
-          .doc(selectedProductName.value!.productId)
-          .get();
-      String productName = docSnap.data()?['productName'] ?? "";
-      if (productName.isNotEmpty) {
-        query = query.where(
-          "PRODUCT_CATEGORIES",
-          arrayContains: productName,
-        );
-      }
+
 
       final querySnapshot = await query
           .orderBy("ADDED_BY_DATE", descending: true)
@@ -21741,17 +21703,7 @@ if(callType=='ALL'||callType=='All'){
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      var docSnap = await db
-          .collection("PRODUCTS")
-          .doc(selectedProductName.value!.productId)
-          .get();
-      String productName = docSnap.data()?['productName'] ?? "";
-      if (productName.isNotEmpty) {
-        query = query.where(
-          "PRODUCT_CATEGORIES",
-          arrayContains: productName,
-        );
-      }
+
       query=query. orderBy("ADDED_BY_DATE", descending: true);
 
       // Calculate how many docs to skip
