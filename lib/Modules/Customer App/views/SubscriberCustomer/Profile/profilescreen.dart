@@ -1075,6 +1075,14 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 custPro.clearCustomerMessage();
                                 custPro.clearSelectedImage();
                                 if(index == 0) {
+                                  if (custPro.customer.newRegistered == 'FALSE') {
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                      backgroundColor: Colors.red,
+                                      content: Text("Action not allowed before initial sale."),
+                                      duration: Duration(milliseconds: 3000),
+                                    ));
+                                    return;
+                                  }
                                   custPro.isVacationActive = await custPro.hasVacationActive();
                                   custPro.fetchUpcomingCustomerVacation();
                                   if(custPro.isVacationActive){
@@ -1106,6 +1114,14 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                   });
                                 }
                                 else if(index == 3) {
+                                  if (custPro.customer.newRegistered == 'FALSE') {
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                      backgroundColor: Colors.red,
+                                      content: Text("Action not allowed before initial sale."),
+                                      duration: Duration(milliseconds: 3000),
+                                    ));
+                                    return;
+                                  }
                                   serviceRequest.setSubmittingRequest(false);
                                   serviceRequest.clearRequestControllers();
                                   custPro.getCustomerDetails(custId!).then((
