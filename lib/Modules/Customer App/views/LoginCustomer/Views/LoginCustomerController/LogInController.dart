@@ -443,6 +443,34 @@ class LoginProvider extends ChangeNotifier {
           .doc(customerId)
           .set(customerMap, SetOptions(merge: true));
 
+      // Migrate any guest cart items to the new customer ID
+      try {
+        final SharedPreferences prefsForGuest =
+            await SharedPreferences.getInstance();
+        final String? guestId = prefsForGuest.getString('guestId');
+        if (guestId != null && guestId.isNotEmpty) {
+          final cartSnapshot = await FirebaseFirestore.instance
+              .collection('CART')
+              .where('CUSTOMER_ID', isEqualTo: guestId)
+              .get();
+          if (cartSnapshot.docs.isNotEmpty) {
+            final WriteBatch cartBatch =
+                FirebaseFirestore.instance.batch();
+            for (final doc in cartSnapshot.docs) {
+              cartBatch.update(
+                  doc.reference, {'CUSTOMER_ID': customerId});
+            }
+            await cartBatch.commit();
+            dev.log(
+                'Migrated ${cartSnapshot.docs.length} guest cart item(s) from $guestId → $customerId');
+          }
+          // Clear the guest ID now that the user is registered
+          await prefsForGuest.remove('guestId');
+        }
+      } catch (e) {
+        print('Error migrating guest cart during registration: $e');
+      }
+
       // Success message
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
         backgroundColor: MaterialColors.Colors.green,
@@ -1207,6 +1235,8 @@ class LoginProvider extends ChangeNotifier {
 
       if (querySnapshot.docs.isNotEmpty) {
         final SharedPreferences pref = await SharedPreferences.getInstance();
+        // Capture guestId BEFORE clearing prefs so we can migrate the cart
+        final String? guestId = pref.getString('guestId');
         pref.clear();
         for (var element in querySnapshot.docs) {
           SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -1236,6 +1266,28 @@ class LoginProvider extends ChangeNotifier {
           prefs.setString('vacationStatus', vacationStatus);
           prefs.setString('buildingLocation', buildingLocation);
           prefs.setString('routeNo', routeNo);
+
+          // Migrate guest cart items to the logged-in customer's ID
+          if (guestId != null && guestId.isNotEmpty) {
+            try {
+              final cartSnapshot = await db
+                  .collection('CART')
+                  .where('CUSTOMER_ID', isEqualTo: guestId)
+                  .get();
+              if (cartSnapshot.docs.isNotEmpty) {
+                final WriteBatch cartBatch = db.batch();
+                for (final doc in cartSnapshot.docs) {
+                  cartBatch
+                      .update(doc.reference, {'CUSTOMER_ID': custId});
+                }
+                await cartBatch.commit();
+                dev.log(
+                    'Migrated ${cartSnapshot.docs.length} guest cart item(s) from $guestId → $custId on login');
+              }
+            } catch (e) {
+              print('Error migrating guest cart on login: $e');
+            }
+          }
 
           if (!kIsWeb) {
             final provider =

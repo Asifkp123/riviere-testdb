@@ -95,6 +95,54 @@ class SaleItem {
   }
 }
 
+class DeletedEntryItem {
+  final String docId;
+  final String billId;
+  final String customerName;
+  final String customerPhone;
+  final String routeNumber;
+  final String regionName;
+  final String addedByName;
+  final String deletedByName;
+  final DateTime addedByDate;
+  final DateTime deletedAt;
+
+  DeletedEntryItem({
+    required this.docId,
+    required this.billId,
+    required this.customerName,
+    required this.customerPhone,
+    required this.routeNumber,
+    required this.regionName,
+    required this.addedByName,
+    required this.deletedByName,
+    required this.addedByDate,
+    required this.deletedAt,
+  });
+
+  factory DeletedEntryItem.fromFirestore(DocumentSnapshot doc) {
+    final d = doc.data() as Map<String, dynamic>;
+    DateTime parseTs(dynamic v) {
+      if (v is Timestamp) return v.toDate();
+      if (v != null) return DateTime.tryParse(v.toString()) ?? DateTime.now();
+      return DateTime.now();
+    }
+
+    return DeletedEntryItem(
+      docId: doc.id,
+      billId: d['BILL_ID'] ?? '',
+      customerName: d['CUSTOMER_NAME'] ?? '',
+      customerPhone: d['CUSTOMER_PHONE'] ?? '',
+      routeNumber: (d['ROUTE_NUMBER'] ?? '').toString(),
+      regionName: d['REGION'] ?? '',
+      addedByName: d['ADDED_BY_NAME'] ?? '',
+      deletedByName: d['DELETED_BY_NAME'] ?? '',
+      addedByDate: parseTs(d['ADDED_BY_DATE']),
+      deletedAt: parseTs(d['DELETED_AT']),
+    );
+  }
+}
+
 class DatabaseFunctionProviders with ChangeNotifier {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
@@ -113,10 +161,15 @@ class DatabaseFunctionProviders with ChangeNotifier {
   static const int _pageSize = 20;
 
   List<SaleItem> get sales => _filteredSales;
+
   bool get isLoading => _isLoading;
+
   bool get isSearching => _isSearching;
+
   bool get isFetchingMore => _isFetchingMore;
+
   bool get hasMore => _hasMore;
+
   bool get isSearchActive => _searchQuery.isNotEmpty;
 
   // ================== FETCH INITIAL ==================
@@ -186,7 +239,9 @@ class DatabaseFunctionProviders with ChangeNotifier {
   Future<void> search(String query) async {
     _debounceTimer?.cancel();
 
-    if (query.trim().isEmpty) {
+    if (query
+        .trim()
+        .isEmpty) {
       _searchQuery = '';
       _activeSearchToken = null;
       _filteredSales = List.from(_sales);
@@ -200,7 +255,10 @@ class DatabaseFunctionProviders with ChangeNotifier {
       if (trimmed == _searchQuery) return;
       _searchQuery = trimmed;
 
-      final token = DateTime.now().millisecondsSinceEpoch.toString();
+      final token = DateTime
+          .now()
+          .millisecondsSinceEpoch
+          .toString();
       _activeSearchToken = token;
 
       _isSearching = true;
@@ -208,9 +266,12 @@ class DatabaseFunctionProviders with ChangeNotifier {
       notifyListeners();
 
       final now = DateTime.now();
-      final todayStart = Timestamp.fromDate(DateTime(now.year, now.month, now.day, 0, 0, 0));
-      final todayEnd = Timestamp.fromDate(DateTime(now.year, now.month, now.day, 23, 59, 59));
-      final qTitle = trimmed[0].toUpperCase() + trimmed.substring(1).toLowerCase();
+      final todayStart = Timestamp.fromDate(
+          DateTime(now.year, now.month, now.day, 0, 0, 0));
+      final todayEnd = Timestamp.fromDate(
+          DateTime(now.year, now.month, now.day, 23, 59, 59));
+      final qTitle = trimmed[0].toUpperCase() +
+          trimmed.substring(1).toLowerCase();
       final qUpper = trimmed.toUpperCase();
 
 
@@ -242,7 +303,9 @@ class DatabaseFunctionProviders with ChangeNotifier {
 
           final name = (data['CUSTOMER_NAME'] ?? '').toString().toLowerCase();
           final phone = (data['CUSTOMER_PHONE'] ?? '').toString();
-          final addedBy = (data['ADDED_BY_NAME'] ?? '').toString().toLowerCase();
+          final addedBy = (data['ADDED_BY_NAME'] ?? '')
+              .toString()
+              .toLowerCase();
           final route = (data['ROUTE_NUMBER'] ?? '').toString();
 
           final matched = name.contains(trimmed) ||
@@ -284,14 +347,17 @@ class DatabaseFunctionProviders with ChangeNotifier {
 
     // STEP 3: STOCKS subcollection
     final stocksSnap = item.addedByDesignation == 'SALES EXECUTIVE'
-        ? await _db.collection('STOCKS').where('TYPE_ID', isEqualTo: item.addedById).get()
+        ? await _db.collection('STOCKS').where(
+        'TYPE_ID', isEqualTo: item.addedById).get()
         : await _db.collection('STOCKS')
         .where('TYPE_NAME', isEqualTo: item.routeNumber)
         .where('REGION_ID', isEqualTo: item.regionId)
         .get();
 
     for (final stockDoc in stocksSnap.docs) {
-      await stockDoc.reference.collection('STOCK_TRANSFER').doc(item.billId).delete();
+      await stockDoc.reference.collection('STOCK_TRANSFER')
+          .doc(item.billId)
+          .delete();
     }
 
     // STEP 4: Main STOCK_TRANSFER
@@ -306,11 +372,12 @@ class DatabaseFunctionProviders with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _deleteBatchSubcollection(
-      DocumentReference parentRef, String subCollectionName) async {
+  Future<void> _deleteBatchSubcollection(DocumentReference parentRef,
+      String subCollectionName) async {
     const int batchLimit = 400;
     QuerySnapshot snap;
-    final Query query = parentRef.collection(subCollectionName).limit(batchLimit);
+    final Query query = parentRef.collection(subCollectionName).limit(
+        batchLimit);
     do {
       snap = await query.get();
       if (snap.docs.isEmpty) break;
@@ -320,5 +387,214 @@ class DatabaseFunctionProviders with ChangeNotifier {
       }
       await batch.commit();
     } while (snap.docs.length == batchLimit);
+  }
+
+
+  /// Delete from DeletedEntries...........
+  static const int _reportPageSize = 10;
+  static const int _reportLargeFetch = 500;
+
+  List<Map<String, String>> allRoutes = [];
+  List<Map<String, String>> allRegions = [];
+  bool routesLoading = false;
+  bool regionsLoading = false;
+
+
+  String _fRouteNo = '';
+  String _fRegionId = '';
+  String _fCustomerName = '';
+  String _fPhone = '';
+  String _fAddedBy = '';
+  DateTime? _fDate;
+
+  List<DeletedEntryItem> entries = [];
+  bool isReportLoading = false;
+  bool isReportFetchingMore = false;
+  bool reportHasMore = false;
+  DocumentSnapshot? _lastReportDoc;
+  String? reportError;
+  bool _hasFetchedReportOnce = false;
+  bool get hasFetchedReportOnce => _hasFetchedReportOnce;
+
+
+  bool get _hasTextFilters =>
+      _fCustomerName.isNotEmpty ||
+          _fPhone.isNotEmpty ||
+          _fAddedBy.isNotEmpty;
+
+  Future<void> loadDropdowns() async {
+    await Future.wait([_loadRoutes(), _loadRegions()]);
+  }
+
+  Future<void> _loadRoutes() async {
+    routesLoading = true;
+    notifyListeners();
+    try {
+      final snap = await _db.collection('ROUTES').get();
+      allRoutes = snap.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return {
+          'no': (data['ROUTE_NO'] ?? '').toString(),
+          'name': (data['REGION_NAME'] ?? '').toString(),
+        };
+      }).toList()
+        ..sort((a, b) => a['no']!.compareTo(b['no']!));
+    } catch (e) {
+      debugPrint('loadRoutes error: $e');
+    }
+    routesLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> _loadRegions() async {
+    regionsLoading = true;
+    notifyListeners();
+    try {
+      final snap = await _db.collection('REGIONS').get();
+      allRegions = snap.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
+        return {
+          'id': (data['REGION_ID'] ?? doc.id).toString(),
+          'name': (data['REGION_NAME'] ?? '').toString(),
+        };
+      }).toList()
+        ..sort((a, b) => a['name']!.compareTo(b['name']!));
+    } catch (e) {
+      debugPrint('loadRegions error: $e');
+    }
+    regionsLoading = false;
+    notifyListeners();
+  }
+
+  void applyAndFetch({
+    required String routeNo,
+    required String regionId,
+    required String customerName,
+    required String phone,
+    required String addedBy,
+    required DateTime? date,
+  }) {
+    _fRouteNo = routeNo.trim();
+    _fRegionId = regionId.trim();
+    _fCustomerName = customerName.trim().toLowerCase();
+    _fPhone = phone.trim();
+    _fAddedBy = addedBy.trim().toLowerCase();
+    _fDate = date;
+
+    _resetReportState();
+    _fetchReportBatch(isInitial: true);
+  }
+
+  void _resetReportState() {
+    entries = [];
+    _lastReportDoc = null;
+    reportHasMore = false;
+    reportError = null;
+  }
+
+  Query _buildReportQuery({required int fetchLimit}) {
+    Query q = _db.collection('DELETED_ENTRIES');
+
+    if (_fRouteNo.isNotEmpty) {
+      q = q.where('ROUTE_NUMBER', isEqualTo: _fRouteNo);
+    }
+    if (_fRegionId.isNotEmpty) {
+      q = q.where('REGION_ID', isEqualTo: _fRegionId);
+    }
+    if (_fDate != null) {
+      final start = Timestamp.fromDate(
+          DateTime(_fDate!.year, _fDate!.month, _fDate!.day, 0, 0, 0));
+      final end = Timestamp.fromDate(
+          DateTime(_fDate!.year, _fDate!.month, _fDate!.day, 23, 59, 59));
+      q = q
+          .where('DELETED_AT', isGreaterThanOrEqualTo: start)
+          .where('DELETED_AT', isLessThanOrEqualTo: end);
+    }
+
+    q = q.orderBy('DELETED_AT', descending: true).limit(fetchLimit);
+    return q;
+  }
+
+  bool _matchReportClient(DeletedEntryItem item) {
+    if (_fCustomerName.isNotEmpty &&
+        !item.customerName.toLowerCase().contains(_fCustomerName)) {
+      return false;
+    }
+    if (_fPhone.isNotEmpty && !item.customerPhone.contains(_fPhone)) {
+      return false;
+    }
+    if (_fAddedBy.isNotEmpty &&
+        !item.addedByName.toLowerCase().contains(_fAddedBy)) {
+      return false;
+    }
+    return true;
+  }
+
+  // ── Fetch batch ───────────────────────────────────────────────
+  Future<void> _fetchReportBatch({required bool isInitial}) async {
+    if (isInitial) {
+      isReportLoading = true;
+    } else {
+      isReportFetchingMore = true;
+    }
+    notifyListeners();
+
+    try {
+      final limit =
+      _hasTextFilters ? _reportLargeFetch : _reportPageSize;
+
+      Query q = _buildReportQuery(fetchLimit: limit);
+
+      if (!isInitial && _lastReportDoc != null) {
+        q = q.startAfterDocument(_lastReportDoc!);
+      }
+
+      final snap = await q.get();
+
+      final newItems = snap.docs
+          .map((d) => DeletedEntryItem.fromFirestore(d))
+          .where(_matchReportClient)
+          .toList();
+
+      if (isInitial) {
+        entries = newItems;
+      } else {
+        entries.addAll(newItems);
+      }
+
+      if (_hasTextFilters) {
+        reportHasMore = false;
+      } else {
+        reportHasMore = snap.docs.length >= _reportPageSize;
+      }
+
+      if (snap.docs.isNotEmpty) _lastReportDoc = snap.docs.last;
+      _hasFetchedReportOnce = true;
+      reportError = null;
+    } catch (e) {
+      reportError = e.toString();
+      debugPrint('fetchReport error: $e');
+    }
+
+    isReportLoading = false;
+    isReportFetchingMore = false;
+    notifyListeners();
+  }
+
+  Future<void> fetchMoreReport() async {
+    if (isReportFetchingMore || !reportHasMore) return;
+    await _fetchReportBatch(isInitial: false);
+  }
+
+  void resetReport() {
+    _fRouteNo = '';
+    _fRegionId = '';
+    _fCustomerName = '';
+    _fPhone = '';
+    _fAddedBy = '';
+    _fDate = null;
+    _resetReportState();
+    _hasFetchedReportOnce = false;
+    notifyListeners();
   }
 }

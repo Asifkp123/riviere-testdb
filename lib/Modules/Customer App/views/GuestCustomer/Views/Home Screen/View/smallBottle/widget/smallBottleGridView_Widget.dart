@@ -130,7 +130,8 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                   return;
                                 }
                                 else{
-                                  await custPro.addToCart(
+                                  final added = await custPro.addToCart(
+                                    context: context,
                                     productId: petBottle.productId,
                                     productName: petBottle.productName,
                                     productImage: petBottle.productImage,
@@ -140,6 +141,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                     productCategory: petBottle.productCategory,
                                     productPrice: petBottle.productPrice,
                                   );
+                                  if (added && context.mounted) {
                                   showDialog(
                                     context: context,
                                     barrierDismissible: false,
@@ -153,7 +155,8 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                   await Future.delayed(Duration(seconds: 3));
 
                                   // Close Dialog
-                                  Navigator.of(context).pop();
+                                  if (context.mounted) Navigator.of(context).pop();
+                                  }
                                 }
 
                                 // Change the Icon

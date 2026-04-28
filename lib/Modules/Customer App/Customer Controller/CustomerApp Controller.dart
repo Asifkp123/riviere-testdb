@@ -1500,7 +1500,8 @@ class CustomerProvider extends ChangeNotifier {
 
   bool addToCartLoader = false;
 
-  Future<void> addToCart({
+  Future<bool> addToCart({
+    required BuildContext context,
     required String productId,
     required String productName,
     required String productImage,
@@ -1510,6 +1511,21 @@ class CustomerProvider extends ChangeNotifier {
     required String productCategory,
     Map<String, dynamic>? productPrice,
   }) async {
+    // Check if product is already in cart — block re-add and notify user
+    if (cartProductIds.contains(productId)) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text('This product is already in your cart.'),
+            backgroundColor: const Color(0xFF2C3F9D),
+            behavior: SnackBarBehavior.floating,
+            duration: const Duration(seconds: 2),
+          ),
+        );
+      }
+      return false;
+    }
+
     addToCartLoader = true;
     notifyListeners();
 
@@ -1565,6 +1581,7 @@ class CustomerProvider extends ChangeNotifier {
 
     addToCartLoader = false;
     notifyListeners();
+    return true;
   }
 
   num get cartOfferTotal {

@@ -1332,7 +1332,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
           children: [
             InkWell(
               onTap: () async {
-                await custPro.addToCart(
+                final added = await custPro.addToCart(
+                  context: context,
                   productId: item.productId,
                   productName: item.productName,
                   productImage: item.productImage,
@@ -1342,6 +1343,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                   productCategory: item.productCategory,
                   productPrice: item.productPrice,
                 );
+                if (added && context.mounted) {
                 showDialog(
                   context: context,
                   barrierDismissible: false,
@@ -1354,7 +1356,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                 // Wait for 3 seconds
                 await Future.delayed(const Duration(seconds: 3));
 
-                Navigator.of(context).pop();
+                if (context.mounted) Navigator.of(context).pop();
+                }
               },
               child: Align(
                   alignment: Alignment.topRight,
