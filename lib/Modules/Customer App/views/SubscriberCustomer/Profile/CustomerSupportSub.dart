@@ -23,9 +23,6 @@ class CustomerSupportSub extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-
-
-
       body: SafeArea(
         child: Column(
           children: [
