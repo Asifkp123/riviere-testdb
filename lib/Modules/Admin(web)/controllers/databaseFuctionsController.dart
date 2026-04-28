@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../../utils/api_urls.dart';
 
@@ -337,11 +338,13 @@ class DatabaseFunctionProviders with ChangeNotifier {
     if (billSnap.exists) {
       final billData = billSnap.data() as Map<String, dynamic>;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
-
+      final prefs = await SharedPreferences.getInstance();
+      final currentUserId = prefs.getString('adminId') ?? 'unknown_id';
+      final currentUserName = prefs.getString('adminName') ?? 'unknown_user';
       await _db.collection('DELETED_ENTRIES').doc(nowMs.toString()).set({
         ...billData,
-        'DELETED_BY': item.addedById,
-        'DELETED_BY_NAME': item.addedByName,
+        'DELETED_BY': currentUserId,
+        'DELETED_BY_NAME': currentUserName,
         'DELETED_AT': FieldValue.serverTimestamp(),
         'DELETED_AT_MILLIS': nowMs,
         'ORIGINAL_BILL_ID': item.billId,
