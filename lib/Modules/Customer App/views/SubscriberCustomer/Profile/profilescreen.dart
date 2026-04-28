@@ -1088,7 +1088,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     custPro.clearSelectedImage();
 
                                     if (index == 0) {
-                                      if (custPro.customer.newRegistered == 'FALSE') {
+                                      if (custPro.customer.newRegistered == 'TRUE') {
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           const SnackBar(
                                             backgroundColor: Colors.red,
@@ -1136,7 +1136,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     }
 
                                     else if (index == 4) {
-                                      if (custPro.customer.newRegistered == 'FALSE') {
+                                      if (custPro.customer.newRegistered == 'TRUE') {
                                         ScaffoldMessenger.of(context).showSnackBar(
                                           const SnackBar(
                                             backgroundColor: Colors.red,
