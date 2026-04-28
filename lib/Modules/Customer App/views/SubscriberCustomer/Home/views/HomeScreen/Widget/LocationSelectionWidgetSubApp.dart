@@ -164,6 +164,7 @@ class LocationSelectionWidgetSubApp extends StatelessWidget {
                                 custPro.fetchCoupons();
                                 await custPro.fetchFiveGallon();
                                 custPro.fetchPetBottlesAndAccessories();
+                                await custPro.fetchAllCartProducts();
                                 callNext(BottomNavigationBarForSubscriberCustomer(customerId: '', registerType: '', customerName: '', buildingLocation: '', regionName: item.regionName,), context);
           
                               },

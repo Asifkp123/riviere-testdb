@@ -52,16 +52,12 @@ class CompositionPage extends StatelessWidget {
                     fontSize: 19,
                     fontweight: wt500,
                     onPressed: () {
+                      value1.clearCompositionCntrl();
                       callNext(
                           AddComposition(
-                            from: '',
-                            regionId: '',
-                            regionName: '',
-                            routeName: '',
+                            from: 'Add',
                           ),
                           context);
-                      // value1.clearBuildingValues();
-                      // value1.clearBuildingScreen();
                     },
                     width: 260,
                     height: 50,
@@ -70,226 +66,217 @@ class CompositionPage extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(
-            width: double.infinity,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                dataRowMinHeight: 50,
-                dataRowMaxHeight: double.infinity,
-                headingRowColor: WidgetStateProperty.all(blueF3FF),
-                border: TableBorder.all(color: Colors.white, width: 1.5),
-                columns: const [
-                  DataColumn(
-                      label: Text(
-                    'SL',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600),
-                  )),
-                  DataColumn(
-                      label: Text(
-                    'Composition',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600),
-                  )),
-                  DataColumn(
-                      label: Text(
-                    '(Approx.) in mg/L',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600),
-                  )),
-                  DataColumn(
-                    label: Expanded(
-                      child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          'التركيب',
-                          textAlign: TextAlign.right,
-                          style: TextStyle(
-                            color: black1111,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+          Expanded(
+            child: SizedBox(
+              width: double.infinity,
+              child:
+                  Consumer<AdminProvider>(builder: (context, adminPro, child) {
+                if (adminPro.isLoadingComposition) {
+                  return const Center(
+                    child: CircularProgressIndicator(),
+                  );
+                }
+                if (adminPro.isLoadingComposition == false &&
+                    adminPro.compositions.isEmpty) {
+                  return Center(
+                    child: Text(
+                      "No Composition Added yet!",
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+                    ),
+                  );
+                }
+                var compositions = adminPro.compositions;
+                final verticalController = ScrollController();
+                final horizontalController = ScrollController();
+                return Scrollbar(
+                  controller: verticalController,
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: verticalController,
+                    scrollDirection: Axis.vertical,
+                    child: Scrollbar(
+                      controller: horizontalController,
+                      thumbVisibility: true,
+                      notificationPredicate: (notif) => notif.depth == 1,
+                      child: SingleChildScrollView(
+                        controller: horizontalController,
+                        scrollDirection: Axis.horizontal,
+                        child: DataTable(
+                          dataRowMinHeight: 50,
+                          dataRowMaxHeight: double.infinity,
+                          headingRowColor: WidgetStateProperty.all(blueF3FF),
+                          border:
+                              TableBorder.all(color: Colors.white, width: 1.5),
+                          columns: const [
+                            DataColumn(
+                                label: Text(
+                              'SL',
+                              style: TextStyle(
+                                  color: black1111,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600),
+                            )),
+                            DataColumn(
+                                label: Text(
+                              'Composition',
+                              style: TextStyle(
+                                  color: black1111,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600),
+                            )),
+                            DataColumn(
+                                label: Text(
+                              '(Approx.) in mg/L',
+                              style: TextStyle(
+                                  color: black1111,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600),
+                            )),
+                            DataColumn(
+                              label: Expanded(
+                                child: Align(
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    'التركيب',
+                                    textAlign: TextAlign.right,
+                                    style: TextStyle(
+                                      color: black1111,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            DataColumn(
+                                label: Text(
+                              'Edit',
+                              style: TextStyle(
+                                  color: black1111,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600),
+                            )),
+                            DataColumn(
+                                label: Text(
+                              'Delete',
+                              style: TextStyle(
+                                  color: black1111,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600),
+                            )),
+                          ],
+                          rows: List.generate(compositions.length, (index) {
+                            // final model = agreementProvider.filterServiceAgreementReportList[index];
+
+                            return DataRow(
+                              color: WidgetStateProperty.all(index.isEven
+                                  ? Colors.white
+                                  : const Color(0xFFF5F5F5)),
+                              cells: [
+                                DataCell(Text('${index + 1}')),
+                                DataCell(Text(
+                                  compositions[index].en,
+                                  style: const TextStyle(
+                                      color: Color(0xFF545454),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600),
+                                )),
+                                DataCell(Text(
+                                  compositions[index].value,
+                                  style: const TextStyle(
+                                      color: Color(0xFF545454),
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600),
+                                )),
+                                DataCell(
+                                  Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Text(
+                                      compositions[index].ar,
+                                      textAlign: TextAlign.right,
+                                      style: const TextStyle(
+                                        color: Color(0xFF545454),
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                DataCell(
+                                  InkWell(
+                                    onTap: () async {
+                                      adminPro.setEditCompositionCtrls(
+                                          arabicComposition:
+                                              compositions[index].ar,
+                                          englishComposition:
+                                              compositions[index].en,
+                                          valueComposition:
+                                              compositions[index].value);
+                                      callNext(
+                                          AddComposition(
+                                            docId: compositions[index].id,
+                                            from: 'Edit',
+                                          ),
+                                          context);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 5, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        // Fill color white
+                                        borderRadius: BorderRadius.circular(30),
+                                        border: Border.all(
+                                            color: const Color(0xFF2C3F9D)),
+                                      ),
+                                      child: Image.asset(
+                                        "assets/editIcons.png",
+                                        scale: 5,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                DataCell(
+                                  InkWell(
+                                    onTap: () {
+                                      showDeleteConfirmationDialogForBuilding(
+                                        context,
+                                        sub:
+                                            "Are you sure you want to delete the composition?",
+                                        cancelText: "Cancel",
+                                        okText: "Delete",
+                                        onOkPressed: () {
+                                          adminPro.deleteComposition(
+                                              compositions[index].id, context);
+                                        },
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 5, vertical: 5),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(color: red04700),
+                                      ),
+                                      child: const Icon(
+                                        Icons.delete_outline_outlined,
+                                        color: Colors.red,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }),
                         ),
                       ),
                     ),
                   ),
-                  DataColumn(
-                      label: Text(
-                    'Edit',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600),
-                  )),
-                  DataColumn(
-                      label: Text(
-                    'Delete',
-                    style: TextStyle(
-                        color: black1111,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600),
-                  )),
-                ],
-                rows: List.generate(10, (index) {
-                  // final model = agreementProvider.filterServiceAgreementReportList[index];
-
-                  return DataRow(
-                    color: WidgetStateProperty.all(
-                        index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
-                    cells: [
-                      DataCell(Text('${index + 1}')),
-                      DataCell(Text(
-                        "Chlorine gsdegseg efgegerg esgewgregerg gftee ",
-                        style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600),
-                      )),
-                      DataCell(Text(
-                        "1-5",
-                        style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600),
-                      )),
-                      DataCell(
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Text(
-                            "clorine",
-                            textAlign: TextAlign.right,
-                            style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ),
-                      DataCell(
-                        InkWell(
-                          onTap: () async {
-                            // final building = value1
-                            //     .filteredBuildingDetailsList[
-                            // index];
-                            //
-                            // value1.updateBuildingRegion(
-                            //     building
-                            //         .buldingRegion);
-                            //
-                            // value1
-                            //     .updateBuildingRoute(
-                            //     building.route);
-                            //
-                            // await value1
-                            //     .loadLocationsForRoute(
-                            //     building.route);
-                            //
-                            // value1
-                            //     .updateBuildingLocation(
-                            //     building
-                            //         .location);
-                            //
-                            // value1.buildingNameController
-                            //     .text =
-                            //     building
-                            //         .buildingName;
-                            // value1.buildingNumberController
-                            //     .text =
-                            //     building
-                            //         .buildingNumber;
-                            // value1.buildingLatitudeController
-                            //     .text =
-                            //     building
-                            //         .buildingLatitude
-                            //         .toString();
-                            // value1.buildingLongitudeController
-                            //     .text =
-                            //     building
-                            //         .buildingLongitude
-                            //         .toString();
-                            // value1.buildingStreetNameController
-                            //     .text =
-                            //     building
-                            //         .buildingStreetName;
-
-                            // callNext(
-                            //     UpdateBuildings(
-                            //       buildingId: building
-                            //           .buildingId,
-                            //       buildingRegion:
-                            //       building
-                            //           .buldingRegion,
-                            //     ),
-                            //     context);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              // Fill color white
-                              borderRadius: BorderRadius.circular(30),
-                              border:
-                                  Border.all(color: const Color(0xFF2C3F9D)),
-                            ),
-                            child: Image.asset(
-                              "assets/editIcons.png",
-                              scale: 5,
-                            ),
-                          ),
-                        ),
-                      ),
-                      DataCell(
-                        InkWell(
-                          onTap: () {
-                            showDeleteConfirmationDialogForBuilding(
-                              context,
-                              sub:
-                                  "Are you sure you want to delete the composition?",
-                              cancelText: "Cancel",
-                              okText: "Delete",
-                              onOkPressed: () {
-                                // if(value1.deleteBuildingsLoader){
-                                //   return;
-                                // }
-                                // final building =
-                                // value1.filteredBuildingDetailsList[
-                                // index];
-                                // value1.deletedBuildings(
-                                //     building
-                                //         .buildingId,
-                                //     context);
-                              },
-                            );
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 5, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: red04700),
-                            ),
-                            child: const Icon(
-                              Icons.delete_outline_outlined,
-                              color: Colors.red,
-                              size: 20,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                }),
-              ),
+                );
+              }),
             ),
           ),
         ],
