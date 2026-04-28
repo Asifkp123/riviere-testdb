@@ -63,12 +63,15 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                       offerPercentage: 0,
                       productCategory: "coupons",
                     );
+
                     if (added && context.mounted) {
                     showDialog(
                       context: context,
                       barrierDismissible: false,
                       builder: (_) {
                         return Center(
+
+
                           child: Image.asset("assets/gif/cartLoading.gif"),
                         );
                       },
