@@ -33,6 +33,7 @@ import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/bennersModelClass.dart';
 import '../models/bulk_customers_model.dart';
+import '../models/composition_model.dart';
 import '../models/coupon_redemption_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
@@ -3954,12 +3955,18 @@ class AdminProvider with ChangeNotifier {
   TextEditingController buildingLongitudeController = TextEditingController();
   TextEditingController buildingStreetNameController = TextEditingController();
 
+
+  //composition controllers
+  TextEditingController compositionNameEnglishController = TextEditingController();
+  TextEditingController compositionNameArabicController = TextEditingController();
+  TextEditingController compositionValueController = TextEditingController();
   String capitalizeFirstLetter(String text) {
     if (text.isEmpty) return text;
     return text[0].toUpperCase() + text.substring(1);
   }
 
   bool addBuildingLoader = false;
+  bool addCompositionLoader = false;
 
   void addBuildings(BuildContext context) {
     addBuildingLoader = true;
@@ -28023,6 +28030,72 @@ class AdminProvider with ChangeNotifier {
       print('❌ Excel Error: $e');
     } finally {
       _isDownloadingServiceReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> addComposition() async {
+    if (addCompositionLoader ||
+        compositionNameArabicController.text.isEmpty ||
+        compositionValueController.text.isEmpty ||
+        compositionNameEnglishController.text.isEmpty) return;
+
+    try {
+      addCompositionLoader = true;
+      notifyListeners();
+
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString("adminId") ?? "unknown";
+
+      final now = DateTime.now();
+
+      await FirebaseFirestore.instance.collection("COMPOSITIONS").add({
+        "COMPOSITION_ENGLISH":
+        compositionNameEnglishController.text.trim(),
+        "COMPOSITION_ARABIC":
+        compositionNameArabicController.text.trim(),
+        "COMPOSITION_VALUE":
+        compositionValueController.text.trim(),
+        "ADDED_DATE": now,
+        "UPDATED_DATE": now,
+        "ADDED_BY": userId,
+      });
+
+      // ✅ Clear fields after success
+      compositionNameArabicController.clear();
+      compositionNameEnglishController.clear();
+      compositionValueController.clear();
+
+      print("✅ Composition added successfully");
+
+    } catch (e) {
+      print("❌ Error adding composition: $e");
+    } finally {
+      addCompositionLoader = false;
+      notifyListeners();
+    }
+  }
+  List<CompositionModel> compositions = [];
+  bool isLoadingComposition = false;
+
+  Future<void> fetchCompositions() async {
+    try {
+      isLoadingComposition = true;
+      notifyListeners();
+
+      final snapshot = await FirebaseFirestore.instance
+          .collection("COMPOSITIONS")
+          .orderBy("ADDED_DATE", descending: true)
+          .get();
+
+      compositions = snapshot.docs
+          .map((doc) => CompositionModel.fromDoc(doc))
+          .toList();
+
+    } catch (e) {
+      print("❌ Fetch error: $e");
+    } finally {
+      isLoadingComposition = false;
       notifyListeners();
     }
   }
