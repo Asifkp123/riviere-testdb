@@ -4504,27 +4504,36 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                           ),
+                        sizedBoxHT10,
                         Visibility(
                           visible: salesmanPro.selectedCoupons.isNotEmpty,
                           child: Padding(
                             padding: const EdgeInsets.only(top: 4.0),
                             child: Consumer<SalesManProvider>(
                               builder: (context12, salesManPro, child) {
-                                // Calculate TOTAL number of redeemed coupons
-                                int totalCouponUnits =
-                                    salesManPro.selectedCoupons.fold(
-                                  0,
-                                  (sum, c) => sum + c.redeemedCount,
-                                );
-
-                                return Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Text_Widget(
-                                      text: "Coupons ($totalCouponUnits)",
-                                      fontSize: font14,
-                                    ),
-                                  ],
+                                return Column(
+                                  children: salesManPro.selectedCoupons.map((coupon) {
+                                    return Padding(
+                                      padding: const EdgeInsets.only(bottom: 2.0),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          Text_Widget(
+                                            text: coupon.couponName,
+                                            fontSize: font14,
+                                          ),
+                                          Text_Widget(
+                                            text: " - ",
+                                            fontSize: font14,
+                                          ),
+                                          Text_Widget(
+                                            text: "(${coupon.redeemedCount})",
+                                            fontSize: font14,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }).toList(),
                                 );
                               },
                             ),
@@ -5791,27 +5800,36 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       ],
                     ),
                   ),
+                sizedBoxHT10,
                 Visibility(
                   visible: salesmanPro.selectedCoupons.isNotEmpty,
                   child: Padding(
                     padding: const EdgeInsets.only(top: 4.0),
                     child: Consumer<SalesManProvider>(
                       builder: (context12, salesManPro, child) {
-                        // Calculate TOTAL number of redeemed coupons
-                        int totalCouponUnits =
-                        salesManPro.selectedCoupons.fold(
-                          0,
-                              (sum, c) => sum + c.redeemedCount,
-                        );
-
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text_Widget(
-                              text: "Coupons ($totalCouponUnits)",
-                              fontSize: font14,
-                            ),
-                          ],
+                        return Column(
+                          children: salesManPro.selectedCoupons.map((coupon) {
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 2.0),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text_Widget(
+                                    text: coupon.couponName,
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text: " - ",
+                                    fontSize: font14,
+                                  ),
+                                  Text_Widget(
+                                    text: "(${coupon.redeemedCount})",
+                                    fontSize: font14,
+                                  ),
+                                ],
+                              ),
+                            );
+                          }).toList(),
                         );
                       },
                     ),

@@ -1088,41 +1088,52 @@ class _CompletedSalesDetailsScreenState
                                       if (waterByCoupon > 0) {
                                         return Column(
                                           children: [
-                                            // Show water bottles purchased with coupon
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text_Widget(
-                                                  text:
-                                                      'Water ($waterByCoupon) ',
-                                                  fontSize: font14,
-                                                ),
-                                                Text_Widget(
-                                                  text: "By Coupon",
-                                                  fontSize: font14,
-                                                ),
-                                              ],
-                                            ),
-                                            // Show water bottles purchased with other payment methods (if any)
+
+                                            if (summary.couponDetails.isNotEmpty)
+                                              ...summary.couponDetails.map((coupon) {
+                                                final name = coupon['coupon_name'] ?? 'Coupon';
+                                                final count = coupon['redeemed_count'] ?? 0;
+
+                                                return Padding(
+                                                  padding: const EdgeInsets.only(bottom: 3.0),
+                                                  child: Row(
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                    children: [
+                                                      Expanded(
+                                                        child: Text_Widget(
+                                                          text: 'Water ($count)',
+                                                          fontSize: font14,
+                                                        ),
+                                                      ),
+                                                      Text_Widget(
+                                                        text: '$name - ($count)',
+                                                        fontSize: font14,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                );
+                                              }).toList()
+                                            else
+                                              Row(
+                                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                children: [
+                                                  Text_Widget(text: 'Water ($waterByCoupon)', fontSize: font14),
+                                                  Text_Widget(text: "Coupon", fontSize: font14),
+                                                ],
+                                              ),
+
                                             if (waterByOtherPayment > 0)
                                               Padding(
-                                                padding: const EdgeInsets.only(
-                                                    top: 5),
+                                                padding: const EdgeInsets.only(top: 5),
                                                 child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment
-                                                          .spaceBetween,
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                   children: [
                                                     Text_Widget(
-                                                      text:
-                                                          'Water ($waterByOtherPayment)',
+                                                      text: 'Water ($waterByOtherPayment)',
                                                       fontSize: font14,
                                                     ),
                                                     Text_Widget(
-                                                      text:
-                                                          "${summary.customerPrice * waterByOtherPayment} AED",
+                                                      text: "${summary.customerPrice * waterByOtherPayment} AED",
                                                       fontSize: font14,
                                                     ),
                                                   ],
@@ -1130,7 +1141,8 @@ class _CompletedSalesDetailsScreenState
                                               ),
                                           ],
                                         );
-                                      } else {
+                                      }
+                                      else {
                                         // No coupons used, show total water (backward compatibility)
                                         return Row(
                                           mainAxisAlignment:

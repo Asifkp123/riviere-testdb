@@ -2934,40 +2934,41 @@ class ActivitiesCallTypeDescription extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Customer Message',
-                  style: GoogleFonts.poppins(
-                    color: black5454,
-                    fontWeight: FontWeight.w400,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 8),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Expanded(
-                      child: Text(
-                        activity.customerMessage.isNotEmpty
-                            ? activity.customerMessage
-                            : "No message provided",
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w500,
-                          fontSize: 14,
-                        ),
+                    Text(
+                      'Customer Message',
+                      style: GoogleFonts.poppins(
+                        color: black5454,
+                        fontWeight: FontWeight.w400,
+                        fontSize: 14,
                       ),
                     ),
                     if (activity.acknowledgmentStatus != 'ACCEPTED')
-                      IconButton(
-                        onPressed: () => CustomerMessageEditor.showEditDialog(
+                      Tooltip(
+                        message:  "Edit Message",
+                        child: InkWell(
+                            onTap: ()=>CustomerMessageEditor.showEditDialog(
                             context, activity),
-                        icon: const Icon(Icons.edit, size: 18, color: blue3F9D),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                        tooltip: "Edit Message",
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 10),
+                              child: Icon(Icons.edit, size: 18, color: blue3F9D),
+                            )
+                        ),
                       ),
+
                   ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  activity.customerMessage.isNotEmpty
+                      ? activity.customerMessage
+                      : "No message provided",
+                  style: GoogleFonts.poppins(
+                    color: black1111,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 12),
 

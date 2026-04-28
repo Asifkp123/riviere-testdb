@@ -3349,29 +3349,58 @@ class _SalesDetailsScreen_AddEnquirySEState
                               // ---------------------------------------
                               // COUPON SUMMARY ROW
                               // ---------------------------------------
+                              // Visibility(
+                              //   visible: totalCouponUnits > 0,
+                              //   child: Padding(
+                              //     padding: const EdgeInsets.only(bottom: 4),
+                              //     child: Row(
+                              //       mainAxisAlignment: MainAxisAlignment.end,
+                              //       children: [
+                              //         Text_Widget(
+                              //           text: "Coupon ($totalCouponUnits)",
+                              //           fontSize: font14,
+                              //         ),
+                              //         // Uncomment if you want amount shown:
+                              //         // const SizedBox(width: 4),
+                              //         // Text_Widget(
+                              //         //   text: "-${totalCouponDiscount.toStringAsFixed(2)} AED",
+                              //         //   fontSize: font14,
+                              //         //   fontweight: FontWeight.w600,
+                              //         // ),
+                              //       ],
+                              //     ),
+                              //   ),
+                              // ),
                               Visibility(
                                 visible: totalCouponUnits > 0,
                                 child: Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Coupon ($totalCouponUnits)",
-                                        fontSize: font14,
-                                      ),
-                                      // Uncomment if you want amount shown:
-                                      // const SizedBox(width: 4),
-                                      // Text_Widget(
-                                      //   text: "-${totalCouponDiscount.toStringAsFixed(2)} AED",
-                                      //   fontSize: font14,
-                                      //   fontweight: FontWeight.w600,
-                                      // ),
-                                    ],
+                                  child: Column(
+                                    children: provider.selectedCoupons.map((coupon) {
+                                      return Padding(
+                                        padding: const EdgeInsets.only(bottom: 2.0),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            Text_Widget(
+                                              text: coupon.couponName,
+                                              fontSize: font14,
+                                            ),
+                                            Text_Widget(
+                                              text: " - ",
+                                              fontSize: font14,
+                                            ),
+                                            Text_Widget(
+                                              text: "(${coupon.redeemedCount})",
+                                              fontSize: font14,
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }).toList(),
                                   ),
                                 ),
                               ),
-
                               // ---------------------------------------
                               // FIVE GALLON – DEPOSIT
                               // ---------------------------------------

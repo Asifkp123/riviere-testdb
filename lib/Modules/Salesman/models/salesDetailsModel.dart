@@ -51,6 +51,7 @@ class SummaryDetailsModel {
   Map<String, dynamic>? lostProductsNotGiven;
   Map<String, dynamic> petBottleProducts;
   final String productStatus;
+  final List<Map<String, dynamic>> couponDetails;
   SummaryDetailsModel({
     required this.billId,
     required this.agreementId,
@@ -75,6 +76,7 @@ class SummaryDetailsModel {
     this.lostProductsNotGiven,
     this.petBottleProducts = const {},
     this.productStatus = "Stand By",
+    this.couponDetails = const [],
 
   }) : fiveGallonBottle = fiveGallonBottle ?? FiveGallonBottleModel(
     deposit: 0,
@@ -85,7 +87,15 @@ class SummaryDetailsModel {
     facilityPrice: 0,
   ); // Default value assigned
   factory SummaryDetailsModel.fromMap(Map<String, dynamic> map, String id) {
-
+    List<Map<String, dynamic>> couponDetails = [];
+    if (map['COUPON_DETAILS'] != null) {
+      try {
+        final list = map['COUPON_DETAILS'] as List<dynamic>;
+        couponDetails = list.map((e) => e as Map<String, dynamic>).toList();
+      } catch (e) {
+        print('Error parsing COUPON_DETAILS: $e');
+      }
+    }
     int safeInt(dynamic value) {
       if (value == null) return 0;
       if (value is int) return value;
@@ -173,6 +183,7 @@ class SummaryDetailsModel {
       lostProductsNotGiven: map['LOST_PRODUCTS_NOT_GIVEN'] as Map<String, dynamic>?,
       petBottleProducts: (map['PET_BOTTLE_PRODUCTS'] as Map<String, dynamic>?) ?? {},
       productStatus:  map['PRODUCT_STATUS'] ?? '',
+      couponDetails: couponDetails,
     );
   }
 
