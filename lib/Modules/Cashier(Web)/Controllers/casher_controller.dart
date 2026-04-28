@@ -8154,10 +8154,17 @@ selectedReportStaff = 'All';
     required DateTime settlementDate,
   }) async {
     try {
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime firstDate = DateTime(
+        settlementDate.year,
+        settlementDate.month,
+        settlementDate.day,
+      );
+      DateTime endDate = DateTime(
+        settlementDate.year,
+        settlementDate.month,
+        settlementDate.day,
+        23, 59, 59, 999,
+      );
 
       final settlementData = {
         'SETTLED_BY': cashierId,
@@ -8167,51 +8174,48 @@ selectedReportStaff = 'All';
 
       final db = FirebaseFirestore.instance;
 
-      await Future.wait([
+
+      Future<void> safeBatchUpdate(QuerySnapshot snapshot) async {
+        final docs = snapshot.docs;
+        for (int i = 0; i < docs.length; i += 500) {
+          final chunk = docs.sublist(i, (i + 500).clamp(0, docs.length));
+          final batch = db.batch();
+          for (var doc in chunk) {
+            batch.set(doc.reference, settlementData, SetOptions(merge: true));
+          }
+          await batch.commit();
+        }
+      }
+
+      final results = await Future.wait([
         db
             .collection('BILLS')
             .where('ADDED_BY_ID', isEqualTo: staffId)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-            .get()
-            .then((snapshot) {
-          final batch = db.batch();
-          for (var doc in snapshot.docs) {
-            batch.set(doc.reference, settlementData, SetOptions(merge: true));
-          }
-          return batch.commit();
-        }),
+            .get(),
         db
             .collection('SERVICE_AGREEMENTS')
             .where('ADDED_BY_ID', isEqualTo: staffId)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
-            .get()
-            .then((snapshot) {
-          final batch = db.batch();
-          for (var doc in snapshot.docs) {
-            batch.set(doc.reference, settlementData, SetOptions(merge: true));
-          }
-          return batch.commit();
-        }),
+            .get(),
         db
             .collection('SHORTAGE_OR_EXCESS')
             .where('ADDED_BY', isEqualTo: staffId)
             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-            .get()
-            .then((snapshot) {
-          final batch = db.batch();
-          for (var doc in snapshot.docs) {
-            batch.set(doc.reference, settlementData, SetOptions(merge: true));
-          }
-          return batch.commit();
-        }),
+            .get(),
       ]);
 
-      print('Merged successfully!');
+      await Future.wait(results.map((snapshot) => safeBatchUpdate(snapshot)));
+
+      print('✅ Merged successfully! '
+          'Bills: ${results[0].docs.length}, '
+          'Agreements: ${results[1].docs.length}, '
+          'Shortage: ${results[2].docs.length}');
     } catch (e) {
-      print('Error: $e');
+      print('❌ Error: $e');
     }
   }
 
