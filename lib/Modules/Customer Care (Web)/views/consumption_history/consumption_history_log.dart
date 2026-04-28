@@ -455,7 +455,7 @@ class _ConsumptionHistoryLogState extends State<ConsumptionHistoryLog> {
                                 print(carePro.selectedProductName.value);
                                 print(carePro.selectedProductName.value?.productName);
                           },
-                          150, // Width
+                          200, // Width
                           40, // Height
                           width / 125, // Font size
                           16, // Icon size
