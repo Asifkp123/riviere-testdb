@@ -555,8 +555,7 @@ class CustomerProvider extends ChangeNotifier {
         'DSR_IN_SHIFT': '', // Not in UI
         'REQUIRED_BOTTLES': 0, // Not in UI
 
-        // HARDCODED ASSIGNMENT
-        'ASSIGNED_TO': "SalesManager",
+        'ASSIGNED_ROUTE': "SalesManager",
         'ASSIGNED_STAFF_ID': ["1234567789"],
         'ASSIGNED_STAFF_NAME': ["SalesManager"],
         'FORWARDED_BY_NAME': "Customer App",
