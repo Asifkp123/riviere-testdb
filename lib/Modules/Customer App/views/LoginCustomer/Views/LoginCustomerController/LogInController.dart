@@ -432,7 +432,7 @@ class LoginProvider extends ChangeNotifier {
         // Additional info
         "REFERRAL_CODE": referralCode,
         'LOGIN_USER_TYPE': 'CUSTOMER',
-        'NEW_REGISTERED': 'TRUE'
+        'NEW_REGISTERED': 'FALSE'
       };
 
       // Add data to Firestore
