@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -336,6 +337,17 @@ class CustomerProvider extends ChangeNotifier {
   final shiftingLandmarkController = TextEditingController();
   final shiftingBuildingNameController = TextEditingController();
   final shiftingBuildingNumberController = TextEditingController();
+  final shiftingFloorController = TextEditingController();
+  final shiftingRoomNumberController = TextEditingController();
+  final shiftingBottlesCarriedController = TextEditingController();
+  final shiftingBottlesNeededController = TextEditingController();
+  
+  DateTime? shiftingDate;
+
+  void setShiftingDate(DateTime date) {
+    shiftingDate = date;
+    notifyListeners();
+  }
 
   String? selectedShiftingRegionId;
   String? selectedShiftingRegionName;
@@ -360,6 +372,11 @@ class CustomerProvider extends ChangeNotifier {
     shiftingLandmarkController.clear();
     shiftingBuildingNameController.clear();
     shiftingBuildingNumberController.clear();
+    shiftingFloorController.clear();
+    shiftingRoomNumberController.clear();
+    shiftingBottlesCarriedController.clear();
+    shiftingBottlesNeededController.clear();
+    shiftingDate = null;
     selectedShiftingRegionId = null;
     selectedShiftingRegionName = null;
     selectedShiftingLocation = null;
@@ -529,7 +546,7 @@ class CustomerProvider extends ChangeNotifier {
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
 
-      final ticketData = <String, dynamic>{
+      final shiftData = <String, dynamic>{
         'CUSTOMER_ID': customerId,
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
@@ -537,8 +554,8 @@ class CustomerProvider extends ChangeNotifier {
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'REGION': customerData['REGION'] ?? '',
-        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'REGION':  customerData['REGION'] ?? '',
+        'REGION_ID':  customerData['REGION_ID'] ?? '-',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -553,35 +570,28 @@ class CustomerProvider extends ChangeNotifier {
         'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
         'SEARCHABLE_FIELD': prefixes.toList(),
 
-        // Shifting Details (7 Fields: Region, Map, Main Road, Street, Landmark, Bld Name, Bld No)
-        'SHIFTING_DATE': formattedDate,
+        'SHIFTING_DATE': shiftingDate != null ? DateFormat('dd-MM-yyyy').format(shiftingDate!) : formattedDate,
         'SHIFTING_LOCATION': selectedShiftingAddress, // Map Address
         'SHIFTED_MAIN_ROAD': shiftingMainRoadController.text.trim(),
         'SHIFTED_STREET_NAME': shiftingStreetController.text.trim(),
         'SHIFTED_LAND_MARK': shiftingLandmarkController.text.trim(),
         'SHIFTED_BUILDING_NAME': shiftingBuildingNameController.text.trim(),
         'SHIFTED_BUILDING_NUMBER': shiftingBuildingNumberController.text.trim(),
+        'SHIFTED_FLOOR': shiftingFloorController.text.trim(),
+        'SHIFTED_ROOM_NUMBER': shiftingRoomNumberController.text.trim(),
         'SHIFTED_STREET_LAT': selectedShiftingLocation!.latitude,
         'SHIFTED_STREET_LONG': selectedShiftingLocation!.longitude,
         'SHIFTED_REGION': selectedShiftingRegionName,
         'SHIFTED_REGION_ID': selectedShiftingRegionId,
-        'DSR_IN_SHIFT': '', // Not in UI
-        'REQUIRED_BOTTLES': 0, // Not in UI
+        'DSR_IN_SHIFT': shiftingBottlesCarriedController.text.trim()?? '0',
+        'REQUIRED_BOTTLES': int.tryParse(shiftingBottlesNeededController.text.trim()) ?? 0,
 
-        // HARDCODED ASSIGNMENT
-        'ASSIGNED_TO': "SalesManager",
-        'ASSIGNED_STAFF_ID': ["1234567789"],
-        'ASSIGNED_STAFF_NAME': ["SalesManager"],
-        'FORWARDED_BY_NAME': "Customer App",
+        'ADDED_BY': "CUSTOMER",
+        'FORWARDED_BY_NAME': "CustomerApp",
         'FORWARDED_BY_ID': customerId,
       };
 
-      // Firestore writes
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(docId)
-          .set(ticketData);
-      await db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData);
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(shiftData);
 
       clearShiftingControllers();
 
@@ -602,6 +612,7 @@ class CustomerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   final ImagePicker picker = ImagePicker();
 
@@ -3019,40 +3030,40 @@ class CustomerProvider extends ChangeNotifier {
       );
 
       if (pickedFile != null) {
-        // await cropImage(pickedFile.path);
+        await cropImage(pickedFile.path);
       }
     } catch (e) {
       debugPrint("Pick image error: $e");
     }
   }
 
-  // Future<void> cropImage(String path) async {
-  //   try {
-  //     final croppedFile = await ImageCropper().cropImage(
-  //       sourcePath: path,
-  //       aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-  //       uiSettings: [
-  //         AndroidUiSettings(
-  //           toolbarTitle: 'Crop Image',
-  //           toolbarColor: clFFFFFF,
-  //           toolbarWidgetColor: cl000000,
-  //         ),
-  //         // IOSUiSettings(title: 'Crop Image'),
-  //       ],
-  //     );
-  //
-  //     if (croppedFile == null) return;
-  //
-  //     final File croppedImage = File(croppedFile.path);
-  //     _complaintImage = croppedImage;
-  //
-  //     _compressedComplaintImage = await compressImage(croppedImage);
-  //
-  //     notifyListeners();
-  //   } catch (e) {
-  //     debugPrint("❗ Crop error: $e");
-  //   }
-  // }
+  Future<void> cropImage(String path) async {
+    try {
+      final croppedFile = await ImageCropper().cropImage(
+        sourcePath: path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop Image',
+            toolbarColor: clFFFFFF,
+            toolbarWidgetColor: cl000000,
+          ),
+          // IOSUiSettings(title: 'Crop Image'),
+        ],
+      );
+
+      if (croppedFile == null) return;
+
+      final File croppedImage = File(croppedFile.path);
+      _complaintImage = croppedImage;
+
+      _compressedComplaintImage = await compressImage(croppedImage);
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("❗ Crop error: $e");
+    }
+  }
 
   Future<File> compressImage(File file) async {
     try {
