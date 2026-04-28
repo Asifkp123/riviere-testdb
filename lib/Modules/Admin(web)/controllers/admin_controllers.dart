@@ -28034,7 +28034,7 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> addComposition() async {
+  Future<void> addOrUpdateComposition({required BuildContext context,String? docId}) async {
     if (addCompositionLoader ||
         compositionNameArabicController.text.isEmpty ||
         compositionValueController.text.isEmpty ||
@@ -28048,28 +28048,62 @@ class AdminProvider with ChangeNotifier {
       final userId = prefs.getString("adminId") ?? "unknown";
 
       final now = DateTime.now();
-
-      await FirebaseFirestore.instance.collection("COMPOSITIONS").add({
-        "COMPOSITION_ENGLISH":
-        compositionNameEnglishController.text.trim(),
-        "COMPOSITION_ARABIC":
-        compositionNameArabicController.text.trim(),
-        "COMPOSITION_VALUE":
-        compositionValueController.text.trim(),
-        "ADDED_DATE": now,
+      final id = docId ?? now.millisecondsSinceEpoch.toString();
+      final en = compositionNameEnglishController.text.trim();
+      final ar = compositionNameArabicController.text.trim();
+      final value = compositionValueController.text.trim();
+      Map<String, dynamic> data = {
+        "COMPOSITION_ENGLISH":en,
+        "COMPOSITION_ARABIC":ar,
+        "COMPOSITION_VALUE":value,
         "UPDATED_DATE": now,
         "ADDED_BY": userId,
-      });
+      };
 
-      // ✅ Clear fields after success
+      // 👉 ONLY for new document
+      if (docId == null) {
+        data["ADDED_DATE"] = now;
+      }
+
+      await FirebaseFirestore.instance
+          .collection("COMPOSITIONS")
+          .doc(id)
+          .set(data, SetOptions(merge: true));
+      if (docId == null) {
+        // ➕ ADD locally (top of list)
+        compositions.insert(
+          0,
+          CompositionModel(
+            id: id,
+            en: en,
+            ar: ar,
+            value: value,
+          ),
+        );
+      } else {
+        // ✏️ UPDATE locally
+        final index = compositions.indexWhere((e) => e.id == id);
+        if (index != -1) {
+          compositions[index] = CompositionModel(
+            id: id,
+            en: en,
+            ar: ar,
+            value: value,
+          );
+        }
+      }
+      finish(context);
+      // Clear fields
       compositionNameArabicController.clear();
       compositionNameEnglishController.clear();
       compositionValueController.clear();
 
-      print("✅ Composition added successfully");
+      print(docId == null
+          ? "✅ Composition added"
+          : "✏️ Composition updated");
 
     } catch (e) {
-      print("❌ Error adding composition: $e");
+      print("❌ Error: $e");
     } finally {
       addCompositionLoader = false;
       notifyListeners();
@@ -28089,7 +28123,7 @@ class AdminProvider with ChangeNotifier {
           .get();
 
       compositions = snapshot.docs
-          .map((doc) => CompositionModel.fromDoc(doc))
+          .map((docId) => CompositionModel.fromDoc(docId))
           .toList();
 
     } catch (e) {
@@ -28098,5 +28132,44 @@ class AdminProvider with ChangeNotifier {
       isLoadingComposition = false;
       notifyListeners();
     }
+  }
+  void setEditCompositionCtrls({
+    required String englishComposition,
+    required String arabicComposition,
+    required String valueComposition,
+}){
+    compositionNameEnglishController.text=englishComposition;
+    compositionNameArabicController.text=arabicComposition;
+    compositionValueController.text=valueComposition;
+    notifyListeners();
+
+  }
+  Future<void> deleteComposition(String docId,BuildContext context) async {
+    try {
+      addCompositionLoader = true;
+      notifyListeners();
+
+      await FirebaseFirestore.instance
+          .collection("COMPOSITIONS")
+          .doc(docId)
+          .delete();
+
+      // 🔥 Remove from local list (instant UI update)
+      compositions.removeWhere((item) => item.id == docId);
+      finish(context);
+      print("🗑 Composition deleted");
+
+    } catch (e) {
+      print("❌ Delete error: $e");
+    } finally {
+      addCompositionLoader = false;
+      notifyListeners();
+    }
+  }
+  void clearCompositionCntrl(){
+    compositionNameEnglishController.clear();
+    compositionNameArabicController.clear();
+    compositionValueController.clear();
+    notifyListeners();
   }
 }

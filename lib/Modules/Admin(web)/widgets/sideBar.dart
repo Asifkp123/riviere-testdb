@@ -334,6 +334,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 23,
               onTap: () {
                 sidebarProvider.setSelectedIndex(23);
+                adminProvider.fetchCompositions();
               },
             ),
             SidebarItemForAdmin(
@@ -571,6 +572,14 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(21);
                 adminProvider.fetchAllRegions();
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/currentsupplier.png",
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(23);
+                adminProvider.fetchCompositions();
               },
             ),
             IconSidebarItemForAdmin(
