@@ -53,9 +53,8 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                   subValue.cartProductIds.contains(couponData.couponId);
               return InkWell(
                 onTap: () async {
-                  SharedPreferences prefs = await SharedPreferences.getInstance();
-                  String? custId = prefs.getString("customerId");
-                    await subValue.addToCart(
+                    final added = await subValue.addToCart(
+                      context: context,
                       productId: couponData.couponId,
                       productName: couponData.couponName,
                       productImage: couponData.couponImage,
@@ -64,6 +63,7 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                       offerPercentage: 0,
                       productCategory: "coupons",
                     );
+                    if (added && context.mounted) {
                     showDialog(
                       context: context,
                       barrierDismissible: false,
@@ -77,7 +77,8 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                     await Future.delayed(Duration(seconds: 3));
 
                     // Close Dialog
-                    Navigator.of(context).pop();
+                    if (context.mounted) Navigator.of(context).pop();
+                    }
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -1151,7 +1152,8 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
 
-                                await custPro.addToCart(
+                                final added = await custPro.addToCart(
+                                  context: context,
                                   productId: accessoryData.productId,
                                   productName: accessoryData.productName,
                                   productImage: accessoryData.productImage,
@@ -1163,6 +1165,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                                       accessoryData.productCategory,
                                   productPrice: accessoryData.productPrice,
                                 );
+                                if (added && context.mounted)
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
@@ -1859,7 +1862,8 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                               //     subValue.updateButtonText("Go to Cart");
                               //   });
                               // }
-                                await subValue.addToCart(
+                                final added = await subValue.addToCart(
+                                  context: context,
                                   productId: petBottleData.productId,
                                   productName: petBottleData.productName,
                                   productImage: petBottleData.productImage,
@@ -1871,6 +1875,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                                       petBottleData.productCategory,
                                   productPrice: petBottleData.productPrice,
                                 );
+                                if (added && context.mounted)
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
@@ -2614,7 +2619,8 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
 
-                                await custPro.addToCart(
+                                final added = await custPro.addToCart(
+                                  context: context,
                                   productId: accessoryData.productId,
                                   productName: accessoryData.productName,
                                   productImage: accessoryData.productImage,
@@ -2626,6 +2632,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                       accessoryData.productCategory,
                                   productPrice: accessoryData.productPrice,
                                 );
+                                if (added && context.mounted)
                                 showDialog(
                                   context: context,
                                   barrierDismissible: false,
