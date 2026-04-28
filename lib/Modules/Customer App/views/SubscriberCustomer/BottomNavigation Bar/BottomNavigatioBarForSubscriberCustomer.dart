@@ -20,7 +20,8 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
   String registerType;
   String customerName;
   String buildingLocation;
-  BottomNavigationBarForSubscriberCustomer({super.key,required this.customerId,required this.registerType,required this.customerName,required this.buildingLocation});
+  String regionName;
+  BottomNavigationBarForSubscriberCustomer({super.key,required this.customerId,required this.registerType,required this.customerName,required this.buildingLocation,required this.regionName});
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
             body: IndexedStack(
               index: customerValue.subscriberCurrentIndex,
               children: [
-                HomeScreenForSubscriberApp(customerId: customerId, registerType: registerType, customerName: customerName,),
+                HomeScreenForSubscriberApp(customerId: customerId, registerType: registerType, customerName: customerName, regionName: regionName,),
                 CouponPageGuestApp(from: 'home',),
                custPro.cartModelList.isEmpty?addToCartSubApp():CartpageSubscriber(customerId: customerId, registerType: registerType, customerName: customerName,buildingLocation:buildingLocation,),
                 ProfilescreenSubscriber(customerId: customerId,),
@@ -52,8 +53,12 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                 child: BottomNavigationBar(
                   backgroundColor: Colors.white,
                   currentIndex: customerValue.subscriberCurrentIndex,
-                  onTap: (index) =>
-                      customerValue.updateSubscriberAppBottomBarIndex(index),
+                  onTap: (index) {
+                    customerValue.updateSubscriberAppBottomBarIndex(index);
+                    if (index == 2) {
+                      custPro.fetchAllCartProducts();
+                    }
+                  },
                   type: BottomNavigationBarType.fixed,
                   selectedItemColor: Color(0xff2C3F9D).withOpacity(1),
                   unselectedItemColor: black0000,

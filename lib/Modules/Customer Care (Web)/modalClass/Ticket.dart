@@ -22,6 +22,7 @@ class ConsumptionModel {
   List<CouponData> couponData;
   final Map<String, dynamic>? fiveGallonBottle; // Add this field like service agreement
   final int focBottles; // FOC_BOTTLES from BILLS
+  final String agreementType;
 
   ConsumptionModel({
     required this.billId,
@@ -38,6 +39,7 @@ class ConsumptionModel {
     required this.couponData,
     this.fiveGallonBottle, // Add this parameter
     this.focBottles = 0, // FOC_BOTTLES default to 0
+    required this.agreementType,
   });
 
   @override

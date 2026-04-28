@@ -25,104 +25,163 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Column(
       children: [
-        Consumer2<SalesExecutiveProvider,MainProvider>(
-            builder: (context58,provider,mainPro,child) {
-            return provider.isHomeListLoading?
-              Image.asset('assets/loading.gif', scale: 4.5,):
-            provider.filterEnquiriesList.isEmpty&&provider.followedUpEnquiriesList.isEmpty?SizedBox(
-              height: height/2,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Image.asset("assets/saleExecutive/emptyEnquiryList.png",scale: 1.1,),
-                  Text_Widget(
-                    text: "No ${mainPro.currentTabHome} yet!",
-                    fontSize: font14,
-                    fontweight: wt500,
-                    color: Colors.black,
-                  ),
+        Consumer2<SalesExecutiveProvider, MainProvider>(
+            builder: (context58, provider, mainPro, child) {
+          final List filteredEnquiries = provider.filterEnquiriesList
+              .where((e) => e.orderStatus != "CANCEL")
+              .toList();
+          final List followedUpEnquiries = provider.followedUpEnquiriesList
+              .where((e) => e.orderStatus != "CANCEL")
+              .toList();
 
-                ],
-              ),
-            ):
-              ListView.builder(
-                itemCount: provider.filterEnquiriesList.length,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (context56, index) {
-                  var item=provider.filterEnquiriesList[index];
-                  return InkWell(
-                      onTap: ()=>runOnce(() {
-                        provider.clearPickUpControllers();
-                        mainPro.toggleDismiss();
-                        provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
-                          if (customerDetailsModel != null) {
-                            provider.setFollowupNotRequired(false);
-                            // if(item.customerCategory=="Watchman"){
-                              provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                              provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
-                              provider.fetchPetBottleFocStatus(customerDetailsModel.customerId);
-                            // }
-                            provider.fetchCouponRegionWise(region);
-                            provider.fetchPetBottlesAndAccessories(region);
-                            // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,
-                              fromWhere: 'UPDATE', fromTasks: '', taskId: '', callType: '',), context);
-                          } else {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Customer details not found'))
-                            );
-                          }
-                        });
-                      }),
-                      child: FollowUpHomeContainer_Widget(
-                        data: item,
+          return provider.isHomeListLoading
+              ? Image.asset(
+                  'assets/loading.gif',
+                  scale: 4.5,
+                )
+              : filteredEnquiries.isEmpty && followedUpEnquiries.isEmpty
+                  ? SizedBox(
+                      height: height / 2,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            "assets/saleExecutive/emptyEnquiryList.png",
+                            scale: 1.1,
+                          ),
+                          Text_Widget(
+                            text: "No ${mainPro.currentTabHome} yet!",
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: Colors.black,
+                          ),
+                        ],
                       ),
-                  );
-                });
-          }
-        ),
+                    )
+                  : ListView.builder(
+                      itemCount: filteredEnquiries.length,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context56, index) {
+                        var item = filteredEnquiries[index];
+                        return InkWell(
+                          onTap: () => runOnce(() {
+                            provider.clearPickUpControllers();
+                            mainPro.toggleDismiss();
+                            provider
+                                .getCustomerDetailsFromEnquiries(item.enquiryId)
+                                .then((customerDetailsModel) {
+                              if (customerDetailsModel != null) {
+                                provider.setFollowupNotRequired(false);
+                                // if(item.customerCategory=="Watchman"){
+                                provider.fetchFocRequestStatus(
+                                    customerDetailsModel.customerId);
+                                provider.fetchPetBottleDiscountByCustomerId(
+                                    customerDetailsModel.customerId);
+                                provider.fetchPetBottleFocStatus(
+                                    customerDetailsModel.customerId);
+                                // }
+                                provider.fetchCouponRegionWise(region);
+                                provider.fetchPetBottlesAndAccessories(region);
+                                // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
+                                callNext(
+                                    EnquiryCustomerDetailsScreen(
+                                      customerData: customerDetailsModel,
+                                      userId: userId,
+                                      userName: userName,
+                                      userPhone: userPhone,
+                                      region: region,
+                                      regionId: regionId,
+                                      fromWhere: 'UPDATE',
+                                      fromTasks: '',
+                                      taskId: '',
+                                      callType: '',
+                                    ),
+                                    context);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                        content:
+                                            Text('Customer details not found')));
+                              }
+                            });
+                          }),
+                          child: FollowUpHomeContainer_Widget(
+                            data: item,
+                          ),
+                        );
+                      });
+        }),
         sizedBoxHT15,
-        Consumer<SalesExecutiveProvider>(
-            builder: (context58,provider,child) {
-            return provider.followedUpEnquiriesList.isEmpty?
-            const SizedBox.shrink():
-              const Align(
-              alignment:Alignment(-0.85,0),
-                child: Text_Widget(text: 'Followed up', fontSize: 19,fontweight: FontWeight.w600,color: black4D,));
-          }
-        ),
-
-        Consumer2<SalesExecutiveProvider,MainProvider>(
-            builder: (context58,provider,mainPro,child) {
-              return provider.followedUpEnquiriesList.isEmpty?
-              const SizedBox.shrink():
-              ListView.builder(
-                  itemCount: provider.followedUpEnquiriesList.length,
+        Consumer<SalesExecutiveProvider>(builder: (context58, provider, child) {
+          final List followedUpEnquiries = provider.followedUpEnquiriesList
+              .where((e) => e.orderStatus != "CANCEL")
+              .toList();
+          return followedUpEnquiries.isEmpty
+              ? const SizedBox.shrink()
+              : const Align(
+                  alignment: Alignment(-0.85, 0),
+                  child: Text_Widget(
+                    text: 'Followed up',
+                    fontSize: 19,
+                    fontweight: FontWeight.w600,
+                    color: black4D,
+                  ));
+        }),
+        Consumer2<SalesExecutiveProvider, MainProvider>(
+            builder: (context58, provider, mainPro, child) {
+          final List followedUpEnquiries = provider.followedUpEnquiriesList
+              .where((e) => e.orderStatus != "CANCEL")
+              .toList();
+          return followedUpEnquiries.isEmpty
+              ? const SizedBox.shrink()
+              : ListView.builder(
+                  itemCount: followedUpEnquiries.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context56, index) {
-                    var item=provider.followedUpEnquiriesList[index];
+                    var item = followedUpEnquiries[index];
                     return InkWell(
-                      onTap: ()=>runOnce(() {
+                      onTap: () => runOnce(() {
                         provider.clearPickUpControllers();
                         mainPro.toggleDismiss();
-                        provider.getCustomerDetailsFromEnquiries(item.enquiryId).then((customerDetailsModel) {
+                        provider
+                            .getCustomerDetailsFromEnquiries(item.enquiryId)
+                            .then((customerDetailsModel) {
                           if (customerDetailsModel != null) {
                             provider.setFollowupNotRequired(false);
-                            provider.editFollowUpDate(customerDetailsModel.followUpDate!,customerDetailsModel.remarks!);
+                            provider.editFollowUpDate(
+                                customerDetailsModel.followUpDate!,
+                                customerDetailsModel.remarks!);
                             // if(item.customerDetailsModelomerCategory=="Watchman"){
-                              provider.fetchFocRequestStatus(customerDetailsModel.customerId);
-                              provider.fetchPetBottleDiscountByCustomerId(customerDetailsModel.customerId);
-                              provider.fetchPetBottleFocStatus(customerDetailsModel.customerId);
+                            provider.fetchFocRequestStatus(
+                                customerDetailsModel.customerId);
+                            provider.fetchPetBottleDiscountByCustomerId(
+                                customerDetailsModel.customerId);
+                            provider.fetchPetBottleFocStatus(
+                                customerDetailsModel.customerId);
                             // }customerId
                             // callNextt(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
-                            callNext(EnquiryCustomerDetailsScreen(customerData: customerDetailsModel,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId, fromWhere: 'EDIT', fromTasks: '', taskId: '', callType: '',), context);
+                            callNext(
+                                EnquiryCustomerDetailsScreen(
+                                  customerData: customerDetailsModel,
+                                  userId: userId,
+                                  userName: userName,
+                                  userPhone: userPhone,
+                                  region: region,
+                                  regionId: regionId,
+                                  fromWhere: 'EDIT',
+                                  fromTasks: '',
+                                  taskId: '',
+                                  callType: '',
+                                ),
+                                context);
                           } else {
                             ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Customer details not found'))
-                            );
+                                const SnackBar(
+                                    content:
+                                        Text('Customer details not found')));
                           }
                         });
                       }),
@@ -131,8 +190,7 @@ class FollowUpHomeScreen_salesExecutive extends StatelessWidget {
                       ),
                     );
                   });
-            }
-        ),
+        }),
       ],
     );
   }

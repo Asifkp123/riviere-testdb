@@ -129,15 +129,6 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                 if(custPro.isEnquiryLoading){
                                   return;
                                 }
-                                SharedPreferences prefs = await SharedPreferences.getInstance();
-                                String? custId = prefs.getString("customerId");
-
-                                if (custId == null || custId.isEmpty) {
-                                  custPro.getAllRegions();
-                                  callNext(RegistrationscreenForCA(), context);
-                                  return;
-                                }
-
                                 else{
                                   await custPro.addToCart(
                                     productId: petBottle.productId,
@@ -147,6 +138,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                     offerPrice: petBottle.offerPrice,
                                     offerPercentage: petBottle.offerPercentage,
                                     productCategory: petBottle.productCategory,
+                                    productPrice: petBottle.productPrice,
                                   );
                                   showDialog(
                                     context: context,
@@ -211,7 +203,9 @@ Widget SmallBottleViewWidget(BuildContext context) {
                           children: [
                             Text_Widget(text: petBottle.productName, fontSize: font14,),
                             sizedBoxHT4,
-                            Text_Widget(text: "Riviere 1.5 Ltr x 12 Psc", fontSize: font12,color: grey5454,),
+                            // Text_Widget(text: "Riviere 1.5 Ltr x 12 Psc", fontSize: font12,color: grey5454,),
+                            // sizedBoxHT4,
+                            Text_Widget(text: petBottle.productDescription, fontSize: font12,color: grey5454,),
                             sizedBoxHT4,
                             // Price, MRP, and Offer
                             sizedBoxHT4,

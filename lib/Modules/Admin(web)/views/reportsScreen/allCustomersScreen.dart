@@ -57,7 +57,7 @@ class AllCustomersScreen extends StatelessWidget {
                 color: whiteFFFF,
                 boxShadow: [
                   BoxShadow(
-                    color: cl000000.withValues(alpha: 0.12),
+                    color: cl000000.withOpacity(0.12),
                     spreadRadius: 0,
                     blurRadius: 15,
                     offset: const Offset(1, 4),
@@ -311,14 +311,14 @@ class AllCustomersScreen extends StatelessWidget {
                                           boxShadow: [
                                             BoxShadow(
                                               color: const Color(0xff0C0C0D)
-                                                  .withValues(alpha: 0.05),
+                                                  .withOpacity(0.05),
                                               spreadRadius: -1,
                                               blurRadius: 4,
                                               offset: const Offset(0, 4),
                                             ),
                                             BoxShadow(
                                               color: const Color(0xff0C0C0D)
-                                                  .withValues(alpha: 0.10),
+                                                  .withOpacity(0.10),
                                               spreadRadius: -1,
                                               blurRadius: 4,
                                               offset: const Offset(0, 4),

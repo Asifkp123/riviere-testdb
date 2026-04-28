@@ -1,5 +1,6 @@
 class Customer {
   final String id;
+  final String? customerCode;
   final String? customerName;
   final String? customerPhone;
   final String? email;
@@ -22,6 +23,7 @@ class Customer {
 
   Customer({
     required this.id,
+    this.customerCode,
     this.customerName,
     this.customerPhone,
     this.email,
@@ -46,6 +48,7 @@ class Customer {
   factory Customer.fromMap(Map<String, dynamic> map) {
     return Customer(
       id: _safeString(map['CUSTOMER_ID']),
+      customerCode: _safeString(map['CUSTOMER_CODE']),
       customerName: _safeString(map['CUSTOMER_NAME']),
       customerPhone: _safeString(map['CUSTOMER_PHONE']),
       email: _safeString(map['EMAIL_ID']),
@@ -55,13 +58,17 @@ class Customer {
       buildingName: _safeString(map['BUILDING_NAME']),
       floor: _safeString(map['FLOOR']),
       roomNumber: _safeString(map['ROOM_NUMBER']),
-      location: _safeString(map['LOCATION']),
+      location: (map['BUILDING_LOCATION']?.toString().trim().isNotEmpty ?? false)
+          ? map['BUILDING_LOCATION'].toString().trim()
+          : (map['LOCATION']?.toString().trim().isNotEmpty ?? false)
+              ? map['LOCATION'].toString().trim()
+              : '-',
       region: _safeString(map['REGION']),
       customer_category: _safeString(map['CUSTOMER_CATEGORY']),
       customer_status: _safeString(map['CUSTOMER_STATUS']),
       route_number: _safeString(map['ROUTE_NUMBER']),
-      weekly_consumption: _safeString(map['WEEKLY_CONSUMPTION']),
-      custWhatsppNumber: _safeString(map['WHATSAPP_NUMBER']),
+      weekly_consumption: _safeString(map['CURRENT_WEEKLY_CONSUMPTION'] ?? map['WEEKLY_CONSUMPTION']),
+      custWhatsppNumber: _safeString(map['WHATSAPP_NUMBER'] ?? map['CUSTOMER_WHATSAP']),
       deliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : (map['DELIVERY_DAY'] != null ? [map['DELIVERY_DAY']] : []),
       building_numbert: _safeString(map['BUILDING_NUMBER']),
       customer_price: map['CUSTOMER_PRICE'] is String
@@ -84,6 +91,7 @@ class Customer {
   Map<String, dynamic> toMap() {
     return {
       'CUSTOMER_ID': id,
+      'CUSTOMER_CODE': customerCode,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
       'EMAIL_ID': email,

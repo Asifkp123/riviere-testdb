@@ -48,12 +48,11 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
       if (!mounted) return;
 
       var customerId = prefs.getString("customerId");
-      var customerPhone = prefs.getString("customerPhone");
+      var customerPhone = prefs.getString("whatsAppNumber");
 
       custPro.getAllRegions();
 
       if (customerId == null) {
-        prefs.setString('region', "Al Barsha");
         callNextReplacement(Addlocationscreen(), context);
       } else {
         loginPro.userAuthorized(customerPhone, context);
@@ -62,6 +61,8 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
   }
 
   @override
+
+
   void dispose() {
     _splashTimer?.cancel();
     super.dispose();

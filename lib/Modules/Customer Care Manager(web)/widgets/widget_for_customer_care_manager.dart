@@ -113,18 +113,27 @@ void showSearchDialog(
       return StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: Text(title),
+            contentPadding: const EdgeInsets.all(5),
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.zero,
+              side: BorderSide(
+                width: 0.5,
+                color: Colors.black,
+              ),
+            ),
+            title: Text(title,style: const TextStyle(fontSize: 16),),
             content: SizedBox(
-              width: 300,
+              width: 200,
               height: 400,
               child: Column(
                 children: [
                   TextField(
                     controller: searchController,
-                    decoration: const InputDecoration(
-                      hintText: "Search...",
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      hintText: "Search $title...",
+                      hintStyle: const TextStyle(fontSize: 14),
+                      prefixIcon: const Icon(Icons.search),
+                      border: const OutlineInputBorder(),
                     ),
 
                     onChanged: (value) {
@@ -140,14 +149,14 @@ void showSearchDialog(
                   const SizedBox(height: 10),
                   Expanded(
                     child: filteredList.isEmpty
-                        ? const Center(child: Text("No results"))
+                        ? const Center(child: Text("No results",style: TextStyle(fontSize: 16),))
                         : ListView.builder(
                       itemCount: filteredList.length,
                       itemBuilder: (context, index) {
                         final item = filteredList[index];
 
                         return ListTile(
-                          title: Text(item),
+                          title: Text(item,style: TextStyle(fontSize: 14),),
                           onTap: () {
                             selectedValueNotifier.value = item;
                             onChanged(item);
@@ -176,8 +185,8 @@ Widget buildDropdownField(
     double fontSize,
     double iconSize, {
       bool isSearchable = false, // ✅ NEW FLAG
+      Color? borderColor,
     }) {
-  // 🔥 SEARCH MODE
   if (isSearchable) {
     return GestureDetector(
       onTap: () {
@@ -195,7 +204,7 @@ Widget buildDropdownField(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
           color: Colors.white,
-          border: Border.all(color: const Color(0xFF9B9B9B), width: 1),
+          border: Border.all(color: borderColor ?? const Color(0xFF9B9B9B), width: 1),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -224,14 +233,14 @@ Widget buildDropdownField(
     );
   }
 
-  // 🔥 NORMAL DROPDOWN (OLD)
+
   return Container(
     width: width,
     height: height,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
-      border: Border.all(color: const Color(0xFF9B9B9B), width: 1),
+      border: Border.all(color: borderColor ?? const Color(0xFF9B9B9B), width: 1),
     ),
     child: Row(
       children: [

@@ -34,8 +34,8 @@ class ActiveCustomersScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return  WillPopScope(
-      onWillPop: () async{
+    return WillPopScope(
+      onWillPop: () async {
         return false;
       },
       child: Scaffold(
@@ -47,7 +47,8 @@ class ActiveCustomersScreen extends StatelessWidget {
               // sizedBoxHT16,
               Container(
                 height: height / 10,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(30)),
                 child: Padding(
@@ -63,7 +64,6 @@ class ActiveCustomersScreen extends StatelessWidget {
                             color: grey4F4F,
                             size: 15,
                           )),
-
                       const SizedBox(width: 10),
                       const Text_Widget(
                         text: "Customers",
@@ -72,20 +72,20 @@ class ActiveCustomersScreen extends StatelessWidget {
                         color: black1111,
                       ),
                       const SizedBox(width: 100.0),
-                        Expanded(
-                          child: const NavigationRowWidget(
-                            backgroundColor: Colors.transparent,
-                            selectedItemColor: Colors.white,
-                            unselectedItemColor: Colors.white70,
-                            textColor: Colors.white,
-                            brandName: "Rivière",
-                            selectedPage: "Customers",
-                            padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
-                            brandSpacing: 50,
-                            from: "Table",
-                          ),
+                      Expanded(
+                        child: const NavigationRowWidget(
+                          backgroundColor: Colors.transparent,
+                          selectedItemColor: Colors.white,
+                          unselectedItemColor: Colors.white70,
+                          textColor: Colors.white,
+                          brandName: "Rivière",
+                          selectedPage: "Customers",
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 30, vertical: 15),
+                          brandSpacing: 50,
+                          from: "Table",
                         ),
-
+                      ),
                     ],
                   ),
                 ),
@@ -100,11 +100,10 @@ class ActiveCustomersScreen extends StatelessWidget {
                     children: [
                       Container(
                         height: 40,
-                        width: width/5,
+                        width: width / 5,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(26.0),
                           border: Border.all(color: grey9B9B),
-
 
                           color: whiteFFFF,
                           // boxShadow: [
@@ -121,7 +120,7 @@ class ActiveCustomersScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             SizedBox(
-                              width:width/6,
+                              width: width / 6,
                               child: TextField(
                                 controller: provider.searchCustomerCtrl,
                                 // onChanged: (value) {
@@ -157,20 +156,24 @@ class ActiveCustomersScreen extends StatelessWidget {
                                       fontSize: 15,
                                       fontWeight: FontWeight.w400),
                                   focusedBorder: OutlineInputBorder(
-                                    borderSide: const BorderSide(color: Colors.white),
+                                    borderSide:
+                                        const BorderSide(color: Colors.white),
                                     borderRadius: BorderRadius.circular(26.0),
                                   ),
                                   enabledBorder: OutlineInputBorder(
-                                    borderSide: const BorderSide(color: Colors.white),
+                                    borderSide:
+                                        const BorderSide(color: Colors.white),
                                     borderRadius: BorderRadius.circular(26.0),
                                   ),
                                   border: OutlineInputBorder(
-                                    borderSide: const BorderSide(color: Colors.white),
+                                    borderSide:
+                                        const BorderSide(color: Colors.white),
                                     borderRadius: BorderRadius.circular(26.0),
                                   ),
                                 ),
                               ),
                             ),
+
                             ///commented on 28/10/2025
                             // InkWell(
                             //   onTap: (){
@@ -203,42 +206,180 @@ class ActiveCustomersScreen extends StatelessWidget {
                         onTap: () {
                           showDialog(
                             context: context,
-                            builder: (context) => AlertDialog(
-                              title: const Text("Select Date Range"),
-                              content: SizedBox(
-                                height: 300,
-                                width: 300,
-                                child: SfDateRangePicker(
-                                  selectionMode: DateRangePickerSelectionMode.range,
-                                  onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                                    if (args.value is PickerDateRange) {
+                            builder: (context) {
+                              bool isManual = false;
 
+                              final startController = TextEditingController(
+                                text: provider.selectedFromDate != null
+                                    ? "${provider.selectedFromDate!.day.toString().padLeft(2, '0')}/${provider.selectedFromDate!.month.toString().padLeft(2, '0')}/${provider.selectedFromDate!.year}"
+                                    : "",
+                              );
+                              final endController = TextEditingController(
+                                text: provider.selectedToDate != null
+                                    ? "${provider.selectedToDate!.day.toString().padLeft(2, '0')}/${provider.selectedToDate!.month.toString().padLeft(2, '0')}/${provider.selectedToDate!.year}"
+                                    : "",
+                              );
 
-                                      // provider.setActivityAllDate(args);
-                                      provider.setActiveCusJoinedAllDate(args);
+                              return StatefulBuilder(
+                                builder: (context, setState) {
+                                  return AlertDialog(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    title: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          isManual
+                                              ? "Enter Dates"
+                                              : "Select Date Range",
+                                          style: const TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        IconButton(
+                                          icon: Icon(
+                                            isManual
+                                                ? Icons.calendar_today
+                                                : Icons.edit,
+                                            color: Colors.blue,
+                                          ),
+                                          onPressed: () => setState(
+                                              () => isManual = !isManual),
+                                        ),
+                                      ],
+                                    ),
+                                    content: SizedBox(
+                                      height: 300,
+                                      width: 300,
+                                      child: isManual
+                                          ? Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                const SizedBox(height: 20),
+                                                TextField(
+                                                  controller: startController,
+                                                  keyboardType:
+                                                      TextInputType.datetime,
+                                                  decoration: InputDecoration(
+                                                    labelText:
+                                                        "From Date (DD/MM/YYYY)",
+                                                    hintText: "DD/MM/YYYY",
+                                                    border: OutlineInputBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
+                                                    ),
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 20),
+                                                TextField(
+                                                  controller: endController,
+                                                  keyboardType:
+                                                      TextInputType.datetime,
+                                                  decoration: InputDecoration(
+                                                    labelText:
+                                                        "To Date (DD/MM/YYYY)",
+                                                    hintText: "DD/MM/YYYY",
+                                                    border: OutlineInputBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                          : SfDateRangePicker(
+                                              selectionMode:
+                                                  DateRangePickerSelectionMode
+                                                      .range,
+                                              onSelectionChanged:
+                                                  (DateRangePickerSelectionChangedArgs
+                                                      args) {
+                                                if (args.value
+                                                    is PickerDateRange) {
+                                                  provider
+                                                      .setActiveCusJoinedAllDate(
+                                                          args);
+                                                }
+                                              },
+                                              initialSelectedRange:
+                                                  PickerDateRange(
+                                                provider.selectedFromDate,
+                                                provider.selectedToDate,
+                                              ),
+                                              maxDate: DateTime.now(),
+                                            ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          provider
+                                              .setActiveCusJoinedAllDateClear();
+                                          Navigator.pop(context);
+                                        },
+                                        child: const Text(
+                                          "Clear",
+                                          style: TextStyle(color: Colors.grey),
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          if (isManual) {
+                                            try {
+                                              List<String> d1 = startController
+                                                  .text
+                                                  .split('/');
+                                              List<String> d2 =
+                                                  endController.text.split('/');
 
+                                              DateTime start = DateTime(
+                                                int.parse(d1[2]),
+                                                int.parse(d1[1]),
+                                                int.parse(d1[0]),
+                                              );
+                                              DateTime end = DateTime(
+                                                int.parse(d2[2]),
+                                                int.parse(d2[1]),
+                                                int.parse(d2[0]),
+                                              );
 
-
-                                    }
-                                  },
-                                  initialSelectedRange: PickerDateRange(provider.selectedFromDate, provider.selectedToDate),
-                                  maxDate: DateTime.now(),
-
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context),
-                                  child: const Text("OK"),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    provider.setActiveCusJoinedAllDateClear();
-                                  },
-                                  child: const Text("Cancel"),
-                                ),
-                              ],
-                            ),
+                                              provider
+                                                  .setActiveCusJoinedAllDate(
+                                                DateRangePickerSelectionChangedArgs(
+                                                  PickerDateRange(start, end),
+                                                ),
+                                              );
+                                            } catch (e) {
+                                              debugPrint(
+                                                  "Invalid date format entered");
+                                              ScaffoldMessenger.of(context)
+                                                  .showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                      "Invalid date format! Use DD/MM/YYYY"),
+                                                  backgroundColor: Colors.red,
+                                                ),
+                                              );
+                                              return; // Dialog close aakathe irikkanam
+                                            }
+                                          }
+                                          Navigator.pop(context);
+                                        },
+                                        child: const Text(
+                                          "OK",
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.bold),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                            },
                           );
                         },
                         child: Container(
@@ -250,16 +391,20 @@ class ActiveCustomersScreen extends StatelessWidget {
                           height: 40,
                           child: Row(
                             children: [
-                              const Icon(Icons.calendar_today, size: 16, color: Colors.grey),
+                              const Icon(Icons.calendar_today,
+                                  size: 16, color: Colors.grey),
                               const SizedBox(width: 5),
                               Text(
-                                provider.selectedFromDate != null && provider.selectedToDate != null
+                                provider.selectedFromDate != null &&
+                                        provider.selectedToDate != null
                                     ? "${provider.selectedFromDate!.day}/${provider.selectedFromDate!.month}/${provider.selectedFromDate!.year} - ${provider.selectedToDate!.day}/${provider.selectedToDate!.month}/${provider.selectedToDate!.year}"
                                     : "Select Date Range",
-
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: provider.selectedFromDate != null && provider.selectedToDate != null ? Colors.black : grey9B9B,
+                                  color: provider.selectedFromDate != null &&
+                                          provider.selectedToDate != null
+                                      ? Colors.black
+                                      : grey9B9B,
                                 ),
                               ),
                             ],
@@ -274,27 +419,23 @@ class ActiveCustomersScreen extends StatelessWidget {
                               color: whiteFFFF,
                               borderRadius: BorderRadius.circular(30)),
                           height: 40,
-
                           child: Consumer<CustomerCareWebMainProvider>(
-                            builder:
-                                (context, categoryProvider, child) {
+                            builder: (context, categoryProvider, child) {
                               return DropdownButtonHideUnderline(
                                 child: DropdownButton<String>(
                                   value: categoryProvider
-                                      .selectedCustomerRegion
-                                      .isNotEmpty
-                                      ? categoryProvider
-                                      .selectedCustomerRegion
+                                          .selectedCustomerRegion.isNotEmpty
+                                      ? categoryProvider.selectedCustomerRegion
                                       : null,
                                   hint: const Text("Select Region"),
                                   style: TextStyle(
                                       color: categoryProvider
-                                          .selectedCustomerRegion
-                                          .isNotEmpty ? Colors.black:grey9B9B,
+                                              .selectedCustomerRegion.isNotEmpty
+                                          ? Colors.black
+                                          : grey9B9B,
                                       fontSize: 14,
                                       fontWeight: FontWeight.w400),
-                                  items: categoryProvider
-                                      .regionModelList
+                                  items: categoryProvider.regionModelList
                                       .map((region) {
                                     return DropdownMenuItem<String>(
                                       value: region.regionName,
@@ -305,15 +446,15 @@ class ActiveCustomersScreen extends StatelessWidget {
                                     );
                                   }).toList(),
                                   onChanged: (value) {
-                                    categoryProvider
-                                        .updateCustomerRegion(
+                                    categoryProvider.updateCustomerRegion(
                                       value!,
                                     );
                                   },
                                   icon: const Icon(
-                                    Icons
-                                        .keyboard_arrow_down_outlined,
-                                    color: grey4F4F, size: 18,),
+                                    Icons.keyboard_arrow_down_outlined,
+                                    color: grey4F4F,
+                                    size: 18,
+                                  ),
                                 ),
                               );
                             },
@@ -329,33 +470,26 @@ class ActiveCustomersScreen extends StatelessWidget {
                         width: 160,
                         child: Consumer<CustomerCareWebMainProvider>(
                           builder: (context, categoryProvider, child) {
-                            categoryProvider.getRoutesByRegion(
-                                context,
-                                categoryProvider
-                                    .selectedCustomerRegion);
-                            List<String> filteredRoutes =
-                            categoryProvider.selectedCustomerRegion
-                                .isNotEmpty
-                                ? categoryProvider
-                                .getRoutesByRegion(
-                                context,
-                                categoryProvider
-                                    .selectedCustomerRegion)
+                            categoryProvider.getRoutesByRegion(context,
+                                categoryProvider.selectedCustomerRegion);
+                            List<String> filteredRoutes = categoryProvider
+                                    .selectedCustomerRegion.isNotEmpty
+                                ? categoryProvider.getRoutesByRegion(context,
+                                    categoryProvider.selectedCustomerRegion)
                                 : [];
 
                             return DropdownButtonHideUnderline(
                               child: DropdownButton<String>(
                                 value: categoryProvider
-                                    .selectedCustomerRoute
-                                    .isNotEmpty
-                                    ? categoryProvider
-                                    .selectedCustomerRoute
+                                        .selectedCustomerRoute.isNotEmpty
+                                    ? categoryProvider.selectedCustomerRoute
                                     : null,
                                 hint: const Text("Select Route"),
                                 style: TextStyle(
                                     color: categoryProvider
-                                        .selectedCustomerRoute
-                                        .isNotEmpty ? Colors.black:grey9B9B,
+                                            .selectedCustomerRoute.isNotEmpty
+                                        ? Colors.black
+                                        : grey9B9B,
                                     fontSize: 14,
                                     fontWeight: FontWeight.w400),
                                 items: filteredRoutes.map((route) {
@@ -363,20 +497,19 @@ class ActiveCustomersScreen extends StatelessWidget {
                                     value: route,
                                     child: Text(route,
                                         style: const TextStyle(
-                                            fontSize: 16,
-                                            color: Colors.black)),
+                                            fontSize: 16, color: Colors.black)),
                                   );
                                 }).toList(),
                                 onChanged: (value) {
                                   if (value != null) {
-                                    categoryProvider
-                                        .updateCustomerRoute(value);
+                                    categoryProvider.updateCustomerRoute(value);
                                   }
                                 },
                                 icon: const Icon(
-                                  Icons
-                                      .keyboard_arrow_down_outlined,
-                                  color: grey4F4F, size: 18,),
+                                  Icons.keyboard_arrow_down_outlined,
+                                  color: grey4F4F,
+                                  size: 18,
+                                ),
                               ),
                             );
                           },
@@ -396,12 +529,13 @@ class ActiveCustomersScreen extends StatelessWidget {
                             child: DropdownButton<String>(
                               value: provider
                                   .selectedStatusForFilterActiveCustomer,
-                              hint: const Text("Select Status",
+                              hint: const Text(
+                                "Select Status",
                                 style: TextStyle(
                                     color: grey9B9B,
                                     fontSize: 14,
-                                    fontWeight: FontWeight.w400),),
-
+                                    fontWeight: FontWeight.w400),
+                              ),
                               style: const TextStyle(
                                   color: Colors.black,
                                   fontSize: 14,
@@ -429,8 +563,11 @@ class ActiveCustomersScreen extends StatelessWidget {
                                     child: Text(
                                       item,
                                       style: TextStyle(
-                                          color: provider
-                                              .selectedStatusForFilterActiveCustomer != null ?Colors.black:grey9B9B,
+                                          color:
+                                              provider.selectedStatusForFilterActiveCustomer !=
+                                                      null
+                                                  ? Colors.black
+                                                  : grey9B9B,
                                           fontSize: 14,
                                           fontWeight: FontWeight.w400),
                                     ),
@@ -443,9 +580,10 @@ class ActiveCustomersScreen extends StatelessWidget {
                                 }
                               },
                               icon: const Icon(
-                                Icons
-                                    .keyboard_arrow_down_outlined,
-                                color: grey4F4F, size: 18,),
+                                Icons.keyboard_arrow_down_outlined,
+                                color: grey4F4F,
+                                size: 18,
+                              ),
                             ),
                           ),
                         ),
@@ -454,26 +592,27 @@ class ActiveCustomersScreen extends StatelessWidget {
                       InkWell(
                         onTap: () {
                           provider.fetchInitialCustomersReport(
-                            queryText: provider.searchCustomerCtrl.text,
-                            toDate: provider.selectedToDate,
-                            fromDate: provider.selectedFromDate,
-                            regionQuery: provider.selectedCustomerRegion,
-                            routeNumber: provider.selectedCustomerRoute,
-                            statusQuery: provider.selectedStatusForFilterActiveCustomer
-                          );
+                              queryText: provider.searchCustomerCtrl.text,
+                              toDate: provider.selectedToDate,
+                              fromDate: provider.selectedFromDate,
+                              regionQuery: provider.selectedCustomerRegion,
+                              routeNumber: provider.selectedCustomerRoute,
+                              statusQuery: provider
+                                  .selectedStatusForFilterActiveCustomer);
                         }, //extraProvider.searchAgreements(),
                         child: Container(
                           height: 40,
                           width: 150,
                           // padding: EdgeInsets.symmetric(vertical: 12),
                           decoration: BoxDecoration(
-                              color: provider.isActiveCustomerFilterBool?blue3F9D:clr818181,
+                              color: provider.isActiveCustomerFilterBool
+                                  ? blue3F9D
+                                  : clr818181,
                               borderRadius: BorderRadius.circular(27)),
                           alignment: Alignment.center,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-
                               sizedBoxWT5,
                               const Text_Widget(
                                 text: 'Apply',
@@ -498,8 +637,8 @@ class ActiveCustomersScreen extends StatelessWidget {
                               fromDate: provider.selectedFromDate,
                               regionQuery: provider.selectedCustomerRegion,
                               routeNumber: provider.selectedCustomerRoute,
-                              statusQuery: provider.selectedStatusForFilterActiveCustomer
-                          );
+                              statusQuery: provider
+                                  .selectedStatusForFilterActiveCustomer);
                         },
                         child: Container(
                           width: 40,
@@ -850,74 +989,80 @@ class ActiveCustomersScreen extends StatelessWidget {
               // sizedBoxHT20,
               Consumer<CustomerCareWebMainProvider>(
                   builder: (context, categoryProvider, child) {
-                  return Row(
-                    children: [
-                      buildCountBox(
-                        height: height ,
-                        width: width ,
-                        title: "Total Customers",
-                        value: categoryProvider.customersDocCount.toString(),
-                        backgroundColor: blueF3FF,
-                        textColor: blue3F9D,
-                      ),
-                      sizedBoxWT5,
-                      buildCountBox(
-                        height: height ,
-                        width: width ,
-                        title: "Active",
-                        value: categoryProvider.customerCounts['ACTIVE']?.toString() ?? '0',
-                        backgroundColor: blueF3FF,
-                        textColor: blue3F9D,
-                      ),
-                      sizedBoxWT5,
-                      buildCountBox(
-                        height: height ,
-                        width: width ,
-                        title: "On Vacation",
-                        value: categoryProvider.customerCounts['VACATION']?.toString() ?? '0',
-                        backgroundColor: blueF3FF,
-                        textColor: blue3F9D,
-                      ),
-                      sizedBoxWT5,
-                      buildCountBox(
-                        height: height ,
-                        width: width ,
-                        title: "Inactive",
-                        value: categoryProvider.customerCounts['INACTIVE']?.toString() ?? '0',
-                        backgroundColor: blueF3FF,
-                        textColor: blue3F9D,
-                      ),
-                    ],
-                  );
-
-                  }
-              ),
+                return Row(
+                  children: [
+                    buildCountBox(
+                      height: height,
+                      width: width,
+                      title: "Total Customers",
+                      value: categoryProvider.customersDocCount.toString(),
+                      backgroundColor: blueF3FF,
+                      textColor: blue3F9D,
+                    ),
+                    sizedBoxWT5,
+                    buildCountBox(
+                      height: height,
+                      width: width,
+                      title: "Active",
+                      value: categoryProvider.customerCounts['ACTIVE']
+                              ?.toString() ??
+                          '0',
+                      backgroundColor: blueF3FF,
+                      textColor: blue3F9D,
+                    ),
+                    sizedBoxWT5,
+                    buildCountBox(
+                      height: height,
+                      width: width,
+                      title: "On Vacation",
+                      value: categoryProvider.customerCounts['VACATION']
+                              ?.toString() ??
+                          '0',
+                      backgroundColor: blueF3FF,
+                      textColor: blue3F9D,
+                    ),
+                    sizedBoxWT5,
+                    buildCountBox(
+                      height: height,
+                      width: width,
+                      title: "Inactive",
+                      value: categoryProvider.customerCounts['INACTIVE']
+                              ?.toString() ??
+                          '0',
+                      backgroundColor: blueF3FF,
+                      textColor: blue3F9D,
+                    ),
+                  ],
+                );
+              }),
               sizedBoxHT8,
               Flexible(
                 fit: FlexFit.tight,
-                child: provider.isLoadingCustomers?
-                    const Center(
-                      child: CircularProgressIndicator(
-                        color: blue0DED,
-                      ),
-                    ):
-                provider.filterCustomersReportList.isEmpty
-                    ? const Center(child: Text("No customers found"))
-                    // : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
-                    : _buildActiveCustomerTable(provider.filterCustomersReportList, context),
+                child: provider.isLoadingCustomers
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: blue0DED,
+                        ),
+                      )
+                    : provider.filterCustomersReportList.isEmpty
+                        ? const Center(child: Text("No customers found"))
+                        // : _buildActiveCustomerTable(provider.getFilteredCustomers(provider.customerList), context),
+                        : _buildActiveCustomerTable(
+                            provider.filterCustomersReportList, context),
               ),
-              Consumer<CustomerCareWebMainProvider>(builder: (context, va, child) {
+              Consumer<CustomerCareWebMainProvider>(
+                  builder: (context, va, child) {
                 return Padding(
                     padding: const EdgeInsets.all(16),
                     child: va.isLoadingCustomers
                         ? const SizedBox(
-                      width: 24,
-                      height: 24,
-                      child: CircularProgressIndicator(
-                        color: blue0DED,
-                        // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
-                      ),
-                    )
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(
+                              color: blue0DED,
+                              // constraints: BoxConstraints(minHeight: 24,minWidth: 24),
+                            ),
+                          )
                         : PaginationCustomerCareWidget());
               }),
               // Container(
@@ -994,10 +1139,13 @@ class ActiveCustomersScreen extends StatelessWidget {
                 ),
                 columnWidths: {
                   for (int i = 0; i < headings.length; i++)
-                    i: i==4?const FixedColumnWidth(200):const FixedColumnWidth(150),
+                    i: i == 4
+                        ? const FixedColumnWidth(200)
+                        : const FixedColumnWidth(150),
                 },
                 children: [
-                  _buildTableRow(headings, isHeading: true, width: width, height: height),
+                  _buildTableRow(headings,
+                      isHeading: true, width: width, height: height),
                   ...List.generate(customers.length, (index) {
                     final customer = customers[index];
 
@@ -1009,14 +1157,14 @@ class ActiveCustomersScreen extends StatelessWidget {
 
                     final formattedFollowUpDate = customer.followUpDate != null
                         ? "${customer.followUpDate!.day.toString().padLeft(2, '0')}/"
-                        "${customer.followUpDate!.month.toString().padLeft(2, '0')}/"
-                        "${customer.followUpDate!.year}"
+                            "${customer.followUpDate!.month.toString().padLeft(2, '0')}/"
+                            "${customer.followUpDate!.year}"
                         : "";
 
                     final formattedEnquiryDate = customer.enquiryDate != null
                         ? "${customer.enquiryDate!.day.toString().padLeft(2, '0')}/"
-                        "${customer.enquiryDate!.month.toString().padLeft(2, '0')}/"
-                        "${customer.enquiryDate!.year}"
+                            "${customer.enquiryDate!.month.toString().padLeft(2, '0')}/"
+                            "${customer.enquiryDate!.year}"
                         : "";
 
                     final List<String> rowData = [
@@ -1024,7 +1172,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                       customer.region,
                       customer.route,
                       customer.customerName,
-                      customer.customerId,
+                      customer.customerCode.isNotEmpty
+                          ? customer.customerCode
+                          : customer.customerId,
                       formattedJoinedDate,
                       customer.customerPhone,
                       customer.serviceDay.join(','),
@@ -1042,7 +1192,9 @@ class ActiveCustomersScreen extends StatelessWidget {
                     return _buildTableRow(rowData,
                         isHeading: false,
                         isOddRow: index % 2 == 1,
-                        customer: customer, width: width, height: height);
+                        customer: customer,
+                        width: width,
+                        height: height);
                   }),
                 ],
               ),
@@ -1052,6 +1204,7 @@ class ActiveCustomersScreen extends StatelessWidget {
       ],
     );
   }
+
   Widget buildCountBox({
     required double height,
     required double width,
@@ -1089,65 +1242,71 @@ class ActiveCustomersScreen extends StatelessWidget {
     );
   }
 
-  TableRow _buildTableRow(
-    List<String> cells, {
-    required bool isHeading,
-    bool isOddRow = false,
-        CustomerReportModel? customer,
-        required double width,
-        required double height
-  }) {
-
+  TableRow _buildTableRow(List<String> cells,
+      {required bool isHeading,
+      bool isOddRow = false,
+      CustomerReportModel? customer,
+      required double width,
+      required double height}) {
     List<String> status = ["ACTIVE", 'INACTIVE', "VACATION"];
     return TableRow(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.only(
-            topLeft: isHeading ? const Radius.circular(10) : const Radius.circular(0),
-            topRight: isHeading ? const Radius.circular(10) : const Radius.circular(0)),
+            topLeft: isHeading
+                ? const Radius.circular(10)
+                : const Radius.circular(0),
+            topRight: isHeading
+                ? const Radius.circular(10)
+                : const Radius.circular(0)),
         color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
       children: cells.map((cell) {
-        Widget content = status.contains(cell)?
-        Container(
-          alignment: Alignment.center,
-          height: height / 15,
-          child: Container(
-            width: width / 18,
-            height: height / 26,
-            decoration: BoxDecoration(
-              color: cell == "ACTIVE" ? webFC7 : cell == "VACATION" ? yellowFF00 : webBC8,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Center(
-              child: Text(
-                cell,
-                textAlign: TextAlign.center,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  fontWeight: wt500,
-                  fontSize: font12,
-                  color: black1111,
+        Widget content = status.contains(cell)
+            ? Container(
+                alignment: Alignment.center,
+                height: height / 15,
+                child: Container(
+                  width: width / 18,
+                  height: height / 26,
+                  decoration: BoxDecoration(
+                    color: cell == "ACTIVE"
+                        ? webFC7
+                        : cell == "VACATION"
+                            ? yellowFF00
+                            : webBC8,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Center(
+                    child: Text(
+                      cell,
+                      textAlign: TextAlign.center,
+                      softWrap: false,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.poppins(
+                        fontWeight: wt500,
+                        fontSize: font12,
+                        color: black1111,
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ),
-        )
-        :Container(
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-          child: Text(
-            cell,
-            textAlign: TextAlign.center,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: black1111,
-            ),
-          ),
-        );
+              )
+            : Container(
+                alignment: Alignment.center,
+                padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                child: Text(
+                  cell,
+                  textAlign: TextAlign.center,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontWeight: wt500,
+                    fontSize: font12,
+                    color: black1111,
+                  ),
+                ),
+              );
 
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -1157,6 +1316,7 @@ class ActiveCustomersScreen extends StatelessWidget {
     );
   }
 }
+
 class PaginationCustomerCareWidget extends StatelessWidget {
   const PaginationCustomerCareWidget({super.key});
 
@@ -1171,15 +1331,13 @@ class PaginationCustomerCareWidget extends StatelessWidget {
           isLoading: provider.isLoadingCustomers,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchCustomersReportAtPage(
-                pageIndex,
+            provider.fetchCustomersReportAtPage(pageIndex,
                 queryText: provider.searchCustomerCtrl.text,
                 toDate: provider.selectedToDate,
                 fromDate: provider.selectedFromDate,
                 regionQuery: provider.selectedCustomerRegion,
                 routeNumber: provider.selectedCustomerRoute,
-                statusQuery: provider.selectedStatusForFilterActiveCustomer
-            );
+                statusQuery: provider.selectedStatusForFilterActiveCustomer);
           },
           onPreviousPage: () {
             provider.fetchCustomersReportAtPage(
@@ -1189,9 +1347,7 @@ class PaginationCustomerCareWidget extends StatelessWidget {
                 fromDate: provider.selectedFromDate,
                 regionQuery: provider.selectedCustomerRegion,
                 routeNumber: provider.selectedCustomerRoute,
-                statusQuery: provider.selectedStatusForFilterActiveCustomer
-
-            );
+                statusQuery: provider.selectedStatusForFilterActiveCustomer);
           },
           onNextPage: (callType) {
             provider.fetchCustomersReportAtPage(
@@ -1201,9 +1357,7 @@ class PaginationCustomerCareWidget extends StatelessWidget {
                 fromDate: provider.selectedFromDate,
                 regionQuery: provider.selectedCustomerRegion,
                 routeNumber: provider.selectedCustomerRoute,
-                statusQuery: provider.selectedStatusForFilterActiveCustomer
-
-            );
+                statusQuery: provider.selectedStatusForFilterActiveCustomer);
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,

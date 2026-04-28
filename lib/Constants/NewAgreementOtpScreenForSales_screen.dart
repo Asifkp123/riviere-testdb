@@ -221,6 +221,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             '',
                             '',
                             isFromTask,
+                            false,
+
                           );
                           await provider.addEnquiryFromContinue(
                             docId,
@@ -463,27 +465,26 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               });
                             }
 
-                            /// Add coupons
-                            if (customerDetailsModel.coupons != null) {
-                              customerDetailsModel.coupons!.forEach((key, value) {
+                            /// Add purchased coupons
+                            final purchasedCoupons = salesmanPro.getSelectedCouponItems();
+                            if (purchasedCoupons.isNotEmpty) {
+                              for (var coupon in purchasedCoupons) {
                                 // Robust check: case-insensitive match for "cooler" and "coupon" / "coupen" or specific ID
-                                final nameLower = value.name.toLowerCase();
-                                final isCoolerCoupon = value.couponId == "1774249286458" || 
+                                final nameLower = coupon.couponName.toLowerCase();
+                                final isCoolerCoupon = coupon.couponId == "1774249286458" || 
                                     (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
                                 
-                                // Ensure quantity is at least 1.0 for these sold packages
-                                double qty = value.qty.toDouble();
-                                if (isCoolerCoupon && qty == 0) qty = 1.0;
+                                int qty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
                                 
                                 // Use the DB-fetched cooler price if available, otherwise fallback to the selected coupon's price
-                                final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : value.price.toDouble();
+                                final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : coupon.couponPrice.toDouble();
                                 final double totalAmount = qty * rateValue;
 
                                 if (isCoolerCoupon) {
                                   // 1. Add to items (Tax Invoice) using the ORIGINAL coupon name (e.g., J Coupon...)
                                   if (rateValue > 0) {
                                     items.add({
-                                      'name': value.name, // Keep original j-coupon name here
+                                      'name': coupon.couponName, // Keep original j-coupon name here
                                       'type': 'Purchase',
                                       'rate': rateValue.toString(),
                                       'quantity': qty,
@@ -503,7 +504,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                 } else {
                                   // Regular purchased coupons added to BOTH
                                   items.add({
-                                    'name': value.name,
+                                    'name': coupon.couponName,
                                     'type': 'Purchase',
                                     'rate': rateValue.toString(),
                                     'quantity': qty,
@@ -511,14 +512,14 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   });
                                   
                                   agreementItems.add({
-                                    'name': value.name,
+                                    'name': coupon.couponName,
                                     'type': 'Purchase',
                                     'rate': rateValue.toString(),
                                     'quantity': qty,
                                     'amount': totalAmount.toString(),
                                   });
                                 }
-                              });
+                              }
                             }
 
                             print(' JFRKJFRF ${provider.saleGrandTotalAmount}');

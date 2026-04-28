@@ -2731,6 +2731,82 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     ),
                                                   ],
                                                 ),
+                                                if (item.isSelected)
+                                                  GestureDetector(
+                                                    onTap: () {}, // Prevent card's onTap
+                                                    child: Row(
+                                                      children: [
+                                                        InkWell(
+                                                          onTap: () {
+                                                            if (!item.isSelected) return;
+                                                            salesManPro.decrementSalesCouponQuantity(item.couponId);
+                                                            bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                            if (hasQRProducts) {
+                                                              salesExPro.startQRScanningProcessForCoupon(
+                                                                productsList: salesManPro.couponsDataList,
+                                                                context: context,
+                                                              );
+                                                            }
+                                                            salesExPro.calculateOrderTotal(context);
+                                                            salesExPro.clearPaymentSelections();
+                                                          },
+                                                          child: const CircleAvatar(
+                                                            radius: 12,
+                                                            backgroundColor: blueF3FF,
+                                                            child: Icon(
+                                                              CupertinoIcons.minus,
+                                                              color: blue3F9D,
+                                                              size: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        Padding(
+                                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                          child: Text_Widget(
+                                                            text: "${item.selectedQuantity}",
+                                                            fontSize: font12,
+                                                            fontweight: wt600,
+                                                            color: blue3F9D,
+                                                          ),
+                                                        ),
+                                                        InkWell(
+                                                          onTap: () async {
+                                                            if (!item.isSelected) {
+                                                                if (!(await salesManPro.checkCouponStock(context, item, 1))) {
+                                                                  return;
+                                                                }
+                                                                salesManPro.clearSelectedCoupons();
+                                                                salesManPro.selectCoupon(item.couponId);
+                                                            } else {
+                                                                if (!(await salesManPro.checkCouponStock(context, item, item.selectedQuantity + 1))) {
+                                                                  return;
+                                                                }
+                                                                salesManPro.incrementSalesCouponQuantity(item.couponId);
+                                                            }
+
+                                                            bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                            if (hasQRProducts) {
+                                                              salesExPro.startQRScanningProcessForCoupon(
+                                                                productsList: salesManPro.couponsDataList,
+                                                                context: context,
+                                                              );
+                                                            }
+                                                            salesExPro.calculateOrderTotal(context);
+                                                            salesExPro.clearPaymentSelections();
+                                                          },
+                                                          child: const CircleAvatar(
+                                                            radius: 12,
+                                                            backgroundColor: blueF3FF,
+                                                            child: Icon(
+                                                              CupertinoIcons.plus,
+                                                              color: blue3F9D,
+                                                              size: 14,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
                                               ],
                                             ),
                                           ),
@@ -3273,29 +3349,58 @@ class _SalesDetailsScreen_AddEnquirySEState
                               // ---------------------------------------
                               // COUPON SUMMARY ROW
                               // ---------------------------------------
+                              // Visibility(
+                              //   visible: totalCouponUnits > 0,
+                              //   child: Padding(
+                              //     padding: const EdgeInsets.only(bottom: 4),
+                              //     child: Row(
+                              //       mainAxisAlignment: MainAxisAlignment.end,
+                              //       children: [
+                              //         Text_Widget(
+                              //           text: "Coupon ($totalCouponUnits)",
+                              //           fontSize: font14,
+                              //         ),
+                              //         // Uncomment if you want amount shown:
+                              //         // const SizedBox(width: 4),
+                              //         // Text_Widget(
+                              //         //   text: "-${totalCouponDiscount.toStringAsFixed(2)} AED",
+                              //         //   fontSize: font14,
+                              //         //   fontweight: FontWeight.w600,
+                              //         // ),
+                              //       ],
+                              //     ),
+                              //   ),
+                              // ),
                               Visibility(
                                 visible: totalCouponUnits > 0,
                                 child: Padding(
                                   padding: const EdgeInsets.only(bottom: 4),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      Text_Widget(
-                                        text: "Coupon ($totalCouponUnits)",
-                                        fontSize: font14,
-                                      ),
-                                      // Uncomment if you want amount shown:
-                                      // const SizedBox(width: 4),
-                                      // Text_Widget(
-                                      //   text: "-${totalCouponDiscount.toStringAsFixed(2)} AED",
-                                      //   fontSize: font14,
-                                      //   fontweight: FontWeight.w600,
-                                      // ),
-                                    ],
+                                  child: Column(
+                                    children: provider.selectedCoupons.map((coupon) {
+                                      return Padding(
+                                        padding: const EdgeInsets.only(bottom: 2.0),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            Text_Widget(
+                                              text: coupon.couponName,
+                                              fontSize: font14,
+                                            ),
+                                            Text_Widget(
+                                              text: " - ",
+                                              fontSize: font14,
+                                            ),
+                                            Text_Widget(
+                                              text: "(${coupon.redeemedCount})",
+                                              fontSize: font14,
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                    }).toList(),
                                   ),
                                 ),
                               ),
-
                               // ---------------------------------------
                               // FIVE GALLON – DEPOSIT
                               // ---------------------------------------
@@ -3536,13 +3641,13 @@ class _SalesDetailsScreen_AddEnquirySEState
                                           children: [
                                             Expanded(
                                               child: Text_Widget(
-                                                text: item.couponName,
+                                                text: '${item.couponName} (${item.selectedQuantity})',
                                                 fontSize: font13,
                                                 fontweight: FontWeight.w400,
                                               ),
                                             ),
                                             Text_Widget(
-                                              text: '${item.couponPrice} AED',
+                                              text: '${(item.couponPrice * item.selectedQuantity).toStringAsFixed(2)} AED',
                                               fontSize: font13,
                                             )
                                           ],

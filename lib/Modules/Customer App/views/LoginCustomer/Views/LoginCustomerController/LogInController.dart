@@ -12,28 +12,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
-import 'package:ant_design_flutter/src/style/color.dart' as AntColors;
+
 import 'package:flutter/material.dart' as MaterialColors;
-import 'package:riviere/Constants/myColors.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 import '../../../../../../Constants/my_functions.dart';
-import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../updateScreen.dart';
-import '../../../../../Admin(web)/controllers/admin_controllers.dart';
 import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
-import '../../../../../Admin(web)/widgets/sideBar.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../Customer Controller/subscriberController.dart';
+import '../../../../Models/subscribedCustomerModel.dart';
 import '../../../GuestCustomer/Views/Subscription/Views/subscribe_details_screen.dart';
 import '../../../Login Screen/getOtpScreen.dart';
 import '../../../Login Screen/otpScreen.dart';
 import '../../../SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
-import '../BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
-
 
 class LoginProvider extends ChangeNotifier {
   //LogIn home screen coupon expiry change container
@@ -41,24 +36,28 @@ class LoginProvider extends ChangeNotifier {
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final DatabaseReference mRootReference = FirebaseDatabase.instance.ref();
 
-LoginProvider(){
-  dev.log("LoginProvider initialized");
-  getPackageName();
-  getAppVersion();
-  lockApp();
-  fixedOtpChecking();
-  // firbaseOtpHeader();
-}
+  LoginProvider() {
+    dev.log("LoginProvider initialized");
+    getPackageName();
+    getAppVersion();
+    lockApp();
+    fixedOtpChecking();
+    // firbaseOtpHeader();
+  }
 
   void lockApp() {
     mRootReference.child("0").onValue.listen((event) {
       if (event.snapshot.value != null) {
         Map<dynamic, dynamic> map = event.snapshot.value as Map;
-        List<String> versions = map[!Platform.isIOS ? 'CUSTOMER_VERSION' : 'iOSVersion'].toString().split(',');
+        List<String> versions =
+            map[!Platform.isIOS ? 'CUSTOMER_VERSION' : 'iOSVersion']
+                .toString()
+                .split(',');
         print(versions);
-        print(appVersion.toString()+"app version22222");
+        print("${appVersion}app version22222");
         if (!versions.contains(appVersion)) {
-          String ADDRESS = map[!Platform.isIOS ?'ADDRESS':'ADDRESS_iOS'].toString();
+          String ADDRESS =
+              map[!Platform.isIOS ? 'ADDRESS' : 'ADDRESS_iOS'].toString();
           String button = map['BUTTON'].toString();
           String text = map['TEXT'].toString();
           runApp(MaterialApp(
@@ -74,21 +73,18 @@ LoginProvider(){
     });
   }
 
-
-
   String? appVersion;
-  String currentVersion='';
-  String buildNumber="";
+  String currentVersion = '';
+  String buildNumber = "";
   Future<void> getAppVersion() async {
     PackageInfo.fromPlatform().then((value) {
-      currentVersion=value.version;
+      currentVersion = value.version;
       buildNumber = value.buildNumber;
-      appVersion=buildNumber;
-      print(appVersion.toString()+"edfesappversion111111");
+      appVersion = buildNumber;
+      print("${appVersion}edfesappversion111111");
 
       notifyListeners();
     });
-
   }
 
   String? packageName;
@@ -97,8 +93,7 @@ LoginProvider(){
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
     packageName = packageInfo.packageName;
     notifyListeners();
-    print("${packageName}  packagenameee");
-
+    print("$packageName  packagenameee");
   }
 
   int number = 25;
@@ -168,13 +163,132 @@ LoginProvider(){
 
   final customerNameController = TextEditingController();
   final mobileNumberController = TextEditingController();
+  final secondaryNumberController = TextEditingController();
+  List<TextEditingController> additionalPhoneControllers = [];
+
+  bool addPhoneField() {
+    bool canAdd = true;
+    if (additionalPhoneControllers.isEmpty) {
+      if (secondaryNumberController.text.trim().isEmpty) {
+        canAdd = false;
+      }
+    } else {
+      if (additionalPhoneControllers.last.text.trim().isEmpty) {
+        canAdd = false;
+      }
+    }
+
+    if (!canAdd) {
+      return false;
+    }
+
+    if (additionalPhoneControllers.length < 4) {
+      additionalPhoneControllers.add(TextEditingController());
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  void removePhoneField(int index) {
+    if (index >= 0 && index < additionalPhoneControllers.length) {
+      additionalPhoneControllers[index].dispose();
+      additionalPhoneControllers.removeAt(index);
+      notifyListeners();
+    }
+  }
+
   final whatsappNumberController = TextEditingController();
   final regionController = TextEditingController();
   final buildingNameController = TextEditingController();
+  final buildingNumberController = TextEditingController();
   final floorController = TextEditingController();
   final roomNumberController = TextEditingController();
   final referralCodeController = TextEditingController();
 
+  TextEditingController customerLocationCt = TextEditingController();
+
+  // Building location (map pin)
+  final buildingLocationController = TextEditingController();
+  double buildingLocationLatitude = 0.0;
+  double buildingLocationLongitude = 0.0;
+  final streetNameController = TextEditingController();
+  final landmarkController = TextEditingController();
+
+  void pickBuildingLocation(double lat, double lng, String address) {
+    buildingLocationLatitude = lat;
+    buildingLocationLongitude = lng;
+    buildingLocationController.text = address;
+    notifyListeners();
+  }
+
+  // List<LocationModel> locationList = [];
+  // List<LocationModel> filteredLocationList = [];
+  // bool isLocationLoading = false;
+  // //fetch locations
+  // Future<void> fetchLocation(String identifier) async {
+  //   try {
+  //     if (identifier.isEmpty) {
+  //       dev.log("Identifier is empty");
+  //       return;
+  //     }
+
+  //     isLocationLoading = true;
+  //     notifyListeners();
+  //     filteredLocationList.clear();
+  //     locationList.clear();
+
+  //     // Parse piped identifier (handles both single value and piped ID|Name)
+  //     final parts = identifier.split('|');
+  //     final String targetId = parts[0].trim().toLowerCase();
+  //     final String targetName =
+  //         (parts.length > 1 ? parts[1] : parts[0]).trim().toLowerCase();
+
+  //     dev.log("Fetching for  ID: $targetId | Name: $targetName");
+
+  //     // Robust Query: Try both String and Integer for route number to handle type inconsistencies
+  //     final QuerySnapshot querySnapshot = await db
+  //         .collection("LOCATIONS")
+  //         .where("LOCATION_ROUTE_ID", isEqualTo: targetId).get();
+
+  //     if (querySnapshot.docs.isNotEmpty) {
+  //       locationList = querySnapshot.docs.where((doc) {
+  //         final data = doc.data() as Map<String, dynamic>;
+  //         String locRegion = data["LOCATION_REGION"]?.toString() ?? "";
+  //         String locRegionId = data["LOCATION_REGION_ID"]?.toString() ?? "";
+
+  //         // Match against EITHER provided ID OR provided Name
+  //         return locRegion.trim().toLowerCase() == targetName ||
+  //             locRegionId.trim().toLowerCase() == targetId ||
+  //             locRegion.trim().toLowerCase() == targetId;
+  //       }).map((doc) {
+  //         final data = doc.data() as Map<String, dynamic>;
+  //         return LocationModel(
+  //           data["LOCATION_ID"]?.toString() ?? "",
+  //           data["LOCATION_NAME"]?.toString() ?? "",
+  //           data["LOCATION_REGION"]?.toString() ?? "",
+  //           data["LOCATION_ROUTE"]?.toString() ?? "",
+  //         );
+  //       }).toList();
+
+  //       debugPrint(
+  //           "Raw route total: ${querySnapshot.docs.length} | Matches: ${locationList.length}");
+  //     } else {
+  //       locationList = [];
+  //       debugPrint("No locations found for route: $route");
+  //     }
+
+  //     // ✅ Print count
+  //     debugPrint("Final Location count: ${locationList.length}");
+
+  //     filteredLocationList = locationList;
+  //   } catch (error) {
+  //     debugPrint("Error fetching locations: $error");
+  //   } finally {
+  //     isLocationLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   bool registerLoad = false;
 
@@ -183,10 +297,32 @@ LoginProvider(){
     notifyListeners();
   }
 
-  void clearCARegistration(BuildContext context){
+  // setSelectedLocation() {
+  //   debugPrint("dddddddddddddd ${customerLocationCt.text}");
+  //   filteredLocationList = locationList
+  //       .where((location) => location.locationName
+  //           .toLowerCase()
+  //           .contains(customerLocationCt.text.toLowerCase()))
+  //       .toList();
+  //   notifyListeners();
+  // }
+
+  String whatsAppCountryCode = '+91';
+
+  void setWhatsAppCountryCode(String code) {
+    whatsAppCountryCode = code;
+    notifyListeners();
+  }
+
+  void clearCARegistration(BuildContext context) {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
     customerNameController.clear();
     mobileNumberController.clear();
+    secondaryNumberController.clear();
+    for (var controller in additionalPhoneControllers) {
+      controller.dispose();
+    }
+    additionalPhoneControllers.clear();
     whatsappNumberController.clear();
     regionController.clear();
     buildingNameController.clear();
@@ -196,6 +332,14 @@ LoginProvider(){
     referralCodeController.clear();
     isSameAsMobileCA = false;
     custPro.selectedRegionId = "";
+    buildingNumberController.clear();
+    customerLocationCt.clear();
+    buildingLocationController.clear();
+    buildingLocationLatitude = 0.0;
+    buildingLocationLongitude = 0.0;
+    streetNameController.clear();
+    landmarkController.clear();
+    whatsAppCountryCode = '+91';
     notifyListeners();
   }
 
@@ -204,16 +348,28 @@ LoginProvider(){
 
     String customerName = customerNameController.text.trim();
     String mobileNumber = mobileNumberController.text.trim();
-    String whatsappNumber = isSameAsMobileCA
-        ? mobileNumber
-        : whatsappNumberController.text.trim();
+    String secondaryNumber = secondaryNumberController.text.trim();
+    String whatsappNumber = whatsappNumberController.text.trim();
+    // String whatsappNumber =
+    //     isSameAsMobileCA ? mobileNumber : whatsappNumberController.text.trim();
+
+    String countryCode = whatsAppCountryCode;
+    List<String> customerPhoneNumbers = [];
+    if (secondaryNumber.isNotEmpty) {
+      customerPhoneNumbers.add(secondaryNumber);
+    }
+    for (var controller in additionalPhoneControllers) {
+      if (controller.text.trim().isNotEmpty) {
+        customerPhoneNumbers.add(controller.text.trim());
+      }
+    }
+
     String region = custPro.regionController.text.trim();
     String buildingName = buildingNameController.text.trim();
     String floor = floorController.text.trim();
     String roomNumber = roomNumberController.text.trim();
     String referralCode = referralCodeController.text.trim();
     String regionId = custPro.selectedRegionId;
-
 
     Future<bool> checkNumberExist(String mobileNumber) async {
       final snapshot = await db
@@ -239,10 +395,8 @@ LoginProvider(){
 
     try {
       // Generate a unique customer ID
-      String customerId = DateTime
-          .now()
-          .millisecondsSinceEpoch
-          .toString();
+      String customerId =
+          'CT${DateTime.now().millisecondsSinceEpoch.toString()}';
 
       // Create customer data map
       Map<String, dynamic> customerMap = {
@@ -257,7 +411,8 @@ LoginProvider(){
         "CUSTOMER_PHONE": mobileNumber,
         "SAME_AS_MOBILE": isSameAsMobileCA,
         "WHATSAPP_NUMBER": whatsappNumber,
-        "CUSTOMER_WHATSAPP_NUMBERS": [whatsappNumber],
+        "COUNTRY_CODE": countryCode,
+        "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
 
         // Location info
         "REGION": region,
@@ -266,15 +421,23 @@ LoginProvider(){
         "BUILDING_NAME_SEARCH": buildingName.toLowerCase(),
         "FLOOR": floor,
         "ROOM_NUMBER": roomNumber,
+        "BUILDING_NUMBER": buildingNumberController.text.trim(),
+        "LOCATION": customerLocationCt.text.trim(),
+        "BUILDING_LOCATION": buildingLocationController.text.trim(),
+        "LATITUDE": buildingLocationLatitude,
+        "LONGITUDE": buildingLocationLongitude,
+        "STREET_NAME": streetNameController.text.trim(),
+        "LANDMARK": landmarkController.text.trim(),
 
         // Additional info
         "REFERRAL_CODE": referralCode,
-        'LOGIN_USER_TYPE':'CUSTOMER',
-        'NEW_REGISTERED':'TRUE'
-
+        'LOGIN_USER_TYPE': 'CUSTOMER',
+        'NEW_REGISTERED': 'FALSE'
       };
 
       // Add data to Firestore
+      dev.log("CUSTOMER ID ||$customerId");
+
       await FirebaseFirestore.instance
           .collection("CUSTOMERS")
           .doc(customerId)
@@ -288,41 +451,211 @@ LoginProvider(){
       ));
 
       // Call the OTP function
-      await getOtpApi(mobileNumber, customerId, customerName, context);
+      await getOtpApi(whatsappNumber, customerId, customerName, context);
     } catch (e) {
       print("Error during registration: $e");
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          backgroundColor: MaterialColors.Colors.red,
-          content: Text("Registration failed. Please try again."),
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Registration failed. Please try again."),
         duration: Duration(milliseconds: 3000),
       ));
     } finally {
-    // Hide loading indicator
-    setRegisterLoad(false); // Reset loading state using provider
+      // Hide loading indicator
+      setRegisterLoad(false); // Reset loading state using provider
     }
   }
 
+  void fetchToEditCustomer(SubscribedCustomerModel c) {
+    customerNameController.text = c.name != '_' ? c.name : '';
+    mobileNumberController.text = c.phone != '_' ? c.phone : '';
+    secondaryNumberController.text =
+        c.phoneNumbers.isNotEmpty ? c.phoneNumbers[0].toString() : '';
+
+    // Clear existing additional controllers
+    for (var controller in additionalPhoneControllers) {
+      controller.dispose();
+    }
+    additionalPhoneControllers.clear();
+
+    // Add additional controllers for phone numbers beyond secondary
+    if (c.phoneNumbers.length > 1) {
+      for (int i = 1; i < c.phoneNumbers.length; i++) {
+        var controller =
+            TextEditingController(text: c.phoneNumbers[i].toString());
+        additionalPhoneControllers.add(controller);
+      }
+    }
+
+    whatsappNumberController.text = c.whatsApp != '_' ? c.whatsApp : '';
+    whatsAppCountryCode = c.countryCode != '_' ? c.countryCode : '+91';
+    buildingNameController.text = c.buildingName != '_' ? c.buildingName : '';
+    buildingNumberController.text =
+        c.buildingNumber != '_' ? c.buildingNumber : '';
+    buildingLocationController.text =
+        c.buildingLocation != '_' ? c.buildingLocation : '';
+    customerLocationCt.text = c.location != '_' ? c.location : '';
+    streetNameController.text = c.streetName != '_' ? c.streetName : '';
+    landmarkController.text = c.landmark != '_' ? c.landmark : '';
+    floorController.text = c.floor != '_' ? c.floor : '';
+    roomNumberController.text = c.roomNumber != '_' ? c.roomNumber : '';
+    regionController.text = c.region != '_' ? c.region : '';
+    isSameAsMobileCA = c.isSameAsMobile ?? false;
+    referralCodeController.text = c.referralCode != '_' ? c.referralCode : '';
+    referralCodeController.text = c.referralCode != '_' ? c.referralCode : '';
+    notifyListeners();
+  }
+
+  Future<void> editCustomer(BuildContext context) async {
+    final custPro = Provider.of<CustomerProvider>(context, listen: false);
+    final subScriberPro =
+        Provider.of<SubscriberProvider>(context, listen: false);
+
+    String customerName = customerNameController.text.trim();
+    String region = custPro.regionController.text.trim();
+    String regionId = custPro.selectedRegionId;
+
+    setRegisterLoad(true);
+
+    try {
+      List<String> customerPhoneNumbers = [];
+      if (secondaryNumberController.text.trim().isNotEmpty) {
+        customerPhoneNumbers.add(secondaryNumberController.text.trim());
+      }
+      for (var controller in additionalPhoneControllers) {
+        if (controller.text.trim().isNotEmpty) {
+          customerPhoneNumbers.add(controller.text.trim());
+        }
+      }
+
+      Map<String, dynamic> updatedMap = {
+        "CUSTOMER_NAME": customerName,
+        "NAME_SEARCH": customerName.toLowerCase(),
+        "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
+        "REGION": region,
+        "REGION_ID": regionId,
+        "BUILDING_NAME": buildingNameController.text.trim(),
+        "BUILDING_NAME_SEARCH":
+            buildingNameController.text.trim().toLowerCase(),
+        "BUILDING_NUMBER": buildingNumberController.text.trim(),
+        "FLOOR": floorController.text.trim(),
+        "ROOM_NUMBER": roomNumberController.text.trim(),
+        "LOCATION": customerLocationCt.text.trim(),
+        "BUILDING_LOCATION": buildingLocationController.text.trim(),
+        "LATITUDE": buildingLocationLatitude,
+        "LONGITUDE": buildingLocationLongitude,
+        "STREET_NAME": streetNameController.text.trim(),
+        "LANDMARK": landmarkController.text.trim(),
+        "REFERRAL_CODE": referralCodeController.text.trim(),
+      };
+
+      final docRef = FirebaseFirestore.instance
+          .collection("CUSTOMERS")
+          .doc(custPro.customer.customerId);
+
+      await docRef.set(updatedMap, SetOptions(merge: true));
+
+      final updatedDoc = await docRef.get();
+
+      if (!updatedDoc.exists) {
+        throw Exception("Customer document not found after update.");
+      }
+
+      Map<String, dynamic> map = updatedDoc.data()!;
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+
+      String name              = map['CUSTOMER_NAME'] ?? '';
+      String id                = updatedDoc.id;
+      String custId            = map['CUSTOMER_ID'] ?? '';
+      String phone             = map['CUSTOMER_PHONE'] ?? '';
+      String registerType      = map['NEW_REGISTERED'] ?? '';
+      String whatsAppNumber    = map['WHATSAPP_NUMBER'] ?? '';
+      String fetchedRegion     = map['REGION'] ?? '';
+      String fetchedRegionId   = map['REGION_ID'] ?? '';
+      String dndStatus         = map['DND_STATUS'] ?? '';
+      String vacationStatus    = map['VACATION_STATUS'] ?? '';
+      String buildingLocation  = map['BUILDING_LOCATION'] ?? '';
+      String imageUrl          = map['CUSTOMER_IMAGE'] ?? '';
+      String routeNo           = map['ROUTE_NUMBER'] ?? '';
+
+      await prefs.setString('customerId', custId);
+      await prefs.setString('customerPhone', phone);
+      await prefs.setString('customerName', name);
+      await prefs.setString('region', fetchedRegion);
+      await prefs.setString('registerType', registerType);
+      await prefs.setString('whatsAppNumber', whatsAppNumber);
+      await prefs.setString('regionId', fetchedRegionId);
+      await prefs.setString('dndStatus', dndStatus);
+      await prefs.setString('vacationStatus', vacationStatus);
+      await prefs.setString('buildingLocation', buildingLocation);
+      await prefs.setString('routeNo', routeNo);
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.green,
+        content: Text("Customer updated successfully."),
+        duration: Duration(milliseconds: 3000),
+      ));
+
+      if (!kIsWeb) {
+        await prefs.setString("CUSTOMER_PHONE", phone); // Fixed: was `pref`
+
+        custPro.photoUrlController.text = imageUrl;
+        custPro.fetchCustDetails(id);
+        await custPro.getCurrentLocationDetails();
+        custPro.fetchBanners();
+        custPro.fetchCoupons();
+        custPro.fetchPetBottlesAndAccessories();
+        custPro.fetchWaterPriceByRegion();
+        custPro.fetchAllCartProducts();
+        await custPro.fetchFiveGallon();
+        custPro.fetchTotalStock();
+        custPro.fetchCartProducts();
+        custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
+        subScriberPro.updateSubscriberAppBottomBarIndex(3);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(
+            builder: (context) => BottomNavigationBarForSubscriberCustomer(
+              customerId: custId,
+              registerType: registerType,
+              customerName: name,
+              buildingLocation: buildingLocation,
+              regionName: fetchedRegion,
+            ),
+          ),
+          (route) => false,
+        );
+      }
+    } catch (e) {
+      print("Error during edit: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Update failed. Please try again."),
+        duration: Duration(milliseconds: 3000),
+      ));
+    } finally {
+      setRegisterLoad(false);
+    }
+  }
 
   String VerificationId = "";
   String apiHeaderLock = "";
   String firbaseOtp = "";
   String randomOtp = "";
 
-  String loginUserid='';
+  String loginUserid = '';
 
-  String loginName='';
-  String loginAddress='';
-  String loginPhone='';
-
+  String loginName = '';
+  String loginAddress = '';
+  String loginPhone = '';
 
   bool loader = false;
   bool otpLoader = false;
   bool showLoading = false;
   bool _isResending = false;
 
-  TextEditingController Loginphnnumber=TextEditingController();
-  TextEditingController LoginUserName=TextEditingController();
-  TextEditingController LoginUserAddress=TextEditingController();
+  TextEditingController Loginphnnumber = TextEditingController();
+  TextEditingController LoginUserName = TextEditingController();
+  TextEditingController LoginUserAddress = TextEditingController();
   TextEditingController otpverifycontroller = TextEditingController();
   String currentOtp = "";
 
@@ -336,17 +669,11 @@ LoginProvider(){
     return fixedOtpMap?[phone]?.toString() ?? "";
   }
 
+  String hashedOtp = "";
 
-  String hashedOtp="";
-
-  Future<bool> getOtpApi(
-      String phone,
-      String loginUserId,
-      String loginUserName,
+  Future<bool> getOtpApi(String phone, String loginUserId, String loginUserName,
       BuildContext context,
-      {bool isResend = false}
-      ) async {
-
+      {bool isResend = false}) async {
     if (isResend) {
       _isResending = true;
       notifyListeners();
@@ -364,7 +691,7 @@ LoginProvider(){
     try {
       var querySnapshot = await db
           .collection('CUSTOMERS')
-          .where('CUSTOMER_PHONE', isEqualTo: loginPhone)
+          .where('WHATSAPP_NUMBER', isEqualTo: loginPhone)
           .get();
 
       if (querySnapshot.docs.isEmpty) {
@@ -387,7 +714,8 @@ LoginProvider(){
         );
         return false;
       }
-
+      final customerData = querySnapshot.docs.first.data();
+      final String countryCode = customerData['COUNTRY_CODE'] ?? '+91';
 
       if (isFixedNumber(phone)) {
         randomOtp = getFixedOtp(phone);
@@ -423,8 +751,8 @@ LoginProvider(){
 
         return true;
       }
-      /// ------------------------------------------------
 
+      /// ------------------------------------------------
 
       Random random = Random();
       int otpNumber = 100000 + random.nextInt(900000);
@@ -439,7 +767,7 @@ LoginProvider(){
       final response = await dio.post(
         "https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp",
         data: {
-          "mobileNumber": "+91$phone",
+          "mobileNumber": "$countryCode$phone",
           "projectName": "riviere",
           "otp": randomOtp,
         },
@@ -449,7 +777,6 @@ LoginProvider(){
       );
 
       if (response.statusCode == 200) {
-
         hashedOtp = response.data["hashedOtp"] ?? "";
 
         /// Update OTP count in Firestore
@@ -502,7 +829,6 @@ LoginProvider(){
       ));
 
       return false;
-
     } catch (e) {
       print("Error sending OTP: $e");
 
@@ -521,7 +847,6 @@ LoginProvider(){
       return false;
     }
   }
-
 
   int _countdown = 60;
   Timer? _timer;
@@ -563,73 +888,25 @@ LoginProvider(){
     notifyListeners();
   }
 
-  Future<bool> resendOtp(String phone, String loginUserId, String loginUserName, BuildContext context) async {
+  Future<bool> resendOtp(String phone, String loginUserId, String loginUserName,
+      BuildContext context) async {
     // Only allow resend if countdown is complete
     if (_countdown > 0 || _isResending) {
       return false;
     }
 
-    return await getOtpApi(phone, loginUserId, loginUserName, context, isResend: true);
+    return await getOtpApi(phone, loginUserId, loginUserName, context,
+        isResend: true);
   }
 
-  // Future<void> verifyApi(String pin, BuildContext context,String userId,String userName) async {
-  //   notifyListeners();
-  //   otpLoader = true;
-  //   MainProvider mainpro =
-  //   Provider.of<MainProvider>(context, listen: false);
-  //   try {
-  //     // LoginProvider loginProvider = LoginProvider();
-  //     // var phone = phonenum!.substring(3, 13);
-  //     var phone = loginPhone.trim();
-  //     if (pin == randomOtp) {
-  //       print("Expected OTP: $randomOtp");
-  //       userAuthorized(phone,context);
-  //       // callNextReplacement(WardHomeScreen(), context);
-  //
-  //       otpLoader = true;
-  //
-  //       notifyListeners();
-  //       callNext(BottomNavigationBarForLoginCustomer(userId: userId, userName: userName,), context);
-  //       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-  //         backgroundColor: MaterialColors.Colors.green,
-  //         content: Text("Login Success"),
-  //         duration: Duration(milliseconds: 3000),
-  //       ));
-  //     }
-  //     else {
-  //
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(
-  //           backgroundColor: MaterialColors.Colors.red,
-  //           content: Text("Invalid OTP. Please check your entered code"),
-  //         ),
-  //       );
-  //       otpverifycontroller.clear();
-  //     }
-  //     otpLoader = false;
-  //     notifyListeners();
-  //
-  //
-  //     if (kDebugMode) {
-  //       print("Login Success");
-  //     }
-  //   } catch (e) {
-  //     otpLoader = false;
-  //     notifyListeners();
-  //     const snackBar = SnackBar(
-  //       content: Text('Otp failed'),
-  //     );
-  //
-  //     ScaffoldMessenger.of(context).showSnackBar(snackBar);
-  //   }
-  // }
   Future<int> verifyOtp({
     required String hashedOtp,
     required String otp,
   }) async {
     final Dio dio = Dio();
 
-    const String apiUrl = "https://otpmaxco-395736832032.us-central1.run.app/verify-otp";
+    const String apiUrl =
+        "https://otpmaxco-395736832032.us-central1.run.app/verify-otp";
 
     try {
       final response = await dio.post(
@@ -658,11 +935,7 @@ LoginProvider(){
   }
 
   Future<void> verifyApi(
-      String pin,
-      BuildContext context,
-      String userId,
-      String userName
-      ) async {
+      String pin, BuildContext context, String userId, String userName) async {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
 
     otpLoader = true;
@@ -674,36 +947,53 @@ LoginProvider(){
           loginPhone,
           pin,
           context,
-
         );
+      } else {
+        final dio = Dio();
+        String phone = loginPhone.trim();
 
-      }
-    else{
-      final dio = Dio();
-      String phone = loginPhone.trim();
+        /// CASE 1: INTERNATIONAL NUMBER → VERIFY VIA API
 
-     /// CASE 1: INTERNATIONAL NUMBER → VERIFY VIA API
+        if (!phone.startsWith("91") && !phone.startsWith("+91")) {
+          int status = await verifyOtp(
+            hashedOtp: hashedOtp,
+            otp: pin,
+          );
 
-      if (!phone.startsWith("91") && !phone.startsWith("+91")) {
+          if (status == 200) {
+            /// Success login
+            userAuthorized(phone, context);
 
-        int status = await verifyOtp(
-          hashedOtp: hashedOtp,
-          otp: pin,
-        );
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: MaterialColors.Colors.green,
+                content: Text("Login Success"),
+                duration: Duration(milliseconds: 3000),
+              ),
+            );
+          } else {
+            otpLoader = false;
+            notifyListeners();
 
-        if (status == 200) {
-          /// Success login
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: MaterialColors.Colors.red,
+                content: Text("Invalid OTP. Please check your entered code"),
+              ),
+            );
+          }
+
+          return;
+        }
+
+        /// -------------------------------------------------------
+        /// CASE 2: INDIA (+91) → NORMAL MATCH WITH randomOtp
+        /// -------------------------------------------------------
+        if (pin == randomOtp) {
+          print("Expected OTP: $randomOtp");
+
           userAuthorized(phone, context);
 
-          // notifyListeners();
-          //
-          // callNext(
-          //   BottomNavigationBarForLoginCustomer(
-          //     userId: userId,
-          //     userName: userName,
-          //   ),
-          //   context,
-          // );
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               backgroundColor: MaterialColors.Colors.green,
@@ -722,49 +1012,7 @@ LoginProvider(){
             ),
           );
         }
-
-        return;
       }
-
-      /// -------------------------------------------------------
-      /// CASE 2: INDIA (+91) → NORMAL MATCH WITH randomOtp
-      /// -------------------------------------------------------
-      if (pin == randomOtp) {
-        print("Expected OTP: $randomOtp");
-
-        userAuthorized(phone, context);
-
-        // otpLoader = false;
-        // notifyListeners();
-        //
-        // callNext(
-        //   BottomNavigationBarForLoginCustomer(
-        //     userId: userId,
-        //     userName: userName,
-        //   ),
-        //   context,
-        // );
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: MaterialColors.Colors.green,
-            content: Text("Login Success"),
-            duration: Duration(milliseconds: 3000),
-          ),
-        );
-      } else {
-        otpLoader = false;
-        notifyListeners();
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: MaterialColors.Colors.red,
-            content: Text("Invalid OTP. Please check your entered code"),
-          ),
-        );
-      }
-      }
-
     } catch (e) {
       otpLoader = false;
       notifyListeners();
@@ -777,8 +1025,6 @@ LoginProvider(){
       );
     }
   }
-
-
 
   Map<dynamic, dynamic>? fixedOtpMap;
   Future<void> fetchFixedOtpData() async {
@@ -798,7 +1044,6 @@ LoginProvider(){
     super.dispose();
   }
 
-
   bool isFixedMobileNumber(String mobileNumber) {
     print(fixedOtpMap);
     return fixedOtpMap?.containsKey(mobileNumber) ?? false;
@@ -808,6 +1053,7 @@ LoginProvider(){
     final correctOtp = fixedOtpMap?[mobileNumber];
     return correctOtp == enteredOtp;
   }
+
   List<String> fixedOtpList = [];
   void fixedOtpChecking() {
     fixedOtpList.clear();
@@ -822,17 +1068,17 @@ LoginProvider(){
       notifyListeners();
     });
   }
+
   Future<void> checkValueForKey(
-      String targetKey,
-      String pin,
-      BuildContext context,
-      ) async {
+    String targetKey,
+    String pin,
+    BuildContext context,
+  ) async {
     otpLoader = true;
     notifyListeners();
 
     try {
-      final event =
-      await mRootReference.child("FIXED_OTP").once();
+      final event = await mRootReference.child("FIXED_OTP").once();
 
       if (!event.snapshot.exists) {
         otpLoader = false;
@@ -840,8 +1086,7 @@ LoginProvider(){
         return;
       }
 
-      final map = Map<String, dynamic>.from(
-          event.snapshot.value as Map);
+      final map = Map<String, dynamic>.from(event.snapshot.value as Map);
 
       if (!map.containsKey(targetKey)) {
         otpLoader = false;
@@ -880,17 +1125,17 @@ LoginProvider(){
       print("OTP ERROR: $e");
     }
   }
+
   Future<void> checkValueForKeyForAdmin(
-      String targetKey,
-      String pin,
-      BuildContext context,
-      ) async {
+    String targetKey,
+    String pin,
+    BuildContext context,
+  ) async {
     otpLoader = true;
     notifyListeners();
 
     try {
-      final event =
-      await mRootReference.child("FIXED_OTP").once();
+      final event = await mRootReference.child("FIXED_OTP").once();
 
       if (!event.snapshot.exists) {
         otpLoader = false;
@@ -898,8 +1143,7 @@ LoginProvider(){
         return;
       }
 
-      final map = Map<String, dynamic>.from(
-          event.snapshot.value as Map);
+      final map = Map<String, dynamic>.from(event.snapshot.value as Map);
 
       if (!map.containsKey(targetKey)) {
         otpLoader = false;
@@ -938,6 +1182,7 @@ LoginProvider(){
       print("OTP ERROR: $e");
     }
   }
+
   void firbaseOtpHeader() {
     print("fvkjfnvjkfv");
     mRootReference.child('0').child('CURRENT_OTP').onValue.listen((event) {
@@ -949,95 +1194,20 @@ LoginProvider(){
     notifyListeners();
   }
 
-  // Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
-  //   if (phoneNumber == null || phoneNumber.isEmpty) {
-  //     throw Exception("Phone number is null or empty");
-  //   }
-  //   var querySnapshot = await db
-  //       .collection("CUSTOMERS")
-  //       .where("PHONE", isEqualTo: phoneNumber.toString())
-  //       .get();
-  //   // print(packageName.toString()+"jhfvnjksnjdf");
-  //
-  //   if (querySnapshot.docs.isNotEmpty) {
-  //     // startLoad();
-  //     final SharedPreferences pref = await SharedPreferences.getInstance();
-  //     await pref.setString("PHONE",phoneNumber);
-  //
-  //     print(phoneNumber.toString() + ' DIWOJDIOJD23');
-  //     for (var element in querySnapshot.docs) {
-  //       Map<dynamic, dynamic> map = element.data();
-  //       String name = map['NAME'].toString();
-  //       String id = element.id;
-  //       String phone = map['PHONE'].toString();
-  //       String type = map['LOGIN_USER_TYPE'].toString();
-  //
-  //       if (!kIsWeb) {
-  //         final provider = Provider.of<AuthProviderForSE>(context, listen: false);
-  //         if (provider.packageName.toString() == "com.spine.pest_control") {
-  //           print("khrfdkjeknj");
-  //           final SharedPreferences pref = await SharedPreferences.getInstance();
-  //           await pref.setString("PHONE", phoneNumber);
-  //           print(id + 'LSALDMLASD ' + type);
-  //           if (type == "CUSTOMER") {
-  //             MainProvider mainpro =
-  //             Provider.of<MainProvider>(context, listen: false);
-  //             print("asdfasdf");
-  //             print("asdfasdf2323");
-  //             // mainpro.getProductsAll(id);
-  //             // mainpro.getCategories(id);
-  //             // mainpro.setLastSaleNumber();
-  //             // mainpro.getSavedBillList(id);
-  //             callNextReplacement(
-  //               BottomNavigationBarForLoginCustomer(userId: id, userName: name,),
-  //               context,
-  //             );
-  //           }
-  //           else{}
-  //         }
-  //         else{}
-  //       }
-  //     }
-  //     // stopLoad();
-  //   } else {
-  //     // stopLoad();
-  //     SharedPreferences prefs =
-  //     await SharedPreferences.getInstance();
-  //     prefs.clear();
-  //     Navigator.of(context).pushAndRemoveUntil(
-  //         MaterialPageRoute(
-  //             builder: (context) =>
-  //             LoginScreen()),
-  //             (Route<dynamic> route) => false);
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(
-  //           content: Text("User Not Found!"),
-  //           duration: Duration(milliseconds: 3000),));
-  //     Loginphnnumber.clear();
-  //     otpverifycontroller.clear();
-  //
-  //   }
-  // }
-
   Future<void> userAuthorized(String? phoneNumber, BuildContext context) async {
-
     if (phoneNumber == null || phoneNumber.isEmpty) {
       throw Exception("Phone number is null or empty");
     }
 
     try {
-
       var querySnapshot = await db
           .collection("CUSTOMERS")
-          .where("CUSTOMER_PHONE", isEqualTo: phoneNumber)
+          .where("WHATSAPP_NUMBER", isEqualTo: phoneNumber)
           .get();
 
       if (querySnapshot.docs.isNotEmpty) {
         final SharedPreferences pref = await SharedPreferences.getInstance();
         pref.clear();
-        pref.setString("CUSTOMER_PHONE", phoneNumber);
-
-
         for (var element in querySnapshot.docs) {
           SharedPreferences prefs = await SharedPreferences.getInstance();
           Map<String, dynamic> map = element.data();
@@ -1056,7 +1226,7 @@ LoginProvider(){
           String imageUrl = map['CUSTOMER_IMAGE'] ?? '';
           String routeNo = map['ROUTE_NUMBER'] ?? '';
           prefs.setString('customerId', custId);
-          prefs.setString('customerPhone', phoneNumber);
+          prefs.setString('customerPhone', phone);
           prefs.setString('customerName', name);
           prefs.setString('region', region);
           prefs.setString('registerType', registerType);
@@ -1068,47 +1238,53 @@ LoginProvider(){
           prefs.setString('routeNo', routeNo);
 
           if (!kIsWeb) {
-            final provider = Provider.of<AuthProviderForSE>(context, listen: false);
+            final provider =
+                Provider.of<AuthProviderForSE>(context, listen: false);
 
             await pref.setString("CUSTOMER_PHONE", phone);
 
             // if (type == "CUSTOMER") {
-              CustomerProvider custPro = Provider.of<CustomerProvider>(context, listen: false);
-              custPro.photoUrlController.text = imageUrl;
-                 custPro.fetchCustDetails(id);
-              await custPro.getCurrentLocationDetails();
-              custPro.fetchBanners();
-              custPro.fetchCoupons();
-              custPro.fetchPetBottlesAndAccessories();
-              custPro.fetchWaterPriceByRegion();
-              custPro.fetchAllCartProducts();
-              await custPro.fetchFiveGallon();
-              custPro.fetchCartProducts();
-              custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
-              if(custPro.isFromToSubscribe == true) {
-                custPro.isNewUnregisteredCustomer = true;
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) =>
-                      SubscribeDetailsScreen(
-                        item: custPro.productFiveGallonList.first,),
+            CustomerProvider custPro =
+                Provider.of<CustomerProvider>(context, listen: false);
+            custPro.photoUrlController.text = imageUrl;
+            custPro.fetchCustDetails(id);
+            await custPro.getCurrentLocationDetails();
+            custPro.fetchBanners();
+            custPro.fetchCoupons();
+            custPro.fetchPetBottlesAndAccessories();
+            custPro.fetchWaterPriceByRegion();
+            custPro.fetchAllCartProducts();
+            await custPro.fetchFiveGallon();
+            custPro.fetchTotalStock();
+            custPro.fetchCartProducts();
+            custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
+            if (custPro.isFromToSubscribe == true) {
+              custPro.isNewUnregisteredCustomer = true;
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => SubscribeDetailsScreen(
+                    item: custPro.productFiveGallonList.first,
                   ),
-                      (route) => false,
-                );
-              }
-              else {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (context) =>
+                ),
+                (route) => false,
+              );
+            } else {
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
                       BottomNavigationBarForSubscriberCustomer(
-                        customerId: custId,
-                        registerType: registerType,
-                        customerName: name,
-                        buildingLocation: buildingLocation,),
+                    customerId: custId,
+                    registerType: registerType,
+                    customerName: name,
+                    buildingLocation: buildingLocation,
+                    regionName: region,
                   ),
-                      (route) => false,
-                );
-              }
+                ),
+                (route) => false,
+              );
+            }
             // }
           }
         }
@@ -1119,7 +1295,7 @@ LoginProvider(){
 
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => LoginScreenAdmin()),
-              (Route<dynamic> route) => false,
+          (Route<dynamic> route) => false,
         );
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1145,13 +1321,15 @@ LoginProvider(){
     notifyListeners();
   }
 
-  void clearLogin(){
+  void clearLogin() {
     mobileNumberController.clear();
     otpController.clear();
     notifyListeners();
   }
 
   logOutAlert(BuildContext context) {
+    CustomerProvider custPro =
+        Provider.of<CustomerProvider>(context, listen: false);
     AlertDialog alert = AlertDialog(
       backgroundColor: Colors.white,
       scrollable: true,
@@ -1174,8 +1352,8 @@ LoginProvider(){
                 ),
                 child: TextButton(
                     child:
-                    const Text('No', style: TextStyle(color: Colors.black)),
-                    onPressed: () async{
+                        const Text('No', style: TextStyle(color: Colors.black)),
+                    onPressed: () async {
                       Navigator.pop(context);
                       // final prefs = await SharedPreferences.getInstance();
                       // await prefs.clear();
@@ -1195,8 +1373,11 @@ LoginProvider(){
                       style: TextStyle(color: Colors.white),
                     ),
                     onPressed: () async {
-                      SharedPreferences prefs = await SharedPreferences.getInstance();
+                      SharedPreferences prefs =
+                          await SharedPreferences.getInstance();
                       clearLogin();
+                      custPro.otpControllerCA.clear();
+                      clearCARegistration(context);
                       prefs.clear();
                       pushAndRemoveUntil(Getotpscreen(), context);
 
@@ -1217,7 +1398,6 @@ LoginProvider(){
     );
   }
 
-
   ///admin authorized
   TextEditingController loginPhoneController = TextEditingController();
   TextEditingController otpController = TextEditingController();
@@ -1225,9 +1405,9 @@ LoginProvider(){
   bool sendOtpLoading = false;
 
   Future<void> adminAuthorized(
-      String? phoneNumber,
-      BuildContext context,
-      ) async {
+    String? phoneNumber,
+    BuildContext context,
+  ) async {
     var adWebPro = Provider.of<AdminWebProvider>(
       context,
       listen: false,
@@ -1238,16 +1418,17 @@ LoginProvider(){
         throw Exception("Phone number is null or empty.");
       }
       var phone = phoneNumber.trim();
-          String adminName='';
-          String adminPhone='';
-          String adminId='';
-      var adminDoc =
-      await db.collection("ADMINS").where("ADMIN_PHONE", isEqualTo: phone).get();
+      String adminName = '';
+      String adminPhone = '';
+      String adminId = '';
+      var adminDoc = await db
+          .collection("ADMINS")
+          .where("ADMIN_PHONE", isEqualTo: phone)
+          .get();
       if (adminDoc.docs.isNotEmpty && kIsWeb) {
         debugPrint("dfghj");
         // Handle admin login for web
-        var adminDoc =
-        await db
+        var adminDoc = await db
             .collection("ADMINS")
             .where("ADMIN_PHONE", isEqualTo: phone)
             .get();
@@ -1267,39 +1448,34 @@ LoginProvider(){
           await pref.setString('adminName', adminName);
           await pref.setString('adminId', adminId);
           adWebPro.fetchInitialEnquiriesAlgolia(
-              fromDate: adWebPro.fromEnquiryDate ??  DateTime.now().subtract(Duration(hours: DateTime.now().hour, minutes: DateTime.now().minute, seconds: DateTime.now().second)),
+              fromDate: adWebPro.fromEnquiryDate ??
+                  DateTime.now().subtract(Duration(
+                      hours: DateTime.now().hour,
+                      minutes: DateTime.now().minute,
+                      seconds: DateTime.now().second)),
               toDate: adWebPro.toEnquiryDate ?? DateTime.now(),
-              statusQuery:'SAVED'
-          );
+              statusQuery: 'SAVED');
           if (kIsWeb && context.mounted) {
             try {
-
               // callNextReplacement(
-                callNextReplacement(
-                  HomeScreenForAdmin(
-                    addedByName: adminName,
-                    addedById: adminId,
-                    addedByPhone: adminPhone,
-                  ),
-                  context,
-                );
-              //   (
-              //     // adminId: adminPhone,
-              //     adminName: adminName,
-              //     // adminPhone: loginNumber,
-              //   ),
-              //   context,
-              // );
+              callNextReplacement(
+                HomeScreenForAdmin(
+                  addedByName: adminName,
+                  addedById: adminId,
+                  addedByPhone: adminPhone,
+                ),
+                context,
+              );
             } catch (e) {
               debugPrint("Error in admin web flow: $e");
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   // backgroundColor,
-                  duration: Duration(milliseconds: 3000),
+                  duration: const Duration(milliseconds: 3000),
                   content: Text(
                     "Failed to load admin dashboard: $e",
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       fontSize: 15,
                       fontFamily: 'Amikosemi',
                       color: Colors.white,
@@ -1334,7 +1510,7 @@ LoginProvider(){
       }
     } catch (e) {
       if (context.mounted) {
-        debugPrint("Error in userAuthorized: $e");
+        debugPrint("Error in userAuthorizedddddd: $e");
 
         String errorMessage = "Sorry, Some Error Occurred: $e";
 
@@ -1351,7 +1527,7 @@ LoginProvider(){
               errorMessage,
               textAlign: TextAlign.center,
               softWrap: true,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 15,
                 fontFamily: 'Amikosemi',
                 color: Colors.white,
@@ -1363,5 +1539,3 @@ LoginProvider(){
     }
   }
 }
-
-

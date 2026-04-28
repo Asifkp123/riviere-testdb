@@ -18,8 +18,16 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/add_customer.dart';
 import 'package:riviere/Modules/Sales Executive/controller/salesExecutiveProvider.dart';
 
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../views/AdvancedSearch.dart';
 import '../../views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import '../../views/pendingTaskNewSctructure/pending_tasks_new_dashboard.dart';
+import '../Container/Information_TransparentContainer.dart';
+import '../Container/Offers_TransparentContainer.dart';
+import '../Container/waterCombinations_TransparentContainer.dart';
 
 class NavigationRowWidget extends StatelessWidget {
   final Color backgroundColor;
@@ -88,7 +96,8 @@ class NavigationRowWidget extends StatelessWidget {
                 color: Colors.white,
               ):SizedBox(),
               from == 'home'? SizedBox(
-                width: MediaQuery.of(context).size.width * 0.18,
+                // width: MediaQuery.of(context).size.width * 0.18,
+                width :20
               ): SizedBox(
                 // width: MediaQuery.of(context).size.width * 0.10,
               ),
@@ -117,9 +126,10 @@ class NavigationRowWidget extends StatelessWidget {
                         // callNext(const ActivitiesCustomTabCareWeb(), context);
 
                         Future.microtask(() {
-                          carePro.fetchAllActivitiesPhoneOrderCount();
+                          // carePro.fetchAllActivitiesPhoneOrderCount();
                           carePro.fetchTicketCounts();
-                          carePro.fetchAllActivitiesTicketRaisedCount();
+                          // carePro.fetchAllActivitiesTicketRaisedCount();
+                          carePro.fetchAllActivitiesCount();
                         });
                       },
                     ),
@@ -238,8 +248,8 @@ class NavigationRowWidget extends StatelessWidget {
                             servicePro.resetPendingFilters();
                             servicePro.fetchActivityRegions();
                             servicePro.initializeTabOptions(context, 'home');
-                            servicePro.fetchCountOfTotalAgreements("NEW", 'home', context);
-                            servicePro.fetchInitalPendingTasks("NEW", 'home', context);
+                            servicePro.fetchCountOfTotalAgreements("ALL", 'home', context);
+                            servicePro.fetchInitalPendingTasks("ALL", 'home', context);
                             servicePro.isAgreementFilterBool = false;
                             callNext(const ServiceAgremenScreen(fromWhere: 'home'), context);
                           },
@@ -248,16 +258,180 @@ class NavigationRowWidget extends StatelessWidget {
                     ),
 
                     // Call Logs
+                    // _buildNavigationItem(
+                    //   from: from ?? 'home',
+                    //   context: context,
+                    //   label: "Call Logs",
+                    //   icon: "assets/customer_care/call_logs_icon.png",
+                    //   isSelected: selectedPage == "Call Logs",
+                    //   onTap: () {
+                    //     callNext(CallLoggs(fromWhere: 'home'), context);
+                    //   },
+                    // ),
+                    // Water Combinations
                     _buildNavigationItem(
                       from: from ?? 'home',
                       context: context,
-                      label: "Call Logs",
-                      icon: "assets/customer_care/call_logs_icon.png",
-                      isSelected: selectedPage == "Call Logs",
+                      label: "Water Combinations",
+                      icon: "assets/customer_care/watercombination_image.png",
+                      isSelected: selectedPage == "Water Combinations",
                       onTap: () {
-                        callNext(CallLoggs(fromWhere: 'home'), context);
+                        context
+                            .read<CustomerCareWebMainProvider>()
+                            .getOffersForCC();
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.5),
+                          transitionDuration:
+                          const Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return const Align(
+                              alignment: Alignment.bottomCenter,
+                              child:
+                              waterCombinations_TransparentContainer(),
+                            );
+                          },
+                          transitionBuilder:
+                              (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position: Tween(
+                                  begin: const Offset(0, 1),
+                                  end: const Offset(0, 0))
+                                  .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
+                      },
+                    ),  // Call Logs
+                    _buildNavigationItem(
+                      from: from ?? 'home',
+                      context: context,
+                      label: "Offers",
+                      icon: "assets/icons/offers.png",
+                      isSelected: selectedPage == "Offers",
+                      onTap: () {
+                        context
+                            .read<CustomerCareWebMainProvider>()
+                            .getOffersForCC();
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.5),
+                          transitionDuration:
+                          const Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return const Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Offers_TransparentContainer(),
+                            );
+                          },
+                          transitionBuilder:
+                              (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position: Tween(
+                                  begin: const Offset(0, 1),
+                                  end: const Offset(0, 0))
+                                  .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
+
+                        // showDialog(
+                        //   context: context,
+                        //   builder: (context) {
+                        //     return Information_TransparentContainer();
+                        //   },
+                        // );
                       },
                     ),
+                    // notification
+                    _buildNavigationItem(
+                      from: from ?? 'home',
+                      context: context,
+                      label: "Notification",
+                      icon: "assets/storeManager/notification-01.png",
+                      isSelected: selectedPage == "Notification",
+                      onTap: () async {
+                        await context
+                            .read<CustomerCareWebMainProvider>()
+                            .fetchNotifications();
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.5),
+                          transitionDuration:
+                          const Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return const Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Information_TransparentContainer(),
+                            );
+                          },
+                          transitionBuilder:
+                              (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position: Tween(
+                                  begin: const Offset(0, 1),
+                                  end: const Offset(0, 0))
+                                  .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
+                      },
+                    ),
+                   from=='home'? Tooltip(
+                      message: "F9 - Advanced Search",
+                      waitDuration: Duration(milliseconds: 300),
+                      child: InkWell(
+                        onTap: () {
+                          final careProRead = context
+                              .read<CustomerCareWebMainProvider>();
+                          careProRead.loadMoreCount = 10;
+                          clearProValues(context);
+                          careProRead.setDeliveryDayName(null,
+                              -1); // Reset to null to show hint
+                          careProRead.toggleRegion(
+                              '', ''); // Reset to empty strings
+                          // _customerFormData.emiratesController.clear(); // Clear the controller
+                          // _customerMessageController.clear();
+                          callNext(const AdvancedSearch(), context);
+                        },
+                        child: Container(
+                          height: height,
+                          decoration: BoxDecoration(
+                              color: blueF3FF,
+                              borderRadius:
+                              BorderRadius.circular(12)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                            ),
+                            child: Row(
+                              children: [
+                                Image.asset(
+                                  "assets/icons/AdvancedSearch.png",
+                                  scale: 5.5,
+                                ),
+                                sizedBoxWT8,
+                                Text_Widget(
+                                  text: "Advanced Search",
+                                  fontSize: font14,
+                                  fontweight: wt700,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ):const SizedBox(width: 0,),
                   ],
                 ),
               ),

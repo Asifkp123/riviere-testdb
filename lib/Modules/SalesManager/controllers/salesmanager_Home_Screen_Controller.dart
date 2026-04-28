@@ -446,6 +446,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "SHIFT_LOCATION",
             "ENQUIRY",
             "PHONEORDER",
+            "NEW CUSTOMER",
           ])
           .where("ASSIGNED_STAFF_ID", arrayContains: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
@@ -532,9 +533,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where('CREATED_AT', isLessThanOrEqualTo: endDate)
           .orderBy("CREATED_AT", descending: true)
           .get();
-
-
-
 
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
@@ -3297,7 +3295,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
   Future<void> createDummyDuplicateDsrClearance(String docId) async {
     try {
-      DocumentSnapshot doc = await db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).get();
+      DocumentSnapshot doc =
+          await db.collection("DSR_CLEARANCE_REQUESTS").doc(docId).get();
       if (doc.exists) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         data['CUSTOMER_NAME'] = 'SinS';
@@ -3955,12 +3954,17 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .where(dateField, isLessThanOrEqualTo: endDate)
           .where("REGION_ID", isEqualTo: regionId)
           .get();
+      print("Total docs fetched BEFORE filter: ${discountQuery.docs.length}");
+      for (var doc in discountQuery.docs) {
+        print(
+            "DOC ID: ${doc.id} | customerPrice: ${doc.data()['CUSTOMER_PRICE']} | regionWaterPrice: $regionWaterPrice");
+      }
 
       discountPriceDataList = discountQuery.docs
           .map((doc) => DiscountPriceModel.fromMap(doc.data()))
           .where((item) {
         double itemPrice = item.customerPrice ?? 0.0;
-        return itemPrice < regionWaterPrice;
+        return regionWaterPrice < itemPrice;
       }).toList();
 
       print("discountPriceDataList ${discountPriceDataList.length}");
@@ -3978,7 +3982,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .map((doc) => DiscountPriceModel.fromMap(doc.data()))
             .where((item) {
           double itemPrice = item.customerPrice ?? 0.0;
-          return itemPrice < regionWaterPrice;
+          return regionWaterPrice < itemPrice;
         }).toList();
         notifyListeners();
       });
@@ -4498,7 +4502,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           petBottle.productName: {
             'PRODUCT_ID': petBottle.productId,
             'NAME': petBottle.productName,
-            'PRICE': status == 'REJECTED'? petBottle.actualPrice:petBottle.productPrice,
+            'PRICE': status == 'REJECTED'
+                ? petBottle.actualPrice
+                : petBottle.productPrice,
             'ORIGINAL_PRICE': petBottle.actualPrice,
             'PLAN': petBottle.plan,
             'QUANTITY': petBottle.count,
@@ -4571,8 +4577,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     }
   }
 
-
-
   // dsr remark section
   List<DsrRemarksModel> dsrRemarksList = [];
   bool isDsrRemarksLoading = false;
@@ -4590,7 +4594,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .collection("CUSTOMERS")
           .doc(customerId)
           .collection("DSR_REMARKS")
-          .where("CANCELLED_USER_TYPE",isEqualTo: "Sales Executive")
+          .where("CANCELLED_USER_TYPE", isEqualTo: "Sales Executive")
           .get();
       for (var doc in snapshot.docs) {
         dsrRemarksList.add(DsrRemarksModel.fromMap(doc.id, doc.data()));
@@ -4599,7 +4603,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       log("dsrRemarksList: ${dsrRemarksList.length}");
     } catch (e) {
       debugPrint("Error fetching dsr remarks: $e");
-    }finally{
+    } finally {
       setLoading(false);
     }
   }

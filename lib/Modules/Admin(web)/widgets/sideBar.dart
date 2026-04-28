@@ -113,16 +113,19 @@ class SidebarForAdmin extends StatelessWidget {
               unselectedicon: "assets/adminImages/same_customer.png",
               label: 'Same Customer',
               selected: sidebarProvider.selectedIndex == 2,
-              onTap: () {
+              onTap: () async {
                 sidebarProvider.setSelectedIndex(2);
                 adminProvider.sameCusRefresh(adminWebProvider);
+
                 adminProvider.changeClasses("SameCustomer");
+                await adminProvider.fetchRegions();
 
                 // adminProvider.fetchInitialSameCustomers();
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
               },
-            ),  SidebarItemForAdmin(
+            ),
+            SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/same_customer.png",
               label: 'Service Request',
               selected: sidebarProvider.selectedIndex == 3,
@@ -142,7 +145,8 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 4,
               onTap: () {
                 sidebarProvider.setSelectedIndex(4);
-                adminProvider.resetAllFilters(context);
+                // adminProvider.resetAllFilters(context);
+                adminProvider.fetchAllRegions();
               },
             ),
             SidebarItemForAdmin(
@@ -158,7 +162,6 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.fetchStaffDetails();
               },
             ),
-
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/coupon.png",
               label: 'Coupons',
@@ -168,7 +171,6 @@ class SidebarForAdmin extends StatelessWidget {
                 sidebarProvider.backToPreviousScreen();
               },
             ),
-
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/products.png",
               label: 'Products',
@@ -306,25 +308,32 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              label: 'Sale Clearance',
+              selected: sidebarProvider.selectedIndex == 22,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(22);
+                // Add your initialization code here if needed
+                // Example:
+                // adminProvider.clearSaleClearanceFilters();
+                // adminProvider.fetchSaleClearanceData();
+              },
+            ),
+            SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/bulkChangeImage.png",
               label: 'Bulk Change',
               selected: sidebarProvider.selectedIndex == 21,
               onTap: () {
-
-            sidebarProvider.setSelectedIndex(21);
-            adminProvider.fetchAllRegions();
-            adminProvider.fetchBulkChangeReport('All');
-
-
+                sidebarProvider.setSelectedIndex(21);
+                adminProvider.fetchAllRegions();
+                adminProvider.fetchBulkChangeReport('All');
               },
             ),
-
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
-              selected:
-                  false, // Adjust index as needed
+              selected: false, // Adjust index as needed
               onTap: () {
                 authProvider.otpController.clear();
                 if (!_isTapped) {
@@ -421,6 +430,7 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(3);
                 adminProvider.sameCusRefresh(adminWebProvider);
+                adminProvider.fetchRegions();
                 adminProvider.changeClasses("SameCustomer");
               },
             ),
@@ -430,10 +440,9 @@ class IconSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(4);
                 adminProvider.fetchAllRegions();
-                adminProvider.fetchAdminRoutes();
+                // adminProvider.fetchAdminRoutes();
               },
             ),
-
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/staff.png",
               selected: sidebarProvider.selectedIndex == 5,
@@ -770,22 +779,19 @@ class ReportSidebarForAdmin extends StatelessWidget {
                   reportsPro.refreshCouponCustomerReport(adminPro);
                 }),
             ReportSidebarItemForAdmin(
-              label: 'Coupon Redemption Report',
-              selected: sidebarProvider.selectedReportIndex == 12,
-              onTap: () {
-                sidebarProvider.setSelectedReportIndex(12);
-                adminPro.refreshCouponRedemptionReport(reportsPro);
-
-              }
-            ),
+                label: 'Coupon Redemption Report',
+                selected: sidebarProvider.selectedReportIndex == 12,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(12);
+                  adminPro.refreshCouponRedemptionReport(reportsPro);
+                }),
             ReportSidebarItemForAdmin(
-              label: 'Coupon Issue Report',
-              selected: sidebarProvider.selectedReportIndex == 13,
-              onTap: (){
-                sidebarProvider.setSelectedReportIndex(13);
-                adminPro.refreshCouponIssueReport();
-              }
-            ),
+                label: 'Coupon Issue Report',
+                selected: sidebarProvider.selectedReportIndex == 13,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(13);
+                  adminPro.refreshCouponIssueReport();
+                }),
             ReportSidebarItemForAdmin(
                 label: 'DSR Clearance Report',
                 selected: sidebarProvider.selectedReportIndex == 14,
@@ -896,6 +902,14 @@ Widget LogoutConfirmationDialog(BuildContext context) {
 Future _handleLogout(BuildContext context, LoginProvider adminPro) async {
   final prefs = await SharedPreferences.getInstance();
   await prefs.clear();
+
+  // Mark all providers as logged out to stop fetch operations
+  final adminProvider = Provider.of<AdminProvider>(context, listen: false);
+  final adminWebProvider =
+      Provider.of<AdminWebProvider>(context, listen: false);
+
+  adminProvider.markAsLoggedOut();
+  adminWebProvider.markAsLoggedOut();
 
   adminPro.loginPhoneController.clear();
   adminPro.otpController.clear();

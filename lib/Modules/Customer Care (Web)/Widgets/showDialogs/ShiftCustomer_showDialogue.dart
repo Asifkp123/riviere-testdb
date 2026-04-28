@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -33,6 +35,7 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
   bool isEditing;
   String region;
   String routeId;
+  Map<String, dynamic>? customerDetailsForExistingCustomer;
   final _formKey = GlobalKey<FormState>();
 
   ShiftCustomer_showDialogue(
@@ -41,7 +44,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
       this.docId,
       this.isEditing = false,
       required this.region,
-      required this.routeId});
+      required this.routeId,
+      this.customerDetailsForExistingCustomer});
 
   Future<void> _selectDate(BuildContext context) async {
     final provider =
@@ -175,6 +179,43 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                                sizedBoxHT10,
+                                Row(
+                                  children: [
+                                    Checkbox(
+                                      value: provider.isSameBuilding,
+                                      onChanged: (bool? value) {
+                                        provider.prefillSameBuildingData(
+                                          value ?? false,
+                                          customerDetailsForExistingCustomer,
+                                          mapPro,
+                                          context,
+                                        );
+                                      },
+                                      activeColor: blue8ED0,
+                                      visualDensity: VisualDensity.compact,
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        provider.prefillSameBuildingData(
+                                          !provider.isSameBuilding,
+                                          customerDetailsForExistingCustomer,
+                                          mapPro,
+                                          context,
+                                        );
+                                      },
+                                      child: Text(
+                                        "Same Building",
+                                        style: TextStyle(
+                                          fontSize: font11,
+                                          fontWeight: wt500,
+                                          color: black1111,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                sizedBoxHT10,
                                 Row(
                                   children: [
                                     Text(
@@ -297,57 +338,73 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         ],
                                       ),
                                       sizedBoxHT5,
-                                      InkWell(
-                                        onTap: () {
-                                          callNext(
-                                            DetailedMapWebScreen(
-                                              onLocationPicked:
-                                                  (LatLng location,
-                                                      String address) {
-                                                print(
-                                                    'Picked location: $location, Address: $address');
-                                                // Optionally, you can update your UI or state here with the picked location
-                                                Future.delayed(
-                                                    const Duration(seconds: 1),
-                                                    () {
-                                                  mapPro.setSelectedAddress(
-                                                      address);
-                                                });
-                                              },
-                                            ),
-                                            context,
-                                          );
-                                        },
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 10),
-                                          height: height / 22,
-                                          width: MediaQuery.of(context)
-                                                  .size
-                                                  .width *
-                                              0.8,
-                                          decoration: BoxDecoration(
-                                            color: whiteFFFF,
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text_Widget(
-                                                text: mapPro.selectedLocation !=
-                                                        null
-                                                    ? ' ${mapPro.address}'
-                                                    : 'No location selected',
-                                                fontSize: font10,
-                                                fontweight: wt400,
-                                                color: blue8ED0,
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 10),
+                                        height: height / 22,
+                                        width: MediaQuery.of(context).size.width * 0.8,
+                                        decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: InkWell(
+                                                onTap: () {
+                                                  callNext(
+                                                    DetailedMapWebScreen(
+                                                      onLocationPicked: (LatLng location, String address) {
+                                                        Future.delayed(const Duration(seconds: 1), () {
+                                                          mapPro.setSelectedAddress(address);
+                                                        });
+                                                      },
+                                                    ),
+                                                    context,
+                                                  );
+                                                },
+                                                child: Text_Widget(
+                                                  text: mapPro.selectedLocation != null || mapPro.address.isNotEmpty
+                                                      ? ' ${mapPro.address}'
+                                                      : 'No location selected',
+                                                  fontSize: font10,
+                                                  fontweight: wt400,
+                                                  color: blue8ED0,
+                                                ),
                                               ),
-                                              Image.asset(
-                                                  "assets/mapButton.png"),
-                                            ],
-                                          ),
+                                            ),
+                                            Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                if (mapPro.selectedLocation != null || mapPro.address.isNotEmpty)
+                                                  InkWell(
+                                                    onTap: () {
+                                                      mapPro.clearMapControllers();
+                                                    },
+                                                    child: const Padding(
+                                                      padding: EdgeInsets.symmetric(horizontal: 8.0),
+                                                      child: Icon(Icons.clear, color: Colors.red, size: 18),
+                                                    ),
+                                                  ),
+                                                InkWell(
+                                                  onTap: () {
+                                                    callNext(
+                                                      DetailedMapWebScreen(
+                                                        onLocationPicked: (LatLng location, String address) {
+                                                          Future.delayed(const Duration(seconds: 1), () {
+                                                            mapPro.setSelectedAddress(address);
+                                                          });
+                                                        },
+                                                      ),
+                                                      context,
+                                                    );
+                                                  },
+                                                  child: Image.asset("assets/mapButton.png"),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
                                         ),
                                       ),
                                       sizedBoxHT20,
@@ -423,92 +480,111 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT16,
-
-                                      Row(
-                                        children: [
-                                          RichText(
-                                            text: TextSpan(
-                                              text: 'Building Name',
-                                              style: TextStyle(
-                                                fontSize: font10,
-                                                fontWeight: wt400,
-                                                color: grey9B9B,
-                                              ),
-                                              children: const [
-                                                TextSpan(
-                                                  text: ' *',
-                                                  style: TextStyle(
-                                                    color: Colors.red,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
+                                      RichText(
+                                        text: TextSpan(
+                                          text: 'Building Name',
+                                          style: TextStyle(
+                                            fontSize: font10,
+                                            fontWeight: wt400,
+                                            color: grey9B9B,
                                           ),
-                                        ],
+                                          children: const [
+                                            TextSpan(
+                                              text: ' *',
+                                              style: TextStyle(
+                                                color: Colors.red,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                       sizedBoxHT10,
                                       Container(
-                                        width: MediaQuery.of(context).size.width * 0.45,
-                                        padding: const EdgeInsets.symmetric(vertical: 10),
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.45,
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 10),
                                         height: height / 22,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
                                         ),
-                                        child:
-                                        Autocomplete<BuildingNewModel>(
+                                        child: Autocomplete<BuildingNewModel>(
                                           initialValue: TextEditingValue(
-                                            text: provider.buildingNameShiftCustomerController.text,
+                                            text: provider
+                                                .buildingNameShiftCustomerController
+                                                .text,
                                           ),
-                                          displayStringForOption: (option) => option.buildingName,
+                                          displayStringForOption: (option) =>
+                                              option.buildingName,
+                                          optionsBuilder:
+                                              (TextEditingValue value) {
+                                            if (value.text.isEmpty)
+                                              return provider.buildingList;
 
-                                          optionsBuilder: (TextEditingValue value) {
-                                            if (value.text.isEmpty) return provider.buildingList;
-
-                                            return provider.buildingList.where((b) =>
-                                                b.buildingName.toLowerCase().contains(value.text.toLowerCase()));
+                                            return provider.buildingList.where(
+                                                (b) => b.buildingName
+                                                    .toLowerCase()
+                                                    .contains(value.text
+                                                        .toLowerCase()));
                                           },
-
                                           onSelected: (selected) {
-                                            provider.selectedBuilding = selected;
+                                            provider.selectedBuilding =
+                                                selected;
 
-                                            provider.buildingNameAutoController.text = selected.buildingName;
-                                            provider.buildingNumberAutoController.text = selected.buildingNumber;
+                                            provider.buildingNameAutoController
+                                                .text = selected.buildingName;
+                                            provider
+                                                .buildingNumberAutoController
+                                                .text = selected.buildingNumber;
 
-                                            provider.buildingNameShiftCustomerController.text =
-                                                selected.buildingName;
-                                            provider.buildingNumberShiftCustomerController.text =
-                                                selected.buildingNumber;
+                                            provider
+                                                .buildingNameShiftCustomerController
+                                                .text = selected.buildingName;
+                                            provider
+                                                .buildingNumberShiftCustomerController
+                                                .text = selected.buildingNumber;
 
-                                            provider.routeController.text = selected.routeNumber;
-                                            provider.routeNo = selected.routeNumber;
+                                            provider.routeController.text =
+                                                selected.routeNumber;
+                                            provider.routeNo =
+                                                selected.routeNumber;
                                           },
-
-                                          fieldViewBuilder: (context, textController, focusNode, _) {
+                                          fieldViewBuilder: (context,
+                                              textController, focusNode, _) {
                                             // 🔥 LINK controllers (THIS IS THE FIX)
-                                            provider.buildingNameAutoController = textController;
+                                            provider.buildingNameAutoController =
+                                                textController;
 
                                             return TextFormField(
-                                              controller: textController, // ✅ MUST be this
+                                              controller:
+                                                  textController, // ✅ MUST be this
                                               focusNode: focusNode,
                                               decoration: textFieldDecoration,
 
                                               onChanged: (value) {
-                                                provider.buildingNameShiftCustomerController.text = value;
+                                                provider
+                                                    .buildingNameShiftCustomerController
+                                                    .text = value;
 
-                                                provider.buildingNumberAutoController.clear();
-                                                provider.buildingNumberShiftCustomerController.clear();
-                                                provider.routeController.clear();
-                                                provider.selectedBuilding = null;
+                                                provider
+                                                    .buildingNumberAutoController
+                                                    .clear();
+                                                provider
+                                                    .buildingNumberShiftCustomerController
+                                                    .clear();
+                                                provider.routeController
+                                                    .clear();
+                                                provider.selectedBuilding =
+                                                    null;
                                               },
                                             );
                                           },
                                         ),
-
-
                                       ),
                                       sizedBoxHT10,
-
                                       Row(
                                         mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
@@ -565,65 +641,96 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         children: [
                                           Expanded(
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(vertical: 10),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10),
                                               height: height / 22,
                                               decoration: BoxDecoration(
                                                 color: whiteFFFF,
-                                                borderRadius: BorderRadius.circular(12),
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
                                               ),
-                                              child: Autocomplete<BuildingNewModel>(
+                                              child: Autocomplete<
+                                                  BuildingNewModel>(
                                                 initialValue: TextEditingValue(
-                                                  text: provider.buildingNumberShiftCustomerController.text,
+                                                  text: provider
+                                                      .buildingNumberShiftCustomerController
+                                                      .text,
                                                 ),
-                                                displayStringForOption: (option) => option.buildingNumber,
+                                                displayStringForOption:
+                                                    (option) =>
+                                                        option.buildingNumber,
+                                                optionsBuilder:
+                                                    (TextEditingValue value) {
+                                                  if (value.text.isEmpty)
+                                                    return provider
+                                                        .buildingList;
 
-                                                optionsBuilder: (TextEditingValue value) {
-                                                  if (value.text.isEmpty) return provider.buildingList;
-
-                                                  return provider.buildingList.where((b) =>
-                                                      b.buildingNumber.toLowerCase().contains(value.text.toLowerCase()));
+                                                  return provider.buildingList
+                                                      .where((b) => b
+                                                          .buildingNumber
+                                                          .toLowerCase()
+                                                          .contains(value.text
+                                                              .toLowerCase()));
                                                 },
-
                                                 onSelected: (selected) {
-                                                  provider.selectedBuilding = selected;
+                                                  provider.selectedBuilding =
+                                                      selected;
 
-                                                  provider.buildingNumberAutoController.text = selected.buildingNumber;
-                                                  provider.buildingNameAutoController.text = selected.buildingName;
-
-                                                  provider.buildingNumberShiftCustomerController.text =
+                                                  provider.buildingNumberAutoController
+                                                          .text =
                                                       selected.buildingNumber;
-                                                  provider.buildingNameShiftCustomerController.text =
-                                                      selected.buildingName;
+                                                  provider
+                                                      .buildingNameAutoController
+                                                      .text = selected.buildingName;
 
-                                                  provider.routeController.text = selected.routeNumber;
-                                                  provider.routeNo = selected.routeNumber;
+                                                  provider.buildingNumberShiftCustomerController
+                                                          .text =
+                                                      selected.buildingNumber;
+                                                  provider
+                                                      .buildingNameShiftCustomerController
+                                                      .text = selected.buildingName;
+
+                                                  provider.routeController
+                                                          .text =
+                                                      selected.routeNumber;
+                                                  provider.routeNo =
+                                                      selected.routeNumber;
                                                 },
-
-                                                fieldViewBuilder: (context, textController, focusNode, _) {
+                                                fieldViewBuilder: (context,
+                                                    textController,
+                                                    focusNode,
+                                                    _) {
                                                   // 🔥 LINK controllers
-                                                  provider.buildingNumberAutoController = textController;
+                                                  provider.buildingNumberAutoController =
+                                                      textController;
 
                                                   return TextFormField(
                                                     controller: textController,
                                                     focusNode: focusNode,
-                                                    decoration: textFieldDecoration,
-
+                                                    decoration:
+                                                        textFieldDecoration,
                                                     onChanged: (value) {
-                                                      provider.buildingNumberShiftCustomerController.text = value;
+                                                      provider
+                                                          .buildingNumberShiftCustomerController
+                                                          .text = value;
 
-                                                      provider.buildingNameAutoController.clear();
-                                                      provider.buildingNameShiftCustomerController.clear();
-                                                      provider.routeController.clear();
-                                                      provider.selectedBuilding = null;
+                                                      provider
+                                                          .buildingNameAutoController
+                                                          .clear();
+                                                      provider
+                                                          .buildingNameShiftCustomerController
+                                                          .clear();
+                                                      provider.routeController
+                                                          .clear();
+                                                      provider.selectedBuilding =
+                                                          null;
                                                     },
                                                   );
                                                 },
                                               ),
-
-
                                             ),
                                           ),
-
                                           const SizedBox(width: 10),
                                           Expanded(
                                             child: Container(
@@ -932,8 +1039,6 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                         ],
                                       ),
                                       sizedBoxHT10,
-
-
                                     ],
                                   ),
                                 ),
@@ -974,7 +1079,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                                       BorderRadius.circular(12),
                                                 ),
                                                 child: Image.memory(
-                                                  value12.selectedShiftLocationImage!,
+                                                  value12
+                                                      .selectedShiftLocationImage!,
                                                   fit: BoxFit.contain,
                                                 ),
                                               ),
@@ -1594,23 +1700,35 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                                 sizedBoxHT10,
                                 // const PaymentType_Widget(),
                                 const AssigncheckboxforcustomerShiftLocation(),
-                                 Consumer<CustomerCareWebMainProvider>(
-                                     builder: (context1, provider, child) {
-                                       String displayText = '';
-                                       if (provider.selectedAgents.isNotEmpty) {
-                                         displayText = provider.selectedAgents.map((a) => a.agentName).join(', ');
-                                       } else if (provider.selectedExecutive.isNotEmpty) {
-                                         displayText = provider.selectedExecutive.map((a) => a.agentName).join(', ');
-                                       } else if (provider.selectedPhoneOrderRouteId != null &&
-                                           provider.selectedPhoneOrderRouteId!.isNotEmpty &&
-                                           provider.fetchShiftLocationJobRolesList.any((r) => r.jobRollName == 'Route' && r.isJobRollSelected)) {
-                                         displayText = 'Route: ${provider.selectedPhoneOrderRouteId}';
-                                       }
+                                Consumer<CustomerCareWebMainProvider>(
+                                    builder: (context1, provider, child) {
+                                  String displayText = '';
+                                  if (provider.selectedAgents.isNotEmpty) {
+                                    displayText = provider.selectedAgents
+                                        .map((a) => a.agentName)
+                                        .join(', ');
+                                  } else if (provider
+                                      .selectedExecutive.isNotEmpty) {
+                                    displayText = provider.selectedExecutive
+                                        .map((a) => a.agentName)
+                                        .join(', ');
+                                  } else if (provider
+                                              .selectedPhoneOrderRouteId !=
+                                          null &&
+                                      provider.selectedPhoneOrderRouteId!
+                                          .isNotEmpty &&
+                                      provider.fetchShiftLocationJobRolesList
+                                          .any((r) =>
+                                              r.jobRollName == 'Route' &&
+                                              r.isJobRollSelected)) {
+                                    displayText =
+                                        'Route: ${provider.selectedPhoneOrderRouteId}';
+                                  }
 
-                                       return Align(
-                                           alignment: Alignment.bottomLeft,
-                                           child: Text(displayText));
-                                     }),
+                                  return Align(
+                                      alignment: Alignment.bottomLeft,
+                                      child: Text(displayText));
+                                }),
                                 sizedBoxHT25,
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1890,13 +2008,17 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                   provider.notifyListeners();
                   provider.selectSingleRoleShiftLocation(index);
                   showLoaderDialog(context);
-                  if (provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Route') {
+                  if (provider
+                          .fetchShiftLocationJobRolesList[index].jobRollName ==
+                      'Route') {
                     // Fetch routes from ROUTES collection
                     await provider.fetchRoutesData(context);
                     // Show route selection alert
                     hideLoader(context);
                     showRouteSelectionAlertForShiftCustomer(context, provider);
-                  } else if (provider.fetchShiftLocationJobRolesList[index].jobRollName == 'Sales Manager') {
+                  } else if (provider
+                          .fetchShiftLocationJobRolesList[index].jobRollName ==
+                      'Sales Manager') {
                     await provider.fetchSalesMangerData(
                         '', context, value.selectedCustomerRouteId);
                     print("im seletceddddddd ");
@@ -1912,7 +2034,8 @@ class AssigncheckboxforcustomerShiftLocation extends StatelessWidget {
                     hideLoader(context);
                   }
 
-                  print("vmbjdd ${provider.fetchShiftLocationJobRolesList[index].jobRollID}"); // Call method to select only this role
+                  print(
+                      "vmbjdd ${provider.fetchShiftLocationJobRolesList[index].jobRollID}"); // Call method to select only this role
                 }
               },
             );
@@ -2645,15 +2768,11 @@ Widget _buildCategory(
 
               return InkWell(
                 onTap: () {
-                  final adminProvider =
-                      Provider.of<AdminProvider>(context, listen: false);
-
                   provider.addProductForCC(
                     item.productId,
                     item.productName,
                     title,
                     region,
-                    adminProvider,
                   );
 
                   provider.toggleDropdown();
@@ -2751,14 +2870,10 @@ Widget _buildCategoryForCoupon(
               return InkWell(
                 onTap: () {
                   print("hksjkd");
-                  final adminProvider =
-                      Provider.of<AdminProvider>(context, listen: false);
-
                   provider.addCoupenProductForCC(
                     item.couponId,
                     item.name,
                     "coupons",
-                    adminProvider,
                   );
 
                   provider.toggleDropdown();

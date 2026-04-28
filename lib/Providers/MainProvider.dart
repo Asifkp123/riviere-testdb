@@ -3559,6 +3559,7 @@ class MainProvider with ChangeNotifier {
         ServiceRequestSalesMan newProduct = ServiceRequestSalesMan(
           serviceRequestId: productData['SERVICE_REQUEST_ID'] ?? '',
           customerId: productData['CUSTOMER_ID'] ?? '',
+          customerCode: productData['CUSTOMER_CODE'] ?? '',
           requestStatus: productData['REQUEST_STATUS'] ?? '',
           createdDate: productData['CREATED_DATE'] ?? Timestamp.now(),
           pickedupDate: productData['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
@@ -3600,6 +3601,8 @@ class MainProvider with ChangeNotifier {
           postponedReason: productData['POSTPONED_REASON'] ?? "",
           statusDate: productData['STATUS_DATE'] ?? Timestamp.now(),
           trn: productData['TRN_NUMBER'] ?? '',
+          customerMessage: productData['CUSTOMER_MESSAGE'] ?? '',
+          acknowledgmentStatus: 'PENDING',
         );
 
         // Add the new product to the listServiceRequestSalesMan

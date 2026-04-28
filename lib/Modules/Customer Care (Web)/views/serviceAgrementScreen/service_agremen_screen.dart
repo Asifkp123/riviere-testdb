@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/all_service_agreementScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancelServiceAgreementScreen_new.dart';
 
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancel_service_agreement_screen.dart';
@@ -37,7 +38,6 @@ class ServiceAgremenScreen extends StatefulWidget {
   @override
   _ServiceAgremenScreenState createState() => _ServiceAgremenScreenState();
 }
-
 
 class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
   bool _isLayoutReady = false;
@@ -116,7 +116,8 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                         textColor: Colors.white,
                         brandName: "Rivière",
                         selectedPage: "Agreements",
-                        padding: EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 30, vertical: 15),
                         brandSpacing: 50,
                         from: "Table",
                       ),
@@ -127,10 +128,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
             ),
             Row(
               children: [
-
-
                 const SizedBox(width: 10),
-
                 IconDropDown(fromWhere: widget.fromWhere),
                 sizedBoxWT5,
                 Selector<ServiceAgreementProvider,
@@ -143,60 +141,221 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                         return IgnorePointer(
                           ignoring: !_isLayoutReady,
                           child: GestureDetector(
-                            onTap: constraints.maxWidth > 0 &&
-                                _isLayoutReady
+                            onTap: constraints.maxWidth > 0 && _isLayoutReady
                                 ? () {
-                              showDialog(
-                                context: context,
-                                builder: (context) => AlertDialog(
-                                  title: const Text("Date"),
-                                  content: SizedBox(
-                                    height: 300,
-                                    width: 300,
-                                    child: SfDateRangePicker(
-                                      maxDate: DateTime.now(),
-                                      selectionMode:
-                                      DateRangePickerSelectionMode
-                                          .range,
-                                      onSelectionChanged:
-                                          (DateRangePickerSelectionChangedArgs
-                                      args) {
-                                        if (args.value
-                                        is PickerDateRange) {
-                                          servicePro
-                                              .setActivityAllDate(
-                                              args);
-                                        }
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) {
+                                        bool isManual = false;
+
+                                        final startController =
+                                            TextEditingController(
+                                          text: dateRange.item1 != null
+                                              ? "${dateRange.item1!.day.toString().padLeft(2, '0')}/${dateRange.item1!.month.toString().padLeft(2, '0')}/${dateRange.item1!.year}"
+                                              : "",
+                                        );
+                                        final endController =
+                                            TextEditingController(
+                                          text: dateRange.item2 != null
+                                              ? "${dateRange.item2!.day.toString().padLeft(2, '0')}/${dateRange.item2!.month.toString().padLeft(2, '0')}/${dateRange.item2!.year}"
+                                              : "",
+                                        );
+
+                                        return StatefulBuilder(
+                                          builder: (context, setState) {
+                                            return AlertDialog(
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(20),
+                                              ),
+                                              title: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    isManual
+                                                        ? "Enter Dates"
+                                                        : "Date",
+                                                    style: const TextStyle(
+                                                      fontSize: 18,
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
+                                                  ),
+                                                  IconButton(
+                                                    icon: Icon(
+                                                      isManual
+                                                          ? Icons.calendar_today
+                                                          : Icons.edit,
+                                                      color: Colors.blue,
+                                                    ),
+                                                    onPressed: () => setState(
+                                                        () => isManual =
+                                                            !isManual),
+                                                  ),
+                                                ],
+                                              ),
+                                              content: SizedBox(
+                                                height: 300,
+                                                width: 300,
+                                                child: isManual
+                                                    ? Column(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          const SizedBox(
+                                                              height: 20),
+                                                          TextField(
+                                                            controller:
+                                                                startController,
+                                                            keyboardType:
+                                                                TextInputType
+                                                                    .datetime,
+                                                            decoration:
+                                                                InputDecoration(
+                                                              labelText:
+                                                                  "From Date (DD/MM/YYYY)",
+                                                              hintText:
+                                                                  "DD/MM/YYYY",
+                                                              border:
+                                                                  OutlineInputBorder(
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            12),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                          const SizedBox(
+                                                              height: 20),
+                                                          TextField(
+                                                            controller:
+                                                                endController,
+                                                            keyboardType:
+                                                                TextInputType
+                                                                    .datetime,
+                                                            decoration:
+                                                                InputDecoration(
+                                                              labelText:
+                                                                  "To Date (DD/MM/YYYY)",
+                                                              hintText:
+                                                                  "DD/MM/YYYY",
+                                                              border:
+                                                                  OutlineInputBorder(
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            12),
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      )
+                                                    : SfDateRangePicker(
+                                                        maxDate: DateTime.now(),
+                                                        selectionMode:
+                                                            DateRangePickerSelectionMode
+                                                                .range,
+                                                        onSelectionChanged:
+                                                            (DateRangePickerSelectionChangedArgs
+                                                                args) {
+                                                          if (args.value
+                                                              is PickerDateRange) {
+                                                            servicePro
+                                                                .setActivityAllDate(
+                                                                    args);
+                                                          }
+                                                        },
+                                                        initialSelectedRange:
+                                                            PickerDateRange(
+                                                          dateRange.item1,
+                                                          dateRange.item2,
+                                                        ),
+                                                      ),
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () {
+                                                    servicePro
+                                                        .setActivityAllDateClear();
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: const Text(
+                                                    "Clear",
+                                                    style: TextStyle(
+                                                        color: Colors.grey),
+                                                  ),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () {
+                                                    if (isManual) {
+                                                      try {
+                                                        List<String> d1 =
+                                                            startController.text
+                                                                .split('/');
+                                                        List<String> d2 =
+                                                            endController.text
+                                                                .split('/');
+
+                                                        DateTime start =
+                                                            DateTime(
+                                                          int.parse(d1[2]),
+                                                          int.parse(d1[1]),
+                                                          int.parse(d1[0]),
+                                                        );
+                                                        DateTime end = DateTime(
+                                                          int.parse(d2[2]),
+                                                          int.parse(d2[1]),
+                                                          int.parse(d2[0]),
+                                                        );
+
+                                                        servicePro
+                                                            .setActivityAllDate(
+                                                          DateRangePickerSelectionChangedArgs(
+                                                            PickerDateRange(
+                                                                start, end),
+                                                          ),
+                                                        );
+                                                      } catch (e) {
+                                                        debugPrint(
+                                                            "Invalid date format entered");
+                                                        ScaffoldMessenger.of(
+                                                                context)
+                                                            .showSnackBar(
+                                                          const SnackBar(
+                                                            content: Text(
+                                                                "Invalid date format! Use DD/MM/YYYY"),
+                                                            backgroundColor:
+                                                                Colors.red,
+                                                          ),
+                                                        );
+                                                        return;
+                                                      }
+                                                    }
+                                                    Navigator.pop(context);
+                                                  },
+                                                  child: const Text(
+                                                    "OK",
+                                                    style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold),
+                                                  ),
+                                                ),
+                                              ],
+                                            );
+                                          },
+                                        );
                                       },
-                                      initialSelectedRange:
-                                      PickerDateRange(
-                                          dateRange.item1,
-                                          dateRange.item2),
-                                    ),
-                                  ),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () =>
-                                          Navigator.pop(context),
-                                      child: const Text("OK"),
-                                    ),
-                                    TextButton(
-                                      onPressed: () => servicePro
-                                          .setActivityAllDateClear(),
-                                      child: const Text("Clear"),
-                                    ),
-                                  ],
-                                ),
-                              );
-                            }
+                                    );
+                                  }
                                 : null,
                             child: Container(
                               height: 40,
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 8),
                               decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.grey.shade400),
+                                border: Border.all(color: Colors.grey.shade400),
                                 borderRadius: BorderRadius.circular(30),
                               ),
                               child: Row(
@@ -206,13 +365,13 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                   const SizedBox(width: 5),
                                   Text(
                                     dateRange.item1 != null &&
-                                        dateRange.item2 != null
+                                            dateRange.item2 != null
                                         ? "${dateRange.item1!.day}/${dateRange.item1!.month}/${dateRange.item1!.year} - ${dateRange.item2!.day}/${dateRange.item2!.month}/${dateRange.item2!.year}"
                                         : " Date ",
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: dateRange.item1 != null &&
-                                          dateRange.item2 != null
+                                              dateRange.item2 != null
                                           ? Colors.black
                                           : grey9B9B,
                                     ),
@@ -229,7 +388,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                 sizedBoxWT5,
                 Selector<ServiceAgreementProvider, String>(
                   selector: (context, provider) =>
-                  provider.selectedMonth ?? 'Select Month',
+                      provider.selectedMonth ?? 'Select Month',
                   builder: (context, selectedMonth, child) {
                     const months = [
                       "Select Month",
@@ -255,8 +414,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                         border: Border.all(color: Colors.grey.shade400),
                       ),
                       child: Padding(
-                        padding:
-                        const EdgeInsets.symmetric(horizontal: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Center(
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton2<String>(
@@ -273,9 +431,9 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                   value: item,
                                   child: Column(
                                     mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         item,
@@ -295,26 +453,23 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                               value: selectedMonth,
                               onChanged: _isLayoutReady
                                   ? (value) {
-                                try {
-                                  // Execute immediately without delay
-                                  servicePro.selectMonth(value!);
-                                  print("fffffffffffffffffff $value");
-                                  servicePro.updateWeeksForMonth(value);
-                                  servicePro.monthClear();
-                                } catch (e) {
-                                  print(
-                                      "Error in month selection: $e");
-                                }
-                              }
+                                      try {
+                                        // Execute immediately without delay
+                                        servicePro.selectMonth(value!);
+                                        print("fffffffffffffffffff $value");
+                                        servicePro.updateWeeksForMonth(value);
+                                        servicePro.monthClear();
+                                      } catch (e) {
+                                        print("Error in month selection: $e");
+                                      }
+                                    }
                                   : null,
                               buttonStyleData:
-                              ButtonStyleData(width: width / 8),
-                              dropdownStyleData: DropdownStyleData(
-                                  maxHeight: height / 3),
-                              menuItemStyleData:
-                              const MenuItemStyleData(),
-                              selectedItemBuilder:
-                                  (BuildContext context) {
+                                  ButtonStyleData(width: width / 8),
+                              dropdownStyleData:
+                                  DropdownStyleData(maxHeight: height / 3),
+                              menuItemStyleData: const MenuItemStyleData(),
+                              selectedItemBuilder: (BuildContext context) {
                                 return months.map((item) {
                                   return Container(
                                     alignment: Alignment.centerLeft,
@@ -322,8 +477,7 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                       item,
                                       style: TextStyle(
                                         fontFamily: 'Poppins',
-                                        color: selectedMonth ==
-                                            "Select Month"
+                                        color: selectedMonth == "Select Month"
                                             ? clB4B4B4
                                             : cl000000,
                                         fontWeight: FontWeight.w500,
@@ -340,10 +494,9 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                     );
                   },
                 ),
-
-
                 sizedBoxWT5,
-                Selector<ServiceAgreementProvider, Tuple2<String, List<String>>>(
+                Selector<ServiceAgreementProvider,
+                    Tuple2<String, List<String>>>(
                   selector: (context, provider) => Tuple2(
                     provider.selectedWeek ?? 'Select Week',
                     provider.dateRangesdd,
@@ -377,8 +530,10 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                 return DropdownMenuItem(
                                   value: item,
                                   child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         item,
@@ -398,17 +553,20 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                               value: selectedWeek,
                               onChanged: _isLayoutReady
                                   ? (value) {
-                                try {
-                                  servicePro.selectCusWeekDate(value!);
-                                  servicePro.weekClear();
-                                } catch (e) {
-                                  print("Error in week selection: $e");
-                                }
-                              }
+                                      try {
+                                        servicePro.selectCusWeekDate(value!);
+                                        servicePro.weekClear();
+                                      } catch (e) {
+                                        print("Error in week selection: $e");
+                                      }
+                                    }
                                   : null,
-                              buttonStyleData: ButtonStyleData(width: width / 8),
-                              dropdownStyleData: DropdownStyleData(maxHeight: height / 3),
-                              menuItemStyleData: MenuItemStyleData(height: height / 12),
+                              buttonStyleData:
+                                  ButtonStyleData(width: width / 8),
+                              dropdownStyleData:
+                                  DropdownStyleData(maxHeight: height / 3),
+                              menuItemStyleData:
+                                  MenuItemStyleData(height: height / 12),
                               selectedItemBuilder: (BuildContext context) {
                                 return weekList.map((item) {
                                   return Container(
@@ -434,11 +592,13 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                     );
                   },
                 ),
-                const SizedBox(width: 20,),
+                const SizedBox(
+                  width: 20,
+                ),
                 Expanded(
                   flex: 1,
-                  child: Selector<ServiceAgreementProvider,
-                      Tuple2<bool, String>>(
+                  child:
+                      Selector<ServiceAgreementProvider, Tuple2<bool, String>>(
                     selector: (context, provider) => Tuple2(
                       provider.isAgreementFilterBool,
                       provider.tabOptions[provider.selectedTabIndex]['label'],
@@ -453,28 +613,36 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                             child: InkWell(
                               onTap: _isLayoutReady
                                   ? () async {
-                                try {
-                                  // Execute immediately without delay
-                                  print("kjhhhhhhhhhhhhhh selectedLabel=$selectedLabel");
+                                      try {
+                                        // Execute immediately without delay
+                                        print(
+                                            "kjhhhhhhhhhhhhhh selectedLabel=$selectedLabel");
 
-                                  await servicePro.fetchInitalPendingTasks(
-                                      selectedLabel.toUpperCase(),
-                                      widget.fromWhere,
-                                      context);
-                                  await servicePro.fetchCountOfTotalAgreements(selectedLabel.toUpperCase(),widget.fromWhere, context);
-                                } catch (e) {
-                                  print("Error in Apply button: $e");
-                                }
-                              }
+                                        await servicePro
+                                            .fetchInitalPendingTasks(
+                                                selectedLabel.toUpperCase(),
+                                                widget.fromWhere,
+                                                context);
+                                        await servicePro
+                                            .fetchCountOfTotalAgreements(
+                                                selectedLabel.toUpperCase(),
+                                                widget.fromWhere,
+                                                context);
+                                      } catch (e) {
+                                        print("Error in Apply button: $e");
+                                      }
+                                    }
                                   : null,
                               child: Container(
                                 height: 40,
                                 width: 160,
                                 padding:
-                                const EdgeInsets.symmetric(vertical: 10),
+                                    const EdgeInsets.symmetric(vertical: 10),
                                 decoration: BoxDecoration(
                                   // color: isFilterActive ? blue3F9D : clr818181,
-                                  color: servicePro.isAgreementFilterBool?blue3F9D:Colors.grey,
+                                  color: servicePro.isAgreementFilterBool
+                                      ? blue3F9D
+                                      : Colors.grey,
 
                                   borderRadius: BorderRadius.circular(27),
                                 ),
@@ -494,19 +662,19 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                             child: InkWell(
                               onTap: _isLayoutReady
                                   ? () {
-                                try {
-                                  print(
-                                      "jjjjjjjjjjjjjjjjjjjjj selectedLabel $selectedLabel");
-                                  // Execute immediately without delay
-                                  servicePro
-                                      .resetAndFetchPendingTaskProvider(
-                                      selectedLabel,
-                                      widget.fromWhere,
-                                      context);
-                                } catch (e) {
-                                  print("Error in Reset button: $e");
-                                }
-                              }
+                                      try {
+                                        print(
+                                            "jjjjjjjjjjjjjjjjjjjjj selectedLabel $selectedLabel");
+                                        // Execute immediately without delay
+                                        servicePro
+                                            .resetAndFetchPendingTaskProvider(
+                                                selectedLabel,
+                                                widget.fromWhere,
+                                                context);
+                                      } catch (e) {
+                                        print("Error in Reset button: $e");
+                                      }
+                                    }
                                   : null,
                               child: Container(
                                 width: 40,
@@ -528,10 +696,8 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                     },
                   ),
                 ),
-
               ],
             ),
-
             sizedBoxWT5,
             sizedBoxHT8,
             Expanded(
@@ -554,11 +720,16 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
 
   Widget _buildTabContent(String selectedLabel, String fromWhere) {
     switch (selectedLabel) {
+      case "All":
+        return AllServiceAgreementScreen(key: const ValueKey('all'), fromWhere: fromWhere);
       case "New":
-        return NewServiceAgreementScreen(key: const ValueKey('new'), fromWhere: fromWhere);
+        return NewServiceAgreementScreen(
+            key: const ValueKey('new'), fromWhere: fromWhere);
       case "Extra":
-        return ExtraServiceAgreementScreenNew(//ExtraServiceAgreementScreen(
-            key: const ValueKey('extra'), fromWhere: fromWhere);
+        return ExtraServiceAgreementScreenNew(
+            //ExtraServiceAgreementScreen(
+            key: const ValueKey('extra'),
+            fromWhere: fromWhere);
       case "Return":
         return ReturnServiceAgreementScreen(
             key: const ValueKey('return'), fromWhere: fromWhere);
@@ -566,8 +737,10 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
         return LostServiceAgreementScreen(
             key: const ValueKey('lost'), fromWhere: fromWhere);
       case "Cancel":
-        return CancelServiceAgreementScreenNew( //CancelServiceAgreementScreen(
-            key: const ValueKey('cancel'), fromWhere: fromWhere);
+        return CancelServiceAgreementScreenNew(
+            //CancelServiceAgreementScreen(
+            key: const ValueKey('cancel'),
+            fromWhere: fromWhere);
       default:
         return NewServiceAgreementScreen(
             key: const ValueKey('new'), fromWhere: fromWhere);
@@ -621,10 +794,8 @@ class _IconDropDownState extends State<IconDropDown> {
 
     // Data is either cached or already prefetching
     // provider.useCachedOrFetch(selectedLabel, widget.fromWhere, context);
-     provider.fetchInitalPendingTasks(
-        selectedLabel.toUpperCase(),
-        widget.fromWhere,
-        context);
+    provider.fetchInitalPendingTasks(
+        selectedLabel.toUpperCase(), widget.fromWhere, context);
   }
 
   @override
@@ -706,8 +877,6 @@ class _IconDropDownState extends State<IconDropDown> {
     );
   }
 }
-
-
 
 // class IconDropDown extends StatefulWidget {
 //   final String fromWhere;

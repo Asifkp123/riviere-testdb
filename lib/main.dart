@@ -75,6 +75,7 @@ import '../Modules/Customer Care (Web)/Controllers/mapProvider.dart';
 import 'Constants/connectivity_service.dart';
 import 'FORTESTING/ProviderForTest/TestProvider.dart';
 import 'FORTESTING/loopScreen.dart';
+import 'Modules/Admin(web)/controllers/databaseFuctionsController.dart';
 import 'Modules/Admin(web)/views/splashforAdmin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchProvider.dart';
 import 'Modules/Branch Manager (web)/Providers/branch_manager_provider.dart';
@@ -215,7 +216,7 @@ void main() async {
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
     FirebaseFirestore.instance.settings =
-        const Settings(persistenceEnabled: false);
+        const Settings(persistenceEnabled: true);
   }
 
   runApp(MultiProvider(providers: [
@@ -512,6 +513,7 @@ void main() async {
     ChangeNotifierProvider(create: (context) => BranchManagerProvider()),
     ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
     ChangeNotifierProvider(create: (context) => StockClearProvider()),
+    ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
   ], child: const MyApp()));
 }
 
@@ -558,7 +560,7 @@ class _MyAppState extends State<MyApp> {
             //Riviere
 
             // home:SplashScreenForStoreOperator(),
-            home: SplashScreenForStoreManager(),
+            // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
@@ -569,6 +571,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
+
             // home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
@@ -584,7 +587,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
@@ -602,7 +605,7 @@ class _MyAppState extends State<MyApp> {
             // home:PendingTaskCallTypeDescription(),
             // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
-            // home:SplashScreenForServiceT/echnician(),
+            // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
             // home:StockTransferReportPage(),
           );

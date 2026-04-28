@@ -181,12 +181,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
           String apiUrl =
               'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes&contact_numbers=$_mobileNumber';
 
-          final dio = Dio(
-            BaseOptions(
-              connectTimeout: const Duration(seconds: 10),
-              receiveTimeout: const Duration(seconds: 10),
-            ),
-          );
+          final dio = Dio();
           // final response = await dio.get(apiUrl);
           final response = await dio.get(
               "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
@@ -207,8 +202,7 @@ class AuthProviderForStoreManager with ChangeNotifier {
                 backgroundColor: Colors.red,
               ),
             );
-            print(
-                "Failed to send OTP via API status code: ${response.statusCode}");
+            print("Failed to send OTP via API");
           }
         } catch (e) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -575,11 +569,4 @@ class AuthProviderForStoreManager with ChangeNotifier {
   //   }
   //
   // }
-
-  void resetLoadingState() {
-    _isLoading = false;
-    _isOtpSent = false;
-    notifyListeners();
-    print('🔄 [RESET] Auth loading state reset');
-  }
 }

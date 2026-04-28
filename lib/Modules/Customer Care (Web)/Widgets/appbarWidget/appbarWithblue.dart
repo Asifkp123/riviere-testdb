@@ -78,7 +78,6 @@ class appbarWithblue extends StatelessWidget {
                 :
                 SizedBox(height: height / 20,),
 
-
                 Row(
                   children: [
                     InkWell(
@@ -127,7 +126,7 @@ class appbarWithblue extends StatelessWidget {
                                     onTap: () async {
                                       print(' KEMKRNFRJRNF ');
 
-                                    var  customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerPhone,context))!;
+                                    var  customers  = (await carePro.fetchCustomerDetailsNewStructure(customer.customerCode??customer.custId,context))!;
                                       salesExePro.weeklyAverageConsumption(customers.first['CUSTOMER_ID'].toString());
                                       // if (carePro.customers  != null) {
                                       //   String? region = carePro.customers .first['REGION']; // Use first customer's region
@@ -201,7 +200,6 @@ class appbarWithblue extends StatelessWidget {
                                                   region: activityLogPro.selectedCustomerRegion,
                                             customers: customers,
                                             from: "Customer Care",
-
                                           ),
                                           context,
                                         );
@@ -248,18 +246,19 @@ class appbarWithblue extends StatelessWidget {
                                                         fontweight: wt500,
                                                         color: cl000000,
                                                       ),
+
                                                       Text_Widget(
-                                                        text: customer.customerName,
+                                                        text: "${customer.customerName}, ${customer.customerRegion}, ${customer.customerLocation}",
                                                         fontSize: font8,
                                                         fontweight: wt400,
                                                         color: cl000000,
                                                         textOverflow: TextOverflow.ellipsis,
+                                                        maxLine: 1, // ✅ correct param
                                                       ),
                                                     ],
                                                   ),
                                                 ),
-                                              ),
-                                            ],
+                                              )                                            ],
                                           ),
                                           Center(
                                             child: GestureDetector(

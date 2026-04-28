@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesManProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/EnquiryModel.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/customerAddEnquiryScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/customerScreenTabBar.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
@@ -254,6 +255,13 @@ class CustomersScreen extends StatelessWidget {
                                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
                                  salesExPro.fetchEnquiries(userId,"FOLLOW_UP",regionId,route,firstDate,endDate);
                                break;
+                             case 'Cancelled':
+                               salesExPro.clearCalenderVariables();
+                               DateTime day = DateTime.now();
+                               DateTime firstDate = DateTime(day.year, day.month, day.day);
+                               DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                               salesExPro.fetchEnquiries(userId,"SAVED",regionId,route,firstDate,endDate);
+                               break;
                                default:
                                  salesExPro.clearCalenderVariables();
                                break;
@@ -261,9 +269,11 @@ class CustomersScreen extends StatelessWidget {
                            }
                           },
                           CustomerCount: salesExPro.searchAllCustomersList.length,
-                          EnqiriesCount: salesExPro.filterEnquiriesList.length,
-                          SalesCount: salesExPro.filterEnquiriesList.length,
-                          Follow_UpCount: salesExPro.filterEnquiriesList.length+salesExPro.followedUpEnquiriesList.length,);
+                          EnqiriesCount: salesExPro.filterEnquiriesList.where((e) => e.orderStatus != "CANCEL").length,
+                          SalesCount: salesExPro.filterEnquiriesList.where((e) => e.orderStatus != "CANCEL").length,
+                          Follow_UpCount: salesExPro.filterEnquiriesList.where((e) => e.orderStatus != "CANCEL").length +
+                              salesExPro.followedUpEnquiriesList.where((e) => e.orderStatus != "CANCEL").length,
+                          CancelledCount: salesExPro.filterEnquiriesList.where((e) => e.orderStatus == "CANCEL").length,);
                         }
                       ),
                     ),
@@ -312,14 +322,24 @@ class CustomersScreen extends StatelessWidget {
           fromWhere: fromWhere,
         );
       case "Enquiries":
-        return SalesmanEnquiriesList(
-          userId: userId,
-          userName: userName,
-          userPhone: userPhone,
-          region: region,
-          regionId: regionId,
-          fromLogin: fromWhere,
-        );
+          return SalesmanEnquiriesList(
+            userId: userId,
+            userName: userName,
+            userPhone: userPhone,
+            region: region,
+            regionId: regionId,
+            fromLogin: fromWhere,
+          );
+        case "Cancelled":
+          return SalesmanEnquiriesList(
+            userId: userId,
+            userName: userName,
+            userPhone: userPhone,
+            region: region,
+            regionId: regionId,
+            fromLogin: fromWhere,
+            isCancelled: true,
+          );
       case "Sales":
         return SalesmanSalesList(
           userId: userId,

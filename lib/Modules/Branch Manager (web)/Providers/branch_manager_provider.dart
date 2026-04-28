@@ -45,13 +45,18 @@ import 'package:path_provider/path_provider.dart';
 import 'dart:typed_data';
 // import 'package:universal_html/html.dart' as html;
 
-class BranchManagerProvider extends ChangeNotifier{
-  BranchManagerProvider(){
+class BranchManagerProvider extends ChangeNotifier {
+  BranchManagerProvider() {
     fetchRegions();
   }
   final FirebaseFirestore db = FirebaseFirestore.instance;
   final outputFormat = DateFormat('dd-MM-yyyy');
-  List<String> customerCategoriesList = ["Residence Customer", "Watchman", "Corporate Customer", "Shop"];
+  List<String> customerCategoriesList = [
+    "Residence Customer",
+    "Watchman",
+    "Corporate Customer",
+    "Shop"
+  ];
 
   int activityBranchPageSize = 10;
   DocumentSnapshot? activityBranchLastDocument;
@@ -64,7 +69,8 @@ class BranchManagerProvider extends ChangeNotifier{
 
   List<ActivityModel> filterBranchActivityList = [];
 
-  TextEditingController activityBranchSearchController = TextEditingController();
+  TextEditingController activityBranchSearchController =
+      TextEditingController();
 
   int _parseToInt(dynamic value) {
     if (value == null) return 0;
@@ -83,7 +89,6 @@ class BranchManagerProvider extends ChangeNotifier{
   bool isLoadingProducts = false;
   List<CouponModelNew> couponsListNewForPhoneOrder = [];
 
-
   /// fetch on vacation customers
   bool isLoadingVacationCustomers = false;
   int vacationCustomersPageSize = 10;
@@ -91,22 +96,21 @@ class BranchManagerProvider extends ChangeNotifier{
   int vacationCustomersTotalPages = 0;
   int vacationCustomersDocCount = 0;
   bool isUsingAlgolia = false;
-String vacationCustomerRegion="Region";
-String vacationCustomerRoute="Route";
+  String vacationCustomerRegion = "Region";
+  String vacationCustomerRoute = "Route";
   TextEditingController vacationCustomerSearchCt = TextEditingController();
   List<VacationCustomerReportModel> vacationCustomersReportList = [];
   List<VacationCustomerReportModel> filterVacationCustomersReportList = [];
-selectedRegionForVacationCustomer(String region){
-  vacationCustomerRoute='Route';
-  vacationCustomerRegion=region;
-  notifyListeners();
-}
+  selectedRegionForVacationCustomer(String region) {
+    vacationCustomerRoute = 'Route';
+    vacationCustomerRegion = region;
+    notifyListeners();
+  }
 
-selectedRouteForVacationCustomer(String route){
-    vacationCustomerRoute=route;
-  notifyListeners();
-}
-
+  selectedRouteForVacationCustomer(String route) {
+    vacationCustomerRoute = route;
+    notifyListeners();
+  }
 
   static final SearchClient credential = SearchClient(
     appId: 'Z1LKBOALVV',
@@ -183,7 +187,10 @@ selectedRouteForVacationCustomer(String route){
           toDate: toDate,
           page: 0,
         );
-        assignSerialNumbers(results, start: vacationCustomersCurrentPageIndex * vacationCustomersPageSize + 1);
+        assignSerialNumbers(results,
+            start:
+                vacationCustomersCurrentPageIndex * vacationCustomersPageSize +
+                    1);
         _processFetchedDataForCustomers(results);
       }
     } catch (e, st) {
@@ -194,18 +201,23 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-  void  assignSerialNumbers(List<VacationCustomerReportModel> list, {int start = 1}) {
+  void assignSerialNumbers(List<VacationCustomerReportModel> list,
+      {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNo = start + i;
     }
   }
 
-  void _processFetchedDataForCustomers(List<VacationCustomerReportModel> results) {
+  void _processFetchedDataForCustomers(
+      List<VacationCustomerReportModel> results) {
     vacationCustomersReportList = results;
-    filterVacationCustomersReportList = List<VacationCustomerReportModel>.from(results);
+    filterVacationCustomersReportList =
+        List<VacationCustomerReportModel>.from(results);
     notifyListeners();
   }
-  void assignSerialNumbersAgreements(List<ServiceAgreementModel> list, {int start = 1}) {
+
+  void assignSerialNumbersAgreements(List<ServiceAgreementModel> list,
+      {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNumber = start + i;
     }
@@ -226,7 +238,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
   Future<List<VacationCustomerReportModel>> searchAllCustomers({
     String? queryText,
     String? regionQuery,
@@ -244,11 +255,24 @@ selectedRouteForVacationCustomer(String route){
       //  Step 1: Build filters
       final filterableFields = {
         'CUSTOMER_STATUS': 'VACATION',
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route") ? null : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region") ? null : regionQuery,
-        'ADDED_BY_NAME': (salesExecutiveQuery == null || salesExecutiveQuery == "Sales Executive") ? null : salesExecutiveQuery,
-        'CUSTOMER_CATEGORY': (customerTypeQuery == null || customerTypeQuery == "Customer Type") ? null : customerTypeQuery,
-        'DELIVERY_DAY': (serviceDayQuery == null || serviceDayQuery == "Service Day") ? null : serviceDayQuery,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+            ? null
+            : routeNumber,
+        'REGION': (regionQuery == null || regionQuery == "Region")
+            ? null
+            : regionQuery,
+        'ADDED_BY_NAME': (salesExecutiveQuery == null ||
+                salesExecutiveQuery == "Sales Executive")
+            ? null
+            : salesExecutiveQuery,
+        'CUSTOMER_CATEGORY':
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
+        'DELIVERY_DAY':
+            (serviceDayQuery == null || serviceDayQuery == "Service Day")
+                ? null
+                : serviceDayQuery,
         // 'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status") ? null : statusQuery,
         // 'DSR_BOTTLES': (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
       };
@@ -297,27 +321,29 @@ selectedRouteForVacationCustomer(String route){
       vacationCustomersCurrentPageIndex = result['page'] ?? 0;
 
       //  Step 5: Map results safely
-      return hits.map((hit) =>
-          VacationCustomerReportModel.fromMap(Map<String, dynamic>.from(hit as Map))
-      ).toList();
-
+      return hits
+          .map((hit) => VacationCustomerReportModel.fromMap(
+              Map<String, dynamic>.from(hit as Map)))
+          .toList();
     } catch (e, st) {
       print("Algolia search error: $e\n$st");
       return [];
     }
   }
+
   Future<void> fetchVacationCustomersReportAtPage(
-      int pageIndex,{
-        String? queryText,
-        String? regionQuery,
-        String? salesExecutiveQuery,
-        String? customerTypeQuery,
-        String? serviceDayQuery,
-        String? statusQuery,
-        String? routeNumber, String? dsrBottlesQuery,
-        DateTime? fromDate,
-        DateTime? toDate,}
-      ) async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? statusQuery,
+    String? routeNumber,
+    String? dsrBottlesQuery,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= vacationCustomersTotalPages) return;
 
@@ -339,10 +365,12 @@ selectedRouteForVacationCustomer(String route){
         toDate: toDate,
       );
 
-      assignSerialNumbers(results, start: pageIndex * vacationCustomersPageSize + 1,);
+      assignSerialNumbers(
+        results,
+        start: pageIndex * vacationCustomersPageSize + 1,
+      );
       vacationCustomersCurrentPageIndex = pageIndex;
       _processFetchedDataForCustomers(results);
-
     } catch (e) {
       print("Error fetching Algolia page $pageIndex: $e");
     } finally {
@@ -357,7 +385,7 @@ selectedRouteForVacationCustomer(String route){
     try {
       final snapshot = await db.collection('REGIONS').get();
       regionListForRepost = ['Region'];
-      if(snapshot.docs.isNotEmpty){
+      if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           final name = doc.data()['REGION_NAME'] as String?;
           if (name != null && name.isNotEmpty) {
@@ -370,12 +398,16 @@ selectedRouteForVacationCustomer(String route){
       regionListForRepost = ['Region']; // Keep default on error
     }
   }
+
   List<String> routesListForRepost = [];
   void fetchRoutes(String regionName) async {
     try {
-      final snapshot = await db.collection('ROUTES').where("REGION_NAME",isEqualTo:regionName).get();
+      final snapshot = await db
+          .collection('ROUTES')
+          .where("REGION_NAME", isEqualTo: regionName)
+          .get();
       routesListForRepost = [];
-      if(snapshot.docs.isNotEmpty){
+      if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           final name = doc.data()['ROUTE_NO'] as String?;
           if (name != null && name.isNotEmpty) {
@@ -389,9 +421,6 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-
-
-
   Future<void> fetchBranchInitalActivities(String callType) async {
     print("Activity fetch started for call type: $callType");
     activityBranchpages.clear();
@@ -404,13 +433,14 @@ selectedRouteForVacationCustomer(String route){
     String regionID = prefs.getString('regionId').toString();
     notifyListeners();
 
-    print(regionID+' RFMRKFRMF ');
+    print(regionID + ' RFMRKFRMF ');
 
     try {
       // -------------------------------
       // Base Query for Count + Fetch
       // -------------------------------
-      Query baseQuery = db.collection("CUSTOMER_CARE_LOGS")
+      Query baseQuery = db
+          .collection("CUSTOMER_CARE_LOGS")
           .where('REGION_ID', isEqualTo: regionID);
 
       if (callType == "Pending" || callType == "") {
@@ -424,14 +454,16 @@ selectedRouteForVacationCustomer(String route){
       }
 
       // ✅ Apply ROUTE filter
-      if (selectedActivityRoutee != null && selectedActivityRoutee!.isNotEmpty) {
+      if (selectedActivityRoutee != null &&
+          selectedActivityRoutee!.isNotEmpty) {
         baseQuery = baseQuery.where("ROUTE", isEqualTo: selectedActivityRoutee);
         print("Filtering by ROUTE_NUMBER: $selectedActivityRoutee");
       }
 
       // ✅ Apply CATEGORY filter
       if (selectedCategory != null && selectedCategory!.isNotEmpty) {
-        baseQuery = baseQuery.where("CUSTOMER_CATEGORY", isEqualTo: selectedCategory);
+        baseQuery =
+            baseQuery.where("CUSTOMER_CATEGORY", isEqualTo: selectedCategory);
         print("Filtering by CUSTOMER_CATEGORY: $selectedCategory");
       }
 
@@ -447,32 +479,48 @@ selectedRouteForVacationCustomer(String route){
       // -------------------------------
       // Build Fetch Query (with sorting & limit)
       // -------------------------------
-      Query query = baseQuery.orderBy("CREATED_AT", descending: true)
+      Query query = baseQuery
+          .orderBy("CREATED_AT", descending: true)
           .limit(activityBranchPageSize);
 
       // -------------------------------
       // Apply Date Filters
       // -------------------------------
       if (_selectedFromDate != null && _selectedToDate != null) {
-        DateTime startDate = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day, 0, 0, 0);
-        DateTime endDate = DateTime(_selectedToDate!.year, _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59);
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startDate)
+        DateTime startDate = DateTime(_selectedFromDate!.year,
+            _selectedFromDate!.month, _selectedFromDate!.day, 0, 0, 0);
+        DateTime endDate = DateTime(_selectedToDate!.year,
+            _selectedToDate!.month, _selectedToDate!.day, 23, 59, 59);
+        query = query
+            .where("CREATED_AT", isGreaterThanOrEqualTo: startDate)
             .where("CREATED_AT", isLessThanOrEqualTo: endDate);
       } else if (_selectedFromDate != null) {
-        print(_selectedFromDate.toString()+' RKFRKFRFRF ');
-        DateTime startOfDay = DateTime(_selectedFromDate!.year, _selectedFromDate!.month, _selectedFromDate!.day, 0, 0, 0);
+        print(_selectedFromDate.toString() + ' RKFRKFRFRF ');
+        DateTime startOfDay = DateTime(_selectedFromDate!.year,
+            _selectedFromDate!.month, _selectedFromDate!.day, 0, 0, 0);
         DateTime endOfDay = startOfDay.add(const Duration(days: 1));
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
+        query = query
+            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfDay)
             .where("CREATED_AT", isLessThan: endOfDay);
       } else if (_selectedWeekStartDate != null) {
-        DateTime startOfWeek = DateTime(_selectedWeekStartDate!.year, _selectedWeekStartDate!.month, _selectedWeekStartDate!.day, 0, 0, 0);
+        DateTime startOfWeek = DateTime(
+            _selectedWeekStartDate!.year,
+            _selectedWeekStartDate!.month,
+            _selectedWeekStartDate!.day,
+            0,
+            0,
+            0);
         DateTime endOfWeek = startOfWeek.add(const Duration(days: 7));
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startOfWeek)
+        query = query
+            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfWeek)
             .where("CREATED_AT", isLessThan: endOfWeek);
       } else if (_selectedMonthDate != null) {
-        DateTime startOfMonth = DateTime(_selectedMonthDate!.year, _selectedMonthDate!.month, 1, 0, 0, 0);
-        DateTime endOfMonth = DateTime(_selectedMonthDate!.year, _selectedMonthDate!.month + 1, 1);
-        query = query.where("CREATED_AT", isGreaterThanOrEqualTo: startOfMonth)
+        DateTime startOfMonth = DateTime(
+            _selectedMonthDate!.year, _selectedMonthDate!.month, 1, 0, 0, 0);
+        DateTime endOfMonth = DateTime(
+            _selectedMonthDate!.year, _selectedMonthDate!.month + 1, 1);
+        query = query
+            .where("CREATED_AT", isGreaterThanOrEqualTo: startOfMonth)
             .where("CREATED_AT", isLessThan: endOfMonth);
       }
 
@@ -525,7 +573,7 @@ selectedRouteForVacationCustomer(String route){
     for (int i = 0; i < docs.length; i++) {
       try {
         var doc = docs[i];
-        print(doc.id+' FOKMRFKMRFR ');
+        print(doc.id + ' FOKMRFKMRFR ');
         Map<String, dynamic> map = doc.data() as Map<String, dynamic>;
 
         ///shib commented dont delete
@@ -561,7 +609,7 @@ selectedRouteForVacationCustomer(String route){
             formattedTime = DateFormat('hh:mm a').format(parsedTime);
           } catch (e) {
             formattedTime =
-            map["TIME"]; // Fallback to raw value if parsing fails
+                map["TIME"]; // Fallback to raw value if parsing fails
           }
         }
         String formattedDate = "-";
@@ -590,7 +638,7 @@ selectedRouteForVacationCustomer(String route){
                   DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               formattedVacationFromDate =
-              map["VACATION_FROM"]; // Fallback if parsing fails
+                  map["VACATION_FROM"]; // Fallback if parsing fails
             }
           }
         }
@@ -602,12 +650,12 @@ selectedRouteForVacationCustomer(String route){
           } else if (map["VACATION_NEXT_DELIVERY_DATE"] is String) {
             try {
               DateTime parsedDate =
-              DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
+                  DateTime.parse(map["VACATION_NEXT_DELIVERY_DATE"]);
               formattedNextDeliveryDate =
                   DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               formattedNextDeliveryDate = map[
-              "VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
+                  "VACATION_NEXT_DELIVERY_DATE"]; // Fallback if parsing fails
             }
           }
         }
@@ -626,7 +674,7 @@ selectedRouteForVacationCustomer(String route){
                   DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               formattedVacationToDate =
-              map["VACATION_TO"]; // Fallback if parsing fails
+                  map["VACATION_TO"]; // Fallback if parsing fails
             }
           }
         }
@@ -712,7 +760,7 @@ selectedRouteForVacationCustomer(String route){
 
         // Handle CREATED_AT as DateTime
         DateTime createdAtDateTime =
-        DateTime.now(); // Default to current time if null
+            DateTime.now(); // Default to current time if null
         if (map["CREATED_AT"] != null && map["CREATED_AT"] is Timestamp) {
           createdAtDateTime = (map["CREATED_AT"] as Timestamp).toDate();
         }
@@ -739,7 +787,7 @@ selectedRouteForVacationCustomer(String route){
         else if (map.containsKey("PRODUCTS") && map["PRODUCTS"] is Map) {
           try {
             Map<String, dynamic> products =
-            Map<String, dynamic>.from(map["PRODUCTS"]);
+                Map<String, dynamic>.from(map["PRODUCTS"]);
 
             // Look for products with "five" and "gallon" or "5" and "gallon" in the name/key
             products.forEach((key, value) {
@@ -752,7 +800,7 @@ selectedRouteForVacationCustomer(String route){
 
               // Check both key and name for five gallon
               bool isFiveGallon = (productKey.contains("five") &&
-                  productKey.contains("gallon")) ||
+                      productKey.contains("gallon")) ||
                   (productKey.contains("5") && productKey.contains("gallon")) ||
                   (productName.contains("five") &&
                       productName.contains("gallon")) ||
@@ -836,7 +884,7 @@ selectedRouteForVacationCustomer(String route){
         List<SelectedProduct> selectedProductsForCC = [];
         if (map["PRODUCTS"] != null && map["PRODUCTS"] is Map) {
           Map<String, dynamic> productsMap =
-          Map<String, dynamic>.from(map["PRODUCTS"]);
+              Map<String, dynamic>.from(map["PRODUCTS"]);
           productsMap.forEach((productId, productData) {
             if (productData is Map) {
               try {
@@ -927,16 +975,19 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
+        String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
+        String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
+
         String addedByRegion = map["ADDED_BY_REGION"]?.toString() ?? "-";
         String addedByRoute =
-        (map["ADDED_BY_ROUTE"]?.toString().isEmpty ?? true)
-            ? (map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-")
-            : (map["ADDED_BY_ROUTE"]?.toString() ?? "-");
+            (map["ADDED_BY_ROUTE"]?.toString().isEmpty ?? true)
+                ? (map["ADDED_BY_ROUTE_NUMBER"]?.toString() ?? "-")
+                : (map["ADDED_BY_ROUTE"]?.toString() ?? "-");
 
         String addedByCustomerType =
-        (map["ADDED_BY_CUSTOMER_TYPE"]?.toString().isEmpty ?? true)
-            ? (map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-")
-            : (map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-");
+            (map["ADDED_BY_CUSTOMER_TYPE"]?.toString().isEmpty ?? true)
+                ? (map["ADDED_BY_CUSTOMER_CATEGORY"]?.toString() ?? "-")
+                : (map["ADDED_BY_CUSTOMER_TYPE"]?.toString() ?? "-");
 
         String addedByCustomerName =
             map["ADDED_BY_CUSTOMER_NAME"]?.toString() ?? "-";
@@ -974,7 +1025,7 @@ selectedRouteForVacationCustomer(String route){
           } else if (map["PHONE_ORDER_SCHEDULED_DATE"] is String) {
             try {
               DateTime parsedDate =
-              DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
+                  DateTime.parse(map["PHONE_ORDER_SCHEDULED_DATE"]);
               rescheduledDate = DateFormat('dd-MM-yyyy').format(parsedDate);
             } catch (e) {
               rescheduledDate = map["PHONE_ORDER_SCHEDULED_DATE"];
@@ -1001,7 +1052,7 @@ selectedRouteForVacationCustomer(String route){
         if (map["PRODUCT_RETURN_DATA"] != null &&
             map["PRODUCT_RETURN_DATA"] is Map) {
           productReturnData =
-          Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
+              Map<String, dynamic>.from(map["PRODUCT_RETURN_DATA"]);
           // Ensure nested structure is preserved
           if (productReturnData['fiveGallonBottle'] != null &&
               productReturnData['fiveGallonBottle'] is Map) {
@@ -1011,7 +1062,7 @@ selectedRouteForVacationCustomer(String route){
           if (productReturnData['products'] != null &&
               productReturnData['products'] is Map) {
             productReturnData['products'] =
-            Map<String, dynamic>.from(productReturnData['products']);
+                Map<String, dynamic>.from(productReturnData['products']);
           }
         }
 
@@ -1037,7 +1088,7 @@ selectedRouteForVacationCustomer(String route){
             }
           }
         }
-        print(map["CUSTOMER_ID"].toString()+' KMFRFMRFNRF ');
+        print(map["CUSTOMER_ID"].toString() + ' KMFRFMRFNRF ');
         // Add to activity list
         activityBranchList.add(ActivityModel(
           startSerialNumber + i,
@@ -1145,41 +1196,34 @@ selectedRouteForVacationCustomer(String route){
           map['CALL_TYPE_STATUS'] ?? "PENDING",
           transactionBytes,
           returnDate,
-          map["remark"]?.toString() ??"-",
-          map["SELECTED_CHANNEL"]?.toString() ??"-",
-          map["ORDERED_PRODUCTS"] ??[],
-          map["BUILDING_NUMBER"]?.toString() ??"-",
-               map["BUILDING_LOCATION"]?.toString() ??"-",
+          map["remark"]?.toString() ?? "-",
+          map["SELECTED_CHANNEL"]?.toString() ?? "-",
+          map["ORDERED_PRODUCTS"] ?? [],
+          map["BUILDING_NUMBER"]?.toString() ?? "-",
+          map["BUILDING_LOCATION"]?.toString() ?? "-",
 
-          map["EMAIL_ID"]?.toString() ??"-",
-          map["CUSTOMER_PRICE"] ??0,
+          map["EMAIL_ID"]?.toString() ?? "-",
+          map["CUSTOMER_PRICE"] ?? 0,
           map["DND_STATUS"]?.toString() ?? "-",
           map["CURRENT_SUPPLIER"]?.toString() ?? "-",
-          map["ADDED_BY_DSR"] ??0,
-          map["NEW_CONNECTION_ADDED_BY"]?.toString() ??"-",
-          map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ??"-",
-          map["ADDED_BY_FLOOR_NUMBER"]?.toString() ??"-",
-          map["ADDED_BY_ROOM_NUMBER"]?.toString() ??"-",
-          map["ADDED_BY_SERVICE_DAY"]?.toList() ??[],
-          map["WEEKLY_CONSUMPTION"]?.toString() ??"-",
-          map["ADDED_BY_BUILDING_LOCATION"]?.toString() ??"-",
-          map["ADDED_ADMIN_TYPE"]?.toString() ??"-",
-          map["CREDIT_LIMIT"]?.toString() ??"-",
-          map["PAYMENT_TERM"]?.toString() ??"-",
-          map["PAYMENT_MODE"]?.toString() ??"-",
-          map["CREDIT_CUSTOMER"]?.toString() ??"-",
-
-
-
-
-
-
-
-
-
-
-
-
+          map["ADDED_BY_DSR"] ?? 0,
+          map["NEW_CONNECTION_ADDED_BY"]?.toString() ?? "-",
+          map["ADDED_BY_CUSTOMER_PHONE"]?.toString() ?? "-",
+          map["ADDED_BY_FLOOR_NUMBER"]?.toString() ?? "-",
+          map["ADDED_BY_ROOM_NUMBER"]?.toString() ?? "-",
+          map["ADDED_BY_SERVICE_DAY"]?.toList() ?? [],
+          map["WEEKLY_CONSUMPTION"]?.toString() ?? "-",
+          map["ADDED_BY_BUILDING_LOCATION"]?.toString() ?? "-",
+          map["ADDED_ADMIN_TYPE"]?.toString() ?? "-",
+          map["CREDIT_LIMIT"]?.toString() ?? "-",
+          map["PAYMENT_TERM"]?.toString() ?? "-",
+          map["PAYMENT_MODE"]?.toString() ?? "-",
+          map["CREDIT_CUSTOMER"]?.toString() ?? "-",
+          completedBy,
+          completedById,
+          map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
+          map["DELIVERY_TIME"]?.toString() ?? "-",
+          map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -1192,7 +1236,7 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-  bool isFetching=false;
+  bool isFetching = false;
   void fetchPreviousActivity() {
     print("Previous activity");
 
@@ -1210,10 +1254,12 @@ selectedRouteForVacationCustomer(String route){
     if (activityBranchpages.isNotEmpty &&
         activityBranchCurrentPageIndex - 1 < activityBranchpages.length) {
       // Update last document to the last document of the previous page
-      activityBranchLastDocument = activityBranchpages[activityBranchCurrentPageIndex - 1].last;
+      activityBranchLastDocument =
+          activityBranchpages[activityBranchCurrentPageIndex - 1].last;
 
       // Process the documents for this page, replacing existing data
-      processFetchedActivities(activityBranchpages[activityBranchCurrentPageIndex - 1]);
+      processFetchedActivities(
+          activityBranchpages[activityBranchCurrentPageIndex - 1]);
     }
 
     notifyListeners();
@@ -1236,7 +1282,7 @@ selectedRouteForVacationCustomer(String route){
     }
     SharedPreferences prefs = await SharedPreferences.getInstance();
 
-    String regionID= prefs.getString('regionId').toString();
+    String regionID = prefs.getString('regionId').toString();
     isLoadingBranchFetchActivity = true;
     notifyListeners();
 
@@ -1244,7 +1290,7 @@ selectedRouteForVacationCustomer(String route){
       // Use startAfterDocument to ensure we get the next set of documents
       dynamic query = db
           .collection("CUSTOMER_CARE_LOGS")
-          .where('REGION_ID',isEqualTo: regionID)
+          .where('REGION_ID', isEqualTo: regionID)
           .where("CALL_TYPE", isEqualTo: callType)
           .orderBy("CREATED_AT", descending: true)
           .startAfterDocument(activityBranchLastDocument!)
@@ -1286,11 +1332,13 @@ selectedRouteForVacationCustomer(String route){
   Future<void> fetchActivityAtPage(int pageIndex, String callType) async {
     if (pageIndex < 0 ||
         pageIndex >= (activityBranchDocCount / activityBranchPageSize).ceil()) {
-      print("Invalid pageIndex: $pageIndex, max pages: ${(activityBranchDocCount / activityBranchPageSize).ceil()}");
+      print(
+          "Invalid pageIndex: $pageIndex, max pages: ${(activityBranchDocCount / activityBranchPageSize).ceil()}");
       return;
     }
 
-    print("Fetching page: $pageIndex, PageSize: $activityBranchPageSize, CallType: $callType");
+    print(
+        "Fetching page: $pageIndex, PageSize: $activityBranchPageSize, CallType: $callType");
 
     // Check if the page is already cached and has data
     if (pageIndex < activityBranchpages.length &&
@@ -1328,7 +1376,8 @@ selectedRouteForVacationCustomer(String route){
         activityBranchCurrentPageIndex = pageIndex;
         processFetchedActivities(activityBranchpages[pageIndex]);
       } else {
-        print("Failed to fetch page $pageIndex: Not added to activityBranchpages");
+        print(
+            "Failed to fetch page $pageIndex: Not added to activityBranchpages");
       }
     } catch (e) {
       print("Error fetching page $pageIndex: $e");
@@ -1342,29 +1391,37 @@ selectedRouteForVacationCustomer(String route){
   DateTime? toDate;
   ValueNotifier<String?> selectedActivityRegion = ValueNotifier<String?>(null);
   ValueNotifier<String?> selectedActivityRoute = ValueNotifier<String?>(null);
-  ValueNotifier<String?> selectedActivityCategory = ValueNotifier<String?>(null);
+  ValueNotifier<String?> selectedActivityCategory =
+      ValueNotifier<String?>(null);
 
   Future<void> fetchSpecificActivityPage(int pageIndex, String callType) async {
     try {
-      print("Fetching specific activity page: $pageIndex for callType: $callType");
+      print(
+          "Fetching specific activity page: $pageIndex for callType: $callType");
       SharedPreferences prefs = await SharedPreferences.getInstance();
 
-      String regionID= prefs.getString('regionId').toString();
+      String regionID = prefs.getString('regionId').toString();
       // Build the base query with filters
-      firestore.Query<Map<String, dynamic>> query = db.collection("CUSTOMER_CARE_LOGS").where('REGION_ID',isEqualTo: regionID);
+      firestore.Query<Map<String, dynamic>> query = db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('REGION_ID', isEqualTo: regionID);
 
       // Apply call type filter
       if (callType == "Pending") {
         // No additional filter for pending
       } else if (callType == "MARK VACATION") {
         query = query
-            .where('REGION_ID',isEqualTo: regionID)
+            .where('REGION_ID', isEqualTo: regionID)
             .where("CALL_TYPE", isEqualTo: "MARK VACATION")
             .where("VACATION_STATUS", isEqualTo: "ON_VACATION");
       } else if (callType == "PRODUCT RETURN") {
-        query = query.where("CALL_TYPE", isEqualTo: "PRODUCT RETURN").where('REGION_ID',isEqualTo: regionID);
+        query = query
+            .where("CALL_TYPE", isEqualTo: "PRODUCT RETURN")
+            .where('REGION_ID', isEqualTo: regionID);
       } else {
-        query = query.where("CALL_TYPE", isEqualTo: callType).where('REGION_ID',isEqualTo: regionID);
+        query = query
+            .where("CALL_TYPE", isEqualTo: callType)
+            .where('REGION_ID', isEqualTo: regionID);
       }
 
       // Apply search filter
@@ -1379,7 +1436,7 @@ selectedRouteForVacationCustomer(String route){
       }
       if (toDate != null) {
         DateTime endOfDay =
-        DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
+            DateTime(toDate!.year, toDate!.month, toDate!.day, 23, 59, 59);
         query = query.where("CREATED_AT", isLessThanOrEqualTo: endOfDay);
       }
 
@@ -1449,9 +1506,11 @@ selectedRouteForVacationCustomer(String route){
     totalTicketsRaisedBranchWise = 0;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID= prefs.getString('regionId').toString();
+    String regionID = prefs.getString('regionId').toString();
 
-    final collection = FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS").where('REGION_ID',isEqualTo: regionID);
+    final collection = FirebaseFirestore.instance
+        .collection("CUSTOMER_CARE_LOGS")
+        .where('REGION_ID', isEqualTo: regionID);
 
     // ✅ Prepare queries
     final completedCountFuture = collection
@@ -1462,14 +1521,12 @@ selectedRouteForVacationCustomer(String route){
 
     final pendingCountFuture = collection
         .where("CALL_TYPE", isEqualTo: 'TICKET')
-          .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
+        .where("COMPLAINT_STATUS", isEqualTo: 'PENDING')
         .count()
         .get();
 
-    final totalCountFuture = collection
-        .where("CALL_TYPE", isEqualTo: 'TICKET')
-        .count()
-        .get();
+    final totalCountFuture =
+        collection.where("CALL_TYPE", isEqualTo: 'TICKET').count().get();
 
     // ✅ Execute in parallel
     final results = await Future.wait([
@@ -1479,16 +1536,14 @@ selectedRouteForVacationCustomer(String route){
     ]);
 
     // ✅ Assign values safely
-    totalTicketsRaisedBranchWise  = results[0].count ?? 0;
-    ticketRaisedBranchPendingCount  = results[1].count ?? 0;
+    totalTicketsRaisedBranchWise = results[0].count ?? 0;
+    ticketRaisedBranchPendingCount = results[1].count ?? 0;
     ticketRaisedBranchResolvedCount = results[2].count ?? 0;
-
 
     notifyListeners();
   }
 
-
-  void excelForBranchTickets(List<ActivityModel> payedList,String from) async {
+  void excelForBranchTickets(List<ActivityModel> payedList, String from) async {
     notifyListeners();
     print('jjJJJnFJRNF jrf');
     final xlsio.Workbook workbook = xlsio.Workbook();
@@ -1513,8 +1568,6 @@ selectedRouteForVacationCustomer(String route){
       'Assigned to',
       'Date',
       'Time'
-
-
     ];
     const int firstRow = 1;
 
@@ -1529,13 +1582,13 @@ selectedRouteForVacationCustomer(String route){
 
       i++;
       final List<Object> list = [
-      element.sl,
+        element.sl,
         element.agentName,
         element.customerRegion,
         element.customerRoute,
         element.customerName,
         element.customerId,
-        "${element.customerPhoneNumber[0]?? '-'}",
+        "${element.customerPhoneNumber[0] ?? '-'}",
         element.deliveryDay,
         element.dsrBottles,
         element.fiveGallon,
@@ -1583,12 +1636,13 @@ selectedRouteForVacationCustomer(String route){
       /// comment end
     }
   }
-  void generateTicketExcel(List<ActivityModel> ticketsList,String from){
-    excelForBranchTickets(ticketsList,from);
+
+  void generateTicketExcel(List<ActivityModel> ticketsList, String from) {
+    excelForBranchTickets(ticketsList, from);
   }
 
   void searchBranchActivities(String query) {
-    print(query+' RL FRMF ');
+    print(query + ' RL FRMF ');
     if (query.isEmpty) {
       // If search box is empty, reset to full list
       filterBranchActivityList = List.from(activityBranchList);
@@ -1597,7 +1651,8 @@ selectedRouteForVacationCustomer(String route){
 
       filterBranchActivityList = activityBranchList.where((activity) {
         // Convert phone list to string for searching
-        final phoneNumbers = activity.customerPhoneNumber.join(",").toLowerCase();
+        final phoneNumbers =
+            activity.customerPhoneNumber.join(",").toLowerCase();
 
         return activity.customerName.toLowerCase().contains(query) ||
             activity.customerMainPhoneNumber.toLowerCase().contains(query) ||
@@ -1629,12 +1684,11 @@ selectedRouteForVacationCustomer(String route){
     phoneOrdersBranchRecheduledCount = 0;
     totalBranchPhoneOrders = 0;
 
-
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String regionID= prefs.getString('regionId').toString();
+    String regionID = prefs.getString('regionId').toString();
 
     final collection =
-    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
+        FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS");
 
     final results = await Future.wait([
       collection
@@ -1676,32 +1730,31 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
   DateTime? _selectedFromDate;
   DateTime? _selectedToDate;
   DateTime? _selectedWeekStartDate;
   DateTime? _selectedMonthDate;
 
-  String fromDateTextView='From Date';
-  String toDateTextView='To Date';
-  String selectedMonth='Select Month';
-  String selectedWeek='Select Week';
+  String fromDateTextView = 'From Date';
+  String toDateTextView = 'To Date';
+  String selectedMonth = 'Select Month';
+  String selectedWeek = 'Select Week';
 
-  void clearDate(String classType){
-    selectedActivityCategory.value=null;
-    selectedCategory=null;
-    selectedActivityRoutee=null;
-    selectedActivityRoute.value=null;
-    selectedMonth='Select Month';
-    selectedWeek='Select Week';
-    _selectedWeekStartDate=null;
-    _selectedMonthDate=null;
-    _selectedFromDate=null;
-    _selectedToDate=null;
-    fromDateTextView='From Date';
-    toDateTextView='To Date';
+  void clearDate(String classType) {
+    selectedActivityCategory.value = null;
+    selectedCategory = null;
+    selectedActivityRoutee = null;
+    selectedActivityRoute.value = null;
+    selectedMonth = 'Select Month';
+    selectedWeek = 'Select Week';
+    _selectedWeekStartDate = null;
+    _selectedMonthDate = null;
+    _selectedFromDate = null;
+    _selectedToDate = null;
+    fromDateTextView = 'From Date';
+    toDateTextView = 'To Date';
 
-    switch (classType){
+    switch (classType) {
       case 'TICKET':
         fetchAllActivitiesTicketRaisedCount();
         fetchBranchInitalActivities(classType);
@@ -1709,19 +1762,18 @@ selectedRouteForVacationCustomer(String route){
       case 'PHONEORDER':
         fetchAllActivitiesPhoneOrderCount();
         fetchBranchInitalActivities('PHONEORDER');
-
     }
 
     notifyListeners();
   }
 
-  void clearRouteFilter(String from){
-    if(from=='Category'){
-      selectedActivityRoute.value=null;
-      selectedActivityRoutee=null;
-    }else{
-      selectedActivityCategory.value=null;
-      selectedCategory=null;
+  void clearRouteFilter(String from) {
+    if (from == 'Category') {
+      selectedActivityRoute.value = null;
+      selectedActivityRoutee = null;
+    } else {
+      selectedActivityCategory.value = null;
+      selectedCategory = null;
     }
     notifyListeners();
   }
@@ -1736,11 +1788,11 @@ selectedRouteForVacationCustomer(String route){
 
     if (pickedDate != null) {
       _selectedFromDate = pickedDate;
-      fromDateTextView=outputFormat.format(_selectedFromDate!).toString();
-      toDateTextView='To Date';
-      _selectedToDate=null;
-      selectedMonth='Select Month';
-      _selectedMonthDate=null;
+      fromDateTextView = outputFormat.format(_selectedFromDate!).toString();
+      toDateTextView = 'To Date';
+      _selectedToDate = null;
+      selectedMonth = 'Select Month';
+      _selectedMonthDate = null;
       notifyListeners();
 
       // 👇 trigger fetch with new date filter
@@ -1759,11 +1811,11 @@ selectedRouteForVacationCustomer(String route){
 
     if (pickedDate != null) {
       _selectedToDate = pickedDate;
-      toDateTextView=outputFormat.format(_selectedToDate!).toString();
-      _selectedWeekStartDate=null;
-      _selectedMonthDate=null;
-      selectedMonth='Select Month';
-      selectedWeek='Select Week';
+      toDateTextView = outputFormat.format(_selectedToDate!).toString();
+      _selectedWeekStartDate = null;
+      _selectedMonthDate = null;
+      selectedMonth = 'Select Month';
+      selectedWeek = 'Select Week';
       notifyListeners();
 
       // 👇 trigger fetch with the new filter
@@ -1783,13 +1835,12 @@ selectedRouteForVacationCustomer(String route){
     if (pickedDate != null) {
       // Calculate the start of the week (Monday of that week)
       DateTime startOfWeek =
-      pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
 
-
-      _selectedMonthDate=null;
-      selectedMonth='Select Month';
+      _selectedMonthDate = null;
+      selectedMonth = 'Select Month';
       _selectedWeekStartDate = startOfWeek;
-      selectedWeek=getWeekWithMonthYear(_selectedWeekStartDate!);
+      selectedWeek = getWeekWithMonthYear(_selectedWeekStartDate!);
       notifyListeners();
 
       // 👇 trigger fetch with the new filter
@@ -1807,16 +1858,17 @@ selectedRouteForVacationCustomer(String route){
     );
 
     if (pickedDate != null) {
-      selectedWeek='Select Week';
-      _selectedWeekStartDate=null;
+      selectedWeek = 'Select Week';
+      _selectedWeekStartDate = null;
       _selectedMonthDate = pickedDate;
-      selectedMonth= DateFormat('MMM').format(_selectedMonthDate!);
+      selectedMonth = DateFormat('MMM').format(_selectedMonthDate!);
       notifyListeners();
 
       // 👇 trigger fetch with the new filter
       await fetchBranchInitalActivities(callType);
     }
   }
+
   String getWeekWithMonthYear(DateTime date) {
     // Find the first day of the week (Monday)
     DateTime startOfWeek = date.subtract(Duration(days: date.weekday - 1));
@@ -1860,8 +1912,6 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-
-
   ///activities location shifted counts
   int locationShiftedBranchVerifiedCount = 0;
   int locationShiftedBranchPendingCount = 0;
@@ -1874,7 +1924,7 @@ selectedRouteForVacationCustomer(String route){
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId').toString();
 
-    print(regionID+' KFMKMFRKFRF ');
+    print(regionID + ' KFMKMFRKFRF ');
     final collection = FirebaseFirestore.instance
         .collection("CUSTOMER_CARE_LOGS")
         .where('REGION_ID', isEqualTo: regionID);
@@ -1895,10 +1945,7 @@ selectedRouteForVacationCustomer(String route){
           .get(),
 
       // ✅ Total (All SHIFT_LOCATION regardless of status)
-      collection
-          .where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION')
-          .count()
-          .get(),
+      collection.where("CALL_TYPE", isEqualTo: 'SHIFT_LOCATION').count().get(),
     ]);
 
     // ✅ Assign safely (avoid nulls)
@@ -1908,7 +1955,6 @@ selectedRouteForVacationCustomer(String route){
 
     notifyListeners();
   }
-
 
   ///Branch activities new customer counts
   int newCustomerBranchActiveCount = 0;
@@ -1922,8 +1968,8 @@ selectedRouteForVacationCustomer(String route){
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionID = prefs.getString('regionId').toString();
 
-    final collection =
-    FirebaseFirestore.instance.collection("CUSTOMER_CARE_LOGS")
+    final collection = FirebaseFirestore.instance
+        .collection("CUSTOMER_CARE_LOGS")
         .where('REGION_ID', isEqualTo: regionID);
 
     final results = await Future.wait([
@@ -1937,9 +1983,7 @@ selectedRouteForVacationCustomer(String route){
           .where("CUSTOMER_STATUS", isEqualTo: 'PENDING')
           .count()
           .get(),
-      collection
-          .where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER').count()
-          .get(),
+      collection.where("CALL_TYPE", isEqualTo: 'NEW CUSTOMER').count().get(),
     ]);
 
     newCustomerBranchActiveCount = results[0].count ?? 0;
@@ -1949,10 +1993,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
-
-
-
   /// fetch settlement report.......
 
   void resetAndFetchPendingTaskProvider() {
@@ -1960,11 +2000,12 @@ selectedRouteForVacationCustomer(String route){
 
     resetPendingFilters();
     fetchRegionsForSettlement();
-    fetchSettlements(isRefresh: true,);
+    fetchSettlements(
+      isRefresh: true,
+    );
     // fetchTotalDocCount();
     // setSelectedRouteNo("Select Route");
   }
-
 
   /// region filtter ....
 
@@ -1976,9 +2017,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
-
-
   Future<void> fetchRegionsForSettlement() async {
     try {
       isRegionsLoading = true;
@@ -1986,7 +2024,8 @@ selectedRouteForVacationCustomer(String route){
 
       QuerySnapshot snapshot = await db.collection('REGIONS').get();
       regionsListForFM = snapshot.docs
-          .map((doc) => RegionModelForFc.fromMap(doc.data() as Map<String, dynamic>))
+          .map((doc) =>
+              RegionModelForFc.fromMap(doc.data() as Map<String, dynamic>))
           .toList();
 
       isRegionsLoading = false;
@@ -2001,7 +2040,6 @@ selectedRouteForVacationCustomer(String route){
   final TextEditingController searchController = TextEditingController();
 
   void resetPendingFilters() {
-
     _searchQuery = '';
     _filterDate = null;
     _filterCashier = null;
@@ -2009,18 +2047,19 @@ selectedRouteForVacationCustomer(String route){
     _hasMoreData = true;
     _currentPageIndex = 1;
     searchController.clear();
-    startSettlementDate=null;
-    endSettlementDate=null;
+    startSettlementDate = null;
+    endSettlementDate = null;
     _settlements.clear();
     _settlementPages.clear();
-    selectedRouteNo =null;
+    selectedRouteNo = null;
     filterSettlementReportList.clear();
     settlementReportList.clear();
-     settlementFromDate = '';
-     settlementToDate = '';
+    settlementFromDate = '';
+    settlementToDate = '';
     notifyListeners();
   }
-  String? selectedRouteNo ;
+
+  String? selectedRouteNo;
   List<Map<String, dynamic>> _routes = [];
   List<Map<String, dynamic>> get routes => _routes;
 
@@ -2062,19 +2101,28 @@ selectedRouteForVacationCustomer(String route){
 
     notifyListeners();
   }
+
   void _processFetchedSettlements(List<DocumentSnapshot> docs) {
     _settlements.clear();
     _settlements.addAll(docs.map((doc) {
-      return CashierSettlement.fromMap(doc.data() as Map<String, dynamic>, doc.id);
+      return CashierSettlement.fromMap(
+          doc.data() as Map<String, dynamic>, doc.id);
     }).toList());
   }
-  Future<void> fetchSettlementsOld({bool isRefresh = false, int? pageNumber,String? from, String? regionId,}) async {
+
+  Future<void> fetchSettlementsOld({
+    bool isRefresh = false,
+    int? pageNumber,
+    String? from,
+    String? regionId,
+  }) async {
     // if (_isLoading && !isRefresh) return;
     if (_isLoading) {
       print("Already loading, skipping...");
       return;
     }
-    print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
+    print(
+        "Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
     _isLoading = true;
     notifyListeners();
@@ -2112,8 +2160,7 @@ selectedRouteForVacationCustomer(String route){
       if (from == "head") {
         SharedPreferences prefs = await SharedPreferences.getInstance();
         userRegionId = prefs.getString('staffRegionId');
-      }
-      else {
+      } else {
         SharedPreferences prefs = await SharedPreferences.getInstance();
         userRegionId = prefs.getString('regionId');
       }
@@ -2124,7 +2171,7 @@ selectedRouteForVacationCustomer(String route){
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
-      if (selectedRouteNo != null && selectedRouteNo!="Select Route") {
+      if (selectedRouteNo != null && selectedRouteNo != "Select Route") {
         query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
       }
 
@@ -2202,9 +2249,16 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
-  Future<void> fetchSettlements({bool isRefresh = false, int? pageNumber,  String from="", String? regionId,}) async {
+
+  Future<void> fetchSettlements({
+    bool isRefresh = false,
+    int? pageNumber,
+    String from = "",
+    String? regionId,
+  }) async {
     if (isLoading) return;
-    print("Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
+    print(
+        "Fetching settlements, isRefresh: $isRefresh, pageNumber: $pageNumber");
 
     isLoading = true;
     notifyListeners();
@@ -2261,10 +2315,10 @@ selectedRouteForVacationCustomer(String route){
         query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
       }
 
-
       // ✅ FILTER CHECKS
       bool hasSearchQuery = _searchQuery.trim().isNotEmpty;
-      bool hasDateFilter = startSettlementDate != null && endSettlementDate != null;
+      bool hasDateFilter =
+          startSettlementDate != null && endSettlementDate != null;
 
 // ✅ SEARCH (TOP PRIORITY)
       if (hasSearchQuery) {
@@ -2273,7 +2327,7 @@ selectedRouteForVacationCustomer(String route){
         String searchQuery = _searchQuery.trim();
         print("Search Query1 Working........");
         if (searchQuery.isNotEmpty) {
-          searchQuery =_searchQuery;
+          searchQuery = _searchQuery;
           // searchQuery[0].toUpperCase() + searchQuery.substring(1);
           print("Search Query $searchQuery Working........");
         }
@@ -2283,7 +2337,7 @@ selectedRouteForVacationCustomer(String route){
             .where('CASHIER', isGreaterThanOrEqualTo: searchQuery)
             .where('CASHIER', isLessThanOrEqualTo: '$searchQuery\uf8ff');
         print("Search Query ${query.snapshots().length} Working........");
-      }// ✅ DATE FILTER
+      } // ✅ DATE FILTER
       else if (hasDateFilter) {
         print("Date Search Working........");
 
@@ -2297,36 +2351,39 @@ selectedRouteForVacationCustomer(String route){
           endSettlementDate!.year,
           endSettlementDate!.month,
           endSettlementDate!.day,
-          23, 59, 59, 999,
+          23,
+          59,
+          59,
+          999,
         );
 
         query = query
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-            .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+            .where('ADDED_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+            .where('ADDED_DATE',
+                isLessThanOrEqualTo: Timestamp.fromDate(endDate));
       }
 
-
-
 // ✅ DEFAULT
-      if(!hasSearchQuery) {
+      if (!hasSearchQuery) {
         print("DEfault worked");
         query = query.orderBy('ADDED_DATE', descending: true);
-        if(isRefresh) {
+        if (isRefresh) {
           AggregateQuerySnapshot snapshotCount = await query.count().get();
           _totalDocs = snapshotCount.count ?? 0;
         }
-      }else{
-        if(isRefresh) {
+      } else {
+        if (isRefresh) {
           _totalDocs = 0;
         }
       }
 
-
-      if(!hasSearchQuery) {
+      if (!hasSearchQuery) {
         // 8. Pagination
         query = query.limit(_pageSize);
       }
-      if (_lastDocument != null && (pageNumber == null || pageNumber > _settlementPages.length)) {
+      if (_lastDocument != null &&
+          (pageNumber == null || pageNumber > _settlementPages.length)) {
         query = query.startAfterDocument(_lastDocument!);
       }
 
@@ -2349,7 +2406,6 @@ selectedRouteForVacationCustomer(String route){
         _hasMoreData = snapshot.docs.length == _pageSize &&
             _currentPageIndex < (totalDocs / pageSize).ceil();
 
-
         print("Current page: $_currentPageIndex, Has more: $_hasMoreData");
       }
     } catch (e) {
@@ -2360,6 +2416,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> fetchNextPage() async {
     if (_isLoading || !_hasMoreData) return;
     print("Next page fetch started");
@@ -2410,8 +2467,10 @@ selectedRouteForVacationCustomer(String route){
         _lastDocument = snapshot.docs.last;
         _currentPageIndex++;
         _processFetchedSettlements(snapshot.docs);
-        _hasMoreData = snapshot.docs.length == _pageSize && _currentPageIndex < (totalDocs / pageSize).ceil();
-        print("Fetched ${snapshot.docs.length} documents for page $_currentPageIndex");
+        _hasMoreData = snapshot.docs.length == _pageSize &&
+            _currentPageIndex < (totalDocs / pageSize).ceil();
+        print(
+            "Fetched ${snapshot.docs.length} documents for page $_currentPageIndex");
       } else {
         _hasMoreData = false;
         print("No more documents to load");
@@ -2435,7 +2494,8 @@ selectedRouteForVacationCustomer(String route){
   bool isUsingAlgoliaForSettlements = false;
   bool isLoading = false;
 
-  void assignSerialNumbersForSettlements(List<CashierSettlement> list, {int start = 1}) {
+  void assignSerialNumbersForSettlements(List<CashierSettlement> list,
+      {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       try {
         // adapt property name if needed (e.g., list[i].sl instead of serialNo)
@@ -2489,7 +2549,6 @@ selectedRouteForVacationCustomer(String route){
         cashierQuery: cashierQuery,
         regionId: regionId,
         routeNumber: routeNumber,
-
         fromDate: fromDate,
         toDate: toDate,
       );
@@ -2519,7 +2578,8 @@ selectedRouteForVacationCustomer(String route){
           page: 0,
         );
 
-        assignSerialNumbersForSettlements(results, start: settlementsCurrentPageIndex * settlementsPageSize + 1);
+        assignSerialNumbersForSettlements(results,
+            start: settlementsCurrentPageIndex * settlementsPageSize + 1);
         _processFetchedDataForSettlements(results);
       }
     } catch (e, st) {
@@ -2531,15 +2591,15 @@ selectedRouteForVacationCustomer(String route){
   }
 
   Future<void> fetchSettlementsAtPage(
-      int pageIndex, {
-        String? cashierQuery,
-        String? regionId,
-        String? routeNumber,
-        String? settlementRef,
-        String? status,
-        String? fromDate,
-        String? toDate,
-      }) async {
+    int pageIndex, {
+    String? cashierQuery,
+    String? regionId,
+    String? routeNumber,
+    String? settlementRef,
+    String? status,
+    String? fromDate,
+    String? toDate,
+  }) async {
     if (!isUsingAlgoliaForSettlements) return;
     if (pageIndex < 0 || pageIndex >= settlementsTotalPages) return;
 
@@ -2558,7 +2618,8 @@ selectedRouteForVacationCustomer(String route){
         toDate: toDate,
       );
 
-      assignSerialNumbersForSettlements(results, start: pageIndex * settlementsPageSize + 1);
+      assignSerialNumbersForSettlements(results,
+          start: pageIndex * settlementsPageSize + 1);
       settlementsCurrentPageIndex = pageIndex;
       _processFetchedDataForSettlements(results);
     } catch (e) {
@@ -2591,8 +2652,10 @@ selectedRouteForVacationCustomer(String route){
   }) async {
     try {
       final Map<String, dynamic> filterableFields = {
-        'REGION_ID':  regionId,
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Select Route") ? null : routeNumber,
+        'REGION_ID': regionId,
+        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Select Route")
+            ? null
+            : routeNumber,
         'STATUS': (status == null || status == "Status") ? null : status,
       };
 
@@ -2654,7 +2717,6 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-
   int _convertToTimestamp(String date, {bool endOfDay = false}) {
     // Expected format: DD/MM/YYYY
     final parts = date.split('/');
@@ -2669,8 +2731,8 @@ selectedRouteForVacationCustomer(String route){
     return dt.millisecondsSinceEpoch;
   }
 
-
-  final CollectionReference _settlementReports = FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
+  final CollectionReference _settlementReports =
+      FirebaseFirestore.instance.collection('CASHIER_SETTLEMENT');
   var outputDateFormat = DateFormat('dd-MM-yyyy');
   String loadingArrowDirection = '';
   List<CashierSettlement> _settlements = [];
@@ -2693,7 +2755,7 @@ selectedRouteForVacationCustomer(String route){
     Query query = _settlementReports;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userRegionId = prefs.getString('regionId');
-    print("region id............"+userRegionId!);
+    print("region id............" + userRegionId!);
 
     if (userRegionId != null && userRegionId.isNotEmpty) {
       query = query.where('REGION_ID', isEqualTo: userRegionId);
@@ -2723,7 +2785,7 @@ selectedRouteForVacationCustomer(String route){
           .where('CASHIER', isGreaterThanOrEqualTo: _searchQuery)
           .where('CASHIER', isLessThanOrEqualTo: '$_searchQuery\uf8ff');
     }
-    if (selectedRouteNo != null && selectedRouteNo!="Select Route") {
+    if (selectedRouteNo != null && selectedRouteNo != "Select Route") {
       query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
     }
 
@@ -2731,11 +2793,13 @@ selectedRouteForVacationCustomer(String route){
     _totalDocs = snapshot.count ?? 0;
     notifyListeners();
   }
+
   void setDateFilter(String? date) {
     _filterDate = date;
     // fetchSettlements(isRefresh: true);
     fetchTotalDocCount();
   }
+
   String settlementFromDate = '';
   String settlementToDate = '';
   String selectedsettlementdate = '';
@@ -2744,24 +2808,29 @@ selectedRouteForVacationCustomer(String route){
     selectedsettlementdate = date;
     notifyListeners();
   }
+
   Future<void> setSettlementFromDate(String date) async {
     settlementFromDate = date;
     notifyListeners();
   }
+
   DateTime? startSettlementDate;
   DateTime? endSettlementDate;
-  void setFilterToDate(DateTime date){
-    endSettlementDate=date;
+  void setFilterToDate(DateTime date) {
+    endSettlementDate = date;
     notifyListeners();
   }
-  void setFilterFromDate(DateTime date){
-    startSettlementDate=date;
+
+  void setFilterFromDate(DateTime date) {
+    startSettlementDate = date;
     notifyListeners();
   }
+
   void setSettlementToDate(String date) {
     settlementToDate = date;
     notifyListeners();
   }
+
   Future<void> generateExcel() async {
     if (_settlements.isEmpty) {
       print("No settlements data to export");
@@ -2771,9 +2840,8 @@ selectedRouteForVacationCustomer(String route){
     final excel = Excel.createExcel();
     final sheet = excel['Settlements'];
 
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Cashier Settlements Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Cashier Settlements Report';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
@@ -2805,59 +2873,93 @@ selectedRouteForVacationCustomer(String route){
     ];
 
     for (var i = 0; i < headers.length; i++) {
-      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      final cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
       cell.value = headers[i];
-      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      cell.cellStyle =
+          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
     }
 
     int row = 3;
     for (var settlement in _settlements) {
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
-          settlement.docId;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.creditLimit)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-          settlement.routeNumber.join(', ');
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value =
-          settlement.region;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
-          settlement.regionId;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
-          settlement.searchType;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
-          DateFormat('dd/MM/yyyy').format(settlement.addedDate);
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value =
-          settlement.addedTime;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value =
-          settlement.cashier;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row)).value =
-          settlement.cashierId;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row)).value =
-      '+${settlement.cashierPhone}';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row)).value =
-          settlement.salesman;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.penalty)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.companyAdjustment)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.cashReceived)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.totalSalesAmount)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.credit)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByCredit)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByOfflineCoupon)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByOnlineCoupon)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByCash)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 21, rowIndex: row)).value =
-      '${NumberFormat("#,##0.00").format(settlement.salesByCard)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 22, rowIndex: row)).value =
-          settlement.documentId;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = settlement.docId;
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.creditLimit)} AED';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.routeNumber.join(', ');
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.region;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.regionId;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.searchType;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = DateFormat('dd/MM/yyyy').format(settlement.addedDate);
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = settlement.addedTime;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = settlement.cashier;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = settlement.cashierId;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = '+${settlement.cashierPhone}';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = settlement.salesman;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = '${NumberFormat("#,##0.00").format(settlement.penalty)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.companyAdjustment)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.cashReceived)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.totalSalesAmount)} AED';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+          .value = '${NumberFormat("#,##0.00").format(settlement.credit)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.salesByCredit)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.salesByOfflineCoupon)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.salesByOnlineCoupon)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.salesByCash)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 21, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.salesByCard)} AED';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 22, rowIndex: row))
+          .value = settlement.documentId;
 
       row++;
     }
@@ -2868,12 +2970,12 @@ selectedRouteForVacationCustomer(String route){
 
     try {
       final bytes = excel.save();
-      if (bytes != null) {
-      }
+      if (bytes != null) {}
     } catch (e) {
       print('Error downloading Excel: $e');
     }
   }
+
   Future<void> _fetchAllSettlementsForExport() async {
     print("Fetching all settlements for export...");
 
@@ -2887,7 +2989,7 @@ selectedRouteForVacationCustomer(String route){
         query = query.where('REGION_ID', isEqualTo: userRegionId);
       }
 
-      if (selectedRouteNo != null && selectedRouteNo!="Select Route") {
+      if (selectedRouteNo != null && selectedRouteNo != "Select Route") {
         query = query.where('ROUTE_NUMBER', arrayContains: selectedRouteNo);
       }
 
@@ -2927,11 +3029,11 @@ selectedRouteForVacationCustomer(String route){
       _processFetchedSettlements(snapshot.docs);
 
       print("Fetched ${snapshot.docs.length} documents for export");
-
     } catch (e) {
       print("Error fetching all settlements for export: $e");
     }
   }
+
   Future<void> fetchPreviousPage() async {
     if (_currentPageIndex <= 1 || _isLoading) return;
     print("Previous page fetch started");
@@ -2956,18 +3058,19 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-
   /// fetch driver
   List<StaffDetailsClass> driversListForBm = [];
   List<StaffDetailsClass> filterDriversListForBm = [];
   bool isLoadingDrivers = false;
-  loadingDriverLoader(bool value){
-    isLoadingDrivers=value;
+  loadingDriverLoader(bool value) {
+    isLoadingDrivers = value;
     notifyListeners();
   }
-  int activeDriversCount=0;
-  int vacationDriversCount=0;
-  Future<void> getDriversForBm(String regionId, {required String statusType}) async {
+
+  int activeDriversCount = 0;
+  int vacationDriversCount = 0;
+  Future<void> getDriversForBm(String regionId,
+      {required String statusType}) async {
     loadingDriverLoader(true);
 
     try {
@@ -3012,7 +3115,8 @@ selectedRouteForVacationCustomer(String route){
           String addedDate = '';
           if (map['ADDED_TIME'] != null) {
             if (map['ADDED_TIME'] is Timestamp) {
-              addedDate = DateFormat('dd-MM-yyyy').format((map['ADDED_TIME'] as Timestamp).toDate());
+              addedDate = DateFormat('dd-MM-yyyy')
+                  .format((map['ADDED_TIME'] as Timestamp).toDate());
             } else if (map['ADDED_TIME'] is String) {
               addedDate = map['ADDED_TIME'];
             }
@@ -3021,12 +3125,15 @@ selectedRouteForVacationCustomer(String route){
           String vacationFrom = '';
           String vacationTo = '';
 
-          if (map['VACATION_FROM'] != null && map['VACATION_FROM'] is Timestamp) {
-            vacationFrom = DateFormat('dd-MM-yyyy').format((map['VACATION_FROM'] as Timestamp).toDate());
+          if (map['VACATION_FROM'] != null &&
+              map['VACATION_FROM'] is Timestamp) {
+            vacationFrom = DateFormat('dd-MM-yyyy')
+                .format((map['VACATION_FROM'] as Timestamp).toDate());
           }
 
           if (map['VACATION_TO'] != null && map['VACATION_TO'] is Timestamp) {
-            vacationTo = DateFormat('dd-MM-yyyy').format((map['VACATION_TO'] as Timestamp).toDate());
+            vacationTo = DateFormat('dd-MM-yyyy')
+                .format((map['VACATION_TO'] as Timestamp).toDate());
           }
 
           StaffDetailsClass staff = StaffDetailsClass(
@@ -3059,7 +3166,7 @@ selectedRouteForVacationCustomer(String route){
           driversListForBm.add(staff);
           count++;
         }
-        filterDriversListForBm=driversListForBm;
+        filterDriversListForBm = driversListForBm;
       }
 
       if (statusType == "ACTIVE") {
@@ -3084,14 +3191,11 @@ selectedRouteForVacationCustomer(String route){
   DocumentSnapshot? _lastDriverDoc;
   int driverLimit = 3;
   String driverSearchQuery = '';
-  final TextEditingController driverSearchController =
-  TextEditingController();
+  final TextEditingController driverSearchController = TextEditingController();
   Future<void> getDriversForGM({
     required String statusType,
     bool isLoadMore = false,
-  })
-  async {
-
+  }) async {
     try {
       if (isLoadMore) {
         isLoadingMoreDrivers = true;
@@ -3130,7 +3234,7 @@ selectedRouteForVacationCustomer(String route){
 
         for (var element in data.docs) {
           final Map<String, dynamic> map =
-          element.data() as Map<String, dynamic>;
+              element.data() as Map<String, dynamic>;
 
           List<String> routes = [];
           List<String> routeIds = [];
@@ -3183,11 +3287,11 @@ selectedRouteForVacationCustomer(String route){
               addedDate,
               vacationFrom,
               vacationTo,
-              isDeactivated:
-              map["ACTIVE_CUSTOMER"]?.toString() == "NO",
+              isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
               (map['CREDIT_LIMIT'] is num
                   ? (map['CREDIT_LIMIT'] as num).toDouble()
-                  : double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0),
+                  : double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ??
+                      0.0),
             ),
           );
         }
@@ -3196,7 +3300,6 @@ selectedRouteForVacationCustomer(String route){
       } else {
         hasMoreDrivers = false;
       }
-
     } catch (e) {
       print(" Driver fetch error: $e");
     } finally {
@@ -3205,6 +3308,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> getDriverCountGM() async {
     try {
       final activeQuery = await db
@@ -3225,30 +3329,33 @@ selectedRouteForVacationCustomer(String route){
 
       notifyListeners();
 
-      print('Active Drivers: $activeDriversCount, Vacation Drivers: $vacationDriversCount');
+      print(
+          'Active Drivers: $activeDriversCount, Vacation Drivers: $vacationDriversCount');
     } catch (e) {
       print("Error fetching driver counts: $e");
     }
   }
 
   late StaffDetailsClass driverItem;
-  setSelectedDriverDetails(StaffDetailsClass item){
-    driverItem=item;
+  setSelectedDriverDetails(StaffDetailsClass item) {
+    driverItem = item;
     if (driverItem != null) {
       print('${driverItem.staffName} KRFMRLFRF');
     }
     notifyListeners();
   }
-  void searchDriver(String query) {
 
+  void searchDriver(String query) {
     final lowerQuery = query.toLowerCase();
     filterDriversListForBm = driversListForBm.where((staff) {
       final nameMatch = staff.staffName.toLowerCase().contains(lowerQuery);
-      final empIdMatch = staff.staffEmployeeId.toLowerCase().contains(lowerQuery);
+      final empIdMatch =
+          staff.staffEmployeeId.toLowerCase().contains(lowerQuery);
       return nameMatch || empIdMatch;
     }).toList();
     notifyListeners();
   }
+
   Future<void> searchDriverGM(String query, BuildContext context) async {
     try {
       driverSearchQuery = query;
@@ -3266,8 +3373,7 @@ selectedRouteForVacationCustomer(String route){
           .collection('STAFF_DETAILS')
           .where('STAFF_JOB_ROLE', isEqualTo: 'Driver')
           .orderBy('STAFF_NAME')
-          .startAt([query])
-          .endAt([query + '\uf8ff']);
+          .startAt([query]).endAt([query + '\uf8ff']);
 
       QuerySnapshot snapshot = await searchQuery.get();
 
@@ -3330,7 +3436,8 @@ selectedRouteForVacationCustomer(String route){
             isDeactivated: map["ACTIVE_CUSTOMER"]?.toString() == "NO",
             (map['CREDIT_LIMIT'] is num
                 ? (map['CREDIT_LIMIT'] as num).toDouble()
-                : double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ?? 0.0),
+                : double.tryParse(map['CREDIT_LIMIT']?.toString() ?? '0') ??
+                    0.0),
           ),
         );
       }
@@ -3344,9 +3451,6 @@ selectedRouteForVacationCustomer(String route){
       print("Driver Search DB error: $e");
     }
   }
-
-
-
 
   /// fetch current status..........
 
@@ -3384,7 +3488,7 @@ selectedRouteForVacationCustomer(String route){
       try {
         String warehouseId = warehouseSnapshot.docs.first.id;
         Map<String, dynamic> warehouseData =
-        warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+            warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
 
         fiveGallonData['filled'] =
             warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
@@ -3411,18 +3515,20 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> fetchCurrentStockStatusGM() async {
     print("Fetching current stock status...");
     try {
       isLoadingCurrent = true;
       notifyListeners();
 
-      Query warehouseQuery = db.collection("STOCKS")
-          .where("TYPE", isEqualTo: "WAREHOUSE");
+      Query warehouseQuery =
+          db.collection("STOCKS").where("TYPE", isEqualTo: "WAREHOUSE");
 
       if (selectedRegionIdForSalesAndStock.isNotEmpty &&
           selectedRegionIdForSalesAndStock != "all") {
-        warehouseQuery = warehouseQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+        warehouseQuery = warehouseQuery.where("REGION_ID",
+            isEqualTo: selectedRegionIdForSalesAndStock);
       }
 
       QuerySnapshot warehouseSnapshot = await warehouseQuery.get();
@@ -3439,8 +3545,10 @@ selectedRouteForVacationCustomer(String route){
 
       for (var doc in warehouseSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
-        totalFilledFiveGallon += (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
-        totalEmptyFiveGallon += (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+        totalFilledFiveGallon +=
+            (data['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
+        totalEmptyFiveGallon +=
+            (data['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0) as int;
       }
 
       fiveGallonData['filled'] = totalFilledFiveGallon;
@@ -3473,7 +3581,7 @@ selectedRouteForVacationCustomer(String route){
 
     for (var productDoc in productsSnapshot.docs) {
       Map<String, dynamic> productData =
-      productDoc.data() as Map<String, dynamic>;
+          productDoc.data() as Map<String, dynamic>;
 
       String productId = productData['PRODUCT_ID'] ?? '';
       String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
@@ -3502,17 +3610,19 @@ selectedRouteForVacationCustomer(String route){
         "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
     notifyListeners();
   }
+
   Future<void> _setupProductsSubscriptionGM() async {
     petBottlesData.clear();
     accessoriesData.clear();
     othersData.clear();
 
-    Query warehouseQuery = db.collection("STOCKS")
-        .where("TYPE", isEqualTo: "WAREHOUSE");
+    Query warehouseQuery =
+        db.collection("STOCKS").where("TYPE", isEqualTo: "WAREHOUSE");
 
     if (selectedRegionIdForSalesAndStock.isNotEmpty &&
         selectedRegionIdForSalesAndStock != "all") {
-      warehouseQuery = warehouseQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+      warehouseQuery = warehouseQuery.where("REGION_ID",
+          isEqualTo: selectedRegionIdForSalesAndStock);
     }
 
     QuerySnapshot warehousesSnapshot = await warehouseQuery.get();
@@ -3526,11 +3636,16 @@ selectedRouteForVacationCustomer(String route){
 
     for (var warehouseDoc in warehousesSnapshot.docs) {
       productQueries.add(
-        db.collection("STOCKS").doc(warehouseDoc.id).collection("PRODUCTS").get(),
+        db
+            .collection("STOCKS")
+            .doc(warehouseDoc.id)
+            .collection("PRODUCTS")
+            .get(),
       );
     }
 
-    List<QuerySnapshot> allProductsSnapshots = await Future.wait(productQueries);
+    List<QuerySnapshot> allProductsSnapshots =
+        await Future.wait(productQueries);
 
     for (int i = 0; i < allProductsSnapshots.length; i++) {
       String warehouseId = warehousesSnapshot.docs[i].id;
@@ -3573,7 +3688,8 @@ selectedRouteForVacationCustomer(String route){
       }
     }
 
-    print("GM Products Loaded → Pet=${petBottlesData.length}, Accessories=${accessoriesData.length}, Others=${othersData.length}");
+    print(
+        "GM Products Loaded → Pet=${petBottlesData.length}, Accessories=${accessoriesData.length}, Others=${othersData.length}");
     notifyListeners();
   }
 
@@ -3584,11 +3700,11 @@ selectedRouteForVacationCustomer(String route){
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot damageSnapshot = await db
           .collection('MARK_DAMAGE')
-          .where('REGION_ID', isEqualTo:regionID)
+          .where('REGION_ID', isEqualTo: regionID)
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3600,11 +3716,11 @@ selectedRouteForVacationCustomer(String route){
         final damageData = damageDoc.data() as Map<String, dynamic>;
 
         final damagedFilledQty =
-        (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedFilled += damagedFilledQty;
 
         final damagedEmptyQty =
-        (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedEmpty += damagedEmptyQty;
       }
 
@@ -3617,19 +3733,23 @@ selectedRouteForVacationCustomer(String route){
       fiveGallonData['damaged'] = 0;
     }
   }
+
   Future<void> fetchDamageStockGM() async {
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
-      Query damageQuery = db.collection('MARK_DAMAGE')
+      Query damageQuery = db
+          .collection('MARK_DAMAGE')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate);
 
       if (selectedRegionIdForSalesAndStock.isNotEmpty &&
           selectedRegionIdForSalesAndStock != "all") {
-        damageQuery = damageQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+        damageQuery = damageQuery.where("REGION_ID",
+            isEqualTo: selectedRegionIdForSalesAndStock);
       }
 
       QuerySnapshot damageSnapshot = await damageQuery.get();
@@ -3639,9 +3759,11 @@ selectedRouteForVacationCustomer(String route){
 
       for (final damageDoc in damageSnapshot.docs) {
         final damageData = damageDoc.data() as Map<String, dynamic>;
-        final damagedFilledQty = (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        final damagedFilledQty =
+            (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedFilled += damagedFilledQty;
-        final damagedEmptyQty = (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+        final damagedEmptyQty =
+            (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedEmpty += damagedEmptyQty;
       }
 
@@ -3680,7 +3802,7 @@ selectedRouteForVacationCustomer(String route){
       try {
         String routeId = warehouseSnapshot.docs.first.id;
         Map<String, dynamic> warehouseData =
-        warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+            warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
 
         fiveGallonData['filled'] =
             warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
@@ -3707,12 +3829,10 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> _setupProductsSubscriptionRoute(String routeId) async {
-    QuerySnapshot productsSnapshot = await db
-        .collection("STOCKS")
-        .doc(routeId)
-        .collection("PRODUCTS")
-        .get();
+    QuerySnapshot productsSnapshot =
+        await db.collection("STOCKS").doc(routeId).collection("PRODUCTS").get();
 
     petBottlesData.clear();
     accessoriesData.clear();
@@ -3720,7 +3840,7 @@ selectedRouteForVacationCustomer(String route){
 
     for (var productDoc in productsSnapshot.docs) {
       Map<String, dynamic> productData =
-      productDoc.data() as Map<String, dynamic>;
+          productDoc.data() as Map<String, dynamic>;
 
       String productId = productData['PRODUCT_ID'] ?? '';
       String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
@@ -3749,6 +3869,7 @@ selectedRouteForVacationCustomer(String route){
         "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
     notifyListeners();
   }
+
   Future<void> fetchDamageStockRoute(String routeId) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -3756,13 +3877,13 @@ selectedRouteForVacationCustomer(String route){
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
-      firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       QuerySnapshot damageSnapshot = await db
           .collection('MARK_DAMAGE')
-          .where('REGION_ID', isEqualTo:regionID)
-          .where('ROUTE_ID', arrayContains:routeId)
-          .where('ADDED_BY_TYPE', isEqualTo:"Driver")
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_ID', arrayContains: routeId)
+          .where('ADDED_BY_TYPE', isEqualTo: "Driver")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
@@ -3774,11 +3895,11 @@ selectedRouteForVacationCustomer(String route){
         final damageData = damageDoc.data() as Map<String, dynamic>;
 
         final damagedFilledQty =
-        (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedFilled += damagedFilledQty;
 
         final damagedEmptyQty =
-        (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedEmpty += damagedEmptyQty;
       }
 
@@ -3792,16 +3913,14 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-
-
   /// fetch transfer  report ..........
-  int totalPageStoremanager=0;
-  int perPageLimit=5;
+  int totalPageStoremanager = 0;
+  int perPageLimit = 5;
   List<List<String>> allRows = [];
-  List<AllStoreDetailModel> allStoreTransferList=[];
+  List<AllStoreDetailModel> allStoreTransferList = [];
   DocumentSnapshot? lastDocument;
   bool hasMore = true;
-  bool loaderBool=false;
+  bool loaderBool = false;
   DocumentSnapshot? lastInventoryReportDoc;
   bool hasMoreInventoryReports = true;
   bool isLoadingInventoryReports = false;
@@ -3857,11 +3976,15 @@ selectedRouteForVacationCustomer(String route){
     _selectedFilter = filter;
     notifyListeners();
   }
-  void setSelectedRoute(String route,) {
+
+  void setSelectedRoute(
+    String route,
+  ) {
     _selectedRoute = route;
     _isRouteSelected = true;
     notifyListeners();
   }
+
   String get selectedRouteId {
     if (selectedRoute.isNotEmpty && _routeIdMap.containsKey(selectedRoute)) {
       String routeId = _routeIdMap[selectedRoute] ?? '';
@@ -3906,16 +4029,18 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> calculateTotalPages() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String staffRegionId = prefs.getString('regionId').toString();
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       final countSnapshot = await db
           .collection('STOCK_TRANSFER')
-      // .where('ADDED_BY_TYPE', whereIn: ["Store Manager", 'Store Operator'])
+          // .where('ADDED_BY_TYPE', whereIn: ["Store Manager", 'Store Operator'])
           .where('TRANSFER_STATUS', isEqualTo: "Approved")
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -3932,15 +4057,15 @@ selectedRouteForVacationCustomer(String route){
       print('Error getting document count: $e');
     }
   }
+
   Future<void> calculateTotalPagesInvetry(
-      String status, {
-        String? regionId,
-        String? productionUnitId,
-        DateTime? fromDate,
-        DateTime? toDate,
-        String? productId,
-      })
-  async {
+    String status, {
+    String? regionId,
+    String? productionUnitId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? productId,
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? staffRegionId = prefs.getString('staffRegionId');
     String? filterRegionId = regionId ?? selectedRegionId ?? staffRegionId;
@@ -3949,8 +4074,8 @@ selectedRouteForVacationCustomer(String route){
       // Use the SAME date logic as getInventoryInOutReports
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
-
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
 
       Query query = db
           .collection('STOCK_TRANSFER')
@@ -3990,7 +4115,8 @@ selectedRouteForVacationCustomer(String route){
           // Check five gallon bottles
           String? selectedProductName;
           try {
-            final product = allProducts.firstWhere((p) => p.productId == productId);
+            final product =
+                allProducts.firstWhere((p) => p.productId == productId);
             selectedProductName = product.productName.toLowerCase();
           } catch (e) {
             selectedProductName = null;
@@ -4021,27 +4147,28 @@ selectedRouteForVacationCustomer(String route){
       }
 
       totalPageStoremanager = (totalDocs! / perPageLimit).ceil();
-      print('📄 Total documents: $totalDocs → Total pages: $totalPageStoremanager');
+      print(
+          '📄 Total documents: $totalDocs → Total pages: $totalPageStoremanager');
       notifyListeners();
     } catch (e) {
       print('❌ Error getting document count: $e');
     }
   }
+
   Future<void> fetchAllStoreTransferReport({
     bool isNextPage = false,
     bool isJump = false,
     DateTime? fromDate,
     DateTime? toDate,
     String? productId,
-  })
-  async {
+  }) async {
     if (loaderBool || !hasMore) return;
 
     loaderBool = true;
     int serialNumber = 1;
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-     String staffRegionId = prefs.getString('regionId').toString();
+    String staffRegionId = prefs.getString('regionId').toString();
     DateTime day = DateTime.now();
     DateTime queryFromDate;
     DateTime queryToDate;
@@ -4057,7 +4184,8 @@ selectedRouteForVacationCustomer(String route){
     } else if (fromDate == null) {
       queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
     } else {
-      queryToDate = DateTime(fromDate.year, fromDate.month, fromDate.day, 23, 59, 59);
+      queryToDate =
+          DateTime(fromDate.year, fromDate.month, fromDate.day, 23, 59, 59);
     }
 
     if (productId != null && !isNextPage && !isJump) {
@@ -4083,7 +4211,8 @@ selectedRouteForVacationCustomer(String route){
         .where('REGION_ID', isEqualTo: staffRegionId)
         .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
         .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-        .where('INVENTORY_STATUS', whereIn: ["Inventory In", 'Inventory Out', "OUT"])
+        .where('INVENTORY_STATUS',
+            whereIn: ["Inventory In", 'Inventory Out', "OUT"])
         .orderBy('ADDED_DATE', descending: true)
         .limit(5);
 
@@ -4117,15 +4246,15 @@ selectedRouteForVacationCustomer(String route){
       if (productId != null) {
         try {
           final product = allProducts.firstWhere(
-                (product) => product.productId == productId,
+            (product) => product.productId == productId,
           );
           selectedProductName = product.productName;
 
-          isFiveGallonBottleProduct = selectedProductName.toLowerCase().contains("five gallon") ||
-              selectedProductName.toLowerCase().contains("5 gallon");
+          isFiveGallonBottleProduct =
+              selectedProductName.toLowerCase().contains("five gallon") ||
+                  selectedProductName.toLowerCase().contains("5 gallon");
           isFilledBottle = selectedProductName.toLowerCase().contains("filled");
           isEmptyBottle = selectedProductName.toLowerCase().contains("empty");
-
         } catch (e) {
           print('Error finding product: $e');
           selectedProductName = null;
@@ -4134,7 +4263,6 @@ selectedRouteForVacationCustomer(String route){
 
       List<AllStoreDetailModel> tempTransferList = [];
       List<List<String>> tempRows = [];
-
 
       for (var element in docs) {
         Map<String, dynamic> dataMap = element.data() as Map<String, dynamic>;
@@ -4206,7 +4334,9 @@ selectedRouteForVacationCustomer(String route){
               transferType,
               inventryIn,
               inventryOut,
-              transferType == 'UNLOADED' ? filledBottles.toString() : (-filledBottles).toString(),
+              transferType == 'UNLOADED'
+                  ? filledBottles.toString()
+                  : (-filledBottles).toString(),
             );
             tempTransferList.add(modelFilled);
             tempRows.add([
@@ -4220,7 +4350,8 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
 
           for (var product in otherProducts) {
@@ -4233,7 +4364,8 @@ selectedRouteForVacationCustomer(String route){
 
               if (productId == null) {
                 shouldAddOtherProduct = true;
-              } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
+              } else if (!isFiveGallonBottleProduct &&
+                  productIdFromData == productId) {
                 shouldAddOtherProduct = true;
               }
 
@@ -4289,7 +4421,8 @@ selectedRouteForVacationCustomer(String route){
             String inventryOut = '0';
             if (inventoryStatus == 'Inventory In') {
               inventryIn = emptyBottles.toString();
-            } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+            } else if (inventoryStatus == 'Inventory Out' ||
+                inventoryStatus == 'OUT') {
               inventryOut = emptyBottles.toString();
             }
 
@@ -4300,7 +4433,9 @@ selectedRouteForVacationCustomer(String route){
               inventoryStatus,
               inventryIn,
               inventryOut,
-              inventoryStatus == 'Inventory In' ? emptyBottles.toString() : (-emptyBottles).toString(),
+              inventoryStatus == 'Inventory In'
+                  ? emptyBottles.toString()
+                  : (-emptyBottles).toString(),
             );
 
             tempTransferList.add(modelEmpty);
@@ -4329,7 +4464,8 @@ selectedRouteForVacationCustomer(String route){
             String inventryOut = '0';
             if (inventoryStatus == 'Inventory In') {
               inventryIn = filledBottles.toString();
-            } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+            } else if (inventoryStatus == 'Inventory Out' ||
+                inventoryStatus == 'OUT') {
               inventryOut = filledBottles.toString();
             }
 
@@ -4340,7 +4476,9 @@ selectedRouteForVacationCustomer(String route){
               inventoryStatus,
               inventryIn,
               inventryOut,
-              inventoryStatus == 'Inventory In' ? filledBottles.toString() : (-filledBottles).toString(),
+              inventoryStatus == 'Inventory In'
+                  ? filledBottles.toString()
+                  : (-filledBottles).toString(),
             );
 
             tempTransferList.add(modelFilled);
@@ -4354,7 +4492,8 @@ selectedRouteForVacationCustomer(String route){
             ]);
           }
         }
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
 
           for (var product in otherProducts) {
@@ -4367,7 +4506,8 @@ selectedRouteForVacationCustomer(String route){
 
               if (productId == null) {
                 shouldAddOtherProduct = true;
-              } else if (!isFiveGallonBottleProduct && productIdFromData == productId) {
+              } else if (!isFiveGallonBottleProduct &&
+                  productIdFromData == productId) {
                 shouldAddOtherProduct = true;
               }
 
@@ -4377,7 +4517,8 @@ selectedRouteForVacationCustomer(String route){
 
                 if (inventoryStatus == 'Inventory In') {
                   inventryIn = quantity;
-                } else if (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT') {
+                } else if (inventoryStatus == 'Inventory Out' ||
+                    inventoryStatus == 'OUT') {
                   inventryOut = quantity;
                 }
 
@@ -4388,7 +4529,9 @@ selectedRouteForVacationCustomer(String route){
                   inventoryStatus,
                   inventryIn,
                   inventryOut,
-                  inventoryStatus == 'Inventory In' ? quantity : (-int.parse(quantity)).toString(),
+                  inventoryStatus == 'Inventory In'
+                      ? quantity
+                      : (-int.parse(quantity)).toString(),
                 );
 
                 tempTransferList.add(modelOther);
@@ -4405,7 +4548,6 @@ selectedRouteForVacationCustomer(String route){
           }
         }
       }
-
 
       if (productId != null) {
         allStoreTransferList = tempTransferList;
@@ -4425,16 +4567,22 @@ selectedRouteForVacationCustomer(String route){
       loaderBool = false;
     }
   }
+
   Future<List<List<String>>> getInventoryInOutReports(
-      String status, {String? productId, DateTime? fromDate, DateTime? toDate, bool isNextPage = false, bool isJump = false,})
-  async {
+    String status, {
+    String? productId,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool isNextPage = false,
+    bool isJump = false,
+  }) async {
     try {
       isLoadingInventoryReports = true;
       inventoryInRows.clear();
       inventoryOutRows.clear();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
-       String staffRegionId = prefs.getString('regionId').toString();
+      String staffRegionId = prefs.getString('regionId').toString();
 
       DateTime day = DateTime.now();
       DateTime queryFromDate;
@@ -4447,13 +4595,13 @@ selectedRouteForVacationCustomer(String route){
       }
 
       if (toDate != null) {
-        queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        queryToDate =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       } else if (fromDate == null) {
         queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
       } else {
         return [];
       }
-
 
       Query query = db
           .collection('STOCK_TRANSFER')
@@ -4501,14 +4649,13 @@ selectedRouteForVacationCustomer(String route){
       List<List<String>> rows = [];
       int docIndex = 0;
 
-
       String? selectedProductName;
       String? selectedProductType;
       bool hasAddedRowForDoc = false;
       if (productId != null) {
         try {
           final product = allProducts.firstWhere(
-                (product) => product.productId == productId,
+            (product) => product.productId == productId,
           );
           selectedProductName = product.productName;
 
@@ -4531,13 +4678,15 @@ selectedRouteForVacationCustomer(String route){
         DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
         bool passesDateFilter = true;
         if (fromDate != null) {
-          DateTime fromDateStart = DateTime(fromDate.year, fromDate.month, fromDate.day);
+          DateTime fromDateStart =
+              DateTime(fromDate.year, fromDate.month, fromDate.day);
           if (documentDate.isBefore(fromDateStart)) {
             passesDateFilter = false;
           }
         }
         if (toDate != null && passesDateFilter) {
-          DateTime toDateEnd = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+          DateTime toDateEnd =
+              DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
           if (documentDate.isAfter(toDateEnd)) {
             passesDateFilter = false;
           }
@@ -4603,19 +4752,35 @@ selectedRouteForVacationCustomer(String route){
         String? originalProductId = productId;
         int rowsAddedForThisDoc = 0;
         if (emptyBottles > 0) {
-
-          if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
-            rows.add([dateStr, timeStr, particulars, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', docIndex.toString()]);
+          if (selectedProductName == null ||
+              selectedProductType == 'EMPTY_BOTTLE') {
+            rows.add([
+              dateStr,
+              timeStr,
+              particulars,
+              'Empty 5 Gallon Bottle',
+              emptyBottles.toString(),
+              '0',
+              docIndex.toString()
+            ]);
             hasAddedRowForDoc = true;
           } else {
             print('Skipped Empty Bottle - Filter Type: $selectedProductType');
           }
         }
 
-
         if (filledBottles > 0) {
-          if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
-            rows.add([dateStr, timeStr, particulars, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', docIndex.toString()]);
+          if (selectedProductName == null ||
+              selectedProductType == 'FILLED_BOTTLE') {
+            rows.add([
+              dateStr,
+              timeStr,
+              particulars,
+              'Filled 5 Gallon Bottle',
+              filledBottles.toString(),
+              '0',
+              docIndex.toString()
+            ]);
             hasAddedRowForDoc = true;
           } else {
             print('Skipped Filled Bottle - Filter Type: $selectedProductType');
@@ -4625,7 +4790,8 @@ selectedRouteForVacationCustomer(String route){
           List<dynamic> products = data['OTHER_PRODUCTS'];
           for (var product in products) {
             String currentProductId = product['productId'] ?? '';
-            if (originalProductId == null || originalProductId == currentProductId) {
+            if (originalProductId == null ||
+                originalProductId == currentProductId) {
               String productName = product['productName'] ?? 'Unknown Product';
               rows.add([
                 dateStr,
@@ -4637,8 +4803,7 @@ selectedRouteForVacationCustomer(String route){
                 docIndex.toString()
               ]);
               rowsAddedForThisDoc++;
-            } else {
-            }
+            } else {}
           }
         }
       }
@@ -4649,7 +4814,6 @@ selectedRouteForVacationCustomer(String route){
       }
       notifyListeners();
       return rows;
-
     } catch (e) {
       print('ERROR in getInventoryInOutReports: $e');
       print('Stack trace: ${StackTrace.current}');
@@ -4659,6 +4823,7 @@ selectedRouteForVacationCustomer(String route){
       print("Set isLoadingInventoryReports = false");
     }
   }
+
   TextEditingController routeController = TextEditingController();
   List<String> assignedRoutes = [];
   Future<void> loadRoutesForRegion(String regionName) async {
@@ -4670,6 +4835,7 @@ selectedRouteForVacationCustomer(String route){
 
     notifyListeners();
   }
+
   Future<List<String>> getRouteNumbersByRegion(String regionName) async {
     try {
       final QuerySnapshot querySnapshot = await FirebaseFirestore.instance
@@ -4690,13 +4856,14 @@ selectedRouteForVacationCustomer(String route){
       return [];
     }
   }
+
   Future<void> allStoretransferWithDateFilter() async {
     print('Fetching Store Transfer Reports...');
     allStoreTransferList.clear();
     allRows.clear();
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-     String staffRegionId = prefs.getString('regionId').toString();
+    String staffRegionId = prefs.getString('regionId').toString();
 
     if (transferAlReporFromDate == null || transferAlReporToDate == null) {
       print('Please select both From and To dates.');
@@ -4707,21 +4874,25 @@ selectedRouteForVacationCustomer(String route){
       transferAlReporFromDate!.year,
       transferAlReporFromDate!.month,
       transferAlReporFromDate!.day,
-      0, 0, 0,
+      0,
+      0,
+      0,
     );
 
     DateTime endDate = DateTime(
       transferAlReporToDate!.year,
       transferAlReporToDate!.month,
       transferAlReporToDate!.day,
-      23, 59, 59,
+      23,
+      59,
+      59,
     );
 
     try {
       final value = await db
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: staffRegionId)
-          .where('ADDED_BY_TYPE', whereIn: ["Store Manager",'Store Operator'])
+          .where('ADDED_BY_TYPE', whereIn: ["Store Manager", 'Store Operator'])
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .orderBy('ADDED_DATE', descending: true)
@@ -4729,7 +4900,7 @@ selectedRouteForVacationCustomer(String route){
 
       if (value.docs.isNotEmpty) {
         for (var element in value.docs) {
-          print(element.id+' KFMLERMFR ');
+          print(element.id + ' KFMLERMFR ');
           final dataMap = element.data() as Map<String, dynamic>;
           final DateTime date = dataMap['ADDED_DATE'] != null
               ? (dataMap['ADDED_DATE'] as Timestamp).toDate()
@@ -4825,6 +4996,7 @@ selectedRouteForVacationCustomer(String route){
       print('Error fetching store transfers: $error');
     }
   }
+
   void applyRouteReportFiltersdeliveryOrder() {
     print(
         "Applying route filters: selectedForStock=$selectedForStock, selectedDate=$selectedDate");
@@ -4832,12 +5004,12 @@ selectedRouteForVacationCustomer(String route){
 
     // Filter deliveryOrderList based on selectedForStock and selectedDate
     deliveryOrderList = deliveryOrderList.where((order) {
-      bool matchesRoute = selectedForStock.isEmpty ||
-          order.route == selectedForStock;
+      bool matchesRoute =
+          selectedForStock.isEmpty || order.route == selectedForStock;
       bool matchesDate = selectedDate != null
           ? order.date.year == selectedDate!.year &&
-          order.date.month == selectedDate!.month &&
-          order.date.day == selectedDate!.day
+              order.date.month == selectedDate!.month &&
+              order.date.day == selectedDate!.day
           : true;
 
       return matchesRoute && matchesDate;
@@ -4911,6 +5083,7 @@ selectedRouteForVacationCustomer(String route){
     print("Total row: ${totalRow?.toString() ?? 'null'}");
     notifyListeners();
   }
+
   Future<List<List<String>>> getRouteTransferReports({
     String? productId,
     DateTime? fromDate,
@@ -4918,8 +5091,7 @@ selectedRouteForVacationCustomer(String route){
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  })
-  async {
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String staffRegionId = prefs.getString('regionId').toString();
 
@@ -4938,13 +5110,13 @@ selectedRouteForVacationCustomer(String route){
       }
 
       if (toDate != null) {
-        queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        queryToDate =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       } else if (fromDate == null) {
         queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
       } else {
         return [];
       }
-
 
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -4968,7 +5140,6 @@ selectedRouteForVacationCustomer(String route){
       QuerySnapshot snapshot = await query.get();
       final docs = snapshot.docs;
 
-
       if (docs.isNotEmpty) {
         lastRouteDoc = docs.last;
 
@@ -4989,7 +5160,7 @@ selectedRouteForVacationCustomer(String route){
       if (productId != null) {
         try {
           final product = allProducts.firstWhere(
-                (product) => product.productId == productId,
+            (product) => product.productId == productId,
           );
           selectedProductName = product.productName;
 
@@ -5021,12 +5192,10 @@ selectedRouteForVacationCustomer(String route){
         if (toDate != null &&
             addedDate.isAfter(
                 DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59))) {
-
           continue;
         }
 
         docIndex++;
-
 
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
@@ -5048,25 +5217,25 @@ selectedRouteForVacationCustomer(String route){
         String transferStatus = data['TRANSFER_STATUS'] ?? 'Pending';
         bool isFiveGallon = false;
 
-
         if (productId != null) {
-
           for (var product in allProducts) {
             if (product.productId == productId) {
               isFiveGallon =
                   product.productName.toLowerCase().contains("5 gallon") ||
                       product.productName.toLowerCase().contains("five gallon");
-              print('Product found: ${product.productName}, isFiveGallon: $isFiveGallon');
+              print(
+                  'Product found: ${product.productName}, isFiveGallon: $isFiveGallon');
               break;
             }
           }
 
           if (isFiveGallon) {
-
             for (var product in allProducts) {
               if (product.productId == productId) {
-                if (product.productName.toLowerCase().contains("filled") && filled > 0) {
-                  if (selectedProductType == null || selectedProductType == 'FILLED_BOTTLE') {
+                if (product.productName.toLowerCase().contains("filled") &&
+                    filled > 0) {
+                  if (selectedProductType == null ||
+                      selectedProductType == 'FILLED_BOTTLE') {
                     rows.add([
                       formattedDate,
                       formattedTime,
@@ -5078,10 +5247,12 @@ selectedRouteForVacationCustomer(String route){
                       docIndex.toString()
                     ]);
                   }
-                }
-
-                else if (product.productName.toLowerCase().contains("empty") && empty > 0) {
-                  if (selectedProductType == null || selectedProductType == 'EMPTY_BOTTLE') {
+                } else if (product.productName
+                        .toLowerCase()
+                        .contains("empty") &&
+                    empty > 0) {
+                  if (selectedProductType == null ||
+                      selectedProductType == 'EMPTY_BOTTLE') {
                     rows.add([
                       formattedDate,
                       formattedTime,
@@ -5107,16 +5278,18 @@ selectedRouteForVacationCustomer(String route){
               print('Checking product: ${product['productId']} vs $productId');
               if (product['productId'] == productId) {
                 int quantity = product['quantity'] ?? 0;
-                String productTransferType = product['transferType'] ?? transferType;
+                String productTransferType =
+                    product['transferType'] ?? transferType;
                 if (quantity > 0) {
-
                   rows.add([
                     formattedDate,
                     formattedTime,
                     routeNumber,
                     product['productName'] ?? 'Unknown Product',
                     productTransferType == 'LOADED' ? quantity.toString() : '0',
-                    productTransferType == 'UNLOADED' ? quantity.toString() : '0',
+                    productTransferType == 'UNLOADED'
+                        ? quantity.toString()
+                        : '0',
                     "0",
                     docIndex.toString()
                   ]);
@@ -5125,9 +5298,7 @@ selectedRouteForVacationCustomer(String route){
             }
           }
         } else {
-
           if (filled > 0) {
-
             rows.add([
               formattedDate,
               formattedTime,
@@ -5141,7 +5312,6 @@ selectedRouteForVacationCustomer(String route){
           }
 
           if (empty > 0) {
-
             rows.add([
               formattedDate,
               formattedTime,
@@ -5159,9 +5329,9 @@ selectedRouteForVacationCustomer(String route){
 
           for (var product in otherProducts) {
             int quantity = product['quantity'] ?? 0;
-            String productTransferType = product['transferType'] ?? transferType;
+            String productTransferType =
+                product['transferType'] ?? transferType;
             if (quantity > 0) {
-
               rows.add([
                 formattedDate,
                 formattedTime,
@@ -5176,7 +5346,6 @@ selectedRouteForVacationCustomer(String route){
           }
         }
       }
-
 
       for (int i = 0; i < rows.length && i < 5; i++) {
         print('Row $i: ${rows[i]}');
@@ -5194,6 +5363,7 @@ selectedRouteForVacationCustomer(String route){
       isLoadingRouteReports = false;
     }
   }
+
   Future<List<List<String>>> getExecutiveTransferReports({
     String? productId,
     DateTime? fromDate,
@@ -5201,8 +5371,7 @@ selectedRouteForVacationCustomer(String route){
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  })
-  async {
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String staffRegionId = prefs.getString('regionId').toString();
     print("regionId: $staffRegionId");
@@ -5223,7 +5392,8 @@ selectedRouteForVacationCustomer(String route){
       }
 
       if (toDate != null) {
-        queryToDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        queryToDate =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
       } else if (fromDate == null) {
         queryToDate = DateTime(day.year, day.month, day.day, 23, 59, 59);
       } else {
@@ -5344,8 +5514,7 @@ selectedRouteForVacationCustomer(String route){
     bool isNextPage = false,
     bool isJump = false,
     bool isPreviousPage = false,
-  })
-  async {
+  }) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String staffRegionId = prefs.getString('regionId').toString();
     bool isFiveGallonBottleProduct = false;
@@ -5356,17 +5525,16 @@ selectedRouteForVacationCustomer(String route){
       String productName = '';
       try {
         final selectedProduct = allProducts.firstWhere(
-              (product) => product.productId == productId,
+          (product) => product.productId == productId,
         );
         productName = selectedProduct.productName.toLowerCase();
       } catch (e) {
         productName = '';
       }
 
-      isFiveGallonBottleProduct =
-          productName.contains("five gallon") ||
-              productName.contains("5 gallon") ||
-              productName.contains("5-gallon");
+      isFiveGallonBottleProduct = productName.contains("five gallon") ||
+          productName.contains("5 gallon") ||
+          productName.contains("5-gallon");
 
       isFilledBottle = productName.contains("filled");
       isEmptyBottle = productName.contains("empty");
@@ -5407,14 +5575,17 @@ selectedRouteForVacationCustomer(String route){
 
       DateTime addedDate = data['ADDED_DATE'] is Timestamp
           ? (data['ADDED_DATE'] as Timestamp).toDate()
-          : DateTime.tryParse(data['ADDED_DATE']?.toString() ?? DateTime.now().toString()) ?? DateTime.now();
+          : DateTime.tryParse(data['ADDED_DATE']?.toString() ??
+                  DateTime.now().toString()) ??
+              DateTime.now();
 
       if (fromDate != null && addedDate.isBefore(fromDate)) {
         continue;
       }
 
       if (toDate != null) {
-        DateTime endDate = DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
+        DateTime endDate =
+            DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59);
         if (addedDate.isAfter(endDate)) {
           continue;
         }
@@ -5466,7 +5637,9 @@ selectedRouteForVacationCustomer(String route){
         for (var product in otherProducts) {
           String productID = product['productId'] ?? '';
 
-          if (productId != null && !isFiveGallonBottleProduct && productId != productID) {
+          if (productId != null &&
+              !isFiveGallonBottleProduct &&
+              productId != productID) {
             continue;
           }
 
@@ -5509,8 +5682,7 @@ selectedRouteForVacationCustomer(String route){
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'Inventory Out') {
+    } else if (currentFilter == 'Inventory Out') {
       String? productIdFilter = selectedProductInventoryOut;
       DateTime? fromDateFilter = fromDateCurrentReportInventoryOut;
       DateTime? toDateFilter = toDateCurrentReportInventoryOut;
@@ -5519,22 +5691,19 @@ selectedRouteForVacationCustomer(String route){
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'Route') {
+    } else if (currentFilter == 'Route') {
       String? productIdFilter = selectedRouteProduct;
       getRouteTransferReports(
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'SalesExecutive') {
+    } else if (currentFilter == 'SalesExecutive') {
       String? productIdFilter = selectedSalesExecutiveProduct;
       getExecutiveTransferReports(
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'Warehouse') {
+    } else if (currentFilter == 'Warehouse') {
       String? productIdFilter = selectedWarehouseProduct;
       DateTime? fromDateFilter = fromDateCurrentReportWareHouse;
       DateTime? toDateFilter = toDateCurrentReportWareHouse;
@@ -5542,18 +5711,18 @@ selectedRouteForVacationCustomer(String route){
           productId: productIdFilter,
           fromDate: fromDateFilter,
           toDate: toDateFilter);
-    }
-    else if (currentFilter == 'All') {
-      getInventoryInOutReports(
-          'Inventory In', fromDate: fromDateFilter, toDate: toDateFilter);
-      getInventoryInOutReports(
-          'Inventory Out', fromDate: fromDateFilter, toDate: toDateFilter);
+    } else if (currentFilter == 'All') {
+      getInventoryInOutReports('Inventory In',
+          fromDate: fromDateFilter, toDate: toDateFilter);
+      getInventoryInOutReports('Inventory Out',
+          fromDate: fromDateFilter, toDate: toDateFilter);
     }
   }
+
   void applyRouteReportFilters() async {
     print("Starting route report filtering process...");
     SharedPreferences prefs = await SharedPreferences.getInstance();
-     String staffRegionId = prefs.getString('regionId').toString();
+    String staffRegionId = prefs.getString('regionId').toString();
 
     List<List<String>> filteredRows = List.from(routeRows);
     int originalCount = filteredRows.length;
@@ -5578,8 +5747,7 @@ selectedRouteForVacationCustomer(String route){
     }
 
     if (fromDateCurrentReportRoute != null &&
-        toDateCurrentReportRoute != null) {
-    }
+        toDateCurrentReportRoute != null) {}
 
     if (selectedRouteProduct != null && selectedRouteProduct!.isNotEmpty) {
       String productId = selectedRouteProduct!;
@@ -5596,8 +5764,9 @@ selectedRouteForVacationCustomer(String route){
       if (productName != null) {
         // print("DEBUG: Product name found: $productName");
 
-        bool isFiveGallonBottleProduct = productName.toLowerCase().contains("five gallon") ||
-            productName.toLowerCase().contains("5 gallon");
+        bool isFiveGallonBottleProduct =
+            productName.toLowerCase().contains("five gallon") ||
+                productName.toLowerCase().contains("5 gallon");
         bool isFilledBottle = productName.toLowerCase().contains("filled");
         bool isEmptyBottle = productName.toLowerCase().contains("empty");
 
@@ -5611,10 +5780,12 @@ selectedRouteForVacationCustomer(String route){
 
               if (isFilledBottle) {
                 return productNameInRow.contains('filled') &&
-                    (productNameInRow.contains('gallon') || productNameInRow.contains('5'));
+                    (productNameInRow.contains('gallon') ||
+                        productNameInRow.contains('5'));
               } else if (isEmptyBottle) {
                 return productNameInRow.contains('empty') &&
-                    (productNameInRow.contains('gallon') || productNameInRow.contains('5'));
+                    (productNameInRow.contains('gallon') ||
+                        productNameInRow.contains('5'));
               }
             }
             return false;
@@ -5623,7 +5794,8 @@ selectedRouteForVacationCustomer(String route){
           filteredRows = filteredRows.where((row) {
             if (row.length > 3) {
               String productNameInRow = row[3];
-              return productNameInRow.toLowerCase() == productName!.toLowerCase();
+              return productNameInRow.toLowerCase() ==
+                  productName!.toLowerCase();
             }
             return false;
           }).toList();
@@ -5661,6 +5833,7 @@ selectedRouteForVacationCustomer(String route){
     toDateCurrentReportRoute = date;
     notifyListeners();
   }
+
   void setAllTransferFromDate(DateTime date) {
     transferAlReporFromDate = date;
     notifyListeners();
@@ -5668,7 +5841,7 @@ selectedRouteForVacationCustomer(String route){
 
   void setAllTransferToDate(DateTime date) {
     transferAlReporToDate = date;
-    if(transferAlReporFromDate!=null&&transferAlReporToDate!=null){
+    if (transferAlReporFromDate != null && transferAlReporToDate != null) {
       print(' printsssss here ');
       allStoretransferWithDateFilter();
     }
@@ -5719,7 +5892,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
   void clearDateFiltersCurrentReportInventoryOut() {
     fromDateCurrentReportInventoryOut = null;
     toDateCurrentReportInventoryOut = null;
@@ -5739,8 +5911,8 @@ selectedRouteForVacationCustomer(String route){
   }
 
   void clearAllTransferDateFilters() {
-    transferAlReporFromDate= null;
-    transferAlReporToDate= null;
+    transferAlReporFromDate = null;
+    transferAlReporToDate = null;
     notifyListeners();
   }
 
@@ -5748,8 +5920,8 @@ selectedRouteForVacationCustomer(String route){
     fromDateExecutiveReport = null;
     toDateExecutiveReport = null;
     notifyListeners();
-
   }
+
   void clearDateBm() {
     fromDateExecutiveReport = null;
     toDateExecutiveReport = null;
@@ -5757,7 +5929,6 @@ selectedRouteForVacationCustomer(String route){
     toDateCurrentReportRoute = null;
     notifyListeners();
   }
-
 
   void clearDateFiltersCurrentReportInventoryIn() {
     fromDateCurrentReportInventoryIn = null;
@@ -5778,7 +5949,6 @@ selectedRouteForVacationCustomer(String route){
 
   // drop down Route ....
   String? selectedRouteForCurrentReport;
-
 
   void setSelectedRouteForCurrentReport(String route) {
     selectedRouteForCurrentReport = route;
@@ -5817,7 +5987,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
   String? selectedRouteProduct;
 
   void setSelectedRouteProduct(String productId) {
@@ -5848,7 +6017,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
   void clearDropdownSelection() {
     selectedProductInventoryIn = null;
     selectedProductInventoryOut = null;
@@ -5858,6 +6026,7 @@ selectedRouteForVacationCustomer(String route){
     selectedProductAllTransfer = null;
     notifyListeners();
   }
+
   void selectType(String value) {
     _selected = value;
     selectedRouteForCurrentReport = value;
@@ -5865,6 +6034,7 @@ selectedRouteForVacationCustomer(String route){
     _selectedRoute = value;
     notifyListeners();
   }
+
   Future<void> goToNextPageForInventoryReports() async {
     if (currentPage < totalPageStoremanager) {
       currentPage++;
@@ -5904,6 +6074,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   void jumpToPageForInventoryReports(int page) {
     if (page >= 1 && page <= totalPageStoremanager) {
       currentPage = page;
@@ -5911,12 +6082,12 @@ selectedRouteForVacationCustomer(String route){
       switch (selectedFilter) {
         case 'Inventory In':
           lastInventoryReportDoc =
-          page == 1 ? null : inventoryInPageSnapshots[page - 2];
+              page == 1 ? null : inventoryInPageSnapshots[page - 2];
           getInventoryInOutReports('Inventory In', isNextPage: true);
           break;
         case 'Inventory Out':
           lastInventoryReportDoc =
-          page == 1 ? null : inventoryOutPageSnapshots[page - 2];
+              page == 1 ? null : inventoryOutPageSnapshots[page - 2];
           getInventoryInOutReports('Inventory Out', isNextPage: true);
           break;
       }
@@ -5924,7 +6095,6 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
-
 
   int currentPageWareHouse = 1;
   int totalPageWareHouse = 1;
@@ -5949,6 +6119,7 @@ selectedRouteForVacationCustomer(String route){
       getWareHouseTransferReports(isPreviousPage: true);
     }
   }
+
   bool isWareHousePaginationReady = false;
   int currentPage = 1;
   int itemsPerPage = 2;
@@ -5956,7 +6127,8 @@ selectedRouteForVacationCustomer(String route){
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY_TYPE', isEqualTo: 'Store Manager')
@@ -5970,7 +6142,8 @@ selectedRouteForVacationCustomer(String route){
 
       totalPageWareHouse = (totalDocs! / pageSize).ceil();
       isWareHousePaginationReady = true;
-      print('🏷️ Total warehouse docs: $totalDocs → Pages: $totalPageWareHouse');
+      print(
+          '🏷️ Total warehouse docs: $totalDocs → Pages: $totalPageWareHouse');
 
       notifyListeners();
     } catch (e) {
@@ -5997,6 +6170,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> goToNextPage() async {
     print('$selectedFilter KFJERKFERF');
 
@@ -6024,15 +6198,15 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   void jumpToPage(int page) {
     if (page >= 1 && page <= totalPageStoremanager) {
       currentPage = page;
       lastDocument = page == 1 ? null : pageSnapshots[page - 2];
-      switch(selectedFilter){
+      switch (selectedFilter) {
         case 'All':
           fetchAllStoreTransferReport(isNextPage: true);
           break;
-
       }
       notifyListeners();
     }
@@ -6066,7 +6240,6 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-
   void jumpToExecutivePage(int pageNumber) {
     if (pageNumber == currentPageExecutive) return;
     if (pageNumber < 1 || pageNumber > totalPageExecutive) return;
@@ -6092,13 +6265,13 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-
   int currentPageStoreManager = 1;
   void setCurrentPageStoreManager(int page) {
     currentPageStoreManager = page;
     notifyListeners();
     fetchAllStoreTransferReport();
   }
+
   void setCurrentPageWareHouse(int page) {
     currentPageWareHouse = page;
     notifyListeners();
@@ -6108,10 +6281,11 @@ selectedRouteForVacationCustomer(String route){
   Future<void> calculateTotalPagesRouteReports() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
-       String staffRegionId = prefs.getString('regionId').toString();
+      String staffRegionId = prefs.getString('regionId').toString();
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -6138,13 +6312,15 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> calculateTotalPagesExecutiveReports() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-     String staffRegionId = prefs.getString('regionId').toString();
+    String staffRegionId = prefs.getString('regionId').toString();
     try {
       DateTime day = DateTime.now();
       DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      DateTime endDate =
+          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
@@ -6158,7 +6334,8 @@ selectedRouteForVacationCustomer(String route){
       totalPageExecutive = (totalDocs! / pageSizeExecutive).ceil();
       isExecutivePaginationReady = true;
 
-      print('Total Executive Transfer docs: $totalDocs → Pages: $totalPageExecutive');
+      print(
+          'Total Executive Transfer docs: $totalDocs → Pages: $totalPageExecutive');
 
       notifyListeners();
     } catch (e, stack) {
@@ -6169,9 +6346,10 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   void applyExecutiveReportFilters() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-     String staffRegionId = prefs.getString('regionId').toString();
+    String staffRegionId = prefs.getString('regionId').toString();
 
     List<List<String>> filteredRows = List.from(executiveRow);
     int originalCount = filteredRows.length;
@@ -6181,25 +6359,20 @@ selectedRouteForVacationCustomer(String route){
       filteredRows = filteredRows.where((row) {
         if (row.length > 2) {
           String executiveInRow = row[2].toString().toLowerCase();
-          String selectedExecutive = selectedExecutiveForCurrentReport!.toLowerCase();
+          String selectedExecutive =
+              selectedExecutiveForCurrentReport!.toLowerCase();
           bool matches = executiveInRow.contains(selectedExecutive);
           return matches;
         }
         return false;
       }).toList();
-
     }
     if (fromDateExecutiveReport != null && toDateExecutiveReport != null) {
+      final fromDate = DateTime(fromDateExecutiveReport!.year,
+          fromDateExecutiveReport!.month, fromDateExecutiveReport!.day);
 
-      final fromDate = DateTime(
-          fromDateExecutiveReport!.year,
-          fromDateExecutiveReport!.month,
-          fromDateExecutiveReport!.day);
-
-      final toDate = DateTime(
-          toDateExecutiveReport!.year,
-          toDateExecutiveReport!.month,
-          toDateExecutiveReport!.day, 23, 59, 59);
+      final toDate = DateTime(toDateExecutiveReport!.year,
+          toDateExecutiveReport!.month, toDateExecutiveReport!.day, 23, 59, 59);
 
       filteredRows = filteredRows.where((row) {
         if (row.isEmpty || row[0].isEmpty) return false;
@@ -6215,7 +6388,7 @@ selectedRouteForVacationCustomer(String route){
               final rowDate = DateTime(year, month, day);
 
               bool isInRange = (rowDate.isAtSameMomentAs(fromDate) ||
-                  rowDate.isAfter(fromDate)) &&
+                      rowDate.isAfter(fromDate)) &&
                   (rowDate.isAtSameMomentAs(toDate) ||
                       rowDate.isBefore(toDate));
               return isInRange;
@@ -6226,9 +6399,9 @@ selectedRouteForVacationCustomer(String route){
         }
         return false;
       }).toList();
-
     }
-    if (selectedSalesExecutiveProduct != null && selectedSalesExecutiveProduct!.isNotEmpty) {
+    if (selectedSalesExecutiveProduct != null &&
+        selectedSalesExecutiveProduct!.isNotEmpty) {
       String productId = selectedSalesExecutiveProduct!;
 
       String? productName;
@@ -6240,9 +6413,10 @@ selectedRouteForVacationCustomer(String route){
       }
 
       if (productName != null) {
-        bool isFiveGallonBottleProduct = productName.toLowerCase().contains("five gallon") ||
-            productName.toLowerCase().contains("5 gallon") ||
-            productName.toLowerCase().contains("5-gallon");
+        bool isFiveGallonBottleProduct =
+            productName.toLowerCase().contains("five gallon") ||
+                productName.toLowerCase().contains("5 gallon") ||
+                productName.toLowerCase().contains("5-gallon");
         bool isFilledBottle = productName.toLowerCase().contains("filled");
         bool isEmptyBottle = productName.toLowerCase().contains("empty");
         if (isFiveGallonBottleProduct) {
@@ -6252,10 +6426,12 @@ selectedRouteForVacationCustomer(String route){
 
               if (isFilledBottle) {
                 return productNameInRow.contains('filled') &&
-                    (productNameInRow.contains('gallon') || productNameInRow.contains('5'));
+                    (productNameInRow.contains('gallon') ||
+                        productNameInRow.contains('5'));
               } else if (isEmptyBottle) {
                 return productNameInRow.contains('empty') &&
-                    (productNameInRow.contains('gallon') || productNameInRow.contains('5'));
+                    (productNameInRow.contains('gallon') ||
+                        productNameInRow.contains('5'));
               }
             }
             return false;
@@ -6264,18 +6440,19 @@ selectedRouteForVacationCustomer(String route){
           filteredRows = filteredRows.where((row) {
             if (row.length > 3) {
               String productNameInRow = row[3];
-              return productNameInRow.toLowerCase() == productName!.toLowerCase();
+              return productNameInRow.toLowerCase() ==
+                  productName!.toLowerCase();
             }
             return false;
           }).toList();
         }
-
       }
     }
 
     this.filteredExecutiveRows = filteredRows;
     notifyListeners();
   }
+
   Future<void> fetchSalesExecutives() async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -6286,10 +6463,9 @@ selectedRouteForVacationCustomer(String route){
       salesExecutiveNames.clear();
       salesExecutiveIds.clear();
 
-      var snapshot = await FirebaseFirestore.instance.collection(
-          "STAFF_DETAILS")
-          .where(
-          "STAFF_REGION_ID", isEqualTo:staffRegionId)
+      var snapshot = await FirebaseFirestore.instance
+          .collection("STAFF_DETAILS")
+          .where("STAFF_REGION_ID", isEqualTo: staffRegionId)
           .get();
 
       print("Query returned ${snapshot.docs.length} documents");
@@ -6297,7 +6473,6 @@ selectedRouteForVacationCustomer(String route){
       if (snapshot.docs.isNotEmpty) {
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data();
-
 
           if (data["STAFF_JOB_ROLE"]?.toString() == "Sales Executive") {
             String staffName = data["STAFF_NAME"]?.toString() ?? '';
@@ -6319,8 +6494,11 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
-  Future<void> fetchAllStoreTransferReportByProduct(String productId, String productName) async {
-    print('Fetching All Store Transfer Report for product: $productName (ID: $productId)');
+
+  Future<void> fetchAllStoreTransferReportByProduct(
+      String productId, String productName) async {
+    print(
+        'Fetching All Store Transfer Report for product: $productName (ID: $productId)');
 
     allStoreTransferList.clear();
     allRows.clear();
@@ -6331,19 +6509,21 @@ selectedRouteForVacationCustomer(String route){
       isJump: false,
     );
   }
+
   Future<void> routeWiseFilterStoreTrasnferData(String RoutID) async {
     print('Fetching Store Transfer Reports...');
     allStoreTransferList.clear();
     allRows.clear();
 
     SharedPreferences prefs = await SharedPreferences.getInstance();
-     String staffRegionId = prefs.getString('regionId').toString();
+    String staffRegionId = prefs.getString('regionId').toString();
 
-    print(staffRegionId.toString()+' JKFERKFERF ');
+    print(staffRegionId.toString() + ' JKFERKFERF ');
 
-    db.collection('STOCK_TRANSFER')
-        .where('REGION_ID',isEqualTo: staffRegionId)
-        .where('ROUTE_NUMBER',isEqualTo: RoutID)
+    db
+        .collection('STOCK_TRANSFER')
+        .where('REGION_ID', isEqualTo: staffRegionId)
+        .where('ROUTE_NUMBER', isEqualTo: RoutID)
         .orderBy('ADDED_DATE', descending: true)
         .limit(20)
         .get()
@@ -6355,20 +6535,22 @@ selectedRouteForVacationCustomer(String route){
           String noOfItemsIn = '0';
           String noOfItemsOut = '0';
 
-          final inventoryStatus = dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
+          final inventoryStatus =
+              dataMap['INVENTORY_STATUS']?.toString().toUpperCase() ?? '';
           if (inventoryStatus == 'INVENTORY IN') {
-            noOfItemsIn = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+            noOfItemsIn =
+                dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
           } else if (inventoryStatus == 'OUT') {
-            noOfItemsOut = dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
+            noOfItemsOut =
+                dataMap['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0';
           }
 
           final int inCount = int.tryParse(noOfItemsIn) ?? 0;
           final int outCount = int.tryParse(noOfItemsOut) ?? 0;
-          String balance ='0';
-          if(inCount>0&&outCount>0){
+          String balance = '0';
+          if (inCount > 0 && outCount > 0) {
             balance = (inCount - outCount).toString();
           }
-
 
           allStoreTransferList.add(
             AllStoreDetailModel(
@@ -6379,9 +6561,10 @@ selectedRouteForVacationCustomer(String route){
                 dataMap['ADDED_BY_TYPE'] ?? '',
                 dataMap['TRANSFER_TYPE'] ?? '',
                 noOfItemsIn,
-                noOfItemsOut,'0'
-              // balance,
-            ),
+                noOfItemsOut,
+                '0'
+                // balance,
+                ),
           );
 
           print('Loaded Store Transfer Entry: ${allStoreTransferList.length}');
@@ -6393,11 +6576,11 @@ selectedRouteForVacationCustomer(String route){
             item.particulars,
             item.inventryIn,
             item.inventryOut,
-            '0',            // item.balance,
+            '0', // item.balance,
           ]);
         }
 
-        print(allRows.length.toString()+' MFKRFRKFMRKFRKN ');
+        print(allRows.length.toString() + ' MFKRFRKFMRKFRKN ');
 
         notifyListeners();
       } else {
@@ -6407,11 +6590,12 @@ selectedRouteForVacationCustomer(String route){
       print('Error fetching store transfers: $error');
     });
   }
+
   Future<void> getAllProductsForCurrentReport() async {
     try {
       allProducts.clear();
-      var productData = await FirebaseFirestore.instance.collection("PRODUCTS")
-          .get();
+      var productData =
+          await FirebaseFirestore.instance.collection("PRODUCTS").get();
 
       if (productData.docs.isNotEmpty) {
         for (var doc in productData.docs) {
@@ -6440,7 +6624,6 @@ selectedRouteForVacationCustomer(String route){
       print("Error fetching products: $error");
     }
   }
-
 
   /// fetch storeOperators........
   List<StaffDetailsClass> storeOperators = [];
@@ -6472,7 +6655,8 @@ selectedRouteForVacationCustomer(String route){
         String vacationFrom = '';
         String vacationTo = '';
 
-        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+        if (data['VACATION_FROM'] != null &&
+            data['VACATION_FROM'] is Timestamp) {
           vacationFrom = DateFormat('dd-MM-yyyy')
               .format((data['VACATION_FROM'] as Timestamp).toDate());
         }
@@ -6517,6 +6701,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> fetchStoreOperatorsGM() async {
     try {
       // SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -6544,7 +6729,8 @@ selectedRouteForVacationCustomer(String route){
         String vacationFrom = '';
         String vacationTo = '';
 
-        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+        if (data['VACATION_FROM'] != null &&
+            data['VACATION_FROM'] is Timestamp) {
           vacationFrom = DateFormat('dd-MM-yyyy')
               .format((data['VACATION_FROM'] as Timestamp).toDate());
         }
@@ -6589,6 +6775,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   TextEditingController searchControllerBm = TextEditingController();
   void filterStoreOperators(String query) {
     if (query.isEmpty) {
@@ -6603,12 +6790,12 @@ selectedRouteForVacationCustomer(String route){
     }
     notifyListeners();
   }
+
   void clearSearch() {
     searchControllerBm.clear();
     filteredOperators = List.from(storeOperators);
     notifyListeners();
   }
-
 
   /// fetch routes ............
 
@@ -6637,15 +6824,16 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-
   int get totalRoutes => routeListBm.length;
   bool isLoadingRoutes = false;
   int get closedRoutesCount {
     return routeListBm.where((route) => route.dailyClosing == "YES").length;
   }
+
   int get pendingRoutesCount {
     return routeListBm.where((route) => route.dailyClosing == "NO").length;
   }
+
   List<RouteClassBm> routeListBm = [];
   Future<void> fetchRoutesBm() async {
     try {
@@ -6674,6 +6862,7 @@ selectedRouteForVacationCustomer(String route){
       print('Error fetching routes: $e');
     }
   }
+
   Future<void> fetchRoutesGM({bool isLoadMore = false}) async {
     try {
       if (isLoadMore) {
@@ -6689,16 +6878,15 @@ selectedRouteForVacationCustomer(String route){
 
       Query query = db.collection('ROUTES');
 
-      if (selectedRegionIdForRouteExec.isNotEmpty && selectedRegionIdForRouteExec != "all") {
+      if (selectedRegionIdForRouteExec.isNotEmpty &&
+          selectedRegionIdForRouteExec != "all") {
         query = query
             .where("REGION_ID", isEqualTo: selectedRegionIdForRouteExec)
             .orderBy("REGION_ID")
             .orderBy(FieldPath.documentId)
             .limit(routesLimit);
       } else {
-        query = query
-            .orderBy(FieldPath.documentId)
-            .limit(routesLimit);
+        query = query.orderBy(FieldPath.documentId).limit(routesLimit);
       }
 
       if (isLoadMore && _lastRouteDocRoute != null) {
@@ -6735,6 +6923,7 @@ selectedRouteForVacationCustomer(String route){
       print('Error fetching routes: $e');
     }
   }
+
   TextEditingController searchControllerRoute = TextEditingController();
   List<RouteClassBm> filteredRoutes = [];
   void filterRoutes(String query) {
@@ -6742,17 +6931,21 @@ selectedRouteForVacationCustomer(String route){
       filteredRoutes = routeListBm;
     } else {
       filteredRoutes = routeListBm
-          .where((route) =>
-          route.routeNo.toString().toLowerCase().contains(query.toLowerCase()))
+          .where((route) => route.routeNo
+              .toString()
+              .toLowerCase()
+              .contains(query.toLowerCase()))
           .toList();
     }
     notifyListeners();
   }
+
   void clearRouteSearch() {
     searchControllerRoute.clear();
     filteredRoutes = routeListBm;
     notifyListeners();
   }
+
   /// fetch Executiove.....
 
   int get totalExecutives => executiveListBm.length;
@@ -6760,9 +6953,11 @@ selectedRouteForVacationCustomer(String route){
   int get closedExecutivesCount {
     return executiveListBm.where((exec) => exec.dailyClosing == "YES").length;
   }
+
   int get pendingExecutivesCount {
     return executiveListBm.where((exec) => exec.dailyClosing == "NO").length;
   }
+
   List<ExecutiveClassBm> executiveListBm = [];
   List<ExecutiveClassBm> filteredExecutives = [];
   Future<void> fetchExecutivesBm() async {
@@ -6799,6 +6994,7 @@ selectedRouteForVacationCustomer(String route){
       print('Error fetching executives: $e');
     }
   }
+
   Future<void> fetchExecutivesGM({bool isLoadMore = false}) async {
     try {
       if (isLoadMore) {
@@ -6814,7 +7010,8 @@ selectedRouteForVacationCustomer(String route){
 
       Query query = db.collection('STAFF_DETAILS');
 
-      if (selectedRegionIdForRouteExec.isNotEmpty && selectedRegionIdForRouteExec != "all") {
+      if (selectedRegionIdForRouteExec.isNotEmpty &&
+          selectedRegionIdForRouteExec != "all") {
         query = query
             .where("STAFF_REGION_ID", isEqualTo: selectedRegionIdForRouteExec)
             .where("STAFF_JOB_ROLE", isEqualTo: "Sales Executive");
@@ -6859,6 +7056,7 @@ selectedRouteForVacationCustomer(String route){
       print('Error fetching executives: $e');
     }
   }
+
   TextEditingController searchControllerExecutive = TextEditingController();
   void filterExecutives(String query) {
     if (query.isEmpty) {
@@ -6872,12 +7070,12 @@ selectedRouteForVacationCustomer(String route){
     }
     notifyListeners();
   }
+
   void clearExecutiveSearch() {
     searchControllerExecutive.clear();
     filteredExecutives = executiveListBm;
     notifyListeners();
   }
-
 
   /// fetch shortage data
 
@@ -6895,7 +7093,8 @@ selectedRouteForVacationCustomer(String route){
 
       final now = DateTime.now();
       final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final endOfDay =
+          startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
@@ -6909,12 +7108,13 @@ selectedRouteForVacationCustomer(String route){
       for (var doc in querySnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final type = data['TYPE'] ?? "Excess";
-        final products = List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
+        final products =
+            List<Map<String, dynamic>>.from(data['OTHER_PRODUCTS'] ?? []);
 
         final mappedProducts = products.map((p) => {
-          'name': p['productName'],
-          'count': p['quantity'],
-        });
+              'name': p['productName'],
+              'count': p['quantity'],
+            });
 
         if (type == "Shortage") {
           shortageItems.addAll(mappedProducts);
@@ -6924,7 +7124,6 @@ selectedRouteForVacationCustomer(String route){
       }
 
       shortageItems.addAll(excessItems);
-
     } catch (error) {
       print("Error fetching excess/shortage data: $error");
     } finally {
@@ -6933,14 +7132,12 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
+  /// fetch head cashier...........
 
-
-    /// fetch head cashier...........
-
-    List<StaffDetailsClass> headCashierList = [];
-    String searchText = '';
-    bool isLoadingHead = false;
-    Future<void> fetchHeadCashiers() async {
+  List<StaffDetailsClass> headCashierList = [];
+  String searchText = '';
+  bool isLoadingHead = false;
+  Future<void> fetchHeadCashiers() async {
     print("Fetching head cashiers...");
     try {
       isLoadingHead = true;
@@ -6971,7 +7168,8 @@ selectedRouteForVacationCustomer(String route){
         String vacationFrom = '';
         String vacationTo = '';
 
-        if (data['VACATION_FROM'] != null && data['VACATION_FROM'] is Timestamp) {
+        if (data['VACATION_FROM'] != null &&
+            data['VACATION_FROM'] is Timestamp) {
           vacationFrom = DateFormat('dd-MM-yyyy')
               .format((data['VACATION_FROM'] as Timestamp).toDate());
         }
@@ -7016,9 +7214,8 @@ selectedRouteForVacationCustomer(String route){
 
         List<String> staffRoute = [];
         if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
-          staffRoute = (data['STAFF_ROUTE'] as List)
-              .map((e) => e.toString())
-              .toList();
+          staffRoute =
+              (data['STAFF_ROUTE'] as List).map((e) => e.toString()).toList();
         }
 
         List<String> staffRouteId = [];
@@ -7064,7 +7261,6 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
 
       // print(Successfully loaded ${headCashierList.length} head cashiers");
-
     } catch (e, stackTrace) {
       isLoadingHead = false;
       errorMessage = e.toString();
@@ -7098,8 +7294,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
-
   /// fetch closed amount....
   List<HeadCashierData> cashierDataList = [];
   double totalCashAmount = 0.0;
@@ -7107,9 +7301,11 @@ selectedRouteForVacationCustomer(String route){
     try {
       DateTime now = DateTime.now();
       DateTime firstDate = DateTime(now.year, now.month, now.day);
-      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime endDate =
+          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
-      final QuerySnapshot cashierSettlementDocs = await FirebaseFirestore.instance
+      final QuerySnapshot cashierSettlementDocs = await FirebaseFirestore
+          .instance
           .collection('CASHIER_SETTLEMENT')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
@@ -7119,7 +7315,8 @@ selectedRouteForVacationCustomer(String route){
       List<Map<String, dynamic>> transactions = [];
 
       for (var doc in cashierSettlementDocs.docs) {
-        Map<String, dynamic> settlementData = doc.data() as Map<String, dynamic>;
+        Map<String, dynamic> settlementData =
+            doc.data() as Map<String, dynamic>;
         double cashReceived = 0.0;
 
         if (settlementData['CASH_RECEIVED'] != null) {
@@ -7138,9 +7335,9 @@ selectedRouteForVacationCustomer(String route){
           'TOTAL_SALES_AMOUNT': settlementData['TOTAL_SALES_AMOUNT'] ?? 0.0,
         });
 
-        print("🧾 Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
+        print(
+            "🧾 Doc ${settlementData['DOC_ID'] ?? 'unknown'}: CASH_RECEIVED = $cashReceived");
       }
-
 
       totalCashAmount += totalCashForCashier;
 
@@ -7151,22 +7348,18 @@ selectedRouteForVacationCustomer(String route){
         cashierPhone: "cashierPhone",
         totalCashReceived: totalCashForCashier,
         transactions: transactions,
-
       );
 
       cashierDataList.add(cashier);
-
     } catch (e) {
       print("Error fetching settlement data for headcasheir amount");
     }
   }
 
-
   /// casheri dropdown............
 
   String? _selectedStaffName;
   String? get selectedStaffName => _selectedStaffName;
-
 
   List<StaffDetailsClass> cashierList = [];
   StaffDetailsClass? selectedCashier;
@@ -7176,7 +7369,9 @@ selectedRouteForVacationCustomer(String route){
   bool isLoadingSettlement = false;
   List<dynamic> settlementData = [];
 
-  Future<void> fetchAllCashiers(String regionId,) async {
+  Future<void> fetchAllCashiers(
+    String regionId,
+  ) async {
     try {
       isLoadingCashiers = true;
       notifyListeners();
@@ -7188,7 +7383,6 @@ selectedRouteForVacationCustomer(String route){
           .where('STAFF_JOB_ROLE', isEqualTo: "Cashier")
           .where('STAFF_REGION_ID', isEqualTo: regionId)
           .get();
-
 
       for (var doc in cashierSnapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -7213,9 +7407,8 @@ selectedRouteForVacationCustomer(String route){
 
         List<String> staffRoute = [];
         if (data['STAFF_ROUTE'] != null && data['STAFF_ROUTE'] is List) {
-          staffRoute = (data['STAFF_ROUTE'] as List)
-              .map((e) => e.toString())
-              .toList();
+          staffRoute =
+              (data['STAFF_ROUTE'] as List).map((e) => e.toString()).toList();
         }
 
         List<String> staffRouteId = [];
@@ -7272,7 +7465,6 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
 
       print("Loaded ${cashierList.length} cashiers successfully");
-
     } catch (e, stackTrace) {
       isLoadingCashiers = false;
       print("Error fetching cashiers: $e");
@@ -7281,19 +7473,21 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-  void setSelectedCashier(String cashierName, String cashierId,DateTime startDate, DateTime endDate,BuildContext context) {
+  void setSelectedCashier(String cashierName, String cashierId,
+      DateTime startDate, DateTime endDate, BuildContext context) {
     final fm = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
     selectedCashierName = cashierName;
     selectedCashierId = cashierId;
     selectedCashier = cashierList.firstWhere(
-          (cashier) => cashier.staffId == cashierId,
+      (cashier) => cashier.staffId == cashierId,
       orElse: () => cashierList.first,
     );
 
     print("Selected Cashier: $cashierName (ID: $cashierId)");
-    fm.fetchCashierSettlementDataForBmCash(cashierId,startDate,endDate);
+    fm.fetchCashierSettlementDataForBmCash(cashierId, startDate, endDate);
     notifyListeners();
   }
+
   void clearSelectedCashier() {
     selectedCashierName = null;
     selectedCashierId = null;
@@ -7303,7 +7497,7 @@ selectedRouteForVacationCustomer(String route){
 
   /// date filtter ....
 
-    DateTime? _selectedBMDate;
+  DateTime? _selectedBMDate;
   DateTime? get selectedBMDate => _selectedBMDate;
   String displayBMDate = "Today";
   DateTime? selectedDateForBM;
@@ -7325,9 +7519,11 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
       if (selectedCashierId != null && selectedCashierId!.isNotEmpty) {
         DateTime startDate = DateTime(picked.year, picked.month, picked.day);
-        DateTime endDate = DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
+        DateTime endDate =
+            DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
 
-        await fm.fetchCashierSettlementDataForBmCash(selectedCashierId!, startDate, endDate);
+        await fm.fetchCashierSettlementDataForBmCash(
+            selectedCashierId!, startDate, endDate);
       } else {
         showDialog(
           context: context,
@@ -7360,7 +7556,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
   /// fetch route pending completed ...
 
   int totalRouteCount = 0;
@@ -7370,7 +7565,7 @@ selectedRouteForVacationCustomer(String route){
   int _pendingSettlementCount = 0;
   int get completedSettlementCount => _completedSettlementCount;
   int get pendingSettlementCount => _pendingSettlementCount;
-  int settlementCount=0;
+  int settlementCount = 0;
   double _toDouble(dynamic value) {
     if (value == null) return 0.0;
     if (value is int) return value.toDouble();
@@ -7378,11 +7573,12 @@ selectedRouteForVacationCustomer(String route){
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
   }
+
   Future fetchHeadCashierRoutesByRegion(String regionId) async {
     try {
       final querySnapshot = await db
           .collection("ROUTES")
-          .where("REGION_ID", isEqualTo:regionId)
+          .where("REGION_ID", isEqualTo: regionId)
           .get();
 
       totalRouteCount = querySnapshot.docs.length;
@@ -7423,11 +7619,10 @@ selectedRouteForVacationCustomer(String route){
         } else {
           pendingCount++;
         }
-
       }
 
-
-      print("Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
+      print(
+          "Total: $totalRouteCount | Completed: $completedCount | Pending: $pendingCount");
 
       selectedActivityRoute.value = null;
       notifyListeners();
@@ -7435,8 +7630,9 @@ selectedRouteForVacationCustomer(String route){
       // print("Error fetching route details for region $region.toString(): $e");
     }
   }
-  Future<void> fetchSettlementCountForDate(DateTime startDate, DateTime endDate,String regionId)
-  async {
+
+  Future<void> fetchSettlementCountForDate(
+      DateTime startDate, DateTime endDate, String regionId) async {
     try {
       final result = await fetchSettlementCountsByRegionAndDate(
         startDate: startDate,
@@ -7459,8 +7655,12 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
-  Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({required DateTime startDate, required DateTime endDate, required String regionId,})
-  async {
+
+  Future<Map<String, int>> fetchSettlementCountsByRegionAndDate({
+    required DateTime startDate,
+    required DateTime endDate,
+    required String regionId,
+  }) async {
     print("here callled");
 
     if (regionId == null || regionId.isEmpty) {
@@ -7471,7 +7671,8 @@ selectedRouteForVacationCustomer(String route){
       final querySnapshot = await db
           .collection("CASHIER_SETTLEMENT")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+          .where("ADDED_DATE",
+              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
           .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
           .get();
       final uniqueRouteNumbers = <dynamic>{};
@@ -7500,7 +7701,8 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-  Future<void> fetchStockStatusForSalesExecutive(String salesExecutiveId) async {
+  Future<void> fetchStockStatusForSalesExecutive(
+      String salesExecutiveId) async {
     print("Fetching  stock ...");
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -7523,7 +7725,7 @@ selectedRouteForVacationCustomer(String route){
       try {
         String routeId = warehouseSnapshot.docs.first.id;
         Map<String, dynamic> warehouseData =
-        warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+            warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
 
         fiveGallonData['filled'] =
             warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
@@ -7550,7 +7752,9 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
-  Future<void> fetchStockStatusForSalesExecutiveGM(String salesExecutiveId,String regionID) async {
+
+  Future<void> fetchStockStatusForSalesExecutiveGM(
+      String salesExecutiveId, String regionID) async {
     print("Fetching  stock ...");
     try {
       isLoadingCurrent = true;
@@ -7571,14 +7775,14 @@ selectedRouteForVacationCustomer(String route){
       try {
         String routeId = warehouseSnapshot.docs.first.id;
         Map<String, dynamic> warehouseData =
-        warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
+            warehouseSnapshot.docs.first.data() as Map<String, dynamic>;
 
         fiveGallonData['filled'] =
             warehouseData['FILLED_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
         fiveGallonData['empty'] =
             warehouseData['EMPTY_FIVE_GALLON_BOTTLE_STOCK'] ?? 0;
 
-        await fetchDamageStockForSalesExecutiveGM(routeId,regionID);
+        await fetchDamageStockForSalesExecutiveGM(routeId, regionID);
         notifyListeners();
         await _setupProductsSubscriptionForSalesExecutive(routeId);
       } catch (e) {
@@ -7598,12 +7802,11 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
-  Future<void> _setupProductsSubscriptionForSalesExecutive(String routeId) async {
-    QuerySnapshot productsSnapshot = await db
-        .collection("STOCKS")
-        .doc(routeId)
-        .collection("PRODUCTS")
-        .get();
+
+  Future<void> _setupProductsSubscriptionForSalesExecutive(
+      String routeId) async {
+    QuerySnapshot productsSnapshot =
+        await db.collection("STOCKS").doc(routeId).collection("PRODUCTS").get();
 
     petBottlesData.clear();
     accessoriesData.clear();
@@ -7611,7 +7814,7 @@ selectedRouteForVacationCustomer(String route){
 
     for (var productDoc in productsSnapshot.docs) {
       Map<String, dynamic> productData =
-      productDoc.data() as Map<String, dynamic>;
+          productDoc.data() as Map<String, dynamic>;
 
       String productId = productData['PRODUCT_ID'] ?? '';
       String productName = productData['NAME'] ?? productData['PRODUCT_NAME'];
@@ -7640,16 +7843,17 @@ selectedRouteForVacationCustomer(String route){
         "Products Data Updated: Pet Bottles=${petBottlesData.length}, Accessories=${accessoriesData.length}");
     notifyListeners();
   }
-  Future<void> fetchDamageStockForSalesExecutive(String salesExecutiveId) async {
+
+  Future<void> fetchDamageStockForSalesExecutive(
+      String salesExecutiveId) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String regionID = prefs.getString('regionId').toString();
 
-
       QuerySnapshot damageSnapshot = await db
           .collection('MARK_DAMAGE')
-          .where('REGION_ID', isEqualTo:regionID)
-          .where('ADDED_BY', isEqualTo:salesExecutiveId)
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ADDED_BY', isEqualTo: salesExecutiveId)
           .get();
 
       int totalDamagedFilled = 0;
@@ -7659,11 +7863,11 @@ selectedRouteForVacationCustomer(String route){
         final damageData = damageDoc.data() as Map<String, dynamic>;
 
         final damagedFilledQty =
-        (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedFilled += damagedFilledQty;
 
         final damagedEmptyQty =
-        (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedEmpty += damagedEmptyQty;
       }
 
@@ -7676,13 +7880,14 @@ selectedRouteForVacationCustomer(String route){
       fiveGallonData['damaged'] = 0;
     }
   }
-  Future<void> fetchDamageStockForSalesExecutiveGM(String salesExecutiveId,String regionID) async {
+
+  Future<void> fetchDamageStockForSalesExecutiveGM(
+      String salesExecutiveId, String regionID) async {
     try {
-
       QuerySnapshot damageSnapshot = await db
           .collection('MARK_DAMAGE')
-          .where('REGION_ID', isEqualTo:regionID)
-          .where('ADDED_BY', isEqualTo:salesExecutiveId)
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ADDED_BY', isEqualTo: salesExecutiveId)
           .get();
 
       int totalDamagedFilled = 0;
@@ -7692,11 +7897,11 @@ selectedRouteForVacationCustomer(String route){
         final damageData = damageDoc.data() as Map<String, dynamic>;
 
         final damagedFilledQty =
-        (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            (damageData['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedFilled += damagedFilledQty;
 
         final damagedEmptyQty =
-        (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
+            (damageData['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0) as int;
         totalDamagedEmpty += damagedEmptyQty;
       }
 
@@ -7709,29 +7914,29 @@ selectedRouteForVacationCustomer(String route){
       fiveGallonData['damaged'] = 0;
     }
   }
-
 
   /// fetch excess and shortage........
 
-  List<MissingAndExcessModel>missingProductsList=[];
-  List<MissingAndExcessModel>excessProductsList=[];
-  int totalMissingRequestsCount=0;
-  int totalCompanyAdjustedCount=0;
+  List<MissingAndExcessModel> missingProductsList = [];
+  List<MissingAndExcessModel> excessProductsList = [];
+  int totalMissingRequestsCount = 0;
+  int totalCompanyAdjustedCount = 0;
   int totalPendingCount = 0;
   int totalApprovedCount = 0;
   int totalRejectCount = 0;
   bool isLoadingMissing = false;
   bool isLoadingExcess = false;
-  String excessToDate="";
-  String excessFromDate="";
-  List<RoutesForSalesManagerModel>salesManagerRoutes=[];
-  String selectedRouteForMiss="";
-  String missingFromDate="";
-  String missingToDate="";
-  DateTime? missingFromDateTime=DateTime.now();
-  DateTime? excessFromDateTime=DateTime.now();
-  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate, String routeId, String selectedRoute, String status) async {
-    print("routeId.........."+routeId);
+  String excessToDate = "";
+  String excessFromDate = "";
+  List<RoutesForSalesManagerModel> salesManagerRoutes = [];
+  String selectedRouteForMiss = "";
+  String missingFromDate = "";
+  String missingToDate = "";
+  DateTime? missingFromDateTime = DateTime.now();
+  DateTime? excessFromDateTime = DateTime.now();
+  Future<void> fetchMissingProducts(DateTime? startDate, DateTime? endDate,
+      String routeId, String selectedRoute, String status) async {
+    print("routeId.........." + routeId);
     isLoadingMissing = true;
     notifyListeners();
     totalMissingRequestsCount = 0;
@@ -7741,7 +7946,8 @@ selectedRouteForVacationCustomer(String route){
       var querySnapshot;
 
       if (startDate != null && endDate != null) {
-        Query countQuery = db.collection('SHORTAGE_OR_EXCESS')
+        Query countQuery = db
+            .collection('SHORTAGE_OR_EXCESS')
             .where("ROUTE_ID", arrayContains: routeId)
             .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
             .where("TYPE", isEqualTo: "Shortage");
@@ -7752,19 +7958,22 @@ selectedRouteForVacationCustomer(String route){
 
         final results = await Future.wait([
           countQuery.count().get(),
-          db.collection('SHORTAGE_OR_EXCESS')
+          db
+              .collection('SHORTAGE_OR_EXCESS')
               .where("ROUTE_ID", arrayContains: routeId)
               .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
               .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
               .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo: endDate)
-              .count().get(),
+              .count()
+              .get(),
         ]);
         totalMissingRequestsCount = results[0].count ?? 0;
         totalCompanyAdjustedCount = results[1].count ?? 0;
       }
       notifyListeners();
 
-      Query query = db.collection('SHORTAGE_OR_EXCESS')
+      Query query = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("ROUTE_ID", arrayContains: routeId)
           .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
           .where("TYPE", isEqualTo: "Shortage");
@@ -7837,7 +8046,9 @@ selectedRouteForVacationCustomer(String route){
       debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
-  Future<void> fetchMissingProductsGmHome(DateTime? startDate, DateTime? endDate, String selectedRoute, String status) async {
+
+  Future<void> fetchMissingProductsGmHome(DateTime? startDate,
+      DateTime? endDate, String selectedRoute, String status) async {
     // print("routeId.........."+routeId);
     isLoadingMissing = true;
     notifyListeners();
@@ -7848,7 +8059,8 @@ selectedRouteForVacationCustomer(String route){
       var querySnapshot;
 
       if (startDate != null && endDate != null) {
-        Query countQuery = db.collection('SHORTAGE_OR_EXCESS')
+        Query countQuery = db
+            .collection('SHORTAGE_OR_EXCESS')
             .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
             .where("TYPE", isEqualTo: "Shortage");
 
@@ -7858,18 +8070,21 @@ selectedRouteForVacationCustomer(String route){
 
         final results = await Future.wait([
           countQuery.count().get(),
-          db.collection('SHORTAGE_OR_EXCESS')
+          db
+              .collection('SHORTAGE_OR_EXCESS')
               .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
               .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
               .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo: endDate)
-              .count().get(),
+              .count()
+              .get(),
         ]);
         totalMissingRequestsCount = results[0].count ?? 0;
         totalCompanyAdjustedCount = results[1].count ?? 0;
       }
       notifyListeners();
 
-      Query query = db.collection('SHORTAGE_OR_EXCESS')
+      Query query = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
           .where("TYPE", isEqualTo: "Shortage");
 
@@ -7941,8 +8156,14 @@ selectedRouteForVacationCustomer(String route){
       debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
-  Future<void> fetchMissingProductsRegion(DateTime? startDate, DateTime? endDate, String regionId, String selectedRoute, String status) async {
-    print("regionId.........."+regionId);
+
+  Future<void> fetchMissingProductsRegion(
+      DateTime? startDate,
+      DateTime? endDate,
+      String regionId,
+      String selectedRoute,
+      String status) async {
+    print("regionId.........." + regionId);
     isLoadingMissing = true;
     notifyListeners();
     totalMissingRequestsCount = 0;
@@ -7952,7 +8173,8 @@ selectedRouteForVacationCustomer(String route){
       var querySnapshot;
 
       if (startDate != null && endDate != null) {
-        Query countQuery = db.collection('SHORTAGE_OR_EXCESS')
+        Query countQuery = db
+            .collection('SHORTAGE_OR_EXCESS')
             .where("REGION_ID", isEqualTo: regionId)
             .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
             .where("TYPE", isEqualTo: "Shortage");
@@ -7963,19 +8185,22 @@ selectedRouteForVacationCustomer(String route){
 
         final results = await Future.wait([
           countQuery.count().get(),
-          db.collection('SHORTAGE_OR_EXCESS')
+          db
+              .collection('SHORTAGE_OR_EXCESS')
               .where("REGION_ID", isEqualTo: regionId)
               .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
               .where("APPROVAL_REQUEST_DATE", isGreaterThanOrEqualTo: startDate)
               .where("APPROVAL_REQUEST_DATE", isLessThanOrEqualTo: endDate)
-              .count().get(),
+              .count()
+              .get(),
         ]);
         totalMissingRequestsCount = results[0].count ?? 0;
         totalCompanyAdjustedCount = results[1].count ?? 0;
       }
       notifyListeners();
 
-      Query query = db.collection('SHORTAGE_OR_EXCESS')
+      Query query = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("APPROVAL_STATUS", isEqualTo: status.toUpperCase())
           .where("TYPE", isEqualTo: "Shortage");
@@ -8048,7 +8273,9 @@ selectedRouteForVacationCustomer(String route){
       debugPrint('Error in fetchMissingAndExcess: $e');
     }
   }
-  Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate, String routeId, String routeNumber) async {
+
+  Future<void> fetchExcessProducts(DateTime startDate, DateTime endDate,
+      String routeId, String routeNumber) async {
     try {
       print('Fetching excess counts for Route ID: $routeId');
       isLoadingExcess = true;
@@ -8120,14 +8347,15 @@ selectedRouteForVacationCustomer(String route){
 
       isLoadingExcess = false;
       notifyListeners();
-
     } catch (e) {
       isLoadingExcess = false;
       notifyListeners();
       print("Error fetching excess products: $e");
     }
   }
-  Future<void> fetchExcessProductsGmHome(DateTime startDate, DateTime endDate,String routeNumber) async {
+
+  Future<void> fetchExcessProductsGmHome(
+      DateTime startDate, DateTime endDate, String routeNumber) async {
     try {
       // print('Fetching excess counts for Route ID: $routeId');
       isLoadingExcess = true;
@@ -8198,7 +8426,6 @@ selectedRouteForVacationCustomer(String route){
 
       isLoadingExcess = false;
       notifyListeners();
-
     } catch (e) {
       isLoadingExcess = false;
       notifyListeners();
@@ -8206,7 +8433,8 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-  Future<void> fetchExcessProductsRegion(DateTime startDate, DateTime endDate, String regionId, String routeNumber) async {
+  Future<void> fetchExcessProductsRegion(DateTime startDate, DateTime endDate,
+      String regionId, String routeNumber) async {
     try {
       print('Fetching excess counts for Route ID: $regionId');
       isLoadingExcess = true;
@@ -8278,43 +8506,52 @@ selectedRouteForVacationCustomer(String route){
 
       isLoadingExcess = false;
       notifyListeners();
-
     } catch (e) {
       isLoadingExcess = false;
       notifyListeners();
       print("Error fetching excess products: $e");
     }
   }
-  Future<void> fetchMissingCounts(DateTime? startDate, DateTime? endDate, String routeId, String routeNumber) async {
 
+  Future<void> fetchMissingCounts(DateTime? startDate, DateTime? endDate,
+      String routeId, String routeNumber) async {
     try {
-      var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var pendingQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("ROUTE_ID", arrayContains: routeId)
           .where("APPROVAL_STATUS", isEqualTo: "PENDING")
           .where("TYPE", isEqualTo: "Shortage");
 
-      var approvedQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var approvedQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("ROUTE_ID", arrayContains: routeId)
           .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
           .where("TYPE", isEqualTo: "Shortage");
 
-      var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var rejectQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("ROUTE_ID", arrayContains: routeId)
           .where("APPROVAL_STATUS", isEqualTo: "REJECT")
           .where("TYPE", isEqualTo: "Shortage");
 
       if (routeNumber != "All" && routeNumber.isNotEmpty) {
-        pendingQuery = pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        approvedQuery = approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        rejectQuery = rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        pendingQuery =
+            pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        approvedQuery =
+            approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        rejectQuery =
+            rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
       }
 
       if (startDate != null && endDate != null) {
-        pendingQuery = pendingQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        pendingQuery = pendingQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
-        approvedQuery = approvedQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        approvedQuery = approvedQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
-        rejectQuery = rejectQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        rejectQuery = rejectQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
       }
 
@@ -8333,36 +8570,43 @@ selectedRouteForVacationCustomer(String route){
       debugPrint("Error fetching counts: $e");
     }
   }
-  Future<void> fetchMissingCountsGM(DateTime? startDate, DateTime? endDate,String routeNumber) async {
 
+  Future<void> fetchMissingCountsGM(
+      DateTime? startDate, DateTime? endDate, String routeNumber) async {
     try {
-      var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
-
+      var pendingQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("APPROVAL_STATUS", isEqualTo: "PENDING")
           .where("TYPE", isEqualTo: "Shortage");
 
-      var approvedQuery = db.collection('SHORTAGE_OR_EXCESS')
-
+      var approvedQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
           .where("TYPE", isEqualTo: "Shortage");
 
-      var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
-
+      var rejectQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("APPROVAL_STATUS", isEqualTo: "REJECT")
           .where("TYPE", isEqualTo: "Shortage");
 
       if (routeNumber != "All" && routeNumber.isNotEmpty) {
-        pendingQuery = pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        approvedQuery = approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        rejectQuery = rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        pendingQuery =
+            pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        approvedQuery =
+            approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        rejectQuery =
+            rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
       }
 
       if (startDate != null && endDate != null) {
-        pendingQuery = pendingQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        pendingQuery = pendingQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
-        approvedQuery = approvedQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        approvedQuery = approvedQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
-        rejectQuery = rejectQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        rejectQuery = rejectQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
       }
 
@@ -8381,36 +8625,46 @@ selectedRouteForVacationCustomer(String route){
       debugPrint("Error fetching counts: $e");
     }
   }
-  Future<void> fetchMissingCountsRegion(DateTime? startDate, DateTime? endDate, String regionId, String routeNumber) async {
 
+  Future<void> fetchMissingCountsRegion(DateTime? startDate, DateTime? endDate,
+      String regionId, String routeNumber) async {
     try {
-      var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var pendingQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("APPROVAL_STATUS", isEqualTo: "PENDING")
           .where("TYPE", isEqualTo: "Shortage");
 
-      var approvedQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var approvedQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
           .where("TYPE", isEqualTo: "Shortage");
 
-      var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var rejectQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("APPROVAL_STATUS", isEqualTo: "REJECT")
           .where("TYPE", isEqualTo: "Shortage");
 
       if (routeNumber != "All" && routeNumber.isNotEmpty) {
-        pendingQuery = pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        approvedQuery = approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        rejectQuery = rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        pendingQuery =
+            pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        approvedQuery =
+            approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        rejectQuery =
+            rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
       }
 
       if (startDate != null && endDate != null) {
-        pendingQuery = pendingQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        pendingQuery = pendingQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
-        approvedQuery = approvedQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        approvedQuery = approvedQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
-        rejectQuery = rejectQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        rejectQuery = rejectQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
       }
 
@@ -8429,33 +8683,43 @@ selectedRouteForVacationCustomer(String route){
       debugPrint("Error fetching counts: $e");
     }
   }
-  Future<void> fetchMissingCountsRegionGmHome(DateTime? startDate, DateTime? endDate, String routeNumber) async {
 
+  Future<void> fetchMissingCountsRegionGmHome(
+      DateTime? startDate, DateTime? endDate, String routeNumber) async {
     try {
-      var pendingQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var pendingQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("APPROVAL_STATUS", isEqualTo: "PENDING")
           .where("TYPE", isEqualTo: "Shortage");
 
-      var approvedQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var approvedQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
           .where("TYPE", isEqualTo: "Shortage");
 
-      var rejectQuery = db.collection('SHORTAGE_OR_EXCESS')
+      var rejectQuery = db
+          .collection('SHORTAGE_OR_EXCESS')
           .where("APPROVAL_STATUS", isEqualTo: "REJECT")
           .where("TYPE", isEqualTo: "Shortage");
 
       if (routeNumber != "All" && routeNumber.isNotEmpty) {
-        pendingQuery = pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        approvedQuery = approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
-        rejectQuery = rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        pendingQuery =
+            pendingQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        approvedQuery =
+            approvedQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
+        rejectQuery =
+            rejectQuery.where("ROUTE_NUMBER", arrayContains: routeNumber);
       }
 
       if (startDate != null && endDate != null) {
-        pendingQuery = pendingQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        pendingQuery = pendingQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
-        approvedQuery = approvedQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        approvedQuery = approvedQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
-        rejectQuery = rejectQuery.where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        rejectQuery = rejectQuery
+            .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
       }
 
@@ -8474,29 +8738,35 @@ selectedRouteForVacationCustomer(String route){
       debugPrint("Error fetching counts: $e");
     }
   }
+
   Future<void> fetchRoutesForMissing() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String regionId = prefs.getString('regionId').toString();
     salesManagerRoutes.clear();
     try {
       salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "", "All", "", '',
+        "",
+        "All",
+        "",
+        '',
       ));
       final routesSnapshot = await db
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
           .get();
-      if(routesSnapshot.docs.isNotEmpty){
+      if (routesSnapshot.docs.isNotEmpty) {
         for (final doc in routesSnapshot.docs) {
           final data = doc.data();
           final routeId = data["ROUTE_ID"] ?? "";
           final routeName = data["ROUTE_NO"] ?? "";
           final regionName = data["REGION_NAME"] ?? "";
 
-
           // Add the route to the list
           salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId, routeName, regionName, regionId,
+            routeId,
+            routeName,
+            regionName,
+            regionId,
           ));
         }
         notifyListeners();
@@ -8505,27 +8775,33 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> fetchRoutesForMissingGmHome() async {
     salesManagerRoutes.clear();
     try {
       salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "", "All", "", '',
+        "",
+        "All",
+        "",
+        '',
       ));
       final routesSnapshot = await db
           .collection('ROUTES')
           // .where('REGION_ID', isEqualTo: regionId)
           .get();
-      if(routesSnapshot.docs.isNotEmpty){
+      if (routesSnapshot.docs.isNotEmpty) {
         for (final doc in routesSnapshot.docs) {
           final data = doc.data();
           final routeId = data["ROUTE_ID"] ?? "";
           final routeName = data["ROUTE_NO"] ?? "";
           final regionName = data["REGION_NAME"] ?? "";
 
-
           // Add the route to the list
           salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId, routeName, regionName, "regionId",
+            routeId,
+            routeName,
+            regionName,
+            "regionId",
           ));
         }
         notifyListeners();
@@ -8534,29 +8810,35 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> fetchRoutesForMissingForAdmin(String regionId) async {
     // SharedPreferences prefs = await SharedPreferences.getInstance();
     // String regionId = prefs.getString('regionId').toString();
     salesManagerRoutes.clear();
     try {
       salesManagerRoutes.add(RoutesForSalesManagerModel(
-        "", "All", "", '',
+        "",
+        "All",
+        "",
+        '',
       ));
       final routesSnapshot = await db
           .collection('ROUTES')
           .where('REGION_ID', isEqualTo: regionId)
           .get();
-      if(routesSnapshot.docs.isNotEmpty){
+      if (routesSnapshot.docs.isNotEmpty) {
         for (final doc in routesSnapshot.docs) {
           final data = doc.data();
           final routeId = data["ROUTE_ID"] ?? "";
           final routeName = data["ROUTE_NO"] ?? "";
           final regionName = data["REGION_NAME"] ?? "";
 
-
           // Add the route to the list
           salesManagerRoutes.add(RoutesForSalesManagerModel(
-            routeId, routeName, regionName, regionId,
+            routeId,
+            routeName,
+            regionName,
+            regionId,
           ));
         }
         notifyListeners();
@@ -8565,35 +8847,42 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Map<String, int> initialQuantities = {};
   void setInitialQuantities(MissingAndExcessModel model) {
     for (var product in model.productsList) {
       initialQuantities[product.productId] = product.quantity;
-      debugPrint('Set initial quantity for ${product.productId}: ${product.quantity}');
+      debugPrint(
+          'Set initial quantity for ${product.productId}: ${product.quantity}');
     }
     notifyListeners();
   }
-  setExcessTodDate(DateTime date){
-    excessToDate=DateFormat('dd-MM-yyyy').format(date);
+
+  setExcessTodDate(DateTime date) {
+    excessToDate = DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
-  setExcessFromDate(DateTime date){
-    excessToDate="";
-    excessFromDateTime=date;
-    excessFromDate=DateFormat('dd-MM-yyyy').format(date);
+
+  setExcessFromDate(DateTime date) {
+    excessToDate = "";
+    excessFromDateTime = date;
+    excessFromDate = DateFormat('dd-MM-yyyy').format(date);
     print("ddddddddddddd  : $excessFromDate");
     notifyListeners();
   }
-  setMissingTodDate(DateTime date){
-    missingToDate=DateFormat('dd-MM-yyyy').format(date);
+
+  setMissingTodDate(DateTime date) {
+    missingToDate = DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
-  setMissingFromDate(DateTime date){
-    missingToDate="";
-    missingFromDateTime=date;
-    missingFromDate=DateFormat('dd-MM-yyyy').format(date);
+
+  setMissingFromDate(DateTime date) {
+    missingToDate = "";
+    missingFromDateTime = date;
+    missingFromDate = DateFormat('dd-MM-yyyy').format(date);
     notifyListeners();
   }
+
   void selectRouteNumber(String value) {
     Future.microtask(() {
       selectedRouteForMiss = value;
@@ -8606,43 +8895,49 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     });
   }
-  clearExcessControllers(){
-    excessToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
-    excessFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
-    excessFromDateTime=null;
-    selectedRouteForMiss="All";
+
+  clearExcessControllers() {
+    excessToDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    excessFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    excessFromDateTime = null;
+    selectedRouteForMiss = "All";
     notifyListeners();
   }
-  clearMissingControllers(){
-    missingToDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
-    missingFromDate=DateFormat('dd-MM-yyyy').format(DateTime.now());
-    missingFromDateTime=null;
-    selectedRouteForMiss="All";
+
+  clearMissingControllers() {
+    missingToDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    missingFromDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    missingFromDateTime = null;
+    selectedRouteForMiss = "All";
     notifyListeners();
   }
+
   String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";
-  String get selectedRouteCategoryForMissingOrExcessAdjust => _selectedRouteCategoryForMissingOrExcessAdjust;
+  String get selectedRouteCategoryForMissingOrExcessAdjust =>
+      _selectedRouteCategoryForMissingOrExcessAdjust;
   void setRouteCategoryForMissingOrExcessAdjust(String category) {
     _selectedRouteCategoryForMissingOrExcessAdjust = category;
     notifyListeners();
   }
+
   String _selectedShortageSubTab = "Pending";
   String get selectedShortageSubTab => _selectedShortageSubTab;
   void setShortageSubTab(String tab) {
     _selectedShortageSubTab = tab;
     notifyListeners();
   }
+
   void resetShortageToDefault() {
     _selectedShortageSubTab = "Pending";
     notifyListeners();
   }
+
   int _selectedPageIndex = 0;
   int get selectedPageIndex => _selectedPageIndex;
   void setPageIndex(int index) {
     _selectedPageIndex = index;
     notifyListeners();
   }
-
 
   /// route and executive tab ....
 
@@ -8653,7 +8948,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
   /// fetch the totel sales amount ..............
 
   double totalSalesAmount = 0;
@@ -8662,18 +8956,17 @@ selectedRouteForVacationCustomer(String route){
   double depositReturnedAmount = 0;
   double finalReceivedAmount = 0;
   double saleByCouponAmount = 0.0;
-  Future<void> fetchManagerSalesReport(String regionId, DateTime startDate, DateTime endDate) async {
+  Future<void> fetchManagerSalesReport(
+      String regionId, DateTime startDate, DateTime endDate) async {
     try {
-
-       totalSalesAmount = 0;
-       totalSalesByCashAmount = 0;
-       totalSalesByCardAmount = 0;
-       depositReturnedAmount = 0;
-       finalReceivedAmount = 0;
-        saleByCouponAmount = 0.0;
+      totalSalesAmount = 0;
+      totalSalesByCashAmount = 0;
+      totalSalesByCardAmount = 0;
+      depositReturnedAmount = 0;
+      finalReceivedAmount = 0;
+      saleByCouponAmount = 0.0;
 
       final results = await Future.wait([
-
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
@@ -8690,7 +8983,6 @@ selectedRouteForVacationCustomer(String route){
             .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
             .aggregate(sum('CASH'))
             .get(),
-
 
         db
             .collection("BILLS")
@@ -8710,42 +9002,41 @@ selectedRouteForVacationCustomer(String route){
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
       ]);
-       QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
-           .collection("BILLS")
-           .where("REGION_ID", isEqualTo: regionId)
-           .where("PAYMENT_TYPE", arrayContains: "COUPON")
-           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-           .get();
+      QuerySnapshot<Map<String, dynamic>> couponSaleBills = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("PAYMENT_TYPE", arrayContains: "COUPON")
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .get();
 
-       for (var doc in couponSaleBills.docs) {
-         final data = doc.data();
-         final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
-         final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
+      for (var doc in couponSaleBills.docs) {
+        final data = doc.data();
+        final couponCount = (data["COUPON_COUNT"] ?? 0).toDouble();
+        final unitPrice = (data["COUPON_LEAF_PRICE"] ?? 0).toDouble();
 
-         if (couponCount > 0 && unitPrice > 0) {
-           final couponSaleAmount = couponCount * unitPrice;
-           saleByCouponAmount += couponSaleAmount;
-           print("Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
-         }
-       }
+        if (couponCount > 0 && unitPrice > 0) {
+          final couponSaleAmount = couponCount * unitPrice;
+          saleByCouponAmount += couponSaleAmount;
+          print(
+              "Bill ${doc.id}: $couponCount bottles × $unitPrice = $couponSaleAmount AED");
+        }
+      }
 
-
-       totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
+      totalSalesAmount = results[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0;
       totalSalesByCashAmount = results[1].getSum('CASH') ?? 0;
       totalSalesByCardAmount = results[2].getSum('CARD') ?? 0;
       depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;
-       totalSalesAmount+=saleByCouponAmount;
-      double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
-       finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
+      totalSalesAmount += saleByCouponAmount;
+      double totalCashPlusCard =
+          totalSalesByCashAmount + totalSalesByCardAmount;
+      finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
 
       notifyListeners();
     } catch (e) {
       debugPrint(" Error in fetchManagerSalesReport: $e");
     }
   }
-
-
 
   String selectedRegionNameForSalesAndStock = "All";
   String selectedRegionIdForSalesAndStock = "all";
@@ -8756,11 +9047,14 @@ selectedRouteForVacationCustomer(String route){
 
     DateTime day = DateTime.now();
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    DateTime endDate =
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     fetchManagerSalesReportGM(firstDate, endDate);
     fetchCurrentStockStatusGM();
   }
-  Future<void> fetchManagerSalesReportGM(DateTime startDate, DateTime endDate) async {
+
+  Future<void> fetchManagerSalesReportGM(
+      DateTime startDate, DateTime endDate) async {
     try {
       totalSalesAmount = 0;
       totalSalesByCashAmount = 0;
@@ -8768,21 +9062,24 @@ selectedRouteForVacationCustomer(String route){
       depositReturnedAmount = 0;
       finalReceivedAmount = 0;
 
-      Query billQuery = db.collection("BILLS")
+      Query billQuery = db
+          .collection("BILLS")
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
-      Query agreementQuery = db.collection("SERVICE_AGREEMENTS")
+      Query agreementQuery = db
+          .collection("SERVICE_AGREEMENTS")
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
-
       if (selectedRegionIdForSalesAndStock.isNotEmpty &&
           selectedRegionIdForSalesAndStock != "all") {
-        billQuery = billQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
-        agreementQuery = agreementQuery.where("REGION_ID", isEqualTo: selectedRegionIdForSalesAndStock);
+        billQuery = billQuery.where("REGION_ID",
+            isEqualTo: selectedRegionIdForSalesAndStock);
+        agreementQuery = agreementQuery.where("REGION_ID",
+            isEqualTo: selectedRegionIdForSalesAndStock);
       }
 
       final results = await Future.wait([
@@ -8797,7 +9094,8 @@ selectedRouteForVacationCustomer(String route){
       totalSalesByCardAmount = results[2].getSum('CARD') ?? 0;
       depositReturnedAmount = results[3].getSum('RETURN_AMOUNT') ?? 0;
 
-      double totalCashPlusCard = totalSalesByCashAmount + totalSalesByCardAmount;
+      double totalCashPlusCard =
+          totalSalesByCashAmount + totalSalesByCardAmount;
       finalReceivedAmount = totalCashPlusCard - depositReturnedAmount.abs();
 
       notifyListeners();
@@ -8805,7 +9103,6 @@ selectedRouteForVacationCustomer(String route){
       debugPrint("Error in fetchManagerSalesReport: $e");
     }
   }
-
 
   /// report all funtoins .........
 
@@ -8871,6 +9168,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   List<CustomerReportModel> customersReportList = [];
   List<CustomerReportModel> filterCustomersReportList = [];
   void filterDate() {
@@ -8906,7 +9204,7 @@ selectedRouteForVacationCustomer(String route){
       final salesExecutivematch = selectedValueforreport == "Sales Executive" ||
           ((order.salesman != null && order.salesman.trim().isNotEmpty)
               ? order.salesman.trim().toLowerCase() ==
-              selectedValueforreport.toLowerCase()
+                  selectedValueforreport.toLowerCase()
               : false);
 
       return salesExecutivematch;
@@ -8914,6 +9212,7 @@ selectedRouteForVacationCustomer(String route){
 
     print('Filtered count: ${filterCustomersReportList.length}');
   }
+
   TextEditingController dsrbottlecontroller = TextEditingController();
   void filterCustomerReport() {
     filterCustomersReportList = customersReportList.where((order) {
@@ -8961,6 +9260,7 @@ selectedRouteForVacationCustomer(String route){
     print('🧮 Filtered orders count: ${filterCustomersReportList.length}');
     notifyListeners();
   }
+
   int _selectedIndex = 0;
   String _selectedCity = 'All';
 
@@ -8977,10 +9277,10 @@ selectedRouteForVacationCustomer(String route){
   List<StaffDetailsClass> addStaffDetailsList = [];
   List<StaffDetailsClass> filteredStaffList = [];
   List<StaffDetailsClass> getFilteredStaffList(
-      List<StaffDetailsClass> staffList,
-      bool activeCustomer,
-      int selectedIndex,
-      ) {
+    List<StaffDetailsClass> staffList,
+    bool activeCustomer,
+    int selectedIndex,
+  ) {
     // Debounce: skip if called within 300ms
     final now = DateTime.now();
     if (_lastFilterTime != null &&
@@ -9003,8 +9303,8 @@ selectedRouteForVacationCustomer(String route){
       bool statusMatch = selectedIndex == 0
           ? activeCustomerValue == "yes" // Active filter
           : selectedIndex == 1
-          ? vacationCustomerValue == "on vacation" // Vacation filter
-          : false; // Default case for unexpected selectedIndex
+              ? vacationCustomerValue == "on vacation" // Vacation filter
+              : false; // Default case for unexpected selectedIndex
 
       // Ensure activeCustomerMatch respects activeCustomer parameter
       bool activeCustomerMatch = activeCustomer
@@ -9014,8 +9314,8 @@ selectedRouteForVacationCustomer(String route){
       // Debugging log
       print(
           'Checking: ${staff.staffName}, isDeactivated: ${staff.isDeactivated}, '
-              'activeCustomerMatch: $activeCustomerMatch, statusMatch: $statusMatch, '
-              'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue');
+          'activeCustomerMatch: $activeCustomerMatch, statusMatch: $statusMatch, '
+          'activeCustomerValue: $activeCustomerValue, vacationCustomerValue: $vacationCustomerValue');
 
       return statusMatch && activeCustomerMatch;
     }).toList();
@@ -9053,7 +9353,7 @@ selectedRouteForVacationCustomer(String route){
   }
 
   TextEditingController searchControllerforCustomerReport =
-  TextEditingController();
+      TextEditingController();
 
   TextEditingController searchCustomerController = TextEditingController();
   TextEditingController searchPhoneOrderController = TextEditingController();
@@ -9084,6 +9384,7 @@ selectedRouteForVacationCustomer(String route){
     isUsingAlgolia = false;
     notifyListeners();
   }
+
   List<dynamic> drivers = [];
   List<dynamic> SalesExecutive = [];
   List<dynamic> Salesman = [];
@@ -9095,6 +9396,7 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
     print('$selectedRegionForCustomerReport regionnnn');
   }
+
   List<Map<String, String>> salesMan = [];
   Map<String, String>? selectedSalesMans;
   void setSelectedSalesMan(Map<String, String> value) {
@@ -9102,6 +9404,7 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
     print('Selected Sales Executive: ${value['name']} (${value['id']})');
   }
+
   Future<void> fetchAndAddSalesManNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -9117,13 +9420,14 @@ selectedRouteForVacationCustomer(String route){
       final querySnapshot = await query.get();
       salesMan = querySnapshot.docs
           .map((doc) {
-        return {
-          'id': (doc.data() as Map<String, dynamic>).containsKey('STAFF_EMPLOYEE_ID')
-              ? doc['STAFF_EMPLOYEE_ID']?.toString() ?? ''
-              : '',
-          'name': doc['STAFF_NAME']?.toString() ?? '',
-        };
-      })
+            return {
+              'id': (doc.data() as Map<String, dynamic>)
+                      .containsKey('STAFF_EMPLOYEE_ID')
+                  ? doc['STAFF_EMPLOYEE_ID']?.toString() ?? ''
+                  : '',
+              'name': doc['STAFF_NAME']?.toString() ?? '',
+            };
+          })
           .where((item) => item['name']!.isNotEmpty)
           .toList();
       salesManNames = [
@@ -9139,6 +9443,7 @@ selectedRouteForVacationCustomer(String route){
       salesManNames = [];
     }
   }
+
   String _selectedRouteNoForReport = 'Route';
 
   String get selectedRouteNoForReport => _selectedRouteNoForReport;
@@ -9147,27 +9452,25 @@ selectedRouteForVacationCustomer(String route){
   String get selectedRegionName => _selectedRegionName;
 
   void setSelectedRegion(String? regionName) {
-    _selectedRouteNoForReport="";
+    _selectedRouteNoForReport = "";
     _selectedRegionName = regionName ?? "All";
     notifyListeners();
   }
+
   void setSelectedRouteForCustomerReport(String route) {
     TextEditingController routeNumberController = TextEditingController();
     routeNumberController.clear();
     _selectedRouteNoForReport = route;
-    onFilterChanged(
-        newRegionId: selectedRegionName,
-
-        route: route
-    );
+    onFilterChanged(newRegionId: selectedRegionName, route: route);
     notifyListeners();
   }
+
   String? editingRegionId; //editing an existing region or adding a new one.
   String? selectedRegionId;
   TextEditingController regionNameController = TextEditingController();
   void editRegionForAdmin(BuildContext context, String regionId) {
     db.collection("REGIONS").doc(regionId).get().then(
-          (value) {
+      (value) {
         Map<dynamic, dynamic> region = value.data() as Map;
         if (value.exists) {
           regionNameController.text = region["REGION_NAME"].toString();
@@ -9176,12 +9479,14 @@ selectedRouteForVacationCustomer(String route){
       },
     );
   }
+
   Map<String, int> staffRoleCounts = {};
   Map<String, int> regionCount = {};
   List<String> availableStaffRoles = [];
   List<String> availableRegions = [];
   String selectedStaffRole = 'All';
   String selectedRegionIds = '';
+
   ///fetch staff section
   String selectedStatuss = 'Active';
   void setActiveVaction(String status) {
@@ -9190,10 +9495,10 @@ selectedRouteForVacationCustomer(String route){
         staffRole: selectedStaffRole,
         regionId: selectedRegionId,
         status: selectedStatuss,
-        staffRoute: _selectedRouteNoForReport
-    );
+        staffRoute: _selectedRouteNoForReport);
     notifyListeners();
   }
+
   bool isStaffLoading = false;
   List<String> sectionOptions = [
     "Section A",
@@ -9215,6 +9520,7 @@ selectedRouteForVacationCustomer(String route){
   // Pagination
   int staffTotalPages = 0;
   List<StaffDetailsClass> staffList = [];
+
   /// Process documents efficiently
   Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
     staffList = docs.map((doc) {
@@ -9225,6 +9531,7 @@ selectedRouteForVacationCustomer(String route){
     filteredStaffList = List.from(staffList);
     notifyListeners();
   }
+
   TextEditingController searchStaffController = TextEditingController();
   Query _applyFilters(Query query) {
     // 🔹 1. Region Filter (skip only if 'All')
@@ -9271,8 +9578,7 @@ selectedRouteForVacationCustomer(String route){
     String? staffRole,
     String? staffRoute,
     String? status,
-  })
-  async {
+  }) async {
     isStaffLoading = true;
     notifyListeners();
 
@@ -9300,7 +9606,8 @@ selectedRouteForVacationCustomer(String route){
       countQuery = _applyFilters(countQuery);
 
       // get total count for filtered results ✅
-      final snapshotCount = await countQuery.count().get(source: AggregateSource.server);
+      final snapshotCount =
+          await countQuery.count().get(source: AggregateSource.server);
       staffDocCount = snapshotCount.count!;
 
       // first page
@@ -9324,7 +9631,10 @@ selectedRouteForVacationCustomer(String route){
 
   /// Filter change handler
   void onFilterChanged(
-      {String? newRegionId, String? newStaffRole, String? newStatus,String?route}) {
+      {String? newRegionId,
+      String? newStaffRole,
+      String? newStatus,
+      String? route}) {
     if (newRegionId != null) selectedRegionId = newRegionId;
     if (newStaffRole != null) selectedStaffRole = newStaffRole;
     if (newStatus != null) selectedStatuss = newStatus;
@@ -9338,8 +9648,10 @@ selectedRouteForVacationCustomer(String route){
       staffRoute: _selectedRouteNoForReport,
     );
   }
+
   Map<String, int> statusCounts = {};
   Map<String, int> regionCountss = {};
+
   /// Get counts for UI
   List<LocationsModel> locationsModelList = [];
 
@@ -9358,6 +9670,7 @@ selectedRouteForVacationCustomer(String route){
     fetchAdminRoutes();
     notifyListeners();
   }
+
   ///-----Get Count for Each Region
   Map<String, int> get regionCounts {
     Map<String, int> countMap = {};
@@ -9366,6 +9679,7 @@ selectedRouteForVacationCustomer(String route){
     }
     return countMap;
   }
+
   List<List<DocumentSnapshot>> routePages = [];
   int routeCurrentPageIndex = 0;
   DocumentSnapshot? routeLastDocument;
@@ -9377,7 +9691,9 @@ selectedRouteForVacationCustomer(String route){
     if (selectedRegions != 'All' && selectedRegions.isNotEmpty) {
       query = query.where("REGION_NAME", isEqualTo: selectedRegions);
     }
-    if (selectedRouteNoForReport != 'All' &&selectedRouteNoForReport != 'Route' && selectedRouteNoForReport.isNotEmpty) {
+    if (selectedRouteNoForReport != 'All' &&
+        selectedRouteNoForReport != 'Route' &&
+        selectedRouteNoForReport.isNotEmpty) {
       query = query.where("ROUTE_NO", isEqualTo: selectedRouteNoForReport);
     }
 
@@ -9394,16 +9710,16 @@ selectedRouteForVacationCustomer(String route){
 
     return query;
   }
+
   List<AdminViewRoutesModel> filteradminViewRoutesList = [];
   List<AdminViewRoutesModel> adminViewRoutesList = [];
   DocumentSnapshot? _lastRouteDoc;
   bool _hasMoreRoutes = true;
   Future<List<dynamic>> getStaffNamesByRole(
-      String regionId,
-      String role,
-      String routeno,
-      )
-  async {
+    String regionId,
+    String role,
+    String routeno,
+  ) async {
     try {
       final staffSnapshot = await db
           .collection('STAFF_DETAILS')
@@ -9461,13 +9777,13 @@ selectedRouteForVacationCustomer(String route){
       return [];
     }
   }
+
   List<CustomerModel> buildingNames = [];
   Map<String, List<CustomerModel>> floorsByBuilding = {};
   Future<List<CustomerModel>> getbuildingsnames(
-      String routeno,
-      String regionId,
-      )
-  async {
+    String routeno,
+    String regionId,
+  ) async {
     if (kDebugMode) {
       print('Fetching buildings for routeNo: $routeno, regionId: $regionId');
     }
@@ -9532,8 +9848,8 @@ selectedRouteForVacationCustomer(String route){
           if (kDebugMode) {
             print(
               'Building ID: ${customer.buildingId ?? 'N/A'}, '
-                  'Building Name: ${customer.buildingName ?? 'N/A'}, '
-                  'Route: ${customer.routeNumber ?? 'N/A'}',
+              'Building Name: ${customer.buildingName ?? 'N/A'}, '
+              'Route: ${customer.routeNumber ?? 'N/A'}',
             );
           }
         }
@@ -9548,6 +9864,7 @@ selectedRouteForVacationCustomer(String route){
       return [];
     }
   }
+
   Future<List<dynamic>> getbuildingList(String regionId, String routeno) async {
     final buildingSnapshot = await db
         .collection('BUILDINGS')
@@ -9564,11 +9881,11 @@ selectedRouteForVacationCustomer(String route){
       };
     }).toList();
   }
+
   Future<List<dynamic>> getCustomersList(
-      String regionId,
-      String routeno,
-      )
-  async {
+    String regionId,
+    String routeno,
+  ) async {
     try {
       if (regionId.isEmpty || routeno.isEmpty) {
         print(' Invalid input: regionId or routeNo is empty');
@@ -9601,6 +9918,7 @@ selectedRouteForVacationCustomer(String route){
       return [];
     }
   }
+
   TextEditingController searchControllerRoutes = TextEditingController();
   Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
     if (kDebugMode) {
@@ -9665,6 +9983,7 @@ selectedRouteForVacationCustomer(String route){
       debugPrint("❌ Error processing route docs: $e\n$st");
     }
   }
+
   Future<void> fetchAdminRoutes() async {
     isLoadingRoutes = true;
     notifyListeners();
@@ -9675,13 +9994,15 @@ selectedRouteForVacationCustomer(String route){
       routeCurrentPageIndex = 0;
       routeLastDocument = null;
 
-      Query baseQuery = db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
+      Query baseQuery =
+          db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
 
       baseQuery = _applyRouteFilters(baseQuery);
 
-      Query countSnap =  db.collection("ROUTES");
+      Query countSnap = db.collection("ROUTES");
       countSnap = _applyRouteFilters(countSnap);
-      final snapshotCount = await countSnap.count().get(source: AggregateSource.server);
+      final snapshotCount =
+          await countSnap.count().get(source: AggregateSource.server);
       _totalRouteDocCount = snapshotCount.count!;
       routeDocCount = _totalRouteDocCount;
 
@@ -9765,7 +10086,6 @@ selectedRouteForVacationCustomer(String route){
 
   List<String> options = [];
   String selectedValueforreport = '';
-
 
   void updateSelectedValue(String value) {
     selectedValueforreport = value;
@@ -9858,6 +10178,7 @@ selectedRouteForVacationCustomer(String route){
       print("Error loading locations for route: $e");
     }
   }
+
   String _selectedLocRegion = '';
   String _selectedLocationRegionId = '';
 
@@ -9889,6 +10210,7 @@ selectedRouteForVacationCustomer(String route){
     }
     return _filteredLocationsModelList;
   }
+
   List<String> getRouteNumbers(BuildContext context, String selectedRegion) {
     // Fix: Use the parameter selectedRegion instead of the class property
     if (selectedRegion == "All") {
@@ -9902,19 +10224,20 @@ selectedRouteForVacationCustomer(String route){
           .toList();
     }
   }
+
   void setSelectedLocRegions(String region, BuildContext context) {
     _selectedRegions = region;
     filteredRoutes = getRouteNumbers(context, region).cast<RouteClassBm>();
-    _selectedRouteNoForReport="";    if (kDebugMode) {
+    _selectedRouteNoForReport = "";
+    if (kDebugMode) {
       print(_selectedRegions + "region name");
       print(filteredLocationsModelList.length.toString() + "countddd name");
-
     }
     notifyListeners();
   }
+
   Future<void> addLocationsForAdmin(
-      BuildContext context, String from, String oldId, String addedBy)
-  async {
+      BuildContext context, String from, String oldId, String addedBy) async {
     try {
       isLoadingAddLocation = true;
       notifyListeners();
@@ -9923,12 +10246,12 @@ selectedRouteForVacationCustomer(String route){
       HashMap<String, Object> addLoc = HashMap();
       final locationName = locationNameController.text.trim();
       final newLocationNormalized =
-      locationName.toLowerCase().replaceAll(' ', '');
+          locationName.toLowerCase().replaceAll(' ', '');
 
       // Check for duplicates (same region + same route)
       final duplicateExists = locationsModelList.any((loc) =>
-      loc.locationName.toLowerCase().replaceAll(' ', '') ==
-          newLocationNormalized &&
+          loc.locationName.toLowerCase().replaceAll(' ', '') ==
+              newLocationNormalized &&
           loc.regionId == _selectedLocationRegionId &&
           loc.routeId == _selectedLocationRouteId &&
           (from == "NEW" || loc.locationId != oldId));
@@ -9938,7 +10261,7 @@ selectedRouteForVacationCustomer(String route){
           SnackBar(
             content: Text_Widget(
                 text:
-                "This location already exists in the selected region and route",
+                    "This location already exists in the selected region and route",
                 fontSize: 16),
             // backgroundColor: Colors.red,
           ),
@@ -9999,7 +10322,7 @@ selectedRouteForVacationCustomer(String route){
 
         // Update local list instead of fetching entire collection
         final index =
-        locationsModelList.indexWhere((e) => e.locationId == oldId);
+            locationsModelList.indexWhere((e) => e.locationId == oldId);
         if (index != -1) {
           locationsModelList[index] = newLocation;
         }
@@ -10058,6 +10381,7 @@ selectedRouteForVacationCustomer(String route){
       serviceAgreementType,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
   String? selectedActivityRegionn;
   String? selectedActivityComplaintt;
 
@@ -10076,9 +10400,10 @@ selectedRouteForVacationCustomer(String route){
       List<ServiceAgreementModel> results) {
     serviceAgreementReportList = results;
     filterServiceAgreementReportList =
-    List<ServiceAgreementModel>.from(results);
+        List<ServiceAgreementModel>.from(results);
     notifyListeners();
   }
+
   ///search customers
 
   static final SearchClient _client = SearchClient(
@@ -10107,6 +10432,7 @@ selectedRouteForVacationCustomer(String route){
 
     notifyListeners();
   }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForNew() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
@@ -10153,11 +10479,10 @@ selectedRouteForVacationCustomer(String route){
           .value = settlement.route;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
-      settlement.addedByDateMillis != null
+          .value = settlement.addedByDateMillis !=
+              null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-          DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis))
+              DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
@@ -10221,10 +10546,12 @@ selectedRouteForVacationCustomer(String route){
       print('Error generating Excel: $e');
     }
   }
+
   void updateSelectedSalesManValue(String value) {
     selectedSalesMan = value;
     notifyListeners();
   }
+
   String buildProductAndQuantityString(ServiceAgreementModel model) {
     final List<String> productLines = [];
 
@@ -10266,6 +10593,7 @@ selectedRouteForVacationCustomer(String route){
 
     return productLines.join(", ");
   }
+
   Future<void> downloadFilteredServiceAgreementReportAsExcelForExtra() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
@@ -10319,16 +10647,15 @@ selectedRouteForVacationCustomer(String route){
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = settlement.route;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value =
           (settlement.extraDeposit + settlement.extraFacility).toString();
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value =
-      settlement.addedByDateMillis != null
+          .value = settlement.addedByDateMillis !=
+              null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-          DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis))
+              DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
@@ -10448,11 +10775,10 @@ selectedRouteForVacationCustomer(String route){
           .value = settlement.route;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
-      settlement.addedByDateMillis != null
+          .value = settlement.addedByDateMillis !=
+              null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-          DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis))
+              DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
@@ -10578,11 +10904,10 @@ selectedRouteForVacationCustomer(String route){
           .value = settlement.route;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
-      settlement.addedByDateMillis != null
+          .value = settlement.addedByDateMillis !=
+              null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-          DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis))
+              DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
@@ -10653,7 +10978,8 @@ selectedRouteForVacationCustomer(String route){
     }
   }
 
-  Future<void> downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
+  Future<void>
+      downloadFilteredServiceAgreementReportAsExcelForCancelled() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
@@ -10701,11 +11027,10 @@ selectedRouteForVacationCustomer(String route){
           .value = settlement.route;
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
-      settlement.addedByDateMillis != null
+          .value = settlement.addedByDateMillis !=
+              null
           ? DateFormat('dd/MM/yyyy hh:mm a').format(
-          DateTime.fromMillisecondsSinceEpoch(
-              settlement.addedByDateMillis))
+              DateTime.fromMillisecondsSinceEpoch(settlement.addedByDateMillis))
           : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
@@ -10792,6 +11117,7 @@ selectedRouteForVacationCustomer(String route){
         return downloadFilteredServiceAgreementReportAsExcelForNew();
     }
   }
+
   List<ServiceAgreementModel> serviceAgreementReportList = [];
   List<ServiceAgreementModel> filterServiceAgreementReportList = [];
   Future<void> fetchInitialServiceAgreements({
@@ -10806,8 +11132,7 @@ selectedRouteForVacationCustomer(String route){
     DateTime? fromDate,
     DateTime? toDate,
     String? serviceAgreementType,
-  })
-  async {
+  }) async {
     isLoadingServiceAgreements = true;
     notifyListeners();
 
@@ -10864,20 +11189,19 @@ selectedRouteForVacationCustomer(String route){
   }
 
   Future<void> fetchServiceAgreementsAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? salesManQuery,
-        String? customerTypeQuery,
-        String? serviceDayQuery,
-        String? productName,
-        String? routeNumber,
-        String? staffType,
-        DateTime? fromDate,
-        DateTime? toDate,
-        String? serviceAgreementType,
-      })
-  async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? salesManQuery,
+    String? customerTypeQuery,
+    String? serviceDayQuery,
+    String? productName,
+    String? routeNumber,
+    String? staffType,
+    DateTime? fromDate,
+    DateTime? toDate,
+    String? serviceAgreementType,
+  }) async {
     if (!isUsingAlgoliaForAgreements) return;
     if (pageIndex < 0 || pageIndex >= serviceAgreementTotalPages) return;
 
@@ -10928,14 +11252,13 @@ selectedRouteForVacationCustomer(String route){
     DateTime? toDate,
     String? serviceAgreementType,
     int page = 0,
-  })
-  async {
+  }) async {
     try {
       final filterableFields = {
         'AGREEMENT_TYPE':
-        (serviceAgreementType == null || serviceAgreementType == "")
-            ? null
-            : serviceAgreementType,
+            (serviceAgreementType == null || serviceAgreementType == "")
+                ? null
+                : serviceAgreementType,
         'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
             ? null
             : routeNumber,
@@ -10946,15 +11269,15 @@ selectedRouteForVacationCustomer(String route){
             ? null
             : salesManQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-            ? null
-            : customerTypeQuery,
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
         'DELIVERY_DAY':
-        (serviceDayQuery == null || serviceDayQuery == "Service Day")
-            ? null
-            : serviceDayQuery,
+            (serviceDayQuery == null || serviceDayQuery == "Service Day")
+                ? null
+                : serviceDayQuery,
         'ADDED_ADMIN_TYPE':
-        (staffType == null || staffType == "Staff Type") ? null : staffType,
+            (staffType == null || staffType == "Staff Type") ? null : staffType,
         'PRODUCT_IDS': (productName == null || productName == "Products")
             ? null
             : productName,
@@ -11014,12 +11337,14 @@ selectedRouteForVacationCustomer(String route){
       return [];
     }
   }
+
   void onRegionNewEnquiryChanged(String region) {
     selectedRegionForCustomerReport = region;
     fetchAndAddSalesExecutiveAndSalesmanNames();
     notifyListeners();
     print('$selectedRegionForCustomerReport regionnnn');
   }
+
   Future<void> fetchAndAddSalesExecutiveAndSalesmanNames() async {
     try {
       Query query = FirebaseFirestore.instance.collection('STAFF_DETAILS');
@@ -11047,12 +11372,13 @@ selectedRouteForVacationCustomer(String route){
       salesExecutiveNames = [];
     }
   }
+
   bool isLoadingCustomerConsumptionReport = false;
   bool isUsingAlgoliaForCustomerConsumptionReport = false;
   List<CustomerConsumptionReportModel> customerConsumptionReportList = [];
   List<CustomerConsumptionReportModel> filterCustomerConsumptionReportList = [];
   TextEditingController customerConsumptionReportSearchQuery =
-  TextEditingController();
+      TextEditingController();
   bool hasActiveCustomerConsumptionReportFilters({
     String? queryText,
     String? regionQuery,
@@ -11074,12 +11400,13 @@ selectedRouteForVacationCustomer(String route){
       consumptionStatus,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
   int customerConsumptionReportPageSize = 10;
   int customerConsumptionReportCurrentPageIndex = 0;
   int customerConsumptionReportTotalPages = 0;
   int customerConsumptionReportDocCount = 0;
   Future<List<CustomerConsumptionReportModel>>
-  searchAllCustomerConsumptionReport({
+      searchAllCustomerConsumptionReport({
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -11089,19 +11416,18 @@ selectedRouteForVacationCustomer(String route){
     DateTime? toDate,
     bool? consumptionStatus,
     int page = 0,
-  })
-  async {
+  }) async {
     try {
       final filterableFields = {
         'ROUTE_NUMBER':
-        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
         'REGION': (regionQuery == null || regionQuery == "Region")
             ? null
             : regionQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-            ? null
-            : customerTypeQuery,
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
         'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
             ? null
             : serviceDay,
@@ -11153,7 +11479,7 @@ selectedRouteForVacationCustomer(String route){
       customerConsumptionReportCurrentPageIndex = result['page'] ?? 0;
       return hits
           .map((hit) => CustomerConsumptionReportModel.fromMap(
-          Map<String, dynamic>.from(hit as Map)))
+              Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e, st) {
       debugPrint(
@@ -11161,6 +11487,7 @@ selectedRouteForVacationCustomer(String route){
       return [];
     }
   }
+
   static final SearchClient _customerConsumptionReport = SearchClient(
     appId: 'Z1LKBOALVV',
     apiKey: '4bcd5ec652fc2609c660fb3117e3cb7f',
@@ -11177,9 +11504,10 @@ selectedRouteForVacationCustomer(String route){
       List<CustomerConsumptionReportModel> results) {
     customerConsumptionReportList = results;
     filterCustomerConsumptionReportList =
-    List<CustomerConsumptionReportModel>.from(results);
+        List<CustomerConsumptionReportModel>.from(results);
     notifyListeners();
   }
+
   void clearCustomerConsumptionReportModelReports() {
     selectedCustomerTypeForReport = "Customer Type";
     customerConsumptionReportSearchQuery.clear();
@@ -11193,8 +11521,9 @@ selectedRouteForVacationCustomer(String route){
     filterCustomerConsumptionReportList.clear();
     notifyListeners();
   }
+
   Future<void>
-  downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
+      downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
@@ -11267,11 +11596,11 @@ selectedRouteForVacationCustomer(String route){
           .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
           .value = settlement.roomNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value =
-      settlement.activeDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+              .value =
+          settlement.activeDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
+              : '';
       row++;
     }
 
@@ -11291,6 +11620,7 @@ selectedRouteForVacationCustomer(String route){
       print('Error generating Excel: $e');
     }
   }
+
   bool showConsumptionStatus = false;
   void setLowConsumptionButtonClicked() {
     showConsumptionStatus = !showConsumptionStatus;
@@ -11306,6 +11636,7 @@ selectedRouteForVacationCustomer(String route){
     );
     notifyListeners();
   }
+
   Future<void> fetchInitialCustomerConsumptionReport({
     String? queryText,
     String? regionQuery,
@@ -11315,8 +11646,7 @@ selectedRouteForVacationCustomer(String route){
     DateTime? fromDate,
     DateTime? toDate,
     bool? consumptionStatus,
-  })
-  async {
+  }) async {
     isLoadingCustomerConsumptionReport = true;
     notifyListeners();
 
@@ -11365,18 +11695,18 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> fetchCustomerConsumptionReportAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? customerTypeQuery,
-        String? serviceDay,
-        DateTime? fromDate,
-        DateTime? toDate,
-        bool? consumptionStatus,
-      })
-  async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    DateTime? fromDate,
+    DateTime? toDate,
+    bool? consumptionStatus,
+  }) async {
     if (!isUsingAlgoliaForCustomerConsumptionReport) return;
     if (pageIndex < 0 || pageIndex >= customerConsumptionReportTotalPages)
       return;
@@ -11411,6 +11741,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   bool isLoadingDepositReport = false;
 
   bool hasActiveDepositReportFilters({
@@ -11432,6 +11763,7 @@ selectedRouteForVacationCustomer(String route){
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
   List<DepositReportModel> depositReportList = [];
   List<DepositReportModel> filterDepositReportList = [];
   TextEditingController depositReportSearchQuery = TextEditingController();
@@ -11449,19 +11781,18 @@ selectedRouteForVacationCustomer(String route){
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
-  })
-  async {
+  }) async {
     try {
       final filterableFields = {
         'ROUTE_NUMBER':
-        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
         'REGION': (regionQuery == null || regionQuery == "Region")
             ? null
             : regionQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-            ? null
-            : customerTypeQuery,
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
         'DELIVERY_DAY': (serviceDay == null || serviceDay == "Service Day")
             ? null
             : serviceDay,
@@ -11516,7 +11847,7 @@ selectedRouteForVacationCustomer(String route){
 
       return hits
           .map((hit) =>
-          DepositReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
+              DepositReportModel.fromMap(Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e, st) {
       debugPrint(
@@ -11524,12 +11855,14 @@ selectedRouteForVacationCustomer(String route){
       return [];
     }
   }
+
   void assignSerialNumbersDepositReport(List<DepositReportModel> list,
       {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
       list[i].serialNumber = start + i;
     }
   }
+
   void clearDepositReportModelReports() {
     selectedCustomerTypeForReport = "Customer Type";
     depositReportSearchQuery.clear();
@@ -11542,17 +11875,17 @@ selectedRouteForVacationCustomer(String route){
     filterDepositReportList.clear();
     notifyListeners();
   }
+
   Future<void> fetchDepositReportAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? customerTypeQuery,
-        String? serviceDay,
-        DateTime? fromDate,
-        DateTime? toDate,
-      })
-  async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? serviceDay,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingAlgoliaForDepositReport) return;
     if (pageIndex < 0 || pageIndex >= depositReportTotalPages) return;
 
@@ -11585,14 +11918,17 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   void _processFetchedDataForDepositReport(List<DepositReportModel> results) {
     depositReportList = results;
     filterDepositReportList = List<DepositReportModel>.from(results);
     notifyListeners();
   }
+
   ///date filter
   DateTime? fromEnquiryReportDate;
   DateTime? toEnquiryReportDate;
+
   /// Select "From Date"
   Future<void> selectFromDateEnquiryReport(BuildContext context) async {
     final picked = await pickDate(
@@ -11603,7 +11939,7 @@ selectedRouteForVacationCustomer(String route){
     if (picked == null) return;
 
     final normalizedFrom =
-    DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
+        DateTime(picked.year, picked.month, picked.day, 0, 0, 0);
 
     if (toEnquiryReportDate != null &&
         normalizedFrom.isAfter(toEnquiryReportDate!)) {
@@ -11614,6 +11950,7 @@ selectedRouteForVacationCustomer(String route){
     fromEnquiryReportDate = normalizedFrom;
     notifyListeners();
   }
+
   TextEditingController enquirySearchController = TextEditingController();
   static final SearchClient _depositReport = SearchClient(
     appId: 'Z1LKBOALVV',
@@ -11627,8 +11964,7 @@ selectedRouteForVacationCustomer(String route){
     String? routeNumber,
     DateTime? fromDate,
     DateTime? toDate,
-  })
-  async {
+  }) async {
     isLoadingEnquiry = true;
     notifyListeners();
 
@@ -11675,6 +12011,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   bool hasNewEnquiryActiveFilters({
     String? queryText,
     String? regionQuery,
@@ -11694,13 +12031,13 @@ selectedRouteForVacationCustomer(String route){
       toDate,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
+
   Future<DateTime?> pickDate(
-      BuildContext context, {
-        required DateTime initialDate,
-        DateTime? firstDate,
-        DateTime? lastDate,
-      })
-  async {
+    BuildContext context, {
+    required DateTime initialDate,
+    DateTime? firstDate,
+    DateTime? lastDate,
+  }) async {
     return await showDatePicker(
       context: context,
       initialDate: initialDate,
@@ -11708,6 +12045,7 @@ selectedRouteForVacationCustomer(String route){
       lastDate: lastDate ?? DateTime.now(),
     );
   }
+
 //enquiry search and filter function
   Future<List<NewEnquiryReportModel>> searchNewEnquiry({
     String? queryText,
@@ -11718,8 +12056,7 @@ selectedRouteForVacationCustomer(String route){
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
-  })
-  async {
+  }) async {
     try {
       //  Step 1: Build filters
       final filterableFields = {
@@ -11730,13 +12067,13 @@ selectedRouteForVacationCustomer(String route){
             ? null
             : regionQuery,
         'ADDED_BY_NAME':
-        (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
-            ? null
-            : salesExecutiveQuery,
+            (salesExecutiveQuery == null || salesExecutiveQuery == 'Staff Name')
+                ? null
+                : salesExecutiveQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-            ? null
-            : customerTypeQuery,
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -11785,13 +12122,14 @@ selectedRouteForVacationCustomer(String route){
       //  Step 5: Map results safely
       return hits
           .map((hit) => NewEnquiryReportModel.fromMap(
-          Map<String, dynamic>.from(hit as Map)))
+              Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e, st) {
       print("Algolia Enquiry search error: $e\n$st");
       return [];
     }
   }
+
   void _processFetchedDataForNewEnquiry(List<NewEnquiryReportModel> results) {
     newEnquiryReportList = results;
     filterNewEnquiryReportList = List<NewEnquiryReportModel>.from(results);
@@ -11842,6 +12180,7 @@ selectedRouteForVacationCustomer(String route){
     isUsingNewEnquiryAlgolia = false;
     notifyListeners();
   }
+
   Future<void> fetchInitialDepositReport({
     String? queryText,
     String? regionQuery,
@@ -11850,8 +12189,7 @@ selectedRouteForVacationCustomer(String route){
     String? serviceDay,
     DateTime? fromDate,
     DateTime? toDate,
-  })
-  async {
+  }) async {
     isLoadingDepositReport = true;
     notifyListeners();
 
@@ -11898,6 +12236,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   Future<void> downloadFilteredDepositReportModelReportAsExcel() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
@@ -11987,11 +12326,11 @@ selectedRouteForVacationCustomer(String route){
           .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
           .value = settlement.roomNumber;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
-          .value =
-      settlement.activeDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+              .value =
+          settlement.activeDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
+              : '';
       row++;
     }
 
@@ -12013,11 +12352,10 @@ selectedRouteForVacationCustomer(String route){
   }
 
   Future<void> downloadFilteredNewEnquiryAsExcelWeb(
-      List<NewEnquiryReportModel> enquiryList,
-      DateTime? fromEnquiryReportDate,
-      DateTime? toEnquiryReportDate,
-      )
-  async {
+    List<NewEnquiryReportModel> enquiryList,
+    DateTime? fromEnquiryReportDate,
+    DateTime? toEnquiryReportDate,
+  ) async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
@@ -12028,9 +12366,9 @@ selectedRouteForVacationCustomer(String route){
 
     // Date Range
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromEnquiryReportDate != null && toEnquiryReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate)}' : '-'}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${fromEnquiryReportDate != null && toEnquiryReportDate != null ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryReportDate)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryReportDate)}' : '-'}';
 
     // Headers
     final headers = [
@@ -12080,11 +12418,11 @@ selectedRouteForVacationCustomer(String route){
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
           .value = enquiry.route ?? '-';
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value =
-      enquiry.dateTime != null
-          ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+              .value =
+          enquiry.dateTime != null
+              ? DateFormat('dd/MM/yyyy hh:mm a').format(enquiry.dateTime)
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = enquiry.staff ?? '-';
@@ -12147,6 +12485,7 @@ selectedRouteForVacationCustomer(String route){
       print('❌ Error generating Excel: $e');
     }
   }
+
   /// Select "To Date"
   Future<void> selectToDateEnquiryReport(BuildContext context) async {
     final picked = await pickDate(
@@ -12156,7 +12495,7 @@ selectedRouteForVacationCustomer(String route){
     if (picked == null) return;
 
     final normalizedTo =
-    DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
+        DateTime(picked.year, picked.month, picked.day, 23, 59, 59, 999);
 
     if (fromEnquiryReportDate != null &&
         normalizedTo.isBefore(fromEnquiryReportDate!)) {
@@ -12167,17 +12506,17 @@ selectedRouteForVacationCustomer(String route){
     toEnquiryReportDate = normalizedTo;
     notifyListeners();
   }
+
   Future<void> fetchNewEnquiryReportAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? salesExecutiveQuery,
-        String? customerTypeQuery,
-        String? routeNumber,
-        DateTime? fromDate,
-        DateTime? toDate,
-      })
-  async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? salesExecutiveQuery,
+    String? customerTypeQuery,
+    String? routeNumber,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingNewEnquiryAlgolia) return;
     if (pageIndex < 0 || pageIndex >= newEnquiryTotalPages) return;
 
@@ -12208,6 +12547,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   List<ComplaintsReportModel> complaintReportList = [];
   List<ComplaintsReportModel> filterComplaintReportList = [];
   bool isLoadingComplaintReport = false;
@@ -12242,8 +12582,7 @@ selectedRouteForVacationCustomer(String route){
     String? complaintType,
     DateTime? fromDate,
     DateTime? toDate,
-  })
-  async {
+  }) async {
     isLoadingComplaintReport = true;
     notifyListeners();
 
@@ -12290,6 +12629,7 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   void clearComplaintsReports() {
     selectedCustomerTypeForReport = "Customer Type";
     complaintReportSearchQuery.clear();
@@ -12301,6 +12641,7 @@ selectedRouteForVacationCustomer(String route){
     filterComplaintReportList.clear();
     notifyListeners();
   }
+
   // 🔹 Pagination State
   List<List<DocumentSnapshot>> serviceRequestPages = [];
   int serviceRequestCurrentPageIndex = 0;
@@ -12324,7 +12665,9 @@ selectedRouteForVacationCustomer(String route){
           .orderBy("CREATED_AT", descending: true)
           .limit(serviceRequestPageSize);
 
-      Query<Map<String, dynamic>> countQuery = db.collection("SERVICE_REQUEST").orderBy("CREATED_AT", descending: true);
+      Query<Map<String, dynamic>> countQuery = db
+          .collection("SERVICE_REQUEST")
+          .orderBy("CREATED_AT", descending: true);
 
       if (selectedRegionForCustomerReport != null &&
           selectedRegionForCustomerReport != "Region") {
@@ -12362,16 +12705,16 @@ selectedRouteForVacationCustomer(String route){
       if (fromCustomerReportDate != null && toCustomerReportDate != null) {
         query = query
             .where("CREATED_AT",
-            isGreaterThanOrEqualTo:
-            Timestamp.fromDate(fromCustomerReportDate!))
+                isGreaterThanOrEqualTo:
+                    Timestamp.fromDate(fromCustomerReportDate!))
             .where("CREATED_AT",
-            isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
+                isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
         countQuery = countQuery
             .where("CREATED_AT",
-            isGreaterThanOrEqualTo:
-            Timestamp.fromDate(fromCustomerReportDate!))
+                isGreaterThanOrEqualTo:
+                    Timestamp.fromDate(fromCustomerReportDate!))
             .where("CREATED_AT",
-            isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
+                isLessThanOrEqualTo: Timestamp.fromDate(toCustomerReportDate!));
       }
 
       if (serviceRequestSearchQuery.text.isNotEmpty) {
@@ -12394,7 +12737,6 @@ selectedRouteForVacationCustomer(String route){
 
       final countSnapshot = await countQuery.count().get();
       serviceRequestDocCount = countSnapshot.count!;
-
     } catch (e) {
       debugPrint("Error fetching service requests: $e");
     } finally {
@@ -12405,6 +12747,7 @@ selectedRouteForVacationCustomer(String route){
     // print(serviceRequestReportList.length);
     // print("dsghdfgvdfv");
   }
+
   Future<void> downloadFilteredComplaintReportAsExcel() async {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
@@ -12454,11 +12797,11 @@ selectedRouteForVacationCustomer(String route){
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = settlement.customerPhone;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value =
-      settlement.ticketRaisedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+              .value =
+          settlement.ticketRaisedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.ticketRaisedDate!)
+              : '';
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
           .value = settlement.complaintCategory;
@@ -12493,6 +12836,7 @@ selectedRouteForVacationCustomer(String route){
       print('Error generating Excel: $e');
     }
   }
+
   void processServiceRequestDocs(List<DocumentSnapshot> docs) {
     serviceRequestReportList = docs.map((doc) {
       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
@@ -12569,39 +12913,39 @@ selectedRouteForVacationCustomer(String route){
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
           .value = settlement.salesMan;
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value =
-      settlement.pickupDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.pickupDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+              .value =
+          settlement.pickupDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.pickupDate!)
+              : '';
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
-          .value =
-      settlement.pendingDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.pendingDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+              .value =
+          settlement.pendingDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.pendingDate!)
+              : '';
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value =
-      settlement.postponedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.postponedDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+              .value =
+          settlement.postponedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.postponedDate!)
+              : '';
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
-          .value =
-      settlement.returnedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.returnedDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+              .value =
+          settlement.returnedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.returnedDate!)
+              : '';
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
-          .value =
-      settlement.servicedDate != null
-          ? DateFormat('dd/MM/yyyy').format(settlement.servicedDate!)
-          : '';
+              .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+              .value =
+          settlement.servicedDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.servicedDate!)
+              : '';
       row++;
     }
 
@@ -12628,7 +12972,7 @@ selectedRouteForVacationCustomer(String route){
     complaintTypesList.clear();
     try {
       final docSnapshot =
-      await db.collection('DEFAULTS').doc('COMPLAINTS').get();
+          await db.collection('DEFAULTS').doc('COMPLAINTS').get();
 
       if (docSnapshot.exists) {
         final data = docSnapshot.data();
@@ -12661,7 +13005,6 @@ selectedRouteForVacationCustomer(String route){
   int complaintReportTotalPages = 0;
   int complaintReportDocCount = 0;
 
-
   void assignSerialNumbersComplaintReport(List<ComplaintsReportModel> list,
       {int start = 1}) {
     for (int i = 0; i < list.length; i++) {
@@ -12676,7 +13019,6 @@ selectedRouteForVacationCustomer(String route){
     notifyListeners();
   }
 
-
   Future<List<ComplaintsReportModel>> searchAllComplaintReport({
     String? queryText,
     String? regionQuery,
@@ -12686,22 +13028,21 @@ selectedRouteForVacationCustomer(String route){
     DateTime? fromDate,
     DateTime? toDate,
     int page = 0,
-  })
-  async {
+  }) async {
     try {
       final filterableFields = {
         'MAIN_ISSUE': (complaintType == null || complaintType == "")
             ? null
             : complaintType,
         'ROUTE_NUMBER':
-        (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
+            (routeQuery == null || routeQuery == "Route") ? null : routeQuery,
         'REGION': (regionQuery == null || regionQuery == "Region")
             ? null
             : regionQuery,
         'CUSTOMER_CATEGORY':
-        (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-            ? null
-            : customerTypeQuery,
+            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
+                ? null
+                : customerTypeQuery,
       };
 
       List<String> filtersList = [];
@@ -12752,24 +13093,24 @@ selectedRouteForVacationCustomer(String route){
       complaintReportCurrentPageIndex = result['page'] ?? 0;
       return hits
           .map((hit) => ComplaintsReportModel.fromMap(
-          Map<String, dynamic>.from(hit as Map)))
+              Map<String, dynamic>.from(hit as Map)))
           .toList();
     } catch (e, st) {
       debugPrint("Algolia search error for complaintReport: $e\n$st");
       return [];
     }
   }
+
   Future<void> fetchComplaintReportAtPage(
-      int pageIndex, {
-        String? queryText,
-        String? regionQuery,
-        String? routeQuery,
-        String? customerTypeQuery,
-        String? complaintType,
-        DateTime? fromDate,
-        DateTime? toDate,
-      })
-  async {
+    int pageIndex, {
+    String? queryText,
+    String? regionQuery,
+    String? routeQuery,
+    String? customerTypeQuery,
+    String? complaintType,
+    DateTime? fromDate,
+    DateTime? toDate,
+  }) async {
     if (!isUsingAlgoliaForComplaintReport) return;
     if (pageIndex < 0 || pageIndex >= complaintReportTotalPages) return;
 
@@ -12802,14 +13143,13 @@ selectedRouteForVacationCustomer(String route){
       notifyListeners();
     }
   }
+
   int? notificationsCount;
   int? employeeCount;
   int? totalCount;
   int? missingAdjustmentCount;
   int? lostAdjustmentCount;
   int? customersCount;
-
-
 
   bool isReportSidebarVisible = true;
 
@@ -12850,11 +13190,13 @@ selectedRouteForVacationCustomer(String route){
     toDateCurrentReportRoute = null;
     notifyListeners();
   }
+
   void clearRegionFilter() {
     selectedRegionId = null;
     _selectedRegionName = 'null';
     notifyListeners();
   }
+
   Future<void> downloadStoreReportAsExcel() async {
     try {
       final filterType = selectedFilter;
@@ -12876,8 +13218,12 @@ selectedRouteForVacationCustomer(String route){
 
       // Add title
       String title = _getReportTitle(filterType);
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = title;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).cellStyle = CellStyle(
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+          .value = title;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+          .cellStyle = CellStyle(
         bold: true,
         fontSize: 16,
       );
@@ -12885,24 +13231,35 @@ selectedRouteForVacationCustomer(String route){
       // Add metadata
       int currentRow = 1;
       if (params['fromDate'] != null && params['toDate'] != null) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value =
-        'Period: ${params['fromDate']} to ${params['toDate']}';
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: 0, rowIndex: currentRow))
+            .value = 'Period: ${params['fromDate']} to ${params['toDate']}';
         currentRow++;
       }
 
-      if (params['selectedProduct'] != null && params['selectedProduct']!.isNotEmpty) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value =
-        'Product: ${params['selectedProduct']}';
+      if (params['selectedProduct'] != null &&
+          params['selectedProduct']!.isNotEmpty) {
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: 0, rowIndex: currentRow))
+            .value = 'Product: ${params['selectedProduct']}';
         currentRow++;
       }
-      if (params['selectedRoute'] != null && params['selectedRoute']!.isNotEmpty) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value =
-        'Route: ${params['selectedRoute']}';
+      if (params['selectedRoute'] != null &&
+          params['selectedRoute']!.isNotEmpty) {
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: 0, rowIndex: currentRow))
+            .value = 'Route: ${params['selectedRoute']}';
         currentRow++;
       }
-      if (params['selectedExecutive'] != null && params['selectedExecutive']!.isNotEmpty) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value =
-        'Executive: ${params['selectedExecutive']}';
+      if (params['selectedExecutive'] != null &&
+          params['selectedExecutive']!.isNotEmpty) {
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: 0, rowIndex: currentRow))
+            .value = 'Executive: ${params['selectedExecutive']}';
         currentRow++;
       }
 
@@ -12911,7 +13268,8 @@ selectedRouteForVacationCustomer(String route){
       // Add headers
       List<String> headers = _getHeaders(filterType);
       for (var i = 0; i < headers.length; i++) {
-        var cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: currentRow));
+        var cell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: i, rowIndex: currentRow));
         cell.value = headers[i];
         cell.cellStyle = CellStyle(
           bold: true,
@@ -12921,13 +13279,13 @@ selectedRouteForVacationCustomer(String route){
           fontColorHex: "#FFFFFF",
         );
         // sheet.setColAutoFit(i);
-        sheet.setColWidth(0, 6);   // SL
-        sheet.setColWidth(1, 15);  // Date
-        sheet.setColWidth(2, 12);  // Time
-        sheet.setColWidth(3, 25);  // Particulars
-        sheet.setColWidth(4, 20);  // Product
-        sheet.setColWidth(5, 10);  // Qty
-        sheet.setColWidth(6, 20);  // From
+        sheet.setColWidth(0, 6); // SL
+        sheet.setColWidth(1, 15); // Date
+        sheet.setColWidth(2, 12); // Time
+        sheet.setColWidth(3, 25); // Particulars
+        sheet.setColWidth(4, 20); // Product
+        sheet.setColWidth(5, 10); // Qty
+        sheet.setColWidth(6, 20); // From
         sheet.setColWidth(7, 20);
       }
 
@@ -12936,10 +13294,14 @@ selectedRouteForVacationCustomer(String route){
       // Add data rows
       int serialNumber = 1;
       for (var rowData in rows) {
-        sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: currentRow)).value = serialNumber;
+        sheet
+            .cell(CellIndex.indexByColumnRow(
+                columnIndex: 0, rowIndex: currentRow))
+            .value = serialNumber;
 
         for (var i = 0; i < rowData.length && i < headers.length - 1; i++) {
-          var cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i + 1, rowIndex: currentRow));
+          var cell = sheet.cell(CellIndex.indexByColumnRow(
+              columnIndex: i + 1, rowIndex: currentRow));
           cell.value = rowData[i];
 
           if (i >= 3) {
@@ -13189,10 +13551,11 @@ selectedRouteForVacationCustomer(String route){
 
     try {
       DateTime day = DateTime.now();
-      DateTime queryFromDate = transferAlReporFromDate ?? DateTime(day.year, day.month, day.day);
+      DateTime queryFromDate =
+          transferAlReporFromDate ?? DateTime(day.year, day.month, day.day);
       DateTime queryToDate = transferAlReporToDate != null
           ? DateTime(transferAlReporToDate!.year, transferAlReporToDate!.month,
-          transferAlReporToDate!.day, 23, 59, 59)
+              transferAlReporToDate!.day, 23, 59, 59)
           : DateTime(day.year, day.month, day.day, 23, 59, 59);
 
       String? productId = selectedProductAllTransfer;
@@ -13210,8 +13573,11 @@ selectedRouteForVacationCustomer(String route){
           .collection('STOCK_TRANSFER')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-          .where('INVENTORY_STATUS', whereIn: ["Inventory In", 'Inventory Out', "OUT"])
-          .orderBy('ADDED_DATE', descending: true);
+          .where('INVENTORY_STATUS', whereIn: [
+        "Inventory In",
+        'Inventory Out',
+        "OUT"
+      ]).orderBy('ADDED_DATE', descending: true);
 
       final transferSnapshot = await transferQuery.get();
       final inventorySnapshot = await inventoryQuery.get();
@@ -13223,10 +13589,12 @@ selectedRouteForVacationCustomer(String route){
 
       if (productId != null) {
         try {
-          final product = allProducts.firstWhere((p) => p.productId == productId);
+          final product =
+              allProducts.firstWhere((p) => p.productId == productId);
           selectedProductName = product.productName;
-          isFiveGallonBottleProduct = selectedProductName.toLowerCase().contains("five gallon") ||
-              selectedProductName.toLowerCase().contains("5 gallon");
+          isFiveGallonBottleProduct =
+              selectedProductName.toLowerCase().contains("five gallon") ||
+                  selectedProductName.toLowerCase().contains("5 gallon");
           isFilledBottle = selectedProductName.toLowerCase().contains("filled");
           isEmptyBottle = selectedProductName.toLowerCase().contains("empty");
         } catch (e) {
@@ -13248,7 +13616,8 @@ selectedRouteForVacationCustomer(String route){
 
         // Empty bottles logic
         if (emptyBottles > 0) {
-          bool shouldAdd = productId == null || (isFiveGallonBottleProduct && isEmptyBottle);
+          bool shouldAdd =
+              productId == null || (isFiveGallonBottleProduct && isEmptyBottle);
           if (shouldAdd) {
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
@@ -13262,10 +13631,13 @@ selectedRouteForVacationCustomer(String route){
 
         // Filled bottles logic
         if (filledBottles > 0) {
-          bool shouldAdd = productId == null || (isFiveGallonBottleProduct && isFilledBottle);
+          bool shouldAdd = productId == null ||
+              (isFiveGallonBottleProduct && isFilledBottle);
           if (shouldAdd) {
-            String inventryIn = transferType == 'LOADED' ? filledBottles.toString() : '0';
-            String inventryOut = transferType == 'UNLOADED' ? filledBottles.toString() : '0';
+            String inventryIn =
+                transferType == 'LOADED' ? filledBottles.toString() : '0';
+            String inventryOut =
+                transferType == 'UNLOADED' ? filledBottles.toString() : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13277,7 +13649,8 @@ selectedRouteForVacationCustomer(String route){
         }
 
         // Other products logic
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
           for (var product in otherProducts) {
             if (product is Map<String, dynamic>) {
@@ -13285,7 +13658,9 @@ selectedRouteForVacationCustomer(String route){
               String quantity = product['quantity']?.toString() ?? '0';
               String productIdFromData = product['productId'] ?? '';
 
-              bool shouldAdd = productId == null || (!isFiveGallonBottleProduct && productIdFromData == productId);
+              bool shouldAdd = productId == null ||
+                  (!isFiveGallonBottleProduct &&
+                      productIdFromData == productId);
               if (shouldAdd) {
                 tempRows.add([
                   '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
@@ -13314,11 +13689,16 @@ selectedRouteForVacationCustomer(String route){
 
         // Empty bottles
         if (emptyBottles > 0) {
-          bool shouldAdd = productId == null || (isFiveGallonBottleProduct && isEmptyBottle);
+          bool shouldAdd =
+              productId == null || (isFiveGallonBottleProduct && isEmptyBottle);
           if (shouldAdd) {
-            String inventryIn = inventoryStatus == 'Inventory In' ? emptyBottles.toString() : '0';
-            String inventryOut = (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT')
-                ? emptyBottles.toString() : '0';
+            String inventryIn = inventoryStatus == 'Inventory In'
+                ? emptyBottles.toString()
+                : '0';
+            String inventryOut =
+                (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT')
+                    ? emptyBottles.toString()
+                    : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13331,11 +13711,16 @@ selectedRouteForVacationCustomer(String route){
 
         // Filled bottles
         if (filledBottles > 0) {
-          bool shouldAdd = productId == null || (isFiveGallonBottleProduct && isFilledBottle);
+          bool shouldAdd = productId == null ||
+              (isFiveGallonBottleProduct && isFilledBottle);
           if (shouldAdd) {
-            String inventryIn = inventoryStatus == 'Inventory In' ? filledBottles.toString() : '0';
-            String inventryOut = (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT')
-                ? filledBottles.toString() : '0';
+            String inventryIn = inventoryStatus == 'Inventory In'
+                ? filledBottles.toString()
+                : '0';
+            String inventryOut =
+                (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT')
+                    ? filledBottles.toString()
+                    : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13347,7 +13732,8 @@ selectedRouteForVacationCustomer(String route){
         }
 
         // Other products
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
           for (var product in otherProducts) {
             if (product is Map<String, dynamic>) {
@@ -13355,11 +13741,16 @@ selectedRouteForVacationCustomer(String route){
               String quantity = product['quantity']?.toString() ?? '0';
               String productIdFromData = product['productId'] ?? '';
 
-              bool shouldAdd = productId == null || (!isFiveGallonBottleProduct && productIdFromData == productId);
+              bool shouldAdd = productId == null ||
+                  (!isFiveGallonBottleProduct &&
+                      productIdFromData == productId);
               if (shouldAdd) {
-                String inventryIn = inventoryStatus == 'Inventory In' ? quantity : '0';
-                String inventryOut = (inventoryStatus == 'Inventory Out' || inventoryStatus == 'OUT')
-                    ? quantity : '0';
+                String inventryIn =
+                    inventoryStatus == 'Inventory In' ? quantity : '0';
+                String inventryOut = (inventoryStatus == 'Inventory Out' ||
+                        inventoryStatus == 'OUT')
+                    ? quantity
+                    : '0';
                 tempRows.add([
                   '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
                   outputTimeFormate.format(date),
@@ -13387,10 +13778,16 @@ selectedRouteForVacationCustomer(String route){
 
     try {
       DateTime day = DateTime.now();
-      DateTime queryFromDate = fromDateCurrentReportInventoryIn ?? DateTime(day.year, day.month, day.day);
+      DateTime queryFromDate = fromDateCurrentReportInventoryIn ??
+          DateTime(day.year, day.month, day.day);
       DateTime queryToDate = fromDateCurrentReportInventoryIn != null
-          ? DateTime(toDateCurrentReportInventoryIn!.year, toDateCurrentReportInventoryIn!.month,
-          toDateCurrentReportInventoryIn!.day, 23, 59, 59)
+          ? DateTime(
+              toDateCurrentReportInventoryIn!.year,
+              toDateCurrentReportInventoryIn!.month,
+              toDateCurrentReportInventoryIn!.day,
+              23,
+              59,
+              59)
           : DateTime(day.year, day.month, day.day, 23, 59, 59);
 
       String? productId = selectedProductInventoryIn;
@@ -13441,7 +13838,8 @@ selectedRouteForVacationCustomer(String route){
         }
 
         // Other products
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
           for (var product in otherProducts) {
             if (product is Map<String, dynamic>) {
@@ -13474,10 +13872,16 @@ selectedRouteForVacationCustomer(String route){
 
     try {
       DateTime day = DateTime.now();
-      DateTime queryFromDate = fromDateCurrentReportInventoryOut ?? DateTime(day.year, day.month, day.day);
+      DateTime queryFromDate = fromDateCurrentReportInventoryOut ??
+          DateTime(day.year, day.month, day.day);
       DateTime queryToDate = toDateCurrentReportInventoryOut != null
-          ? DateTime(toDateCurrentReportInventoryOut!.year, toDateCurrentReportInventoryOut!.month,
-          toDateCurrentReportInventoryOut!.day, 23, 59, 59)
+          ? DateTime(
+              toDateCurrentReportInventoryOut!.year,
+              toDateCurrentReportInventoryOut!.month,
+              toDateCurrentReportInventoryOut!.day,
+              23,
+              59,
+              59)
           : DateTime(day.year, day.month, day.day, 23, 59, 59);
 
       String? productId = selectedProductInventoryOut;
@@ -13487,8 +13891,9 @@ selectedRouteForVacationCustomer(String route){
           .collection('STOCK_TRANSFER')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: queryFromDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: queryToDate)
-          .where('INVENTORY_STATUS', whereIn: ['Inventory Out', 'OUT'])
-          .orderBy('ADDED_DATE', descending: true);
+          .where('INVENTORY_STATUS', whereIn: ['Inventory Out', 'OUT']).orderBy(
+              'ADDED_DATE',
+              descending: true);
 
       final snapshot = await query.get();
 
@@ -13526,7 +13931,8 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
           for (var product in otherProducts) {
             if (product is Map<String, dynamic>) {
@@ -13559,10 +13965,16 @@ selectedRouteForVacationCustomer(String route){
 
     try {
       DateTime day = DateTime.now();
-      DateTime queryFromDate = fromDateCurrentReportRoute ?? DateTime(day.year, day.month, day.day);
+      DateTime queryFromDate =
+          fromDateCurrentReportRoute ?? DateTime(day.year, day.month, day.day);
       DateTime queryToDate = toDateCurrentReportRoute != null
-          ? DateTime(toDateCurrentReportRoute!.year, toDateCurrentReportRoute!.month,
-          toDateCurrentReportRoute!.day, 23, 59, 59)
+          ? DateTime(
+              toDateCurrentReportRoute!.year,
+              toDateCurrentReportRoute!.month,
+              toDateCurrentReportRoute!.day,
+              23,
+              59,
+              59)
           : DateTime(day.year, day.month, day.day, 23, 59, 59);
 
       String? productId = selectedRouteProduct;
@@ -13596,8 +14008,10 @@ selectedRouteForVacationCustomer(String route){
 
         if (emptyBottles > 0) {
           if (matchesFilter || _matchesProductFilter(productId, 'empty')) {
-            String loaded = transferType == 'LOADED' ? emptyBottles.toString() : '0';
-            String unloaded = transferType == 'UNLOADED' ? emptyBottles.toString() : '0';
+            String loaded =
+                transferType == 'LOADED' ? emptyBottles.toString() : '0';
+            String unloaded =
+                transferType == 'UNLOADED' ? emptyBottles.toString() : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13611,8 +14025,10 @@ selectedRouteForVacationCustomer(String route){
 
         if (filledBottles > 0) {
           if (matchesFilter || _matchesProductFilter(productId, 'filled')) {
-            String loaded = transferType == 'LOADED' ? filledBottles.toString() : '0';
-            String unloaded = transferType == 'UNLOADED' ? filledBottles.toString() : '0';
+            String loaded =
+                transferType == 'LOADED' ? filledBottles.toString() : '0';
+            String unloaded =
+                transferType == 'UNLOADED' ? filledBottles.toString() : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13624,7 +14040,8 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
           for (var product in otherProducts) {
             if (product is Map<String, dynamic>) {
@@ -13661,10 +14078,11 @@ selectedRouteForVacationCustomer(String route){
 
     try {
       DateTime day = DateTime.now();
-      DateTime queryFromDate = fromDateExecutiveReport ?? DateTime(day.year, day.month, day.day);
+      DateTime queryFromDate =
+          fromDateExecutiveReport ?? DateTime(day.year, day.month, day.day);
       DateTime queryToDate = toDateExecutiveReport != null
           ? DateTime(toDateExecutiveReport!.year, toDateExecutiveReport!.month,
-          toDateExecutiveReport!.day, 23, 59, 59)
+              toDateExecutiveReport!.day, 23, 59, 59)
           : DateTime(day.year, day.month, day.day, 23, 59, 59);
 
       String? productId = selectedSalesExecutiveProduct;
@@ -13698,8 +14116,10 @@ selectedRouteForVacationCustomer(String route){
 
         if (emptyBottles > 0) {
           if (matchesFilter || _matchesProductFilter(productId, 'empty')) {
-            String loaded = transferType == 'LOADED' ? emptyBottles.toString() : '0';
-            String unloaded = transferType == 'UNLOADED' ? emptyBottles.toString() : '0';
+            String loaded =
+                transferType == 'LOADED' ? emptyBottles.toString() : '0';
+            String unloaded =
+                transferType == 'UNLOADED' ? emptyBottles.toString() : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13713,8 +14133,10 @@ selectedRouteForVacationCustomer(String route){
 
         if (filledBottles > 0) {
           if (matchesFilter || _matchesProductFilter(productId, 'filled')) {
-            String loaded = transferType == 'LOADED' ? filledBottles.toString() : '0';
-            String unloaded = transferType == 'UNLOADED' ? filledBottles.toString() : '0';
+            String loaded =
+                transferType == 'LOADED' ? filledBottles.toString() : '0';
+            String unloaded =
+                transferType == 'UNLOADED' ? filledBottles.toString() : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13726,7 +14148,8 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
           for (var product in otherProducts) {
             if (product is Map<String, dynamic>) {
@@ -13763,10 +14186,16 @@ selectedRouteForVacationCustomer(String route){
 
     try {
       DateTime day = DateTime.now();
-      DateTime queryFromDate = fromDateCurrentReportWareHouse ?? DateTime(day.year, day.month, day.day);
+      DateTime queryFromDate = fromDateCurrentReportWareHouse ??
+          DateTime(day.year, day.month, day.day);
       DateTime queryToDate = toDateCurrentReportWareHouse != null
-          ? DateTime(toDateCurrentReportWareHouse!.year, toDateCurrentReportWareHouse!.month,
-          toDateCurrentReportWareHouse!.day, 23, 59, 59)
+          ? DateTime(
+              toDateCurrentReportWareHouse!.year,
+              toDateCurrentReportWareHouse!.month,
+              toDateCurrentReportWareHouse!.day,
+              23,
+              59,
+              59)
           : DateTime(day.year, day.month, day.day, 23, 59, 59);
 
       String? productId = selectedWarehouseProduct;
@@ -13795,8 +14224,10 @@ selectedRouteForVacationCustomer(String route){
 
         if (emptyBottles > 0) {
           if (matchesFilter || _matchesProductFilter(productId, 'empty')) {
-            String loaded = transferType == 'LOADED' ? emptyBottles.toString() : '0';
-            String unloaded = transferType == 'UNLOADED' ? emptyBottles.toString() : '0';
+            String loaded =
+                transferType == 'LOADED' ? emptyBottles.toString() : '0';
+            String unloaded =
+                transferType == 'UNLOADED' ? emptyBottles.toString() : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13810,8 +14241,10 @@ selectedRouteForVacationCustomer(String route){
 
         if (filledBottles > 0) {
           if (matchesFilter || _matchesProductFilter(productId, 'filled')) {
-            String loaded = transferType == 'LOADED' ? filledBottles.toString() : '0';
-            String unloaded = transferType == 'UNLOADED' ? filledBottles.toString() : '0';
+            String loaded =
+                transferType == 'LOADED' ? filledBottles.toString() : '0';
+            String unloaded =
+                transferType == 'UNLOADED' ? filledBottles.toString() : '0';
             tempRows.add([
               '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
               outputTimeFormate.format(date),
@@ -13823,7 +14256,8 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
-        if (dataMap.containsKey('OTHER_PRODUCTS') && dataMap['OTHER_PRODUCTS'] is List) {
+        if (dataMap.containsKey('OTHER_PRODUCTS') &&
+            dataMap['OTHER_PRODUCTS'] is List) {
           List<dynamic> otherProducts = dataMap['OTHER_PRODUCTS'];
           for (var product in otherProducts) {
             if (product is Map<String, dynamic>) {
@@ -13861,7 +14295,8 @@ selectedRouteForVacationCustomer(String route){
     try {
       final product = allProducts.firstWhere((p) => p.productId == productId);
       String productName = product.productName.toLowerCase();
-      bool isFiveGallon = productName.contains("five gallon") || productName.contains("5 gallon");
+      bool isFiveGallon = productName.contains("five gallon") ||
+          productName.contains("5 gallon");
 
       if (!isFiveGallon) return false;
 
@@ -13999,13 +14434,44 @@ selectedRouteForVacationCustomer(String route){
       case 'Inventory Out':
         return ['SL', 'Date', 'Time', 'Particulars', 'Products', 'Count'];
       case 'Route':
-        return ['SL', 'Date', 'Time', 'Routes', 'Products', 'Loaded', 'Unloaded'];
+        return [
+          'SL',
+          'Date',
+          'Time',
+          'Routes',
+          'Products',
+          'Loaded',
+          'Unloaded'
+        ];
       case 'SalesExecutive':
-        return ['SL', 'Date', 'Time', 'Executive', 'Products', 'Loaded', 'Unloaded'];
+        return [
+          'SL',
+          'Date',
+          'Time',
+          'Executive',
+          'Products',
+          'Loaded',
+          'Unloaded'
+        ];
       case 'Warehouse':
-        return ['SL', 'Date', 'Time', 'Particulars', 'Products', 'Loaded', 'Unloaded'];
+        return [
+          'SL',
+          'Date',
+          'Time',
+          'Particulars',
+          'Products',
+          'Loaded',
+          'Unloaded'
+        ];
       case 'All':
-        return ['SL', 'Date', 'Time', 'Particulars', 'Inventory In', 'Inventory Out'];
+        return [
+          'SL',
+          'Date',
+          'Time',
+          'Particulars',
+          'Inventory In',
+          'Inventory Out'
+        ];
       default:
         return ['SL', 'Date', 'Time', 'Particulars', 'Details'];
     }
@@ -14019,7 +14485,8 @@ selectedRouteForVacationCustomer(String route){
   }
 
   /// Add summary rows
-  void _addSummaryRows(Sheet sheet, String filterType, List<List<String>> rows, int startRow) {
+  void _addSummaryRows(
+      Sheet sheet, String filterType, List<List<String>> rows, int startRow) {
     if (rows.isEmpty) return;
 
     startRow++;
@@ -14034,13 +14501,16 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
-        var cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: startRow));
+        var cell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: startRow));
         cell.value = 'Total Count:';
         cell.cellStyle = CellStyle(bold: true);
 
-        var countCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: startRow));
+        var countCell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: startRow));
         countCell.value = totalCount;
-        countCell.cellStyle = CellStyle(bold: true, backgroundColorHex: "#FFFACD");
+        countCell.cellStyle =
+            CellStyle(bold: true, backgroundColorHex: "#FFFACD");
         break;
 
       case 'Route':
@@ -14058,17 +14528,22 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
-        var labelCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: startRow));
+        var labelCell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: startRow));
         labelCell.value = 'Total:';
         labelCell.cellStyle = CellStyle(bold: true);
 
-        var loadedCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: startRow));
+        var loadedCell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: startRow));
         loadedCell.value = totalLoaded;
-        loadedCell.cellStyle = CellStyle(bold: true, backgroundColorHex: "#FFFACD");
+        loadedCell.cellStyle =
+            CellStyle(bold: true, backgroundColorHex: "#FFFACD");
 
-        var unloadedCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: startRow));
+        var unloadedCell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: startRow));
         unloadedCell.value = totalUnloaded;
-        unloadedCell.cellStyle = CellStyle(bold: true, backgroundColorHex: "#FFFACD");
+        unloadedCell.cellStyle =
+            CellStyle(bold: true, backgroundColorHex: "#FFFACD");
         break;
 
       case 'All':
@@ -14084,27 +14559,25 @@ selectedRouteForVacationCustomer(String route){
           }
         }
 
-        var labelCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: startRow));
+        var labelCell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: startRow));
         labelCell.value = 'Total:';
         labelCell.cellStyle = CellStyle(bold: true);
 
-        var inCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: startRow));
+        var inCell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: startRow));
         inCell.value = totalIn;
         inCell.cellStyle = CellStyle(bold: true, backgroundColorHex: "#FFFACD");
 
-        var outCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: startRow));
+        var outCell = sheet.cell(
+            CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: startRow));
         outCell.value = totalOut;
-        outCell.cellStyle = CellStyle(bold: true, backgroundColorHex: "#FFFACD");
+        outCell.cellStyle =
+            CellStyle(bold: true, backgroundColorHex: "#FFFACD");
         break;
     }
   }
 
   String? selectedProductionUnitInventoryIn;
   String? selectedProductionUnitInventoryOut;
-
-
-
-
-
-
 }

@@ -1497,6 +1497,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -1511,26 +1512,27 @@ import 'package:riviere/utils/extention.dart';
 import '../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../views/widgets/copy_to_clipboard_widget.dart';
 
+
+
 class Customerdetails_Viewmore extends StatefulWidget {
-  String CustID;
+  final String CustID;
 
   Customerdetails_Viewmore({super.key, required this.CustID});
 
   @override
-  State<Customerdetails_Viewmore> createState() =>
-      _Customerdetails_ViewmoreState();
+  State<Customerdetails_Viewmore> createState() => _Customerdetails_ViewmoreState();
 }
 
 class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   bool _isDropdownVisible = true;
-
   String salesExecutiveName = "Loading...";
   String salesManName = "Loading...";
 
   @override
   void initState() {
     super.initState();
-    _fetchNames();
+    // Use PostFrameCallback to ensure the first build completes before fetching names
+    WidgetsBinding.instance.addPostFrameCallback((_) => _fetchNames());
   }
 
   void _fetchNames() {
@@ -1538,26 +1540,25 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     String route = value.getCustomerValue("ROUTE_NUMBER", "-");
     String region = value.getCustomerValue("REGION", "-");
     String section = value.getCustomerValue("SECTION", "-");
-    print("fetched route is.......... $route");
 
-    value.fetchSalesExecutiveName(route, region).then((name) {
-      setState(() {
-        salesExecutiveName = name ?? "No Name";
-      });
+    // Fetch names in parallel for efficiency
+    Future.wait([
+      value.fetchSalesExecutiveName(route, region),
+      value.fetchSalesManName(route, region, section),
+    ]).then((results) {
+      if (mounted) {
+        setState(() {
+          salesExecutiveName = results[0] ?? "No Name";
+          salesManName = results[1] ?? "No Name";
+        });
+      }
     }).catchError((error) {
-      setState(() {
-        salesExecutiveName = "Error";
-      });
-    });
-
-    value.fetchSalesManName(route,region,section).then((name) {
-      setState(() {
-        salesManName = name ?? "No Name";
-      });
-    }).catchError((error) {
-      setState(() {
-        salesManName = "Error";
-      });
+      if (mounted) {
+        setState(() {
+          salesExecutiveName = "Error";
+          salesManName = "Error";
+        });
+      }
     });
   }
 
@@ -1569,1535 +1570,412 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final size = MediaQuery.of(context).size;
+
     return Padding(
-      padding: const EdgeInsets.only(left: 20, right: 20, top: 10, bottom: 10),
-      child: Consumer2<CustomerCareWebMainProvider,SalesExecutiveProvider>(
-        builder: (context, value,salesPro, child) {
-          // Fetch CUSTOMER_PHONE as a List<String>
-          List<String> phoneNumbers = value.getCustomerListValue("CUSTOMER_PHONE_NUMBERS", []);
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      child: Consumer2<CustomerCareWebMainProvider, SalesExecutiveProvider>(
+        builder: (context, value, salesPro, child) {
+
+          // --- CACHE ALL VALUES ONCE AT START OF BUILD ---
+          final phoneNumbers = value.getCustomerListValue("CUSTOMER_PHONE_NUMBERS", []);
+          final customerName = value.getCustomerValue("CUSTOMER_NAME", "-");
+          final bldgLoc = value.getCustomerValue("BUILDING_LOCATION", "-");
+          final loc = value.getCustomerValue("LOCATION", "-");
+          final finalLocation = bldgLoc == "-" ? loc : bldgLoc;
+          final deliveryDay = value.getCustomerValue("DELIVERY_DAY", "-");
+
+          // Pack data for the grid methods
+          final dataMap = {
+            'name': customerName,
+            'id': value.getCustomerValue("CUSTOMER_ID", "-", key1: "CUSTOMER_CODE"),
+            'status': value.getCustomerStatus(),
+            'route': value.getCustomerValue("ROUTE_NUMBER", "-"),
+            'location': finalLocation,
+            'bldgName': value.getCustomerValue("BUILDING_NAME", "-"),
+            'bldgNum': value.getCustomerValue("BUILDING_NUMBER", "-"),
+            'floor': value.getCustomerValue("FLOOR", "-"),
+            'room': value.getCustomerValue("ROOM_NUMBER", "-"),
+            'phone1': phoneNumbers.isNotEmpty ? phoneNumbers[0] : "-",
+            'phone2': phoneNumbers.length > 1 ? phoneNumbers[1] : "-",
+            'phone3': phoneNumbers.length > 2 ? phoneNumbers[2] : "-",
+            'phone4': phoneNumbers.length > 3 ? phoneNumbers[3] : "-",
+            'custIdFull': value.getCustomerValue("CUSTOMER_CODE", "-").toString().trim().isNotEmpty
+                ? value.getCustomerValue("CUSTOMER_CODE", "-")
+                : value.getCustomerValue("CUSTOMER_ID", "-"),
+            'street': value.getCustomerValue("STREET_NAME", "-"),
+            'prevSupplier': value.getCustomerValue("CURRENT_SUPPLIER", "-"),
+            'whatsapp': value.getCustomerValue("WHATSAPP_NUMBER", value.getCustomerValue("CUSTOMER_WHATSAP", "-")),
+            'region': value.getCustomerValue("REGION", "-"),
+            'mainRoad': value.getCustomerValue("MAIN_ROAD", "-"),
+            'category': value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
+            'price': "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
+            'joined': value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
+            'email': value.getCustomerValue("EMAIL_ID", "-"),
+            'landmark': value.getCustomerValue("LAND_MARK", "-"),
+            'remarks': value.getCustomerValue("REMARKS", "-"),
+            'weekly': value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
+            'isNewEnquiry': value.getCustomerValue("IS_NEW_CUSTOMER_ENQUIRY", "FALSE"),
+            'dndStatus': value.getCustomerValue("DND_STATUS", "YES"),
+            'added_by': value.getCustomerValue("ADDED_BY_NAME", "-"),
+
+          };
 
           return Column(
             children: [
-              _isDropdownVisible
-                  ? Column(
+              // HEADER ROW
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text_Widget(
                         text: "Customer Details",
-                        fontSize: font14,
+                        fontSize: _isDropdownVisible ? font14 : font18,
                         fontweight: wt600,
-                        color: black1111,
                       ),
-                      InkWell(
-                        onTap: _toggleDropdown,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: "View Less",
-                              fontSize: font11,
-                              fontweight: wt500,
-                              color: blue3F9D,
-                            ),
-                            const Icon(
-                              Icons.keyboard_arrow_up,
-                              color: blue3F9D,
-                              size: 12,
-                            ),
-                          ],
+                      if (dataMap['isNewEnquiry'] == "TRUE") ...[
+                        sizedBoxWT10,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: Colors.orange.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(color: Colors.orange[900]!, width: 1)
+                          ),
+                          child: Text_Widget(
+                            text: "New Customer Enquiry",
+                            fontSize: font10,
+                            color: Colors.orange[900],
+                            fontweight: wt700,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("CUSTOMER_NAME", "-"),
-                                fontSize: font14,
-                                fontweight: wt500,
-                              ),
-                              sizedBoxWT5,
-                              buildCopyIcon(
-                                textToCopy: value.getCustomerValue("CUSTOMER_NAME", "-"),
-                                context: context, // required to show SnackBar
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Row(
-                            children: [
-                              Container(
-                                height: height / 35,
-                                width: width / 10,
-                                decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: Center(
-                                  child: Text_Widget(
-                                    // text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
-                                    text: value.getCustomerValue("CUSTOMER_ID", "-"),
-                                    fontSize: font10,
-                                    color: blue3F9D,
-                                    fontweight: wt600,
-                                  ),
-                                ),
-                              ),
-                              sizedBoxWT5,
-                              // const CircleAvatar(
-                              //   backgroundColor: blueF3FF,
-                              //   radius: 10,
-                              //   child: Icon(
-                              //     Icons.copy,
-                              //     color: blue3F9D,
-                              //     size: 12,
-                              //   ),
-                              // ),
-                              buildCopyIcon(
-                                textToCopy: widget.CustID,
-                                context: context, // required to show SnackBar
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          // const CircleAvatar(
-                          //   backgroundColor: greenCB00,
-                          //   radius: 15,
-                          //   child: Icon(
-                          //     Icons.phone,
-                          //     color: whiteFFFF,
-                          //     size: 13,
-                          //   ),
-                          // ),
-                          // sizedBoxWT20,
-                          ///chat
-                          // const CircleAvatar(
-                          //   backgroundColor: greenCB00,
-                          //   radius: 15,
-                          //   child: Icon(
-                          //     Icons.chat,
-                          //     color: whiteFFFF,
-                          //     size: 13,
-                          //   ),
-                          // ),
-                          sizedBoxWT20,
-                          // InkWell(
-                          //   onTap: () async {
-                          //     if (value.customerDetailsForExistingCustomer != null) {
-                          //       showDialog(
-                          //         context: context,
-                          //         builder: (BuildContext context) {
-                          //           return EditCustomerCareDetails(cusID: widget.CustID);
-                          //         },
-                          //       );
-                          //     } else {
-                          //       ScaffoldMessenger.of(context).showSnackBar(
-                          //         const SnackBar(content: Text("Customer not found. Please try again.")),
-                          //       );
-                          //     }
-                          //     value.loadCustomerForEdit(widget.CustID);
-                          //
-                          //   },
-                          //   child: Container(
-                          //     width: width / 17,
-                          //     height: height / 25,
-                          //     decoration: BoxDecoration(
-                          //       borderRadius: BorderRadius.circular(20),
-                          //       color: blue8ED0,
-                          //     ),
-                          //     child: Row(
-                          //       mainAxisAlignment: MainAxisAlignment.center,
-                          //       children: [
-                          //         const Icon(
-                          //           Icons.edit,
-                          //           color: whiteFFFF,
-                          //           size: 15,
-                          //         ),
-                          //         sizedBoxWT5,
-                          //         Text_Widget(
-                          //           text: "Edit",
-                          //           fontSize: font10,
-                          //           fontweight: wt500,
-                          //           color: whiteFFFF,
-                          //         ),
-                          //       ],
-                          //     ),
-                          //   ),
-                          // ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: "Customer Status",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: black1111,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                // text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
-                                text: value.getCustomerStatus(),
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: Colors.greenAccent[700],
-                              ),
-                              sizedBoxWT5,
-                              // if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")
-                              // buildCopyIcon(
-                              //   textToCopy: value.getCustomerValue("CUSTOMER_STATUS", "-"),
-                              //   context: context, // required to show SnackBar
-                              // ),
-                              if(value.getCustomerStatus() != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerStatus(),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          // Dynamically display all phone numbers
-                          ...phoneNumbers.asMap().entries.map((entry) {
-                            int index = entry.key;
-                            String phone = entry.value;
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: "Phone Number ${index + 1}",
-                                  fontSize: font13,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: phone,
-                                      fontSize: font12,
-                                      fontweight: wt400,
-                                      color: black1111,
-                                    ),
-                                    sizedBoxWT5,
-                                    if(phone != "-")
-                                      buildCopyIcon(
-                                        textToCopy: phone,
-                                        context: context, // required to show SnackBar
-                                      ),
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                              ],
-                            );
-                          }).toList(),
-                          // If no phone numbers, show a single placeholder
-                          if (phoneNumbers.isEmpty)
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: "Phone Number 1",
-                                  fontSize: font13,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                                Text_Widget(
-                                  text: "-",
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: black1111,
-                                ),
-                                sizedBoxHT20,
-                              ],
-                            ),
-                          Text_Widget(
-                            text: "Customer ID",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("CUSTOMER_ID", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("CUSTOMER_ID", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("CUSTOMER_ID", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Location",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              SizedBox(
-                                // width: width/10,
-                                child: Text_Widget(
-                                  text: value.getCustomerValue("BUILDING_LOCATION", "-")=="-"?
-                                  value.getCustomerValue("LOCATION", "-"):value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: blue8ED0,
-                                ),
-                              ),
-                              sizedBoxWT5,
-                              (value.getCustomerValue("BUILDING_LOCATION", "-") != "-") ?
-                              buildCopyIcon(
-                                textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                context: context, // required to show SnackBar
-                              )
-                                  :buildCopyIcon(
-                                textToCopy: value.getCustomerValue("LOCATION", "-"),
-                                context: context, // required to show SnackBar
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Street Name",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("STREET_NAME", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("STREET_NAME", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("STREET_NAME", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          if(salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error" && salesExecutiveName != "-")
-                          sizedBoxHT20,
-                          if(salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error" && salesExecutiveName != "-")
-                          Text_Widget(
-                            text: "Sales Executive",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          if(salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error" && salesExecutiveName != "-")
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: salesExecutiveName,
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(salesExecutiveName != "No Name" && salesExecutiveName != "Loading..." && salesExecutiveName != "Error" && salesExecutiveName != "-")
-                                buildCopyIcon(
-                                  textToCopy: salesExecutiveName,
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Building Number",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("BUILDING_NUMBER", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("BUILDING_NUMBER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("BUILDING_NUMBER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Previous Supplier",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("CURRENT_SUPPLIER", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("CURRENT_SUPPLIER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("CURRENT_SUPPLIER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: "Weekly Average Consumption",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                // text: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
-                                text:salesPro. customerAverageConsumption.toString(),
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: blue8ED0,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "WhatsApp Number",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("WHATSAPP_NUMBER", value.getCustomerValue("CUSTOMER_WHATSAP", "-")),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("WHATSAPP_NUMBER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Service Day",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              if (value.getCustomerValue("DELIVERY_DAY", "-") == "-")
-                                Text_Widget(
-                                  text: "-",
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: black1111,
-                                )
-                              else
-                                Expanded(
-                                  child: Wrap(
-                                    spacing: 5,
-                                    runSpacing: 5,
-                                    children: value
-                                        .getCustomerValue("DELIVERY_DAY", "-")
-                                        .split(",")
-                                        .map((day) => Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: blueF3FF,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Text_Widget(
-                                        text: day.trim(),
-                                        fontSize: font10,
-                                        color: blue3F9D,
-                                        fontweight: wt600,
-                                      ),
-                                    ))
-                                        .toList(),
-                                  ),
-                                ),
-                              sizedBoxWT5,
-                              if (value.getCustomerValue("DELIVERY_DAY", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("DELIVERY_DAY", "-"),
-                                  context: context,
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Emirates",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("REGION", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("REGION", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("REGION", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Main Road",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("MAIN_ROAD", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("MAIN_ROAD", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("MAIN_ROAD", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Salesman",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: salesManName,
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(salesManName != "No Name" && salesManName != "Loading..." && salesManName != "Error" && salesManName != "-")
-                                buildCopyIcon(
-                                  textToCopy: salesManName,
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Floor",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("FLOOR", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("FLOOR", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("FLOOR", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-
-                          sizedBoxHT20,
-
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: "Customer Type",
-                                fontSize: font13,
-                                fontweight: wt400,
-                                color: grey9B9B,
-                              ),
-                              Row(
-                                children: [
-                                  Text_Widget(
-                                    text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxWT5,
-                                  if(value.getCustomerValue("CUSTOMER_CATEGORY", "-") != "-")
-                                    buildCopyIcon(
-                                      textToCopy: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
-                                      context: context, // required to show SnackBar
-                                    ),
-                                ],
-                              ),
-
-                            ],
-                          ),
-
-
-
-
-
-
-
-                          sizedBoxHT20,
-                          // Text_Widget(
-                          //   text: "Previous Weekly Consumption",
-                          //   fontSize: font13,
-                          //   fontweight: wt400,
-                          //   color: grey9B9B,
-                          // ),
-                          // Row(
-                          //   children: [
-                          //     Text_Widget(
-                          //       text: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
-                          //       fontSize: font12,
-                          //       fontweight: wt400,
-                          //       color: black1111,
-                          //     ),
-                          //     sizedBoxWT5,
-                          //     if(value.getCustomerValue("WEEKLY_CONSUMPTION", "-") != "-")
-                          //       buildCopyIcon(
-                          //         textToCopy: value.getCustomerValue("WEEKLY_CONSUMPTION", "-"),
-                          //         context: context, // required to show SnackBar
-                          //       ),
-                          //   ],
-                          // ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          sizedBoxHT10,
-
-                          Text_Widget(
-                            text: "Customer Price",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                // text: "${value.getCustomerValue("BOTTLE_PRIZE", "-")} AED",
-                                text:
-                                "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
-
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: blue3F9D,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("CUSTOMER_PRICE", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("CUSTOMER_PRICE", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Joined Date",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getFormattedDate("ADDED_BY_DATE_MILLIS", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("ADDED_BY_DATE_MILLIS", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("ADDED_BY_DATE_MILLIS", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Next Service Date",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                // text: value.getFormattedDate("DELIVARY_DATE", "-"),
-
-                                text:(value.getCustomerValue("DELIVERY_DAY", "-") != "-" &&
-          value.getCustomerValue("DELIVERY_DAY", "-").trim().isNotEmpty)?
-                                value.getNextDeliveryDate(value.getCustomerValue("DELIVERY_DAY", "-")):'-',
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("DELIVARY_DATE", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("DELIVARY_DATE", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Email",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("EMAIL_ID", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: blue8ED0,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("EMAIL_ID", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("EMAIL_ID", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Landmark",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("LAND_MARK", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("LAND_MARK", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("LAND_MARK", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Building Name",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("BUILDING_NAME", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("BUILDING_NAME", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("BUILDING_NAME", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Room Number",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("ROOM_NUMBER", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("ROOM_NUMBER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("ROOM_NUMBER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          Text_Widget(
-                            text: "Route",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                                fontSize: font12  ,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("ROUTE_NUMBER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                  sizedBoxHT10,
-                  Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: "Remarks",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("REMARKS", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("REMARKS", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("REMARKS", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-
-                        ],
-                      ),
-
-                    ],
-                  ),
-                ],
-              )
-                  : Column(
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(
-                        text: "Customer Details",
-                        fontSize: font18,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                      InkWell(
-                        onTap: _toggleDropdown,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(
-                              text: "View More",
-                              fontSize: font11,
-                              fontweight: wt500,
-                              color: blue3F9D,
-                            ),
-                            const Icon(
-                              Icons.keyboard_arrow_down,
-                              color: blue3F9D,
-                              size: 12,
-                            ),
-                          ],
+                      ],
+                      if (dataMap['dndStatus'] == "YES") ...[
+                        sizedBoxWT5,
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(border: Border.all(color: Colors.red), borderRadius: BorderRadius.circular(4),color:
+                          redF575A),
+                          child: Text_Widget(text: "Do not disturb", fontSize: font10, color: Colors.white, fontweight: wt600),
                         ),
-                      ),
+                      ],
                     ],
                   ),
-                  sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("CUSTOMER_NAME", "-"),
-                                fontSize: font14,
-                                fontweight: wt500,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("CUSTOMER_NAME", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("CUSTOMER_NAME", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT5,
-                          Row(
-                            children: [
-                              Container(
-                                height: height / 35,
-                                width: width / 10,
-                                decoration: BoxDecoration(
-                                  color: blueF3FF,
-                                  borderRadius: BorderRadius.circular(18),
-                                ),
-                                child: Center(
-                                  child: Text_Widget(
-                                    // text: value.getCustomerValue("CUSTOMER_CATEGORY", "-"),
-                                    text: widget.CustID,
-                                    fontSize: font12,
-                                    color: blue3F9D,
-                                    fontweight: wt600,
-                                  ),
-                                ),
-                              ),
-                              sizedBoxWT5,
-                              // const CircleAvatar(
-                              //   backgroundColor: blueF3FF,
-                              //   radius: 10,
-                              //   child: Icon(
-                              //     Icons.copy,
-                              //     color: blue3F9D,
-                              //     size: 12,
-                              //   ),
-                              // ),
-                              buildCopyIcon(
-                                textToCopy: widget.CustID,
-                                context: context, // required to show SnackBar
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          // const CircleAvatar(
-                          //   backgroundColor: greenCB00,
-                          //   radius: 15,
-                          //   child: Icon(
-                          //     Icons.phone,
-                          //     color: whiteFFFF,
-                          //     size: 13,
-                          //   ),
-                          // ),
-                          // sizedBoxWT20,
-                          ///chat
-                          // const CircleAvatar(
-                          //   backgroundColor: greenCB00,
-                          //   radius: 15,
-                          //   child: Icon(
-                          //     Icons.chat,
-                          //     color: whiteFFFF,
-                          //     size: 13,
-                          //   ),
-                          // ),
-                          sizedBoxWT20,
-                          InkWell(
-                            onTap: () async {
-                              final value = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-                              if (value.customerDetailsForExistingCustomer != null) {
-                                await showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) => EditCustomerCareDetails(cusID: widget.CustID),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(content: Text("Customer not found. Please try again.")),
-                                );
-                              }
-                              value.loadCustomerForEdit(widget.CustID);
-                            },
-                            child: Container(
-                              width: width / 17,
-                              height: height / 25,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(20),
-                                color: blue8ED0,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.edit, color: whiteFFFF, size: 15),
-                                  sizedBoxWT5,
-                                  Text_Widget(text: "Edit", fontSize: font10, fontweight: wt500, color: whiteFFFF),
-                                ],
-                              ),
-                            ),
-                          ),                        ],
-                      ),
-                    ],
-                  ),
-                  sizedBoxHT10,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: "Customer Status",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: black1111,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("CUSTOMER_STATUS", "-"),
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: Colors.orange,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("CUSTOMER_STATUS", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("CUSTOMER_STATUS", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          // Display up to two phone numbers in collapsed view
-                          ...phoneNumbers.asMap().entries.take(2).map((entry) {
-                            int index = entry.key;
-                            String phone = entry.value;
-                            return Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text_Widget(
-                                  text: "Phone Number ${index + 1}",
-                                  fontSize: font13,
-                                  fontweight: wt400,
-                                  color: grey9B9B,
-                                ),
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: phone,
-                                      fontSize: font12,
-                                      fontweight: wt400,
-                                      color: black1111,
-                                    ),
-                                    sizedBoxWT5,
-                                    if(phone != "-")
-                                      buildCopyIcon(
-                                        textToCopy: phone,
-                                        context: context, // required to show SnackBar
-                                      ),
-                                  ],
-                                ),
-                                sizedBoxHT20,
-                              ],
-                            );
-                          }).toList(),
-                          // If fewer than two phone numbers, show placeholders
-                          if (phoneNumbers.length < 2)
-                            ...List.generate(2 - phoneNumbers.length, (index) {
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: "Phone Number ${phoneNumbers.length + index + 1}",
-                                    fontSize: font13,
-                                    fontweight: wt400,
-                                    color: grey9B9B,
-                                  ),
-                                  Text_Widget(
-                                    text: "-",
-                                    fontSize: font12,
-                                    fontweight: wt400,
-                                    color: black1111,
-                                  ),
-                                  sizedBoxHT20,
-                                ],
-                              );
-                            }),
-                          Text_Widget(
-                            text: "Emirates",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("REGION", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("REGION", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("REGION", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Location",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              SizedBox(
-                                // width: width/10,
-                                child: Text_Widget(
-                                  text: value.getCustomerValue("BUILDING_LOCATION", "-")=="-"?
-                                  value.getCustomerValue("LOCATION", "-"):value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: blue8ED0,
-                                ),
-                              ),
-                              sizedBoxWT5,
-                              (value.getCustomerValue("BUILDING_LOCATION", "-") != "-") ?
-                              buildCopyIcon(
-                                textToCopy: value.getCustomerValue("BUILDING_LOCATION", "-"),
-                                context: context, // required to show SnackBar
-                                )
-                                  :buildCopyIcon(
-                                textToCopy: value.getCustomerValue("LOCATION", "-"),
-                                context: context, // required to show SnackBar
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Landmark",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("LAND_MARK", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("LAND_MARK", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("LAND_MARK", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Floor",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("FLOOR", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("FLOOR", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("FLOOR", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.start,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                          Text_Widget(
-                            text: "Weekly Average Consumption",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: blue8ED0,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("CURRENT_WEEKLY_CONSUMPTION", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Route",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("ROUTE_NUMBER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("ROUTE_NUMBER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Street Name",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("STREET_NAME", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("STREET_NAME", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("STREET_NAME", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Building Name",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("BUILDING_NAME", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("BUILDING_NAME", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("BUILDING_NAME", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Room Number",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("ROOM_NUMBER", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("ROOM_NUMBER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("ROOM_NUMBER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT45,
-                        ],
-                      ),
-                        ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: "Customer Price",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text:
-                                "${double.tryParse(value.getCustomerValue("CUSTOMER_PRICE", "0"))?.toStringAsFixed(2) ?? "0.00"} AED",
-
-                                // text: "${value.getCustomerValue("CUSTOMER_PRICE", "-")} AED",
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: blue3F9D,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("CUSTOMER_PRICE", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("CUSTOMER_PRICE", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "WhatsApp Number",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("WHATSAPP_NUMBER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("WHATSAPP_NUMBER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Service Day",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              if (value.getCustomerValue("DELIVERY_DAY", "-") == "-")
-                                Text_Widget(
-                                  text: "-",
-                                  fontSize: font12,
-                                  fontweight: wt400,
-                                  color: black1111,
-                                )
-                              else
-                                Expanded(
-                                  child: Wrap(
-                                    spacing: 5,
-                                    runSpacing: 5,
-                                    children: value
-                                        .getCustomerValue("DELIVERY_DAY", "-")
-                                        .split(",")
-                                        .map((day) => Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: blueF3FF,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Text_Widget(
-                                        text: day.trim(),
-                                        fontSize: font10,
-                                        color: blue3F9D,
-                                        fontweight: wt600,
-                                      ),
-                                    ))
-                                        .toList(),
-                                  ),
-                                ),
-                              sizedBoxWT5,
-                              if (value.getCustomerValue("DELIVERY_DAY", "-") != "-" &&
-                                  value.getCustomerValue("DELIVERY_DAY", "-").trim().isNotEmpty)
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("DELIVERY_DAY", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Main Road",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("MAIN_ROAD", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("MAIN_ROAD", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("MAIN_ROAD", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT20,
-                          Text_Widget(
-                            text: "Building Number",
-                            fontSize: font13,
-                            fontweight: wt400,
-                            color: grey9B9B,
-                          ),
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: value.getCustomerValue("BUILDING_NUMBER", "-"),
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: black1111,
-                              ),
-                              sizedBoxWT5,
-                              if(value.getCustomerValue("BUILDING_NUMBER", "-") != "-")
-                                buildCopyIcon(
-                                  textToCopy: value.getCustomerValue("BUILDING_NUMBER", "-"),
-                                  context: context, // required to show SnackBar
-                                ),
-                            ],
-                          ),
-                          sizedBoxHT45,
-                        ],
-                      ),
-
-
-                  ],
-                ),
+                  _buildHeaderActions(value, phoneNumbers, deliveryDay, finalLocation),
                 ],
               ),
+              sizedBoxHT10,
+
+              // BASIC TOP INFO
+              _buildBasicInfoRow(size, dataMap, context, value),
+              sizedBoxHT10,
+
+              // DYNAMIC CONTENT (FULL OR COLLAPSED)
+              _isDropdownVisible
+                  ? _buildDetailedGrid(context, value, salesPro, dataMap)
+                  : _buildCollapsedGrid(context, value, dataMap),
             ],
           );
         },
+      ),
+    );
+  }
+
+  // --- HEADER ACTIONS (Copy/Toggle) ---
+  Widget _buildHeaderActions(CustomerCareWebMainProvider value, List<String> phones, String day, String loc) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        InkWell(
+          onTap: _toggleDropdown,
+          child: Row(
+            children: [
+              Text_Widget(text: _isDropdownVisible ? "View Less" : "View More", fontSize: font11, color: blue3F9D),
+              Icon(_isDropdownVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: blue3F9D, size: 12),
+            ],
+          ),
+        ),
+        const SizedBox(height: 5),
+        InkWell(
+          onTap: () {
+            String text = "Name: ${value.getCustomerValue('CUSTOMER_NAME', '-')}\nNumber: ${phones.join(', ')}\nLocation: $loc";
+            Clipboard.setData(ClipboardData(text: text));
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Details copied')));
+          },
+          child: Row(
+            children: [
+              const Icon(Icons.copy, size: 12, color: blue3F9D),
+              sizedBoxWT5,
+              Text_Widget(text: "Copy profile", fontSize: font11, color: blue3F9D),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --- BASIC INFO ROW ---
+  Widget _buildBasicInfoRow(Size size, Map<String, dynamic> data, BuildContext context, CustomerCareWebMainProvider value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Text_Widget(text: data['name'], fontSize: font14, fontweight: wt500),
+              sizedBoxWT5,
+              buildCopyIcon(textToCopy: data['name'], context: context)
+            ]),
+            sizedBoxHT5,
+            Row(children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(18)),
+                child: Text_Widget(text: data['id'], fontSize: font10, color: blue3F9D, fontweight: wt600),
+              ),
+              sizedBoxWT5,
+              buildCopyIcon(textToCopy: data['id'], context: context),
+            ]),
+          ],
+        ),
+        _buildStatusColumn(data, context),
+      ],
+    );
+  }
+
+  Widget _buildStatusColumn(Map<String, dynamic> data, BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text_Widget(text: "Customer Status", fontSize: font12),
+        Row(children: [
+          Text_Widget(text: data['status'], fontSize: font11, fontweight: wt700, color: Colors.greenAccent[700]),
+          if (data['status'] != "-") buildCopyIcon(textToCopy: data['status'], context: context),
+        ]),
+      ],
+    );
+  }
+
+  // --- DETAILED GRID ---
+  Widget _buildDetailedGrid(BuildContext context, CustomerCareWebMainProvider value, SalesExecutiveProvider salesPro, Map<String, dynamic> data) {
+    return Column(
+      children: [
+        Row(children: [
+          _buildDetailCell("Route", data['route'], context, value),
+          _buildDetailCell("Location", data['location'], context, value, isLink: true, isExpandedText: true),
+          _buildDetailCell("Building Name", data['bldgName'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Building Number", data['bldgNum'], context, value),
+          _buildDetailCell("Floor", data['floor'], context, value),
+          _buildDetailCell("Room Number", data['room'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Phone Number 1", data['phone1'], context, value, isPhone: true, phoneIndex: 0),
+          _buildDetailCell("Phone Number 2", data['phone2'], context, value),
+          _buildDetailCell("Phone Number 3", data['phone3'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Phone Number 4", data['phone4'], context, value),
+          _buildDetailCell("Customer ID", data['custIdFull'], context, value),
+          _buildDetailCell("Street Name", data['street'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildConditionalDetailCell("Sales Executive", salesExecutiveName, context, value,
+              isVisible: salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error"),
+          _buildDetailCell("Previous Supplier", data['prevSupplier'], context, value),
+          _buildDetailCell("Weekly Average Consumption", salesPro.customerAverageConsumption.toString(), context, value, isBold: true, color: blue8ED0),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
+          _buildServiceDayCell(context, value),
+          _buildDetailCell("Emirates", data['region'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Main Road", data['mainRoad'], context, value),
+          _buildDetailCell("Salesman", salesManName, context, value, isExpandedText: true),
+          _buildDetailCell("Customer Type", data['category'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Customer Price", data['price'], context, value, isBold: true, color: blue3F9D),
+          _buildDetailCell("Joined Date", data['joined'], context, value),
+          _buildDetailCell("Next Service Date", value.getNextDeliveryDate(data['weekly']), context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Email", data['email'], context, value, color: blue8ED0),
+          _buildDetailCell("Landmark", data['landmark'], context, value),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+        sizedBoxHT10,
+        _buildRemarksSection(data['remarks'], context, value),
+        _buildAddedBySection(data['added_by']??'', context, value),
+
+      ],
+    );
+  }
+
+  // --- COLLAPSED GRID ---
+  Widget _buildCollapsedGrid(BuildContext context, CustomerCareWebMainProvider value, Map<String, dynamic> data) {
+    return Column(
+      children: [
+        Row(children: [
+          _buildDetailCell("Route", data['route'], context, value),
+          _buildDetailCell("Location", data['location'], context, value, isLink: true, isExpandedText: true),
+          _buildDetailCell("Building Name", data['bldgName'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Building Number", data['bldgNum'], context, value),
+          _buildDetailCell("Floor", data['floor'], context, value),
+          _buildDetailCell("Room Number", data['room'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Phone Number 1", data['phone1'], context, value, isPhone: true, phoneIndex: 0),
+          _buildDetailCell("Phone Number 2", data['phone2'], context, value),
+          _buildDetailCell("Phone Number 3", data['phone3'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Phone Number 4", data['phone4'], context, value),
+          _buildDetailCell("Street Name", data['street'], context, value),
+          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("Emirates", data['region'], context, value),
+          _buildDetailCell("Customer Price", data['price'], context, value, isBold: true, color: blue3F9D),
+          _buildDetailCell("Weekly Average Consumption", data['weekly'], context, value, isBold: true, color: blue8ED0),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildServiceDayCell(context, value),
+          _buildDetailCell("Main Road", data['mainRoad'], context, value),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+      ],
+    );
+  }
+
+  // --- SHARED HELPER WIDGETS ---
+
+  Widget _buildDetailCell(String label, String valueTxt, BuildContext context, CustomerCareWebMainProvider provider,
+      {bool isLink = false, bool isBold = false, Color? color, bool isExpandedText = false, bool isPhone = false, int? phoneIndex}) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text_Widget(text: label, fontSize: font13, color: grey9B9B),
+          Row(
+            children: [
+              isExpandedText
+                  ? Expanded(child: Text_Widget(text: valueTxt, fontSize: font12, maxLine: 2, fontweight: isBold ? wt700 : wt400, color: color ?? (isLink ? blue3F9D : black1111)))
+                  : Text_Widget(text: valueTxt, fontSize: font12, maxLine: 2, fontweight: isBold ? wt700 : wt400, color: color ?? (isLink ? blue3F9D : black1111)),
+              sizedBoxWT5,
+              if (valueTxt != "-" && valueTxt != "Loading...") buildCopyIcon(textToCopy: valueTxt, context: context),
+              if (isPhone && phoneIndex != null && phoneIndex == 0) ...[
+                sizedBoxWT5,
+                InkWell(
+                  onTap: () async {
+                    if (provider.customerDetailsForExistingCustomer != null) {
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return EditCustomerCareDetails(cusID: widget.CustID);
+                        },
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text("Customer data loading. Please wait.")),
+                      );
+                    }
+                    provider.loadCustomerForEdit(widget.CustID);
+                  },
+                  child: const Icon(Icons.edit, size: 12, color: blue3F9D),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildConditionalDetailCell(String label, String valueTxt, BuildContext context, CustomerCareWebMainProvider provider, {required bool isVisible}) {
+    return isVisible ? _buildDetailCell(label, valueTxt, context, provider) : const Expanded(child: SizedBox.shrink());
+  }
+
+  Widget _buildRemarksSection(String remarks, BuildContext context, CustomerCareWebMainProvider value) {
+    return Row(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(text: "Remarks", fontSize: font13),
+            Row(children: [
+              Text_Widget(text: remarks, fontSize: font12),
+              sizedBoxWT5,
+              if (remarks != "-") buildCopyIcon(textToCopy: remarks, context: context),
+            ]),
+          ],
+        ),
+      ],
+    );
+  }
+  Widget _buildAddedBySection(String remarks, BuildContext context, CustomerCareWebMainProvider value) {
+    return Row(
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(text: "Added By", fontSize: font13),
+            Row(children: [
+              Text_Widget(text: remarks, fontSize: font12),
+              sizedBoxWT5,
+              if (remarks != "-") buildCopyIcon(textToCopy: remarks, context: context),
+            ]),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildServiceDayCell(BuildContext context, CustomerCareWebMainProvider provider) {
+    String deliveryDay = provider.getCustomerValue("DELIVERY_DAY", "-");
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text_Widget(text: "Service Day", fontSize: font13, color: grey9B9B),
+          Row(
+            children: [
+              deliveryDay == "-"
+                  ? Text_Widget(text: "-", fontSize: font12)
+                  : Expanded(
+                child: Wrap(
+                  spacing: 5,
+                  children: deliveryDay.split(",").map((day) => Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(color: blueF3FF, borderRadius: BorderRadius.circular(12)),
+                    child: Text_Widget(text: day.trim(), fontSize: font10, color: blue3F9D, fontweight: wt600),
+                  )).toList(),
+                ),
+              ),
+              sizedBoxWT5,
+              if (deliveryDay != "-") buildCopyIcon(textToCopy: deliveryDay, context: context),
+            ],
+          ),
+        ],
       ),
     );
   }

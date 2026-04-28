@@ -336,23 +336,8 @@ class ProfileDialog extends StatelessWidget {
               width: 200,
               child: ElevatedButton(
                 onPressed: () async {
-                  // Get all required providers
-                  final authProvider = Provider.of<AuthProviderForStoreManager>(
-                      context,
-                      listen: false);
-                  final storeManagerProvider =
-                      Provider.of<StoreManagerWebProvider>(context,
-                          listen: false);
-                  final dashboardProvider =
-                      Provider.of<DashboardScreenProviderForStoreManager>(
-                          context,
-                          listen: false);
-
-                  // Fully reset all auth and app states before navigating to login
-                  authProvider.resetState();
-                  storeManagerProvider.resetState();
-                  dashboardProvider.resetState();
-
+                  // Fully reset auth state before navigating to login
+                  value1.resetState();
                   _handleLogout(context);
                 },
                 style: ElevatedButton.styleFrom(
@@ -383,33 +368,45 @@ class ProfileDialog extends StatelessWidget {
 
   Future<void> _handleLogout(BuildContext context) async {
     try {
+      // Show loading indicator
       showDialog(
         context: context,
         barrierDismissible: false,
         builder: (BuildContext context) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
         },
       );
 
-      final storeManagerProvider =
-          Provider.of<StoreManagerWebProvider>(context, listen: false);
+      // Clear provider data
       final authProvider =
           Provider.of<AuthProviderForStoreManager>(context, listen: false);
+      final storeManagerProvider =
+          Provider.of<StoreManagerWebProvider>(context, listen: false);
 
-      storeManagerProvider.cancelOngoingOperations();
+      // Reset auth provider
+      // authProvider.reset();
 
-      authProvider.resetState();
+      // Reset store manager provider data
+      storeManagerProvider.currentStaffDetails = null;
 
+      // Clear shared preferences
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('staffPhoneNumber');
       await prefs.remove('staffRegionId');
       await prefs.remove('staffRegionName');
 
-      Navigator.of(context).pop();
-      Navigator.of(context).pop();
+      // Close all dialogs
+      Navigator.of(context).pop(); // Close loading dialog
+      Navigator.of(context).pop(); // Close profile dialog
+
+      // Navigate to login screen
       pushAndRemoveUntil(const LoginScreenForStoreManager(), context);
     } catch (e) {
+      // Close loading dialog if there was an error
       Navigator.of(context).pop();
+      // Show error message
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error logging out: ${e.toString()}')),
       );

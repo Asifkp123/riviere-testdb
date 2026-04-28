@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Constants/fontWeights.dart';
@@ -19,7 +20,9 @@ import '../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 class LocationScreenCa extends StatelessWidget {
   LocationScreenCa({super.key});
 
-
+  Future<SharedPreferences> _getPrefs() async {
+    return await SharedPreferences.getInstance();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,175 +32,118 @@ class LocationScreenCa extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: whiteF9F9,
-        title: Text_Widget(text: 'Location', fontSize: font18,fontweight: wt500,),
+        title:Text(
+          'Choose Your Region',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.elMessiri(
+            fontSize: font19,
+            fontWeight: wt700,
+          ),
+        ),
         centerTitle: true,
         leading: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.back,size: 20,),),
       ),
       body: SafeArea(
-        child: Container(
-          color: whiteFFFF,
-          height: height,
-          width: width,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 29),
-                    child: Container(
-                      height: 50,
-                      width: width,
-                      padding: EdgeInsets.symmetric(horizontal: 15),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: whiteF3F3,
-                            blurRadius: 4,
-                            spreadRadius: 1,
-                            offset: Offset(0,0)
-                          )
-                        ]
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              decoration: InputDecoration(
-                                hintText: "Search you Location here",
-                                border: UnderlineInputBorder(borderSide: BorderSide.none),
-                                disabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                                hintStyle: GoogleFonts.poppins(textStyle: TextStyle(
-                                  fontSize: font14,
-                                  fontWeight: wt400,
-                                  color: grey9B9B
-                                )),),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 25),
-                            child: Container(
-                              height: 30,
-                              width: 1,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(colors: [whiteFFFF,grey7A7A,whiteFFFF,],
-                                  begin: Alignment.bottomCenter,
-                                  end: Alignment.topCenter
-                                ),),),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Container(
-                              padding: EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                                  color: whiteFFFF,
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: whiteF3F3,
-                                        blurRadius: 4,
-                                        spreadRadius: 1,
-                                        offset: Offset(0,0)
-                                    )
-                                  ]),
-                              child:Center(child: SvgPicture.asset('assets/icons/search-01.svg',width: 16,))
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                  Container(
-                    height: height/1.32,
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                              color: whiteF3F3,
-                              blurRadius: 4,
-                              spreadRadius: 1,
-                              offset: Offset(0,0)
-                          )
-                        ]
-                    ),
-                    child: Column(
-                      children: [
-                        Consumer<CustomerProvider>(
-                          builder: (context,custPro,_) {
-                            return ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                                backgroundColor:blue3F9D,
-                                elevation: 5,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20), // Rounded corners
-                                ),
+        child: FutureBuilder<SharedPreferences>(
+            future: _getPrefs(),
+            builder: (context, snapshot) {
+              if (!snapshot.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              final prefs = snapshot.data!;
+            return Container(
+              color: whiteFFFF,
+              height: height,
+              width: width,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                    children: [
+                      sizedBoxHT15,
+                      Consumer<CustomerProvider>(
+                        builder: (context1, custPro, _) {
+                          return Expanded(
+                            child: GridView.builder(
+                              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                                childAspectRatio: 1.1, // adjust to taste
                               ),
-                              onPressed: () async {
-                               await custPro.getCurrentLocationDetails();
-                               custPro.fetchBanners();
-                               custPro.fetchCoupons();
-                               custPro.fetchFiveGallon();
-                               custPro.fetchPetBottlesAndAccessories();
-                                callNext(BottomNavigationBarForSubscriberCustomer(customerId: '', registerType: '', customerName: '', buildingLocation: '',), context);
-                              },
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SvgPicture.asset('assets/icons/location-05.svg'),
-                                  sizedBoxWT12,
-                                  Text_Widget(text: "Use my current location", fontSize: font14,fontweight: wt500,color: whiteFFFF,)
-        
-                                ],
-                              ),
-                            );
-                          }
-                        ),
-                        sizedBoxHT27,
-                        Row(
-                          children: [
-                            Expanded(child: Divider(color: greyEDED,height: 1,indent: 10,endIndent: 10,)),
-                            Expanded(child: Text_Widget(text: 'Recent Searches', fontSize: font14,fontweight: wt500,color: grey5454,)),
-                            Expanded(child: Divider(color: greyEDED,height: 1,endIndent: 10,)),
-                          ],
-                        ),
-                        sizedBoxHT15,
-                        ListView.builder(
-                          itemCount: 4,
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          itemBuilder: (context, index) {
-                          return  Container(
-                              padding: EdgeInsets.symmetric(vertical: 8,horizontal: 25),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      SvgPicture.asset('assets/icons/share-location-01.svg'),
-                                      sizedBoxWT5,
-                                      Text_Widget(text: 'Shabiya', fontSize: font14,fontweight: wt500,),
-                                    ],
+                              itemCount: custPro.regionModelList.length,
+                              itemBuilder: (context, index) {
+                                var item = custPro.regionModelList[index];
+                                return InkWell(
+                                  borderRadius: BorderRadius.circular(15),
+                                  onTap: () async {
+                                    prefs.setString('region', item.regionName);
+                                    prefs.setString('regionId', item.regionId);
+                                    custPro.setSelectedRegion(item.regionId);
+                                    custPro.fetchBanners();
+                                    custPro.fetchCoupons();
+                                    await custPro.fetchFiveGallon();
+                                    custPro.fetchPetBottlesAndAccessories();
+                                    callNext(
+                                      BottomNavigationBarForSubscriberCustomer(
+                                        customerId: '',
+                                        registerType: '',
+                                        customerName: '',
+                                        buildingLocation: '',
+                                        regionName: item.regionName,
+                                      ),
+                                      context,
+                                    );
+                                  },
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: Color(0xffB9B9B9), width: 1),
+                                      borderRadius: BorderRadius.circular(15),
+                                      color: Colors.white,
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        // City illustration image
+                                        Expanded(
+                                          child: Padding(
+                                            padding: EdgeInsets.fromLTRB(12, 12, 12, 6),
+                                            child: Image.asset(
+                                              'assets/CustomerApp/regionImage.png',
+                                              fit: BoxFit.contain,
+                                            ),
+                                          ),
+                                        ),
+
+                                        // City name: English - Arabic
+                                        Padding(
+                                          padding: EdgeInsets.only(bottom: 12, left: 8, right: 8),
+                                          child: Text(
+                                            '${item.regionName} - ${item.regionNameInArabic ?? ''}',
+                                            textAlign: TextAlign.center,
+                                            style: GoogleFonts.elMessiri(
+                                              fontSize: font14,
+                                              fontWeight: wt600,
+                                            ),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  sizedBoxHT5,
-                                  Text_Widget(text: 'Mohamed Bin Zayed City, 62968, Shabiya,26, Abu dhabi', fontSize: font11,color: grey9B9B,)
-                                ],
-                              ),
-                            );
-                          },)
-              
-                      ],
-                    ),
-                  )
-              
-              
-                ],
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      )
+                    ],
+                  ),
               ),
-            ),
-          ),
+            );
+          }
         ),
       ),
 

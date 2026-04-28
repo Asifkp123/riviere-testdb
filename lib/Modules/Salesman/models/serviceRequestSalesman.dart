@@ -227,6 +227,7 @@ class ServiceRequestSalesManOld {
 class ServiceRequestSalesMan {
   final String serviceRequestId;
   final String customerId;
+  final String customerCode;
   String requestStatus;
   final Timestamp createdDate;
   final Timestamp pickedupDate;
@@ -273,10 +274,13 @@ class ServiceRequestSalesMan {
   final String trn;
   final Timestamp? finishServiceBy;
   final String? spareStatus;
+  final String customerMessage;
+  final String acknowledgmentStatus;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
     required this.customerId,
+    required this.customerCode,
     required this.requestStatus,
     required this.createdDate,
     required this.pickedupDate,
@@ -322,6 +326,8 @@ class ServiceRequestSalesMan {
     required this.trn, // Optional
     this.finishServiceBy,
     this.spareStatus,
+    required this.customerMessage,
+    required this.acknowledgmentStatus,
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -369,6 +375,7 @@ class ServiceRequestSalesMan {
     return ServiceRequestSalesMan(
       serviceRequestId: data['SERVICE_REQUEST_ID'] ?? '',
       customerId: data['CUSTOMER_ID'] ?? '',
+      customerCode: data['CUSTOMER_CODE'] ?? '',
       requestStatus: data['REQUEST_STATUS'] ?? '',
       createdDate: data['CREATED_AT'] ?? Timestamp.now(),
       pickedupDate: data['PICKED_UP_TIMESTAMP'] ?? Timestamp.now(),
@@ -425,6 +432,8 @@ class ServiceRequestSalesMan {
       trn: data['TRN_NUMBER'] ?? '',
       finishServiceBy: data['FINISH_SERVICE_BY'],
       spareStatus: data['SPARE_STATUS'] ?? '',
+      customerMessage: data['CUSTOMER_MESSAGE'] ?? '',
+      acknowledgmentStatus: data['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
     );
   }
 
@@ -433,6 +442,7 @@ class ServiceRequestSalesMan {
     return {
       'SERVICE_REQUEST_ID': serviceRequestId,
       'CUSTOMER_ID': customerId,
+      'CUSTOMER_CODE': customerCode,
       'REQUEST_STATUS': requestStatus,
       'CREATED_AT': createdDate,
       'ESTIMATED_SERVICE_TIME': serviceDate,
@@ -474,6 +484,8 @@ class ServiceRequestSalesMan {
       'STATUS_DATE': statusDate,
       'FINISH_SERVICE_BY': finishServiceBy,
       'SPARE_STATUS': spareStatus,
+      'CUSTOMER_MESSAGE': customerMessage,
+      'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
     };
   }
 }
@@ -485,6 +497,7 @@ class ServiceReport {
   final String complaintBrief;
   final String customer;
   final String customerId;
+  final String customerCode;
   final String region;
   final String regionId;
   final String route;
@@ -512,6 +525,7 @@ class ServiceReport {
     required this.complaintBrief,
     required this.customer,
     required this.customerId,
+    required this.customerCode,
     required this.region,
     required this.regionId,
     required this.route,
@@ -542,6 +556,7 @@ class ServiceReport {
       complaintBrief: data['COMPLAINT_BRIEF'] ?? "",
       customer: data['CUSTOMER_NAME'] ?? "",
       customerId: data['CUSTOMER_ID'] ?? "",
+      customerCode: data['CUSTOMER_CODE'] ?? "",
       region: data['REGION'] ?? "",
       regionId: data['REGION_ID'] ?? "",
       route: data['ROUTE_NUMBER'] ?? "",

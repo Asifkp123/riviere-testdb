@@ -5,7 +5,6 @@ import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 
 class Text_Widget extends StatelessWidget {
-
   final String text;
   final Color? color;
   final FontWeight? fontweight;
@@ -14,31 +13,33 @@ class Text_Widget extends StatelessWidget {
   final TextAlign? textAlign;
   final TextOverflow? textOverflow;
 
-  const Text_Widget( {super.key,
-  required this.text,
+  const Text_Widget({
+    super.key,
+    required this.text,
     this.color,
     this.fontweight,
     required this.fontSize,
-   this.maxLine,
+    this.maxLine,
     this.textAlign,
-    this.textOverflow
-  }
-  );
+    this.textOverflow,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Text(
+      text,
       maxLines: (maxLine == null || maxLine == 0) ? null : maxLine,
-      text,style: GoogleFonts.poppins(
+      overflow: textOverflow,
+      textAlign: textAlign,
+      style: GoogleFonts.poppins(
         textStyle: TextStyle(
-            decoration: TextDecoration.none,
-            fontFamily: 'Poppins',
-            color: color??black0000,
-          fontWeight:fontweight??wt400,
+          decoration: TextDecoration.none,
+          fontFamily: 'Poppins',
+          color: color ?? black0000,
+          fontWeight: fontweight ?? wt400,
           fontSize: fontSize,
-          overflow: textOverflow,
         ),
-    ),textAlign: textAlign,
+      ),
     );
   }
 }
@@ -68,4 +69,3 @@ class GradientText extends StatelessWidget {
     );
   }
 }
-

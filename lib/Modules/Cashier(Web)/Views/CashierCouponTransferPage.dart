@@ -34,12 +34,46 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
         title: Text('Coupon Transfer'),
         backgroundColor: whiteFFFF,
       ),
-      body: Consumer<CashierProvider>(
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+
+      floatingActionButton: Consumer<CashierProvider>(
+        builder: (context, provider, child) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SizedBox(
+              width: double.infinity,
+              height: 45,
+              child: FloatingActionButton.extended(
+                onPressed: provider.isValidatingCouponStock || provider.isSubmittingCouponTransfer
+                    ? null
+                    : () => _handleSubmit(provider),
+                backgroundColor: blue3F9D,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(30),
+                ),
+                label: provider.isValidatingCouponStock
+                    ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+                    : const Text(
+                  'Submit',
+                  style: TextStyle(fontSize: 24, color: Colors.white,fontWeight: FontWeight.w400),
+                ),
+              ),
+            ),
+          );
+        },
+      ),      body: Consumer<CashierProvider>(
         builder: (context, provider, child) {
           return Stack(
             children: [
               SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 80),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -192,34 +226,6 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
                     ),
 
                     SizedBox(height: 20),
-
-                    // Submit Button
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: provider.isValidatingCouponStock ||
-                            provider.isSubmittingCouponTransfer
-                            ? null
-                            : () => _handleSubmit(provider),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: blue3F9D,
-                          padding: EdgeInsets.symmetric(vertical: 15),
-                        ),
-                        child: provider.isValidatingCouponStock
-                            ? SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(
-                            color: Colors.white,
-                            strokeWidth: 2,
-                          ),
-                        )
-                            : Text(
-                          'Submit',
-                          style: TextStyle(fontSize: 16, color: Colors.white),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -359,79 +365,78 @@ class _CashierCouponTransferPageState extends State<CashierCouponTransferPage> {
             ),
 
             SizedBox(height: 12),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.blue.shade50,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.shade200),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Icon(Icons.inventory_2_outlined, size: 18, color: Colors.blue.shade700),
-                      SizedBox(width: 6),
-                      Text(
-                        'In-Hand Coupons',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue.shade700,
+            Center(
+              child: Container(
+                width: 400,
+                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: Colors.blue.shade50,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.blue.shade200),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.inventory_2_outlined, size: 15, color: Colors.blue.shade700),
+                        SizedBox(width: 4),
+                        Text(
+                          'In-Hand Coupons',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue.shade700,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 8),
-
-                  provider.isFetchingStaffCoupons
-                      ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      ],
                     ),
-                  )
-                      : provider.selectedStaffCoupons.isEmpty
-                      ? Text(
-                    'No coupons available',
-                    style: TextStyle(color: Colors.grey, fontSize: 13),
-                  )
-                      : Column(
-                    children: provider.selectedStaffCoupons.map((coupon) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                coupon['name'],
-                                style: TextStyle(fontSize: 13, color: Colors.black87),
-                              ),
-                            ),
-                            Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.green.shade100,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                '${coupon['stock']}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.green.shade700,
+                    SizedBox(height: 8),
+
+                    provider.isFetchingStaffCoupons
+                        ? Center(child: CircularProgressIndicator(strokeWidth: 2))
+                        : provider.selectedStaffCoupons.isEmpty
+                        ? Text('No coupons', style: TextStyle(color: Colors.grey, fontSize: 12))
+                        : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: provider.selectedStaffCoupons.map((coupon) {
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  coupon['name'],
+                                  style: TextStyle(fontSize: 11, color: Colors.black87),
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ],
+                              SizedBox(width: 6),
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: Color(0xFF2E7D32),
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                                child: Text(
+                                  '${coupon['stock']}',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

@@ -74,21 +74,24 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
 
     return Consumer2<CustomerProvider,LoginProvider>(builder: (context, value, loginProvider,child) {
       return Scaffold(
-        body: Container(
-          width: double.infinity,
-          height: double.infinity,
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage('assets/CustomerApp/Register.png'),
-              fit: BoxFit.fill,
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+        body: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Container(
+                width: double.infinity,
+                decoration: const BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage('assets/CustomerApp/Register.png'),
+                    fit: BoxFit.fill,
+                  ),
+                ),
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                   sizedBoxHT20,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -165,9 +168,12 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                     ),
                     pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
                     showCursor: true,
-                    onCompleted: (pin) => print(pin),
+                    onCompleted: (pin) => {
+                    loginProvider.verifyApi(value.otpControllerCA.text,
+                    context, widget.customerId, widget.customerName),
+                    },
                   ),
-                  sizedBoxHT30,
+                  const Spacer(),
                   Consumer<LoginProvider>(builder: (context, logPro, _) {
                     return SizedBox(
                       width: double.infinity,
@@ -219,7 +225,7 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                       ),
                     );
                   }),
-                  sizedBoxHT30,
+                  sizedBoxHT10,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -251,14 +257,15 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                           ),
                         ),
                       ),
+                      ]),
+                      const SizedBox(height: 15),
                     ],
                   ),
-                ],
+                ),
               ),
             ),
-          ),
+      ) ],
         ),
-
       );
     });
   }

@@ -40,6 +40,9 @@ class SalesManPhoneOrderModel {
   String urgentOrder;
   String rescheduleRemark;
   DateTime rescheduleDate;
+  String customerMessage;
+  String acknowledgmentStatus;
+
 
   SalesManPhoneOrderModel(
       this.phoneOrderId,
@@ -79,6 +82,8 @@ class SalesManPhoneOrderModel {
       this.urgentOrder,
       this.rescheduleRemark,
       this.rescheduleDate,
+      this.customerMessage,
+      this.acknowledgmentStatus,
       );
 
   factory SalesManPhoneOrderModel.fromMap(
@@ -155,8 +160,10 @@ class SalesManPhoneOrderModel {
       map["LATITUDE"] ?? "",
       map["LONGITUDE"] ?? "",
       map["URGENT_ORDER"] ?? "",
-      map["CUSTOMER_MESSAGE"] ?? "",
+      map["PHONE_ORDER_RESCHEDULED_REMARK"] ?? "",
       rescheduledDate,
+      map["CUSTOMER_MESSAGE"] ?? "",
+      map["ACKNOWLEDGMENT_STATUS"] ?? "PENDING",
     );
   }
 }

@@ -170,9 +170,13 @@ class EditDeliveryTimeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<SalesManProvider>(
         builder: (context48,salesmanPro,child) {
+        // Find the latest delivery time from the provider list
+        int index = salesmanPro.saleManPhoneOrdersList.indexWhere((e) => e.phoneOrderId == phoneOrderId);
+        String latestDeliveryTime = index != -1 ? salesmanPro.saleManPhoneOrdersList[index].deliveryTime : deliveryTime;
+
         return InkWell(
           onTap: () {
-            salesmanPro.editDeliveryVariableSet(deliveryTime);
+            salesmanPro.editDeliveryVariableSet(latestDeliveryTime);
             showEditDeliveryTimeDialog(context,customerId,phoneOrderId);
           },
           child: Container(
@@ -182,14 +186,10 @@ class EditDeliveryTimeButton extends StatelessWidget {
                 color: blueF3FF, borderRadius: BorderRadius.circular(13)),
             child: Row(
               children: [
-                // Image.asset(
-                //   "assets/icons/updateTimeIcon (2).png",
-                //   scale: 4,
-                // ),
                 sizedBoxWT3,
                 Row(
                   children: [
-                    Text(deliveryTime,style: const TextStyle(
+                    Text(latestDeliveryTime,style: const TextStyle(
                       fontSize: 11,fontWeight: FontWeight.w400,
 
                     ),),

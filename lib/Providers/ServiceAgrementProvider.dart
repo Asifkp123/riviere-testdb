@@ -176,8 +176,10 @@ class ServiceAgreementProvider with ChangeNotifier {
   //   notifyListeners();
   // }
   void setActivityAllDateClear() {
-    fromDate = DateTime.now().subtract(const Duration(days: 180));;
+    fromDate = DateTime.now().subtract(const Duration(days: 180));
     toDate = DateTime.now();
+    selectedWeek = "Select Week";
+    selectedMonth = "Select Month";
     notifyListeners();
   }
 
@@ -202,9 +204,15 @@ class ServiceAgreementProvider with ChangeNotifier {
       String userID = prefs.getString('id') ?? 'Unknown';
       print("User ID: $userID");
 
-      var query = db
-          .collection("SERVICE_AGREEMENTS")
-          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      dynamic query;
+      if(callType !='ALL') {
+        query = db
+            .collection("SERVICE_AGREEMENTS")
+            .where("AGREEMENT_TYPE", isEqualTo: callType);
+      }
+      else{
+        query = db.collection("SERVICE_AGREEMENTS");
+      }
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
 
       if (pendingSearchController.text.isNotEmpty) {
@@ -642,9 +650,15 @@ class ServiceAgreementProvider with ChangeNotifier {
     //   print("Applied route filter: ${selectedPendingTaskRoute.value}");
     // }
     ///
-    var query = db
-        .collection("SERVICE_AGREEMENTS")
-        .where("AGREEMENT_TYPE", isEqualTo: callType);
+    dynamic query;
+    if(callType !='ALL') {
+      query = db
+          .collection("SERVICE_AGREEMENTS")
+          .where("AGREEMENT_TYPE", isEqualTo: callType);
+    }
+    else{
+      query = db.collection("SERVICE_AGREEMENTS");
+    }
     // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
     // print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
@@ -742,9 +756,15 @@ class ServiceAgreementProvider with ChangeNotifier {
 
     try {
       // Base query
-      var query = db
-          .collection("SERVICE_AGREEMENTS")
-          .where("AGREEMENT_TYPE", isEqualTo: callType);
+      dynamic query;
+      if(callType !='ALL') {
+        query = db
+            .collection("SERVICE_AGREEMENTS")
+            .where("AGREEMENT_TYPE", isEqualTo: callType);
+      }
+      else{
+        query = db.collection("SERVICE_AGREEMENTS");
+      }
       // .where("SPECIFIED_ASSIGNED_ID", isEqualTo: userID);
       print("Initial query with SPECIFIED_ASSIGNED_ID: $userID");
 
@@ -894,6 +914,10 @@ class ServiceAgreementProvider with ChangeNotifier {
 
     tabOptions.clear();
     tabOptions.addAll([
+      {
+        'label': 'All',
+        'action': (BuildContext ctx, String source) => executeTabActionImmediate("All", source, ctx),
+      },
       {
         'label': 'New',
         'action': (BuildContext ctx, String source) => executeTabActionImmediate("New", source, ctx),
@@ -1381,6 +1405,7 @@ class ServiceAgreementProvider with ChangeNotifier {
         agreementId: map["AGREEMENT_ID"] as String? ?? "",
         agreementType: map["AGREEMENT_TYPE"] as String? ?? "",
         customerId: map["CUSTOMER_ID"] as String? ?? "",
+        customerCode: map["CUSTOMER_CODE"] as String? ?? "",
         customerName: map["CUSTOMER_NAME"] as String? ?? "",
         customerPhone: map["CUSTOMER_PHONE"] as String? ?? "",
         customerType: map["CUSTOMER_CATEGORY"] as String? ?? "",

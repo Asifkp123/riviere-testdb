@@ -29,6 +29,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
       taskId,
       customerId;
   bool isFromTask;
+  bool isFromCustReq;
   String logId;
   EnquiryButtonTabScreen({
     super.key,
@@ -44,6 +45,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
     required this.taskId,
     required this.customerId,
     required this.isFromTask,
+    required this.isFromCustReq,
     required this.logId,
   });
 
@@ -370,6 +372,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                               isFromTask: isFromTask,
                               customerId: customerId,
                               callType: callType,
+                              isFromCustReq: isFromCustReq,
                             )
                           : value.currentIndexName == "Watchman"
                               ? AddEnquiryWatchman_Screen(
@@ -389,6 +392,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   isFromTask: isFromTask,
                                   customerId: customerId,
                                   callType: callType,
+                                  isFromCustReq: isFromCustReq,
                                 )
                               : value.currentIndexName == "Corporate Customer"
                                   ? AddEnquiryCorporate_Screen(
@@ -408,6 +412,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       isFromTask: isFromTask,
                                       customerId: customerId,
                                       callType: callType,
+                                      isFromCustReq: isFromCustReq,
                                     )
                                   : AddEnquiryShop_Screen(
                                       logId: logId,
@@ -426,6 +431,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       isFromTask: isFromTask,
                                       customerId: customerId,
                                       callType: callType,
+                                      isFromCustReq: isFromCustReq,
                                     );
                     },
                   ),

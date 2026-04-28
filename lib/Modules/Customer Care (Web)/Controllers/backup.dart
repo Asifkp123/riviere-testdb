@@ -632,6 +632,7 @@ class CustomerCareWebProvider with ChangeNotifier {
         agreementId: data["AGREEMENT_ID"] ?? "",
         agreementType: data["AGREEMENT_TYPE"] ?? "",
         customerId: data["CUSTOMER_ID"] ?? "",
+        customerCode: data["CUSTOMER_CODE"] ?? "",
         customerName: data["CUSTOMER_NAME"] ?? "",
         customerPhone: data["CUSTOMER_PHONE"] ?? "",
         customerType: data["CUSTOMER_TYPE"] ?? "",
@@ -1631,6 +1632,7 @@ class CustomerCareWebProvider with ChangeNotifier {
             slNO:0,
 
             customerId: doc.id,
+            customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
           addedAdminType: data['ADDED_ADMIN_TYPE'] ?? '',
           customerName: data['NAME'] ?? '',
           region: data['REGION'] ?? '',
@@ -1690,44 +1692,49 @@ class CustomerCareWebProvider with ChangeNotifier {
     };
 
     try {
-      final QuerySnapshot snapshot = await FirebaseFirestore.instance
+      final snapshot = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where('CUSTOMER_ID', isEqualTo: customerId)
+          .orderBy('ADDED_BY_DATE_MILLIS', descending: true) // ✅ moved sorting to DB
           .get();
 
-      for (var doc in snapshot.docs) {
-        final data = doc.data() as Map<String, dynamic>;
-        
-        // Filter products to only include PLAN "Facility"
+      for (final doc in snapshot.docs) {
+        final data = doc.data();
+
+        /// 🔹 Optimized product filtering
         Map<String, dynamic>? filteredProducts;
-        if (data['PRODUCTS'] != null && data['PRODUCTS'] is Map) {
-          final productsMap = data['PRODUCTS'] as Map<String, dynamic>;
-          filteredProducts = {};
-          productsMap.forEach((key, value) {
-            if (value is Map) {
-              final productData = value as Map<String, dynamic>;
-              final plan = productData['PLAN']?.toString() ?? '';
-              // Only include products with PLAN "Facility"
-              if (plan.toUpperCase() == 'FACILITY') {
-                filteredProducts![key] = value;
-              }
-            }
-          });
-          // Set to null if empty after filtering
-          if (filteredProducts.isEmpty) {
-            filteredProducts = null;
+        final products = data['PRODUCTS'];
+
+        if (products is Map<String, dynamic>) {
+          final filtered = Map.fromEntries(
+            products.entries.where((entry) {
+              final value = entry.value;
+              if (value is! Map) return false;
+
+              final plan = value['PLAN']?.toString().toUpperCase();
+              return plan == 'FACILITY';
+            }),
+          );
+
+          if (filtered.isNotEmpty) {
+            filteredProducts = filtered;
           }
         }
-        
+
+        /// 🔹 Faster int parsing
+        final filledBottleRaw = data['FILLED_FIVE_GALLON_BOTTLE'];
+        final filledBottle = filledBottleRaw is int
+            ? filledBottleRaw
+            : int.tryParse('$filledBottleRaw') ?? 0;
+
         final agreement = ServiceAgreementModel(
-          filledFiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'] is int
-              ? data['FILLED_FIVE_GALLON_BOTTLE']
-              : int.tryParse(data['FILLED_FIVE_GALLON_BOTTLE']?.toString() ?? '0') ?? 0,
+          filledFiveGallonBottle: filledBottle,
           floorNumber: data['FLOOR'] ?? '',
-          roomNumber: data['ROOM_NUMBER']??'',
+          roomNumber: data['ROOM_NUMBER'] ?? '',
           agreementId: data['AGREEMENT_ID'] ?? '',
           agreementType: data['AGREEMENT_TYPE'] ?? '',
           customerId: data['CUSTOMER_ID'] ?? '',
+          customerCode: data['CUSTOMER_CODE'] ?? '',
           customerName: data['CUSTOMER_NAME'] ?? '',
           customerPhone: data['CUSTOMER_PHONE'] ?? '',
           customerType: data['CUSTOMER_TYPE'] ?? '',
@@ -1737,37 +1744,37 @@ class CustomerCareWebProvider with ChangeNotifier {
           buildingNumber: data['BUILDING_NUMBER'] ?? '',
           addedById: data['ADDED_BY_ID'] ?? '',
           addedByName: data['ADDED_BY_NAME'] ?? '',
-          totalPrice: (data['TOTAL_PRICE'] ?? 0.0).toDouble(),
+          totalPrice: (data['TOTAL_PRICE'] ?? 0).toDouble(),
           dsrBottle: data['DSR_BOTTLES'] ?? 0,
           requiredBottle: data['REQUIRED_BOTTLES'] ?? 0,
           addedByDateMillis: data['ADDED_BY_DATE_MILLIS'] ?? 0,
           products: filteredProducts,
-          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'], serialNumber: 1,
-          remark: data["CANCELLED_REMARKS"] as String? ?? "",
-          addedByPhone: data['ADDED_BY_PHONE']as String? ?? "",
-          serviceDay: data['DELIVERY_DAY']as String? ?? "",
-          streetName: data['STREET']as String? ?? "",
-          addedByType: data['ADDED_ADMIN_TYPE']as String? ?? "",
+          fiveGallonBottle: data['FIVE_GALLON_BOTTLE'],
+          serialNumber: 1,
+          remark: data["CANCELLED_REMARKS"] ?? "",
+          addedByPhone: data['ADDED_BY_PHONE'] ?? "",
+          serviceDay: data['DELIVERY_DAY'] ?? "",
+          streetName: data['STREET'] ?? "",
+          addedByType: data['ADDED_ADMIN_TYPE'] ?? "",
         );
 
-        if (agreements.containsKey(agreement.agreementType)) {
-          agreements[agreement.agreementType]!.add(agreement);
+        /// 🔹 Add to correct group (same logic)
+        final type = agreement.agreementType;
+        if (agreements.containsKey(type)) {
+          agreements[type]!.add(agreement);
         }
       }
 
-      // Sort each list by date
-      agreements.forEach((key, list) {
-        list.sort((a, b) => b.addedByDateMillis.compareTo(a.addedByDateMillis));
-      });
-
-      notifyListeners();
+      /// ❌ Removed Dart sorting (already sorted from Firestore)
+      //
+      // notifyListeners();
       return agreements;
+
     } catch (e) {
       print('Error fetching agreements: $e');
       return agreements;
     }
   }
-
   bool _isLoadingAgreements = false;
   String? _agreementError;
   Map<String, List<ServiceAgreementModel>> _customerAgreements = {};
@@ -1778,20 +1785,22 @@ class CustomerCareWebProvider with ChangeNotifier {
       _customerAgreements;
 
   Future<void> loadCustomerAgreements(String customerId) async {
+    if (_isLoadingAgreements) return;
     _isLoadingAgreements = true;
     _agreementError = null;
     notifyListeners();
 
     try {
-      _customerAgreements = await fetchCustomerAgreements(customerId);
+      final data = await fetchCustomerAgreements(customerId);
+      _customerAgreements = data;
       _agreementError = null;
     } catch (e) {
       _agreementError = e.toString();
       _customerAgreements = {};
-    } finally {
+    }
       _isLoadingAgreements = false;
       notifyListeners();
-    }
+
   }
 
   Future<void> exportReportToPDF(ServiceAgreementModel agreement, int index, String type) async {

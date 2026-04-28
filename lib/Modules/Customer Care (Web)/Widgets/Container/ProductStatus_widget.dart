@@ -32,6 +32,9 @@ class ProductStatus_widget extends StatelessWidget {
               children: [
                 const ProductStatus_ViewMore(),
                 // sizedBoxHT10,
+                sizedBoxHT10,
+                CustomerCareCouponStatus(couponsData: value.couponData,),
+                sizedBoxHT10,
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 50),
                   width: width / 2.15,
@@ -49,13 +52,6 @@ class ProductStatus_widget extends StatelessWidget {
                     child: Customerdetails_Viewmore(
                       CustID: value10.selectedCustomerID,
                     )),
-
-
-
-
-
-                sizedBoxHT15,
-                CustomerCareCouponStatus(couponsData: value.couponData,),
                 sizedBoxHT15,
               ],
             ),

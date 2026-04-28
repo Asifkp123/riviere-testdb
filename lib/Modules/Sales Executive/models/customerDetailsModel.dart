@@ -11,6 +11,7 @@ class CustomerDetailsModel {
   final String? addedByType;
   final String enquiryId;
   final String customerId;
+  final String customerCode;
   final String customerName;
   final String customerPhone;
   final List<dynamic> customerPhoneNumbers;
@@ -85,18 +86,20 @@ class CustomerDetailsModel {
   final String? marketingFocStatus;
   final String? sameCustomerStatus;
   final List<CouponDetailModel> couponDetails;
-   String? extraRequestedStatus;
-   int? extraRequestedCount;
-   int? extraApprovedFocCount;
-   int? extraRequestedMFOCCount;
+  String? extraRequestedStatus;
+  int? extraRequestedCount;
+  int? extraApprovedFocCount;
+  int? extraRequestedMFOCCount;
   final Map<String, dynamic> petBottleProducts;
   final String? productStatus;
+  final String orderStatus;
 
   CustomerDetailsModel({
     required this.agreementID,
     required this.addedByName,
     required this.enquiryId,
     required this.customerId,
+    required this.customerCode,
     required this.customerName,
     required this.customerPhone,
     required this.customerPhoneNumbers,
@@ -180,6 +183,7 @@ class CustomerDetailsModel {
     this.extraRequestedMFOCCount,
     this.petBottleProducts = const {},
     this.productStatus,
+    this.orderStatus = '',
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -189,6 +193,7 @@ class CustomerDetailsModel {
       addedByName: "",
       enquiryId: '',
       customerId: order.customerId,
+      customerCode: order.customerCode,
       customerName: order.customerName,
       customerPhone: order.customerPhone,
       customerPhoneNumbers: [],
@@ -216,6 +221,7 @@ class CustomerDetailsModel {
       totalVatAmount: 0,
       sameCustomerStatus: "",
       petBottleProducts: order.petBottleProducts ?? {},
+      orderStatus: '',
     );
   }
 
@@ -225,6 +231,7 @@ class CustomerDetailsModel {
         addedByName: 'John Smith',
         enquiryId: 'ENQ-20250311-001',
         customerId: 'CUST-0012345',
+        customerCode: 'CUST-0012345',
         customerName: 'Ahmed Al Mansouri',
         customerPhone: '+97150123456',
         customerPhoneNumbers: [],
@@ -325,7 +332,8 @@ class CustomerDetailsModel {
         inActiveDate: DateTime.now(),
         section: "Section A",
         totalVatAmount: 0,
-        petBottleProducts: const {});
+        petBottleProducts: const {},
+        orderStatus: '');
   }
 
   // ✅ FIXED copyWith - now includes extraRequestedStatus and extraRequestedCount
@@ -337,6 +345,7 @@ class CustomerDetailsModel {
     String? addedByType,
     String? enquiryId,
     String? customerId,
+    String? customerCode,
     String? name,
     String? phone,
     List<dynamic>? customerPhoneNumbers,
@@ -410,11 +419,12 @@ class CustomerDetailsModel {
     int? approvedMarketingFocBottles,
     String? marketingFocStatus,
     String? sameCustomerStatus,
-    String? extraRequestedStatus,   // ✅ ADDED
-    int? extraRequestedCount,       // ✅ ADDED
-    int? extraApprovedFocCount,       // ✅ ADDED
+    String? extraRequestedStatus, // ✅ ADDED
+    int? extraRequestedCount, // ✅ ADDED
+    int? extraApprovedFocCount, // ✅ ADDED
     int? extraRequestedMFOCCount,
     Map<String, dynamic>? petBottleProducts,
+    String? orderStatus,
   }) {
     return CustomerDetailsModel(
       agreementID: agreementID ?? this.agreementID,
@@ -424,6 +434,7 @@ class CustomerDetailsModel {
       addedByType: addedByType ?? this.addedByType,
       enquiryId: enquiryId ?? this.enquiryId,
       customerId: customerId ?? this.customerId,
+      customerCode: customerCode ?? this.customerCode,
       customerName: name ?? this.customerName,
       customerPhone: phone ?? this.customerPhone,
       customerPhoneNumbers: customerPhoneNumbers ?? this.customerPhoneNumbers,
@@ -433,7 +444,7 @@ class CustomerDetailsModel {
       isPetBottleCustomer: isPetBottleCustomer ?? this.isPetBottleCustomer,
       isCreditCustomer: isCreditCustomer ?? this.isCreditCustomer,
       approvedCreditCustomer:
-      approvedCreditCustomer ?? this.approvedCreditCustomer,
+          approvedCreditCustomer ?? this.approvedCreditCustomer,
       creditCustomerStatus: creditCustomerStatus ?? this.creditCustomerStatus,
       customerPrice: customerPrice ?? this.customerPrice,
       buildingName: buildingName ?? this.buildingName,
@@ -479,7 +490,7 @@ class CustomerDetailsModel {
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       followUpHistoryList:
-      followUpHistoryList ?? List.from(this.followUpHistoryList),
+          followUpHistoryList ?? List.from(this.followUpHistoryList),
       fiveGallonBottle: fiveGallonBottle ?? this.fiveGallonBottle,
       products: products != null ? Map.from(products) : Map.from(this.products),
       coupons: coupons != null ? Map.from(coupons) : Map.from(this.coupons),
@@ -496,28 +507,33 @@ class CustomerDetailsModel {
       totalVatAmount: totalVatAmount ?? this.totalVatAmount,
       priceChangeStatus: priceChangeStatus ?? this.priceChangeStatus,
       marketingFocBottlesCount:
-      marketingFocBottlesCount ?? this.marketingFocBottlesCount,
+          marketingFocBottlesCount ?? this.marketingFocBottlesCount,
       approvedMarketingFocBottles:
-      approvedMarketingFocBottles ?? this.approvedMarketingFocBottles,
+          approvedMarketingFocBottles ?? this.approvedMarketingFocBottles,
       marketingFocStatus: marketingFocStatus ?? this.marketingFocStatus,
       sameCustomerStatus: sameCustomerStatus ?? this.sameCustomerStatus,
-      extraRequestedStatus: extraRequestedStatus ?? this.extraRequestedStatus, // ✅ FIXED
-      extraRequestedCount: extraRequestedCount ?? this.extraRequestedCount,     // ✅ FIXED
-      extraApprovedFocCount: extraApprovedFocCount ?? this.extraApprovedFocCount,     // ✅ FIXED
-      extraRequestedMFOCCount: extraRequestedMFOCCount ?? this.extraRequestedMFOCCount,     // ✅ FIXED
+      extraRequestedStatus:
+          extraRequestedStatus ?? this.extraRequestedStatus, // ✅ FIXED
+      extraRequestedCount:
+          extraRequestedCount ?? this.extraRequestedCount, // ✅ FIXED
+      extraApprovedFocCount:
+          extraApprovedFocCount ?? this.extraApprovedFocCount, // ✅ FIXED
+      extraRequestedMFOCCount:
+          extraRequestedMFOCCount ?? this.extraRequestedMFOCCount, // ✅ FIXED
       petBottleProducts: petBottleProducts ?? this.petBottleProducts,
+      orderStatus: orderStatus ?? this.orderStatus,
     );
   }
 
   CustomerDetailsModel clone() {
     final List<FollowUpHistoryModel> clonedFollowUpHistory = followUpHistoryList
         .map((history) => FollowUpHistoryModel(
-      history.remark,
-      DateTime.fromMillisecondsSinceEpoch(
-          history.followUpDate.millisecondsSinceEpoch),
-      DateTime.fromMillisecondsSinceEpoch(
-          history.addedDate.millisecondsSinceEpoch),
-    ))
+              history.remark,
+              DateTime.fromMillisecondsSinceEpoch(
+                  history.followUpDate.millisecondsSinceEpoch),
+              DateTime.fromMillisecondsSinceEpoch(
+                  history.addedDate.millisecondsSinceEpoch),
+            ))
         .toList();
 
     FiveGallonBottleModel clonedFiveGallonBottle = FiveGallonBottleModel(
@@ -533,14 +549,13 @@ class CustomerDetailsModel {
     products.forEach((key, value) {
       if (value is ProductsModel) {
         clonedProducts[key] = ProductsModel(
-          productId: value.productId,
-          productName: value.productName,
-          price: value.price,
-          productImage: value.productImage,
-          quantity: value.quantity,
-          plans: value.plans,
-          originalPrice:value.originalPrice
-        );
+            productId: value.productId,
+            productName: value.productName,
+            price: value.price,
+            productImage: value.productImage,
+            quantity: value.quantity,
+            plans: value.plans,
+            originalPrice: value.originalPrice);
       }
     });
 
@@ -574,6 +589,7 @@ class CustomerDetailsModel {
       addedByType: addedByType,
       enquiryId: enquiryId,
       customerId: customerId,
+      customerCode: customerCode,
       customerName: customerName,
       customerPhone: customerPhone,
       customerPhoneNumbers: customerPhoneNumbers,
@@ -597,7 +613,7 @@ class CustomerDetailsModel {
       roomNumber: roomNumber,
       followUpDate: followUpDate != null
           ? DateTime.fromMillisecondsSinceEpoch(
-          followUpDate!.millisecondsSinceEpoch)
+              followUpDate!.millisecondsSinceEpoch)
           : null,
       whatsappNumber: whatsappNumber,
       email: email,
@@ -627,20 +643,20 @@ class CustomerDetailsModel {
       customerStatus: customerStatus,
       vacationFrom: vacationFrom != null
           ? DateTime.fromMillisecondsSinceEpoch(
-          vacationFrom!.millisecondsSinceEpoch)
+              vacationFrom!.millisecondsSinceEpoch)
           : null,
       vacationTo: vacationTo != null
           ? DateTime.fromMillisecondsSinceEpoch(
-          vacationTo!.millisecondsSinceEpoch)
+              vacationTo!.millisecondsSinceEpoch)
           : null,
       vacationRemarks: vacationRemarks,
       createdAt: createdAt != null
           ? DateTime.fromMillisecondsSinceEpoch(
-          createdAt!.millisecondsSinceEpoch)
+              createdAt!.millisecondsSinceEpoch)
           : null,
       updatedAt: updatedAt != null
           ? DateTime.fromMillisecondsSinceEpoch(
-          updatedAt!.millisecondsSinceEpoch)
+              updatedAt!.millisecondsSinceEpoch)
           : null,
       followUpHistoryList: clonedFollowUpHistory,
       fiveGallonBottle: clonedFiveGallonBottle,
@@ -651,11 +667,11 @@ class CustomerDetailsModel {
       approvedFocBottles: approvedFocBottles,
       lastServiceDate: lastServiceDate != null
           ? DateTime.fromMillisecondsSinceEpoch(
-          lastServiceDate!.millisecondsSinceEpoch)
+              lastServiceDate!.millisecondsSinceEpoch)
           : null,
       inActiveDate: inActiveDate != null
           ? DateTime.fromMillisecondsSinceEpoch(
-          inActiveDate!.millisecondsSinceEpoch)
+              inActiveDate!.millisecondsSinceEpoch)
           : null,
       section: section,
       enableDndStatus: enableDndStatus,
@@ -667,10 +683,11 @@ class CustomerDetailsModel {
       marketingFocStatus: marketingFocStatus,
       sameCustomerStatus: sameCustomerStatus,
       extraRequestedStatus: extraRequestedStatus, // ✅ ADDED
-      extraRequestedCount: extraRequestedCount,   // ✅ ADDED
-      extraApprovedFocCount: extraApprovedFocCount,   // ✅ ADDED
-      extraRequestedMFOCCount: extraRequestedMFOCCount,   // ✅ ADDED
+      extraRequestedCount: extraRequestedCount, // ✅ ADDED
+      extraApprovedFocCount: extraApprovedFocCount, // ✅ ADDED
+      extraRequestedMFOCCount: extraRequestedMFOCCount, // ✅ ADDED
       petBottleProducts: Map.from(petBottleProducts),
+      orderStatus: orderStatus,
     );
   }
 
@@ -708,13 +725,13 @@ class CustomerDetailsModel {
       try {
         followUpHistory =
             (map['FOLLOWUP_HISTORY'] as List<dynamic>).map((item) {
-              final itemMap = item as Map<String, dynamic>;
-              return FollowUpHistoryModel(
-                itemMap['REMARKS'] ?? '',
-                (itemMap['DATE'] as Timestamp).toDate(),
-                (itemMap['ADDED_DATE'] as Timestamp).toDate(),
-              );
-            }).toList();
+          final itemMap = item as Map<String, dynamic>;
+          return FollowUpHistoryModel(
+            itemMap['REMARKS'] ?? '',
+            (itemMap['DATE'] as Timestamp).toDate(),
+            (itemMap['ADDED_DATE'] as Timestamp).toDate(),
+          );
+        }).toList();
         followUpHistory.sort((b, a) => a.addedDate.compareTo(b.addedDate));
       } catch (e) {
         print('Error parsing FOLLOWUP_HISTORY: $e');
@@ -784,14 +801,15 @@ class CustomerDetailsModel {
       addedByType: map['ADDED_ADMIN_TYPE'] ?? '',
       enquiryId: map['ENQUIRY_ID'] ?? '',
       customerId: map['CUSTOMER_ID'] ?? '',
+      customerCode: map['CUSTOMER_CODE'] ?? '',
       customerName: map['CUSTOMER_NAME'] ?? '',
       customerPhone: map['CUSTOMER_PHONE'] ?? "",
       customerPhoneNumbers: map['CUSTOMER_PHONE_NUMBERS'] ?? [],
       classification: map["CUSTOMER_CATEGORY"] == "Residence"
           ? "Residence Customer"
           : map["CUSTOMER_CATEGORY"] == "shop"
-          ? "Shop"
-          : map["CUSTOMER_CATEGORY"] ?? 'Residence Customer',
+              ? "Shop"
+              : map["CUSTOMER_CATEGORY"] ?? 'Residence Customer',
       isBachelor: map['CUSTOMER_BACHELOR'] ?? 'NO',
       isExistingCustomer: map['CUSTOMER_EXISTING_CUSTOMER'] ?? 'NO',
       isPetBottleCustomer: map['PET_BOTTLE_CUSTOMER'] ?? 'NO',
@@ -810,10 +828,10 @@ class CustomerDetailsModel {
       roomNumber: map['ROOM_NUMBER'] ?? '',
       followUpDate: map['FOLLOW_UP_DATE'] != null
           ? (map['FOLLOW_UP_DATE'] is Timestamp
-          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
-          : map['FOLLOW_UP_DATE'] is DateTime
-          ? map['FOLLOW_UP_DATE'] as DateTime
-          : null)
+              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+              : map['FOLLOW_UP_DATE'] is DateTime
+                  ? map['FOLLOW_UP_DATE'] as DateTime
+                  : null)
           : null,
       whatsappNumber: map['WHATSAPP_NUMBER'] ?? '',
       email: map['EMAIL_ID'] ?? '',
@@ -843,32 +861,32 @@ class CustomerDetailsModel {
       customerStatus: map['CUSTOMER_STATUS'] ?? '',
       vacationFrom: map['VACATION_FROM'] != null
           ? (map['VACATION_FROM'] is Timestamp
-          ? (map['VACATION_FROM'] as Timestamp).toDate()
-          : map['VACATION_FROM'] is DateTime
-          ? map['VACATION_FROM'] as DateTime
-          : null)
+              ? (map['VACATION_FROM'] as Timestamp).toDate()
+              : map['VACATION_FROM'] is DateTime
+                  ? map['VACATION_FROM'] as DateTime
+                  : null)
           : null,
       vacationTo: map['VACATION_TO'] != null
           ? (map['VACATION_TO'] is Timestamp
-          ? (map['VACATION_TO'] as Timestamp).toDate()
-          : map['VACATION_TO'] is DateTime
-          ? map['VACATION_TO'] as DateTime
-          : null)
+              ? (map['VACATION_TO'] as Timestamp).toDate()
+              : map['VACATION_TO'] is DateTime
+                  ? map['VACATION_TO'] as DateTime
+                  : null)
           : null,
       vacationRemarks: map['VACATION_REMARKS'] ?? '',
       createdAt: map['ADDED_DATE'] != null
           ? (map['ADDED_DATE'] is Timestamp
-          ? (map['ADDED_DATE'] as Timestamp).toDate()
-          : map['ADDED_DATE'] is DateTime
-          ? map['ADDED_DATE'] as DateTime
-          : null)
+              ? (map['ADDED_DATE'] as Timestamp).toDate()
+              : map['ADDED_DATE'] is DateTime
+                  ? map['ADDED_DATE'] as DateTime
+                  : null)
           : null,
       updatedAt: map['FOLLOW_UP_DATE'] != null
           ? (map['FOLLOW_UP_DATE'] is Timestamp
-          ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
-          : map['FOLLOW_UP_DATE'] is DateTime
-          ? map['FOLLOW_UP_DATE'] as DateTime
-          : null)
+              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+              : map['FOLLOW_UP_DATE'] is DateTime
+                  ? map['FOLLOW_UP_DATE'] as DateTime
+                  : null)
           : null,
       followUpHistoryList: followUpHistory ?? [],
       fiveGallonBottle: fiveGallonBottle,
@@ -880,17 +898,17 @@ class CustomerDetailsModel {
       regionId: map['REGION_ID'] ?? '',
       lastServiceDate: map['LAST_SERVICE_DATE'] != null
           ? (map['LAST_SERVICE_DATE'] is Timestamp
-          ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
-          : map['LAST_SERVICE_DATE'] is DateTime
-          ? map['LAST_SERVICE_DATE'] as DateTime
-          : null)
+              ? (map['LAST_SERVICE_DATE'] as Timestamp).toDate()
+              : map['LAST_SERVICE_DATE'] is DateTime
+                  ? map['LAST_SERVICE_DATE'] as DateTime
+                  : null)
           : null,
       inActiveDate: map['INACTIVE_DATE'] != null
           ? (map['INACTIVE_DATE'] is Timestamp
-          ? (map['INACTIVE_DATE'] as Timestamp).toDate()
-          : map['INACTIVE_DATE'] is DateTime
-          ? map['INACTIVE_DATE'] as DateTime
-          : null)
+              ? (map['INACTIVE_DATE'] as Timestamp).toDate()
+              : map['INACTIVE_DATE'] is DateTime
+                  ? map['INACTIVE_DATE'] as DateTime
+                  : null)
           : null,
       section: map["SECTION"] ?? "",
       focBottlesCount: map["NUMBER_OF_FOC_BOTTLES"] ?? 0,
@@ -900,18 +918,21 @@ class CustomerDetailsModel {
       totalVatAmount: _toDoubleSafe(map['VAT_AMOUNT']),
       priceChangeStatus: map['PRICE_CHANGE_STATUS'] ?? '',
       marketingFocBottlesCount:
-      _toIntSafe(map['NUMBER_OF_MARKETING_FOC_BOTTLES']),
+          _toIntSafe(map['NUMBER_OF_MARKETING_FOC_BOTTLES']),
       approvedMarketingFocBottles:
-      _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
+          _toIntSafe(map['APPROVED_MARKETING_FOC_BOTTLES']),
       marketingFocStatus: map['MARKETING_FOC_STATUS'] ?? '',
       sameCustomerStatus: map['SAME_CUSTOMER_STATUS'] ?? '',
       couponDetails: couponDetails,
       extraRequestedStatus: map['EXTRA_FOC_REQUEST_STATUS'] ?? 'NO',
       extraRequestedCount: (map['EXTRA_FOC_REQUESTED'] as num?)?.toInt() ?? 0,
-      extraApprovedFocCount: (map['EXTRA_APPROVED_FOC_COUNT'] as num?)?.toInt() ?? 0,
-      extraRequestedMFOCCount: (map['EXTRA_MFOC_REQUESTED'] as num?)?.toInt() ?? 0,
+      extraApprovedFocCount:
+          (map['EXTRA_APPROVED_FOC_COUNT'] as num?)?.toInt() ?? 0,
+      extraRequestedMFOCCount:
+          (map['EXTRA_MFOC_REQUESTED'] as num?)?.toInt() ?? 0,
       petBottleProducts: petBottleProducts,
       productStatus: map['PRODUCT_STATUS'] ?? '',
+      orderStatus: map['ORDER_STATUS'] ?? '',
     );
   }
 
@@ -920,7 +941,11 @@ class CustomerDetailsModel {
     if (value is List) return value;
     if (value is String) {
       if (value.isEmpty) return [];
-      return value.split(', ').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+      return value
+          .split(', ')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
     }
     return value != null ? [value.toString()] : [];
   }
@@ -934,6 +959,7 @@ class CustomerDetailsModel {
       'ADDED_BY_NAME': addedByName,
       'ENQUIRY_ID': enquiryId,
       'CUSTOMER_ID': customerId,
+      'CUSTOMER_CODE': customerCode,
       'CUSTOMER_NAME': customerName,
       'CUSTOMER_PHONE': customerPhone,
       'CUSTOMER_PHONE_NUMBERS': customerPhoneNumbers,
@@ -955,7 +981,7 @@ class CustomerDetailsModel {
       'FLOOR': floor,
       'ROOM_NUMBER': roomNumber,
       'FOLLOW_UP_DATE':
-      followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
+          followUpDate != null ? Timestamp.fromDate(followUpDate!) : null,
       'WHATSAPP_NUMBER': whatsappNumber,
       'EMAIL_ID': email,
       'BUILDING_LOCATION': buildingLocation,
@@ -983,9 +1009,9 @@ class CustomerDetailsModel {
       'PAYMENT_TYPE': paymentType,
       'CUSTOMER_STATUS': customerStatus,
       'VACATION_FROM':
-      vacationFrom != null ? Timestamp.fromDate(vacationFrom!) : null,
+          vacationFrom != null ? Timestamp.fromDate(vacationFrom!) : null,
       'VACATION_TO':
-      vacationTo != null ? Timestamp.fromDate(vacationTo!) : null,
+          vacationTo != null ? Timestamp.fromDate(vacationTo!) : null,
       'VACATION_REMARKS': vacationRemarks,
       'ENQUIRY_DATE': createdAt != null
           ? Timestamp.fromDate(createdAt!)
@@ -1013,6 +1039,7 @@ class CustomerDetailsModel {
       'EXTRA_MFOC_REQUESTED': extraRequestedMFOCCount ?? 0,
       'PET_BOTTLE_PRODUCTS': petBottleProducts,
       'PRODUCT_STATUS': productStatus,
+      'ORDER_STATUS': orderStatus,
     };
   }
 }
@@ -1122,7 +1149,8 @@ class ProductsModel {
       productName: map['NAME'] as String? ?? '',
       price: (map['PRICE'] as num? ?? 0).toDouble(),
       quantity: (map['QUANTITY'] as num? ?? 0).toInt(),
-      focCount: (map['FOC'] as num? ?? map['FOC_QUANTITY'] as num? ?? 0).toInt(),
+      focCount:
+          (map['FOC'] as num? ?? map['FOC_QUANTITY'] as num? ?? 0).toInt(),
       plans: map['PLAN'] as String? ?? '',
       productImage: map['IMAGE_URL'] as String? ?? '',
       productCategory: map['CATEGORY'] as String? ?? '',
@@ -1187,7 +1215,6 @@ class ProductsModel {
       returnProductId: returnProductId ?? this.returnProductId,
       approvalStatus: approvalStatus ?? this.approvalStatus,
       focApprovalStatus: focApprovalStatus ?? this.focApprovalStatus,
-
     );
   }
 
@@ -1263,20 +1290,20 @@ class CouponDetailModel {
   }
 
   CouponDetailModel clone() => CouponDetailModel(
-    couponId: couponId,
-    couponName: couponName,
-    leafPrice: leafPrice,
-    redeemedCount: redeemedCount,
-    totalAmount: totalAmount,
-  );
+        couponId: couponId,
+        couponName: couponName,
+        leafPrice: leafPrice,
+        redeemedCount: redeemedCount,
+        totalAmount: totalAmount,
+      );
 
   Map<String, dynamic> toMap() => {
-    'coupon_id': couponId,
-    'coupon_name': couponName,
-    'leaf_price': leafPrice,
-    'redeemed_count': redeemedCount,
-    'total_amount': totalAmount,
-  };
+        'coupon_id': couponId,
+        'coupon_name': couponName,
+        'leaf_price': leafPrice,
+        'redeemed_count': redeemedCount,
+        'total_amount': totalAmount,
+      };
 }
 
 class PhoneOrderProducts {

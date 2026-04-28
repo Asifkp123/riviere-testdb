@@ -60,47 +60,14 @@ import 'package:firebase_database/firebase_database.dart'
 import 'package:excel/excel.dart' as excelLib;
 
 class AdminProvider with ChangeNotifier {
+  bool _isLoggedOut = false;
+  bool get isLoggedOut => _isLoggedOut;
+
   AdminProvider() {
     log("AdminProvider initialized");
-    fetchRegionsFromFirestore();
-    fetchStaffTypes();
-    // getAllProducts();
-    fetchAllRegions();
-    // getBuildingDetails();
-    getRegionsForAdmin();
-    fetchFiltersFromBills();
-    getCustomerType();
+    _isLoggedOut = false;
 
-    // getStaffDetails();
-    getProductCategories();
-    getProductsPriceByCategory();
-    getComplaintCategory();
-    getAllOffers();
-    // getNotification();
-    getJobRollForAdmin();
-    fetchRegions();
-    getRouteDetails();
-    getRegionsForAddRoute();
-    getLocations();
-    getSuppliers();
-    getBuildings();
-    getCustomerTypes();
-    // getCustomers();
-    fetchJobRoles();
-    _filterCustomers();
-    getBuildingNamesForSelectedLocationRouteAndRegion();
-    getRegion();
-    // fetchAllPhoneOrdersForAdmin();
-    fetchAllPendingFOCForAdmin();
-    fetchAllApprovedFOCForAdmin();
-    // getZonesForAdmin();
-    // fetchCustomersReport();
-
-    fetchAndAddSalesExecutiveNames();
-    fetchAndAddSalesExecutiveAndSalesmanNames();
-    fetchAndAddSalesManNames();
-    getAllregions();
-    // Initialize FocusNodes
+    // Initialize FocusNodes (these are fast, no Firestore)
     customerNameFocus = FocusNode();
     mobileNumberFocus = FocusNode();
     whatsappNumberFocus = FocusNode();
@@ -124,6 +91,121 @@ class AdminProvider with ChangeNotifier {
     enterButtonFocusNode = FocusNode();
     customerTypeFocusNode = FocusNode();
     homeFocusNode = FocusNode();
+
+    // ✅ LAZY LOADING: Only fetch essential data first
+    // Other data will be fetched when needed (on-demand)
+    _loadEssentialData();
+
+    log("✅ AdminProvider constructor completed (lazy loading enabled)");
+  }
+
+  /// Load only essential data on startup
+  Future<void> _loadEssentialData() async {
+    log("🚀 Starting essential data loading...");
+
+    // Priority 1: Regions (needed for most screens)
+    await Future.delayed(Duration(milliseconds: 500));
+    if (!shouldAbortFetch()) {
+      await fetchRegionsFromFirestore();
+    }
+
+    // Priority 2: Routes & Locations (needed for navigation)
+    await Future.delayed(Duration(milliseconds: 300));
+    if (!shouldAbortFetch()) {
+      await fetchRegions();
+      await getRegionsForAdmin();
+      await fetchJobRoles();
+      getJobRollForAdmin();
+      await getRouteDetails(); // ✅ ADDED: Fetch route details on startup
+      await getLocations();
+    }
+
+    // Priority 3: Products & Categories (can load later)
+    await Future.delayed(Duration(milliseconds: 500));
+    if (!shouldAbortFetch()) {
+      await getProductCategories();
+      await getProductsPriceByCategory();
+      await getAllOffers();
+    }
+
+    log("✅ Essential data loading completed");
+
+    // Load remaining data in background with delays
+    // _loadBackgroundData();
+  }
+
+  /// Load non-essential data in background
+  Future<void> _loadBackgroundData() async {
+    log("🔄 Starting background data loading...");
+
+    // ✅ REORDERED: Light tasks first, heavy tasks last
+    // Note: Void functions are wrapped in Future() to make them awaitable
+    final backgroundTasks = [
+      // Light tasks (fast)
+      () => fetchStaffTypes(),
+      // () => getRegionsForAdmin(),
+      () => fetchFiltersFromBills(),
+      () => Future.sync(() => getRegionsForAddRoute()), // Wrap void function
+      () => getSuppliers(),
+      () => getCustomerTypes(),
+      () => fetchJobRoles(),
+
+      // Medium tasks
+      () => fetchAllRegions(),
+      () => Future.sync(() => _filterCustomers()), // Wrap void function
+      () => getRegion(),
+      () => fetchAllPendingFOCForAdmin(),
+      () => fetchAllApprovedFOCForAdmin(),
+      () => fetchAndAddSalesExecutiveNames(),
+      () => fetchAndAddSalesExecutiveAndSalesmanNames(),
+      () => fetchAndAddSalesManNames(),
+      () => getAllregions(),
+
+      // Heavy tasks (last - getBuildings fetches 29k+ records!)
+      () => Future.sync(() =>
+          getBuildingNamesForSelectedLocationRouteAndRegion()), // Wrap sync function
+      () => getBuildings(), // ⚠️ HEAVY: 29,316 buildings
+    ];
+
+    // Execute tasks sequentially with delays
+    for (int i = 0; i < backgroundTasks.length; i++) {
+      await Future.delayed(Duration(milliseconds: 300));
+      if (shouldAbortFetch()) {
+        log("⚠️ Background loading aborted (user logged out)");
+        return;
+      }
+
+      try {
+        final startTime = DateTime.now().millisecond;
+        log("📦 Background task ${i + 1}/${backgroundTasks.length} started");
+        await backgroundTasks[i](); // ✅ MUST HAVE AWAIT
+        final endTime = DateTime.now().millisecond;
+        log("✅ Background task ${i + 1}/${backgroundTasks.length} completed (${endTime - startTime}ms)");
+      } catch (e) {
+        log("❌ Background task ${i + 1} failed: $e");
+      }
+    }
+
+    log("✅ All background data loading completed");
+  }
+
+  /// Call this method before any fetch operation to check if user is logged out
+  bool shouldAbortFetch() {
+    return _isLoggedOut;
+  }
+
+  /// Call this method when logging out to stop all fetch operations
+  void markAsLoggedOut() {
+    _isLoggedOut = true;
+    log("AdminProvider marked as logged out - all fetch operations will be aborted");
+    notifyListeners();
+  }
+
+  /// Reset the logout flag when logging in
+  void markAsLoggedIn() {
+    _isLoggedOut = false;
+    log("AdminProvider marked as logged in");
+    notifyListeners();
   }
 
   bool isLoadingInHandProducts = false;
@@ -11615,6 +11697,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> fetchRegions() async {
     try {
+      allRegionsList.clear();
       final QuerySnapshot snapshot = await db
           .collection("REGIONS")
           .orderBy("ADDED_DATE", descending: true)
@@ -11991,6 +12074,7 @@ class AdminProvider with ChangeNotifier {
           _customersList.add(CustomerDetails(
             slNO: 0,
             customerId: doc.id,
+            customerCode: data['CUSTOMER_CODE']?.toString() ?? '',
             customerName: data['CUSTOMER_NAME']?.toString() ?? '',
             region: data['REGION']?.toString() ?? '',
             routeNumber: data['ROUTE']?.toString() ?? '',
@@ -12465,6 +12549,7 @@ class AdminProvider with ChangeNotifier {
         _customersList[index] = CustomerDetails(
           slNO: 0,
           customerId: customerId,
+          customerCode: oldCustomer.customerCode,
           customerName: customerName,
           region: oldCustomer.region,
           routeNumber: oldCustomer.routeNumber,
@@ -12534,13 +12619,31 @@ class AdminProvider with ChangeNotifier {
   }
 
   Future<void> getBuildings() async {
+    if (shouldAbortFetch()) {
+      log("⚠️ getBuildings() aborted - user logged out");
+      return;
+    }
+
+    log("🏢 Starting getBuildings() - this may take a while (29k+ records)...");
+    final startTime = DateTime.now();
+
     try {
-        final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
+      final QuerySnapshot snapshot = await db.collection("BUILDINGS").get();
+
+      if (shouldAbortFetch()) {
+        log("⚠️ getBuildings() aborted after fetch - user logged out");
+        return;
+      }
 
       if (snapshot.docs.isNotEmpty) {
         _buildingsList.clear();
 
         for (var doc in snapshot.docs) {
+          if (shouldAbortFetch()) {
+            log("⚠️ getBuildings() aborted during processing - user logged out");
+            return;
+          }
+
           final data = doc.data() as Map<String, dynamic>;
           _buildingsList.add(BuildingsDetails(
             doc.id,
@@ -12556,8 +12659,13 @@ class AdminProvider with ChangeNotifier {
             data["SECTION"] ?? '',
           ));
         }
+
+        if (shouldAbortFetch()) return;
+
         _filterBuildings();
-        print('Fetched ${_buildingsList.length} buildings');
+        final duration = DateTime.now().difference(startTime);
+        print(
+            '✅ Fetched ${_buildingsList.length} buildings in ${duration.inSeconds}s');
       }
       notifyListeners();
     } catch (e) {
@@ -12761,26 +12869,26 @@ class AdminProvider with ChangeNotifier {
     jobRollNameController.clear();
   }
 
-  Future<void> getSuppliers() async   {
+  Future<void> getSuppliers() async {
     try {
       final QuerySnapshot snapshot = await db.collection("SUPPLIERS").get();
 
       if (_suppliersList.isNotEmpty) return;
-        _suppliersList.clear();
+      _suppliersList.clear();
 
-        _suppliersList = snapshot.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
+      _suppliersList = snapshot.docs.map((doc) {
+        final data = doc.data() as Map<String, dynamic>;
 
-          return SupplierModel(
-            doc.id,
-            data['SUPPLIER_NAME'] ?? '',
-          );
-        }).toList();
+        return SupplierModel(
+          doc.id,
+          data['SUPPLIER_NAME'] ?? '',
+        );
+      }).toList();
     } catch (e) {
       print('Error fetching suppliers: $e');
       _suppliersList = [];
-     
-    } notifyListeners();
+    }
+    notifyListeners();
   }
 
   List<SupplierModel> currentSupplierList = [];
@@ -12860,6 +12968,7 @@ class AdminProvider with ChangeNotifier {
   void dispose() {
     // Dispose FocusNodes
     _debounceTimer?.cancel();
+    _isLoggedOut = true; // Mark as logged out on dispose
     customerNameFocus.dispose();
     mobileNumberFocus.dispose();
     whatsappNumberFocus.dispose();
@@ -13488,6 +13597,7 @@ class AdminProvider with ChangeNotifier {
         CustomerComplaintModel complaintModel = CustomerComplaintModel(
           complaintId: complaintId,
           customerId: customerId,
+          customerCode: map["CUSTOMER_CODE"]?.toString() ?? "",
           customerName: customerName,
           complaintTypes: complaintTypes,
           bottleType: bottleType,
@@ -15336,41 +15446,127 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Future<void> fetchAdminRoutes() async {
+  //   isLoadingRoutes = true;
+  //   notifyListeners();
+
+  //   try {
+  //     // Reset pagination
+  //     routePages.clear();
+  //     routeCurrentPageIndex = 0;
+  //     routeLastDocument = null;
+
+  //     Query baseQuery =
+  //         db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
+
+  //     baseQuery = _applyRouteFilters(baseQuery);
+
+  //     Query countSnap = db.collection("ROUTES");
+  //     countSnap = _applyRouteFilters(countSnap);
+  //     final snapshotCount =
+  //         await countSnap.count().get(source: AggregateSource.server);
+  //     _totalRouteDocCount = snapshotCount.count!;
+  //     routeDocCount = _totalRouteDocCount;
+
+  //     if (kDebugMode) print("✅ Total route count: $_totalRouteDocCount");
+
+  //     // Fetch first page
+  //     final snapshot = await baseQuery.limit(routePageSize).get();
+
+  //     if (snapshot.docs.isNotEmpty) {
+  //       routePages = [snapshot.docs];
+  //       routeCurrentPageIndex = 0;
+  //       routeLastDocument = snapshot.docs.last;
+  //       await _processRouteDocs(snapshot.docs);
+  //     } else {
+  //       adminViewRoutesList.clear();
+  //       filteradminViewRoutesList.clear();
+  //     }
+  //   } catch (e, st) {
+  //     debugPrint("❌ Error fetching routes: $e\n$st");
+  //   } finally {
+  //     isLoadingRoutes = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> fetchAdminRoutes() async {
     isLoadingRoutes = true;
     notifyListeners();
 
     try {
-      // Reset pagination
       routePages.clear();
       routeCurrentPageIndex = 0;
       routeLastDocument = null;
 
+      print("⏱️ [1] Function started");
+      final t0 = DateTime.now();
+
       Query baseQuery =
           db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
-
       baseQuery = _applyRouteFilters(baseQuery);
 
       Query countSnap = db.collection("ROUTES");
       countSnap = _applyRouteFilters(countSnap);
+
+      print("⏱️ [2] Starting count query...");
+      final t1 = DateTime.now();
       final snapshotCount =
           await countSnap.count().get(source: AggregateSource.server);
       _totalRouteDocCount = snapshotCount.count!;
       routeDocCount = _totalRouteDocCount;
+      print(
+          "✅ [2] Count query done: ${DateTime.now().difference(t1).inMilliseconds}ms | count: $_totalRouteDocCount");
 
-      if (kDebugMode) print("✅ Total route count: $_totalRouteDocCount");
+      print("⏱️ [3] Starting first 3 docs fetch...");
+      final t2 = DateTime.now();
+      final firstSnapshot = await baseQuery.limit(3).get();
+      print(
+          "✅ [3] First 3 docs fetched: ${DateTime.now().difference(t2).inMilliseconds}ms");
 
-      // Fetch first page
-      final snapshot = await baseQuery.limit(routePageSize).get();
-
-      if (snapshot.docs.isNotEmpty) {
-        routePages = [snapshot.docs];
-        routeCurrentPageIndex = 0;
-        routeLastDocument = snapshot.docs.last;
-        await _processRouteDocs(snapshot.docs);
-      } else {
+      if (firstSnapshot.docs.isEmpty) {
         adminViewRoutesList.clear();
         filteradminViewRoutesList.clear();
+        return;
+      }
+
+      routePages = [firstSnapshot.docs];
+      routeCurrentPageIndex = 0;
+      routeLastDocument = firstSnapshot.docs.last;
+
+      print("⏱️ [4] Starting _processRouteDocs for first 3...");
+      final t3 = DateTime.now();
+      await _processRouteDocs(firstSnapshot.docs);
+      print(
+          "✅ [4] _processRouteDocs done: ${DateTime.now().difference(t3).inMilliseconds}ms");
+
+      isLoadingRoutes = false;
+      notifyListeners();
+      print(
+          "✅ [5] UI updated with first 3 | total elapsed: ${DateTime.now().difference(t0).inMilliseconds}ms");
+
+      if (_totalRouteDocCount > 3) {
+        print("⏱️ [6] Starting full page fetch (limit: $routePageSize)...");
+        final t4 = DateTime.now();
+        final fullSnapshot = await baseQuery.limit(routePageSize).get();
+        print(
+            "✅ [6] Full page fetched: ${DateTime.now().difference(t4).inMilliseconds}ms");
+
+        if (fullSnapshot.docs.isNotEmpty) {
+          routePages = [fullSnapshot.docs];
+          routeCurrentPageIndex = 0;
+          routeLastDocument = fullSnapshot.docs.last;
+
+          print("⏱️ [7] Starting _processRouteDocs for full page...");
+          final t5 = DateTime.now();
+          await _processRouteDocs(fullSnapshot.docs);
+          print(
+              "✅ [7] _processRouteDocs full done: ${DateTime.now().difference(t5).inMilliseconds}ms");
+
+          notifyListeners();
+          print(
+              "✅ [8] UI updated with full page | total elapsed: ${DateTime.now().difference(t0).inMilliseconds}ms");
+        }
       }
     } catch (e, st) {
       debugPrint("❌ Error fetching routes: $e\n$st");
@@ -19453,9 +19649,12 @@ class AdminProvider with ChangeNotifier {
   List<String> regionListForRepost = ['Region'];
 
   Future<void> fetchRegionsFromFirestore() async {
+    if (shouldAbortFetch()) return; // Check if logged out
     print('entering adminfetc,,,,,,,,,,,,,,.............');
 
     final snapshot = await db.collection('REGIONS').get();
+
+    if (shouldAbortFetch()) return; // Check again after await
 
     print("TOTAL DOCS : ${snapshot.docs.length}");
 
@@ -21459,6 +21658,62 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  List<Map<String, dynamic>> _couponProductsList = [];
+  List<Map<String, dynamic>> _selectedCouponProducts = [];
+  bool _isLoadingCouponProducts = false;
+
+  List<Map<String, dynamic>> get couponProductsList => _couponProductsList;
+  List<Map<String, dynamic>> get selectedCouponProducts =>
+      _selectedCouponProducts;
+  bool get isLoadingCouponProducts => _isLoadingCouponProducts;
+
+  Future<void> fetchCouponProducts() async {
+    try {
+      _isLoadingCouponProducts = true;
+      notifyListeners();
+
+      final snapshot = await db.collection("PRODUCTS").where(
+          "PRODUCT_CATEGORY_NAME",
+          whereIn: ["Accessories", "Pet Bottles"]).get();
+
+      _couponProductsList = snapshot.docs
+          .map((doc) => {'DOC_ID': doc.id, ...doc.data()})
+          .toList();
+    } catch (e) {
+      print("Error fetching coupon products: $e");
+    } finally {
+      _isLoadingCouponProducts = false;
+      notifyListeners();
+    }
+  }
+
+  void addSelectedCouponProduct(Map<String, dynamic> product, double price) {
+    final exists = _selectedCouponProducts
+        .any((p) => p['PRODUCT_ID'] == product['PRODUCT_ID']);
+    if (!exists) {
+      _selectedCouponProducts.add({
+        'NAME': product['PRODUCT_NAME'] ?? '',
+        'CATEGORY': product['PRODUCT_CATEGORY_NAME'] ?? '',
+        'PRICE': price,
+        'PRODUCT_ID': product['PRODUCT_ID'] ?? '',
+        'QUANTITY': 1,
+        'RETURN_PRODUCT_ID':
+            product['RETURN_PRODUCT_ID'] ?? product['PRODUCT_ID'] ?? '',
+      });
+      notifyListeners();
+    }
+  }
+
+  void removeSelectedCouponProduct(String productId) {
+    _selectedCouponProducts.removeWhere((p) => p['PRODUCT_ID'] == productId);
+    notifyListeners();
+  }
+
+  void clearSelectedCouponProducts() {
+    _selectedCouponProducts.clear();
+    notifyListeners();
+  }
+
   Future<void> addCoupon(BuildContext context) async {
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('userId') ?? 'Unknown';
@@ -21477,18 +21732,25 @@ class AdminProvider with ChangeNotifier {
 
       /// = = = = = = = = = = = = = = = = = STOCK UPDATE FUNCTION = = = = = = = = = = = = = = = = =
       Future<void> updateStock({
-        required String regionIds,  // ✅ CHANGED TO LIST
+        required String regionIds, // ✅ CHANGED TO LIST
         required String regionName,
         required String couponId,
         required Map<String, dynamic> couponData,
       }) async {
         try {
-          final allowedTypes = ["Cashier", "Driver", "Sales Executive", "WAREHOUSE", "Salesman"];
+          final allowedTypes = [
+            "Cashier",
+            "Driver",
+            "Sales Executive",
+            "WAREHOUSE",
+            "Salesman"
+          ];
 
           /// 🔥 GET ALL STOCKS FOR MULTIPLE REGIONS WITH SPECIFIC TYPES
           QuerySnapshot stockSnapshot = await db
               .collection("STOCKS")
-              .where("REGION_ID", isEqualTo: regionIds)  // ✅ USE whereIn FOR MULTIPLE IDs
+              .where("REGION_ID",
+                  isEqualTo: regionIds) // ✅ USE whereIn FOR MULTIPLE IDs
               .where("TYPE", whereIn: allowedTypes)
               .get();
           if (stockSnapshot.docs.isEmpty) {
@@ -21561,7 +21823,6 @@ class AdminProvider with ChangeNotifier {
           final regionName = region.regionName;
           final couponId = DateTime.now().millisecondsSinceEpoch.toString();
 
-
           final couponPrice =
               double.tryParse(getPriceController(regionId).text) ?? 0.0;
 
@@ -21588,6 +21849,19 @@ class AdminProvider with ChangeNotifier {
             "ADDED_BY_NAME": userName,
             "ADDED_ADMIN_TYPE": jobRole,
             "ADDED_TIME": DateTime.now(),
+            if (_selectedCouponProducts.isNotEmpty)
+              "COUPON_PRODUCTS": {
+                for (var cp in _selectedCouponProducts)
+                  cp['PRODUCT_ID']: {
+                    "NAME": cp['NAME'],
+                    "CATEGORY": cp['CATEGORY'],
+                    "PRICE": cp['PRICE'],
+                    "PRODUCT_ID": cp['PRODUCT_ID'],
+                    "QUANTITY": cp['QUANTITY'],
+                    "RETURN_PRODUCT_ID": cp['RETURN_PRODUCT_ID'],
+                    "COUPON_ID": couponId,
+                  }
+              },
           };
 
           /// ADD COUPON

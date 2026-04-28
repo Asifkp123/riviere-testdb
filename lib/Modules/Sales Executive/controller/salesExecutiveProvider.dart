@@ -44,6 +44,7 @@ import '../models/routessModel.dart';
 import '../models/salesReportModelForSe.dart';
 import '../models/stockTransferModel.dart';
 import '../views/homeScreen/view/AddEnquiryScreen/addProductScreen_AddEnquirySE.dart';
+import 'package:collection/collection.dart';
 
 class SalesExecutiveProvider with ChangeNotifier {
   // SalesManProvider salesmanPro;
@@ -1910,6 +1911,89 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   bool isFetchingInitialData = false;
+  // Future<void> fetchPetBottlesAndAccessories(String region) async {
+  //   debugPrint("Fetching products for region: $region");
+  //   try {
+  //     petBottleList.clear();
+  //     productsList.clear();
+  //     accessoriesList.clear();
+  //     discountedPetBottleList.clear();
+  //     extraAgreementAccessoriesList.clear();
+  //     final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
+  //     if (snapshot.docs.isEmpty) return;
+  //     if (snapshot.docs.isNotEmpty) {
+  //       for (var document in snapshot.docs) {
+  //         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+  //         final regionData = map["PRODUCT_PRICE"]?[region];
+
+  //         final double price = (regionData?['PRICE'] ?? 0).toDouble();
+  //         final double offerPrice =
+  //             (regionData?['OFFER_PRICE'] ?? 0).toDouble();
+  //         final double offPrice = (regionData?['OFF_PRICE'] ?? 0).toDouble();
+
+  //         String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
+  //         final productName = map["PRODUCT_NAME"] ?? "";
+  //         final product = ProductModel(
+  //           map["PRODUCT_ID"] ?? "",
+  //           map["PRODUCT_IMAGE"] ?? "",
+  //           productName,
+  //           price,
+  //           0,
+  //           false,
+  //           '',
+  //           productCategory,
+  //           offerPrice,
+  //           offPrice,
+  //           region,
+  //           TextEditingController(), // or preload a value if needed
+  //           TextEditingController(),
+  //           price,
+  //           map["RETURN_PRODUCT_ID"] ?? "",
+  //           map["APPROVAL_STATUS"] ?? "",
+  //           map["FOC_APPROVAL_STATUS"] ?? "",
+  //           map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+
+  //           // or preload a value if needed
+  //         );
+
+  //         productsList.add(product);
+
+  //         // ✅ Categorize inside loop (faster)
+  //         if (productCategory == "Pet Bottles" ||
+  //             productName == "Tissue (5pcs)") {
+  //           petBottleList.add(product);
+  //         } else if ((productCategory == "Accessories" ||
+  //                 productCategory == "Others") &&
+  //             productName != "Tissue (5pcs)") {
+  //           accessoriesList.add(product);
+  //         }
+  //       }
+  //       extraAgreementAccessoriesList = accessoriesList.toSet().toList();
+  //       existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
+  //         return ExistingProductModel(
+  //           e.productId,
+  //           e.productImage,
+  //           e.productName,
+  //           e.price,
+  //           e.salesCount,
+  //           e.isSelected,
+  //           e.plans,
+  //           e.productCategory,
+  //           e.offerPrice,
+  //           e.offPrice,
+  //           e.region,
+  //           TextEditingController(), // or preload a value if needed
+  //           TextEditingController(), // or preload a value if needed
+  //         );
+  //       }).toList();
+  //       notifyListeners();
+  //     }
+  //   } catch (error) {
+  //     debugPrint("Error fetching products: ${productsList.length}");
+  //   }
+  // }
+
   Future<void> fetchPetBottlesAndAccessories(String region) async {
     debugPrint("Fetching products for region: $region");
     try {
@@ -1918,81 +2002,104 @@ class SalesExecutiveProvider with ChangeNotifier {
       accessoriesList.clear();
       discountedPetBottleList.clear();
       extraAgreementAccessoriesList.clear();
-      final QuerySnapshot snapshot = await db.collection("PRODUCTS").get();
-      if (snapshot.docs.isEmpty) return;
-      if (snapshot.docs.isNotEmpty) {
-        for (var document in snapshot.docs) {
-          Map<String, dynamic> map = document.data() as Map<String, dynamic>;
 
-          final regionData = map["PRODUCT_PRICE"]?[region];
+      QuerySnapshot snapshot;
 
-          final double price = (regionData?['PRICE'] ?? 0).toDouble();
-          final double offerPrice =
-          (regionData?['OFFER_PRICE'] ?? 0).toDouble();
-          final double offPrice =
-          (regionData?['OFF_PRICE'] ?? 0).toDouble();
-
-          String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
-          final productName = map["PRODUCT_NAME"] ?? "";
-          final product =ProductModel(
-            map["PRODUCT_ID"] ?? "",
-            map["PRODUCT_IMAGE"] ?? "",
-            productName,
-            price,
-            0,
-            false,
-            '',
-            productCategory,
-            offerPrice,
-            offPrice,
-            region,
-            TextEditingController(), // or preload a value if needed
-            TextEditingController(),
-            price,
-            map["RETURN_PRODUCT_ID"] ?? "",
-            map["APPROVAL_STATUS"] ?? "",
-            map["FOC_APPROVAL_STATUS"] ?? "",
-            map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
-
-            // or preload a value if needed
-          );
-
-          productsList.add(product);
-
-          // ✅ Categorize inside loop (faster)
-          if (productCategory == "Pet Bottles" ||
-              productName == "Tissue (5pcs)") {
-            petBottleList.add(product);
-          } else if ((productCategory == "Accessories" ||
-              productCategory == "Others") &&
-              productName != "Tissue (5pcs)") {
-            accessoriesList.add(product);
-          }
-        }
-        extraAgreementAccessoriesList =
-            accessoriesList.toSet().toList();
-        existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
-          return ExistingProductModel(
-            e.productId,
-            e.productImage,
-            e.productName,
-            e.price,
-            e.salesCount,
-            e.isSelected,
-            e.plans,
-            e.productCategory,
-            e.offerPrice,
-            e.offPrice,
-            e.region,
-            TextEditingController(), // or preload a value if needed
-            TextEditingController(), // or preload a value if needed
-          );
-        }).toList();
-        notifyListeners();
+      try {
+        snapshot = await db
+            .collection("PRODUCTS")
+            .get(const GetOptions(source: Source.cache));
+        debugPrint(
+            "✅ PRODUCTS fetched from cache: ${snapshot.docs.length} docs");
+      } catch (_) {
+        debugPrint("⚠️ Cache empty, trying server...");
+        snapshot = await db
+            .collection("PRODUCTS")
+            .get(const GetOptions(source: Source.server))
+            .timeout(const Duration(seconds: 15));
+        debugPrint(
+            "✅ PRODUCTS fetched from server: ${snapshot.docs.length} docs");
       }
-    } catch (error) {
-      debugPrint("Error fetching products: ${productsList.length}");
+
+      if (snapshot.docs.isEmpty) {
+        debugPrint("⚠️ No products found in PRODUCTS collection");
+        return;
+      }
+
+      _processProductDocs(snapshot.docs, region);
+    } catch (error, stack) {
+      debugPrint("❌ Error fetching products: $error");
+      debugPrint("❌ StackTrace: $stack");
+      notifyListeners();
     }
+  }
+
+  void _processProductDocs(List<QueryDocumentSnapshot> docs, String region) {
+    for (var document in docs) {
+      Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+      final regionData = map["PRODUCT_PRICE"]?[region];
+      final double price = (regionData?['PRICE'] ?? 0).toDouble();
+      final double offerPrice = (regionData?['OFFER_PRICE'] ?? 0).toDouble();
+      final double offPrice = (regionData?['OFF_PRICE'] ?? 0).toDouble();
+
+      String productCategory = map["PRODUCT_CATEGORY_NAME"] ?? "";
+      final productName = map["PRODUCT_NAME"] ?? "";
+
+      final product = ProductModel(
+        map["PRODUCT_ID"] ?? "",
+        map["PRODUCT_IMAGE"] ?? "",
+        productName,
+        price,
+        0,
+        false,
+        '',
+        productCategory,
+        offerPrice,
+        offPrice,
+        region,
+        TextEditingController(),
+        TextEditingController(),
+        price,
+        map["RETURN_PRODUCT_ID"] ?? "",
+        map["APPROVAL_STATUS"] ?? "",
+        map["FOC_APPROVAL_STATUS"] ?? "",
+        map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+      );
+
+      productsList.add(product);
+
+      if (productCategory == "Pet Bottles" || productName == "Tissue (5pcs)") {
+        petBottleList.add(product);
+      } else if ((productCategory == "Accessories" ||
+              productCategory == "Others") &&
+          productName != "Tissue (5pcs)") {
+        accessoriesList.add(product);
+      }
+    }
+
+    extraAgreementAccessoriesList = accessoriesList.toSet().toList();
+    existingAccessoriesList = extraAgreementAccessoriesList.map((e) {
+      return ExistingProductModel(
+        e.productId,
+        e.productImage,
+        e.productName,
+        e.price,
+        e.salesCount,
+        e.isSelected,
+        e.plans,
+        e.productCategory,
+        e.offerPrice,
+        e.offPrice,
+        e.region,
+        TextEditingController(),
+        TextEditingController(),
+      );
+    }).toList();
+
+    notifyListeners();
+    debugPrint(
+        "✅ fetchPetBottlesAndAccessories COMPLETE - products: ${productsList.length} | petBottles: ${petBottleList.length} | accessories: ${accessoriesList.length}");
   }
 
   List<int> selectedBottles = [];
@@ -2568,6 +2675,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     String custId,
     String logId,
     bool isFromTask,
+    bool isFromCustReq,
   ) async {
     isEnquiryLoaderOn();
     try {
@@ -2790,6 +2898,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         enquiryMap["ENQUIRY_DATE"] = now;
         enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
+        enquiryMap["ORDER_STATUS"] = "PENDING";
         enquiryMap["FOLLOWUP_STATUS"] = "NOT_VIEWED";
         enquiryMap["ENQUIRY_ID"] = enquiryId;
         enquiryMap["CUSTOMER_ID"] = customerId;
@@ -3092,7 +3201,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["FOLLOW_UP_DATE_MILLIS"] =
             enquiryFollowUpDate.millisecondsSinceEpoch;
         customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+        customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
         customerMap["NEW_REGISTERED"] = "FALSE";
+        customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
         customerMap["RECENTLY_ADDED"] = "YES";
         print("🟢 [28] REGION => $region ($regionId)");
 
@@ -3165,6 +3276,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           addMap["SECTION"] = enquiryCustomerBuildingSectionCt.text;
           addMap["LOCATION"] = enquiryCustomerLocationCt.text;
           addMap["REGION"] = region;
+          addMap["NEW_REGISTERED"] = "FALSE";
+          addMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
           addMap["REGION_ID"] = regionId;
           addMap["ROUTE_NUMBER"] = route;
           addMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
@@ -3292,7 +3406,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryCustomerCreditLimitCt.text,
           paymentMode,
           paymentTerm,
-          paymentTerm);
+          paymentTerm,'PENDING');
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         if (filterEnquiriesList.isEmpty ||
             filterEnquiriesList.any((enquiry) => enquiry.route == route)) {
@@ -3326,7 +3440,9 @@ class SalesExecutiveProvider with ChangeNotifier {
                 logId != 'ENQUIRY' && fromWhere == "NEW_CONNECTION")) {
           navigatorKey.currentState?.pop();
         }
-        navigatorKey.currentState?.pop();
+        if (!isFromCustReq) {
+          navigatorKey.currentState?.pop();
+        }
       }
     } catch (e) {
       log("Error in addEnquiry: $e");
@@ -3338,6 +3454,42 @@ class SalesExecutiveProvider with ChangeNotifier {
       );
     } finally {
       isEnquiryLoaderOff();
+    }
+  }
+
+  Future<void> cancelEnquiry(String enquiryId) async {
+    isEnquiryLoaderOn();
+    try {
+      await db.collection("ENQUIRIES").doc(enquiryId).update({
+        "ORDER_STATUS": "CANCEL",
+      });
+
+      // Update local list
+      int index =
+          filterEnquiriesList.indexWhere((e) => e.enquiryId == enquiryId);
+      if (index != -1) {
+        filterEnquiriesList[index].orderStatus = "CANCEL";
+        notifyListeners();
+      }
+
+      ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
+        const SnackBar(
+          content: Text("Enquiry cancelled successfully"),
+          backgroundColor: Colors.green,
+        ),
+      );
+      navigatorKey.currentState?.pop(); // Go back from details screen
+    } catch (e) {
+      debugPrint("Error in cancelEnquiry: $e");
+      ScaffoldMessenger.of(navigatorKey.currentContext!).showSnackBar(
+        SnackBar(
+          content: Text("Failed to cancel enquiry: $e"),
+          backgroundColor: Colors.red,
+        ),
+      );
+    } finally {
+      isEnquiryLoaderOff();
+      notifyListeners();
     }
   }
 
@@ -3631,6 +3783,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["ENQUIRY_DATE"] = now;
       customerMap["CUSTOMER_STATUS"] = "ACTIVE";
       customerMap["NEW_REGISTERED"] = "FALSE";
+      customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
       customerMap["CUSTOMER_ID"] = customerId;
       customerMap["ADDED_DATE"] = DateTime.now();
       customerMap["ADDED_BY_ID"] = ""; //its not show in referrals
@@ -4184,7 +4337,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       '',
       enquiryCustomerRemarkCt.text,
       enquiryCustomerBuildingSectionCt.text,
-      enquiryCustomerCreditLimitCt.text, paymentMode, paymentTerm, paymentTerm,
+      enquiryCustomerCreditLimitCt.text, paymentMode, paymentTerm, paymentTerm,'PENDING',
     );
     if (fromWhere == "NEW") {
       if (filterEnquiriesList.isEmpty ||
@@ -4664,6 +4817,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         data["ADDED_DATE"] = FieldValue.serverTimestamp();
         data["ADDED_BY_DATE_MILLIS"] = now.millisecondsSinceEpoch;
         data["NEW_REGISTERED"] = "FALSE";
+        data["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
         data["LAST_SERVICE_DATE"] = DateTime.now();
         data["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
         data["DSR_BOTTLES"] = depositQuantity + facilityQuantity;
@@ -4727,6 +4882,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["ENQUIRY_STATUS"] = "SALE";
     enquiryMap["CUSTOMER_STATUS"] = "ACTIVE";
     enquiryMap["NEW_REGISTERED"] = "FALSE";
+    enquiryMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
+
     enquiryMap["RECENTLY_ADDED"] = "YES";
     enquiryMap["PET_BOTTLE_CUSTOMER"] = isPetBottleCustomer ? "YES" : "NO";
 
@@ -5131,6 +5288,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         Provider.of<SalesManProvider>(context, listen: false);
     // Add manual coupons
     for (var coupon in salesManProvider.getSelectedCouponItems()) {
+      final int qty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
       couponMap[coupon.couponName] = {
         'COUPON_ID': coupon.couponId,
         'PRODUCT_ID': coupon.couponId,
@@ -5142,11 +5300,11 @@ class SalesExecutiveProvider with ChangeNotifier {
         'SYMBOL': coupon.symbol,
         'NUMBER_OF_BOTTLES': coupon.numberOfBottles,
         'OFFER': coupon.couponOfferPrice,
-        'QUANTITY': 1,
+        'QUANTITY': qty,
         'COUPON_VAT_AMOUNT_TOTAL':
             customerData.customerTaxCategory == "INCLUDING"
-                ? coupon.couponPrice * 1
-                : (coupon.couponPrice * 1) * 1.05,
+                ? coupon.couponPrice * qty
+                : (coupon.couponPrice * qty) * 1.05,
       };
     }
 
@@ -5491,10 +5649,12 @@ class SalesExecutiveProvider with ChangeNotifier {
         .collection("SERVICE_AGREEMENTS")
         .doc("Nw$documentId")
         .set(serviceAgreementMap);
-    await db.collection("ENQUIRIES").doc(enquiryId).update({
-      "AGREEMENT_ID": "Nw$documentId",
-      "COUPON_DETAILS": couponDetailsList,
-    });
+    if (enquiryId.isNotEmpty) {
+      await db.collection("ENQUIRIES").doc(enquiryId).update({
+        "AGREEMENT_ID": "Nw$documentId",
+        "COUPON_DETAILS": couponDetailsList,
+      });
+    }
     if (taskId.isNotEmpty) {
       addOtherCallCompletedStatus(taskId);
     }
@@ -5914,7 +6074,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       final response = await http
           .post(
             url,
-            headers: {"Content-Type": "application/json"},
+            headers: {
+              "Content-Type": "application/json",
+              "Accept-Encoding": "gzip"
+            },
             body: jsonEncode(requestBody),
           )
           .timeout(const Duration(seconds: 30));
@@ -7152,6 +7315,61 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   notifyListeners();
   // }
 
+  // void setSelectedBuildingNameOrNumber({required String from}) {
+  //   final nameQuery = enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
+  //   final numberQuery =
+  //       enquiryCustomerBuildingNumberCt.text.trim().toLowerCase();
+
+  //   BuildingModel? matchedBuilding;
+
+  //   if (from == "NAME") {
+  //     // 1️⃣ Try by NAME
+  //     if (nameQuery.isNotEmpty) {
+  //       matchedBuilding = buildingsList.firstWhere(
+  //         (b) => b.buildingName.toLowerCase() == nameQuery,
+  //         orElse: () => null,
+  //       );
+  //     }
+
+  //     // 2️⃣ FALLBACK → use NUMBER
+  //     if (matchedBuilding == null && numberQuery.isNotEmpty) {
+  //       matchedBuilding = buildingsList.firstWhere(
+  //         (b) => b.buildingNumber.toLowerCase() == numberQuery,
+  //         orElse: () => null,
+  //       );
+  //     }
+  //   }
+
+  //   if (from == "NUMBER") {
+  //     // 1️⃣ Try by NUMBER
+  //     if (numberQuery.isNotEmpty) {
+  //       matchedBuilding = buildingsList.firstWhere(
+  //         (b) => b.buildingNumber.toLowerCase() == numberQuery,
+  //         orElse: () => null,
+  //       );
+  //     }
+
+  //     // 2️⃣ FALLBACK → use NAME
+  //     if (matchedBuilding == null && nameQuery.isNotEmpty) {
+  //       matchedBuilding = buildingsList.firstWhere(
+  //         (b) => b.buildingName.toLowerCase() == nameQuery,
+  //         // orElse: () => null,
+  //       );
+  //     }
+  //   }
+
+  //   if (matchedBuilding != null) {
+  //     enquiryCustomerBuildingNameCt.text = matchedBuilding.buildingName;
+  //     enquiryCustomerBuildingNumberCt.text = matchedBuilding.buildingNumber;
+  //     enquiryCustomerLocationCt.text = matchedBuilding.location ?? '';
+  //   } else {
+  //     print("elsecoming not clear.......................");
+  //     // enquiryCustomerLocationCt.clear();
+  //   }
+
+  //   notifyListeners();
+  // }
+
   void setSelectedBuildingNameOrNumber({required String from}) {
     final nameQuery = enquiryCustomerBuildingNameCt.text.trim().toLowerCase();
     final numberQuery =
@@ -7160,37 +7378,27 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildingModel? matchedBuilding;
 
     if (from == "NAME") {
-      // 1️⃣ Try by NAME
       if (nameQuery.isNotEmpty) {
-        matchedBuilding = buildingsList.firstWhere(
+        matchedBuilding = buildingsList.firstWhereOrNull(
           (b) => b.buildingName.toLowerCase() == nameQuery,
-          // orElse: () => null,
         );
       }
-
-      // 2️⃣ FALLBACK → use NUMBER
       if (matchedBuilding == null && numberQuery.isNotEmpty) {
-        matchedBuilding = buildingsList.firstWhere(
+        matchedBuilding = buildingsList.firstWhereOrNull(
           (b) => b.buildingNumber.toLowerCase() == numberQuery,
-          // orElse: () => null,
         );
       }
     }
 
     if (from == "NUMBER") {
-      // 1️⃣ Try by NUMBER
       if (numberQuery.isNotEmpty) {
-        matchedBuilding = buildingsList.firstWhere(
+        matchedBuilding = buildingsList.firstWhereOrNull(
           (b) => b.buildingNumber.toLowerCase() == numberQuery,
-          // orElse: () => null,
         );
       }
-
-      // 2️⃣ FALLBACK → use NAME
       if (matchedBuilding == null && nameQuery.isNotEmpty) {
-        matchedBuilding = buildingsList.firstWhere(
+        matchedBuilding = buildingsList.firstWhereOrNull(
           (b) => b.buildingName.toLowerCase() == nameQuery,
-          // orElse: () => null,
         );
       }
     }
@@ -7201,7 +7409,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryCustomerLocationCt.text = matchedBuilding.location ?? '';
     } else {
       print("elsecoming not clear.......................");
-      // enquiryCustomerLocationCt.clear();
     }
 
     notifyListeners();
@@ -7293,7 +7500,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     // ✅ NEW: Sum selected coupon grid items (couponsDataList)
     double gridCouponTotal = salesmanPro.couponsDataList
         .where((c) => c.isSelected)
-        .fold(0.0, (sum, c) => sum + (c.couponPrice as num).toDouble());
+        .fold(0.0, (sum, c) => sum + ((c.couponPrice as num).toDouble() * c.selectedQuantity));
 
     saleGrandTotalAmount = fiveGallonTotal +
         petBottleTotal +
@@ -7814,6 +8021,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               map["PAYMENT_MODE"] ?? "",
               map["PAYMENT_TERM"] ?? "",
               map["CURRENT_SUPPLIER"] ?? "",
+              map["ORDER_STATUS"] ?? "",
             ));
           } catch (e) {
             log("Error fetching enquiry: $e");
@@ -7968,6 +8176,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     String text;
     switch (statusName) {
       case "Enquiries":
+        text = "SAVED";
+        break;
+      case "Cancelled":
         text = "SAVED";
         break;
       case "Sales":
@@ -8983,6 +9194,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
+            map["ORDER_STATUS"] ?? "",
           ));
         }
         filterCustomersList = List<EnquiryModel>.from(customersList);
@@ -9332,6 +9544,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["PAYMENT_MODE"] ?? "",
             map["PAYMENT_TERM"] ?? "",
             map["CURRENT_SUPPLIER"] ?? "",
+            map["ORDER_STATUS"] ?? "",
           ));
         }
       }

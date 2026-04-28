@@ -51,6 +51,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
       customerId,
       logId;
   bool isFromTask;
+  bool isFromCustReq;
   final GlobalKey<FormState> formKey;
   AddEnquiryShop_Screen(
       {super.key,
@@ -69,7 +70,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
       required this.taskId,
       required this.customerId,
       required this.logId,
-      required this.isFromTask});
+      required this.isFromTask,
+      required this.isFromCustReq,
+      });
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
   @override
@@ -1719,7 +1722,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                     fromWhere,
                                                     customerId,
                                                     logId,
-                                                    isFromTask);
+                                                    isFromTask,
+                                                  isFromCustReq,);
                                                 if(value3.discountedPetBottleList.isNotEmpty) {
                                                   value3
                                                       .addPetBottleDiscountRequest(
@@ -1775,7 +1779,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                       fromWhere,
                                                       customerId,
                                                       logId,
-                                                      isFromTask);
+                                                      isFromTask,
+                                                      isFromCustReq,);
                                                 }
                                               } else {
                                                 showSnackbar(context,

@@ -21,6 +21,7 @@ import '../../../Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScre
 import '../../controller/salesExecutiveProvider.dart';
 import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
+import '../../models/EnquiryModel.dart';
 
 class HomeScreenForSalesExecutive extends StatelessWidget {
   String userId, userName, userPhone, region, regionId, taskId;
@@ -66,17 +67,14 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             child: CustomButton(
                               height: 35,
                               text: 'Enquiries',
-                              text1: saleExProvider.filterEnquiriesList.length
+                              text1: saleExProvider.filterEnquiriesList
+                                  .where((e) => e.orderStatus != "CANCEL")
+                                  .length
                                   .toString(),
-                              fontSize: 12,
-                              radius: 13,
-                              backgroundColor:
-                                  value.currentTabHome == 'Enquiries'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor: value.currentTabHome == 'Enquiries'
-                                  ? whiteFFFF
-                                  : black0000,
+                              fontSize: 11,
+                              radius: 12,
+                              backgroundColor: blue3F9D,
+                              textColor: whiteFFFF,
                               onPressed: () {
                                 if (saleExProvider.isHomeListLoading == true) {
                                   return;
@@ -105,18 +103,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         : Expanded(
                             child: CustomButton(
                               height: 35,
-                              fontSize: 12,
+                              fontSize: 11,
                               text: 'Enquiries',
-                              text1: saleExProvider.filterEnquiriesList.length
+                              text1: saleExProvider.filterEnquiriesList
+                                  .where((e) => e.orderStatus != "CANCEL")
+                                  .length
                                   .toString(),
-                              radius: 13,
-                              backgroundColor:
-                                  value.currentTabHome == 'Enquiries'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor: value.currentTabHome == 'Enquiries'
-                                  ? whiteFFFF
-                                  : black0000,
+                              radius: 12,
+                              backgroundColor: greyF3F3,
+                              textColor: black0000,
                               onPressed: () {
                                 if (saleExProvider.isHomeListLoading == true) {
                                   return;
@@ -142,22 +137,20 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               },
                             ),
                           ),
-                    sizedBoxWT10,
+                    sizedBoxWT5,
                     value.currentTabHome == 'Sales'
                         ? FittedBox(
                             child: CustomButton(
                               text: 'Sales',
-                              fontSize: 12,
+                              fontSize: 11,
                               height: 35,
-                              text1: saleExProvider.filterEnquiriesList.length
+                              text1: saleExProvider.filterEnquiriesList
+                                  .where((e) => e.orderStatus != "CANCEL")
+                                  .length
                                   .toString(),
-                              radius: 13,
-                              backgroundColor: value.currentTabHome == 'Sales'
-                                  ? blue3F9D
-                                  : greyF3F3,
-                              textColor: value.currentTabHome == 'Sales'
-                                  ? whiteFFFF
-                                  : black0000,
+                              radius: 12,
+                              backgroundColor: blue3F9D,
+                              textColor: whiteFFFF,
                               onPressed: () {
                                 if (saleExProvider.isHomeListLoading == true) {
                                   return;
@@ -186,17 +179,15 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         : Expanded(
                             child: CustomButton(
                               text: 'Sales',
-                              fontSize: 12,
+                              fontSize: 11,
                               height: 35,
-                              text1: saleExProvider.filterEnquiriesList.length
+                              text1: saleExProvider.filterEnquiriesList
+                                  .where((e) => e.orderStatus != "CANCEL")
+                                  .length
                                   .toString(),
-                              radius: 13,
-                              backgroundColor: value.currentTabHome == 'Sales'
-                                  ? blue3F9D
-                                  : greyF3F3,
-                              textColor: value.currentTabHome == 'Sales'
-                                  ? whiteFFFF
-                                  : black0000,
+                              radius: 12,
+                              backgroundColor: greyF3F3,
+                              textColor: black0000,
                               onPressed: () {
                                 if (saleExProvider.isHomeListLoading == true) {
                                   return;
@@ -222,51 +213,39 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               },
                             ),
                           ),
-                    sizedBoxWT10,
+                    sizedBoxWT5,
                     value.currentTabHome == 'Follow-Up'
                         ? FittedBox(
                             child: CustomButton(
                               text: 'Follow-Up',
-                              text1:
-                                  (saleExProvider.filterEnquiriesList.length +
-                                          saleExProvider
-                                              .followedUpEnquiriesList.length)
-                                      .toString(),
-                              fontSize: 12,
-                              radius: 13,
+                              text1: (saleExProvider.filterEnquiriesList
+                                          .where(
+                                              (e) => e.orderStatus != "CANCEL")
+                                          .length +
+                                      saleExProvider.followedUpEnquiriesList
+                                          .where(
+                                              (e) => e.orderStatus != "CANCEL")
+                                          .length)
+                                  .toString(),
+                              fontSize: 11,
+                              radius: 12,
                               height: 35,
-                              backgroundColor:
-                                  value.currentTabHome == 'Follow-Up'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor: value.currentTabHome == 'Follow-Up'
-                                  ? whiteFFFF
-                                  : black0000,
+                              backgroundColor: blue3F9D,
+                              textColor: whiteFFFF,
                               onPressed: () {
                                 value.updateTabHome('Follow-Up');
-                                print("clicked follow up1111");
-                                saleExProvider.enquiryStatusCount = 0;
-                                saleExProvider.enquiriesList.clear();
-                                saleExProvider.filterEnquiriesList.clear();
-                                print(saleExProvider.filterEnquiriesList.length
-                                        .toString() +
-                                    "asdasd");
                                 if (saleExProvider.isHomeListLoading == true) {
                                   return;
                                 }
                                 saleExProvider.clearCalenderController();
-
+                                saleExProvider.enquiryStatusCount = 0;
+                                saleExProvider.enquiriesList.clear();
+                                saleExProvider.filterEnquiriesList.clear();
                                 DateTime now = DateTime.now();
-                                final todayStart = DateTime(now.year, now.month,
-                                    now.day); // Today at 12:00 AM
-                                final todayEnd = DateTime(
-                                    now.year,
-                                    now.month,
-                                    now.day,
-                                    23,
-                                    59,
-                                    59,
-                                    999); // Current day end
+                                final todayStart =
+                                    DateTime(now.year, now.month, now.day);
+                                final todayEnd = DateTime(now.year, now.month,
+                                    now.day, 23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(now);
                                 saleExProvider.setHomeToDate(now);
                                 if (!saleExProvider.isHomeListLoading) {
@@ -284,49 +263,38 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         : Expanded(
                             child: CustomButton(
                               text: 'Follow-Up',
-                              text1: saleExProvider.filterEnquiriesList.length
+                              text1: (saleExProvider.filterEnquiriesList
+                                          .where(
+                                              (e) => e.orderStatus != "CANCEL")
+                                          .length +
+                                      saleExProvider.followedUpEnquiriesList
+                                          .where(
+                                              (e) => e.orderStatus != "CANCEL")
+                                          .length)
                                   .toString(),
-                              radius: 13,
-                              fontSize: 12,
+                              radius: 12,
+                              fontSize: 11,
                               height: 35,
-                              backgroundColor:
-                                  value.currentTabHome == 'Follow-Up'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor: value.currentTabHome == 'Follow-Up'
-                                  ? whiteFFFF
-                                  : black0000,
+                              backgroundColor: greyF3F3,
+                              textColor: black0000,
                               onPressed: () {
-                                print("clicked follow up222222");
-                                saleExProvider.enquiryStatusCount = 0;
-                                saleExProvider.enquiriesList.clear();
-                                saleExProvider.filterEnquiriesList.clear();
-                                print(saleExProvider.filterEnquiriesList.length
-                                        .toString() +
-                                    "asdasd");
                                 if (saleExProvider.isHomeListLoading == true) {
                                   return;
                                 }
                                 saleExProvider.clearCalenderController();
                                 saleExProvider.setFollowupNotRequired(false);
                                 value.updateTabHome('Follow-Up');
+                                saleExProvider.enquiryStatusCount = 0;
+                                saleExProvider.enquiriesList.clear();
+                                saleExProvider.filterEnquiriesList.clear();
                                 DateTime now = DateTime.now();
-                                final todayStart = DateTime(now.year, now.month,
-                                    now.day); // Today at 12:00 AM
-                                final todayEnd = DateTime(
-                                    now.year,
-                                    now.month,
-                                    now.day,
-                                    23,
-                                    59,
-                                    59,
-                                    999); // Current day end
+                                final todayStart =
+                                    DateTime(now.year, now.month, now.day);
+                                final todayEnd = DateTime(now.year, now.month,
+                                    now.day, 23, 59, 59, 999);
                                 saleExProvider.setHomeFromDate(now);
                                 saleExProvider.setHomeToDate(now);
                                 if (!saleExProvider.isHomeListLoading) {
-                                  print(todayStart);
-                                  print(todayEnd);
-                                  print("todayEnd11111111");
                                   saleExProvider.fetchEnquiries(
                                       userId,
                                       "FOLLOW_UP",
@@ -334,6 +302,82 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                       saleExProvider.homeSelectedRoute,
                                       todayStart,
                                       todayEnd);
+                                }
+                              },
+                            ),
+                          ),
+                    sizedBoxWT5,
+                    value.currentTabHome == 'Cancelled'
+                        ? FittedBox(
+                            child: CustomButton(
+                              height: 35,
+                              text: 'Cancelled',
+                              text1: saleExProvider.filterEnquiriesList
+                                  .where((e) => e.orderStatus == "CANCEL")
+                                  .length
+                                  .toString(),
+                              fontSize: 11,
+                              radius: 12,
+                              backgroundColor: blue3F9D,
+                              textColor: whiteFFFF,
+                              onPressed: () {
+                                if (saleExProvider.isHomeListLoading == true) {
+                                  return;
+                                }
+                                saleExProvider.clearCalenderController();
+                                value.updateTabHome('Cancelled');
+                                DateTime day = DateTime.now();
+                                DateTime firstDate =
+                                    DateTime(day.year, day.month, day.day);
+                                final tomorrowEnd = DateTime(day.year,
+                                    day.month, day.day, 23, 59, 59, 999);
+                                saleExProvider.setHomeFromDate(day);
+                                saleExProvider.setHomeToDate(day);
+                                if (!saleExProvider.isHomeListLoading) {
+                                  saleExProvider.fetchEnquiries(
+                                      userId,
+                                      "SAVED",
+                                      regionId,
+                                      saleExProvider.homeSelectedRoute,
+                                      firstDate,
+                                      tomorrowEnd);
+                                }
+                              },
+                            ),
+                          )
+                        : Expanded(
+                            child: CustomButton(
+                              height: 35,
+                              fontSize: 11,
+                              text: 'Cancelled',
+                              text1: saleExProvider.filterEnquiriesList
+                                  .where((e) => e.orderStatus == "CANCEL")
+                                  .length
+                                  .toString(),
+                              radius: 12,
+                              backgroundColor: greyF3F3,
+                              textColor: black0000,
+                              onPressed: () {
+                                if (saleExProvider.isHomeListLoading == true) {
+                                  return;
+                                }
+                                saleExProvider.clearCalenderController();
+                                value.updateTabHome('Cancelled');
+                                DateTime day = DateTime.now();
+                                DateTime firstDate =
+                                    DateTime(day.year, day.month, day.day);
+                                final tomorrowEnd = DateTime(day.year,
+                                    day.month, day.day, 23, 59, 59, 999);
+                                saleExProvider.setHomeFromDate(day);
+                                saleExProvider.setHomeToDate(day);
+                                if (!saleExProvider.isHomeListLoading) {
+                                  saleExProvider.fetchEnquiries(
+                                      userId,
+                                      "SAVED",
+                                      regionId,
+                                      saleExProvider.homeSelectedRoute,
+                                      firstDate,
+                                      tomorrowEnd);
                                 }
                               },
                             ),
@@ -809,6 +853,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       userPhone: userPhone,
                       region: region,
                       regionId: regionId,
+                      isCancelled: value.currentTabHome == 'Cancelled',
                     );
 
               // value.currentTabHome == 'Enquiries'
@@ -867,6 +912,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               customerId: '',
                               logId: '',
                               callType: '',
+                              isFromCustReq: false,
                             ),
                             context);
                       } catch (e) {
@@ -926,10 +972,10 @@ class CustomButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         height: height ?? 30,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(10),
           color: backgroundColor,
         ),
         child: Consumer<MainProvider>(builder: (context1, val, child) {

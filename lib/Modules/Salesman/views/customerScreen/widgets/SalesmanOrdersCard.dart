@@ -94,6 +94,23 @@ class SalesmanOrderCard extends StatelessWidget {
                                      ),
                  ],
                ):SizedBox(),
+               customerData.orderStatus == "CANCEL"
+                   ? const Row(
+                       children: [
+                         Icon(
+                           Icons.cancel,
+                           size: 15,
+                           color: Colors.red,
+                         ),
+                         SizedBox(width: 4),
+                         Text("CANCELLED",
+                             style: TextStyle(
+                                 color: Colors.red,
+                                 fontSize: 10,
+                                 fontWeight: FontWeight.bold)),
+                       ],
+                     )
+                   : const SizedBox(),
               // const SizedBox(width: 8),
               // Visibility(
               //   visible:

@@ -351,6 +351,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final serviceRequest = ServiceRequestSalesMan(
         serviceRequestId: key,
         customerId: customerId,
+        customerCode: customerData['CUSTOMER_CODE'] ?? '',
         requestStatus: "PENDING",
         createdDate: Timestamp.now(),
         pickedupDate: Timestamp.now(),
@@ -395,12 +396,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         postponedReason: customerData['POSTPONED_REASON'] ?? "",
         statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',
+        customerMessage: '',
+        acknowledgmentStatus: 'PENDING',
       );
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        backgroundColor: Colors.green,
-        content: Text("Service request submitted successfully!"),
-        duration: Duration(seconds: 3),
-      ));
 
       print("sadkjanskdjnaklsd");
 
@@ -570,6 +568,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final serviceRequest = ServiceRequestSalesMan(
         serviceRequestId: key,
         customerId: customerId,
+        customerCode: customerData['CUSTOMER_CODE'] ?? '',
         requestStatus: "PENDING",
         createdDate: Timestamp.now(),
         pickedupDate: Timestamp.now(),
@@ -614,12 +613,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
         postponedReason: customerData['POSTPONED_REASON'] ?? "",
         statusDate: Timestamp.now(),
         trn: customerData['TRN_NUMBER'] ?? '',
+        customerMessage: '',
+        acknowledgmentStatus: 'PENDING',
       );
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        backgroundColor: Colors.green,
-        content: Text("Service request submitted successfully!"),
-        duration: Duration(seconds: 3),
-      ));
 
       print("sadkjanskdjnaklsd");
 
@@ -646,6 +642,78 @@ class Servicerequestcontrollers extends ChangeNotifier {
       setServiceRequestLoad(false);
       setSubmittingRequest(false);
       // Navigator.pop(context);
+    }
+  }
+
+
+  Future<void> updateAcknowledgmentStatus(
+      String requestId, String status, BuildContext context) async {
+    try {
+      await db.collection("SERVICE_REQUEST").doc(requestId).update({
+        "ACKNOWLEDGMENT_STATUS": status,
+      });
+
+      // Update local list
+      int index = _pendingserviceRequests
+          .indexWhere((req) => req.serviceRequestId == requestId);
+      if (index != -1) {
+        final existing = _pendingserviceRequests[index];
+        _pendingserviceRequests[index] = ServiceRequestSalesMan(
+          serviceRequestId: existing.serviceRequestId,
+          customerId: existing.customerId,
+          customerCode: existing.customerCode,
+          requestStatus: existing.requestStatus,
+          createdDate: existing.createdDate,
+          pickedupDate: existing.pickedupDate,
+          serviceDate: existing.serviceDate,
+          returnDate: existing.returnDate,
+          inProgressDate: existing.inProgressDate,
+          completedDate: existing.completedDate,
+          approvalAwaitDate: existing.approvalAwaitDate,
+          postponedDate: existing.postponedDate,
+          serviceDateTime: existing.serviceDateTime,
+          servicePendingDate: existing.servicePendingDate,
+          createdDateMillis: existing.createdDateMillis,
+          complaintTitle: existing.complaintTitle,
+          complaintDetails: existing.complaintDetails,
+          servicePhoto: existing.servicePhoto,
+          customerName: existing.customerName,
+          customerPhone: existing.customerPhone,
+          customerType: existing.customerType,
+          buildingname: existing.buildingname,
+          buildingno: existing.buildingno,
+          routeno: existing.routeno,
+          floorno: existing.floorno,
+          addedByName: existing.addedByName,
+          roomNo: existing.roomNo,
+          whatsappnum: existing.whatsappnum,
+          email: existing.email,
+          location: existing.location,
+          street: existing.street,
+          mainroad: existing.mainroad,
+          salesmanName: existing.salesmanName,
+          salesexeutiveName: existing.salesexeutiveName,
+          region: existing.region,
+          customerPrice: existing.customerPrice,
+          deliveryDay: existing.deliveryDay,
+          serialNumber: existing.serialNumber,
+          charges: existing.charges,
+          products: existing.products,
+          customerPhoneNumbers: existing.customerPhoneNumbers,
+          serviceProductImage: existing.serviceProductImage,
+          postponedReason: existing.postponedReason,
+          statusDate: existing.statusDate,
+          trn: existing.trn,
+          finishServiceBy: existing.finishServiceBy,
+          spareStatus: existing.spareStatus,
+          customerMessage: existing.customerMessage,
+          acknowledgmentStatus: status,
+        );
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error updating acknowledgment status: $e");
     }
   }
 

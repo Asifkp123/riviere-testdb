@@ -2520,8 +2520,7 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
   void _filterOptions() {
     if (!mounted) return;
 
-    final provider =
-    context.read<CustomerCareWebMainProvider>();
+    final provider = context.read<CustomerCareWebMainProvider>();
 
     setState(() {
       if (_controller.text.isEmpty) {
@@ -2530,7 +2529,7 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
         _selectedIndex = 0;
 
         // ✅ CLEAR PROVIDER DATA HERE
-        provider.buildingDataClear();
+        // provider.buildingDataClear();
       } else {
         _filteredOptions = widget.options
             .where((option) =>
@@ -2665,7 +2664,6 @@ class _KeyboardAutocompleteTextFieldNewForBuildingLocationState
                             if (mounted) {
                               setState(() {
                                 _controller.clear();
-                                v.buildingDataClear();
                                 _filteredOptions = List.from(widget.options);
                                 _isDropdownOpen = false;
                                 _selectedIndex = 0;

@@ -2623,21 +2623,6 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 SalesByCreditCutomersForCashier(
                                                     fromWhere: 'CASHIER'),
                                                 context);
-                                          } else if (index == 7) {
-                                            print("DKEMKLMLRF");
-                                            await Future.wait([
-                                              cashierPro
-                                                  .fetchCustomersByPaymentType(
-                                                      cashierPro.searchStaffId,
-                                                      'LOST'),
-                                              Future.delayed(const Duration(
-                                                  milliseconds: 500)),
-                                            ]);
-                                            Navigator.pop(context);
-                                            callNext(
-                                                BottleLossForCashier(
-                                                    fromWhere: 'CASHIER'),
-                                                context);
                                           } else if (index == 6) {
                                             print("DEMKFLMRFLRF");
                                             DateTime selectedDate = cashierPro
@@ -2655,10 +2640,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             await Future.wait([
                                               cashierPro
                                                   .fetchCouponReportsByRoute(
-                                                      widget.routeNumber,
-                                                      startOfDay,
-                                                      endOfDay,
-                                                      cashierPro.searchStaffId),
+                                                  widget.routeNumber,
+                                                  startOfDay,
+                                                  endOfDay,
+                                                  cashierPro.searchStaffId),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
                                             ]);
@@ -2668,6 +2653,21 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 CouponSaleForCashier(
                                                   fromWhere: 'CASHIER',
                                                 ),
+                                                context);
+                                          } else if (index == 7) {
+                                            print("DKEMKLMLRF");
+                                            await Future.wait([
+                                              cashierPro
+                                                  .fetchCustomersByPaymentType(
+                                                      cashierPro.searchStaffId,
+                                                      'LOST'),
+                                              Future.delayed(const Duration(
+                                                  milliseconds: 500)),
+                                            ]);
+                                            Navigator.pop(context);
+                                            callNext(
+                                                BottleLossForCashier(
+                                                    fromWhere: 'CASHIER'),
                                                 context);
                                           } else if (index == 8) {
                                             print("FLKMKLREMLF ");
@@ -4480,15 +4480,25 @@ Widget _buildItemsTable(
     List<dynamic> paymentList = billData['PAYMENT_TYPE'] ?? [];
     print('   Payment List: $paymentList');
 
+    // if (paymentList.isEmpty) {
+    //   // RETURN bills have empty PAYMENT_TYPE — treat as CASH so delivered bottles still appear
+    //   List<dynamic> agreementsCheck = billData['AGREEMENTS'] ?? [];
+    //   if (agreementsCheck.contains('RETURN')) {
+    //     print('   ℹ️ RETURN bill with empty PAYMENT_TYPE — defaulting to CASH');
+    //     paymentList = ['CASH'];
+    //   } else {
+    //     print('   ⚠️ Skipping - No payment type (FOC/M_FOC already captured above)');
+    //     return;
+    //   }
+    // }
     if (paymentList.isEmpty) {
-      // RETURN bills have empty PAYMENT_TYPE — treat as CASH so delivered bottles still appear
       List<dynamic> agreementsCheck = billData['AGREEMENTS'] ?? [];
       if (agreementsCheck.contains('RETURN')) {
-        print('   ℹ️ RETURN bill with empty PAYMENT_TYPE — defaulting to CASH');
+        print(' ℹ️ RETURN bill with empty PAYMENT_TYPE — defaulting to CASH');
         paymentList = ['CASH'];
       } else {
-        print('   ⚠️ Skipping - No payment type (FOC/M_FOC already captured above)');
-        return;
+        print(' ℹ️ Empty PAYMENT_TYPE — defaulting to CASH for facility/watchman');
+        paymentList = ['CASH'];
       }
     }
 
@@ -5138,7 +5148,14 @@ Widget _buildItemsTable(
     );
   }
 
-  final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
+  // final List<Map<String, dynamic>> itemDetails = groupedData.values.toList();
+  final List<Map<String, dynamic>> itemDetails = groupedData.values
+      .where((item) {
+    final name = item['item'].toString().toUpperCase();
+    if (name.contains('FIVE_GALLON_BOTTLE') && name.contains('FACILITY') && !name.contains('LOST')) return false;
+    return true;
+  })
+      .toList();
 
   int _getCategoryOrder(String itemName) {
     String upperItem = itemName.toUpperCase().replaceAll(' ', '_');

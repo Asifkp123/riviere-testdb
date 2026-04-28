@@ -67,7 +67,8 @@ class TicketModelSm {
   String? assignedRegion;
   String? assignedRegionId;
   String? fromCustomer;
-
+  final String customerMessage;
+  final String acknowledgmentStatus;
 
   TicketModelSm({
     required this.docId,
@@ -94,6 +95,7 @@ class TicketModelSm {
     required this.buildingNumber,
     required this.complaintBrief,
     required this.enquiryId,
+    required this.customerMessage,
 
 
     this.addedBy,
@@ -136,7 +138,7 @@ class TicketModelSm {
     this.assignedRegionId,
     this.orderedProducts,
     this.fromCustomer,
-
+    required this.acknowledgmentStatus,
 
   });
 
@@ -165,6 +167,7 @@ class TicketModelSm {
       customerPrice: (map['DSR_BOTTLES'] ??0).toDouble(),
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
       complaintBrief: map['COMPLAINT_BRIEF'] ?? '', enquiryId:map['ENQUIRY_ID'] ?? '',
+      customerMessage: map['CUSTOMER_MESSAGE'] ?? '',
 
 
       addedBy: map['ADDED_BY'] is List
@@ -235,6 +238,7 @@ class TicketModelSm {
         };
       }).toList(),
         fromCustomer : map['FROM_CUSTOMER'] ??'',
+        acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
     );
 
   }
@@ -260,6 +264,7 @@ class TicketModelSm {
       'SUB_ISSUE': subIssue,
       'SUB_DETAILS_ISSUE': subDetailsIssue,
       'ENQUIRY_ID': enquiryId,
+      'CUSTOMER_MESSAGE': customerMessage,
 
       'ADDED_BY': addedBy,
       'ADDED_BY_ID': addedById,
@@ -297,6 +302,7 @@ class TicketModelSm {
       'SHIFTED_BUILDING_ID': shiftedBuildingId,
       'ASSIGNED_REGION': assignedRegion,
       'ASSIGNED_REGION_ID': assignedRegionId,
+      'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)

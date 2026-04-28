@@ -55,6 +55,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
       logId,
       customerId;
   bool isFromTask;
+  bool isFromCustReq;
 
   final GlobalKey<FormState> formKey;
   AddEnquiryWatchman_Screen({
@@ -75,6 +76,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
     required this.customerId,
     required this.isFromTask,
     required this.logId,
+    required this.isFromCustReq,
   });
   final GlobalKey<FormState> formKeyBottomSheet = GlobalKey<FormState>();
 
@@ -1607,6 +1609,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                   customerId,
                                                   logId,
                                                   isFromTask,
+                                                  isFromCustReq,
                                                 );
                                                 if(value3.discountedPetBottleList.isNotEmpty) {
                                                   value3
@@ -1665,6 +1668,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                                     customerId,
                                                     logId,
                                                     isFromTask,
+                                                    isFromCustReq,
                                                   );
                                                 }
                                               } else {

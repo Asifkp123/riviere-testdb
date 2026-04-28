@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveProvider.dart';
+import 'package:riviere/Modules/Sales%20Executive/models/EnquiryModel.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/SalesmanOrdersCard.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -17,7 +18,8 @@ import '../../../../Sales Executive/views/homeScreen/widgets/enquiryCustomerDeta
 import '../../../widgets/CustomerDetailCardForEnquiries.dart';
 
 class SalesmanEnquiriesList extends StatelessWidget {
-  final String userId, userName, userPhone, region, regionId,fromLogin;
+  final String userId, userName, userPhone, region, regionId, fromLogin;
+  final bool isCancelled;
 
   const SalesmanEnquiriesList({
     super.key,
@@ -27,6 +29,7 @@ class SalesmanEnquiriesList extends StatelessWidget {
     required this.region,
     required this.regionId,
     required this.fromLogin,
+    this.isCancelled = false,
   });
 
   @override
@@ -140,7 +143,14 @@ class SalesmanEnquiriesList extends StatelessWidget {
                     return Center(child: Image.asset('assets/loading.gif', scale: 4.5));
                   }
 
-                  if (salesExPro.filterEnquiriesList.isEmpty) {
+                  // Filter enquiries based on isCancelled flag
+                  final List<EnquiryModel> filteredList = salesExPro.filterEnquiriesList
+                      .where((e) => isCancelled
+                          ? e.orderStatus == "CANCEL"
+                          : e.orderStatus != "CANCEL")
+                      .toList();
+
+                  if (filteredList.isEmpty) {
                     return SizedBox(
                       height: height / 2,
                       child: Column(
@@ -172,9 +182,9 @@ class SalesmanEnquiriesList extends StatelessWidget {
                       mainAxisSpacing: 16,
                       childAspectRatio: 3.5,
                     ),
-                    itemCount: salesExPro.filterEnquiriesList.length,
+                    itemCount: filteredList.length,
                     itemBuilder: (context89, index) {
-                      var item = salesExPro.filterEnquiriesList[index];
+                      var item = filteredList[index];
                       return _buildEnquiryCard(context, item, salesExPro, mainPro);
                     },
                   )
@@ -182,9 +192,9 @@ class SalesmanEnquiriesList extends StatelessWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     separatorBuilder: (_, __) => const SizedBox(height: 14),
-                    itemCount: salesExPro.filterEnquiriesList.length,
+                    itemCount: filteredList.length,
                     itemBuilder: (context89, index) {
-                      var item = salesExPro.filterEnquiriesList[index];
+                      var item = filteredList[index];
                       return _buildEnquiryCard(context, item, salesExPro, mainPro);
                     },
                   );

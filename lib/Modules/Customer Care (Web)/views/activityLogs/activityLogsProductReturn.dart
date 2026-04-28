@@ -26,7 +26,6 @@ class ActivityLogsProductReturn extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Consumer<ActivityLogsProvider>(
@@ -65,7 +64,9 @@ class ActivityLogsProductReturn extends StatelessWidget {
                 fit: FlexFit.tight,
                 child: Container(
                   height: height / 1.2,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: Colors.white),
                   child: Column(
                     children: [
                       Flexible(
@@ -78,27 +79,46 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Container(
-                                    decoration: BoxDecoration(color: tableblue, borderRadius: BorderRadius.circular(8)),
+                                    decoration: BoxDecoration(
+                                        color: tableblue,
+                                        borderRadius: BorderRadius.circular(8)),
                                     height: 54,
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         SizedBox(
                                           width: width / 19,
-                                          child: Text("  SL.No", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("  SL.No",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
 
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text("Agent Name", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Agent Name",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 6,
-                                          child: Text("Product", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Product",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Quantity", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Quantity",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         // SizedBox(
                                         //   width: width / 10,
@@ -110,28 +130,52 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                         // ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Date",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Time", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Time",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
 
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Assigned To", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Assigned To",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 10,
-                                          child: Text("Return Date", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Return Date",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text("Customer Message", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Customer Message",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                         SizedBox(
                                           width: width / 9,
-                                          child: Text("Status", style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 120)),
+                                          child: Text("Status",
+                                              style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: width / 120)),
                                         ),
                                       ],
                                     ),
@@ -142,35 +186,41 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                       scrollDirection: Axis.vertical,
                                       child: Consumer<ActivityLogsProvider>(
                                         builder: (context, tValue, _) {
-
-                                          if (tValue.isLoadingFetchactivityLogs) {
+                                          if (tValue
+                                              .isLoadingFetchactivityLogs) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
                                               alignment: Alignment.center,
                                               child: const Column(
-                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
                                                 children: [
                                                   Center(
-                                                    child: CircularProgressIndicator(color: Colors.blue,),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                      color: Colors.blue,
+                                                    ),
                                                   ),
                                                 ],
                                               ),
                                             );
-                                          }
-                                          else if (tValue.activityLogsList.isEmpty) {
+                                          } else if (tValue
+                                              .activityLogsList.isEmpty) {
                                             return Container(
                                               height: height / 2,
                                               width: width,
                                               alignment: Alignment.center,
                                               child: Column(
-                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
                                                 children: [
                                                   Text(
                                                     "No records found",
                                                     style: GoogleFonts.poppins(
                                                       color: Colors.black54,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: width / 80,
                                                     ),
                                                   ),
@@ -180,10 +230,12 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                           } else {
                                             return Table(
                                               columnWidths: {
-                                                0: FixedColumnWidth(width / 19), // SL.No
+                                                0: FixedColumnWidth(
+                                                    width / 19), // SL.No
                                                 // 1: FixedColumnWidth(width / 8), // Region
                                                 // 2: FixedColumnWidth(width / 9), // Route
-                                                1: FixedColumnWidth(width / 9), // Agent Name
+                                                1: FixedColumnWidth(
+                                                    width / 9), // Agent Name
                                                 // 4: FixedColumnWidth(width / 7), // Customer type
                                                 // 5: FixedColumnWidth(width / 10), // Customer Name
                                                 // 6: FixedColumnWidth(width / 9), // Customer ID
@@ -192,8 +244,10 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                 // 9: FixedColumnWidth(width / 9), // Building Name
                                                 // 10: FixedColumnWidth(width / 8), // Floor Number
                                                 // 11: FixedColumnWidth(width / 9), // Room Number
-                                                2: FixedColumnWidth(width / 6), // Product
-                                                3: FixedColumnWidth(width / 10), // Quantity
+                                                2: FixedColumnWidth(
+                                                    width / 6), // Product
+                                                3: FixedColumnWidth(
+                                                    width / 10), // Quantity
                                                 // Dynamic widths for Accessories products
                                                 // for (int i = 0; i < tValue.accessoriesListNew.length; i++)
                                                 //   14 + i: FixedColumnWidth(screenWidth / 9),
@@ -207,12 +261,18 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                 // Static widths for remaining columns
                                                 // 4 : FixedColumnWidth(width / 10), // Payment Type
                                                 // 5 : FixedColumnWidth(width / 10), // Urgent Order
-                                                4 : FixedColumnWidth(width / 10), // Date Of Order
-                                                5 : FixedColumnWidth(width / 10), // Time Of Order
-                                                6 : FixedColumnWidth(width / 10), // Assigned To
-                                                7 : FixedColumnWidth(width / 10), // Date Of Delivery
-                                                8 : FixedColumnWidth(width / 9), // Customer Message
-                                                9 : FixedColumnWidth(width / 9), // Delivery Status
+                                                4: FixedColumnWidth(width /
+                                                    10), // Date Of Order
+                                                5: FixedColumnWidth(width /
+                                                    10), // Time Of Order
+                                                6: FixedColumnWidth(
+                                                    width / 10), // Assigned To
+                                                7: FixedColumnWidth(width /
+                                                    10), // Date Of Delivery
+                                                8: FixedColumnWidth(width /
+                                                    9), // Customer Message
+                                                9: FixedColumnWidth(width /
+                                                    9), // Delivery Status
                                                 // 14 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Payment Type
                                                 // 15 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Urgent Order
                                                 // 16 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Date Of Order
@@ -222,9 +282,14 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                 // 20 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 10), // Customer Message
                                                 // 21 + tValue.accessoriesListNew.length + tValue.petBottlesListNew.length + tValue.fiveGallonListNew.length: FixedColumnWidth(width / 9), // Delivery Status
                                               },
-                                              children: List.generate(tValue.activityLogsList.length, (index) {
-                                                var activity = tValue.activityLogsList[index];
-                                                Color colorRow = index.isEven ? Colors.white : whiteF4F4;
+                                              children: List.generate(
+                                                  tValue.activityLogsList
+                                                      .length, (index) {
+                                                var activity = tValue
+                                                    .activityLogsList[index];
+                                                Color colorRow = index.isEven
+                                                    ? Colors.white
+                                                    : whiteF4F4;
                                                 // Collect all products with non-zero quantities
                                                 // List<Map<String, dynamic>> productsList = [];
                                                 //
@@ -284,38 +349,67 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                 //     });
                                                 //   }
                                                 // }
-                                                List<Map<String, String>> returnedProductsList = [];
-                                                var productReturnData = activity.productReturnData;
+                                                List<Map<String, String>>
+                                                    returnedProductsList = [];
+                                                var productReturnData =
+                                                    activity.productReturnData;
 
                                                 if (productReturnData != null) {
                                                   // Add 5 Gallon Bottle return
-                                                  final fiveGallonReturn = productReturnData['fiveGallonBottle']?['return'];
-                                                  if (fiveGallonReturn != null && fiveGallonReturn > 0) {
+                                                  final fiveGallonReturn =
+                                                      productReturnData[
+                                                              'fiveGallonBottle']
+                                                          ?['return'];
+                                                  if (fiveGallonReturn !=
+                                                          null &&
+                                                      fiveGallonReturn > 0) {
                                                     returnedProductsList.add({
                                                       'name': '5 Gallon Bottle',
-                                                      'quantity': fiveGallonReturn.toString(),
+                                                      'quantity':
+                                                          fiveGallonReturn
+                                                              .toString(),
                                                     });
                                                   }
 
                                                   // Add other returned products
-                                                  final productsMap = productReturnData['products'] as Map<String, dynamic>? ?? {};
-                                                  productsMap.forEach((productName, productData) {
-                                                    final quantity = productData['return'];
-                                                    if (quantity != null && quantity > 0) {
+                                                  final productsMap =
+                                                      productReturnData[
+                                                                  'products']
+                                                              as Map<String,
+                                                                  dynamic>? ??
+                                                          {};
+                                                  productsMap.forEach(
+                                                      (productName,
+                                                          productData) {
+                                                    final quantity =
+                                                        productData['return'];
+                                                    if (quantity != null &&
+                                                        quantity > 0) {
                                                       returnedProductsList.add({
                                                         'name': productName,
-                                                        'quantity': quantity.toString(),
+                                                        'quantity':
+                                                            quantity.toString(),
                                                       });
                                                     }
                                                   });
                                                 }
                                                 return TableRow(
-                                                  decoration: BoxDecoration(color: colorRow),
+                                                  decoration: BoxDecoration(
+                                                      color: colorRow),
                                                   children: [
-                                                    tableCellText(('       ${activity.sl}').toString(), width, height, customHeight: height / 15),
+                                                    tableCellText(
+                                                        ('       ${activity.sl}')
+                                                            .toString(),
+                                                        width,
+                                                        height,
+                                                        customHeight:
+                                                            height / 15),
                                                     // tableCellText(activity.customerRegion, width, height),
                                                     // tableCellText(activity.customerRoute, width, height),
-                                                    tableCellText(activity.agentName, width, height),
+                                                    tableCellText(
+                                                        activity.agentName,
+                                                        width,
+                                                        height),
                                                     // tableCellText(activity.customerCategory, width, height),
                                                     // tableCellText(activity.customerName, width, height),
                                                     // tableCellText(activity.customerId, width, height),
@@ -327,78 +421,129 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     /// Products Column
                                                     TableCell(
                                                       child: Container(
-                                                        height: height/15,
-                                                        alignment: Alignment.center,
+                                                        height: height / 15,
+                                                        alignment:
+                                                            Alignment.center,
                                                         child: Container(
                                                           width: width / 6,
-
-                                                          alignment: Alignment.centerLeft,
-                                                          height: returnedProductsList.isNotEmpty ? null : height,
-                                                          padding: EdgeInsets.symmetric( vertical: 4),
-                                                          child: returnedProductsList.isNotEmpty
-                                                              ? Column(
-                                                            mainAxisAlignment: MainAxisAlignment.center,
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            children: returnedProductsList.map((product) {
-                                                              return Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  product['name']!,
-                                                                  style: GoogleFonts.poppins(
-                                                                    color: Colors.black,
-                                                                    fontWeight: FontWeight.w500,
-                                                                    fontSize: width / 135,
-                                                                  ),
-                                                                  overflow: TextOverflow.ellipsis,
-                                                                ),
-                                                              );
-                                                            }).toList(),
-                                                          )
-                                                              : Text(
-                                                            "No Products",
-                                                            style: GoogleFonts.poppins(
-                                                              color: Colors.grey,
-                                                              fontWeight: FontWeight.w500,
-                                                              fontSize: width / 135,
-                                                            ),
-                                                          ),
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          height:
+                                                              returnedProductsList
+                                                                      .isNotEmpty
+                                                                  ? null
+                                                                  : height,
+                                                          padding: EdgeInsets
+                                                              .symmetric(
+                                                                  vertical: 4),
+                                                          child:
+                                                              returnedProductsList
+                                                                      .isNotEmpty
+                                                                  ? Column(
+                                                                      mainAxisAlignment:
+                                                                          MainAxisAlignment
+                                                                              .center,
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      children:
+                                                                          returnedProductsList
+                                                                              .map((product) {
+                                                                        return Padding(
+                                                                          padding:
+                                                                              EdgeInsets.symmetric(vertical: 2),
+                                                                          child:
+                                                                              Text(
+                                                                            product['name']!,
+                                                                            style:
+                                                                                GoogleFonts.poppins(
+                                                                              color: Colors.black,
+                                                                              fontWeight: FontWeight.w500,
+                                                                              fontSize: width / 135,
+                                                                            ),
+                                                                            overflow:
+                                                                                TextOverflow.ellipsis,
+                                                                          ),
+                                                                        );
+                                                                      }).toList(),
+                                                                    )
+                                                                  : Text(
+                                                                      "No Products",
+                                                                      style: GoogleFonts
+                                                                          .poppins(
+                                                                        color: Colors
+                                                                            .grey,
+                                                                        fontWeight:
+                                                                            FontWeight.w500,
+                                                                        fontSize:
+                                                                            width /
+                                                                                135,
+                                                                      ),
+                                                                    ),
                                                         ),
                                                       ),
                                                     ),
+
                                                     /// Quantity Column
                                                     TableCell(
                                                       child: Container(
-                                                        height: height/15,
-                                                        alignment: Alignment.center,
+                                                        height: height / 15,
+                                                        alignment:
+                                                            Alignment.center,
                                                         child: Container(
-
                                                           width: width / 10,
-                                                          alignment: Alignment.centerLeft,
-                                                          height: returnedProductsList.isNotEmpty ? null : height,
-                                                          padding: EdgeInsets.symmetric(vertical: 4),
-                                                          child: returnedProductsList.isNotEmpty
-                                                              ? Column(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
-                                                            mainAxisAlignment: MainAxisAlignment.center,
-                                                            children: returnedProductsList.map((product) {
-                                                              return Padding(
-                                                                padding: EdgeInsets.symmetric(vertical: 2),
-                                                                child: Text(
-                                                                  product['quantity']!,
-                                                                  style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
-                                                                  textAlign: TextAlign.center,
-                                                                ),
-                                                              );
-                                                            }).toList(),
-                                                          )
-                                                              : Text(
-                                                            "—",
-                                                            style: GoogleFonts.poppins(
-                                                              color: Colors.grey,
-                                                              fontWeight: FontWeight.w400,
-                                                              fontSize: width / 140,
-                                                            ),
-                                                          ),
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          height:
+                                                              returnedProductsList
+                                                                      .isNotEmpty
+                                                                  ? null
+                                                                  : height,
+                                                          padding: EdgeInsets
+                                                              .symmetric(
+                                                                  vertical: 4),
+                                                          child:
+                                                              returnedProductsList
+                                                                      .isNotEmpty
+                                                                  ? Column(
+                                                                      crossAxisAlignment:
+                                                                          CrossAxisAlignment
+                                                                              .start,
+                                                                      mainAxisAlignment:
+                                                                          MainAxisAlignment
+                                                                              .center,
+                                                                      children:
+                                                                          returnedProductsList
+                                                                              .map((product) {
+                                                                        return Padding(
+                                                                          padding:
+                                                                              EdgeInsets.symmetric(vertical: 2),
+                                                                          child:
+                                                                              Text(
+                                                                            product['quantity']!,
+                                                                            style: GoogleFonts.poppins(
+                                                                                color: Colors.black,
+                                                                                fontWeight: FontWeight.w500,
+                                                                                fontSize: width / 135),
+                                                                            textAlign:
+                                                                                TextAlign.center,
+                                                                          ),
+                                                                        );
+                                                                      }).toList(),
+                                                                    )
+                                                                  : Text(
+                                                                      "—",
+                                                                      style: GoogleFonts
+                                                                          .poppins(
+                                                                        color: Colors
+                                                                            .grey,
+                                                                        fontWeight:
+                                                                            FontWeight.w400,
+                                                                        fontSize:
+                                                                            width /
+                                                                                140,
+                                                                      ),
+                                                                    ),
                                                         ),
                                                       ),
                                                     ),
@@ -443,20 +588,41 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                     //   ),
                                                     // tableCellText(activity.paymentType, width, height), // Payment Type
                                                     // tableCellText(activity.urgentOrder == true ? "Urgent Order" : "---", width, height), // Urgent Order
-                                                    tableCellText(activity.date, width, height), // Date Of Order
-                                                    tableCellText(activity.time, width, height), // Time Of Order
+                                                    tableCellText(
+                                                        activity.date,
+                                                        width,
+                                                        height), // Date Of Order
+                                                    tableCellText(
+                                                        activity.time,
+                                                        width,
+                                                        height), // Time Of Order
 
-                                                    tableCellText(activity.assignedTo, width, height), // Assigned To
+                                                    tableCellText(
+                                                        activity.assignedTo,
+                                                        width,
+                                                        height), // Assigned To
                                                     tableCellText(
                                                       (() {
-                                                        final value = activity.productReturnData?['returnDate'];
-                                                        if (value == null) return "-";
+                                                        final value = activity
+                                                                .productReturnData?[
+                                                            'returnDate'];
+                                                        if (value == null)
+                                                          return "-";
 
-                                                        if (value is Timestamp) {
-                                                          return DateFormat('dd-MM-yyyy').format(value.toDate());
-                                                        } else if (value is String) {
+                                                        if (value
+                                                            is Timestamp) {
+                                                          return DateFormat(
+                                                                  'dd-MM-yyyy')
+                                                              .format(value
+                                                                  .toDate());
+                                                        } else if (value
+                                                            is String) {
                                                           try {
-                                                            return DateFormat('dd-MM-yyyy').format(DateTime.parse(value));
+                                                            return DateFormat(
+                                                                    'dd-MM-yyyy')
+                                                                .format(DateTime
+                                                                    .parse(
+                                                                        value));
                                                           } catch (e) {
                                                             return "-";
                                                           }
@@ -467,29 +633,88 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                                       width,
                                                       height,
                                                     ), // Date Of Delivery
-                                                    tableCellText(activity.customerMessage.isEmpty ? "------" : activity.customerMessage, width, height), // Customer Message
+                                                    tableCellText(
+                                                        activity.customerMessage
+                                                                .isEmpty
+                                                            ? "------"
+                                                            : activity
+                                                                .customerMessage,
+                                                        width,
+                                                        height), // Customer Message
                                                     TableCell(
                                                       child: Container(
-                                                        alignment: Alignment.centerLeft,
+                                                        alignment: Alignment
+                                                            .centerLeft,
                                                         height: height / 15,
-                                                        child: Container(
-                                                          width: width / 18,
-                                                          height: height / 26,
-                                                          decoration: BoxDecoration(
-                                                            color:activity.returnStatus=="PENDING" ?
-
-                                                            webBC8:webFC7,
-// webBC8 : webFC7,
-                                                            borderRadius: BorderRadius.circular(12),
-                                                          ),
-                                                          child: Center(
-                                                            child: Text_Widget(
-                                                              text: activity.returnStatus=="PENDING"?"Pending":
-                                                              "Completed",
-                                                              fontSize: width / 135,
-                                                              color: Colors.black,
-                                                              fontweight: FontWeight.w500,
-                                                            ),
+                                                        child:
+                                                            SingleChildScrollView(
+                                                          scrollDirection:
+                                                              Axis.horizontal,
+                                                          child: Row(
+                                                            children: [
+                                                              Container(
+                                                                width:
+                                                                    width / 18,
+                                                                height:
+                                                                    height / 26,
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: activity
+                                                                              .returnStatus ==
+                                                                          "PENDING"
+                                                                      ? webBC8
+                                                                      : webFC7,
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              12),
+                                                                ),
+                                                                child: Center(
+                                                                  child:
+                                                                      Text_Widget(
+                                                                    text: activity.returnStatus ==
+                                                                            "PENDING"
+                                                                        ? "Pending"
+                                                                        : "Completed",
+                                                                    fontSize:
+                                                                        width /
+                                                                            135,
+                                                                    color: Colors
+                                                                        .black,
+                                                                    fontweight:
+                                                                        FontWeight
+                                                                            .w500,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              sizedBoxWT5,
+                                                              // Status change dropdown - only show when assigned to Customer Care
+                                                              if (activity
+                                                                      .assignedTo ==
+                                                                  "Customer Care")
+                                                                Consumer<
+                                                                    ActivityLogsProvider>(
+                                                                  builder: (context,
+                                                                      activityProvider,
+                                                                      child) {
+                                                                    return GestureDetector(
+                                                                      onTap:
+                                                                          () {},
+                                                                      child: activityProvider
+                                                                          .buildStatusChangeDialog(
+                                                                        activity
+                                                                            .calledStatus,
+                                                                        activity
+                                                                            .id,
+                                                                        activity
+                                                                            .callType,
+                                                                        context,
+                                                                        activity,
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                ),
+                                                            ],
                                                           ),
                                                         ),
                                                       ),
@@ -499,7 +724,6 @@ class ActivityLogsProductReturn extends StatelessWidget {
                                               }),
                                             );
                                           }
-
                                         },
                                       ),
                                     ),
@@ -510,7 +734,8 @@ class ActivityLogsProductReturn extends StatelessWidget {
                           },
                         ),
                       ),
-                      const ActivityLogPaginationWidget(callType: "PRODUCT RETURN"),
+                      const ActivityLogPaginationWidget(
+                          callType: "PRODUCT RETURN"),
                     ],
                   ),
                 ),
@@ -522,21 +747,26 @@ class ActivityLogsProductReturn extends StatelessWidget {
     );
   }
 
-  Widget tableCellText(String text, double width, double height, {double? customHeight}) {
+  Widget tableCellText(String text, double width, double height,
+      {double? customHeight}) {
     return TableCell(
       child: Container(
         alignment: Alignment.centerLeft,
         height: customHeight ?? height / 15,
-
         child: Text(
           text,
-          style: GoogleFonts.poppins(color: Colors.black, fontWeight: FontWeight.w500, fontSize: width / 135),
+          style: GoogleFonts.poppins(
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
+              fontSize: width / 135),
         ),
       ),
     );
   }
 
   String formatDate(DateTime? date) {
-    return date != null ? "${date.day}/${date.month}/${date.year}" : "From Date";
+    return date != null
+        ? "${date.day}/${date.month}/${date.year}"
+        : "From Date";
   }
 }

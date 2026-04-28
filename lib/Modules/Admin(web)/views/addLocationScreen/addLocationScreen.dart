@@ -37,7 +37,7 @@ class AddLocationScreen extends StatelessWidget {
                 color: whiteFFFF,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey.withValues(alpha: 0.1),
+                    color: Colors.grey.withOpacity(0.1),
                     spreadRadius: 1,
                     blurRadius: 2,
                     offset: const Offset(0, 4),
@@ -285,7 +285,7 @@ class AddLocationScreen extends StatelessWidget {
                       color: whiteFFFF,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.grey.withValues(alpha: 0.1),
+                          color: Colors.grey.withOpacity(0.1),
                           spreadRadius: 2,
                           blurRadius: 2,
                           offset: const Offset(0, 1),
@@ -331,7 +331,7 @@ class AddLocationScreen extends StatelessWidget {
                         color: whiteFFFF,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withValues(alpha: 0.1),
+                            color: Colors.grey.withOpacity(0.1),
                             spreadRadius: 2,
                             blurRadius: 2,
                             offset: const Offset(0, 1),
@@ -615,7 +615,7 @@ class CreateLocationScreen extends StatelessWidget {
                 color: whiteFFFF,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
+                    color: Colors.black.withOpacity(0.1),
                     spreadRadius: 2,
                     blurRadius: 5,
                     offset: const Offset(0, 1),

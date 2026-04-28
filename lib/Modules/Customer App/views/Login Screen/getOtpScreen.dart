@@ -29,23 +29,25 @@ class Getotpscreen extends StatelessWidget {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        body: SingleChildScrollView(
-          child: Container(
-            height: height,
-            width: width,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: const BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage('assets/CustomerApp/Register.png'),
-                fit: BoxFit.fill,
-              ),
-            ),
-            child: Form(
-              key: formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  sizedBoxHT45,
+        body: CustomScrollView(
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Container(
+                width: width,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: const BoxDecoration(
+                  image: DecorationImage(
+                    image: AssetImage('assets/CustomerApp/Register.png'),
+                    fit: BoxFit.fill,
+                  ),
+                ),
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      sizedBoxHT45,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -93,7 +95,7 @@ class Getotpscreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   Consumer<LoginProvider>(builder: (context, value, child) {
                     return _OutlinedTextField(
-                      controller: value.mobileNumberController,
+                      controller: value.whatsappNumberController,
                       keyboardType: TextInputType.phone,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
@@ -102,14 +104,12 @@ class Getotpscreen extends StatelessWidget {
                       validator: (value) {
                         if (value == null || value.isEmpty) {
                           return 'Please enter your phone number';
-                        } else if (value.length != 10) {
-                          return 'Phone number must be 10 digits long';
                         }
                         return null;
                       },
                     );
                   }),
-                  const SizedBox(height: 28),
+                  const Spacer(),
                   Consumer<LoginProvider>(builder: (context, value, child) {
                     return value.showLoading
                         ? const Center(
@@ -124,7 +124,7 @@ class Getotpscreen extends StatelessWidget {
                                 }
                                 if (formKey.currentState!.validate()) {
                                   value.getOtpApi(
-                                      value.mobileNumberController.text,
+                                      value.whatsappNumberController.text,
                                       '',
                                       '',
                                       context);
@@ -149,7 +149,7 @@ class Getotpscreen extends StatelessWidget {
                             ),
                           );
                   }),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -180,12 +180,15 @@ class Getotpscreen extends StatelessWidget {
                           ),
                         ),
                       ),
+
                     ],
                   ),
-                ],
+                      const SizedBox(height: 15),
+
+               ] ),
               ),
             ),
-          ),
+            ) ],
         ),
       ),
     );
@@ -285,166 +288,6 @@ class _OutlinedTextField extends StatelessWidget {
     );
   }
 }
-  @override
-  Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
-    return GestureDetector(
-      onTap: () => FocusScope.of(context).unfocus(),
-      child: Scaffold(
-        body: Container(
-          height: height,
-          width: width,
-          decoration: BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage("assets/gif/customerAppbg.gif"),
-              fit: BoxFit.fill,
-            ),
-            // color: Colors.blue.withOpacity(0.8),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: EdgeInsets.only(top: height / 9),
-              child: Container(
-                height: height / 2,
-                width: width / 2,
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                      image: AssetImage("assets/images/location_bg.png")),
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          height: height / 2,
-                        ),
-                        RichText(
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: "Enter Your",
-                                style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w600,
-                                    color:
-                                        blue9CFE, // Blue color for "Enter Your"
-                                    fontFamily: GoogleFonts.poppins().fontFamily),
-                              ),
-                              TextSpan(
-                                text: " Mobile",
-                                style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                    fontFamily: GoogleFonts.poppins()
-                                        .fontFamily // White color for "Mobile"
-                                    ),
-                              ),
-                              TextSpan(
-                                text: " \nnumber",
-                                style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w700,
-                                    color: Colors.white,
-                                    fontFamily: GoogleFonts.poppins().fontFamily
-            
-                                    /// White color for this part
-                                    ),
-                              ),
-                              TextSpan(
-                                text: " for OTP",
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w700,
-                                  color: blue9CFE, // Blue color for OTP
-                                  fontFamily: GoogleFonts.poppins().fontFamily,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        sizedBoxHT20,
-                        Consumer<LoginProvider>(
-                          builder: (context,value,child) {
-                            return CustomTextFormField_Widget(
-                              title: 'Mobile Number',
-                              controller: value.mobileNumberController,
-                              keyboardType: TextInputType.phone,
-                              inputFormatters: [
-                                FilteringTextInputFormatter.digitsOnly,
-                              ],
-                              validator: (value) {
-                                if (value == null || value.isEmpty) {
-                                  return 'Please enter your phone number';
-                                } else if (value.length != 10) {
-                                  return 'Phone number must be 10 digits long';
-                                }
-                                return null;
-                              },
-                            );
-                          }
-                        ),
-                        sizedBoxHT10,
-            
-                        Consumer<LoginProvider>(
-                          builder: (context,value,child) {
-                            return InkWell(
-                              onTap: () {
-                                if(value.showLoading){
-                                  return;
-                                }
-                                value.getOtpApi(value.mobileNumberController.text, '', '', context);
-                                // callNext(OtpScreenCA(customerId: '', customerName: '', phoneNumber: '', from: '',), context);
-                              },
-                                child: RoundedBlueButtonWithLoader(width: width, text: "Get OTP",isLoaderOn: value.showLoading,));
-                          }
-                        ),
-            
-                        sizedBoxHT15,
-                        const Center(
-                          child: Text_Widget(
-                            text: "Don't You Have Account?",
-                            fontSize: 14,
-                            fontweight: FontWeight.w400,
-                            color: whiteFFFF,
-                            // textAlign: TextAlign.center,
-                          ),
-                        ),
-            
-                        InkWell(
-                          onTap: () {
-                            callNext(RegistrationscreenForCA(), context);
-                          },
-                          child: Center(
-                              child: Text(
-                            "Register",
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w500,
-                                color: blueB1FF,
-                                decoration: TextDecoration.underline,
-                                decorationColor: blueB1FF),
-                          )),
-                        ),
-                        // SizedBox(
-                        //   height: height / 25,
-                        // )
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
 
 class CustomTextFormField_Widget extends StatelessWidget {
   final TextEditingController? controller;

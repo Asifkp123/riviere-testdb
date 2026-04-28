@@ -69,11 +69,18 @@ class AuthProviderForAdmin with ChangeNotifier {
   }
 
   Future<void> sendOTP(BuildContext context) async {
-    if (_isLoading) return;
+    final timestamp = DateTime.now().toString();
+    print("=== sendOTP() CALLED at $timestamp ===");
+    print("Mobile Number: $_mobileNumber");
+    if (_isLoading) {
+      print("⚠️ Already loading, returning...");
+      return;
+    }
     _isLoading = true;
     notifyListeners();
 
     if (!_canResendOtp) {
+      print("❌ Cannot resend OTP yet. Wait $_otpValidity seconds");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Please wait $_otpValidity seconds before requesting new OTP"),
@@ -86,6 +93,7 @@ class AuthProviderForAdmin with ChangeNotifier {
     }
 
     if (_mobileNumber.isEmpty) {
+      print("❌ Mobile number is empty");
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Please enter your mobile number"),
@@ -97,6 +105,7 @@ class AuthProviderForAdmin with ChangeNotifier {
       return;
     }
 
+    print("Checking if admin exists in database...");
     final QuerySnapshot adminSnapshot = await db
         .collection("ADMINS")
         .where("ADMIN_PHONE", isEqualTo: _mobileNumber)
@@ -104,6 +113,7 @@ class AuthProviderForAdmin with ChangeNotifier {
         .get();
 
     if (adminSnapshot.docs.isEmpty) {
+      print("❌ Admin not found in database");
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Mobile number not found or not an ADMIN"),
@@ -115,19 +125,26 @@ class AuthProviderForAdmin with ChangeNotifier {
       return;
     }
 
+    print("✅ Admin found in database");
     _otp = _generateOTP();
+    final otpTimestamp = DateTime.now().toString();
+    print("🔐 Generated OTP: $_otp at $otpTimestamp");
     otpController.clear();
     _startTimer();
+    print("Starting OTP timer...");
     try {
     String apiUrl =
         'https://m1.sarv.com/api/v2.0/sms_campaign.php?token=140634824266559c35cb5aa4.81948085&user_id=76595417&route=TR&template_id=13908&sender_id=SPINEO&language=EN&template=OTP+for+your+mobile+number+verification+is+$_otp.Spinecodes&contact_numbers=$_mobileNumber';
 
+    print("Sending OTP via API...");
     final dio = Dio();
     final response = await dio
         .get("https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$apiUrl");
 
 
     if (response.statusCode == 200) {
+        final successTime = DateTime.now().toString();
+        print("✅ OTP SENT SUCCESSFULLY at $successTime!");
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("OTP sent successfully!"),
@@ -135,6 +152,7 @@ class AuthProviderForAdmin with ChangeNotifier {
           ),
         );
       } else {
+        print("❌ Failed to send OTP. Status: ${response.statusCode}");
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Failed to send OTP"),
@@ -143,6 +161,7 @@ class AuthProviderForAdmin with ChangeNotifier {
         );
       }
     } catch (e) {
+      print("❌ Error sending OTP: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text("Error sending OTP: $e"),
@@ -152,6 +171,8 @@ class AuthProviderForAdmin with ChangeNotifier {
     } finally {
       _isLoading = false;
       _isOtpSent = true;
+      final completedTime = DateTime.now().toString();
+      print("OTP send process completed at $completedTime. isOtpSent: $_isOtpSent");
       notifyListeners();
     }
   }
@@ -345,6 +366,19 @@ print("phoneNumberphoneNumber");
       }
     } else {
 
+    }
+  }
+
+  Future<bool> checkadminExist(String phone) async {
+    print(phone + ' hhhh');
+    var D = await db
+        .collection("ADMINS")
+        .where("ADMIN_PHONE", isEqualTo: phone)
+        .get();
+    if (D.docs.isNotEmpty) {
+      return true;
+    } else {
+      return false;
     }
   }
 

@@ -53,6 +53,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
       customerId,
       logId;
   bool isFromTask;
+  bool isFromCustReq;
   AddEnquiryResidence_Screen({
     super.key,
     required this.callType,
@@ -71,6 +72,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
     required this.customerId,
     required this.logId,
     required this.isFromTask,
+    required this.isFromCustReq,
   });
   bool isSameAsMobile = false;
   final GlobalKey<FormState> formKey;
@@ -1657,6 +1659,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                   customerId,
                                                   logId,
                                                   isFromTask,
+                                                  isFromCustReq,
                                                 );
 
                                                 if(value3.discountedPetBottleList.isNotEmpty) {
@@ -1716,6 +1719,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                     customerId,
                                                     logId,
                                                     isFromTask,
+                                                    isFromCustReq,
                                                   );
                                                   if(value3.discountedPetBottleList.isNotEmpty) {
                                                     value3
