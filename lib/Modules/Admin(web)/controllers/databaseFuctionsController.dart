@@ -330,12 +330,31 @@ class DatabaseFunctionProviders with ChangeNotifier {
   }
 
   Future<void> deleteSale(SaleItem item) async {
-    // STEP 1: BILLS
+
     final billRef = _db.collection('BILLS').doc(item.billId);
+    final billSnap = await billRef.get();
+
+    if (billSnap.exists) {
+      final billData = billSnap.data() as Map<String, dynamic>;
+      final nowMs = DateTime.now().millisecondsSinceEpoch;
+
+      await _db.collection('DELETED_ENTRIES').doc(nowMs.toString()).set({
+        ...billData,
+        'DELETED_BY': item.addedById,
+        'DELETED_BY_NAME': item.addedByName,
+        'DELETED_AT': FieldValue.serverTimestamp(),
+        'DELETED_AT_MILLIS': nowMs,
+        'ORIGINAL_BILL_ID': item.billId,
+        'CUSTOMER_NAME': item.customerName,
+        'CUSTOMER_PHONE': item.customerPhone,
+        'ROUTE_NUMBER': item.routeNumber,
+        'REGION': item.regionName,
+      });
+    }
+
     await _deleteBatchSubcollection(billRef, 'STOCK_TRANSFER');
     await billRef.delete();
 
-    // STEP 2: SERVICE_AGREEMENTS
     if (item.agreementType.isNotEmpty && item.agreementId.isNotEmpty) {
       final agRef = _db.collection('SERVICE_AGREEMENTS').doc(item.agreementId);
       final agSnap = await agRef.get();
@@ -345,22 +364,22 @@ class DatabaseFunctionProviders with ChangeNotifier {
       }
     }
 
-    // STEP 3: STOCKS subcollection
     final stocksSnap = item.addedByDesignation == 'SALES EXECUTIVE'
-        ? await _db.collection('STOCKS').where(
-        'TYPE_ID', isEqualTo: item.addedById).get()
+        ? await _db.collection('STOCKS')
+        .where('TYPE_ID', isEqualTo: item.addedById)
+        .get()
         : await _db.collection('STOCKS')
         .where('TYPE_NAME', isEqualTo: item.routeNumber)
         .where('REGION_ID', isEqualTo: item.regionId)
         .get();
 
     for (final stockDoc in stocksSnap.docs) {
-      await stockDoc.reference.collection('STOCK_TRANSFER')
+      await stockDoc.reference
+          .collection('STOCK_TRANSFER')
           .doc(item.billId)
           .delete();
     }
 
-    // STEP 4: Main STOCK_TRANSFER
     final mainStRef = _db.collection('STOCK_TRANSFER').doc(item.billId);
     final mainStSnap = await mainStRef.get();
     if (mainStSnap.exists) {
