@@ -355,7 +355,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "225")
+        .where("REGION_ID", isEqualTo: "1739871736669000")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -1827,7 +1827,8 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      deleteCustomers1();
+                      // deleteCustomers1();
+                      deleteCustomersWhereKottappadi();
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
                       // deleteExcelCustomers();

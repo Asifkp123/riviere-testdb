@@ -2688,6 +2688,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void ensureFilledFiveGallonSelected({
     required String region,
   }) {
+    print("called fivegallon");
+    print(region);
     final alreadyExists = selectedProductsForCC.any(
           (e) => e.productName == "Filled Five Gallon Bottle",
     );
@@ -2697,7 +2699,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final product = fiveGallonListNew.firstWhere(
           (p) => p.productName == "Filled Five Gallon Bottle",
     );
-
+print(region);
+print("region called");
     final priceData = product.productPrices[region] ??
         ProductPrice(price: 0, offerPrice: 0, offPrice: 0);
 
