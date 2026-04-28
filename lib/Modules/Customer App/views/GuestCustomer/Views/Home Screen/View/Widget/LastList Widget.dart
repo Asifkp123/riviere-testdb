@@ -86,7 +86,8 @@ Widget LastList() {
                           padding: EdgeInsets.all(width * 0.02),
                           child: InkWell(
                             onTap: () async {
-                              await custPro.addToCart(
+                              final added = await custPro.addToCart(
+                                context: context,
                                 productId: item.productId,
                                 productName: item.productName,
                                 productImage: item.productImage,
@@ -96,6 +97,7 @@ Widget LastList() {
                                 productCategory: item.productCategory,
                                 productPrice: item.productPrice,
                               );
+                              if (added && context.mounted) {
                               showDialog(
                                 context: context,
                                 barrierDismissible: false,
@@ -110,7 +112,8 @@ Widget LastList() {
                               await Future.delayed(
                                   const Duration(seconds: 3));
 
-                              Navigator.of(context).pop();
+                              if (context.mounted) Navigator.of(context).pop();
+                              }
                             },
                             child: isInCart
                                 ? Image.asset(

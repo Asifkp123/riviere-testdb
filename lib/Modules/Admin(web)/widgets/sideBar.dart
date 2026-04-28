@@ -328,6 +328,13 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.fetchAllRegions();
                 adminProvider.fetchBulkChangeReport('All');
               },
+            ),  SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/currentsupplier.png",
+              label: 'Compositions',
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(23);
+              },
             ),
             SidebarItemForAdmin(
               unselectedicon:

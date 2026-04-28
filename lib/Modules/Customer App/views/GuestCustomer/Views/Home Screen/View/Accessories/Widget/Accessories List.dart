@@ -95,7 +95,8 @@ Widget AccessoriesListWidget(BuildContext context) {
                                     padding: EdgeInsets.all(8.0),
                                     child: GestureDetector(
                                       onTap: () async {
-                                          await custPro.addToCart(
+                                          final added = await custPro.addToCart(
+                                            context: context,
                                             productId: accessory.productId,
                                             productName: accessory.productName,
                                             productImage:
@@ -108,6 +109,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                 accessory.productCategory,
                                             productPrice: accessory.productPrice,
                                           );
+                                          if (added && context.mounted) {
                                           showDialog(
                                             context: context,
                                             barrierDismissible: false,
@@ -123,7 +125,8 @@ Widget AccessoriesListWidget(BuildContext context) {
                                               Duration(seconds: 3));
 
                                           // Close Dialog
-                                          Navigator.of(context).pop();
+                                          if (context.mounted) Navigator.of(context).pop();
+                                          }
 
                                         // Change the Icon
                                         // setState(() {
