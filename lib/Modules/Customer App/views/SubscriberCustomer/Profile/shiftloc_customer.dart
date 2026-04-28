@@ -134,6 +134,7 @@ class ShiftlocCustomer extends StatelessWidget {
                               DetailedMapScreen(
                                 onLocationPicked: (loc, addr, street) {
                                   val.setShiftingLocation(loc, addr);
+                                  back(context);
                                 },
                               ),
                               context);
@@ -179,6 +180,7 @@ class ShiftlocCustomer extends StatelessWidget {
                           title: "Street Name",
                           controller: val.shiftingStreetController,
                           hint: "Street Name",
+                          isRequired: false,
                         ),
                         const SizedBox(height: 15),
 
@@ -187,6 +189,7 @@ class ShiftlocCustomer extends StatelessWidget {
                           title: "Landmark",
                           controller: val.shiftingLandmarkController,
                           hint: "Landmark Name",
+                          isRequired: false,
                         ),
                         const SizedBox(height: 15),
 
@@ -203,6 +206,75 @@ class ShiftlocCustomer extends StatelessWidget {
                           title: "Building Number",
                           controller: val.shiftingBuildingNumberController,
                           hint: "Building Number",
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 8. Floor Number
+                        _buildImageStyleTextField(
+                          title: "Floor Number",
+                          controller: val.shiftingFloorController,
+                          hint: "Floor Number",
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 9. Room Number
+                        _buildImageStyleTextField(
+                          title: "Room Number",
+                          controller: val.shiftingRoomNumberController,
+                          hint: "Room Number",
+                          isRequired: false,
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 10. Bottles carried during shift
+                        _buildImageStyleTextField(
+                          title: "Bottles carried during shift",
+                          isBottleField: true,
+                          controller: val.shiftingBottlesCarriedController,
+                          hint: "Bottles carried",
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 11. Shifting Date
+                        _buildImageStyleInput(
+                          title: "Shifting Date",
+                          onTap: () async {
+                            final picked = await showDatePicker(
+                              context: context,
+                              initialDate: val.shiftingDate ?? DateTime.now(),
+                              firstDate: DateTime.now(),
+                              lastDate: DateTime(2030),
+                            );
+                            if (picked != null) {
+                              val.setShiftingDate(picked);
+                            }
+                          },
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  val.shiftingDate != null
+                                      ? "${val.shiftingDate!.day}-${val.shiftingDate!.month}-${val.shiftingDate!.year}"
+                                      : "Select Date",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: wt500,
+                                    color: val.shiftingDate == null ? Colors.grey : const Color(0xFF00B2FF),
+                                  ),
+                                ),
+                              ),
+                              const Icon(Icons.calendar_month, color: Colors.grey, size: 20),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 15),
+
+                        // 12. Bottles need in new location
+                        _buildImageStyleTextField(
+                          title: "Bottles need in new location",
+                          isBottleField: true,
+                          controller: val.shiftingBottlesNeededController,
+                          hint: "Bottles needed",
                         ),
                         const SizedBox(height: 30),
                       ],
@@ -256,7 +328,7 @@ class ShiftlocCustomer extends StatelessWidget {
     );
   }
 
-  Widget _buildImageStyleInput({required String title, required Widget child, VoidCallback? onTap}) {
+  Widget _buildImageStyleInput({required String title, required Widget child, VoidCallback? onTap, bool isRequired = true}) {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(15),
@@ -278,9 +350,20 @@ class ShiftlocCustomer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.withOpacity(0.8), fontWeight: wt400),
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: title,
+                    style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.withOpacity(0.8), fontWeight: wt400),
+                  ),
+                  if (isRequired)
+                    TextSpan(
+                      text: " *",
+                      style: GoogleFonts.poppins(fontSize: 12, color: Colors.red, fontWeight: wt400),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 2),
             child,
@@ -290,7 +373,7 @@ class ShiftlocCustomer extends StatelessWidget {
     );
   }
 
-  Widget _buildImageStyleTextField({required String title, required TextEditingController controller, required String hint}) {
+  Widget _buildImageStyleTextField({required String title, required TextEditingController controller, required String hint, bool isRequired = true,bool isBottleField = false,}) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
@@ -309,12 +392,24 @@ class ShiftlocCustomer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.withOpacity(0.8), fontWeight: wt400),
+          RichText(
+            text: TextSpan(
+              children: [
+                TextSpan(
+                  text: title,
+                  style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey.withOpacity(0.8), fontWeight: wt400),
+                ),
+                if (isRequired)
+                  TextSpan(
+                    text: " *",
+                    style: GoogleFonts.poppins(fontSize: 12, color: Colors.red, fontWeight: wt400),
+                  ),
+              ],
+            ),
           ),
           TextFormField(
             controller: controller,
+            keyboardType: isBottleField? TextInputType.number :TextInputType.text,
             style: GoogleFonts.poppins(fontSize: 15, fontWeight: wt500, color: Colors.black),
             decoration: InputDecoration(
               hintText: hint,

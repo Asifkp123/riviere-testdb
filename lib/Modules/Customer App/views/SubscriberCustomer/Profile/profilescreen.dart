@@ -1113,6 +1113,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     }
 
                                     else if (index == 1) {
+                                      custPro.clearShiftingControllers();
                                       callNext(ShiftlocCustomer(), context);
                                     }
 
