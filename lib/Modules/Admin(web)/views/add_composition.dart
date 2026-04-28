@@ -18,12 +18,11 @@ import '../widgets/custom_dropdown_widget.dart';
 // Add buildings
 class AddComposition extends StatelessWidget {
 
-  String from, regionId, regionName, routeName;
+  String from;
+  String? docId;
   AddComposition(
       {required this.from,
-        required this.regionId,
-        required this.regionName,
-        required this.routeName,
+        this.docId,
         super.key});
 
   @override
@@ -52,7 +51,7 @@ class AddComposition extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Appbar_Widget(
-                  title: 'Add Composition',
+                  title:from=="Add"? 'Add Composition':"Edit Composition",
                   fontSize: 22,
                   fontWeight: wt600,
                 ),
@@ -866,7 +865,7 @@ class AddComposition extends StatelessWidget {
                   children: [
                     Expanded(
                       child: PrimaryButton_Widget(
-                        text: 'Add',
+                        text: from=="Add"?'Add':"Edit",
                         onPressed: () {
                           if (adminPro.addCompositionLoader) {
                             return;
@@ -884,7 +883,11 @@ class AddComposition extends StatelessWidget {
                               ),
                             );
                           } else {
-                            adminPro.addComposition();
+                            if(from=="Add") {
+                              adminPro.addOrUpdateComposition(docId: null,context: context2);
+                            }else{
+                              adminPro.addOrUpdateComposition(docId: docId,context: context2);
+                            }
                           }
                         },
                         child: adminPro.addCompositionLoader
