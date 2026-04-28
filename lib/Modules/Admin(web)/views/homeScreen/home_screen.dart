@@ -55,6 +55,7 @@ import '../addZoneScreen.dart';
 import '../bulk_change/bulk_change_screen.dart';
 import '../bulk_change/change_screen.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
+import '../composition_page.dart';
 import '../customersScreen/customerScreen.dart';
 import '../dispenserQRcode/dispenserQRcodeScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
@@ -140,6 +141,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       Dsrclearanceforadmin(),
       BulkChangeScreen(),
       SalesClearancePage(),
+      CompositionPage(),
     ];
   }
 
