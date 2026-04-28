@@ -1505,21 +1505,21 @@ class CustomerProvider extends ChangeNotifier {
     required String productId,
     required String productName,
     required String productImage,
-    required num price,
-    required num offerPrice,
-    required num offerPercentage,
+    num price = 0, // No longer stored, kept for backward compatibility
+    num offerPrice = 0, // No longer stored, kept for backward compatibility
+    num offerPercentage = 0, // No longer stored, kept for backward compatibility
     required String productCategory,
-    Map<String, dynamic>? productPrice,
+    Map<String, dynamic>? productPrice, // No longer stored
   }) async {
     // Check if product is already in cart — block re-add and notify user
     if (cartProductIds.contains(productId)) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text('This product is already in your cart.'),
-            backgroundColor: const Color(0xFF2C3F9D),
+          const SnackBar(
+            content: Text('This product is already in your cart.'),
+            backgroundColor: Color(0xFF2C3F9D),
             behavior: SnackBarBehavior.floating,
-            duration: const Duration(seconds: 2),
+            duration: Duration(seconds: 2),
           ),
         );
       }
@@ -1549,7 +1549,6 @@ class CustomerProvider extends ChangeNotifier {
 
           transaction.update(docRef, {
             "QUANTITY": currentQty + quantityController,
-            "PRODUCT_PRICE": productPrice,
           });
         } else {
           String id = DateTime.now().millisecondsSinceEpoch.toString();
@@ -1559,13 +1558,9 @@ class CustomerProvider extends ChangeNotifier {
             "PRODUCT_ID": productId,
             "PRODUCT_NAME": productName,
             "PRODUCT_IMAGE": productImage,
-            "PRICE": price,
-            "OFFER_PRICE": offerPrice,
-            "OFFER_PERCENTAGE": offerPercentage,
             "PRODUCT_CATEGORY": productCategory,
             "QUANTITY": quantityController,
             "CUSTOMER_ID": customerId,
-            "PRODUCT_PRICE": productPrice,
             "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           });
         }
@@ -1617,9 +1612,81 @@ class CustomerProvider extends ChangeNotifier {
   List<CartModel> cartModelList = [];
   bool cartLoader = false;
 
+  List<MergedProductModel> allProductsList = [];
+  List<CouponDetailsModel> allCouponsList = [];
+  bool fetchAllProductsAndCouponsLoader = false;
+
+  Future<void> fetchAllProductsAndCoupons() async {
+    if (fetchAllProductsAndCouponsLoader) {
+      // If already fetching, just wait for it to finish and return
+      while (fetchAllProductsAndCouponsLoader) {
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+      return;
+    }
+    
+    fetchAllProductsAndCouponsLoader = true;
+    // Don't call notifyListeners() here to avoid unnecessary rebuilds during splash
+    try {
+      allProductsList.clear();
+      allCouponsList.clear();
+
+      final productsSnapshot = await db.collection("PRODUCTS").get();
+      for (var doc in productsSnapshot.docs) {
+        final data = doc.data();
+        allProductsList.add(MergedProductModel(
+          data['PRODUCT_ID']?.toString() ?? doc.id,
+          data['PRODUCT_IMAGE']?.toString() ?? '',
+          data['PRODUCT_NAME']?.toString() ?? '',
+          double.tryParse(data['PRICE']?.toString() ?? '0') ?? 0.0,
+          int.tryParse(data['SALES_COUNT']?.toString() ?? '0') ?? 0,
+          false,
+          data['PLANS']?.toString() ?? '',
+          data['PRODUCT_CATEGORY_NAME']?.toString() ?? data['PRODUCT_CATEGORY']?.toString() ?? '',
+          double.tryParse(data['OFFER_PRICE']?.toString() ?? '0') ?? 0.0,
+          double.tryParse(data['OFFER_PERCENTAGE']?.toString() ?? '0') ?? 0.0,
+          data['REGION']?.toString() ?? '',
+          data['RETURN_PRODUCT_ID']?.toString(),
+          data['PRODUCT_DESCRIPTION']?.toString() ?? '',
+          data['PRODUCT_PRICE'], // Storing full map for later resolution
+        ));
+      }
+
+      final couponsSnapshot = await db.collection("COUPONS").get();
+      for (var doc in couponsSnapshot.docs) {
+        final data = doc.data();
+        allCouponsList.add(CouponDetailsModel(
+          data['COUPON_ID']?.toString() ?? doc.id,
+          data['COUPON_IMAGE']?.toString() ?? data['IMAGE']?.toString() ?? '',
+          data['NAME']?.toString() ?? data['COUPON_NAME']?.toString() ?? '',
+          data['SYMBOL']?.toString() ?? '',
+          data['REGION']?.toString() ?? '',
+          data['REGION_ID']?.toString() ?? '',
+          data['DESCRIPTION']?.toString() ?? '',
+          false,
+          num.tryParse(data['COUPON_PRICE']?.toString() ?? data['PRICE']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['COUPON_OFFER_PRICE']?.toString() ?? data['OFFER_PRICE']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['BOTTLE_COUNT']?.toString() ?? data['NUMBER_OF_BOTTLES']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['LEAF_COUNT']?.toString() ?? '0') ?? 0,
+          int.tryParse(data['STOCK']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['COUPON_LEAF_CALCULATION_PRICE']?.toString() ?? '0') ?? 0,
+          data['SERIAL_NUMBER']?.toString() ?? '',
+        ));
+      }
+    } catch (e) {
+      debugPrint("Fetch all products/coupons error: $e");
+    }
+    fetchAllProductsAndCouponsLoader = false;
+    notifyListeners();
+  }
+
   Future<void> fetchAllCartProducts() async {
     cartLoader = true;
     notifyListeners();
+
+    if (allProductsList.isEmpty || allCouponsList.isEmpty) {
+      await fetchAllProductsAndCoupons();
+    }
 
     try {
       final String customerId = await getGuestOrCustomerId();
@@ -1631,13 +1698,72 @@ class CustomerProvider extends ChangeNotifier {
           .get();
 
       cartModelList.clear();
-      // cartProductIds.clear();
+      cartProductIds.clear();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionName = prefs.getString("region");
+      String? regionId = prefs.getString("regionId");
 
       for (var doc in snapshot.docs) {
-        final cartItem = CartModel.fromFirestore(doc, regionName: regionName);
+        final data = doc.data();
+        final String productId = data["PRODUCT_ID"] ?? "";
+        final String category = data["PRODUCT_CATEGORY"] ?? "";
+
+        if (productId.isNotEmpty) {
+          cartProductIds.add(productId);
+        }
+
+        // Fallback to stored price if not found in active products/coupons
+        num price = data["PRICE"] ?? 0;
+        num offerPrice = data["OFFER_PRICE"] ?? 0;
+        num offerPercentage = data["OFFER_PERCENTAGE"] ?? 0;
+
+        if (category.toLowerCase() == "coupons") {
+          final coupon = allCouponsList.firstWhere(
+            (c) => c.couponId == productId && (regionId == null || c.regionId == regionId),
+            orElse: () => allCouponsList.firstWhere(
+              (c) => c.couponId == productId, // Fallback if region matching fails
+              orElse: () => CouponDetailsModel("", "", "", "", "", "", "", false, 0, 0, 0, 0, 0, 0, ""),
+            ),
+          );
+          if (coupon.couponId.isNotEmpty) {
+            price = coupon.couponPrice;
+            offerPrice = coupon.couponOfferPrice;
+          }
+        } else {
+          final product = allProductsList.firstWhere(
+            (p) => p.productId == productId,
+            orElse: () => MergedProductModel("", "", "", 0, 0, false, "", "", 0, 0, "", null, "", null),
+          );
+          if (product.productId.isNotEmpty) {
+            price = product.price;
+            offerPrice = product.offerPrice;
+            if (regionName != null && product.productPrice != null && product.productPrice![regionName] != null) {
+              final regionData = product.productPrice![regionName] as Map<String, dynamic>;
+              price = num.tryParse(regionData["PRICE"]?.toString() ?? '') ?? price;
+              offerPrice = num.tryParse(regionData["OFFER_PRICE"]?.toString() ?? '') ?? offerPrice;
+            }
+          } else {
+            // Also attempt to resolve stored productPrice map for fallback
+            Map<String, dynamic>? storedProductPriceMap = data["PRODUCT_PRICE"];
+            if (regionName != null && storedProductPriceMap != null && storedProductPriceMap[regionName] != null) {
+              final regionData = storedProductPriceMap[regionName] as Map<String, dynamic>;
+              price = num.tryParse(regionData["PRICE"]?.toString() ?? '') ?? price;
+              offerPrice = num.tryParse(regionData["OFFER_PRICE"]?.toString() ?? '') ?? offerPrice;
+            }
+          }
+        }
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        final cartItem = CartModel.fromFirestore(
+          doc,
+          price: price,
+          offerPrice: offerPrice,
+          offerPercentage: offerPercentage,
+        );
         cartModelList.add(cartItem);
       }
     } catch (e) {
@@ -3521,7 +3647,7 @@ class CustomerProvider extends ChangeNotifier {
         'PRODUCTS': convertProductsToMap,
         'ORDERED_PRODUCTS': convertProductsToMap,
         'PRODUCTS_IDS': convertProductsId,
-        'GRAND_TOTAL': offerPrice * quantityController,
+        'GRAND_TOTAL': fromWhere == 'cart' ? cartOfferTotal : (offerPrice * quantityController),
         // "FIVE_GALLON_BOTTLE": fiveGallonBottles,
 
         // -- Document/urgent
