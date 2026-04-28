@@ -33,6 +33,7 @@ import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
 import '../models/bennersModelClass.dart';
 import '../models/bulk_customers_model.dart';
+import '../models/composition_model.dart';
 import '../models/coupon_redemption_model.dart';
 import '../models/daily_sales_report_model.dart';
 import '../models/new_enquiry_report_model.dart';
@@ -28075,11 +28076,11 @@ class AdminProvider with ChangeNotifier {
     }
   }
   List<CompositionModel> compositions = [];
-  bool isLoading = false;
+  bool isLoadingComposition = false;
 
   Future<void> fetchCompositions() async {
     try {
-      isLoading = true;
+      isLoadingComposition = true;
       notifyListeners();
 
       final snapshot = await FirebaseFirestore.instance
@@ -28094,7 +28095,7 @@ class AdminProvider with ChangeNotifier {
     } catch (e) {
       print("❌ Fetch error: $e");
     } finally {
-      isLoading = false;
+      isLoadingComposition = false;
       notifyListeners();
     }
   }
