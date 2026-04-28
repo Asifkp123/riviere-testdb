@@ -17031,6 +17031,7 @@ class SalesManProvider extends ChangeNotifier {
     'ADDED_FROM':'CUSTOMER_APP',
 
     "ADDED_BY_ID": userIdSalesMn,
+      'ADDED_BY': "CUSTOMER",
       // "ADDED_BY": jobRole,
       "REGION_ID": regionId,
       "CALL_TYPE": selectedComplaints,
@@ -17155,7 +17156,9 @@ class SalesManProvider extends ChangeNotifier {
           : '',
       // 'SUB_DETAILS_ISSUE': _subDetailComplaint,
       'CREATED_AT': FieldValue.serverTimestamp(),
+      'ADDED_BY': "CUSTOMER",
       'CALL_TYPE': "TICKET",
+      'CALL_TYPE_STATUS': "PENDING",
       'CUSTOMER_STATUS': "PENDING",
       'ADDED_FROM':'CUSTOMER_APP'
       // 'ADDED_ADMIN_TYPE': type,
