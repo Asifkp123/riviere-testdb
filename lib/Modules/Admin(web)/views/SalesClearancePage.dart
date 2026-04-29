@@ -150,7 +150,7 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
                   children: [
 
                     Expanded(
-                      flex: 1,
+                      flex: 3,
                       child: TextField(
                         controller: _searchController,
                         onChanged: (val) => provider.search(val),
@@ -188,25 +188,30 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
                       ),
                     ),
 
+                    const SizedBox(width: 12),
 
-                    // 2. Delete Report Button
                     InkWell(
                       onTap: () {
+                        provider.resetReport();
                         callNext(const DeleteReportPage(), context);
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
                         height: 48,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF5F5F5),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(color: const Color(0xFFE0E0E0)),
                         ),
-                        child: const Icon(
-                          Icons.history_rounded,
-                          color: Color(0xFFEF5350),
-                          size: 24,
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'Delete Report',
+                          style: TextStyle(
+                            color: Color(0xFFEF5350),
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ),
@@ -220,27 +225,7 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
                   color: Color(0xFF3F51B5),
                   backgroundColor: Color(0xFFE8EAF6),
                 ),
-              // ── Count Bar ─────────────────────────────────────────────
-              // if (!provider.isLoading && provider.sales.isNotEmpty)
-              //   Container(
-              //     color: const Color(0xFFF8F8F8),
-              //     padding:
-              //     const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              //     child: Row(
-              //       children: [
-              //         Text(
-              //           'Total sales today: ${provider.todayTotalCount}',
-              //           style: const TextStyle(
-              //             fontSize: 12,
-              //             color: Color(0xFF757575),
-              //             fontWeight: FontWeight.w500,
-              //           ),
-              //         ),
-              //       ],
-              //     ),
-              //   ),
 
-              // ── List / Loader / Empty ──────────────────────────────────
               Expanded(
                 child: provider.isLoading
                     ? const Center(

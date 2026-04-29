@@ -133,6 +133,8 @@ class LoginScreenForRiviere extends StatelessWidget {
                     bool staffExists = false;
 
                     try {
+                      print("asdadda");
+                      print(authProvider.mobileController.text);
                       final QuerySnapshot adminSnapshot = await FirebaseFirestore.instance
                           .collection("STAFF_DETAILS")
                           .where("STAFF_PHONE_NUMBER", isEqualTo: authProvider.mobileController.text)
@@ -167,6 +169,10 @@ class LoginScreenForRiviere extends StatelessWidget {
                     authProvider.dismissLoginBool();
 
                     if (authProvider.fixedOtpList.contains(authProvider.mobileController.text)) {
+                      print(authProvider.mobileController.text);
+                      print(
+                        "sjdjasdjadsj"
+                      );
                       callNextReplacement(
                         OtpVerificationScreenRiviere(phone: authProvider.mobileController.text),
                         context,

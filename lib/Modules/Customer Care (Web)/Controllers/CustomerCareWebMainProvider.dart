@@ -213,6 +213,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool showAddOtherProducts = false;
+  void toggleAddOtherProducts() {
+    showAddOtherProducts = !showAddOtherProducts;
+    notifyListeners();
+  }
+
+  void resetAddOtherProducts() {
+    showAddOtherProducts = false;
+    notifyListeners();
+  }
+
   bool showRouteDropdown = false;
 
   void toggleRouteDropdown(bool value) {
@@ -2688,6 +2699,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void ensureFilledFiveGallonSelected({
     required String region,
   }) {
+    print("called fivegallon");
+    print(region);
     final alreadyExists = selectedProductsForCC.any(
           (e) => e.productName == "Filled Five Gallon Bottle",
     );
@@ -2697,7 +2710,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final product = fiveGallonListNew.firstWhere(
           (p) => p.productName == "Filled Five Gallon Bottle",
     );
-
+print(region);
+print("region called");
     final priceData = product.productPrices[region] ??
         ProductPrice(price: 0, offerPrice: 0, offPrice: 0);
 
@@ -2772,6 +2786,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         break;
       case 'coupons':
         selectedProduct = couponsListNew.firstWhere(
+              (product) => product.productId == productId,
+          orElse: () => NewProduct(
+            productId: '',
+            productName: '',
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
+        );
+        break;
+      case 'others':
+        selectedProduct = othersListNew.firstWhere(
               (product) => product.productId == productId,
           orElse: () => NewProduct(
             productId: '',
@@ -19196,6 +19227,7 @@ if(callType=='ALL'||callType=='All'){
   List<NewProduct> accessoriesListNew = [];
   List<NewProduct> petBottlesListNew = [];
   List<NewProduct> fiveGallonListNew = [];
+  List<NewProduct> othersListNew = [];
   bool isLoadingProducts = false;
 
   List<ProductSelection> allProductNames = [];
@@ -19532,6 +19564,7 @@ if(callType=='ALL'||callType=='All'){
       final List<NewProduct> tempAccessories = [];
       final List<NewProduct> tempPetBottles = [];
       final List<NewProduct> tempFiveGallon = [];
+      final List<NewProduct> tempOthers = [];
       final List<CouponModelNew> tempCouponsPhoneOrder = [];
       final List<ProductSelection> tempAllProductNames = [];
 
@@ -19565,6 +19598,8 @@ if(callType=='ALL'||callType=='All'){
           tempAccessories.add(product);
         } else if (category == 'pet bottles') {
           tempPetBottles.add(product);
+        } else if (category == 'others') {
+          tempOthers.add(product);
         }
 
         if (category != 'five gallon bottle') {
@@ -19644,6 +19679,7 @@ if(callType=='ALL'||callType=='All'){
       accessoriesListNew = tempAccessories;
       petBottlesListNew = tempPetBottles;
       fiveGallonListNew = tempFiveGallon;
+      othersListNew = tempOthers;
       couponsListNewForPhoneOrder = tempCouponsPhoneOrder;
       allProductNames = tempAllProductNames;
 
