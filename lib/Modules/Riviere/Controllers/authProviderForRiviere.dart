@@ -216,6 +216,7 @@ class AuthProviderForRiviere with ChangeNotifier {
       String phoneNumber,
       BuildContext context,
       ) async {
+    print("hellow");
     AuthProviderForDriver driverAuthPro = Provider.of<AuthProviderForDriver>(context, listen: false);
     AuthProviderForSE seAuthPro = Provider.of<AuthProviderForSE>(context, listen: false);
     AuthProviderForSalesManager salesManagerAuthPro = Provider.of<AuthProviderForSalesManager>(context, listen: false);
@@ -234,6 +235,7 @@ class AuthProviderForRiviere with ChangeNotifier {
       callNextReplacement(const LoginScreenForRiviere(), context);
       return;
     }
+    print("hhajsdasodaod");
 
     final staffData = staffSnapshot.docs.first.data();
     final jobRole = staffData["STAFF_JOB_ROLE"] ?? "";

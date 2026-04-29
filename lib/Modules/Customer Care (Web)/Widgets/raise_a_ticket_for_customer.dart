@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -24,8 +25,8 @@ class RaiseATicketForCustomer extends StatelessWidget {
     // Define a consistent width for form elements
     const formElementWidth = 800.0;
 
-    return  WillPopScope(
-      onWillPop: () async{
+    return WillPopScope(
+      onWillPop: () async {
         return false;
       },
       child: AlertDialog(
@@ -50,15 +51,13 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-
-
                 Consumer<CustomerCareWebMainProvider>(
                   builder: (context, value14, child) {
                     return Container(
                       // height: height / 18.7,
                       width: width / 1.1,
                       decoration: BoxDecoration(
-                        border: Border.all(width: 1,color: Colors.black12),
+                        border: Border.all(width: 1, color: Colors.black12),
                         borderRadius: BorderRadius.circular(14),
                         color: whiteFFFF,
                       ),
@@ -66,7 +65,10 @@ class RaiseATicketForCustomer extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.only(left: 15,top: 5,),
+                            padding: const EdgeInsets.only(
+                              left: 15,
+                              top: 5,
+                            ),
                             child: Text_Widget(
                               text: "Customer Message",
                               fontSize: font11,
@@ -79,17 +81,16 @@ class RaiseATicketForCustomer extends StatelessWidget {
                             // readOnly: true,
 
                             decoration: InputDecoration(
-                              hintText: "",
-
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
-                              ),
-                              filled: true,
-                              fillColor: whiteFFFF,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                              hoverColor: Colors.white
-                            ),
+                                hintText: "",
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                                filled: true,
+                                fillColor: whiteFFFF,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 7),
+                                hoverColor: Colors.white),
                           ),
                         ],
                       ),
@@ -97,7 +98,6 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   },
                 ),
                 sizedBoxHT10,
-
                 Text_Widget(
                   text: "Complaint",
                   fontSize: font11,
@@ -121,64 +121,62 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   builder: (context, value12, child) {
                     return value12.selectedTicetImage != null
                         ? GestureDetector(
-                      onTap: () {
-                        value12.pickTicketImage(context, "ticket","",0);
-                      },
-                      child: Container(
-
-                        padding: const EdgeInsets.symmetric(vertical: 10),
-                        height: height / 4,
-                        width: formElementWidth,
-                        decoration: BoxDecoration(
-                          color: whiteF4F4,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Image.memory(
-                          value12.selectedTicetImage!,
-                          fit: BoxFit.contain,
-                        ),
-                      ),
-                    )
+                            onTap: () {
+                              value12.pickTicketImage(context, "ticket", "", 0);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10),
+                              height: height / 4,
+                              width: formElementWidth,
+                              decoration: BoxDecoration(
+                                color: whiteF4F4,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Image.memory(
+                                value12.selectedTicetImage!,
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          )
                         : InkWell(
-                      onTap: () {
-                        value12.pickTicketImage(context, "ticket","",0);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                        height: height / 15.5,
-                        width: width/4,
-                        // width: formElementWidth,
-                        decoration: BoxDecoration(
-                          color: blueDBF3,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: "Upload Photo",
-                                fontSize: font11,
-                                fontweight: wt500,
-                                color: violet3F9D,
+                            onTap: () {
+                              value12.pickTicketImage(context, "ticket", "", 0);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 7),
+                              height: height / 15.5,
+                              width: width / 4,
+                              // width: formElementWidth,
+                              decoration: BoxDecoration(
+                                color: blueDBF3,
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              Icon(
-                                Icons.add_photo_alternate_outlined,
-                                color: blue3F9D,
-                                size: 18,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Text_Widget(
+                                      text: "Upload Photo",
+                                      fontSize: font11,
+                                      fontweight: wt500,
+                                      color: violet3F9D,
+                                    ),
+                                    Icon(
+                                      Icons.add_photo_alternate_outlined,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ],
-                          ),
-
-                        ),
-                      ),
-                    );
+                            ),
+                          );
                   },
                 ),
                 sizedBoxHT10,
-
-
                 Consumer<CustomerCareWebMainProvider>(
                   builder: (context, value10, child) {
                     return Container(
@@ -193,7 +191,10 @@ class RaiseATicketForCustomer extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
-                            padding: const EdgeInsets.only(left: 15,top: 5,),
+                            padding: const EdgeInsets.only(
+                              left: 15,
+                              top: 5,
+                            ),
                             child: Text_Widget(
                               text: "Brief the Complaint",
                               fontSize: font11,
@@ -204,16 +205,15 @@ class RaiseATicketForCustomer extends StatelessWidget {
                           TextFormField(
                             controller: value10.briefForTicketsController,
                             decoration: InputDecoration(
-
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
-                              ),
-                              filled: true,
-                              fillColor: whiteFFFF,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                              hoverColor: Colors.white
-                            ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide.none,
+                                ),
+                                filled: true,
+                                fillColor: whiteFFFF,
+                                contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 7),
+                                hoverColor: Colors.white),
                           ),
                         ],
                       ),
@@ -221,8 +221,6 @@ class RaiseATicketForCustomer extends StatelessWidget {
                   },
                 ),
                 sizedBoxHT10,
-
-
                 Text_Widget(
                   text: "Assign to",
                   fontSize: font11,
@@ -232,27 +230,32 @@ class RaiseATicketForCustomer extends StatelessWidget {
                 sizedBoxHT5,
                 Consumer<CustomerCareWebMainProvider>(
                     builder: (context11, provider, child) {
-                    return AssignCheckBoxForRaiseTicket(from: '',selectedComplaint : provider.chosenComplaint);
-                  }
-                ),
+                  return AssignCheckBoxForRaiseTicket(
+                      from: '', selectedComplaint: provider.chosenComplaint);
+                }),
                 Consumer<CustomerCareWebMainProvider>(
                     builder: (context1, provider, child) {
-                      String displayText = '';
-                      if (provider.selectedAgents.isNotEmpty) {
-                        displayText = provider.selectedAgents.map((a) => a.agentName).join(', ');
-                      } else if (provider.selectedExecutive.isNotEmpty) {
-                        displayText = provider.selectedExecutive.map((a) => a.agentName).join(', ');
-                      } else if (provider.selectedPhoneOrderRouteId != null &&
-                          provider.selectedPhoneOrderRouteId!.isNotEmpty &&
-                          provider.fetchRaiseTicketJobRolesList.any((r) => r.jobRollName == 'Route' && r.isJobRollSelected)) {
-                        displayText = 'Route: ${provider.selectedPhoneOrderRouteId}';
-                      }
+                  String displayText = '';
+                  if (provider.selectedAgents.isNotEmpty) {
+                    displayText = provider.selectedAgents
+                        .map((a) => a.agentName)
+                        .join(', ');
+                  } else if (provider.selectedExecutive.isNotEmpty) {
+                    displayText = provider.selectedExecutive
+                        .map((a) => a.agentName)
+                        .join(', ');
+                  } else if (provider.selectedPhoneOrderRouteId != null &&
+                      provider.selectedPhoneOrderRouteId!.isNotEmpty &&
+                      provider.fetchRaiseTicketJobRolesList.any((r) =>
+                          r.jobRollName == 'Route' && r.isJobRollSelected)) {
+                    displayText =
+                        'Route: ${provider.selectedPhoneOrderRouteId}';
+                  }
 
-                      return Align(
-                          alignment: Alignment.bottomLeft,
-                          child: Text(displayText));
-                    }
-                ),
+                  return Align(
+                      alignment: Alignment.bottomLeft,
+                      child: Text(displayText));
+                }),
                 sizedBoxHT5,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -269,9 +272,7 @@ class RaiseATicketForCustomer extends StatelessWidget {
                             BoxShadow(
                                 color: Colors.black12,
                                 blurStyle: BlurStyle.outer,
-                                blurRadius: 5
-
-                            )
+                                blurRadius: 5)
                           ],
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
@@ -292,84 +293,148 @@ class RaiseATicketForCustomer extends StatelessWidget {
                     sizedBoxWT15,
                     Consumer<CustomerCareWebMainProvider>(
                       builder: (context1, value10, child) {
-                        return  value10.addTicketToloader?CircularProgressIndicator(color: Colors.blue,):GestureDetector(
-                          onTap: () async {
-                            // final jobRoleError = value10.jobRollValidation(selectedAgents: value10.selectedAgents);
+                        return value10.addTicketToloader
+                            ? const CircularProgressIndicator(
+                                color: Colors.blue)
+                            : GestureDetector(
+                                onTap: () async {
+                                  // 1. Capture services BEFORE async gaps
+                                  final messenger =
+                                      ScaffoldMessenger.of(context);
+                                  final navigator = Navigator.of(context);
 
-print(value10.selectedAgents.map((e) => e.agentName,));
-print("value10.selectedAgents");
+                                  final jobRoleError =
+                                      value10.jobRollValidation(
+                                          selectedAgents:
+                                              value10.selectedAgents,
+                                          rolesList: value10
+                                              .fetchRaiseTicketJobRolesList);
 
-                            final jobRoleError = value10.jobRollValidation(
-                                selectedAgents: value10.selectedAgents,
-                                rolesList: value10.fetchRaiseTicketJobRolesList);
+                                  if (jobRoleError != null) {
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                          content: Text(jobRoleError),
+                                          backgroundColor: Colors.red),
+                                    );
+                                    return;
+                                  }
 
-                            if (jobRoleError != null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(jobRoleError),
-                                  backgroundColor: Colors.red,
-                                  duration: const Duration(seconds: 2),
+                                  if (value10.validateForm()) {
+                                    // Show loader in provider
+                                    value10.setLoading(true);
+
+                                    try {
+                                      final customerDoc =
+                                          await FirebaseFirestore.instance
+                                              .collection('CUSTOMERS')
+                                              .doc(cusId)
+                                              .get();
+
+                                      if (!context.mounted) return;
+
+                                      if (!customerDoc.exists) {
+                                        messenger.showSnackBar(
+                                          const SnackBar(
+                                              content:
+                                                  Text("Customer not found."),
+                                              backgroundColor: Colors.red),
+                                        );
+                                        value10.setLoading(false);
+                                        return;
+                                      }
+
+                                      final customerData = customerDoc.data()!;
+
+                                      // Execute the logic we fixed earlier
+                                      await value10.addCustomerComplaint(
+                                        customerData['CUSTOMER_ID'] ?? cusId,
+                                        customerData['CUSTOMER_NAME'] ?? '',
+                                        value10.chosenComplaint ?? '',
+                                        value10.selectedSubOption ?? '',
+                                        value10.bottleQuantity,
+                                        value10.selectedSubOption ?? '',
+                                        value10.otherComplaintText ?? '',
+                                        '',
+                                        customerDataSalesMan: customerData,
+                                      );
+
+                                      if (!context.mounted) return;
+
+                                      final isBottleRelated = [
+                                        'Replacement',
+                                        'Quality'
+                                      ].contains(value10.chosenComplaint);
+
+                                      if (!isBottleRelated) {
+                                        final result =
+                                            await value10.addTicketToFirestore(
+                                          customerId: cusId,
+                                          complaintBrief: value10
+                                              .briefForTicketsController.text,
+                                          customerMessage:
+                                              value10.messageController.text,
+                                          context: context,
+                                        );
+
+                                        if (!context.mounted) return;
+
+                                        if (result.success) {
+                                          // Listen: false is crucial here
+                                          Provider.of<PendingTasksProvider>(
+                                                  context,
+                                                  listen: false)
+                                              .fetchAllPendingTaskTicketRaisedCount();
+                                        }
+
+                                        // POP FIRST, then show snackbar using the captured messenger
+                                        navigator.pop();
+                                        messenger.showSnackBar(
+                                          SnackBar(
+                                              content: Text(result.message),
+                                              backgroundColor: result.success
+                                                  ? Colors.green
+                                                  : Colors.red),
+                                        );
+                                      } else {
+                                        // Bottle related success
+                                        navigator.pop();
+                                        messenger.showSnackBar(
+                                          const SnackBar(
+                                              content: Text(
+                                                  "Submitted successfully"),
+                                              backgroundColor: Colors.green),
+                                        );
+                                      }
+                                    } catch (e) {
+                                      debugPrint("Error during submission: $e");
+                                    } finally {
+                                      value10.setLoading(false);
+                                    }
+                                  }
+                                },
+                                child: Container(
+                                  height: 48,
+                                  width: formElementWidth / 3,
+                                  decoration: BoxDecoration(
+                                    boxShadow: const [
+                                      BoxShadow(
+                                          color: Colors.black12,
+                                          blurStyle: BlurStyle.outer,
+                                          blurRadius: 5)
+                                    ],
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(25),
+                                  ),
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: "Submit",
+                                      fontSize: font11,
+                                      fontweight: wt600,
+                                      color: whiteFFFF,
+                                    ),
+                                  ),
                                 ),
                               );
-                              return;
-                            }
-
-                              if (value10.validateForm()) {
-                                final result = await value10.addTicketToFirestore(
-                                  customerId: cusId,
-                                  complaintBrief: value10.briefForTicketsController.text,
-                                  customerMessage: value10.messageController.text,
-                                  context: context,
-                                );
-
-                                if(result.success){
-                                  // fetchAllPendingTaskTicketRaisedCount();
-                                  Provider.of<PendingTasksProvider>(context, listen: false).fetchAllPendingTaskTicketRaisedCount();
-                                }
-
-                                Navigator.pop(context);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(result.message),
-                                    backgroundColor: result.success ? Colors.green : Colors.red,
-                                    duration: const Duration(seconds: 2),
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text("Please select a complaint."),
-                                    backgroundColor: Colors.red,
-                                    duration: Duration(seconds: 2),
-                                  ),
-                                );
-                              }
-                          },
-                          child: Container(
-                            height:48,
-                            width: formElementWidth / 3,
-                            decoration: BoxDecoration(
-                              boxShadow: const [
-                                BoxShadow(
-                                    color: Colors.black12,
-                                    blurStyle: BlurStyle.outer,
-                                    blurRadius: 5
-
-                                )
-                              ],
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(25),
-                            ),
-                            child: Center(
-                              child: Text_Widget(
-                                text: "Submit",
-                                fontSize: font11,
-                                fontweight: wt600,
-                                color: whiteFFFF,
-                              ),
-                            ),
-                          ),
-                        );
                       },
                     ),
                   ],

@@ -28,6 +28,7 @@ class AddComposition extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<AdminProvider>(builder: (context2, adminPro, child) {
+      FocusScope.of(context).requestFocus(adminPro.focusEnglish);
       return Scaffold(
         backgroundColor: whiteFFFF,
         body: Center(
@@ -212,7 +213,7 @@ class AddComposition extends StatelessWidget {
                   children: [
                     Expanded(
                       child: PrimaryButton_Widget(
-                        text: from=="Add"?'Add':"Edit",
+                        text: from=="Add"?'Add':"Save",
                         onPressed: () {
                           if (adminPro.addCompositionLoader) {
                             return;

@@ -17,11 +17,11 @@ import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../controllers/salesmanager_Home_Screen_Controller.dart';
 import '../../modalClass/modalClass.dart';
 
-
 class CustomerDetailsScreenReplacement extends StatelessWidget {
   final CustomerCareTaskClass customerData;
   final String? from;
-  CustomerDetailsScreenReplacement({super.key,required this.customerData,this.from});
+  CustomerDetailsScreenReplacement(
+      {super.key, required this.customerData, this.from});
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -54,7 +54,6 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
             IconButton(
               onPressed: () {
                 showMarkVacationDialog(context);
-
               }
               //  => showMarkVacationDialog(context)
               ,
@@ -79,12 +78,11 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-        
               Consumer<MainProvider>(builder: (context565, value, _) {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   margin: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
@@ -112,7 +110,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 radius: 22,
                                 backgroundColor: whiteFFFF,
                                 backgroundImage:
-                                AssetImage('assets/icons/person2_Icon.png'),
+                                    AssetImage('assets/icons/person2_Icon.png'),
                               ),
                             ],
                           ),
@@ -157,7 +155,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                           ),
                         ],
                       ),
-        
+
                       Row(
                         children: [
                           FittedBox(
@@ -172,7 +170,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                               child: Column(
                                 children: [
                                   Text_Widget(
-                                      text: 'Customer Status', fontSize: font10),
+                                      text: 'Customer Status',
+                                      fontSize: font10),
                                   sizedBoxHT3,
                                   Text_Widget(
                                     text: customerData!.customerStatus,
@@ -201,16 +200,15 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                       fontSize: font10),
                                   sizedBoxHT3,
                                   Consumer<SalesManagerHomeScreenProvider>(
-                                      builder: (context3,sxP,child) {
-                                        return Text_Widget(
-                                          text:
-                                          sxP.customerAverageConsumption.toString(),
-                                          fontSize: font16,
-                                          fontweight: wt700,
-                                          color: blue8ED0,
-                                        );
-                                      }
-                                  ),
+                                      builder: (context3, sxP, child) {
+                                    return Text_Widget(
+                                      text: sxP.customerAverageConsumption
+                                          .toString(),
+                                      fontSize: font16,
+                                      fontweight: wt700,
+                                      color: blue8ED0,
+                                    );
+                                  }),
                                 ],
                               ),
                             ),
@@ -230,7 +228,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                               sizedBoxHT5,
                               Text_Widget(
                                   text:
-                                  "${customerData.customerPrice.toStringAsFixed(2)} AED",
+                                      "${customerData.customerPrice.toStringAsFixed(2)} AED",
                                   fontSize: font14),
                             ],
                           ),
@@ -253,7 +251,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 InkWell(
                                   onTap: () {
                                     whatsappLaunch(
-                                        number: customerData.customerPhone, message: '');
+                                        number: customerData.customerPhone,
+                                        message: '');
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
@@ -263,8 +262,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    launchUrl(
-                                        Uri.parse("tel://${customerData.customerPhone}"));
+                                    launchUrl(Uri.parse(
+                                        "tel://${customerData.customerPhone}"));
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',
@@ -291,10 +290,10 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                           color: grey9B9B,
                           fontSize: font12),
                       sizedBoxHT5,
-        
+
                       Text_Widget(
                           text: customerData.buildingName, fontSize: font14),
-        
+
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -309,7 +308,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.region, fontSize: font14),
+                                    text: customerData.region,
+                                    fontSize: font14),
                               ],
                             ),
                           ),
@@ -324,7 +324,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.routeNumber, fontSize: font14),
+                                    text: customerData.routeNumber,
+                                    fontSize: font14),
                               ],
                             ),
                           ),
@@ -362,7 +363,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT10,
-        
+
                       // Expanded content
                       if (value.isExpanded)
                         Column(
@@ -388,10 +389,11 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 //     ],
                                 //   ),
                                 // ),
-        
+
                                 SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     // mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       sizedBoxHT10,
@@ -413,7 +415,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -422,7 +425,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customerData.customerWhatsapp.toString(),
+                                          text: customerData.customerWhatsapp
+                                              .toString(),
                                           fontSize: font14),
                                     ],
                                   ),
@@ -456,7 +460,9 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: (customerData.emailId ?? '').isEmpty ? 'Nil' : customerData.emailId!,
+                                text: (customerData.emailId ?? '').isEmpty
+                                    ? 'Nil'
+                                    : customerData.emailId!,
                                 fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
@@ -465,7 +471,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: customerData.buildingLocation??'',
+                                text: customerData.buildingLocation ?? '',
                                 fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
@@ -482,7 +488,10 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text:customerData.streetName.isNotEmpty? customerData.streetName:"Nil", fontSize: font14),
+                                text: customerData.streetName.isNotEmpty
+                                    ? customerData.streetName
+                                    : "Nil",
+                                fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Main Road",
@@ -490,7 +499,10 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: customerData.mainRoad.isNotEmpty?customerData.mainRoad:'Nil', fontSize: font14),
+                                text: customerData.mainRoad.isNotEmpty
+                                    ? customerData.mainRoad
+                                    : 'Nil',
+                                fontSize: font14),
                             const Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -544,11 +556,13 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: (customerData.remarks ?? '').isEmpty ? 'Nil' : customerData.remarks!,
+                                text: (customerData.remarks ?? '').isEmpty
+                                    ? 'Nil'
+                                    : customerData.remarks!,
                                 fontSize: font14),
                           ],
                         ),
-        
+
                       InkWell(
                         onTap: () {
                           value.toggle(); // Toggle function from provider
@@ -579,772 +593,955 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                   ),
                 );
               }),
-        
-              from == "lost"?
-              Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.2),
-                        spreadRadius: 1,
-                        blurRadius: 3,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: "Product Name",
-                        fontSize: font14,
-                        fontweight: wt500,
-                        color: grey9B9B,
-                      ),
-                      sizedBoxHT8,
-        
-                      if (customerData.callType == "LostAgreement") ...[
-                        if (customerData.fiveGallonBottleDetails != null &&
-                            customerData.fiveGallonBottleDetails!['TOTAL_COUNT'] != null)
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 4),
-                            child: Text_Widget(
-                              text: "Five Gallon Bottle (${customerData.fiveGallonBottleDetails!['TOTAL_COUNT']})",
-                              fontSize: font13,
-                              fontweight: wt500,
-                              color: Colors.black,
-                            ),
+              from == "lost"
+                  ? Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.2),
+                            spreadRadius: 1,
+                            blurRadius: 3,
+                            offset: const Offset(0, 1),
                           ),
-        
-                        if (customerData.products.isNotEmpty)
-                          ...customerData.products.values.map((product) {
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: 4),
-                              child: Text_Widget(
-                                text: "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
-                                fontSize: font13,
-                                fontweight: wt500,
-                                color: Colors.black,
-                              ),
-                            );
-                          }).toList(),
-                      ],
-        
-                      if (customerData.callType == "LostAdjustment") ...[
-                        if (customerData.lostProducts != null)
-                          ...customerData.lostProducts!.entries.map((entry) {
-                            var product = entry.value;
-                            return Padding(
-                              padding: EdgeInsets.only(bottom: 4),
-                              child: Text_Widget(
-                                text: "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
-                                fontSize: font13,
-                                fontweight: wt500,
-                                color: Colors.black,
-                              ),
-                            );
-                          }).toList(),
-                      ],
-        
-        
-        
-                      sizedBoxHT8,
-                    ],
-                  )
-              ):
-        
-              from == "cancel"?
-              Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.2),
-                        spreadRadius: 1,
-                        blurRadius: 3,
-                        offset: const Offset(0, 1),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: "Product Name",
-                        fontSize: font14,
-                        fontweight: wt500,
-                        color: grey9B9B,
-                      ),
-                      sizedBoxHT8,
-                      if (customerData.fiveGallonBottleDetails != null &&
-                          customerData.fiveGallonBottleDetails!['TOTAL_COUNT'] != null)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: 4),
-                          child: Text_Widget(
-                            text: "Five Gallon Bottle (${customerData.fiveGallonBottleDetails!['TOTAL_COUNT']})",
-                            fontSize: font13,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                            text: "Product Name",
+                            fontSize: font14,
                             fontweight: wt500,
-                            color: Colors.black,
+                            color: grey9B9B,
                           ),
-                        ),
-        
-                      if (customerData.products.isNotEmpty)
-                        ...customerData.products.values.map((product) {
-                          return Padding(
-                            padding: EdgeInsets.only(bottom: 4),
-                            child: Text_Widget(
-                              text: "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
-                              fontSize: font13,
-                              fontweight: wt500,
-                              color: Colors.black,
-                            ),
-                          );
-                        }).toList(),
-        
-                      sizedBoxHT8,
-                      Text_Widget(
-                        text: "Remark",
-                        fontSize: font14,
-                        fontweight: wt500,
-                        color: grey9B9B,
-                      ),
-                      sizedBoxHT4,
-                      Text_Widget(
-                        text: customerData.cancelRemark ?? '-',
-                        fontSize: font13,
-                        fontweight: wt500,
-                        color: Colors.black,
-                      ),
-                      sizedBoxHT8,
-                    ],
-                  )
-              ):
-        
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.2),
-                      spreadRadius: 1,
-                      blurRadius: 3,
-                      offset: const Offset(0, 1),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text_Widget(
-                      text: customerData.callType,
-                      fontSize: font16,
-                      fontweight: wt600,
-                      color: blue3F9D,
-                    ),
-                    customerData.callType !="Other"? sizedBoxHT10:const SizedBox(),
-        
-                    customerData.callType !="Other"? Text_Widget(
-                      text: (customerData.callType =="Replacement"||customerData.callType =="Quality")?"Product Name":"Main Issue",
-                      fontSize: font14,
-                      fontweight: wt500,
-                      color: grey9B9B,
-                    ):const SizedBox(),
-                    customerData.callType !="Other"?Text_Widget(
-                      text:(customerData.callType =="Replacement"||customerData.callType =="Quality")? customerData.bottleType!:customerData.mainIssue!??"",
-                      fontSize: font13,
-                      fontweight: wt500,
-                      color: Colors.black,
-                    ):const SizedBox(),
-                    sizedBoxHT8,
-        
-                    customerData.callType !="Other" && customerData.callType !="Replacement"&& customerData.callType !="Quality" && customerData.callType !="Support Agent"? Text_Widget(
-                      text: "Sub Issue",
-                      fontSize: font14,
-                      fontweight: wt500,
-                      color: grey9B9B,
-                    ):const SizedBox(),
-                    customerData.callType !="Other" && customerData.callType !="Replacement"&& customerData.callType !="Quality" && customerData.callType !="Support Agent"?Text_Widget(
-                      text: customerData.subIssue!??"",
-                      fontSize: font13,
-                      fontweight: wt500,
-                      color: Colors.black,
-                    ):const SizedBox(),
-        
-                    customerData.callType !="Other" && customerData.callType !="Replacement" && customerData.callType !="Quality" && customerData.callType !="Support Agent"?sizedBoxHT8:const SizedBox(),
-        
-                    Text_Widget(
-                      text: "Complaint",
-                      fontSize: font14,
-                      fontweight: wt500,
-                      color: grey9B9B,
-                    ),
-                    Text_Widget(
-                      text: customerData.callType ?? 'N/A',
-                      fontSize: font13,
-                      fontweight: wt500,
-                      color: Colors.black,
-                    ),
-                    sizedBoxHT8,
-        
-                    Text_Widget(
-                      text: "Complaint Details",
-                      fontSize: font14,
-                      fontweight: wt500,
-                      color: grey9B9B,
-                    ),
-                    Text_Widget(
-                      text: (customerData.complaintDetails ?? '').isEmpty
-                          ? 'Nil'
-                          : customerData.complaintDetails!,
-                      fontSize: font13,
-                      fontweight: wt500,
-                      color: Colors.black,
-                    ),
-                    sizedBoxHT12,
-        
-                    Align(
-                      alignment: Alignment.bottomLeft,
-                      child: Text_Widget(
-                        text: DateFormat('dd MMM yyyy, hh:mm a').format(
-                          customerData.addedDate is DateTime
-                              ? customerData.addedDate as DateTime
-                              : (DateTime.tryParse(customerData.addedDate?.toString() ?? '') ?? DateTime.now()),
-                        ),
-                        fontSize: font12,
-                        color: grey9B9B,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-        
-        
-        
-        
-              from == "lost"?
-              Consumer<SalesManagerHomeScreenProvider>(
-                  builder: (context, value, _) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 10),
-                      child: PrimaryButton_Widget(
-                        height: 34,
-                        width: width,
-                        onPressed: () {
-                          TextEditingController remarkController = TextEditingController();
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext dialogContext) {
-                              return AlertDialog(
-                                backgroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                title: Text_Widget(
-                                  text: 'Complete ${customerData.callType}',
-                                  fontSize: font16,
-                                  fontweight: wt600,
+                          sizedBoxHT8,
+                          if (customerData.callType == "LostAgreement") ...[
+                            if (customerData.fiveGallonBottleDetails != null &&
+                                customerData.fiveGallonBottleDetails![
+                                        'TOTAL_COUNT'] !=
+                                    null)
+                              Padding(
+                                padding: EdgeInsets.only(bottom: 4),
+                                child: Text_Widget(
+                                  text:
+                                      "Five Gallon Bottle (${customerData.fiveGallonBottleDetails!['TOTAL_COUNT']})",
+                                  fontSize: font13,
+                                  fontweight: wt500,
                                   color: Colors.black,
                                 ),
-                                content: TextField(
-                                  controller: remarkController,
-                                  decoration: const InputDecoration(
-                                    hintText: 'Enter your remark here...',
-                                    border: OutlineInputBorder(),
-                                    contentPadding: EdgeInsets.symmetric(
-                                      vertical: 8,
-                                      horizontal: 10,
-                                    ),
+                              ),
+                            if (customerData.products.isNotEmpty)
+                              ...customerData.products.values.map((product) {
+                                return Padding(
+                                  padding: EdgeInsets.only(bottom: 4),
+                                  child: Text_Widget(
+                                    text:
+                                        "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
+                                    fontSize: font13,
+                                    fontweight: wt500,
+                                    color: Colors.black,
                                   ),
-                                  maxLines: 2,
-                                  style: const TextStyle(fontSize: 13),
-                                ),
-        
-                                actions: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: SecondaryButton_Widget(
-                                          height: 34,
-                                          text: 'Cancel',
-                                          onPressed: () {
-                                            Navigator.of(dialogContext).pop();
-                                          },
-                                        ),
-                                      ),
-                                      sizedBoxWT10,
-                                      Expanded(
-                                        child: PrimaryButton_Widget(
-                                          height: 34,
-                                          text: 'Confirm',
-                                          onPressed: () async {
-                                            if (remarkController.text.trim().isEmpty) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text('Please enter a remark before confirming.'),
-                                                  backgroundColor: Colors.redAccent,
-                                                  duration: Duration(seconds: 2),
-                                                ),
-                                              );
-                                              return;
-                                            }
-                                            Navigator.of(dialogContext).pop();
-                                            value.updateLostAdjustmentForArray(
-                                              customerData.id,
-                                            );
-        
-                                            Navigator.pop(context, customerData);
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              );
-                            },
-                          );
-                        },
-        
-                        text: "Assign",
-                        fontSize: 13,
-                      ),
-                    );
-                  }
-              ):
-        
-        
-        
-              from == "cancel"?
-              Consumer<SalesManagerHomeScreenProvider>(
-                  builder: (context, value, _) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 10),
-                      child: PrimaryButton_Widget(
-                        height: 34,
-                        width: width,
-                        onPressed: () {
-                          TextEditingController remarkController = TextEditingController();
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext dialogContext) {
-                              return AlertDialog(
-                                backgroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                title: Text_Widget(
-                                  text: 'Complete ${customerData.callType}',
-                                  fontSize: font16,
-                                  fontweight: wt600,
-                                  color: Colors.black,
-                                ),
-                                content: TextField(
-                                  controller: remarkController,
-                                  decoration: const InputDecoration(
-                                    hintText: 'Enter your remark here...',
-                                    border: OutlineInputBorder(),
-                                    contentPadding: EdgeInsets.symmetric(
-                                      vertical: 8,
-                                      horizontal: 10,
-                                    ),
-                                  ),
-                                  maxLines: 2,
-                                  style: const TextStyle(fontSize: 13),
-                                ),
-        
-                                actions: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: SecondaryButton_Widget(
-                                          height: 34,
-                                          text: 'Cancel',
-                                          onPressed: () {
-                                            Navigator.of(dialogContext).pop();
-                                          },
-                                        ),
-                                      ),
-                                      sizedBoxWT10,
-                                      Expanded(
-                                        child: PrimaryButton_Widget(
-                                          height: 34,
-                                          text: 'Confirm',
-                                          onPressed: () async {
-                                            if (remarkController.text.trim().isEmpty) {
-                                              ScaffoldMessenger.of(context).showSnackBar(
-                                                const SnackBar(
-                                                  content: Text('Please enter a remark before confirming.'),
-                                                  backgroundColor: Colors.redAccent,
-                                                  duration: Duration(seconds: 2),
-                                                ),
-                                              );
-                                              return;
-                                            }
-                                            Navigator.of(dialogContext).pop();
-                                            value.updateLostAdjustment(
-                                              customerData.id,
-                                            );
-        
-                                            Navigator.pop(context, customerData);
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              );
-                            },
-                          );
-                        },
-        
-                        text: "Approve Cancellation",
-                        fontSize: 13,
-                      ),
-                    );
-                  }
-              ):
-        
-                  /// replacement button.
-              customerData.callTypeStatus == "COMPLETED"
-                  ? const SizedBox(height: 10,)
-                  :Column(
-                children: [
-                  customerData.callType =="Service Issue" ||
-                      // customerData.callType =="Quality" ||
-                      customerData.callType =="CancelAgreement" ||customerData.callType =="LostAdjustment" ||
-                       customerData.callType =="LostAgreement" ||
-                      customerData.callType =="Equipment Issue" || customerData.callType =="Support Agent" ||
-                      customerData.callType =="Other"?const SizedBox(): Consumer<SalesManagerHomeScreenProvider>(
-                    builder: (context, value, _) {
-                      return Container(
-                        width: double.infinity,
-                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.2),
-                              spreadRadius: 1,
-                              blurRadius: 3,
-                              offset: const Offset(0, 1),
-                            ),
+                                );
+                              }).toList(),
                           ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text_Widget(
-                              text: "Bottle Count",
-                              fontSize: font14,
-                              fontweight: wt600,
-                              color: Colors.black,
-                            ),
-                            Row(
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.remove_circle_outline, color: blue3F9D),
-                                  onPressed: () {
-                                    value.decrementBottleCount();
-                                  },
-                                ),
-                                Text_Widget(
-                                  text: value.bottleCount.toString(),
-                                  fontSize: font16,
-                                  fontweight: wt600,
-                                  color: Colors.black,
-                                ),
-                                IconButton(
-                                  icon: const Icon(Icons.add_circle_outline, color: blue3F9D),
-                                  onPressed: () {
-                                    value.incrementBottleCount();
-                                  },
-                                ),
-                              ],
-                            ),
+                          if (customerData.callType == "LostAdjustment") ...[
+                            if (customerData.lostProducts != null)
+                              ...customerData.lostProducts!.entries
+                                  .map((entry) {
+                                var product = entry.value;
+                                return Padding(
+                                  padding: EdgeInsets.only(bottom: 4),
+                                  child: Text_Widget(
+                                    text:
+                                        "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
+                                    fontSize: font13,
+                                    fontweight: wt500,
+                                    color: Colors.black,
+                                  ),
+                                );
+                              }).toList(),
                           ],
-                        ),
-                      );
-                    },
-                  ),
-                  customerData.callType =="Service Issue" ||
-                      // customerData.callType =="Quality" ||
-                      customerData.callType =="Equipment Issue" || customerData.callType =="Support Agent" ||
-                      customerData.callType =="Other"?
-                  Consumer<SalesManagerHomeScreenProvider>(
-                      builder: (context5, value, _) {
-                        return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 15.0,vertical: 10),
-                          child: SecondaryButton_Widget(
-                            height: 34,
-                            width: width,
-                            onPressed: () {
-                              TextEditingController remarkController = TextEditingController();
-                              showDialog(
-                                context: context,
-                                builder: (BuildContext dialogContext) {
-                                  return AlertDialog(
-                                    backgroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    title: Text_Widget(
-                                      text: 'Complete ${customerData.callType}',
-                                      fontSize: font16,
-                                      fontweight: wt600,
+                          sizedBoxHT8,
+                        ],
+                      ))
+                  : from == "cancel"
+                      ? Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.2),
+                                spreadRadius: 1,
+                                blurRadius: 3,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: "Product Name",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: grey9B9B,
+                              ),
+                              sizedBoxHT8,
+                              if (customerData.fiveGallonBottleDetails !=
+                                      null &&
+                                  customerData.fiveGallonBottleDetails![
+                                          'TOTAL_COUNT'] !=
+                                      null)
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: 4),
+                                  child: Text_Widget(
+                                    text:
+                                        "Five Gallon Bottle (${customerData.fiveGallonBottleDetails!['TOTAL_COUNT']})",
+                                    fontSize: font13,
+                                    fontweight: wt500,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              if (customerData.products.isNotEmpty)
+                                ...customerData.products.values.map((product) {
+                                  return Padding(
+                                    padding: EdgeInsets.only(bottom: 4),
+                                    child: Text_Widget(
+                                      text:
+                                          "${product['PRODUCT_NAME'] ?? ''} (${product['QUANTITY'] ?? 0})",
+                                      fontSize: font13,
+                                      fontweight: wt500,
                                       color: Colors.black,
                                     ),
-                                    content: TextField(
-                                      controller: remarkController,
-                                      decoration: const InputDecoration(
-                                        hintText: 'Enter your remark here...',
-                                        border: OutlineInputBorder(),
-                                        contentPadding: EdgeInsets.symmetric(
-                                          vertical: 8,
-                                          horizontal: 10,
-                                        ),
-                                      ),
-                                      maxLines: 2,
-                                      style: const TextStyle(fontSize: 13),
-                                    ),
-        
-                                    actions: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                        children: [
-                                          Expanded(
-                                            child: SecondaryButton_Widget(
-                                              height: 34,
-                                              text: 'Cancel',
-                                              onPressed: () {
-                                                print(customerData.id);
-                                                print("dbfhdsbfhdfh");
-                                                Navigator.of(dialogContext).pop();
-                                              },
-                                            ),
-                                          ),
-                                          sizedBoxWT10,
-                                          Expanded(
-                                            child: PrimaryButton_Widget(
-                                              height: 34,
-                                              text: 'Confirm',
-                                              onPressed: () async {
-                                                if (remarkController.text.trim().isEmpty) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
-                                                    const SnackBar(
-                                                      content: Text('Please enter a remark before confirming.'),
-                                                      backgroundColor: Colors.redAccent,
-                                                      duration: Duration(seconds: 2),
-                                                    ),
-                                                  );
-                                                  return;
-                                                }
-                                                Navigator.of(dialogContext).pop();
-                                                await value.addCompletedRemark(customerData.id, remarkController.text,context);
-                                                Navigator.pop(context, customerData);
-                                              },
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
                                   );
-                                },
-                              );
-                            },
-        
-                            text: 'Complete',
-                            fontSize: 13,
+                                }).toList(),
+                              sizedBoxHT8,
+                              Text_Widget(
+                                text: "Remark",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: grey9B9B,
+                              ),
+                              sizedBoxHT4,
+                              Text_Widget(
+                                text: customerData.cancelRemark ?? '-',
+                                fontSize: font13,
+                                fontweight: wt500,
+                                color: Colors.black,
+                              ),
+                              sizedBoxHT8,
+                            ],
+                          ))
+                      : Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.2),
+                                spreadRadius: 1,
+                                blurRadius: 3,
+                                offset: const Offset(0, 1),
+                              ),
+                            ],
                           ),
-                        );
-                      }
-                  ): Consumer<SalesManagerHomeScreenProvider>(
-                    builder: (context222, value, _) {
-                      return Container(
-                        margin: const EdgeInsets.all(16),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: SecondaryButton_Widget(
-                                height: 34,
-                                onPressed: () {
-                                  TextEditingController remarkController = TextEditingController();
-                                  showDialog(
-                                    context: context,
-                                    builder: (BuildContext dialogContext) {
-                                      return AlertDialog(
-                                        backgroundColor: Colors.white,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        title: Text_Widget(
-                                          text: 'Reject Replacement',
-                                          fontSize: font16,
-                                          fontweight: wt600,
-                                          color: Colors.black,
-                                        ),
-                                        content: TextField(
-                                          controller: remarkController,
-                                          decoration: const InputDecoration(
-                                            hintText: 'Enter your remark here...',
-                                            border: OutlineInputBorder(),
-                                            contentPadding: EdgeInsets.symmetric(
-                                              vertical: 8,
-                                              horizontal: 10,
-                                            ),
-                                          ),
-                                          maxLines: 2,
-                                          style: const TextStyle(fontSize: 13),
-                                        ),
-        
-                                        actions: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded(
-                                                child: SecondaryButton_Widget(
-                                                  height: 34,
-                                                  text: 'Cancel',
-                                                  onPressed: () {
-                                                    Navigator.of(dialogContext).pop();
-                                                  },
-                                                ),
-                                              ),
-                                              sizedBoxWT10,
-                                              Expanded(
-                                                child: PrimaryButton_Widget(
-                                                  height: 34,
-                                                  text: 'Confirm',
-                                                  onPressed: () async {
-                                                    if (remarkController.text.trim().isEmpty) {
-                                                      ScaffoldMessenger.of(context).showSnackBar(
-                                                        const SnackBar(
-                                                          content: Text('Please enter a remark before confirming.'),
-                                                          backgroundColor: Colors.redAccent,
-                                                          duration: Duration(seconds: 2),
-                                                        ),
-                                                      );
-                                                      return;
-                                                    }
-                                                    Navigator.of(dialogContext).pop();
-                                                    await value.addRejectRemark(customerData.id, remarkController.text,context);
-                                                    Navigator.pop(context, customerData);
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      );
-                                    },
-                                  );
-                                },
-        
-                                text: 'Reject',
-                                fontSize: 13,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: customerData.callType,
+                                fontSize: font16,
+                                fontweight: wt600,
+                                color: blue3F9D,
                               ),
-                            ),
-                            sizedBoxWT10,
-                            Expanded(
-                              child: PrimaryButton_Widget(
-                                height: 34,
-                                text: 'Approve',
-                                fontSize: 13,
-                                onPressed: () async {
-                                  showDialog(
-                                    context: context,
-                                    builder: (BuildContext dialogContext) {
-                                      return AlertDialog(
-                                        backgroundColor: Colors.white,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(12),
-                                        ),
-                                        title: Text_Widget(
-                                          text: 'Confirm Approval',
-                                          fontSize: font16,
-                                          fontweight: wt600,
-                                          color: Colors.black,
-                                        ),
-                                        content: Text_Widget(
-                                          text: customerData.bottleType=='Replacement'?
-                                          'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?':
-                                          'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
-                                          fontSize: font14,
-                                          color: grey9B9B,
-                                        ),
-                                        actions: [
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Expanded(
-                                                child: SecondaryButton_Widget(
-                                                  // width: 150,
-                                                  height: 34,
-                                                  onPressed: () {
-                                                    Navigator.of(dialogContext).pop();
-                                                  },
-                                                  text: 'Cancel',
-                                                  fontSize: 13,
-                                                ),
-                                              ),
-                                              sizedBoxWT10,
-                                              Expanded(
-                                                child: PrimaryButton_Widget(
-                                                  height: 34,
-                                                  // width: 150,
-                                                  text: 'Confirm',
-                                                  fontSize: 13,
-                                                  onPressed: ()  {
-                                                    Navigator.of(dialogContext).pop();
-                                                    value.updateBottleCount(
-                                                      customerData.id,
-                                                      value.bottleCount,
-                                                    );
-        
-                                                    Navigator.pop(context, customerData);
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-        
-                                        ],
-                                      );
-                                    },
-                                  );
-                                },
+                              customerData.callType != "Other"
+                                  ? sizedBoxHT10
+                                  : const SizedBox(),
+                              customerData.callType != "Other"
+                                  ? Text_Widget(
+                                      text: (customerData.callType ==
+                                                  "Replacement" ||
+                                              customerData.callType ==
+                                                  "Quality")
+                                          ? "Product Name"
+                                          : "Main Issue",
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: grey9B9B,
+                                    )
+                                  : const SizedBox(),
+                              customerData.callType != "Other"
+                                  ? Text_Widget(
+                                      text: (customerData.callType ==
+                                                  "Replacement" ||
+                                              customerData.callType ==
+                                                  "Quality")
+                                          ? customerData.bottleType!
+                                          : customerData.mainIssue! ?? "",
+                                      fontSize: font13,
+                                      fontweight: wt500,
+                                      color: Colors.black,
+                                    )
+                                  : const SizedBox(),
+                              sizedBoxHT8,
+                              customerData.callType != "Other" &&
+                                      customerData.callType != "Replacement" &&
+                                      customerData.callType != "Quality" &&
+                                      customerData.callType != "Support Agent"
+                                  ? Text_Widget(
+                                      text: "Sub Issue",
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: grey9B9B,
+                                    )
+                                  : const SizedBox(),
+                              customerData.callType != "Other" &&
+                                      customerData.callType != "Replacement" &&
+                                      customerData.callType != "Quality" &&
+                                      customerData.callType != "Support Agent"
+                                  ? Text_Widget(
+                                      text: customerData.subIssue! ?? "",
+                                      fontSize: font13,
+                                      fontweight: wt500,
+                                      color: Colors.black,
+                                    )
+                                  : const SizedBox(),
+                              customerData.callType != "Other" &&
+                                      customerData.callType != "Replacement" &&
+                                      customerData.callType != "Quality" &&
+                                      customerData.callType != "Support Agent"
+                                  ? sizedBoxHT8
+                                  : const SizedBox(),
+                              Text_Widget(
+                                text: "Complaint",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: grey9B9B,
                               ),
-                            ),
-                          ],
+                              Text_Widget(
+                                text: customerData.callType ?? 'N/A',
+                                fontSize: font13,
+                                fontweight: wt500,
+                                color: Colors.black,
+                              ),
+                              sizedBoxHT8,
+                              Text_Widget(
+                                text: "Complaint Details",
+                                fontSize: font14,
+                                fontweight: wt500,
+                                color: grey9B9B,
+                              ),
+                              Text_Widget(
+                                text: (customerData.complaintDetails ?? '')
+                                        .isEmpty
+                                    ? 'Nil'
+                                    : customerData.complaintDetails!,
+                                fontSize: font13,
+                                fontweight: wt500,
+                                color: Colors.black,
+                              ),
+                              sizedBoxHT12,
+                              Align(
+                                alignment: Alignment.bottomLeft,
+                                child: Text_Widget(
+                                  text:
+                                      DateFormat('dd MMM yyyy, hh:mm a').format(
+                                    customerData.addedDate is DateTime
+                                        ? customerData.addedDate as DateTime
+                                        : (DateTime.tryParse(customerData
+                                                    .addedDate
+                                                    ?.toString() ??
+                                                '') ??
+                                            DateTime.now()),
+                                  ),
+                                  fontSize: font12,
+                                  color: grey9B9B,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+              from == "lost"
+                  ? Consumer<SalesManagerHomeScreenProvider>(
+                      builder: (context, value, _) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15.0, vertical: 10),
+                        child: PrimaryButton_Widget(
+                          height: 34,
+                          width: width,
+                          onPressed: () {
+                            TextEditingController remarkController =
+                                TextEditingController();
+                            showDialog(
+                              context: context,
+                              builder: (BuildContext dialogContext) {
+                                return AlertDialog(
+                                  backgroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  title: Text_Widget(
+                                    text: 'Complete ${customerData.callType}',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                    color: Colors.black,
+                                  ),
+                                  content: TextField(
+                                    controller: remarkController,
+                                    decoration: const InputDecoration(
+                                      hintText: 'Enter your remark here...',
+                                      border: OutlineInputBorder(),
+                                      contentPadding: EdgeInsets.symmetric(
+                                        vertical: 8,
+                                        horizontal: 10,
+                                      ),
+                                    ),
+                                    maxLines: 2,
+                                    style: const TextStyle(fontSize: 13),
+                                  ),
+                                  actions: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Expanded(
+                                          child: SecondaryButton_Widget(
+                                            height: 34,
+                                            text: 'Cancel',
+                                            onPressed: () {
+                                              Navigator.of(dialogContext).pop();
+                                            },
+                                          ),
+                                        ),
+                                        sizedBoxWT10,
+                                        Expanded(
+                                          child: PrimaryButton_Widget(
+                                            height: 34,
+                                            text: 'Confirm',
+                                            onPressed: () async {
+                                              if (remarkController.text
+                                                  .trim()
+                                                  .isEmpty) {
+                                                ScaffoldMessenger.of(context)
+                                                    .showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text(
+                                                        'Please enter a remark before confirming.'),
+                                                    backgroundColor:
+                                                        Colors.redAccent,
+                                                    duration:
+                                                        Duration(seconds: 2),
+                                                  ),
+                                                );
+                                                return;
+                                              }
+                                              Navigator.of(dialogContext).pop();
+                                              value
+                                                  .updateLostAdjustmentForArray(
+                                                customerData.id,
+                                              );
+
+                                              Navigator.pop(
+                                                  context, customerData);
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                          text: "Assign",
+                          fontSize: 13,
                         ),
                       );
-                    },
-                  ),
-                ],
-              ),
+                    })
+                  : from == "cancel"
+                      ? Consumer<SalesManagerHomeScreenProvider>(
+                          builder: (context, value, _) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 15.0, vertical: 10),
+                            child: PrimaryButton_Widget(
+                              height: 34,
+                              width: width,
+                              onPressed: () {
+                                TextEditingController remarkController =
+                                    TextEditingController();
+                                showDialog(
+                                  context: context,
+                                  builder: (BuildContext dialogContext) {
+                                    return AlertDialog(
+                                      backgroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      title: Text_Widget(
+                                        text:
+                                            'Complete ${customerData.callType}',
+                                        fontSize: font16,
+                                        fontweight: wt600,
+                                        color: Colors.black,
+                                      ),
+                                      content: TextField(
+                                        controller: remarkController,
+                                        decoration: const InputDecoration(
+                                          hintText: 'Enter your remark here...',
+                                          border: OutlineInputBorder(),
+                                          contentPadding: EdgeInsets.symmetric(
+                                            vertical: 8,
+                                            horizontal: 10,
+                                          ),
+                                        ),
+                                        maxLines: 2,
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
+                                      actions: [
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Expanded(
+                                              child: SecondaryButton_Widget(
+                                                height: 34,
+                                                text: 'Cancel',
+                                                onPressed: () {
+                                                  Navigator.of(dialogContext)
+                                                      .pop();
+                                                },
+                                              ),
+                                            ),
+                                            sizedBoxWT10,
+                                            Expanded(
+                                              child: PrimaryButton_Widget(
+                                                height: 34,
+                                                text: 'Confirm',
+                                                onPressed: () async {
+                                                  if (remarkController.text
+                                                      .trim()
+                                                      .isEmpty) {
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      const SnackBar(
+                                                        content: Text(
+                                                            'Please enter a remark before confirming.'),
+                                                        backgroundColor:
+                                                            Colors.redAccent,
+                                                        duration: Duration(
+                                                            seconds: 2),
+                                                      ),
+                                                    );
+                                                    return;
+                                                  }
+                                                  Navigator.of(dialogContext)
+                                                      .pop();
+                                                  value.updateLostAdjustment(
+                                                    customerData.id,
+                                                  );
+
+                                                  Navigator.pop(
+                                                      context, customerData);
+                                                },
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                              text: "Approve Cancellation",
+                              fontSize: 13,
+                            ),
+                          );
+                        })
+                      :
+
+                      /// replacement button.
+                      customerData.callTypeStatus == "COMPLETED"
+                          ? const SizedBox(
+                              height: 10,
+                            )
+                          : Column(
+                              children: [
+                                customerData.callType == "Service Issue" ||
+                                        // customerData.callType =="Quality" ||
+                                        customerData.callType ==
+                                            "CancelAgreement" ||
+                                        customerData.callType ==
+                                            "LostAdjustment" ||
+                                        customerData.callType ==
+                                            "LostAgreement" ||
+                                        customerData.callType ==
+                                            "Equipment Issue" ||
+                                        customerData.callType ==
+                                            "Support Agent" ||
+                                        customerData.callType == "Other"
+                                    ? const SizedBox()
+                                    : Consumer<SalesManagerHomeScreenProvider>(
+                                        builder: (context, value, _) {
+                                          return Container(
+                                            width: double.infinity,
+                                            margin: const EdgeInsets.symmetric(
+                                                horizontal: 16, vertical: 8),
+                                            padding: const EdgeInsets.all(12),
+                                            decoration: BoxDecoration(
+                                              color: whiteFFFF,
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey
+                                                      .withOpacity(0.2),
+                                                  spreadRadius: 1,
+                                                  blurRadius: 3,
+                                                  offset: const Offset(0, 1),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text_Widget(
+                                                  text: "Bottle Count",
+                                                  fontSize: font14,
+                                                  fontweight: wt600,
+                                                  color: Colors.black,
+                                                ),
+                                                Row(
+                                                  children: [
+                                                    IconButton(
+                                                      icon: const Icon(
+                                                          Icons
+                                                              .remove_circle_outline,
+                                                          color: blue3F9D),
+                                                      onPressed: () {
+                                                        value
+                                                            .decrementBottleCount();
+                                                      },
+                                                    ),
+                                                    Text_Widget(
+                                                      text: value.bottleCount
+                                                          .toString(),
+                                                      fontSize: font16,
+                                                      fontweight: wt600,
+                                                      color: Colors.black,
+                                                    ),
+                                                    IconButton(
+                                                      icon: const Icon(
+                                                          Icons
+                                                              .add_circle_outline,
+                                                          color: blue3F9D),
+                                                      onPressed: () {
+                                                        value
+                                                            .incrementBottleCount();
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                customerData.callType == "Service Issue" ||
+                                        // customerData.callType =="Quality" ||
+                                        customerData.callType ==
+                                            "Equipment Issue" ||
+                                        customerData.callType ==
+                                            "Support Agent" ||
+                                        customerData.callType == "Other"
+                                    ? Consumer<SalesManagerHomeScreenProvider>(
+                                        builder: (context5, value, _) {
+                                        return Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 15.0, vertical: 10),
+                                          child: SecondaryButton_Widget(
+                                            height: 34,
+                                            width: width,
+                                            onPressed: () {
+                                              TextEditingController
+                                                  remarkController =
+                                                  TextEditingController();
+                                              showDialog(
+                                                context: context,
+                                                builder: (BuildContext
+                                                    dialogContext) {
+                                                  return AlertDialog(
+                                                    backgroundColor:
+                                                        Colors.white,
+                                                    shape:
+                                                        RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              12),
+                                                    ),
+                                                    title: Text_Widget(
+                                                      text:
+                                                          'Complete ${customerData.callType}',
+                                                      fontSize: font16,
+                                                      fontweight: wt600,
+                                                      color: Colors.black,
+                                                    ),
+                                                    content: TextField(
+                                                      controller:
+                                                          remarkController,
+                                                      decoration:
+                                                          const InputDecoration(
+                                                        hintText:
+                                                            'Enter your remark here...',
+                                                        border:
+                                                            OutlineInputBorder(),
+                                                        contentPadding:
+                                                            EdgeInsets
+                                                                .symmetric(
+                                                          vertical: 8,
+                                                          horizontal: 10,
+                                                        ),
+                                                      ),
+                                                      maxLines: 2,
+                                                      style: const TextStyle(
+                                                          fontSize: 13),
+                                                    ),
+                                                    actions: [
+                                                      Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: [
+                                                          Expanded(
+                                                            child:
+                                                                SecondaryButton_Widget(
+                                                              height: 34,
+                                                              text: 'Cancel',
+                                                              onPressed: () {
+                                                                print(
+                                                                    customerData
+                                                                        .id);
+                                                                print(
+                                                                    "dbfhdsbfhdfh");
+                                                                Navigator.of(
+                                                                        dialogContext)
+                                                                    .pop();
+                                                              },
+                                                            ),
+                                                          ),
+                                                          sizedBoxWT10,
+                                                          Expanded(
+                                                            child:
+                                                                PrimaryButton_Widget(
+                                                              height: 34,
+                                                              text: 'Confirm',
+                                                              onPressed:
+                                                                  () async {
+                                                                if (remarkController
+                                                                    .text
+                                                                    .trim()
+                                                                    .isEmpty) {
+                                                                  ScaffoldMessenger.of(
+                                                                          context)
+                                                                      .showSnackBar(
+                                                                    const SnackBar(
+                                                                      content: Text(
+                                                                          'Please enter a remark before confirming.'),
+                                                                      backgroundColor:
+                                                                          Colors
+                                                                              .redAccent,
+                                                                      duration: Duration(
+                                                                          seconds:
+                                                                              2),
+                                                                    ),
+                                                                  );
+                                                                  return;
+                                                                }
+                                                                Navigator.of(
+                                                                        dialogContext)
+                                                                    .pop();
+                                                                await value.addCompletedRemark(
+                                                                    customerData
+                                                                        .id,
+                                                                    remarkController
+                                                                        .text,
+                                                                    context);
+                                                                Navigator.pop(
+                                                                    context,
+                                                                    customerData);
+                                                              },
+                                                            ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                    ],
+                                                  );
+                                                },
+                                              );
+                                            },
+                                            text: 'Complete',
+                                            fontSize: 13,
+                                          ),
+                                        );
+                                      })
+                                    : Consumer<SalesManagerHomeScreenProvider>(
+                                        builder: (context222, value, _) {
+                                          return Container(
+                                            margin: const EdgeInsets.all(16),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Expanded(
+                                                  child: SecondaryButton_Widget(
+                                                    height: 34,
+                                                    onPressed: () {
+                                                      TextEditingController
+                                                          remarkController =
+                                                          TextEditingController();
+                                                      showDialog(
+                                                        context: context,
+                                                        builder: (BuildContext
+                                                            dialogContext) {
+                                                          return AlertDialog(
+                                                            backgroundColor:
+                                                                Colors.white,
+                                                            shape:
+                                                                RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          12),
+                                                            ),
+                                                            title: Text_Widget(
+                                                              text:
+                                                                  'Reject Replacement',
+                                                              fontSize: font16,
+                                                              fontweight: wt600,
+                                                              color:
+                                                                  Colors.black,
+                                                            ),
+                                                            content: TextField(
+                                                              controller:
+                                                                  remarkController,
+                                                              decoration:
+                                                                  const InputDecoration(
+                                                                hintText:
+                                                                    'Enter your remark here...',
+                                                                border:
+                                                                    OutlineInputBorder(),
+                                                                contentPadding:
+                                                                    EdgeInsets
+                                                                        .symmetric(
+                                                                  vertical: 8,
+                                                                  horizontal:
+                                                                      10,
+                                                                ),
+                                                              ),
+                                                              maxLines: 2,
+                                                              style:
+                                                                  const TextStyle(
+                                                                      fontSize:
+                                                                          13),
+                                                            ),
+                                                            actions: [
+                                                              Row(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .spaceBetween,
+                                                                children: [
+                                                                  Expanded(
+                                                                    child:
+                                                                        SecondaryButton_Widget(
+                                                                      height:
+                                                                          34,
+                                                                      text:
+                                                                          'Cancel',
+                                                                      onPressed:
+                                                                          () {
+                                                                        Navigator.of(dialogContext)
+                                                                            .pop();
+                                                                      },
+                                                                    ),
+                                                                  ),
+                                                                  sizedBoxWT10,
+                                                                  Expanded(
+                                                                    child:
+                                                                        PrimaryButton_Widget(
+                                                                      height:
+                                                                          34,
+                                                                      text:
+                                                                          'Confirm',
+                                                                      onPressed:
+                                                                          () async {
+                                                                        if (remarkController
+                                                                            .text
+                                                                            .trim()
+                                                                            .isEmpty) {
+                                                                          ScaffoldMessenger.of(context)
+                                                                              .showSnackBar(
+                                                                            const SnackBar(
+                                                                              content: Text('Please enter a remark before confirming.'),
+                                                                              backgroundColor: Colors.redAccent,
+                                                                              duration: Duration(seconds: 2),
+                                                                            ),
+                                                                          );
+                                                                          return;
+                                                                        }
+                                                                        Navigator.of(dialogContext)
+                                                                            .pop();
+                                                                        await value.addRejectRemark(
+                                                                            customerData.id,
+                                                                            remarkController.text,
+                                                                            context);
+                                                                        Navigator.pop(
+                                                                            context,
+                                                                            customerData);
+                                                                      },
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ],
+                                                          );
+                                                        },
+                                                      );
+                                                    },
+                                                    text: 'Reject',
+                                                    fontSize: 13,
+                                                  ),
+                                                ),
+                                                sizedBoxWT10,
+                                                Expanded(
+                                                  child: PrimaryButton_Widget(
+                                                    height: 34,
+                                                    text: 'Approve',
+                                                    fontSize: 13,
+                                                    onPressed: () async {
+                                                      showDialog(
+                                                        context: context,
+                                                        builder: (BuildContext
+                                                            dialogContext) {
+                                                          return AlertDialog(
+                                                            backgroundColor:
+                                                                Colors.white,
+                                                            shape:
+                                                                RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          12),
+                                                            ),
+                                                            title: Text_Widget(
+                                                              text:
+                                                                  'Confirm Approval',
+                                                              fontSize: font16,
+                                                              fontweight: wt600,
+                                                              color:
+                                                                  Colors.black,
+                                                            ),
+                                                            content:
+                                                                Text_Widget(
+                                                              text: customerData
+                                                                          .bottleType ==
+                                                                      'Replacement'
+                                                                  ? 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?'
+                                                                  : 'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
+                                                              fontSize: font14,
+                                                              color: grey9B9B,
+                                                            ),
+                                                            actions: [
+                                                              Row(
+                                                                mainAxisAlignment:
+                                                                    MainAxisAlignment
+                                                                        .spaceBetween,
+                                                                children: [
+                                                                  Expanded(
+                                                                    child:
+                                                                        SecondaryButton_Widget(
+                                                                      // width: 150,
+                                                                      height:
+                                                                          34,
+                                                                      onPressed:
+                                                                          () {
+                                                                        Navigator.of(dialogContext)
+                                                                            .pop();
+                                                                      },
+                                                                      text:
+                                                                          'Cancel',
+                                                                      fontSize:
+                                                                          13,
+                                                                    ),
+                                                                  ),
+                                                                  sizedBoxWT10,
+                                                                  Expanded(
+                                                                    child:
+                                                                        PrimaryButton_Widget(
+                                                                      height:
+                                                                          34,
+                                                                      // width: 150,
+                                                                      text:
+                                                                          'Confirm',
+                                                                      fontSize:
+                                                                          13,
+                                                                      onPressed:
+                                                                          () {
+                                                                        Navigator.of(dialogContext)
+                                                                            .pop();
+                                                                        value
+                                                                            .updateBottleCount(
+                                                                          customerData
+                                                                              .id,
+                                                                          value
+                                                                              .bottleCount,
+                                                                        );
+
+                                                                        Navigator.pop(
+                                                                            context,
+                                                                            customerData);
+                                                                      },
+                                                                    ),
+                                                                  ),
+                                                                ],
+                                                              ),
+                                                            ],
+                                                          );
+                                                        },
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      ),
+                              ],
+                            ),
             ],
           ),
         ),
       ),
     );
   }
-
-
-
 }
