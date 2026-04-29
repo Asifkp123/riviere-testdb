@@ -116,10 +116,12 @@ class CustomerSupportSub extends StatelessWidget {
                                                     builder: (context,custPro,_) {
                                                     return PrimaryButton_Widget(
                                                       text: 'Call Now',
+                                                      textColor: Colors.black,
                                                       onPressed: () {
                                                         custPro.makeSupportPhoneCall('9048001001');
                                                       },
                                                       fontSize: 10,
+                                                      backgroundColor: const Color(0xffFEE700),
                                                     );
                                                   }
                                                 ),
@@ -135,11 +137,10 @@ class CustomerSupportSub extends StatelessWidget {
                                   ),
                                 ),
                               ),
-
                               Positioned(
                                 left: 172,
                                   bottom: 25,
-                                  child: Image.asset("assets/IslamicWoman.png",scale: 4,))
+                                  child: Image.asset("assets/IslamicWoman.png",scale: 4.5,))
                             ],
                           ),
                         ],
