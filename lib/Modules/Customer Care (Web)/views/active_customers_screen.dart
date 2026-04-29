@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -7,6 +8,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/models/adminModels.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/CustomerCareWebMainProvider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/paginations/active_customer_pagination.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
@@ -263,6 +265,13 @@ class ActiveCustomersScreen extends StatelessWidget {
                                                   controller: startController,
                                                   keyboardType:
                                                       TextInputType.datetime,
+                                                  inputFormatters: [
+                                                    FilteringTextInputFormatter
+                                                        .digitsOnly, // Only allow numbers
+                                                    LengthLimitingTextInputFormatter(
+                                                        10), // Max DD/MM/YYYY = 10 chars
+                                                    DateInputFormatter(), // Auto-insert slashes
+                                                  ],
                                                   decoration: InputDecoration(
                                                     labelText:
                                                         "From Date (DD/MM/YYYY)",
@@ -279,6 +288,13 @@ class ActiveCustomersScreen extends StatelessWidget {
                                                   controller: endController,
                                                   keyboardType:
                                                       TextInputType.datetime,
+                                                  inputFormatters: [
+                                                    FilteringTextInputFormatter
+                                                        .digitsOnly,
+                                                    LengthLimitingTextInputFormatter(
+                                                        10),
+                                                    DateInputFormatter(),
+                                                  ],
                                                   decoration: InputDecoration(
                                                     labelText:
                                                         "To Date (DD/MM/YYYY)",

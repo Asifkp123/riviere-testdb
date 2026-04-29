@@ -1,5 +1,6 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -657,14 +658,22 @@ class TopHeader extends StatelessWidget {
                                                 controller: startController,
                                                 keyboardType:
                                                     TextInputType.datetime,
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter
+                                                      .digitsOnly, // Only allow numbers
+                                                  LengthLimitingTextInputFormatter(
+                                                      10), // Max DD/MM/YYYY = 10 chars
+                                                  DateInputFormatter(), // Auto-insert slashes
+                                                ],
                                                 decoration: InputDecoration(
                                                   labelText:
                                                       "From Date (DD/MM/YYYY)",
                                                   hintText: "DD/MM/YYYY",
                                                   border: OutlineInputBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                  ),
                                                 ),
                                               ),
                                               const SizedBox(height: 20),
@@ -672,14 +681,22 @@ class TopHeader extends StatelessWidget {
                                                 controller: endController,
                                                 keyboardType:
                                                     TextInputType.datetime,
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter
+                                                      .digitsOnly,
+                                                  LengthLimitingTextInputFormatter(
+                                                      10),
+                                                  DateInputFormatter(),
+                                                ],
                                                 decoration: InputDecoration(
                                                   labelText:
                                                       "To Date (DD/MM/YYYY)",
                                                   hintText: "DD/MM/YYYY",
                                                   border: OutlineInputBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12)),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                  ),
                                                 ),
                                               ),
                                             ],
@@ -1330,6 +1347,36 @@ class TopHeader extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class DateInputFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    // Strip all slashes to get raw digits only
+    String digits = newValue.text.replaceAll('/', '');
+
+    // Limit to 8 digits (DDMMYYYY)
+    if (digits.length > 8) {
+      digits = digits.substring(0, 8);
+    }
+
+    // Build formatted string
+    final buffer = StringBuffer();
+    for (int i = 0; i < digits.length; i++) {
+      if (i == 2 || i == 4) buffer.write('/');
+      buffer.write(digits[i]);
+    }
+
+    final formatted = buffer.toString();
+
+    return TextEditingValue(
+      text: formatted,
+      selection: TextSelection.collapsed(offset: formatted.length),
     );
   }
 }

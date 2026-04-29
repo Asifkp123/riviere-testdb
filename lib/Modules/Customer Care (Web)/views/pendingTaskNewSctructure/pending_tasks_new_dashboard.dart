@@ -1,8 +1,10 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -889,6 +891,13 @@ class TopHeader extends StatelessWidget {
                                                           startController,
                                                       keyboardType:
                                                           TextInputType.number,
+                                                      inputFormatters: [
+                                                        FilteringTextInputFormatter
+                                                            .digitsOnly,
+                                                        LengthLimitingTextInputFormatter(
+                                                            8),
+                                                        DateInputFormatter(),
+                                                      ],
                                                       decoration:
                                                           InputDecoration(
                                                         labelText:
@@ -903,11 +912,8 @@ class TopHeader extends StatelessWidget {
                                                         ),
                                                       ),
                                                       onChanged: (value) {
-                                                        autoFormat(
-                                                            startController,
-                                                            value);
-                                                        setState(() =>
-                                                            startError = null);
+                                                        setState(() => startError =
+                                                            null); // ✅ Keep only this
                                                       },
                                                     ),
 
@@ -918,6 +924,13 @@ class TopHeader extends StatelessWidget {
                                                       controller: endController,
                                                       keyboardType:
                                                           TextInputType.number,
+                                                      inputFormatters: [
+                                                        FilteringTextInputFormatter
+                                                            .digitsOnly,
+                                                        LengthLimitingTextInputFormatter(
+                                                            8),
+                                                        DateInputFormatter(),
+                                                      ],
                                                       decoration:
                                                           InputDecoration(
                                                         labelText:
@@ -932,11 +945,8 @@ class TopHeader extends StatelessWidget {
                                                         ),
                                                       ),
                                                       onChanged: (value) {
-                                                        autoFormat(
-                                                            endController,
-                                                            value);
-                                                        setState(() =>
-                                                            endError = null);
+                                                        setState(() => endError =
+                                                            null); // ✅ Keep only this
                                                       },
                                                     ),
                                                   ],

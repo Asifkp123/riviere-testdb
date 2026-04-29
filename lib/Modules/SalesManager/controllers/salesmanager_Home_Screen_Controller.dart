@@ -466,7 +466,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             "Other",
             "LostAdjustment",
           ])
-          .where("ADDED_BY", isEqualTo: "Salesman")
+          .where("ADDED_BY", whereIn: ["Salesman", "Customer Care"])
           .where("REGION_ID", isEqualTo: regionId)
           .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
           .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
