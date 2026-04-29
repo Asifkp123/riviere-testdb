@@ -55,6 +55,7 @@ class _PhoneOrderPageCustomerCareWebState
       context
           .read<CustomerCareWebMainProvider>()
           .ensureFilledFiveGallonSelected(region: widget.region);
+      context.read<CustomerCareWebMainProvider>().resetAddOtherProducts();
     });
     // Small delay to ensure provider data is ready
     if (widget.isEdit) {
