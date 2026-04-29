@@ -16987,7 +16987,6 @@ class SalesManProvider extends ChangeNotifier {
       String mainSubIssue,
       String complaintDetails,
       String fiveGallonId,
-      File? complaintImage,
       {
         Map<String, dynamic>? additionalData,
         CustomerDetailsModel? customerDataSalesMan,
@@ -17011,7 +17010,6 @@ class SalesManProvider extends ChangeNotifier {
 
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
-      "COMPLAINT_PHOTO": complaintImage!??'',
       "COMPLAINT_TYPES": selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
       "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,

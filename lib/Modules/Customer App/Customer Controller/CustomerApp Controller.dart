@@ -3749,7 +3749,6 @@ class CustomerProvider extends ChangeNotifier {
       await batch.commit();
 
       clearCustomerMessage();
-      isAnyPendingOrder = true;
 
       notifyListeners();
       if (fromWhere != 'cart' && fromWhere != 'specific') {
