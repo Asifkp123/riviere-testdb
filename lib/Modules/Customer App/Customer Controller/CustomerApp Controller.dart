@@ -137,6 +137,13 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  int? loadingIndexList;
+
+  void setLoadingIndexList(int? index) {
+    loadingIndexList = index;
+    notifyListeners();
+  }
+
   int _selectedIndextab = 0; // Default: No subject selected
   int get selectedIndexTab => _selectedIndextab;
 

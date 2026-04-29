@@ -61,6 +61,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
   ];
 
+
   final List<String> head = [
     'My Orders',
     'Consumption History',
@@ -1223,20 +1224,28 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 itemCount: head.length,
                                 shrinkWrap: true,
                                 physics: const NeverScrollableScrollPhysics(),
-                                itemBuilder: (BuildContext context, int index) {
+                                  itemBuilder: (BuildContext context, int index) {
                                   return InkWell(
-                                    onTap: () async {
-                                      SharedPreferences prefs = await SharedPreferences.getInstance();
-                                      String? customerId = prefs.getString('customerId');
-                                      callFunctionsForList(index,custPro,servicePro,customerId!,context);
-                                      if(index==1){
-                                        custPro.getCustomerDetails(customerId!).then((
-                                            customerDetailsModel) async {
-                                          callNext(bottleConsumption(customerData: customerDetailsModel!,),context);
-                                        });
-                                      }
-                                      else {
-                                        callNext(headPages[index], context);
+                                    onTap: custPro.loadingIndexList != null
+                                        ? null
+                                        : () async {
+                                      custPro.setLoadingIndexList(index);
+                                      try {
+                                        SharedPreferences prefs = await SharedPreferences.getInstance();
+                                        String? customerId = prefs.getString('customerId');
+                                        callFunctionsForList(index, custPro, servicePro, customerId!, context);
+                                        if (index == 1) {
+                                          final customerDetailsModel = await custPro.getCustomerDetails(customerId);
+                                          if (customerDetailsModel != null) {
+                                            callNext(bottleConsumption(customerData: customerDetailsModel), context);
+                                          }
+                                        } else {
+                                          callNext(headPages[index], context);
+                                        }
+                                      } catch (e) {
+                                        debugPrint("Navigation error: $e");
+                                      } finally {
+                                        custPro.setLoadingIndexList(null);
                                       }
                                     },
                                     child: Container(
@@ -1292,7 +1301,15 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               ],
                                             ),
                                             const Spacer(),
-                                            const Icon(Icons.keyboard_arrow_right)
+                                            custPro.loadingIndexList == index
+                                                ? const SizedBox(
+                                                    height: 15,
+                                                    width: 15,
+                                                    child: CircularProgressIndicator(
+                                                      strokeWidth: 2,
+                                                    ),
+                                                  )
+                                                : const Icon(Icons.keyboard_arrow_right)
                                           ],
                                         )),
                                   );
