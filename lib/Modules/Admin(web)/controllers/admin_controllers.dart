@@ -28172,4 +28172,7 @@ class AdminProvider with ChangeNotifier {
     compositionValueController.clear();
     notifyListeners();
   }
+  final focusArabic = FocusNode();
+  final focusEnglish = FocusNode();
+  final focusValue = FocusNode();
 }

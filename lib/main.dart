@@ -583,7 +583,7 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForFinanceManager(),
             // home:SplashScreenForGM(),
             // home: LoginScreen(),
-            // home: LoopScreen(),/**/
+            home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
@@ -603,7 +603,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            home:SplashScreenForCustomerApp(),
+            // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
