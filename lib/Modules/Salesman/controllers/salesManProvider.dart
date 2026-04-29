@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:developer';
+import 'dart:io';
 import 'dart:math' hide log;
 
 import 'package:algolia_client_search/algolia_client_search.dart';
@@ -16985,7 +16986,9 @@ class SalesManProvider extends ChangeNotifier {
       int bottleCount,
       String mainSubIssue,
       String complaintDetails,
-      String fiveGallonId, {
+      String fiveGallonId,
+      File? complaintImage,
+      {
         Map<String, dynamic>? additionalData,
         CustomerDetailsModel? customerDataSalesMan,
       }) async {
@@ -17008,6 +17011,7 @@ class SalesManProvider extends ChangeNotifier {
 
     Map<String, dynamic> complaintData = {
       "COMPLAINT_ID": complaintId,
+      "COMPLAINT_PHOTO": complaintImage!??'',
       "COMPLAINT_TYPES": selectedComplaints,
       "BOTTLE_TYPE": isBottleRelated ? bottleType : '',
       "BOTTLE_COUNT": isBottleRelated ? bottleCount : 0,

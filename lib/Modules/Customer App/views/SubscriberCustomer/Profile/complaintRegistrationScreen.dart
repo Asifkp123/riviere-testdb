@@ -791,8 +791,10 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
                               selectedSubIssue ?? '',
                               complaintDetailsController.text,
                               selectedBottleProductId,
+                              custPro.compressedComplaintImage!,
                               additionalData: additionalData,
                               customerDataSalesMan: widget.customerData,
+
                             );
 
                             if (mounted) {
