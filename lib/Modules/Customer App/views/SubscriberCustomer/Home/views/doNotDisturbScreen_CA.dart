@@ -183,7 +183,7 @@ class DoNotDisturbScreen extends StatelessWidget {
                                           SalesManProvider salesManPro= Provider.of<SalesManProvider>(context,listen: false);
                                           await serviceProvider.toggleDND(val, customerId,customerData,context);
 
-                                          finish(context);
+                                          // finish(context);
                                           // finish(context);
 
                                         },
