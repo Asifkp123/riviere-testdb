@@ -49,10 +49,13 @@ class _PhoneOrderPageCustomerCareWebState
   void initState() {
     super.initState();
     print("📱 initState - isEdit=${widget.isEdit}");
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+
       context
           .read<CustomerCareWebMainProvider>()
           .ensureFilledFiveGallonSelected(region: widget.region);
+      context.read<CustomerCareWebMainProvider>().resetAddOtherProducts();
     });
     // Small delay to ensure provider data is ready
     if (widget.isEdit) {
@@ -78,12 +81,7 @@ class _PhoneOrderPageCustomerCareWebState
       },
       child: Consumer<CustomerCareWebMainProvider>(
         builder: (context1, value, child) {
-          if (value.selectedProductsForCC.isNotEmpty) {
-            for (int i = 0; i < value.selectedProductsForCC.length; i++) {
-              print(
-                  "📱 Product ${i}: ${value.selectedProductsForCC[i].productName}, Controller: '${value.selectedProductsForCC[i].proQuantity.text}'");
-            }
-          }
+
           return Scaffold(
             backgroundColor: whiteF7F7,
             body: SingleChildScrollView(

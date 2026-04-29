@@ -534,6 +534,19 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+      QuerySnapshot snapshot7 = await db
+          .collection("CUSTOMER_CARE_LOGS")
+          .where('CALL_TYPE', whereIn: [
+        "SHIFT_LOCATION",
+      ])
+          .where("ADDED_BY", isEqualTo: "CUSTOMER")
+          .where("SHIFTED_REGION_ID", isEqualTo: regionId)
+          .where("CALL_TYPE_STATUS", isEqualTo: "PENDING")
+          .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+          .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+          .orderBy("CREATED_AT", descending: true)
+          .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
@@ -544,6 +557,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...snapshot4.docs,
         ...snapshot5.docs,
         ...snapshot6.docs,
+        ...snapshot7.docs,
       ];
 
       for (var doc in allDocs) {

@@ -780,12 +780,14 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
                               additionalData['supportAgentIssue'] = selectedBottleType;
                             }
 
-                            await custPro.addCustomerComplaint(
+                            await value.addCustomerComplaintCustApp(
                               widget.customerData.customerId,
                               widget.customerData.customerName,
                               selectedComplaint,
                               selectedBottleType ?? '',
-                              isReplacementSelected ? bottleCount : 0,
+                              (isReplacementSelected || isQualitySelected)
+                                  ? bottleCount
+                                  : 0,
                               selectedSubIssue ?? '',
                               complaintDetailsController.text,
                               selectedBottleProductId,

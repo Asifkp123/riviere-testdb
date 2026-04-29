@@ -213,6 +213,17 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool showAddOtherProducts = false;
+  void toggleAddOtherProducts() {
+    showAddOtherProducts = !showAddOtherProducts;
+    notifyListeners();
+  }
+
+  void resetAddOtherProducts() {
+    showAddOtherProducts = false;
+    notifyListeners();
+  }
+
   bool showRouteDropdown = false;
 
   void toggleRouteDropdown(bool value) {
@@ -2704,6 +2715,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   void ensureFilledFiveGallonSelected({
     required String region,
   }) {
+    print("called fivegallon");
+    print(region);
     final alreadyExists = selectedProductsForCC.any(
       (e) => e.productName == "Filled Five Gallon Bottle",
     );
@@ -2713,7 +2726,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final product = fiveGallonListNew.firstWhere(
       (p) => p.productName == "Filled Five Gallon Bottle",
     );
-
+print(region);
+print("region called");
     final priceData = product.productPrices[region] ??
         ProductPrice(price: 0, offerPrice: 0, offPrice: 0);
 
@@ -2789,6 +2803,23 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       case 'coupons':
         selectedProduct = couponsListNew.firstWhere(
           (product) => product.productId == productId,
+          orElse: () => NewProduct(
+            productId: '',
+            productName: '',
+            productCategoryName: '',
+            productCategoryId: '',
+            productImage: '',
+            productDescription: '',
+            addedBy: '',
+            addedByName: '',
+            addedTime: DateTime.now(),
+            productPrices: {},
+          ),
+        );
+        break;
+      case 'others':
+        selectedProduct = othersListNew.firstWhere(
+              (product) => product.productId == productId,
           orElse: () => NewProduct(
             productId: '',
             productName: '',
@@ -19396,6 +19427,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
   List<NewProduct> accessoriesListNew = [];
   List<NewProduct> petBottlesListNew = [];
   List<NewProduct> fiveGallonListNew = [];
+  List<NewProduct> othersListNew = [];
   bool isLoadingProducts = false;
 
   List<ProductSelection> allProductNames = [];
@@ -19732,6 +19764,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       final List<NewProduct> tempAccessories = [];
       final List<NewProduct> tempPetBottles = [];
       final List<NewProduct> tempFiveGallon = [];
+      final List<NewProduct> tempOthers = [];
       final List<CouponModelNew> tempCouponsPhoneOrder = [];
       final List<ProductSelection> tempAllProductNames = [];
 
@@ -19772,6 +19805,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           tempAccessories.add(product);
         } else if (category == 'pet bottles') {
           tempPetBottles.add(product);
+        } else if (category == 'others') {
+          tempOthers.add(product);
         }
 
         if (category != 'five gallon bottle') {
@@ -19858,6 +19893,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
       accessoriesListNew = tempAccessories;
       petBottlesListNew = tempPetBottles;
       fiveGallonListNew = tempFiveGallon;
+      othersListNew = tempOthers;
       couponsListNewForPhoneOrder = tempCouponsPhoneOrder;
       allProductNames = tempAllProductNames;
 
@@ -21480,17 +21516,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (toDate != null) {
       query = query.where("ADDED_BY_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(toDate));
-    }
-    var docSnap = await db
-        .collection("PRODUCTS")
-        .doc(selectedProductName.value!.productId)
-        .get();
-    String productName = docSnap.data()?['productName'] ?? "";
-    if (productName.isNotEmpty) {
-      query = query.where(
-        "PRODUCT_CATEGORIES",
-        arrayContains: productName,
-      );
+
     }
     return query;
   }
@@ -21507,7 +21533,9 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     if (isInitial) {
       initialDate = DateTime.now().subtract(const Duration(days: 180));
       endDate = DateTime.now();
-      selectedProductName.value?.productName = "Filled Five Gallon Bottle";
+      // selectedProductName.value!
+      //   ..productName = "Filled Five Gallon Bottle"
+      //   ..productId = "1747818474929";
     }
 
     print("entered fetchInitialConsumptionHistory");
@@ -21532,8 +21560,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-
-      if (selectedProductName.value != null) {
+      if (selectedProductName.value!=null) {
         query = query.where(
           "PRODUCT_CATEGORIES",
           arrayContains: selectedProductName.value!.productName,
@@ -21564,26 +21591,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
             (totalConsumptionDocCount / consumptionPageSize).ceil();
       }
     } catch (e) {
-      print(
-          "##############################################################################\n${selectedProductName.value?.productName}"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "######################################### cache  #####################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          ""
-          "");
       print("Error fetching initial history: $e");
     } finally {
-      print(
-          "##############################################################################\n${selectedProductName.value?.productName}"
-          "########################################## finally ####################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          "##############################################################################\n##############################################################################\n"
-          ""
-          "");
       isLoadingConsumption = false;
       notifyListeners();
     }
@@ -21667,15 +21676,10 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      var docSnap = await db
-          .collection("PRODUCTS")
-          .doc(selectedProductName.value!.productId)
-          .get();
-      String productName = docSnap.data()?['productName'] ?? "";
-      if (productName.isNotEmpty) {
+      if (selectedProductName.value!=null) {
         query = query.where(
           "PRODUCT_CATEGORIES",
-          arrayContains: productName,
+          arrayContains: selectedProductName.value!.productName,
         );
       }
 
@@ -21765,17 +21769,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      var docSnap = await db
-          .collection("PRODUCTS")
-          .doc(selectedProductName.value!.productId)
-          .get();
-      String productName = docSnap.data()?['productName'] ?? "";
-      if (productName.isNotEmpty) {
-        query = query.where(
-          "PRODUCT_CATEGORIES",
-          arrayContains: productName,
-        );
-      }
+
 
       final querySnapshot = await query
           .orderBy("ADDED_BY_DATE", descending: true)
@@ -21975,17 +21969,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      var docSnap = await db
-          .collection("PRODUCTS")
-          .doc(selectedProductName.value!.productId)
-          .get();
-      String productName = docSnap.data()?['productName'] ?? "";
-      if (productName.isNotEmpty) {
-        query = query.where(
-          "PRODUCT_CATEGORIES",
-          arrayContains: productName,
-        );
-      }
+
       query = query.orderBy("ADDED_BY_DATE", descending: true);
 
       // Calculate how many docs to skip

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import '../controllers/databaseFuctionsController.dart';
+import 'DeleteReportPage.dart';
 
 class SalesClearancePage extends StatelessWidget {
   const SalesClearancePage({super.key});
@@ -116,7 +118,7 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
         actions: [
         Consumer<DatabaseFunctionProviders>(
             builder: (context, provider, _) => IconButton(
-              icon: provider.isLoading  
+              icon: provider.isLoading
                   ? const SizedBox(
                 width: 20,
                 height: 20,
@@ -142,79 +144,88 @@ class _SalesClearanceBodyState extends State<_SalesClearanceBody> {
         builder: (context, provider, _) {
           return Column(
             children: [
-              // ── Search Bar ────────────────────────────────────────────
-              Container(
-                color: Colors.white,
-                padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (val) => provider.search(val),
-                  style: const TextStyle(fontSize: 14, color: Color(0xFF1A1A2E)),
-                  decoration: InputDecoration(
-                    hintText: 'Search by name,Route,phone or bill ID...',
-                    hintStyle: const TextStyle(
-                        color: Color(0xFFAAAAAA), fontSize: 14),
-                    prefixIcon: const Icon(Icons.search_rounded,
-                        color: Color(0xFF9E9E9E), size: 20),
-                    suffixIcon: _searchController.text.isNotEmpty
-                        ? IconButton(
-                      icon: const Icon(Icons.close_rounded,
-                          color: Color(0xFF9E9E9E), size: 20),
-                      onPressed: () {
-                        _searchController.clear();
-                        provider.search('');
-                        setState(() {});
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+
+                    Expanded(
+                      flex: 3,
+                      child: TextField(
+                        controller: _searchController,
+                        onChanged: (val) => provider.search(val),
+                        style: const TextStyle(fontSize: 14, color: Color(0xFF1A1A2E)),
+                        decoration: InputDecoration(
+                          hintText: 'Search by name, Route, phone or bill ID...',
+                          hintStyle: const TextStyle(color: Color(0xFFAAAAAA), fontSize: 14),
+                          prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF9E9E9E), size: 20),
+                          suffixIcon: _searchController.text.isNotEmpty
+                              ? IconButton(
+                            icon: const Icon(Icons.close_rounded, color: Color(0xFF9E9E9E), size: 20),
+                            onPressed: () {
+                              _searchController.clear();
+                              provider.search('');
+                              setState(() {});
+                            },
+                          )
+                              : null,
+                          filled: true,
+                          fillColor: const Color(0xFFF5F5F5),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFF3F51B5), width: 1.5),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    InkWell(
+                      onTap: () {
+                        provider.resetReport();
+                        callNext(const DeleteReportPage(), context);
                       },
-                    )
-                        : null,
-                    filled: true,
-                    fillColor: const Color(0xFFF5F5F5),
-                    border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF5F5F5),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE0E0E0)),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'Delete Report',
+                          style: TextStyle(
+                            color: Color(0xFFEF5350),
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: const BorderSide(
-                          color: Color(0xFF3F51B5), width: 1.5),
-                    ),
-                    contentPadding: const EdgeInsets.symmetric(
-                        vertical: 12, horizontal: 16),
-                  ),
+                  ],
                 ),
               ),
+
               if (provider.isSearching)
                 const LinearProgressIndicator(
                   minHeight: 2,
                   color: Color(0xFF3F51B5),
                   backgroundColor: Color(0xFFE8EAF6),
                 ),
-              // ── Count Bar ─────────────────────────────────────────────
-              // if (!provider.isLoading && provider.sales.isNotEmpty)
-              //   Container(
-              //     color: const Color(0xFFF8F8F8),
-              //     padding:
-              //     const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              //     child: Row(
-              //       children: [
-              //         Text(
-              //           'Total sales today: ${provider.todayTotalCount}',
-              //           style: const TextStyle(
-              //             fontSize: 12,
-              //             color: Color(0xFF757575),
-              //             fontWeight: FontWeight.w500,
-              //           ),
-              //         ),
-              //       ],
-              //     ),
-              //   ),
 
-              // ── List / Loader / Empty ──────────────────────────────────
               Expanded(
                 child: provider.isLoading
                     ? const Center(

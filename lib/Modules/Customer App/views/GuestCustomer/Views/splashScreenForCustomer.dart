@@ -43,6 +43,9 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
     await loginPro.getAppVersion();
     loginPro.fixedOtpChecking();
     loginPro.lockApp();
+    
+    // Pre-fetch all products and coupons for cart price resolution
+    custPro.fetchAllProductsAndCoupons();
 
     _splashTimer = Timer(const Duration(seconds: 3), () {
       if (!mounted) return;

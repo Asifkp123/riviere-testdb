@@ -48,8 +48,7 @@ class _ActivitiesCustomTabCareWebState extends State<Activitylogsscreen> {
         ),
         child:
             Consumer<ActivityLogsProvider>(builder: (context, carePro, child) {
-          print("from date ${carePro.fromDate}");
-          print("from date ${carePro.toDate}");
+
           return Column(
             children: [
               sizedBoxHT16,
