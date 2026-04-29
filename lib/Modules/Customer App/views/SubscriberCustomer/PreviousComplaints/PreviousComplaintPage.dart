@@ -102,15 +102,15 @@ class PreviousComplaintPage extends StatelessWidget {
                                             //     fit: BoxFit.cover,
                                             //   )
                                             // ),
-                                            if (item.serviceProductImage !=
+                                            if (item.servicePhoto !=
                                                     null &&
-                                                item.serviceProductImage!
+                                                item.servicePhoto
                                                     .isNotEmpty)
                                               ClipRRect(
                                                 borderRadius:
                                                     BorderRadius.circular(15),
                                                 child: Image.network(
-                                                  item.serviceProductImage!,
+                                                  item.servicePhoto,
                                                   width: 40,
                                                   height: 40,
                                                   fit: BoxFit.cover,
