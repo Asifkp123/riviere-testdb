@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/all_service_agreementScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/cancelServiceAgreementScreen_new.dart';
 
@@ -212,6 +214,13 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                                             keyboardType:
                                                                 TextInputType
                                                                     .datetime,
+                                                            inputFormatters: [
+                                                              FilteringTextInputFormatter
+                                                                  .digitsOnly, // Only allow numbers
+                                                              LengthLimitingTextInputFormatter(
+                                                                  10), // Max DD/MM/YYYY = 10 chars
+                                                              DateInputFormatter(), // Auto-insert slashes
+                                                            ],
                                                             decoration:
                                                                 InputDecoration(
                                                               labelText:
@@ -235,6 +244,13 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
                                                             keyboardType:
                                                                 TextInputType
                                                                     .datetime,
+                                                            inputFormatters: [
+                                                              FilteringTextInputFormatter
+                                                                  .digitsOnly,
+                                                              LengthLimitingTextInputFormatter(
+                                                                  10),
+                                                              DateInputFormatter(),
+                                                            ],
                                                             decoration:
                                                                 InputDecoration(
                                                               labelText:
@@ -721,7 +737,8 @@ class _ServiceAgremenScreenState extends State<ServiceAgremenScreen> {
   Widget _buildTabContent(String selectedLabel, String fromWhere) {
     switch (selectedLabel) {
       case "All":
-        return AllServiceAgreementScreen(key: const ValueKey('all'), fromWhere: fromWhere);
+        return AllServiceAgreementScreen(
+            key: const ValueKey('all'), fromWhere: fromWhere);
       case "New":
         return NewServiceAgreementScreen(
             key: const ValueKey('new'), fromWhere: fromWhere);

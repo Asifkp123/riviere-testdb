@@ -24,14 +24,16 @@ import '../../models/ticketPendingModel.dart';
 import 'package:intl/intl.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+
 class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
   final TicketModelSm customerData;
-  SalesDetailsContainer_Widget_forReplacement({super.key,required this.customerData,});
-
+  SalesDetailsContainer_Widget_forReplacement({
+    super.key,
+    required this.customerData,
+  });
 
   @override
   Widget build(BuildContext context) {
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -45,15 +47,16 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
         },
       ),
       body: SafeArea(
-        child: Padding(padding: const EdgeInsets.all(16),
-
+        child: Padding(
+          padding: const EdgeInsets.all(16),
           child: Consumer<SalesManProvider>(builder: (context25, value, child) {
             return Column(
               children: [
                 AnimatedContainer(
                   height: 300,
                   duration: const Duration(milliseconds: 300),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(16),
@@ -88,8 +91,8 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                   ),
                                 ),
                                 Padding(
-                                  padding:
-                                  const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                                  padding: const EdgeInsets.only(
+                                      top: 3, bottom: 3, left: 5),
                                   child: Text_Widget(
                                     text: customerData.customerCategory,
                                     fontSize: font11,
@@ -146,14 +149,13 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                 text: customerData.buildingName,
                                 fontSize: font14,
                                 fontweight: wt500,
-                                textOverflow: TextOverflow.ellipsis, // avoid text overflow
+                                textOverflow: TextOverflow
+                                    .ellipsis, // avoid text overflow
                               ),
                             ),
                           ),
-
                         ],
                       ),
-
                       sizedBoxHT15,
                       Padding(
                         padding: const EdgeInsets.only(top: 10.0),
@@ -175,17 +177,26 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                         color: blue8ED0,
                                       ),
                                       child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Text_Widget(
-                                            text:customerData.roomNumber.isNotEmpty?
-                                            'Room':'Floor',
+                                            text: customerData
+                                                    .roomNumber.isNotEmpty
+                                                ? 'Room'
+                                                : 'Floor',
                                             fontSize: font14,
                                             color: whiteFFFF,
                                             fontweight: wt500,
                                           ),
                                           Text_Widget(
-                                            text: customerData.roomNumber.isNotEmpty?customerData.roomNumber.toString():customerData.floor.toString(),
+                                            text:
+                                                customerData
+                                                        .roomNumber.isNotEmpty
+                                                    ? customerData.roomNumber
+                                                        .toString()
+                                                    : customerData.floor
+                                                        .toString(),
                                             fontSize: 20,
                                             fontweight: wt700,
                                             color: whiteFFFF,
@@ -228,7 +239,8 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                         color: blue8ED0,
                                       ),
                                       child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           Image.asset(
                                             "assets/icons/water_bottle.png",
@@ -236,7 +248,8 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                           ),
                                           sizedBoxWT5,
                                           Text_Widget(
-                                            text: customerData.dsrBottles.toString(),
+                                            text: customerData.dsrBottles
+                                                .toString(),
                                             fontSize: font16,
                                             color: whiteFFFF,
                                             fontweight: wt600,
@@ -275,12 +288,14 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                     // width: width / 1.44,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(12),
-                                      color: const Color.fromARGB(125, 244, 244, 245),
+                                      color: const Color.fromARGB(
+                                          125, 244, 244, 245),
                                     ),
-                                    padding:
-                                    const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 7, horizontal: 13),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
                                             text: customerData.customerName,
@@ -289,14 +304,18 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                             fontSize: font13),
                                         sizedBoxHT5,
                                         Row(
-                                          crossAxisAlignment: CrossAxisAlignment.end,
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
-                                                  text: customerData.customerPhone,
+                                                  text: customerData
+                                                      .customerPhone,
                                                   fontSize: font13,
                                                   color: grey5A5A,
                                                 ),
@@ -308,14 +327,13 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                                 )
                                               ],
                                             ),
-
                                             Text_Widget(
-                                              text:"${customerData.customerPrice.toStringAsFixed(2)} AED" ,
+                                              text:
+                                                  "${customerData.customerPrice.toStringAsFixed(2)} AED",
                                               fontSize: 13.5,
                                               fontweight: wt600,
                                               color: blue3F9D,
                                             ),
-
                                           ],
                                         ),
                                       ],
@@ -326,17 +344,19 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                   ),
                                   FittedBox(
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.start,
                                       children: [
                                         Container(
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 5, horizontal: 8),
                                           decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(12),
-                                            color: const Color.fromARGB(125, 244, 244, 245),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            color: const Color.fromARGB(
+                                                125, 244, 244, 245),
                                           ),
                                           child: Row(
-
                                             children: [
                                               const Icon(
                                                 Icons.corporate_fare_outlined,
@@ -347,7 +367,8 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                                 width: 2,
                                               ),
                                               Text_Widget(
-                                                text: customerData.buildingNumber,
+                                                text:
+                                                    customerData.buildingNumber,
                                                 fontSize: font14,
                                                 fontweight: wt500,
                                               ),
@@ -355,39 +376,50 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                           ),
                                         ),
 
-                                        customerData.floor.isNotEmpty?
-                                        Container(
-                                          margin: const EdgeInsets.only(left: 10),
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 5, horizontal: 8),
-                                          decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(12),
-                                            color: const Color.fromARGB(125, 244, 244, 245),
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Image.asset(
-                                                "assets/icons/stacks.png",
-                                                scale: 4,
-                                              ),
-                                              const SizedBox(
-                                                width: 2,
-                                              ),
-                                              Text_Widget(
-                                                text: customerData.floor.toString(),
-                                                fontSize: font14,
-                                                fontweight: wt500,
-                                              ),
-                                            ],
-                                          ),
-                                        ):const SizedBox.shrink(),
-                                        const SizedBox(width: 10,),
+                                        customerData.floor.isNotEmpty
+                                            ? Container(
+                                                margin: const EdgeInsets.only(
+                                                    left: 10),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 5,
+                                                        horizontal: 8),
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(12),
+                                                  color: const Color.fromARGB(
+                                                      125, 244, 244, 245),
+                                                ),
+                                                child: Row(
+                                                  children: [
+                                                    Image.asset(
+                                                      "assets/icons/stacks.png",
+                                                      scale: 4,
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 2,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: customerData.floor
+                                                          .toString(),
+                                                      fontSize: font14,
+                                                      fontweight: wt500,
+                                                    ),
+                                                  ],
+                                                ),
+                                              )
+                                            : const SizedBox.shrink(),
+                                        const SizedBox(
+                                          width: 10,
+                                        ),
                                         Container(
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 4, horizontal: 8),
                                           decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(12),
-                                            color: const Color.fromARGB(125, 244, 244, 245),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
+                                            color: const Color.fromARGB(
+                                                125, 244, 244, 245),
                                           ),
                                           child: Row(
                                             children: [
@@ -407,7 +439,6 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-
 
                                         // customerData.customerTaxCategory!.isNotEmpty?
                                         // Container(
@@ -449,52 +480,54 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                           ],
                         ),
                       ),
-
                       sizedBoxHT10,
-                        Column(
-                          children: [
-                            sizedBoxHT10,
-                            InkWell(
-                              onTap: () async {
-
-                                callNext(CustomerDetailsScreenReplacement(customerData: customerData), context);
-
-                              },
-                              child: AnimatedContainer(
-                                duration: const Duration(milliseconds: 300),
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                                width: width / 1,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  border: Border.all(color: blue3F9D),
-                                  borderRadius: BorderRadius.circular(15),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.2),
-                                      spreadRadius: 1,
-                                      blurRadius: 8,
-                                      offset: Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child:  Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text("Customer Details",
-                                        style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: wt500,
-                                            color: blue3F9D)),
-                                    const Icon(
-                                      Icons.keyboard_arrow_right,
-                                      color: blue3F9D,
-                                    )
-                                  ],
-                                ),
+                      Column(
+                        children: [
+                          sizedBoxHT10,
+                          InkWell(
+                            onTap: () async {
+                              callNext(
+                                  CustomerDetailsScreenReplacement(
+                                      customerData: customerData),
+                                  context);
+                            },
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              width: width / 1,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(color: blue3F9D),
+                                borderRadius: BorderRadius.circular(15),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.2),
+                                    spreadRadius: 1,
+                                    blurRadius: 8,
+                                    offset: Offset(0, 4),
+                                  ),
+                                ],
                               ),
-                            )
-                          ],
-                        ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text("Customer Details",
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: wt500,
+                                          color: blue3F9D)),
+                                  const Icon(
+                                    Icons.keyboard_arrow_right,
+                                    color: blue3F9D,
+                                  )
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
                     ],
                   ),
                 ),
@@ -519,7 +552,9 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: customerData.bottleType=='Replacement'?"Replacement":'Quality',
+                        text: customerData.bottleType == 'Replacement'
+                            ? "Replacement"
+                            : 'Quality',
                         fontSize: font16,
                         fontweight: wt600,
                         color: blue3F9D,
@@ -562,16 +597,17 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                           );
                         },
                       ),
-
                       sizedBoxHT12,
-
                       Align(
                         alignment: Alignment.bottomLeft,
                         child: Text_Widget(
                           text: DateFormat('dd MMM yyyy, hh:mm a').format(
                             customerData.addedDate is DateTime
                                 ? customerData.addedDate as DateTime
-                                : (DateTime.tryParse(customerData.addedDate?.toString() ?? '') ?? DateTime.now()),
+                                : (DateTime.tryParse(
+                                        customerData.addedDate?.toString() ??
+                                            '') ??
+                                    DateTime.now()),
                           ),
                           fontSize: font12,
                           color: grey9B9B,
@@ -580,142 +616,257 @@ class SalesDetailsContainer_Widget_forReplacement extends StatelessWidget {
                     ],
                   ),
                 ),
-
               ],
-
             );
           }),
         ),
       ),
-bottomNavigationBar:
-SafeArea(
-  child: Consumer<SalesManagerHomeScreenProvider>(
-    builder: (context, value, _) {
-      return Container(
-        margin: const EdgeInsets.all(16),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            sizedBoxWT10,
-            Expanded(
-              child: PrimaryButton_Widget(
-                height: 34,
-                text:customerData.bottleType=='Replacement'? 'Replace':'Quality Issue',
-                fontSize: 13,
-                onPressed: () async {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext dialogContext) {
-                      return AlertDialog(
-                        backgroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        title: Text_Widget(
-                          text:  customerData.bottleType=='Replacement'?'Confirm Replace':'Confirm Quality Issue',
-                          fontSize: font16,
-                          fontweight: wt600,
-                          color: Colors.black,
-                        ),
-                        content: Text_Widget(
-                          text:customerData.bottleType=='Replacement'?
-                          'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?':
-                          'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
-                          fontSize: font14,
-                          color: grey9B9B,
-                        ),
-                        actions: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: SecondaryButton_Widget(
-                                  // width: 150,
-                                  height: 34,
-                                  onPressed: () {
-                                    Navigator.of(dialogContext).pop(); // Close dialog
-                                  },
-                                  text: 'Cancel',
-                                  fontSize: 13,
-                                ),
+      bottomNavigationBar: SafeArea(
+        child: Consumer<SalesManagerHomeScreenProvider>(
+          builder: (context, value, _) {
+            return Container(
+              margin: const EdgeInsets.all(16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  sizedBoxWT10,
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      height: 34,
+                      text: customerData.bottleType == 'Replacement'
+                          ? 'Replace'
+                          : 'Quality Issue',
+                      fontSize: 13,
+                      onPressed: () async {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext dialogContext) {
+                            return AlertDialog(
+                              backgroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              sizedBoxWT10,
-                              Expanded(
-                                child: Consumer2<DriverProvider,SalesManProvider>(
-                                  builder: (context2,value,sale,child) {
-                                    return PrimaryButton_Widget(
-                                      height: 34,
-                                      // width: 150,
-                                      text: 'Confirm',
-                                      fontSize: 13,
-
-                                      onPressed:
-                                      customerData.addedBy =="Salesman"?() async {
-                                        SharedPreferences prefs = await SharedPreferences.getInstance();
-                                        List<String>? routeIdList = prefs.getStringList('routeId');
-
-                                        String routeId = (routeIdList != null && routeIdList.isNotEmpty) ? routeIdList.first : '';
-                                        sale.updateReplacementStatus(customerData.docId);
-                                        if (customerData.bottleType == "Five Gallon Bottle") {
-                                           value.addReplacementDamageAdd(
-                                            count: customerData.bottleCount!.toInt(),
-                                            ticketId: customerData.docId,
-                                            routeNumber: customerData.routeNumber,
-                                            regionId: customerData.regionId,
-                                            routeId: routeId,
-                                            customerData:customerData.toMap(),
-                                            context: context,
-                                          );
-                                        }
-                                        Navigator.of(context).pop();
-                                        Navigator.of(context).pop();
-                                      }:
-                                     () async {
-                                        print('Sales Executive Confirm Button Pressed');
-                                        sale.updateReplacementStatus(customerData.docId);
-                                        if (customerData.bottleType == "Five Gallon Bottle") {
-                                           value.addReplacementDamageAddExecutive(
-                                            count: customerData.bottleCount!.toInt(),
-                                            ticketId: customerData.docId,
-                                            routeNumber: customerData.routeNumber,
-                                            regionId: customerData.regionId,
-                                           staffId: customerData.addedById!,
-                                            context: context,
-                                             customerData:customerData.toMap(),
-                                          );
-                                        }
-                                        Navigator.of(context).pop();
-                                        Navigator.of(context).pop();
-                                      },
-                                    );
-                                  }
-                                ),
+                              title: Text_Widget(
+                                text: customerData.bottleType == 'Replacement'
+                                    ? 'Confirm Replace'
+                                    : 'Confirm Quality Issue',
+                                fontSize: font16,
+                                fontweight: wt600,
+                                color: Colors.black,
                               ),
-                            ],
-                          ),
+                              content: Text_Widget(
+                                text: customerData.bottleType == 'Replacement'
+                                    ? 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?'
+                                    : 'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
+                                fontSize: font14,
+                                color: grey9B9B,
+                              ),
+                              actions: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: SecondaryButton_Widget(
+                                        // width: 150,
+                                        height: 34,
+                                        onPressed: () {
+                                          Navigator.of(dialogContext)
+                                              .pop(); // Close dialog
+                                        },
+                                        text: 'Cancel',
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    sizedBoxWT10,
+                                    Expanded(
+                                      child: Consumer2<DriverProvider,
+                                              SalesManProvider>(
+                                          builder:
+                                              (context2, value, sale, child) {
+                                        return PrimaryButton_Widget(
+                                          height: 34,
+                                          // width: 150,
+                                          text: 'Confirm',
+                                          fontSize: 13,
 
-                        ],
-                      );
-                    },
-                  );
-                },
+                                          onPressed: () async {
+                                            final addedBy = customerData.addedBy
+                                                    ?.trim()
+                                                    .toLowerCase() ??
+                                                '';
+                                            final isCustomerCareOrSalesman =
+                                                addedBy.contains('salesman') ||
+                                                    addedBy.contains(
+                                                        'customer care');
+
+                                            print(
+                                                '======== CONFIRM BUTTON PRESSED ========');
+                                            print(
+                                                'addedBy raw: ${customerData.addedBy}');
+                                            print('addedBy cleaned: $addedBy');
+                                            print(
+                                                'isCustomerCareOrSalesman: $isCustomerCareOrSalesman');
+                                            print(
+                                                'bottleType: ${customerData.bottleType}');
+                                            print(
+                                                'bottleCount: ${customerData.bottleCount}');
+                                            print(
+                                                'docId: ${customerData.docId}');
+                                            print(
+                                                'routeNumber: ${customerData.routeNumber}');
+                                            print(
+                                                'regionId: ${customerData.regionId}');
+                                            print(
+                                                'addedById: ${customerData.addedById}');
+                                            print(
+                                                '========================================');
+
+                                            if (isCustomerCareOrSalesman) {
+                                              print(
+                                                  '✅ Branch: Salesman / Customer Care');
+
+                                              SharedPreferences prefs =
+                                                  await SharedPreferences
+                                                      .getInstance();
+                                              List<String>? routeIdList = prefs
+                                                  .getStringList('routeId');
+                                              String routeId = (routeIdList !=
+                                                          null &&
+                                                      routeIdList.isNotEmpty)
+                                                  ? routeIdList.first
+                                                  : '';
+
+                                              print(
+                                                  'routeId from prefs: $routeId');
+                                              print(
+                                                  'bottleType check (Five Gallon Bottle?): ${customerData.bottleType == "Five Gallon Bottle"}');
+
+                                              sale.updateReplacementStatus(
+                                                  customerData.docId);
+                                              print(
+                                                  '✅ updateReplacementStatus called');
+                                              if (customerData.bottleType ==
+                                                      "Five Gallon Bottle" ||
+                                                  customerData.bottleType ==
+                                                      "5 Gallon Bottle") {
+                                                print(
+                                                    '✅ addReplacementDamageAdd calling...');
+                                                print(
+                                                    '   count: ${customerData.bottleCount!.toInt()}');
+                                                print(
+                                                    '   ticketId: ${customerData.docId}');
+                                                print(
+                                                    '   routeNumber: ${customerData.routeNumber}');
+                                                print(
+                                                    '   regionId: ${customerData.regionId}');
+                                                print('   routeId: $routeId');
+                                                print(
+                                                    '   customerData map: ${customerData.toMap()}');
+
+                                                value.addReplacementDamageAdd(
+                                                  count: customerData
+                                                      .bottleCount!
+                                                      .toInt(),
+                                                  ticketId: customerData.docId,
+                                                  routeNumber:
+                                                      customerData.routeNumber,
+                                                  regionId:
+                                                      customerData.regionId,
+                                                  routeId: routeId,
+                                                  customerData:
+                                                      customerData.toMap(),
+                                                  context: context,
+                                                );
+                                                print(
+                                                    '✅ addReplacementDamageAdd called successfully');
+                                              } else {
+                                                print(
+                                                    '❌ bottleType is NOT Five Gallon Bottle — skipping addReplacementDamageAdd');
+                                              }
+
+                                              Navigator.of(context).pop();
+                                              Navigator.of(context).pop();
+                                            } else {
+                                              print(
+                                                  '✅ Branch: Sales Executive');
+
+                                              sale.updateReplacementStatus(
+                                                  customerData.docId);
+                                              print(
+                                                  '✅ updateReplacementStatus called');
+                                              if (customerData.bottleType ==
+                                                      "Five Gallon Bottle" ||
+                                                  customerData.bottleType ==
+                                                      "5 Gallon Bottle") {
+                                                print(
+                                                    '✅ addReplacementDamageAddExecutive calling...');
+                                                print(
+                                                    '   count: ${customerData.bottleCount!.toInt()}');
+                                                print(
+                                                    '   ticketId: ${customerData.docId}');
+                                                print(
+                                                    '   routeNumber: ${customerData.routeNumber}');
+                                                print(
+                                                    '   regionId: ${customerData.regionId}');
+                                                print(
+                                                    '   staffId: ${customerData.addedById}');
+
+                                                value
+                                                    .addReplacementDamageAddExecutive(
+                                                  count: customerData
+                                                      .bottleCount!
+                                                      .toInt(),
+                                                  ticketId: customerData.docId,
+                                                  routeNumber:
+                                                      customerData.routeNumber,
+                                                  regionId:
+                                                      customerData.regionId,
+                                                  staffId:
+                                                      customerData.addedById!,
+                                                  context: context,
+                                                  customerData:
+                                                      customerData.toMap(),
+                                                );
+                                                print(
+                                                    '✅ addReplacementDamageAddExecutive called successfully');
+                                              } else {
+                                                print(
+                                                    '❌ bottleType is NOT Five Gallon Bottle — skipping addReplacementDamageAddExecutive');
+                                              }
+
+                                              Navigator.of(context).pop();
+                                              Navigator.of(context).pop();
+                                            }
+                                          },
+                                        );
+                                      }),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+            );
+          },
         ),
-      );
-    },
-  ),
-),
+      ),
     );
   }
 }
 
-
-
 class CustomerDetailsScreenReplacement extends StatelessWidget {
   final TicketModelSm customerData;
-  CustomerDetailsScreenReplacement({super.key,required this.customerData,});
+  CustomerDetailsScreenReplacement({
+    super.key,
+    required this.customerData,
+  });
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -748,7 +899,6 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
             IconButton(
               onPressed: () {
                 showMarkVacationDialog(context);
-
               }
               //  => showMarkVacationDialog(context)
               ,
@@ -773,12 +923,11 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-
               Consumer<MainProvider>(builder: (context565, value, _) {
                 return AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   margin: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
@@ -806,7 +955,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 radius: 22,
                                 backgroundColor: whiteFFFF,
                                 backgroundImage:
-                                AssetImage('assets/icons/person2_Icon.png'),
+                                    AssetImage('assets/icons/person2_Icon.png'),
                               ),
                             ],
                           ),
@@ -866,7 +1015,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                               child: Column(
                                 children: [
                                   Text_Widget(
-                                      text: 'Customer Status', fontSize: font10),
+                                      text: 'Customer Status',
+                                      fontSize: font10),
                                   sizedBoxHT3,
                                   Text_Widget(
                                     text: customerData!.customerStatus,
@@ -895,16 +1045,15 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                       fontSize: font10),
                                   sizedBoxHT3,
                                   Consumer<SalesManagerHomeScreenProvider>(
-                                      builder: (context3,sxP,child) {
-                                        return Text_Widget(
-                                          text:
-                                          sxP.customerAverageConsumption.toString(),
-                                          fontSize: font16,
-                                          fontweight: wt700,
-                                          color: blue8ED0,
-                                        );
-                                      }
-                                  ),
+                                      builder: (context3, sxP, child) {
+                                    return Text_Widget(
+                                      text: sxP.customerAverageConsumption
+                                          .toString(),
+                                      fontSize: font16,
+                                      fontweight: wt700,
+                                      color: blue8ED0,
+                                    );
+                                  }),
                                 ],
                               ),
                             ),
@@ -924,7 +1073,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                               sizedBoxHT5,
                               Text_Widget(
                                   text:
-                                  "${customerData.customerPrice.toStringAsFixed(2)} AED",
+                                      "${customerData.customerPrice.toStringAsFixed(2)} AED",
                                   fontSize: font14),
                             ],
                           ),
@@ -947,7 +1096,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 InkWell(
                                   onTap: () {
                                     whatsappLaunch(
-                                        number: customerData.customerPhone, message: '');
+                                        number: customerData.customerPhone,
+                                        message: '');
                                   },
                                   child: Image.asset(
                                     'assets/whatsAppButton.png',
@@ -957,8 +1107,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 sizedBoxWT20,
                                 InkWell(
                                   onTap: () {
-                                    launchUrl(
-                                        Uri.parse("tel://${customerData.customerPhone}"));
+                                    launchUrl(Uri.parse(
+                                        "tel://${customerData.customerPhone}"));
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',
@@ -1003,7 +1153,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.region, fontSize: font14),
+                                    text: customerData.region,
+                                    fontSize: font14),
                               ],
                             ),
                           ),
@@ -1018,7 +1169,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: customerData.routeNumber, fontSize: font14),
+                                    text: customerData.routeNumber,
+                                    fontSize: font14),
                               ],
                             ),
                           ),
@@ -1085,7 +1237,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
 
                                 SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     // mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       sizedBoxHT10,
@@ -1107,7 +1260,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       sizedBoxHT10,
                                       Text_Widget(
@@ -1116,7 +1270,8 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: customerData.customerWhatsapp.toString(),
+                                          text: customerData.customerWhatsapp
+                                              .toString(),
                                           fontSize: font14),
                                     ],
                                   ),
@@ -1150,7 +1305,9 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: (customerData.emailId ?? '').isEmpty ? 'Nil' : customerData.emailId!,
+                                text: (customerData.emailId ?? '').isEmpty
+                                    ? 'Nil'
+                                    : customerData.emailId!,
                                 fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
@@ -1159,7 +1316,7 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: customerData.buildingLocation??'',
+                                text: customerData.buildingLocation ?? '',
                                 fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
@@ -1176,7 +1333,10 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text:customerData.streetName.isNotEmpty? customerData.streetName:"Nil", fontSize: font14),
+                                text: customerData.streetName.isNotEmpty
+                                    ? customerData.streetName
+                                    : "Nil",
+                                fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Main Road",
@@ -1184,7 +1344,10 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: customerData.mainRoad.isNotEmpty?customerData.mainRoad:'Nil', fontSize: font14),
+                                text: customerData.mainRoad.isNotEmpty
+                                    ? customerData.mainRoad
+                                    : 'Nil',
+                                fontSize: font14),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -1238,7 +1401,9 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: (customerData.remarks ?? '').isEmpty ? 'Nil' : customerData.remarks!,
+                                text: (customerData.remarks ?? '').isEmpty
+                                    ? 'Nil'
+                                    : customerData.remarks!,
                                 fontSize: font14),
                           ],
                         ),
@@ -1273,14 +1438,10 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                   ),
                 );
               }),
-
             ],
           ),
         ),
       ),
     );
   }
-
-
-
 }

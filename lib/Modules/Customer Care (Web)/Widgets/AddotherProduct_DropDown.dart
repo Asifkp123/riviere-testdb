@@ -35,27 +35,51 @@ class AddOtherProductDropDown extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     sizedBoxHT10,
-                    // _buildCategory("Accessories", provider.accessoriesListNew,
-                    //     width, height, context),
-                    _buildCategoryForPhoneOrder(
-                        "Coupons",
-                        provider.couponsListNewForPhoneOrder,
-                        width,
-                        height,
-                        context),
-                    // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
-                    sizedBoxHT10,
-                    _buildCategory("Pet Bottles", provider.petBottlesListNew,
-                        width, height, context),
-                    sizedBoxHT10,
-                    // _buildCategoryForPhoneOrder(
-                    //     "Coupons",
-                    //     provider.couponsListNewForPhoneOrder,
-                    //     width,
-                    //     height,
-                    //     context),
-                    _buildCategory("Accessories", provider.accessoriesListNew,
-                        width, height, context),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                        onTap: () {
+                          provider.toggleAddOtherProducts();
+                        },
+                        child: Text_Widget(
+                          text: provider.showAddOtherProducts
+                              ? "View Less"
+                              : "View More",
+                          fontSize: 12,
+                          fontweight: wt500,
+                          color: blue3F9D,
+                        ),
+                      ),
+                    ),
+                    if (provider.showAddOtherProducts)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildCategoryForPhoneOrder(
+                              "Coupons",
+                              provider.couponsListNewForPhoneOrder,
+                              width,
+                              height,
+                              context),
+                          sizedBoxHT10,
+                          _buildCategory(
+                              "Pet Bottles",
+                              provider.petBottlesListNew,
+                              width,
+                              height,
+                              context),
+                          sizedBoxHT10,
+                          _buildCategory(
+                              "Accessories",
+                              provider.accessoriesListNew,
+                              width,
+                              height,
+                              context),
+                          sizedBoxHT10,
+                          _buildCategory("Others", provider.othersListNew,
+                              width, height, context),
+                        ],
+                      ),
                   ],
                 )
               : Column(
@@ -129,6 +153,13 @@ class AddOtherProductDropDown extends StatelessWidget {
                                   _buildCategory(
                                       "Pet Bottles",
                                       provider.petBottlesListNew,
+                                      width,
+                                      height,
+                                      context),
+                                  sizedBoxHT10,
+                                  _buildCategory(
+                                      "Others",
+                                      provider.othersListNew,
                                       width,
                                       height,
                                       context),
