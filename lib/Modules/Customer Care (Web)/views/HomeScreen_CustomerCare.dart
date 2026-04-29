@@ -139,6 +139,9 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                             context
                                 .read<CustomerCareWebMainProvider>()
                                 .getOffersForCC();
+                            final adminPro =
+                            Provider.of<AdminProvider>(context, listen: false);
+                            adminPro.fetchCompositions();
                             showGeneralDialog(
                               barrierLabel: "Label",
                               barrierDismissible: true,
@@ -197,7 +200,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                 ),
                                 sizedBoxWT5,
                                 Text_Widget(
-                                  text: "Water Combinations",
+                                  text: "Compositions",
                                   fontSize: font14,
                                   fontweight: wt700,
                                   color: black0000,
