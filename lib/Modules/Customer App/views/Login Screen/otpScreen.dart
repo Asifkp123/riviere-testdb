@@ -173,7 +173,36 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                     context, widget.customerId, widget.customerName),
                     },
                   ),
-                  const Spacer(),
+                      const SizedBox(height: 15),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            )],
+        ),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -5),
+              ),
+            ],
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(15),
+              topRight: Radius.circular(15),
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 15),
                   Consumer<LoginProvider>(builder: (context, logPro, _) {
                     return SizedBox(
                       width: double.infinity,
@@ -257,14 +286,13 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                           ),
                         ),
                       ),
-                      ]),
-                      const SizedBox(height: 15),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 15),
+                ],
               ),
             ),
-      ) ],
+          ),
         ),
       );
     });
