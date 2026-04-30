@@ -1129,6 +1129,17 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     }
 
                                     else if (index == 2) {
+                                      if (custPro.customer.newRegistered == 'TRUE') {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text(
+                                                "Action not allowed before initial sale."),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
                                       final data =
                                       await custPro.getCustomerDetails(custId!);
                                       callNext(
