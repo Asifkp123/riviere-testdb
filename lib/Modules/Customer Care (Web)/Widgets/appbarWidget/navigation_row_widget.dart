@@ -277,11 +277,11 @@ class NavigationRowWidget extends StatelessWidget {
                           label: "Compositions",
                           icon: "assets/customer_care/watercombination_image.png",
                           isSelected: selectedPage == "Water Combinations",
-                          onTap: () {
+                          onTap: () async{
                             context
                                 .read<CustomerCareWebMainProvider>()
                                 .getOffersForCC();
-                            adminPro.fetchCompositions();
+                           await  adminPro.fetchCompositions();
                             showGeneralDialog(
                               barrierLabel: "Label",
                               barrierDismissible: true,

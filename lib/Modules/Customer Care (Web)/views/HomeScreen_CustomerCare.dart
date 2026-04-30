@@ -135,13 +135,13 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                           width: width / 3.3,
                         ),
                         InkWell(
-                          onTap: () {
+                          onTap: () async{
                             context
                                 .read<CustomerCareWebMainProvider>()
                                 .getOffersForCC();
                             final adminPro =
                             Provider.of<AdminProvider>(context, listen: false);
-                            adminPro.fetchCompositions();
+                            await adminPro.fetchCompositions();
                             showGeneralDialog(
                               barrierLabel: "Label",
                               barrierDismissible: true,
