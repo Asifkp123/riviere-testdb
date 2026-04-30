@@ -53,6 +53,7 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                   subValue.cartProductIds.contains(couponData.couponId);
               return InkWell(
                 onTap: () async {
+                  if(subValue.addToCartLoader)return;
                     final added = await subValue.addToCart(
                       context: context,
                       productId: couponData.couponId,
@@ -1154,7 +1155,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
-
+                              if(custPro.addToCartLoader)return;
                                 final added = await custPro.addToCart(
                                   context: context,
                                   productId: accessoryData.productId,
@@ -1865,6 +1866,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                               //     subValue.updateButtonText("Go to Cart");
                               //   });
                               // }
+                              if(subValue.addToCartLoader)return;
                                 final added = await subValue.addToCart(
                                   context: context,
                                   productId: petBottleData.productId,
@@ -2621,7 +2623,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
-
+                              if(custPro.addToCartLoader)return;
                                 final added = await custPro.addToCart(
                                   context: context,
                                   productId: accessoryData.productId,
