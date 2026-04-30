@@ -24,6 +24,7 @@ class ShiftlocCustomer extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final _formKey = GlobalKey<FormState>();
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -45,284 +46,303 @@ class ShiftlocCustomer extends StatelessWidget {
         centerTitle: false,
       ),
       body: SafeArea(
-        child: Consumer<CustomerProvider>(
-          builder: (context1, val, _) {
-            if (val.regionModelList.isEmpty && !val.isLoadingRegions) {
-              Future.microtask(() => val.getAllRegions());
-            }
-            return Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                    child: Column(
-                      children: [
-                        // Illustration card
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.03),
-                                blurRadius: 20,
-                                offset: const Offset(0, 10),
-                              ),
-                            ],
-                            border: Border.all(color: Colors.grey.withOpacity(0.1)),
-                          ),
-                          child: Column(
-                            children: [
-                              Image.asset(
-                                "assets/gif/loc.gif", // Assuming this is the illustration
-                                height: 180,
-                                fit: BoxFit.contain,
-                              ),
-                              const SizedBox(height: 10),
-                              Text(
-                                "Shift location",
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  fontWeight: wt500,
-                                  color: Colors.black,
+        child: Form(
+          key:_formKey ,
+          child: Consumer<CustomerProvider>(
+            builder: (context1, val, _) {
+              if (val.regionModelList.isEmpty && !val.isLoadingRegions) {
+                Future.microtask(() => val.getAllRegions());
+              }
+              return Column(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      child: Column(
+                        children: [
+                          // Illustration card
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.03),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 10),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 25),
-
-                        // 1. Emirates Dropdown
-                        _buildImageStyleInput(
-                          title: "Emirates",
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              isExpanded: true,
-                              value: val.selectedShiftingRegionId,
-                              hint: Text(
-                                "Select Emirates",
-                                style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey),
-                              ),
-                              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
-                              items: val.regionModelList.map((region) {
-                                return DropdownMenuItem<String>(
-                                  value: region.regionId,
-                                  child: Text(
-                                    region.regionName,
-                                    style: GoogleFonts.poppins(fontSize: 15, fontWeight: wt500, color: Colors.black),
+                              ],
+                              border: Border.all(color: Colors.grey.withOpacity(0.1)),
+                            ),
+                            child: Column(
+                              children: [
+                                Image.asset(
+                                  "assets/gif/loc.gif", // Assuming this is the illustration
+                                  height: 180,
+                                  fit: BoxFit.contain,
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  "Shift location",
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: wt500,
+                                    color: Colors.black,
                                   ),
-                                );
-                              }).toList(),
-                              onChanged: (id) {
-                                if (id != null) {
-                                  final reg = val.regionModelList.firstWhere((r) => r.regionId == id);
-                                  val.setShiftingRegion(id, reg.regionName);
-                                }
-                              },
+                                ),
+                              ],
                             ),
                           ),
-                        ),
-                        const SizedBox(height: 15),
+                          const SizedBox(height: 25),
 
-                        // 2. Location (Map Picker)
-                        _buildImageStyleInput(
-                          title: "Location",
-                          onTap: () {
-                            callNext(
-                              DetailedMapScreen(
-                                onLocationPicked: (loc, addr, street) {
-                                  val.setShiftingLocation(loc, addr);
-                                  back(context);
+                          // 1. Emirates Dropdown
+                          _buildImageStyleInput(
+                            title: "Emirates",
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                isExpanded: true,
+                                value: val.selectedShiftingRegionId,
+                                hint: Text(
+                                  "Select Emirates",
+                                  style: GoogleFonts.poppins(fontSize: 14, color: Colors.grey),
+                                ),
+                                icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
+                                items: val.regionModelList.map((region) {
+                                  return DropdownMenuItem<String>(
+                                    value: region.regionId,
+                                    child: Text(
+                                      region.regionName,
+                                      style: GoogleFonts.poppins(fontSize: 15, fontWeight: wt500, color: Colors.black),
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (id) {
+                                  if (id != null) {
+                                    final reg = val.regionModelList.firstWhere((r) => r.regionId == id);
+                                    val.setShiftingRegion(id, reg.regionName);
+                                  }
                                 },
                               ),
-                              context);
-                          },
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  val.selectedShiftingAddress.isEmpty
-                                      ? "Select location"
-                                      : val.selectedShiftingAddress,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    fontWeight: wt500,
-                                    color: val.selectedShiftingAddress.isEmpty ? Colors.grey : const Color(0xFF00B2FF),
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.all(5),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Image.asset("assets/icons/map.png", height: 30, errorBuilder: (c, e, s) => const Icon(Icons.location_on, size: 20, color: Colors.red)),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 3. Main Road
-                        _buildImageStyleTextField(
-                          title: "Main Road",
-                          controller: val.shiftingMainRoadController,
-                          hint: "Main Road Name",
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 4. Street Name
-                        _buildImageStyleTextField(
-                          title: "Street Name",
-                          controller: val.shiftingStreetController,
-                          hint: "Street Name",
-                          isRequired: false,
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 5. Landmark
-                        _buildImageStyleTextField(
-                          title: "Landmark",
-                          controller: val.shiftingLandmarkController,
-                          hint: "Landmark Name",
-                          isRequired: false,
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 6. Building Name
-                        _buildImageStyleTextField(
-                          title: "Building Name",
-                          controller: val.shiftingBuildingNameController,
-                          hint: "Building Name",
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 7. Building Number
-                        _buildImageStyleTextField(
-                          title: "Building Number",
-                          controller: val.shiftingBuildingNumberController,
-                          hint: "Building Number",
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 8. Floor Number
-                        _buildImageStyleTextField(
-                          title: "Floor Number",
-                          controller: val.shiftingFloorController,
-                          hint: "Floor Number",
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 9. Room Number
-                        _buildImageStyleTextField(
-                          title: "Room Number",
-                          controller: val.shiftingRoomNumberController,
-                          hint: "Room Number",
-                          isRequired: false,
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 10. Bottles carried during shift
-                        _buildImageStyleTextField(
-                          title: "Bottles carried during shift",
-                          isBottleField: true,
-                          controller: val.shiftingBottlesCarriedController,
-                          hint: "Bottles carried",
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 11. Shifting Date
-                        _buildImageStyleInput(
-                          title: "Shifting Date",
-                          onTap: () async {
-                            final picked = await showDatePicker(
-                              context: context,
-                              initialDate: val.shiftingDate ?? DateTime.now(),
-                              firstDate: DateTime.now(),
-                              lastDate: DateTime(2030),
-                            );
-                            if (picked != null) {
-                              val.setShiftingDate(picked);
-                            }
-                          },
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  val.shiftingDate != null
-                                      ? "${val.shiftingDate!.day}-${val.shiftingDate!.month}-${val.shiftingDate!.year}"
-                                      : "Select Date",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    fontWeight: wt500,
-                                    color: val.shiftingDate == null ? Colors.grey : const Color(0xFF00B2FF),
-                                  ),
-                                ),
-                              ),
-                              const Icon(Icons.calendar_month, color: Colors.grey, size: 20),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-
-                        // 12. Bottles need in new location
-                        _buildImageStyleTextField(
-                          title: "Bottles need in new location",
-                          isBottleField: true,
-                          controller: val.shiftingBottlesNeededController,
-                          hint: "Bottles needed",
-                        ),
-                        const SizedBox(height: 30),
-                      ],
-                    ),
-                  ),
-                ),
-                
-                // Continue Button
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
-                  child: Container(
-                    width: double.infinity,
-                    height: 55,
-                    decoration: BoxDecoration(
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF2E4095).withOpacity(0.2),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: ElevatedButton(
-                      onPressed: val.isShiftingLoading
-                          ? null
-                          : () => val.submitShiftingRequest(context, val.customer.customerId),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF2E4095), // Matches the dark blue in image
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        elevation: 0,
-                      ),
-                      child: val.isShiftingLoading
-                          ? const CircularProgressIndicator(color: Colors.white)
-                          : Text(
-                              "Continue",
-                              style: GoogleFonts.poppins(
-                                color: Colors.white,
-                                fontWeight: wt600,
-                                fontSize: 16,
-                              ),
                             ),
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 2. Location (Map Picker)
+                          _buildImageStyleInput(
+                            title: "Location",
+                            onTap: () {
+                              callNext(
+                                DetailedMapScreen(
+                                  onLocationPicked: (loc, addr, street) {
+                                    val.setShiftingLocation(loc, addr);
+                                    back(context);
+                                  },
+                                ),
+                                context);
+                            },
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    val.selectedShiftingAddress.isEmpty
+                                        ? "Select location"
+                                        : val.selectedShiftingAddress,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: wt500,
+                                      color: val.selectedShiftingAddress.isEmpty ? Colors.grey : const Color(0xFF00B2FF),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.all(5),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Image.asset("assets/icons/map.png", height: 30, errorBuilder: (c, e, s) => const Icon(Icons.location_on, size: 20, color: Colors.red)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 3. Main Road
+                          _buildImageStyleTextField(
+                            title: "Main Road",
+                            controller: val.shiftingMainRoadController,
+                            hint: "Main Road Name",
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 4. Street Name
+                          _buildImageStyleTextField(
+                            title: "Street Name",
+                            controller: val.shiftingStreetController,
+                            hint: "Street Name",
+                            isRequired: false,
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 5. Landmark
+                          _buildImageStyleTextField(
+                            title: "Landmark",
+                            controller: val.shiftingLandmarkController,
+                            hint: "Landmark Name",
+                            isRequired: false,
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 6. Building Name
+                          _buildImageStyleTextField(
+                            title: "Building Name",
+                            controller: val.shiftingBuildingNameController,
+                            hint: "Building Name",
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 7. Building Number
+                          _buildImageStyleTextField(
+                            title: "Building Number",
+                            controller: val.shiftingBuildingNumberController,
+                            hint: "Building Number",
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 8. Floor Number
+                          _buildImageStyleTextField(
+                            title: "Floor Number",
+                            controller: val.shiftingFloorController,
+                            hint: "Floor Number",
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 9. Room Number
+                          _buildImageStyleTextField(
+                            title: "Room Number",
+                            controller: val.shiftingRoomNumberController,
+                            hint: "Room Number",
+                            isRequired: false,
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 10. Bottles carried during shift
+                          _buildImageStyleTextField(
+                            title: "Bottles carried during shift",
+                            isBottleField: true,
+                            controller: val.shiftingBottlesCarriedController,
+                            hint: "Bottles carried",
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 11. Shifting Date
+                          _buildImageStyleInput(
+                            title: "Shifting Date",
+                            onTap: () async {
+                              final picked = await showDatePicker(
+                                context: context,
+                                initialDate: val.shiftingDate ?? DateTime.now(),
+                                firstDate: DateTime.now(),
+                                lastDate: DateTime(2030),
+                              );
+                              if (picked != null) {
+                                val.setShiftingDate(picked);
+                              }
+                            },
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    val.shiftingDate != null
+                                        ? "${val.shiftingDate!.day}-${val.shiftingDate!.month}-${val.shiftingDate!.year}"
+                                        : "Select Date",
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: wt500,
+                                      color: val.shiftingDate == null ? Colors.grey : const Color(0xFF00B2FF),
+                                    ),
+                                  ),
+                                ),
+                                const Icon(Icons.calendar_month, color: Colors.grey, size: 20),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 15),
+
+                          // 12. Bottles need in new location
+                          _buildImageStyleTextField(
+                            title: "Bottles need in new location",
+                            isBottleField: true,
+                            controller: val.shiftingBottlesNeededController,
+                            hint: "Bottles needed",
+                          ),
+                          const SizedBox(height: 30),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+
+                  // Continue Button
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+                    child: Container(
+                      width: double.infinity,
+                      height: 55,
+                      decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF2E4095).withOpacity(0.2),
+                            blurRadius: 10,
+                            offset: const Offset(0, 5),
+                          ),
+                        ],
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: ElevatedButton(
+                        onPressed: val.isShiftingLoading
+                            ? null
+                            : () {
+                          // 1. Validate text fields
+                          if (!_formKey.currentState!.validate()) {
+                            return;
+                          }
+
+
+                          if (val.shiftingDate == null) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(content: Text("Please select shifting date")),
+                            );
+                            return;
+                          }
+
+                          // ✅ All good → submit
+                          val.submitShiftingRequest(context, val.customer.customerId);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF2E4095), // Matches the dark blue in image
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          elevation: 0,
+                        ),
+                        child: val.isShiftingLoading
+                            ? const CircularProgressIndicator(color: Colors.white)
+                            : Text(
+                                "Continue",
+                                style: GoogleFonts.poppins(
+                                  color: Colors.white,
+                                  fontWeight: wt600,
+                                  fontSize: 16,
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -411,12 +431,26 @@ class ShiftlocCustomer extends StatelessWidget {
             controller: controller,
             keyboardType: isBottleField? TextInputType.number :TextInputType.text,
             style: GoogleFonts.poppins(fontSize: 15, fontWeight: wt500, color: Colors.black),
+            validator: (value) {
+              if (isRequired && (value == null || value.trim().isEmpty)) {
+                return "$title is required";
+              }
+
+              if (isBottleField && value!.isNotEmpty) {
+                if (int.tryParse(value) == null) {
+                  return "Enter valid number";
+                }
+              }
+
+              return null;
+            },
             decoration: InputDecoration(
               hintText: hint,
               hintStyle: GoogleFonts.poppins(fontSize: 15, color: Colors.grey.withOpacity(0.5)),
               border: InputBorder.none,
               isDense: true,
               contentPadding: const EdgeInsets.only(top: 5, bottom: 5),
+
             ),
           ),
         ],

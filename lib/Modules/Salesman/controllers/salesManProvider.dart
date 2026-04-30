@@ -19948,4 +19948,19 @@ class SalesManProvider extends ChangeNotifier {
   //     "SUB_CATEGORY_NAME": "Hot&CoolDispenser",
   //   }, SetOptions(merge: true));
   // }
+bool isViewMoreFiveSalesDetails=false;
+void toggleFiveGallenForSalesdDetails(){
+  isViewMoreFiveSalesDetails=!isViewMoreFiveSalesDetails;
+  notifyListeners();
+}
+bool isViewMoreCouponSalesDetails=false;
+void toggleCouponForSalesdDetails(){
+  isViewMoreCouponSalesDetails=!isViewMoreCouponSalesDetails;
+  notifyListeners();
+}
+void resetViewMore(){
+  isViewMoreFiveSalesDetails=false;
+  isViewMoreCouponSalesDetails=false;
+  notifyListeners();
+}
 }
