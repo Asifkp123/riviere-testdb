@@ -2119,51 +2119,51 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                     color: Colors.black,
                                   ),
                                 ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  "Buy 56 Bottle ${accessoryData.offerPrice} AED",
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Container(
-                                  height: height / 20,
-                                  width: width / 4,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFF8E1),
-                                    borderRadius: BorderRadius.circular(26),
-                                  ),
-                                  child: const Center(
-                                    child: Text(
-                                      "Add-One",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w400,
-                                        color: Color(0xFFD64700),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  "8 FIVE GALLON +",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const Text(
-                                  "DISPENSER FREE",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
+                                // const SizedBox(height: 5),
+                                // Text(
+                                //   "Buy 56 Bottle ${accessoryData.offerPrice} AED",
+                                //   style: const TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
+                                // const SizedBox(height: 10),
+                                // Container(
+                                //   height: height / 20,
+                                //   width: width / 4,
+                                //   decoration: BoxDecoration(
+                                //     color: const Color(0xFFFFF8E1),
+                                //     borderRadius: BorderRadius.circular(26),
+                                //   ),
+                                //   child: const Center(
+                                //     child: Text(
+                                //       "Add-One",
+                                //       style: TextStyle(
+                                //         fontSize: 12,
+                                //         fontWeight: FontWeight.w400,
+                                //         color: Color(0xFFD64700),
+                                //       ),
+                                //     ),
+                                //   ),
+                                // ),
+                                // const SizedBox(height: 10),
+                                // const Text(
+                                //   "8 FIVE GALLON +",
+                                //   style: TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
+                                // const Text(
+                                //   "DISPENSER FREE",
+                                //   style: TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
                               ],
                             ),
                             sizedBoxWT20,

@@ -2537,7 +2537,8 @@ class CustomerProvider extends ChangeNotifier {
       markLoading = false;
       clearUpcomingVacation();
       isEditableVacation = false;
-      callNextReplacement(MarkVacationScreen(), context);
+      callNextReplace(MarkVacationScreen(), context);
+
       notifyListeners();
       return true;
     } catch (e) {
