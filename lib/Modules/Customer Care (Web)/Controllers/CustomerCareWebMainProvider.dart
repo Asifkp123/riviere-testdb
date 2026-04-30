@@ -24799,7 +24799,8 @@ print("region called");
     required Map<String, dynamic> returnData,
     String? docId,
     required BuildContext context,
-  }) async {
+  })
+  async {
     try {
       markLoadingFun(true);
       if (returnData == null) {
@@ -24859,6 +24860,7 @@ print("region called");
         'CUSTOMER_ID': customerId,
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0.0,
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',

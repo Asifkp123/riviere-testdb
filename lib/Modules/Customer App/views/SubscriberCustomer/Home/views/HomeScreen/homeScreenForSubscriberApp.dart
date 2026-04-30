@@ -1331,6 +1331,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
           children: [
             InkWell(
               onTap: () async {
+                if(custPro.addToCartLoader)return;
                 final added = await custPro.addToCart(
                   context: context,
                   productId: item.productId,

@@ -5485,7 +5485,7 @@ class SalesManProvider extends ChangeNotifier {
   List<ProductModel> getSelectedProductsItems() {
     return petBottlesWithTissueList
         .where((e) =>
-            e.salesCount != 0 ||
+            e.salesCount >= 0 ||
             e.focCount != 0 ||
             e.removalDebounce?.isActive == true)
         .toList();
@@ -15069,6 +15069,7 @@ class SalesManProvider extends ChangeNotifier {
             "LostAdjustment",
             "CancelAgreement",
             "LostAgreement",
+
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -17034,8 +17035,7 @@ class SalesManProvider extends ChangeNotifier {
       "COMPLAINT_ID": complaintIdSale,
       "DOC_ID": complaintIdSale,
       "CALLED_STATUS": "Pending",
-      'ADDED_FROM': 'CUSTOMER_APP',
-
+     'ADDED_FROM':'CUSTOMER_APP',
       "ADDED_BY_ID": userIdSalesMn,
       'ADDED_BY': "CUSTOMER",
       // "ADDED_BY": jobRole,
@@ -17183,7 +17183,6 @@ class SalesManProvider extends ChangeNotifier {
         .collection("CUSTOMER_CARE_LOGS")
         .doc(complaintIdSale)
         .set(complaintDataSalesMan, SetOptions(merge: true));
-
     // getCustomerComplaints();
     notifyListeners();
   }
@@ -19949,4 +19948,19 @@ class SalesManProvider extends ChangeNotifier {
   //     "SUB_CATEGORY_NAME": "Hot&CoolDispenser",
   //   }, SetOptions(merge: true));
   // }
+bool isViewMoreFiveSalesDetails=false;
+void toggleFiveGallenForSalesdDetails(){
+  isViewMoreFiveSalesDetails=!isViewMoreFiveSalesDetails;
+  notifyListeners();
+}
+bool isViewMoreCouponSalesDetails=false;
+void toggleCouponForSalesdDetails(){
+  isViewMoreCouponSalesDetails=!isViewMoreCouponSalesDetails;
+  notifyListeners();
+}
+void resetViewMore(){
+  isViewMoreFiveSalesDetails=false;
+  isViewMoreCouponSalesDetails=false;
+  notifyListeners();
+}
 }

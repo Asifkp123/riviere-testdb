@@ -2470,6 +2470,20 @@ class CustomerProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       String customerId = prefs.getString('customerId') ?? 'Unknown';
+      final vacationDoc = await db.collection('MARK VACATION').doc(vacationDocId).get();
+      final vacationData = vacationDoc.data();
+
+      int vacationDays = 0;
+
+      if (vacationData != null) {
+        final Timestamp? vacationFromTs = vacationData['VACATION_FROM'];
+
+        if (vacationFromTs != null) {
+          final DateTime vacationFromDate = vacationFromTs.toDate();
+          final DateTime vacationToDate = Timestamp.fromDate(DateTime.now()).toDate();
+          vacationDays = vacationToDate.difference(vacationFromDate).inDays;
+        }
+      }
 
       WriteBatch batch = db.batch();
 
@@ -2478,6 +2492,7 @@ class CustomerProvider extends ChangeNotifier {
         from == "cancel" ? 'VACATION_CANCELLED_AT' : 'VACATION_COMPLETED_AT':
             FieldValue.serverTimestamp(),
         if (from != "cancel") 'VACATION_TO': Timestamp.fromDate(DateTime.now()),
+        'VACATION_DAYS': vacationDays,
       };
 
       batch.update(
@@ -2522,7 +2537,8 @@ class CustomerProvider extends ChangeNotifier {
       markLoading = false;
       clearUpcomingVacation();
       isEditableVacation = false;
-      callNextReplacement(MarkVacationScreen(), context);
+      callNextReplace(MarkVacationScreen(), context);
+
       notifyListeners();
       return true;
     } catch (e) {
@@ -3947,4 +3963,33 @@ class CustomerProvider extends ChangeNotifier {
     debugPrint('Total Stock: $totalInHandCoupons');
     notifyListeners();
   }
+
+  BillModel? phoneOrderedBill;
+  bool isBillsLoading = false;
+
+  Future<void> fetchBillsByPhoneOrderId(String phoneOrderId) async {
+    isBillsLoading = true;
+    notifyListeners();
+
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
+          .get();
+
+
+      if (snapshot.docs.isNotEmpty) {
+        phoneOrderedBill = BillModel.fromMap(snapshot.docs.first.data());
+      } else {
+        phoneOrderedBill = null;
+      }
+    } catch (e) {
+      debugPrint('Error fetching bills: $e');
+    }
+
+    isBillsLoading = false;
+    notifyListeners();
+  }
+
+
 }
