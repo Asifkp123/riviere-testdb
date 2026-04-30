@@ -95,6 +95,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                     padding: EdgeInsets.all(8.0),
                                     child: GestureDetector(
                                       onTap: () async {
+                                        if(custPro.addToCartLoader)return;
                                           final added = await custPro.addToCart(
                                             context: context,
                                             productId: accessory.productId,

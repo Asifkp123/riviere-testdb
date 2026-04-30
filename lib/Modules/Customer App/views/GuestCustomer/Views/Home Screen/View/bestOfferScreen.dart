@@ -53,6 +53,7 @@ class BestOfferScreenForCoupons extends StatelessWidget {
                   subValue.cartProductIds.contains(couponData.couponId);
               return InkWell(
                 onTap: () async {
+                  if(subValue.addToCartLoader)return;
                     final added = await subValue.addToCart(
                       context: context,
                       productId: couponData.couponId,
@@ -1154,7 +1155,7 @@ class BestOfferScreenForAccessories extends StatelessWidget {
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
-
+                              if(custPro.addToCartLoader)return;
                                 final added = await custPro.addToCart(
                                   context: context,
                                   productId: accessoryData.productId,
@@ -1865,6 +1866,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                               //     subValue.updateButtonText("Go to Cart");
                               //   });
                               // }
+                              if(subValue.addToCartLoader)return;
                                 final added = await subValue.addToCart(
                                   context: context,
                                   productId: petBottleData.productId,
@@ -2117,51 +2119,51 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                                     color: Colors.black,
                                   ),
                                 ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  "Buy 56 Bottle ${accessoryData.offerPrice} AED",
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Container(
-                                  height: height / 20,
-                                  width: width / 4,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFFFF8E1),
-                                    borderRadius: BorderRadius.circular(26),
-                                  ),
-                                  child: const Center(
-                                    child: Text(
-                                      "Add-One",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w400,
-                                        color: Color(0xFFD64700),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  "8 FIVE GALLON +",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
-                                const Text(
-                                  "DISPENSER FREE",
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.black,
-                                  ),
-                                ),
+                                // const SizedBox(height: 5),
+                                // Text(
+                                //   "Buy 56 Bottle ${accessoryData.offerPrice} AED",
+                                //   style: const TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
+                                // const SizedBox(height: 10),
+                                // Container(
+                                //   height: height / 20,
+                                //   width: width / 4,
+                                //   decoration: BoxDecoration(
+                                //     color: const Color(0xFFFFF8E1),
+                                //     borderRadius: BorderRadius.circular(26),
+                                //   ),
+                                //   child: const Center(
+                                //     child: Text(
+                                //       "Add-One",
+                                //       style: TextStyle(
+                                //         fontSize: 12,
+                                //         fontWeight: FontWeight.w400,
+                                //         color: Color(0xFFD64700),
+                                //       ),
+                                //     ),
+                                //   ),
+                                // ),
+                                // const SizedBox(height: 10),
+                                // const Text(
+                                //   "8 FIVE GALLON +",
+                                //   style: TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
+                                // const Text(
+                                //   "DISPENSER FREE",
+                                //   style: TextStyle(
+                                //     fontSize: 14,
+                                //     fontWeight: FontWeight.w400,
+                                //     color: Colors.black,
+                                //   ),
+                                // ),
                               ],
                             ),
                             sizedBoxWT20,
@@ -2621,7 +2623,7 @@ class BestOfferScreenForFiveGallon extends StatelessWidget {
                               SharedPreferences prefs =
                                   await SharedPreferences.getInstance();
                               String? custId = prefs.getString("customerId");
-
+                              if(custPro.addToCartLoader)return;
                                 final added = await custPro.addToCart(
                                   context: context,
                                   productId: accessoryData.productId,

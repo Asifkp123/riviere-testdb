@@ -130,6 +130,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                   return;
                                 }
                                 else{
+                                  if(custPro.addToCartLoader)return;
                                   final added = await custPro.addToCart(
                                     context: context,
                                     productId: petBottle.productId,

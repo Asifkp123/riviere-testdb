@@ -69,6 +69,7 @@ class TicketModelSm {
   String? fromCustomer;
   final String customerMessage;
   final String acknowledgmentStatus;
+  String? rejectionRemark; 
 
   TicketModelSm({
     required this.docId,
@@ -139,6 +140,7 @@ class TicketModelSm {
     this.orderedProducts,
     this.fromCustomer,
     required this.acknowledgmentStatus,
+    this.rejectionRemark,
 
   });
 
@@ -239,6 +241,7 @@ class TicketModelSm {
       }).toList(),
         fromCustomer : map['FROM_CUSTOMER'] ??'',
         acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
+        rejectionRemark: map['REJECTION_REMARK']?.toString(),
     );
 
   }
@@ -303,6 +306,7 @@ class TicketModelSm {
       'ASSIGNED_REGION': assignedRegion,
       'ASSIGNED_REGION_ID': assignedRegionId,
       'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
+      'REJECTION_REMARK': rejectionRemark,
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)

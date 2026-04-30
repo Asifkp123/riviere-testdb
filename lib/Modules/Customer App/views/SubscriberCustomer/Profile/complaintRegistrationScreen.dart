@@ -410,7 +410,7 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
               ),
 
               // Replacement Section
-              if (isReplacementSelected) ...[
+              if (isReplacementSelected || isQualitySelected) ...[
                 sizedBoxHT10,
                 const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
                 sizedBoxHT10,
@@ -486,55 +486,55 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
                     ],
                   ),
 
-                ...widget.customerData.products.entries.map((entry) {
-                  final product = entry.value as ProductsModel;
-                  if (product.productCategory == 'Pet Bottles' ||
-                      product.productCategory == 'Others' ||
-                      product.productName == 'Cup Holder' ||
-                      product.productName == '4 Gallon Bottle') {
-                    return const SizedBox.shrink();
-                  }
-                  final isSelected = selectedBottleType == product.productName;
-                  return Column(
-                    children: [
-                      sizedBoxHT10,
-                      InkWell(
-                        onTap: () {
-                          setState(() {
-                            selectedBottleType = product.productName;
-                            selectedBottleProductId = product.productId;
-                          });
-                        },
-                        child: Container(
-                          width: width,
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: whiteFFFF),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(text: product.productName, fontSize: 14, fontweight: wt400, color: black1111),
-                              Container(
-                                width: 16,
-                                height: 16,
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: blue3F9D, width: 1),
-                                  shape: BoxShape.circle,
-                                  color: isSelected ? blue3F9D : Colors.transparent,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                }).toList(),
-
-                if (widget.customerData.products.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 10),
-                    child: Text_Widget(text: 'No products available for replacement', fontSize: 12, color: Colors.red),
-                  ),
+                // ...widget.customerData.products.entries.map((entry) {
+                //   final product = entry.value as ProductsModel;
+                //   if (product.productCategory == 'Pet Bottles' ||
+                //       product.productCategory == 'Others' ||
+                //       product.productName == 'Cup Holder' ||
+                //       product.productName == '4 Gallon Bottle') {
+                //     return const SizedBox.shrink();
+                //   }
+                //   final isSelected = selectedBottleType == product.productName;
+                //   return Column(
+                //     children: [
+                //       sizedBoxHT10,
+                //       InkWell(
+                //         onTap: () {
+                //           setState(() {
+                //             selectedBottleType = product.productName;
+                //             selectedBottleProductId = product.productId;
+                //           });
+                //         },
+                //         child: Container(
+                //           width: width,
+                //           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                //           decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: whiteFFFF),
+                //           child: Row(
+                //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //             children: [
+                //               Text_Widget(text: product.productName, fontSize: 14, fontweight: wt400, color: black1111),
+                //               Container(
+                //                 width: 16,
+                //                 height: 16,
+                //                 decoration: BoxDecoration(
+                //                   border: Border.all(color: blue3F9D, width: 1),
+                //                   shape: BoxShape.circle,
+                //                   color: isSelected ? blue3F9D : Colors.transparent,
+                //                 ),
+                //               ),
+                //             ],
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   );
+                // }).toList(),
+                //
+                // if (widget.customerData.products.isEmpty)
+                //   const Padding(
+                //     padding: EdgeInsets.only(top: 10),
+                //     child: Text_Widget(text: 'No products available for replacement', fontSize: 12, color: Colors.red),
+                //   ),
               ],
 
               // Quality Issues
@@ -785,9 +785,7 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
                               widget.customerData.customerName,
                               selectedComplaint,
                               selectedBottleType ?? '',
-                              (isReplacementSelected || isQualitySelected)
-                                  ? bottleCount
-                                  : 0,
+                              (isReplacementSelected || isQualitySelected) ? bottleCount : 0,
                               selectedSubIssue ?? '',
                               complaintDetailsController.text,
                               selectedBottleProductId,

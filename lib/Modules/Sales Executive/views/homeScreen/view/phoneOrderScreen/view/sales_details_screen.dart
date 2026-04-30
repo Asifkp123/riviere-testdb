@@ -80,6 +80,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final salesmanPro = Provider.of<SalesManProvider>(context, listen: false);
+     salesmanPro.resetViewMore();
       salesmanPro.clearSelectedCouponsInitial();
 
       final salesExecutivePro =
@@ -514,17 +515,47 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       children: [
                         sizedBoxHT8,
                         Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: 'Five Gallon Bottle  ',
+                              text:'Five Gallon Bottle  ',
                               fontSize: font16,
                               fontweight: wt500,
                               color: blue3F9D,
-                            )
+                            ),
+                           widget.customerData.isPetBottleCustomer=="YES"? Container(
+                              width: 130,
+                              margin: const EdgeInsets.symmetric(vertical: 4),
+                              child: TextButton.icon(
+                                style: TextButton.styleFrom(
+                                  backgroundColor:
+                                  blueF3FF, // keep container color visible
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.all(
+                                      Radius.circular(16),
+                                    ),
+                                  ),
+                                ),
+                                onPressed: () {
+                                salesmanPro.toggleFiveGallenForSalesdDetails();
+                                },
+                                icon:  Icon(
+                                 salesmanPro.isViewMoreFiveSalesDetails?Icons.keyboard_arrow_up_outlined:Icons.keyboard_arrow_down_outlined,
+                                  color: blue3F9D,
+                                  size: 22,
+                                ),
+                                label: Text_Widget(
+                                 text:salesmanPro.isViewMoreFiveSalesDetails?'View Less':'View More',
+                                  fontSize: font10,
+                                  color: blue3F9D,
+                                  fontweight: wt500,
+                                ),
+                              ),
+                            ):const SizedBox.shrink(),
                           ],
                         ),
-                        sizedBoxHT15,
-                        Row(
+                        widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():sizedBoxHT15,
+                        widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink(): Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             SizedBox(
@@ -565,8 +596,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
                           ],
                         ),
-                        sizedBoxHT20,
-                        Row(
+                        widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():sizedBoxHT20,
+                        widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Row(
@@ -1043,7 +1074,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         ),
                         if (widget.customerData.approvedFocBottles > 0 ||
                             (widget.customerData.extraRequestedCount ?? 0) > 0)
-                          Padding(
+                          widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():Padding(
                             padding: const EdgeInsets.only(top: 15.0),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1460,12 +1491,12 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                               ],
                             ),
                           ),
-                        sizedBoxHT20,
+                        widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():sizedBoxHT20,
                         if (widget.customerData.approvedMarketingFocBottles! >
                                 0 ||
                             (widget.customerData.extraRequestedMFOCCount ?? 0) >
                                 0)
-                          Padding(
+                          widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():Padding(
                             padding: const EdgeInsets.only(top: 20),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1726,7 +1757,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                         Consumer<SalesManProvider>(
                           builder: (context34, salesmanPro, child) {
                             return salesmanPro.fiveGallonReturnFoc > 0
-                                ? Row(
+                                ? widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
@@ -1774,11 +1805,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 : const SizedBox.shrink();
                           },
                         ),
-                        const Divider(
+                        widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink():const Divider(
                           color: grey9B9B,
                           thickness: 1,
                         ),
-                        Row(
+                        widget.customerData.isPetBottleCustomer=="YES"&&salesmanPro.isViewMoreFiveSalesDetails==false? const SizedBox.shrink(): Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
@@ -3468,12 +3499,41 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   fontweight: wt500,
                                   color: blue3F9D,
                                 ),
+                                widget.customerData.isPetBottleCustomer=="YES"? Container(
+                                  width: 130,
+                                  margin: const EdgeInsets.symmetric(vertical: 4),
+                                  child: TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      backgroundColor:
+                                      blueF3FF, // keep container color visible
+                                      shape: const RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.all(
+                                          Radius.circular(16),
+                                        ),
+                                      ),
+                                    ),
+                                    onPressed: () {
+                                      salesmanPro.toggleCouponForSalesdDetails();
+                                    },
+                                    icon:  Icon(
+                                      salesmanPro.isViewMoreCouponSalesDetails?Icons.keyboard_arrow_up_outlined:Icons.keyboard_arrow_down_outlined,
+                                      color: blue3F9D,
+                                      size: 22,
+                                    ),
+                                    label: Text_Widget(
+                                      text:salesmanPro.isViewMoreCouponSalesDetails?'View Less':'View More',
+                                      fontSize: font10,
+                                      color: blue3F9D,
+                                      fontweight: wt500,
+                                    ),
+                                  ),
+                                ):const SizedBox.shrink(),
                               ],
                             ),
                             const SizedBox(height: 8),
 
                             // 🔹 GridView (Limited or Full)
-                            GridView.builder(
+                            widget.customerData.isPetBottleCustomer=="YES"&&salesManPro.isViewMoreCouponSalesDetails==false?const SizedBox.shrink():GridView.builder(
                               physics: const NeverScrollableScrollPhysics(),
                               shrinkWrap: true,
                               itemCount: visibleCount,
@@ -3772,8 +3832,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             ),
 
                             if (totalCoupons > 4) ...[
-                              const SizedBox(height: 10),
-                              Container(
+                              widget.customerData.isPetBottleCustomer=="YES"&&salesManPro.isViewMoreCouponSalesDetails==false?const SizedBox.shrink(): const SizedBox(height: 10),
+                              widget.customerData.isPetBottleCustomer=="YES"&&salesManPro.isViewMoreCouponSalesDetails==false?const SizedBox.shrink(): Container(
                                 width: width,
                                 margin: const EdgeInsets.symmetric(vertical: 4),
                                 child: TextButton.icon(

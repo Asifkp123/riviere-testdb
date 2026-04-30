@@ -1040,16 +1040,40 @@ class ActivityLogs_Widget extends StatelessWidget {
 
   Widget _buildLogCard(BuildContext context, ActivityModel log, String title,
       double height, double width) {
-    print(title);
-    print(log.calledStatus);
-    print("titletitletitletitle");
+    print('========== ACTIVITY LOG CARD DETAILS ==========');
+    print('Document ID: ${log.id}');
+    print('Title: $title');
+    print('Acknowledgment Status: ${log.acknowledgmentStatus}');
+    print('Rejection Remark: ${log.rejectionRemark ?? "N/A"}');
+    print('Customer Name: ${log.customerName}');
+    print('Customer ID: ${log.customerId}');
+    print('Call Type: ${log.callType}');
+    print('Issue: ${log.issue}');
+    print('Main Issue: ${log.mainIssue}');
+    print('Sub Issue: ${log.subIssue}');
+    print('Complaint Brief: ${log.complaintBrief}');
+    print('Customer Message: ${log.customerMessage}');
+    print('Agent Name: ${log.agentName}');
+    print('Created Date: ${outputDateTimeFormat.format(log.createdDateTime)}');
+    print('Called Status: ${log.calledStatus}');
+    print('Phone Order Status: ${log.phoneOrderDeliveryStatus}');
+    print('Customer Status: ${log.customerStatus}');
+    print('Return Status: ${log.returnStatus}');
+    print('Other Call Status: ${log.otherCallStatus}');
+    print('Vacation Status: ${log.vacationStatus}');
+    print('Complaint Status: ${log.complaintStatus}');
+    print('Cancelled Order Status: ${log.cancelledOrderStatus}');
+    print('Shifted Status: ${log.shiftedStatus}');
+    print('Completed By: ${log.completedBy}');
+    print('Remarks: ${log.remarks}');
+    print('================================================');
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 33),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-        height: height / 6.2,
+        // height: height / 6.2,
         width: width / 2.6,
         decoration: BoxDecoration(
           color: whiteFFFF,
@@ -1089,14 +1113,10 @@ class ActivityLogs_Widget extends StatelessWidget {
                                         .toLowerCase()) ==
                                 "completed"
                             ? Color(0XFFB4FFC7)
-                            : log.phoneOrderDeliveryStatus
-                                        .trim()
-                                        .toLowerCase() ==
+                            : log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
                                     "pending"
                                 ? Color(0XFFFFC471)
-                                : log.phoneOrderDeliveryStatus
-                                            .trim()
-                                            .toLowerCase() ==
+                                : log.phoneOrderDeliveryStatus.trim().toLowerCase() ==
                                         "cancelled"
                                     ? Color(0XFFFFCBC8)
                                     : log.phoneOrderDeliveryStatus
@@ -1110,19 +1130,28 @@ class ActivityLogs_Widget extends StatelessWidget {
                                                 "rescheduled"
                                             ? Color(0xffFFAFDDF3)
                                             : title == "Cancelled Order"
-                                                ? log.calledStatus.trim().toLowerCase() == "pending"
+                                                ? log.calledStatus
+                                                            .trim()
+                                                            .toLowerCase() ==
+                                                        "pending"
                                                     ? Color(0XFFFFC471)
-                                                    : log.calledStatus.trim().toLowerCase() == "attending"
+                                                    : log.calledStatus
+                                                                .trim()
+                                                                .toLowerCase() ==
+                                                            "attending"
                                                         ? Colors.purple[100]!
-                                                        : log.calledStatus.trim().toLowerCase() == "completed"
+                                                        : log.calledStatus
+                                                                    .trim()
+                                                                    .toLowerCase() ==
+                                                                "completed"
                                                             ? Color(0XFFB4FFC7)
                                                             : Color(0xffC3ECFF)
                                                 : log.customerStatus
                                                             .trim()
                                                             .toLowerCase() ==
                                                         "active"
-                                                ? Color(0XFFB4FFC7)
-                                                : Color(0xffC3ECFF),
+                                                    ? Color(0XFFB4FFC7)
+                                                    : Color(0xffC3ECFF),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Center(
@@ -1149,14 +1178,17 @@ class ActivityLogs_Widget extends StatelessWidget {
                                                       : log.otherCallStatus
                                                   : title == "Product Return"
                                                       ? log.returnStatus
-                                                      : title == "Cancelled Order"
-                                                          ? log.calledStatus == "Pending"
+                                                      : title ==
+                                                              "Cancelled Order"
+                                                          ? log.calledStatus ==
+                                                                  "Pending"
                                                               ? "PENDING"
                                                               : log.calledStatus
-                                                      : log.customerStatus ==
-                                                              "Resolved"
-                                                          ? "Resolved"
-                                                          : log.customerStatus,
+                                                          : log.customerStatus ==
+                                                                  "Resolved"
+                                                              ? "Resolved"
+                                                              : log
+                                                                  .customerStatus,
                           fontSize: font10,
                           color: Colors.black,
                           fontweight: wt600,
@@ -1201,14 +1233,15 @@ class ActivityLogs_Widget extends StatelessWidget {
                                         ? log.cancellationReason
                                         : title == "New Connection"
                                             ? log.customerName
-                                        : (log.complaintBrief != null &&
-                                                log.complaintBrief.isNotEmpty &&
-                                                log.complaintBrief != "-" &&
-                                                log.complaintBrief
-                                                        .toLowerCase() !=
-                                                    "null"
-                                            ? log.complaintBrief
-                                            : log.subIssue),
+                                            : (log.complaintBrief != null &&
+                                                    log.complaintBrief
+                                                        .isNotEmpty &&
+                                                    log.complaintBrief != "-" &&
+                                                    log.complaintBrief
+                                                            .toLowerCase() !=
+                                                        "null"
+                                                ? log.complaintBrief
+                                                : log.subIssue),
                     textOverflow: TextOverflow.ellipsis,
                     fontSize: font12,
                     fontweight: wt400,
@@ -1243,6 +1276,39 @@ class ActivityLogs_Widget extends StatelessWidget {
                 ),
               ],
             ),
+            if (log.acknowledgmentStatus.trim().toUpperCase() ==
+                'REJECTED') ...[
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  Icon(Icons.cancel, color: Colors.red.shade400, size: 14),
+                  const SizedBox(width: 4),
+                  Text(
+                    "Rejected",
+                    style: TextStyle(
+                      color: Colors.red.shade400,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (log.rejectionRemark != null &&
+                      log.rejectionRemark!.isNotEmpty) ...[
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        "• ${log.rejectionRemark}",
+                        style: TextStyle(
+                          color: Colors.red.shade300,
+                          fontSize: 11,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
             sizedBoxHT15,
           ],
         ),

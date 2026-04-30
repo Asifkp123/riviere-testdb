@@ -64,7 +64,13 @@ class orderDetails_customerAppSub extends StatelessWidget {
             itemBuilder: (context, index) {
               final product = orderedProducts[index];
               return ListTile(
-                title: Text(product.name),
+                title: Row(
+                  children: [
+                    Text(product.name),
+                    sizedBoxWT3,
+                    Text(' ✕ ${product.quantity}'),
+                  ],
+                ),
                 subtitle: Text(product.category,),
                 trailing: Text("${product.totalPrice} AED",
                 style: TextStyle(
@@ -76,6 +82,61 @@ class orderDetails_customerAppSub extends StatelessWidget {
             },
           ),
         ),
+
+            // sizedBoxHT10,
+            // Align(
+            //   alignment: AlignmentGeometry.centerLeft,
+            //   child: Text('Delivered Products',style: GoogleFonts.poppins(
+            //     fontWeight: FontWeight.w600,
+            //     color: cl000000,
+            //     fontSize: 16,
+            //   ),
+            //     textAlign: TextAlign.left,
+            //   ),
+            // ),
+            // // sizedBoxHT5,
+            // ListView.builder(
+            //   shrinkWrap: true,
+            //   physics: ScrollPhysics(),
+            //   itemCount: billedProducts.length,
+            //   itemBuilder: (context, index) {
+            //     final product = billedProducts[index];
+            //     return ListTile(
+            //       title: Row(
+            //         children: [
+            //           Text(product.name),
+            //           sizedBoxWT3,
+            //           Text(' ✕ ${product.quantity}'),
+            //         ],
+            //       ),
+            //       subtitle: Text(product.category,),
+            //       trailing: Text("${product.productVatAmountTotal} AED",
+            //         style: TextStyle(
+            //             fontSize: 17,
+            //             fontWeight: FontWeight.bold,
+            //             color: cl000000
+            //         ),),
+            //     );
+            //   },
+            // ),
+            // if (custPro.phoneOrderedBill!.filledFiveGallonBottle > 0)
+            //   ListTile(
+            //     title: Row(
+            //       children: [
+            //         const Text('Five Gallon Bottle'),
+            //         sizedBoxWT3,
+            //         Text(' ✕ ${custPro.phoneOrderedBill!.filledFiveGallonBottle}'),
+            //       ],
+            //     ),
+            //     subtitle: Text('Return: ${custPro.phoneOrderedBill!.returnBottles}'),
+            //     trailing: Text('${custPro.phoneOrderedBill!.totalFiveGallonBottlePrice} AED',
+            //       style: TextStyle(
+            //         fontSize: 17,
+            //         fontWeight: FontWeight.bold,
+            //         color: cl000000,
+            //       ),
+            //     ),
+            //   ),
           ],
         ),
       ),
