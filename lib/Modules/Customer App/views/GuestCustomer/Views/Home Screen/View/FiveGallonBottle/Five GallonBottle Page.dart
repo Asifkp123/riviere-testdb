@@ -141,29 +141,29 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                                   ),
                                 ),
                                 sizedBoxHT20,
-                                SizedBox(
-                                  width: width / 2.20,
-                                  height: 50,
-                                  child: ElevatedButton(
-                                    onPressed: () {
-                                      // callNext(const FiveGallonBottleDetailsPageGuestApp(), context);
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: blue3F9D,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(34),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      'Order Now',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: width / 24,
-                                        fontWeight: wt500,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                                // SizedBox(
+                                //   width: width / 2.20,
+                                //   height: 50,
+                                //   child: ElevatedButton(
+                                //     onPressed: () {
+                                //       // callNext(const FiveGallonBottleDetailsPageGuestApp(), context);
+                                //     },
+                                //     style: ElevatedButton.styleFrom(
+                                //       backgroundColor: blue3F9D,
+                                //       shape: RoundedRectangleBorder(
+                                //         borderRadius: BorderRadius.circular(34),
+                                //       ),
+                                //     ),
+                                //     child: Text(
+                                //       'Order Now',
+                                //       style: GoogleFonts.poppins(
+                                //         fontSize: width / 24,
+                                //         fontWeight: wt500,
+                                //         color: Colors.white,
+                                //       ),
+                                //     ),
+                                //   ),
+                                // ),
                               ],
                             ),
                           ),
@@ -196,7 +196,7 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                               custPro.productFiveGallonList.isEmpty?const Center(child: Text("No Bottles Available")):Stack(
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.all(10),
+                                    padding: const EdgeInsets.all(0),
                                     height: 450,
                                     // color: Colors.red,
                                     child: ListView(
@@ -268,54 +268,61 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                                                         ),
                                                       ),
                                                       // Spacer for the overlapped image
-                                                      const SizedBox(height: 20),
+                                                      // const SizedBox(height: 20),
                                                       Padding(
-                                                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 15),
+                                                        padding: const EdgeInsets.only(left: 12,right: 12,bottom: 15),
                                                         child: Column(
                                                           crossAxisAlignment: CrossAxisAlignment.start,
                                                           mainAxisAlignment: MainAxisAlignment.start,
                                                           children: [
+                                                            // Text(
+                                                            //   "Buy Five Gallon Bottle",
+                                                            //   style: GoogleFonts.poppins(
+                                                            //     fontSize: 14,
+                                                            //     fontWeight: FontWeight.w400,
+                                                            //   ),
+                                                            // ),
+                                                            // SizedBox(height: height / 130.78),
+                                                            // Container(
+                                                            //   padding: const EdgeInsets.symmetric(horizontal:8),
+                                                            //   decoration: BoxDecoration(
+                                                            //     borderRadius: BorderRadius.circular(34),
+                                                            //     color: Colors.red.withOpacity(0.15),
+                                                            //   ),
+                                                            //   child: Center(
+                                                            //     child: Text(
+                                                            //       "Add-Ons",
+                                                            //       style: GoogleFonts.poppins(
+                                                            //         fontSize: 12,
+                                                            //         color: const Color(0xffD64700).withOpacity(1),
+                                                            //         fontWeight: wt400,
+                                                            //       ),
+                                                            //     ),
+                                                            //   ),
+                                                            // ),
+                                                            // SizedBox(height: height / 130.78),
                                                             Text(
-                                                              "Buy 60 Five Gallon Bottle",
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 14,
-                                                                fontWeight: FontWeight.w400,
-                                                              ),
-                                                            ),
-                                                            SizedBox(height: height / 130.78),
-                                                            Container(
-                                                              padding: const EdgeInsets.symmetric(horizontal:8),
-                                                              decoration: BoxDecoration(
-                                                                borderRadius: BorderRadius.circular(34),
-                                                                color: Colors.red.withOpacity(0.15),
-                                                              ),
-                                                              child: Center(
-                                                                child: Text(
-                                                                  "Add-Ons",
-                                                                  style: GoogleFonts.poppins(
-                                                                    fontSize: 12,
-                                                                    color: const Color(0xffD64700).withOpacity(1),
-                                                                    fontWeight: wt400,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                            SizedBox(height: height / 130.78),
-                                                            Text(
-                                                              "${item.productName} +",
-                                                              style: GoogleFonts.poppins(
-                                                                fontSize: 15,
-                                                                fontWeight: FontWeight.w400,
-                                                              ),
-                                                            ),
-                                                            const SizedBox(height: 2),
-                                                            Text(
-                                                              "COOLER FREE",
+                                                              "${item.productName}",
                                                               style: GoogleFonts.poppins(
                                                                 fontSize: 15,
                                                                 fontWeight: FontWeight.w400,
                                                               ),
                                                             ),
+                                                            Text(
+                                                              "${item.price} AED",
+                                                              style: GoogleFonts.poppins(
+                                                                fontSize: 15,
+                                                                fontWeight: FontWeight.w400,
+                                                              ),
+                                                            ),
+                                                            // const SizedBox(height: 2),
+                                                            // Text(
+                                                            //   "COOLER FREE",
+                                                            //   style: GoogleFonts.poppins(
+                                                            //     fontSize: 15,
+                                                            //     fontWeight: FontWeight.w400,
+                                                            //   ),
+                                                            // ),
                                                           ],
                                                         ),
                                                       ),
@@ -325,7 +332,7 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                                               ),
                                               // Overlapping Bottle Group Image
                                               Positioned(
-                                                top: 80,
+                                                top: 120,
                                                 child: Container(
                                                     width: width / 1.50,
                                                     height: height/4.5,
@@ -345,18 +352,18 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                                                 ),
                                               ),
                                               // Add the GIF Positioned on the left
-                                              Positioned(
-                                                left: 0,
-                                                top: 1,
-                                                child: Padding(
-                                                  padding: const EdgeInsets.only(right: 8.0),
-                                                  child: Image.asset(
-                                                    "assets/gif/offer.gif",
-                                                    width: 120,
-                                                    height: 120,
-                                                  ),
-                                                ),
-                                              ),
+                                              // Positioned(
+                                              //   left: 0,
+                                              //   top: 1,
+                                              //   child: Padding(
+                                              //     padding: const EdgeInsets.only(right: 8.0),
+                                              //     child: Image.asset(
+                                              //       "assets/gif/offer.gif",
+                                              //       width: 120,
+                                              //       height: 120,
+                                              //     ),
+                                              //   ),
+                                              // ),
                                             ],
                                           ),
                                         );
