@@ -339,18 +339,18 @@ class FiveGallonBottlePageGuestApp extends StatelessWidget {
                                                     child: Image.network(item.productImage,fit: BoxFit.fitHeight,)),
                                               ),
                                               // Positioned Price Text
-                                              Positioned(
-                                                right: width/25.5,
-                                                bottom: height / 2.26,
-                                                child: Text(
-                                                  "${item.offerPrice.toString()} AED",
-                                                  style: GoogleFonts.balooChettan2(
-                                                    color: Colors.white,
-                                                    fontSize: font22,
-                                                    fontWeight: wt800,
-                                                  ),
-                                                ),
-                                              ),
+                                              // Positioned(
+                                              //   right: width/25.5,
+                                              //   bottom: height / 2.26,
+                                              //   child: Text(
+                                              //     "${item.offerPrice.toString()} AED",
+                                              //     style: GoogleFonts.balooChettan2(
+                                              //       color: Colors.white,
+                                              //       fontSize: font22,
+                                              //       fontWeight: wt800,
+                                              //     ),
+                                              //   ),
+                                              // ),
                                               // Add the GIF Positioned on the left
                                               // Positioned(
                                               //   left: 0,
