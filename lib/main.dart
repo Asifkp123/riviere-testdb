@@ -603,7 +603,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            home:SplashScreenForCustomerApp(),
+            // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCar  eManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
