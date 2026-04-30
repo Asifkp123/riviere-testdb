@@ -15063,6 +15063,7 @@ class SalesManProvider extends ChangeNotifier {
             "LostAdjustment",
             "CancelAgreement",
             "LostAgreement",
+
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
@@ -17030,9 +17031,8 @@ class SalesManProvider extends ChangeNotifier {
       "COMPLAINT_ID": complaintIdSale,
       "DOC_ID": complaintIdSale,
       "CALLED_STATUS": "Pending",
-    'ADDED_FROM':'CUSTOMER_APP',
-
-    "ADDED_BY_ID": userIdSalesMn,
+     'ADDED_FROM':'CUSTOMER_APP',
+      "ADDED_BY_ID": userIdSalesMn,
       'ADDED_BY': "CUSTOMER",
       // "ADDED_BY": jobRole,
       "REGION_ID": regionId,
@@ -17179,7 +17179,6 @@ class SalesManProvider extends ChangeNotifier {
         .collection("CUSTOMER_CARE_LOGS")
         .doc(complaintIdSale)
         .set(complaintDataSalesMan, SetOptions(merge: true));
-
     // getCustomerComplaints();
     notifyListeners();
   }
