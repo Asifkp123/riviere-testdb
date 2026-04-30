@@ -642,7 +642,6 @@ class SalesManProvider extends ChangeNotifier {
       'ROUTE': customerData.route,
       'CANCELLATION_TYPE': cancellationTye,
       'RESPONSE_STATUS': "PENDING",
-
       'REASON': selectedCancelReason,
       'ADDED_BY_NAME': userData["userName"] ?? "",
       'ADDED_BY_ID': userData["userId"] ?? "",
@@ -650,7 +649,6 @@ class SalesManProvider extends ChangeNotifier {
       'ADDED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
       'CANCELLED_BY_DESIGNATION': (userData["job_role"] ?? "").toUpperCase(),
       'PHONE_ORDER_STATUS': "CANCELLED",
-
       'SEARCHABLE_FIELD': [
         customerData.customerName.toLowerCase(),
         customerData.customerPhone,
@@ -658,7 +656,6 @@ class SalesManProvider extends ChangeNotifier {
       ],
       'DATE': DateTime.now().toLocal().toString().split(' ')[0],
       'TIME': DateTime.now().toLocal().toString().split(' ')[1],
-
       'CREATED_AT': FieldValue.serverTimestamp(),
       'CALL_TYPE': "CANCELLED_ORDER",
     };
@@ -846,8 +843,8 @@ class SalesManProvider extends ChangeNotifier {
       });
 
       // Update local lists
-      int index =
-          saleManPhoneOrdersList.indexWhere((order) => order.phoneOrderId == phoneOrderId);
+      int index = saleManPhoneOrdersList
+          .indexWhere((order) => order.phoneOrderId == phoneOrderId);
       if (index != -1) {
         saleManPhoneOrdersList[index].acknowledgmentStatus = status;
       }
@@ -874,14 +871,33 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> updateTicketAcknowledgmentStatus(
-      String docId, String status, BuildContext context) async {
+      String docId, String status, BuildContext context,
+      {String? remarks}) async {
     try {
       await db.collection("CUSTOMER_CARE_LOGS").doc(docId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        if (remarks != null) "REJECTION_REMARK": remarks,
       });
+
+      print("✅ CUSTOMER_CARE_LOGS updated - docId: $docId, status: $status");
+      final query = await db
+          .collection("CUSTOMER_LOGS")
+          .where("DOC_ID", isEqualTo: docId)
+          .get();
+      print(
+          "🔍 CUSTOMER_LOGS query - found ${query.docs.length} docs for DOC_ID: $docId");
+      for (var doc in query.docs) {
+        await doc.reference.update({
+          "ACKNOWLEDGMENT_STATUS": status,
+          if (remarks != null) "REJECTION_REMARK": remarks,
+        });
+
+        print("✅ CUSTOMER_LOGS updated - doc.id: ${doc.id}");
+      }
 
       // Update local list
       int index = ticketPendingTasks.indexWhere((task) => task.docId == docId);
+      print("🔍 Local list - index found: $index for docId: $docId");
       if (index != -1) {
         final existing = ticketPendingTasks[index];
         // Create a new instance with updated status
@@ -952,7 +968,9 @@ class SalesManProvider extends ChangeNotifier {
           orderedProducts: existing.orderedProducts,
           fromCustomer: existing.fromCustomer,
           acknowledgmentStatus: status,
+          rejectionRemark: remarks ?? existing.rejectionRemark,
         );
+        print("✅ Local list updated at index: $index");
       }
 
       notifyListeners();
@@ -3059,61 +3077,65 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-    Future<int> getStockCount(String stockId, String productId) async {
-      print('$stockId $productId Product ID');
-      try {
-        final docRef = FirebaseFirestore.instance
-            .collection('STOCKS')
-            .doc(stockId)
-            .collection('PRODUCTS')
-            .doc(productId);
+  Future<int> getStockCount(String stockId, String productId) async {
+    print('$stockId $productId Product ID');
+    try {
+      final docRef = FirebaseFirestore.instance
+          .collection('STOCKS')
+          .doc(stockId)
+          .collection('PRODUCTS')
+          .doc(productId);
 
-        final docSnapshot = await docRef.get();
+      final docSnapshot = await docRef.get();
 
-        if (docSnapshot.exists) {
-          final data = docSnapshot.data();
-          if (data != null && data.containsKey('STOCK')) {
-            final stockValue = (data['STOCK'] ?? 0);
-            if (stockValue is num) {
-              return stockValue.toInt();
-            }
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null && data.containsKey('STOCK')) {
+          final stockValue = (data['STOCK'] ?? 0);
+          if (stockValue is num) {
+            return stockValue.toInt();
           }
         }
-        return 0;
-      } catch (e) {
-        print('Error getting stock count: $e');
-        return 0;
       }
+      return 0;
+    } catch (e) {
+      print('Error getting stock count: $e');
+      return 0;
     }
+  }
 
-
-  Future<bool> checkCouponStock(BuildContext context, CouponDetailsModel item, int requiredQty) async {
-
+  Future<bool> checkCouponStock(
+      BuildContext context, CouponDetailsModel item, int requiredQty) async {
     // ✅ Step 1: Check if THIS specific coupon contains 'cooler'
     bool isCoolerCoupon = item.couponName.toLowerCase().contains('cooler');
 
     if (isCoolerCoupon) {
       // ✅ Step 2: Check cooler machine stock
       final String coolerStockId = await PrefsHelper.getSelectedId();
-      final int coolerStockCount = await getStockCount(coolerStockId, "1747819277742");
+      final int coolerStockCount =
+          await getStockCount(coolerStockId, "1747819277742");
 
       if (requiredQty > coolerStockCount) {
-        showWarningSnackBar(context, '⚠️ Only $coolerStockCount cooler items available in stock');
+        showWarningSnackBar(context,
+            '⚠️ Only $coolerStockCount cooler items available in stock');
         return false;
       }
     }
 
     // ✅ Step 3: Check coupon product stock from DB (both cooler & normal coupons)
     final String couponStockId = await PrefsHelper.getSelectedIdForCoupon();
-    final int couponStockCount = await getStockCount(couponStockId, item.couponId);
+    final int couponStockCount =
+        await getStockCount(couponStockId, item.couponId);
 
     if (requiredQty > couponStockCount) {
-      showWarningSnackBar(context, '⚠️ Only $couponStockCount items available for ${item.couponName}');
+      showWarningSnackBar(context,
+          '⚠️ Only $couponStockCount items available for ${item.couponName}');
       return false;
     }
 
     return true; // ✅ All checks passed
   }
+
   final Map<String, int> resetTriggers = {};
 
   void updateValidatedCount(ProductModel item, int availableStock) {
@@ -4662,15 +4684,18 @@ class SalesManProvider extends ChangeNotifier {
       String customerId, String phoneOrderId, BuildContext context) {
     // Update local lists
     int index = saleManPhoneOrdersList.indexWhere((element) =>
-        element.phoneOrderId == phoneOrderId && element.customerId == customerId);
+        element.phoneOrderId == phoneOrderId &&
+        element.customerId == customerId);
     if (index != -1) {
       saleManPhoneOrdersList[index].deliveryTime = rescheduledDeliveryTime;
     }
 
     int filterIndex = filterSaleManPhoneOrdersList.indexWhere((element) =>
-        element.phoneOrderId == phoneOrderId && element.customerId == customerId);
+        element.phoneOrderId == phoneOrderId &&
+        element.customerId == customerId);
     if (filterIndex != -1) {
-      filterSaleManPhoneOrdersList[filterIndex].deliveryTime = rescheduledDeliveryTime;
+      filterSaleManPhoneOrdersList[filterIndex].deliveryTime =
+          rescheduledDeliveryTime;
     }
 
     // Update Firestore collections
@@ -5590,8 +5615,7 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> _showInsufficientStockDialog(
     BuildContext context,
     List<Map<String, dynamic>> insufficientProducts,
-  )
-  async {
+  ) async {
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -6459,8 +6483,7 @@ class SalesManProvider extends ChangeNotifier {
 
   ///asif newwww
   Future<void> decrementProduct(
-      BuildContext context, ProductModel item, List<String> stockId)
-  async {
+      BuildContext context, ProductModel item, List<String> stockId) async {
     // 🔒 Prevent multiple simultaneous calls
     if (isUpdatingProduct) return;
 
@@ -6856,8 +6879,7 @@ class SalesManProvider extends ChangeNotifier {
     String? shiftedLocation,
     String? shiftedMainRoad,
     String? shiftedBuildingId,
-  })
-  async {
+  }) async {
     try {
       final db = FirebaseFirestore.instance;
       final prefs = await SharedPreferences.getInstance();
@@ -6980,8 +7002,7 @@ class SalesManProvider extends ChangeNotifier {
     String fromShiftLocation, {
     String? callType,
     TicketModelSm? ticketData,
-  })
-  async {
+  }) async {
     try {
       print("DEBUG: context is $context");
       // Always initialize soldMfocBottles from approvedMarketingFocBottles (no user input, like FOC)
@@ -7355,7 +7376,10 @@ class SalesManProvider extends ChangeNotifier {
       }
       salesMap["COUPON_AMOUNT"] = couponsDataList
           .where((item) => item.isSelected)
-          .fold(0.0, (total, product) => total + (product.couponPrice * product.selectedQuantity));
+          .fold(
+              0.0,
+              (total, product) =>
+                  total + (product.couponPrice * product.selectedQuantity));
 
 // Check if couponsDataList has any coupon with "cooler" in the name
       bool hasCoolerCoupon = couponsDataList.any(
@@ -7641,10 +7665,12 @@ class SalesManProvider extends ChangeNotifier {
           // Existing coupon — add new leafCount to existing totals
           final existing = customerCouponList
               .firstWhere((c) => c.couponId == coupon.couponId);
-          final int newTotalLeaf =
-              (existing.totalLeaf + (coupon.leafCount * coupon.selectedQuantity)).toInt();
-          final int newCurrentStock =
-              (existing.currentStock + (coupon.leafCount * coupon.selectedQuantity)).toInt();
+          final int newTotalLeaf = (existing.totalLeaf +
+                  (coupon.leafCount * coupon.selectedQuantity))
+              .toInt();
+          final int newCurrentStock = (existing.currentStock +
+                  (coupon.leafCount * coupon.selectedQuantity))
+              .toInt();
           updatedTotalLeafMap[coupon.couponId] = newTotalLeaf;
           couponBookDate[coupon.couponId] = {
             'TOTAL_LEAF': newTotalLeaf,
@@ -7998,8 +8024,7 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> salesMap,
       Map<String, dynamic> userData,
       CustomerDetailsModel customerData,
-      String key)
-  async {
+      String key) async {
     // Helper: Add value only if the key does NOT already exist
     void safeAdd(String k, dynamic v) {
       if (!salesMap.containsKey(k)) {
@@ -8142,8 +8167,7 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId)
-  async {
+      String phoneOrderId) async {
     print("DEBUG: processExtraAgreement called for Bill $key");
     Map<String, dynamic> updateExtraFiveGallonBottleMap = {};
     Map<String, dynamic> extraProductsMap = {};
@@ -8157,14 +8181,12 @@ class SalesManProvider extends ChangeNotifier {
             coupon.couponName.toLowerCase().contains('dispenser'));
     print("DEBUG: hasCoolerCoupon identified = $hasCoolerCoupon");
 
-
     if (hasCoolerCoupon) {
-
       final selectedCoolerCoupon = couponsDataList
           .where((c) => c.isSelected)
           .firstWhere((c) =>
-      c.couponName.toLowerCase().contains('cooler') ||
-          c.couponName.toLowerCase().contains('dispenser'));
+              c.couponName.toLowerCase().contains('cooler') ||
+              c.couponName.toLowerCase().contains('dispenser'));
 
       final couponProducts = selectedCoolerCoupon.couponProducts;
 
@@ -8286,8 +8308,7 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String? callType,
     TicketModelSm? ticketData,
-  )
-  async {
+  ) async {
     Map<String, dynamic> updateReturnFiveGallonBottleMap = {};
     Map<String, dynamic> returnProductsMap = {};
     if (selectedSaleAgreements.contains(AgreementType.returnAgreement)) {
@@ -8348,8 +8369,7 @@ class SalesManProvider extends ChangeNotifier {
       CustomerDetailsModel customerData,
       String key,
       String fromWhere,
-      String phoneOrderId)
-  async {
+      String phoneOrderId) async {
     print(salesMap as Map<String, dynamic>);
     print("salesMap as  Map<String, dynamic>");
     Map<String, dynamic> productsMap = {};
@@ -8428,8 +8448,7 @@ class SalesManProvider extends ChangeNotifier {
       String key,
       Map<String, dynamic> userData,
       String fromWhere,
-      String phoneOrderId)
-  async {
+      String phoneOrderId) async {
     print("processcancel with lost agreement called");
     salesMap["STATUS"] = "COMPLETED";
 
@@ -8541,8 +8560,7 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  )
-  async {
+  ) async {
     try {
       salesMap["STATUS"] = "COMPLETED";
       if (cancelledFocBottles > 0) {
@@ -8676,8 +8694,7 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  )
-  async {
+  ) async {
     print("LOST ONLY  called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -8759,8 +8776,7 @@ class SalesManProvider extends ChangeNotifier {
     String phoneOrderId,
     String agreementType,
     String agreements,
-  )
-  async {
+  ) async {
     print("processLostAgreement called with agreementType: $agreementType");
     Map<String, dynamic> updateLostFiveGallonBottleMap = {};
     Map<String, dynamic> lostProductsMap = {};
@@ -8872,8 +8888,7 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> updateCancelledFocBottlesInCollections(
     String customerId,
     int cancelledFocCount,
-  )
-  async {
+  ) async {
     if (cancelledFocCount <= 0) return;
 
     try {
@@ -9044,8 +9059,7 @@ class SalesManProvider extends ChangeNotifier {
   Future<void> updateCustomerProducts(
     CustomerDetailsModel customerData,
     String key,
-  )
-  async {
+  ) async {
     try {
       // Use Firestore transaction for atomicity
       await db.runTransaction((transaction) async {
@@ -9296,8 +9310,7 @@ class SalesManProvider extends ChangeNotifier {
       double totalPrice,
       {Map<String, dynamic>? extraFields,
       String? callType,
-      TicketModelSm? ticketData})
-  async {
+      TicketModelSm? ticketData}) async {
     for (var paymentType in selectedPaymentTypes) {
       agreementMap[paymentType] = paymentControllers[paymentType]?.text ?? '0';
     }
@@ -9544,8 +9557,7 @@ class SalesManProvider extends ChangeNotifier {
     Map<String, dynamic> userData,
     String fromWhere,
     String phoneOrderId,
-  )
-  async {
+  ) async {
     double lostAmount =
         lostAgreementMap['GRAND_TOTAL'] ?? cancelAgreementLostGrandTotal;
     for (var paymentType in selectedPaymentTypes) {
@@ -11963,8 +11975,6 @@ class SalesManProvider extends ChangeNotifier {
     return true;
   }
 
-
-
   Future<void> decrementInStocksOld(String routeId, String regionId,
       String routeNumber, String billId) async {
     if (kDebugMode) {
@@ -12933,9 +12943,6 @@ class SalesManProvider extends ChangeNotifier {
 //     }
 //   }
 
-
-
-
 //   Future<void> decrementInStocks(
 //     String routeId,
 //     String regionId,
@@ -13698,17 +13705,14 @@ class SalesManProvider extends ChangeNotifier {
 //     }
 //   }
 
-
-
   Future<void> decrementInStocks(
-      String routeId,
-      String regionId,
-      String routeNumber,
-      String billId,
-      String userId,
-      CustomerDetailsModel? customerData,
-      )
-  async {
+    String routeId,
+    String regionId,
+    String routeNumber,
+    String billId,
+    String userId,
+    CustomerDetailsModel? customerData,
+  ) async {
     try {
       final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
 
@@ -13720,15 +13724,15 @@ class SalesManProvider extends ChangeNotifier {
         "userId": userId,
         "customerData": customerData != null
             ? {
-          "extraRequestedCount": customerData.extraRequestedCount ?? 0,
-          "extraRequestedMFOCCount": customerData.extraRequestedMFOCCount ?? 0,
-        }
+                "extraRequestedCount": customerData.extraRequestedCount ?? 0,
+                "extraRequestedMFOCCount":
+                    customerData.extraRequestedMFOCCount ?? 0,
+              }
             : {},
       };
 
       log("--- DECREMENT IN STOCK REQUEST ---");
       log(jsonEncode(requestBody));
-
 
       final response = await http.post(
         url,
@@ -13753,14 +13757,11 @@ class SalesManProvider extends ChangeNotifier {
       notifyListeners();
 
       log("--- Stock Decrement Successfully Completed (Backend) ---");
-
     } catch (e) {
       log("Error while decrementing stock (API): $e");
       rethrow;
     }
   }
-
-
 
   Future<void> lastBillStockUpdateForDsr(String routeId, String billId) async {
     if (billId.isEmpty) {
@@ -14307,8 +14308,8 @@ class SalesManProvider extends ChangeNotifier {
               map["STOCK"] ?? 0,
               map["COUPON_LEAF_CALCULATION_PRICE"] ?? 0,
               map["SERIAL_NUMBER"] ?? '',
-              couponProducts: Map<String, dynamic>.from(
-                  map['COUPON_PRODUCTS'] ?? {}),
+              couponProducts:
+                  Map<String, dynamic>.from(map['COUPON_PRODUCTS'] ?? {}),
             ));
           }
         }
@@ -14414,7 +14415,8 @@ class SalesManProvider extends ChangeNotifier {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         coupon.isSelected = !coupon.isSelected; // Toggle selection
-        coupon.selectedQuantity = coupon.isSelected ? 1 : 0; // Initialize quantity
+        coupon.selectedQuantity =
+            coupon.isSelected ? 1 : 0; // Initialize quantity
 
         // Add/remove from customerCouponList as customer coupon
         if (coupon.isSelected) {
@@ -14456,13 +14458,15 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  void incrementSalesCouponQuantity(String couponId, [CustomerDetailsModel? customerData]) {
+  void incrementSalesCouponQuantity(String couponId,
+      [CustomerDetailsModel? customerData]) {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         if (coupon.selectedQuantity < coupon.stock) {
           coupon.selectedQuantity++;
           // Also update selectedCustomerCoupons if it exists there
-          final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+          final index =
+              selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
           if (index != -1) {
             final existing = selectedCustomerCoupons[index];
             selectedCustomerCoupons[index] = CouponPurchaseModel(
@@ -14489,13 +14493,15 @@ class SalesManProvider extends ChangeNotifier {
     }
   }
 
-  void decrementSalesCouponQuantity(String couponId, [CustomerDetailsModel? customerData]) {
+  void decrementSalesCouponQuantity(String couponId,
+      [CustomerDetailsModel? customerData]) {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         if (coupon.selectedQuantity > 1) {
           coupon.selectedQuantity--;
           // Also update selectedCustomerCoupons if it exists there
-          final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+          final index =
+              selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
           if (index != -1) {
             final existing = selectedCustomerCoupons[index];
             selectedCustomerCoupons[index] = CouponPurchaseModel(
@@ -16978,17 +16984,17 @@ class SalesManProvider extends ChangeNotifier {
 
   /// add customer complaint in customerapp
   Future<void> addCustomerComplaintCustApp(
-      String userId,
-      String userName,
-      String selectedComplaints,
-      String bottleType,
-      int bottleCount,
-      String mainSubIssue,
-      String complaintDetails,
-      String fiveGallonId, {
-        Map<String, dynamic>? additionalData,
-        CustomerDetailsModel? customerDataSalesMan,
-      }) async {
+    String userId,
+    String userName,
+    String selectedComplaints,
+    String bottleType,
+    int bottleCount,
+    String mainSubIssue,
+    String complaintDetails,
+    String fiveGallonId, {
+    Map<String, dynamic>? additionalData,
+    CustomerDetailsModel? customerDataSalesMan,
+  }) async {
     String complaintId =
         'Complaint${DateTime.now().millisecondsSinceEpoch.toString()}';
     String complaintIdSale = DateTime.now().millisecondsSinceEpoch.toString();
@@ -17000,7 +17006,7 @@ class SalesManProvider extends ChangeNotifier {
     // String? jobRole = prefs.getString('job_role');
     // String? section = prefs.getString('section');
     final isBottleRelated =
-    ['Replacement', 'Quality'].contains(selectedComplaints);
+        ['Replacement', 'Quality'].contains(selectedComplaints);
 
     if ((bottleType == "Water Quality") && (bottleCount > 0)) {
       bottleType = 'Five Gallon Bottle';
@@ -17016,9 +17022,8 @@ class SalesManProvider extends ChangeNotifier {
       "COMPLAINT_DETAILS": complaintDetails,
       "STATUS": "PENDING",
       "CALL_TYPE_STATUS": "PENDING",
-    'ADDED_FROM':'CUSTOMER_APP',
-
-    "CUSTOMER_ID": userId,
+      'ADDED_FROM': 'CUSTOMER_APP',
+      "CUSTOMER_ID": userId,
       "CUSTOMER_NAME": userName,
       "ADDED_DATE": DateTime.now(),
       "ADDED_BY": userId,
@@ -17028,9 +17033,9 @@ class SalesManProvider extends ChangeNotifier {
       "COMPLAINT_ID": complaintIdSale,
       "DOC_ID": complaintIdSale,
       "CALLED_STATUS": "Pending",
-    'ADDED_FROM':'CUSTOMER_APP',
+      'ADDED_FROM': 'CUSTOMER_APP',
 
-    "ADDED_BY_ID": userIdSalesMn,
+      "ADDED_BY_ID": userIdSalesMn,
       'ADDED_BY': "CUSTOMER",
       // "ADDED_BY": jobRole,
       "REGION_ID": regionId,
@@ -17111,12 +17116,12 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     DocumentSnapshot customerDoc =
-    await db.collection("CUSTOMERS").doc(userId).get();
+        await db.collection("CUSTOMERS").doc(userId).get();
 
     if (!customerDoc.exists) {}
 
     Map<String, dynamic> customerData =
-    customerDoc.data() as Map<String, dynamic>;
+        customerDoc.data() as Map<String, dynamic>;
 
     // Retrieve forwarded user details from SharedPreferences
 
@@ -17127,8 +17132,8 @@ class SalesManProvider extends ChangeNotifier {
 
     final ticketData = {
       'CUSTOMER_ID': userId,
-    'ADDED_FROM':'CUSTOMER_APP',
-    'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+      'ADDED_FROM': 'CUSTOMER_APP',
+      'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
       'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
       'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
       'FLOOR': customerData['FLOOR'] ?? '',
@@ -17160,7 +17165,7 @@ class SalesManProvider extends ChangeNotifier {
       'CALL_TYPE': "TICKET",
       'CALL_TYPE_STATUS': "PENDING",
       'CUSTOMER_STATUS': "PENDING",
-      'ADDED_FROM':'CUSTOMER_APP'
+      'ADDED_FROM': 'CUSTOMER_APP'
       // 'ADDED_ADMIN_TYPE': type,
     };
     String key = DateTime.now().microsecondsSinceEpoch.toString();
@@ -17181,6 +17186,7 @@ class SalesManProvider extends ChangeNotifier {
     // getCustomerComplaints();
     notifyListeners();
   }
+
   /// replace update code....
 
   Future<void> updateReplacementStatus(
