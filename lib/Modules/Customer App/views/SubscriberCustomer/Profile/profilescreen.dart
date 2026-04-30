@@ -212,13 +212,23 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             fontweight: FontWeight.w600,
                                             color: black1111,
                                           ),
+                                          sizedBoxHT5,
                                           Text_Widget(
-                                            text: val.customer.phoneNumbers.join(', '),
+                                            text: val.customer.phone,
                                             fontSize: 12,
                                             fontweight: FontWeight.w400,
                                             color: black1111,
                                           ),
                                           sizedBoxHT5,
+                                          SizedBox(
+                                            width: 300,
+                                            child: Text_Widget(
+                                              text: val.customer.phoneNumbers.join(', '),
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: black1111,
+                                            ),
+                                          ),
                                           RichText(
                                             text: TextSpan(
                                               children: [
@@ -1119,6 +1129,17 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     }
 
                                     else if (index == 2) {
+                                      if (custPro.customer.newRegistered == 'TRUE') {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text(
+                                                "Action not allowed before initial sale."),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
                                       final data =
                                       await custPro.getCustomerDetails(custId!);
                                       callNext(
