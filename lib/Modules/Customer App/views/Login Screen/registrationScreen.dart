@@ -40,11 +40,10 @@ class RegistrationscreenForCA extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: const BoxDecoration(
-              image: DecorationImage(
-                  image: AssetImage('assets/CustomerApp/Register.png'),
-                  fit: BoxFit.fill),
-              color: clFFFFFF
-            ),
+                image: DecorationImage(
+                    image: AssetImage('assets/CustomerApp/Register.png'),
+                    fit: BoxFit.fill),
+                color: clFFFFFF),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -75,7 +74,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                 ),
                 sizedBoxHT25,
                 Text(
-                 'Register',
+                  'Register',
                   style: GoogleFonts.poppins(
                     fontSize: 24,
                     fontWeight: wt700,
@@ -110,7 +109,8 @@ class RegistrationscreenForCA extends StatelessWidget {
 
                 // Phone Number
                 // Primary Phone Number
-                const _FieldLabel(label: 'Primary Phone Number', required: true),
+                const _FieldLabel(
+                    label: 'Primary Phone Number', required: true),
                 const SizedBox(height: 6),
                 Consumer<MainProvider>(
                   builder: (context, mainPro, _) {
@@ -194,10 +194,9 @@ class RegistrationscreenForCA extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       borderSide: BorderSide(color: greyDEDEDE, width: 1),
                     ),
-
-
                   ),
-                  style: GoogleFonts.poppins(fontSize: font14, color: black3333),
+                  style:
+                      GoogleFonts.poppins(fontSize: font14, color: black3333),
                   onCountryChanged: (country) {
                     provider.setWhatsAppCountryCode('+${country.dialCode}');
                   },
@@ -214,7 +213,8 @@ class RegistrationscreenForCA extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const _FieldLabel(label: 'Secondary Phone Number', required: false),
+                    const _FieldLabel(
+                        label: 'Secondary Phone Number', required: false),
                     Consumer<LoginProvider>(
                       builder: (context, provider, child) {
                         if (provider.additionalPhoneControllers.length >= 4) {
@@ -223,13 +223,16 @@ class RegistrationscreenForCA extends StatelessWidget {
                         return IconButton(
                           padding: EdgeInsets.zero,
                           constraints: const BoxConstraints(),
-                          icon: const Icon(Icons.add_circle, color: blue2C3F, size: 24),
+                          icon: const Icon(Icons.add_circle,
+                              color: blue2C3F, size: 24),
                           onPressed: () {
                             bool added = provider.addPhoneField();
                             if (!added) {
-                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(const SnackBar(
                                 backgroundColor: Colors.red,
-                                content: Text("Please fill the current phone number before adding a new one."),
+                                content: Text(
+                                    "Please fill the current phone number before adding a new one."),
                                 duration: Duration(milliseconds: 2000),
                               ));
                             }
@@ -272,11 +275,15 @@ class RegistrationscreenForCA extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                _FieldLabel(label: 'Additional Phone Number ${index + 1}', required: false),
+                                _FieldLabel(
+                                    label:
+                                        'Additional Phone Number ${index + 1}',
+                                    required: false),
                                 IconButton(
                                   padding: EdgeInsets.zero,
                                   constraints: const BoxConstraints(),
-                                  icon: const Icon(Icons.remove_circle, color: Colors.red, size: 24),
+                                  icon: const Icon(Icons.remove_circle,
+                                      color: Colors.red, size: 24),
                                   onPressed: () {
                                     provider.removePhoneField(index);
                                   },
@@ -284,7 +291,8 @@ class RegistrationscreenForCA extends StatelessWidget {
                               ],
                             ),
                             _OutlinedTextField(
-                              controller: provider.additionalPhoneControllers[index],
+                              controller:
+                                  provider.additionalPhoneControllers[index],
                               keyboardType: TextInputType.phone,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
@@ -390,7 +398,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 16),
-                     // Floor & Room Number — side by side
+                // Floor & Room Number — side by side
                 Row(
                   children: [
                     Expanded(
@@ -503,110 +511,109 @@ class RegistrationscreenForCA extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 15),
-
               ], // inner Column children
             ),
           ), // inner Column
         ),
       ),
-        bottomNavigationBar:SafeArea(
-          child: Container(
-            decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
-              borderRadius: BorderRadius.only(topLeft: Radius.circular(15),topRight: Radius.circular(15)),
-                  color: clFFFFFF
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  sizedBoxHT10,
-                  // Get OTP Button
-                  Consumer<LoginProvider>(
-                    builder: (context1, logPro, _) {
-                      return logPro.registerLoad
-                          ? const Center(
-                          child: CircularProgressIndicator(color: blue2C3F))
-                          : SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            if (logPro.registerLoad) return;
-                            if (formKey.currentState!.validate()) {
-                              logPro.otpController.clear();
-                              logPro.registerCustomer(context);
-                              callNext(Getotpscreen(), context);
-                            }
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: blue2C3F,
-                            foregroundColor: whiteFFFF,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            elevation: 0,
-                          ),
-                          child: Text(
-                            'Get OTP',
-                            style: GoogleFonts.poppins(
-                              fontSize: font16,
-                              fontWeight: wt600,
-                              color: whiteFFFF,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  // Already have an account? Login
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      RichText(
-                        text: TextSpan(
-                          children: [
-                            TextSpan(
-                              text: 'Already have an account? ',
-                              style: GoogleFonts.poppins(
-                                fontSize: font14,
-                                color: grey9B9B,
-                                fontWeight: wt400,
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -5),
+                ),
+              ],
+              borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+              color: clFFFFFF),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                sizedBoxHT10,
+                // Get OTP Button
+                Consumer<LoginProvider>(
+                  builder: (context1, logPro, _) {
+                    return logPro.registerLoad
+                        ? const Center(
+                            child: CircularProgressIndicator(color: blue2C3F))
+                        : SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                if (logPro.registerLoad) return;
+                                if (formKey.currentState!.validate()) {
+                                  logPro.otpController.clear();
+                                  logPro.registerCustomer(context);
+                                  callNext(Getotpscreen(), context);
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: blue2C3F,
+                                foregroundColor: whiteFFFF,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                'Get OTP',
+                                style: GoogleFonts.poppins(
+                                  fontSize: font16,
+                                  fontWeight: wt600,
+                                  color: whiteFFFF,
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          callNext(Getotpscreen(), context);
-                        },
-                        child: Text(
-                          'Login',
-                          style: GoogleFonts.poppins(
-                            fontSize: font14,
-                            fontWeight: wt600,
-                            color: blue2C3F,
+                          );
+                  },
+                ),
+                const SizedBox(height: 20),
+                // Already have an account? Login
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: 'Already have an account? ',
+                            style: GoogleFonts.poppins(
+                              fontSize: font14,
+                              color: grey9B9B,
+                              fontWeight: wt400,
+                            ),
                           ),
+                        ],
+                      ),
+                    ),
+                    GestureDetector(
+                      onTap: () {
+                        callNext(Getotpscreen(), context);
+                      },
+                      child: Text(
+                        'Login',
+                        style: GoogleFonts.poppins(
+                          fontSize: font14,
+                          fontWeight: wt600,
+                          color: blue2C3F,
                         ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 10),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+              ],
             ),
           ),
         ),
+      ),
     );
   }
 }
@@ -630,11 +637,10 @@ class EditSubscribedCustomer extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: const BoxDecoration(
-              image: DecorationImage(
-                  image: AssetImage('assets/CustomerApp/Register.png'),
-                  fit: BoxFit.fill),
-              color: clFFFFFF
-            ),
+                image: DecorationImage(
+                    image: AssetImage('assets/CustomerApp/Register.png'),
+                    fit: BoxFit.fill),
+                color: clFFFFFF),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -689,6 +695,195 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
+                // Primary Phone Number
+                const _FieldLabel(label: 'Primary Phone Number', required: true),
+                const SizedBox(height: 6),
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, _) {
+                    return _OutlinedTextField(
+                      controller: logPro.mobileNumberController,
+                      keyboardType: TextInputType.phone,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(12),
+                      ],
+                      onChanged: (value) {
+                        if (logPro.isSameAsMobileCA) {
+                          logPro.updateWhatsAppNumber(value);
+                        }
+                      },
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your primary phone number';
+                        }
+                        return null;
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 10),
+
+                // Same as WhatsApp checkbox
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, child) {
+                    return Row(
+                      children: [
+                        SizedBox(
+                          width: 24,
+                          height: 24,
+                          child: Checkbox(
+                            value: logPro.isSameAsMobileCA,
+                            onChanged: (bool? value1) {
+                              logPro.toggleSameAsMobileNumber(value1!);
+                            },
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                            activeColor: blue2C3F,
+                            checkColor: whiteFFFF,
+                            side: const BorderSide(color: grey9B9B, width: 1.5),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Same as WhatsApp number',
+                          style: GoogleFonts.poppins(
+                            fontSize: font12,
+                            color: black3333,
+                            fontWeight: wt400,
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // WhatsApp Number
+                const _FieldLabel(label: 'WhatsApp Number', required: true),
+                const SizedBox(height: 6),
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, _) {
+                    return IntlPhoneField(
+                      controller: logPro.whatsappNumberController,
+                      initialCountryCode: 'IN',
+                      languageCode: 'en',
+                      keyboardType: TextInputType.phone,
+                      decoration: InputDecoration(
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xffE7E7E7), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: const BorderSide(color: Color(0xffE7E7E7), width: 1),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(fontSize: font14, color: black3333),
+                      onCountryChanged: (country) {
+                        logPro.setWhatsAppCountryCode('+${country.dialCode}');
+                      },
+                      validator: (phone) {
+                        if (phone == null || phone.number.isEmpty) {
+                          return 'Please enter your WhatsApp number';
+                        }
+                        return null;
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+
+                // Secondary Phone Number
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const _FieldLabel(label: 'Secondary Phone Number', required: false),
+                    Consumer<LoginProvider>(
+                      builder: (context, logPro, child) {
+                        if (logPro.additionalPhoneControllers.length >= 4) {
+                          return const SizedBox();
+                        }
+                        return IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          icon: const Icon(Icons.add_circle, color: blue2C3F, size: 24),
+                          onPressed: () {
+                            bool added = logPro.addPhoneField();
+                            if (!added) {
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                                backgroundColor: Colors.red,
+                                content: Text("Please fill the current phone number before adding a new one."),
+                                duration: Duration(milliseconds: 2000),
+                              ));
+                            }
+                          },
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                _OutlinedTextField(
+                  controller: provider.secondaryNumberController,
+                  keyboardType: TextInputType.phone,
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(12),
+                  ],
+                  validator: (value) {
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 5),
+
+                Consumer<LoginProvider>(
+                  builder: (context, logPro, child) {
+                    if (logPro.additionalPhoneControllers.isEmpty) {
+                      return const SizedBox();
+                    }
+                    return ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: logPro.additionalPhoneControllers.length,
+                      itemBuilder: (context, index) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                _FieldLabel(label: 'Additional Phone Number ${index + 1}', required: false),
+                                IconButton(
+                                  padding: EdgeInsets.zero,
+                                  constraints: const BoxConstraints(),
+                                  icon: const Icon(Icons.remove_circle, color: Colors.red, size: 24),
+                                  onPressed: () {
+                                    logPro.removePhoneField(index);
+                                  },
+                                ),
+                              ],
+                            ),
+                            _OutlinedTextField(
+                              controller: logPro.additionalPhoneControllers[index],
+                              keyboardType: TextInputType.phone,
+                              inputFormatters: [
+                                FilteringTextInputFormatter.digitsOnly,
+                                LengthLimitingTextInputFormatter(12),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
 
                 // Region
                 const _FieldLabel(label: 'Emirate', required: true),
@@ -870,70 +1065,69 @@ class EditSubscribedCustomer extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 15),
-
               ], // inner Column children
             ),
           ), // inner Column
         ),
       ),
-        bottomNavigationBar:SafeArea(
-          child: Container(
-            decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, -5),
-                  ),
-                ],
-              borderRadius: BorderRadius.only(topLeft: Radius.circular(15),topRight: Radius.circular(15)),
-                  color: clFFFFFF
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  sizedBoxHT10,
-                  Consumer<LoginProvider>(
-                    builder: (context1, logPro, _) {
-                      return logPro.registerLoad
-                          ? const Center(
-                          child: CircularProgressIndicator(color: blue2C3F))
-                          : SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton(
-                          onPressed: () {
-                            logPro.editCustomer(context);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: blue2C3F,
-                            foregroundColor: whiteFFFF,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+      bottomNavigationBar: SafeArea(
+        child: Container(
+          decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, -5),
+                ),
+              ],
+              borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(15), topRight: Radius.circular(15)),
+              color: clFFFFFF),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                sizedBoxHT10,
+                Consumer<LoginProvider>(
+                  builder: (context1, logPro, _) {
+                    return logPro.registerLoad
+                        ? const Center(
+                            child: CircularProgressIndicator(color: blue2C3F))
+                        : SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                logPro.editCustomer(context);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: blue2C3F,
+                                foregroundColor: whiteFFFF,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                'Edit',
+                                style: GoogleFonts.poppins(
+                                  fontSize: font16,
+                                  fontWeight: wt600,
+                                  color: whiteFFFF,
+                                ),
+                              ),
                             ),
-                            elevation: 0,
-                          ),
-                          child: Text(
-                            'Edit',
-                            style: GoogleFonts.poppins(
-                              fontSize: font16,
-                              fontWeight: wt600,
-                              color: whiteFFFF,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  sizedBoxHT20,
-                ],
-              ),
+                          );
+                  },
+                ),
+                sizedBoxHT20,
+              ],
             ),
           ),
         ),
+      ),
     );
   }
 }

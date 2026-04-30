@@ -92,7 +92,7 @@ class SubscribedCustomerModel {
       customerImage: map['CUSTOMER_IMAGE'] ?? '',
       referralCode: map['REFERRAL_CODE'] ?? '',
       nextServiceDate: nextServiceDate,
-      isSameAsMobile:  map['SAME_AS_MOBILE'] ?? '',
+      isSameAsMobile:  map['SAME_AS_MOBILE'] ?? false,
       newRegistered: map['NEW_REGISTERED']?.toString() ?? 'FALSE',
     );
   }
