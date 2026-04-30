@@ -410,7 +410,7 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
               ),
 
               // Replacement Section
-              if (isReplacementSelected) ...[
+              if (isReplacementSelected || isQualitySelected) ...[
                 sizedBoxHT10,
                 const Text_Widget(text: 'Select Replacement Product', fontSize: 11),
                 sizedBoxHT10,
@@ -785,9 +785,7 @@ class _RegisterComplaintScreenState extends State<RegisterComplaintScreen> {
                               widget.customerData.customerName,
                               selectedComplaint,
                               selectedBottleType ?? '',
-                              (isReplacementSelected || isQualitySelected)
-                                  ? bottleCount
-                                  : 0,
+                              (isReplacementSelected || isQualitySelected) ? bottleCount : 0,
                               selectedSubIssue ?? '',
                               complaintDetailsController.text,
                               selectedBottleProductId,

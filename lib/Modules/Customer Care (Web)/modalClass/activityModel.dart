@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import 'package:riviere/Models/newProductModel.dart';
 import 'modals.dart';
 
-
 class ActivityModel {
   int sl;
   String id;
@@ -99,13 +98,15 @@ class ActivityModel {
   String cancelledOrderStatus;
   String assignedRoute;
   String returnStatus;
-  final Map<String, dynamic>?productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
+  final Map<String, dynamic>?
+      productReturnData; // {fiveGallonBottle: {quantity: X}, products: {productId: {quantity: Y}}}
   String otherCallStatus;
   Uint8List? transactionImage;
   DateTime? returnDate;
   String remarks;
   String selectedChannel; // Call, WhatsApp, Mail, App, Other
-  final Map<String, dynamic>?orderedProductsList; // ORDERED_PRODUCTS from database
+  final Map<String, dynamic>?
+      orderedProductsList; // ORDERED_PRODUCTS from database
   String buildingNumber;
   String buildingLocation;
   String email;
@@ -131,6 +132,7 @@ class ActivityModel {
 
   String get com => completedBy;
   String acknowledgmentStatus;
+  String? rejectionRemark;
   String customerCareCompletionRemark;
 
   ActivityModel(
@@ -256,9 +258,9 @@ class ActivityModel {
     this.completedBy,
     this.completedById,
     this.acknowledgmentStatus,
-  this.deliveryTime,
-  this.customerCareCompletionRemark,
-
+    this.rejectionRemark,
+    this.deliveryTime,
+    this.customerCareCompletionRemark,
   );
 
   factory ActivityModel.fromMap(Map<String, dynamic> map,
@@ -318,7 +320,15 @@ class ActivityModel {
     print("DELIVERY_TIME: ${map["DELIVERY_TIME"]}");
 
     //doc id
-    String idValue = map["ID"]?.toString() ?? docId ?? "-";
+    // String idValue = map["ID"]?.toString() ?? docId ?? "-";
+
+    String idValue =
+        map["DOC_ID"]?.toString() ?? map["ID"]?.toString() ?? docId ?? "-";
+
+    print("🟡 FINAL idValue: $idValue");
+    print(
+        "🟡 RAW ACKNOWLEDGMENT_STATUS from map: ${map["ACKNOWLEDGMENT_STATUS"]}");
+    print("🟡 RAW REJECTION_REMARK from map: ${map["REJECTION_REMARK"]}");
 
     // Handle CREATED_AT
     String createdAt = "-";
@@ -636,7 +646,9 @@ class ActivityModel {
     String mainIssue = map["MAIN_ISSUE"]?.toString() ?? "-";
     String phoneOrderTransactionStatus =
         map["PHONE_ORDER_PAYMENT_STATUS"]?.toString() ?? "-";
-    String cancellationReason = map["CANCELLATION_REASON"]?.toString() ?? map["REASON"]?.toString() ?? "-";
+    String cancellationReason = map["CANCELLATION_REASON"]?.toString() ??
+        map["REASON"]?.toString() ??
+        "-";
     double shiftLocLat = (map["SHIFTED_STREET_LAT"] is num)
         ? (map["SHIFTED_STREET_LAT"] as num).toDouble()
         : 0.0;
@@ -656,9 +668,14 @@ class ActivityModel {
     int addedByDsr = map["ADDED_BY_DSR"] ?? 0;
     String completedBy = map["COMPLETED_BY_NAME"]?.toString() ?? "";
     String completedById = map["COMPLETED_BY_ID"]?.toString() ?? "";
-    String acknowledgmentStatus = map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING";
+    String acknowledgmentStatus =
+        map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING";
+    String? rejectionRemark = map['REJECTION_REMARK']?.toString();
     String deliveryTime = map["DELIVERY_TIME"]?.toString() ?? "-";
 
+    print("🔴 acknowledgmentStatus: $acknowledgmentStatus");
+    print("🔴 rejectionRemark: $rejectionRemark");
+    print("🔴 docId: $idValue");
     print(phoneOrderTransactionStatus + "asdadwdq2e1q2e12e12");
     print(calledStatus);
     print("calledStatus12131323123");
@@ -802,10 +819,8 @@ class ActivityModel {
       map["CREDIT_CUSTOMER"]?.toString() ?? "x-",
       completedBy,
       completedById,
-      (map.containsKey("ACKNOWLEDGMENT_STATUS") &&
-              map["ACKNOWLEDGMENT_STATUS"] != null)
-          ? map["ACKNOWLEDGMENT_STATUS"].toString().trim().toUpperCase()
-          : "PENDING",
+      acknowledgmentStatus.trim().toUpperCase(),
+      rejectionRemark,
       deliveryTime,
       map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
     );

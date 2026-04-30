@@ -2578,7 +2578,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   Future<void> fetchPendingServiceRequests(
       String servicetechroute, String regionId) async {
-    print("${servicetechroute} dddddddddd");
+    print("${servicetechroute} ddddddddddkhvjjhvhgvh");
     try {
       _isLoading = true;
       _error = null;
@@ -2613,7 +2613,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   Future<void> fetchServicedRequests(
       String servicetechroute, String regionId) async {
-    print(servicetechroute + "dddddddddd");
+    print(servicetechroute + "ddddddddddjhjhjhj");
     try {
       _isLoading = true;
       _error = null;
@@ -2704,7 +2704,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> fetchReturnRequests(String servicetechroute) async {
-    print(servicetechroute + "dddddddddd");
+    print(servicetechroute + "ddddddddddjbkhjbj");
     try {
       _isLoading = true;
       _error = null;

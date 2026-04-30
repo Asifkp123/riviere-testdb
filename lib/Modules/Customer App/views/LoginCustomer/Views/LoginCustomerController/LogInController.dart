@@ -558,6 +558,10 @@ class LoginProvider extends ChangeNotifier {
       Map<String, dynamic> updatedMap = {
         "CUSTOMER_NAME": customerName,
         "NAME_SEARCH": customerName.toLowerCase(),
+        "CUSTOMER_PHONE": mobileNumberController.text.trim(),
+        "WHATSAPP_NUMBER": whatsappNumberController.text.trim(),
+        "COUNTRY_CODE": whatsAppCountryCode,
+        "SAME_AS_MOBILE": isSameAsMobileCA,
         "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
         "REGION": region,
         "REGION_ID": regionId,
