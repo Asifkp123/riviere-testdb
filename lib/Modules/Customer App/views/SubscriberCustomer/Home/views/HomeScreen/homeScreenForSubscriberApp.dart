@@ -1061,8 +1061,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
           width: width,
           decoration: const BoxDecoration(
               image: DecorationImage(
-                  image: AssetImage(
-                      'assets/CustomerApp/customerAppBottomBg.png'))),
+                  image: AssetImage('assets/CustomerApp/customerAppBottomBg.png'))),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,

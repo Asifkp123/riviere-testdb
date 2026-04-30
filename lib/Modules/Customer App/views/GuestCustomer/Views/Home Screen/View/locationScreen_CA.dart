@@ -41,7 +41,9 @@ class LocationScreenCa extends StatelessWidget {
           ),
         ),
         centerTitle: true,
-        leading: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.back,size: 20,),),
+        leading: IconButton(onPressed: (){
+          back(context);
+        }, icon: Icon(CupertinoIcons.back,size: 20,),),
       ),
       body: SafeArea(
         child: FutureBuilder<SharedPreferences>(

@@ -266,28 +266,6 @@ class _PhoneOrderPageCustomerCareWebState
                                       .map((product) {
                                     final index = value.selectedProductsForCC
                                         .indexOf(product);
-                                    print(value.selectedProductsForCC
-                                        .map((e) => e.productName)
-                                        .toList());
-                                    print(value.selectedProductsForCC
-                                        .map((e) => e.proQuantity.text)
-                                        .toList());
-                                    print(
-                                        "value.selectedProductsForCC.map((e) => e.productName).toList()");
-                                    print(value
-                                        .selectedProducts[index].productName);
-                                    print(
-                                        "value.selectedProducts[index].productName");
-                                    print(value.selectedProducts[index].price);
-                                    print(value
-                                        .selectedProducts[index].displayPrice);
-                                    print(
-                                        "value.selectedProducts  cusDsrBottles=${widget.cusDsrBottles}");
-                                    print(
-                                        "value.selectedProducts[index].proQuantity.text22222222 ${value.selectedProducts[index].proQuantity.text}");
-                                    print(value.selectedRole);
-                                    print(
-                                        "🔍 DEBUG: isEdit=${widget.isEdit}, productName=${product.productName}, cusDsrBottles=${widget.cusDsrBottles}, proQuantity='${value.selectedProducts[index].proQuantity.text}'");
 
                                     // Set default quantity for "Filled Five Gallon Bottle" if conditions are met
                                     // Skip this logic when editing (isEdit == true) to preserve existing quantities

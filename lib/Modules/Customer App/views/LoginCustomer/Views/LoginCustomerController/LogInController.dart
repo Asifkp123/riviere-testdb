@@ -558,6 +558,10 @@ class LoginProvider extends ChangeNotifier {
       Map<String, dynamic> updatedMap = {
         "CUSTOMER_NAME": customerName,
         "NAME_SEARCH": customerName.toLowerCase(),
+        "CUSTOMER_PHONE": mobileNumberController.text.trim(),
+        "WHATSAPP_NUMBER": whatsappNumberController.text.trim(),
+        "COUNTRY_CODE": whatsAppCountryCode,
+        "SAME_AS_MOBILE": isSameAsMobileCA,
         "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
         "REGION": region,
         "REGION_ID": regionId,
@@ -1263,9 +1267,28 @@ class LoginProvider extends ChangeNotifier {
           prefs.setString('whatsAppNumber', whatsAppNumber);
           prefs.setString('regionId', regionId);
           prefs.setString('dndStatus', dndStatus);
-          prefs.setString('vacationStatus', vacationStatus);
+          // prefs.setString('vacationStatus', vacationStatus);
           prefs.setString('buildingLocation', buildingLocation);
           prefs.setString('routeNo', routeNo);
+
+          final dynamic vacationToRaw = map['VACATION_TO'];
+          if (vacationToRaw != null && vacationStatus == 'ON_VACATION') {
+            DateTime? vacationTo;
+
+            if (vacationToRaw is Timestamp) {
+              vacationTo = vacationToRaw.toDate();
+            } else if (vacationToRaw is String && vacationToRaw.isNotEmpty) {
+              vacationTo = DateTime.tryParse(vacationToRaw);
+            }
+
+            if (vacationTo != null && vacationTo.isBefore(DateTime.now())) {
+              vacationStatus = 'COMPLETED';
+              await db.collection("CUSTOMERS").doc(element.id).update({
+                'VACATION_STATUS': 'COMPLETED',
+              });
+            }
+          }
+          prefs.setString('vacationStatus', vacationStatus);
 
           // Migrate guest cart items to the logged-in customer's ID
           if (guestId != null && guestId.isNotEmpty) {

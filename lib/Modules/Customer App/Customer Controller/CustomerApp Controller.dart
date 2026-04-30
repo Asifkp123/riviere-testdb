@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:image_cropper/image_cropper.dart';
 // import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -134,6 +135,13 @@ class CustomerProvider extends ChangeNotifier {
 
   void setLoadingIndex(int? index) {
     loadingIndex = index;
+    notifyListeners();
+  }
+
+  int? loadingIndexList;
+
+  void setLoadingIndexList(int? index) {
+    loadingIndexList = index;
     notifyListeners();
   }
 
@@ -3030,40 +3038,40 @@ class CustomerProvider extends ChangeNotifier {
       );
 
       if (pickedFile != null) {
-        // await cropImage(pickedFile.path);
+        await cropImage(pickedFile.path);
       }
     } catch (e) {
       debugPrint("Pick image error: $e");
     }
   }
 
-  // Future<void> cropImage(String path) async {
-  //   try {
-  //     final croppedFile = await ImageCropper().cropImage(
-  //       sourcePath: path,
-  //       aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-  //       uiSettings: [
-  //         AndroidUiSettings(
-  //           toolbarTitle: 'Crop Image',
-  //           toolbarColor: clFFFFFF,
-  //           toolbarWidgetColor: cl000000,
-  //         ),
-  //         // IOSUiSettings(title: 'Crop Image'),
-  //       ],
-  //     );
-  //
-  //     if (croppedFile == null) return;
-  //
-  //     final File croppedImage = File(croppedFile.path);
-  //     _complaintImage = croppedImage;
-  //
-  //     _compressedComplaintImage = await compressImage(croppedImage);
-  //
-  //     notifyListeners();
-  //   } catch (e) {
-  //     debugPrint("❗ Crop error: $e");
-  //   }
-  // }
+  Future<void> cropImage(String path) async {
+    try {
+      final croppedFile = await ImageCropper().cropImage(
+        sourcePath: path,
+        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: 'Crop Image',
+            toolbarColor: clFFFFFF,
+            toolbarWidgetColor: cl000000,
+          ),
+          // IOSUiSettings(title: 'Crop Image'),
+        ],
+      );
+
+      if (croppedFile == null) return;
+
+      final File croppedImage = File(croppedFile.path);
+      _complaintImage = croppedImage;
+
+      _compressedComplaintImage = await compressImage(croppedImage);
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint("❗ Crop error: $e");
+    }
+  }
 
   Future<File> compressImage(File file) async {
     try {
@@ -3741,7 +3749,6 @@ class CustomerProvider extends ChangeNotifier {
       await batch.commit();
 
       clearCustomerMessage();
-      isAnyPendingOrder = true;
 
       notifyListeners();
       if (fromWhere != 'cart' && fromWhere != 'specific') {
@@ -3865,9 +3872,9 @@ class CustomerProvider extends ChangeNotifier {
 
   Future<bool> hasPendingOrder(String customerId) async {
     final snapshot = await db
-        .collection("ORDERS")
+        .collection("ENQUIRIES")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where("ORDER_STATUS", isEqualTo: "PENDING")
+        .where("ENQUIRY_STATUS", isEqualTo: "SAVED")
         .limit(1)
         .get();
 

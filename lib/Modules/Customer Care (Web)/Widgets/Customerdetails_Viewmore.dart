@@ -1588,7 +1588,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           // Pack data for the grid methods
           final dataMap = {
             'name': customerName,
-            'id': value.getCustomerValue("CUSTOMER_ID", "-", key1: "CUSTOMER_CODE"),
+            'id': value.getCustomerValue("CUSTOMER_CODE", "-"),
             'status': value.getCustomerStatus(),
             'route': value.getCustomerValue("ROUTE_NUMBER", "-"),
             'location': finalLocation,
@@ -1600,9 +1600,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'phone2': phoneNumbers.length > 1 ? phoneNumbers[1] : "-",
             'phone3': phoneNumbers.length > 2 ? phoneNumbers[2] : "-",
             'phone4': phoneNumbers.length > 3 ? phoneNumbers[3] : "-",
-            'custIdFull': value.getCustomerValue("CUSTOMER_CODE", "-").toString().trim().isNotEmpty
-                ? value.getCustomerValue("CUSTOMER_CODE", "-")
-                : value.getCustomerValue("CUSTOMER_ID", "-"),
+            'custIdFull':value.getCustomerValue("CUSTOMER_ID", "-"),
             'street': value.getCustomerValue("STREET_NAME", "-"),
             'prevSupplier': value.getCustomerValue("CURRENT_SUPPLIER", "-"),
             'whatsapp': value.getCustomerValue("WHATSAPP_NUMBER", value.getCustomerValue("CUSTOMER_WHATSAP", "-")),
@@ -1662,7 +1660,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                       ],
                     ],
                   ),
-                  _buildHeaderActions(value, phoneNumbers, deliveryDay, finalLocation),
+                  _buildHeaderActions(value,dataMap, phoneNumbers, deliveryDay, finalLocation,deliveryDay),
                 ],
               ),
               sizedBoxHT10,
@@ -1683,7 +1681,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
   }
 
   // --- HEADER ACTIONS (Copy/Toggle) ---
-  Widget _buildHeaderActions(CustomerCareWebMainProvider value, List<String> phones, String day, String loc) {
+  Widget _buildHeaderActions(CustomerCareWebMainProvider value,Map<String,String>data, List<String> phones, String day, String loc,String deliveryDay) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -1699,7 +1697,18 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
         const SizedBox(height: 5),
         InkWell(
           onTap: () {
-            String text = "Name: ${value.getCustomerValue('CUSTOMER_NAME', '-')}\nNumber: ${phones.join(', ')}\nLocation: $loc";
+            String text =
+            "\nCustomer Code : ${data['id']}"
+                "\nName : ${data['name']}"
+                "\nNumber : ${phones.join(', ')}"
+                "\nLocation : $loc"
+            "\nBuilding : ${data['bldgName']}"
+            "\nBuilding Number : ${data['bldgNum']}"
+            "\nFloor  : ${data['floor']}"
+            "\nRoom   : ${data['room']}"
+            "\nService Day   : $deliveryDay"
+            "\nCustomer ID   : ${data['custIdFull']}"
+            ;
             Clipboard.setData(ClipboardData(text: text));
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Details copied')));
           },
