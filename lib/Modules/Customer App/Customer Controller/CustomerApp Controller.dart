@@ -3749,7 +3749,6 @@ class CustomerProvider extends ChangeNotifier {
       await batch.commit();
 
       clearCustomerMessage();
-      isAnyPendingOrder = true;
 
       notifyListeners();
       if (fromWhere != 'cart' && fromWhere != 'specific') {
@@ -3873,9 +3872,9 @@ class CustomerProvider extends ChangeNotifier {
 
   Future<bool> hasPendingOrder(String customerId) async {
     final snapshot = await db
-        .collection("ORDERS")
+        .collection("ENQUIRIES")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where("ORDER_STATUS", isEqualTo: "PENDING")
+        .where("ENQUIRY_STATUS", isEqualTo: "SAVED")
         .limit(1)
         .get();
 
