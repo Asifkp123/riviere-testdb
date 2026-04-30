@@ -166,7 +166,7 @@ class TicketModelSm {
       subIssue: map['SUB_ISSUE'] ?? '',
       subDetailsIssue: map['SUB_DETAILS_ISSUE'] ?? '',
       dsrBottles: map['DSR_BOTTLES'] ??0,
-      customerPrice: (map['DSR_BOTTLES'] ??0).toDouble(),
+      customerPrice: (map['CUSTOMER_PRICE'] ?? 0).toDouble(),
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
       complaintBrief: map['COMPLAINT_BRIEF'] ?? '', enquiryId:map['ENQUIRY_ID'] ?? '',
       customerMessage: map['CUSTOMER_MESSAGE'] ?? '',

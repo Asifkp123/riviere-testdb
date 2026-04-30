@@ -4884,7 +4884,7 @@ class AdminProvider with ChangeNotifier {
 
       final Set<String> stockRoles = {
         "Salesman",
-        "Driver"
+        "Driver",
             "Store Operator",
         "Cashier",
         "Head Cashier",
@@ -4935,7 +4935,16 @@ class AdminProvider with ChangeNotifier {
 
       final QuerySnapshot<Map<String, dynamic>> couponsSnapshot =
           results[2] as QuerySnapshot<Map<String, dynamic>>;
+      print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
+      print("🔍 CP1 | ROLE = '$_selectedJobRole'");
+      print("🔍 CP1 | stockRoles = $stockRoles");
+      print("🔍 CP1 | contains = ${stockRoles.contains(_selectedJobRole)}");
+      print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 
+// 🔍 CHECKPOINT 2 — snapshot check
+      print("🔍 CP2 | PRODUCTS count = ${productsSnapshot.docs.length}");
+      print("🔍 CP2 | COUPONS count  = ${couponsSnapshot.docs.length}");
+      print("🔍 CP2 | regionId = '$regionId'");
       // Bottle product IDs
       String filledBottleId = '';
       String emptyBottleId = '';
@@ -5021,6 +5030,9 @@ class AdminProvider with ChangeNotifier {
       // create STOCKS for stockRoles
       if (stockRoles.contains(_selectedJobRole)) {
         print("✅ STOCK BLOCK ENTERED");
+        print("🔍 CP3 | staffId = '$staffId'");
+        print("🔍 CP3 | filledBottleId = '$filledBottleId'");
+        print("🔍 CP3 | emptyBottleId  = '$emptyBottleId'");
 
         print("📦 PRODUCTS COUNT: ${productsSnapshot.docs.length}");
         print("🎟️ COUPONS COUNT: ${couponsSnapshot.docs.length}");
@@ -5127,6 +5139,8 @@ class AdminProvider with ChangeNotifier {
 
       print("✅ Staff added successfully: $staffId ($_selectedJobRole)");
     } catch (e, st) {
+      print("❌ ERROR: $e");
+      print("❌ STACKTRACE: $st");
       print("❌ Error adding staff details: $e\n$st");
     } finally {
       isStaffLoading = false;
