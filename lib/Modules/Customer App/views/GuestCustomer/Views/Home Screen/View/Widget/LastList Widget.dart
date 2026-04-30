@@ -86,6 +86,7 @@ Widget LastList() {
                           padding: EdgeInsets.all(width * 0.02),
                           child: InkWell(
                             onTap: () async {
+                              if(custPro.addToCartLoader)return;
                               final added = await custPro.addToCart(
                                 context: context,
                                 productId: item.productId,

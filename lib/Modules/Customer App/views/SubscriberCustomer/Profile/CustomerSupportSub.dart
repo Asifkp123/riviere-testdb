@@ -118,7 +118,7 @@ class CustomerSupportSub extends StatelessWidget {
                                                       text: 'Call Now',
                                                       textColor: Colors.black,
                                                       onPressed: () {
-                                                        custPro.makeSupportPhoneCall('9048001001');
+                                                        custPro.makeSupportPhoneCall('80050005');
                                                       },
                                                       fontSize: 10,
                                                       backgroundColor: const Color(0xffFEE700),

@@ -41,6 +41,14 @@ void pushAndRemoveUntil(var className, BuildContext context) {
   );
 }
 
+callNextReplace(var className, var context) {
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(builder: (context) => className),
+        (route) => route.isFirst,
+  );
+}
+
 back(var context) {
   Navigator.pop(context);
 }

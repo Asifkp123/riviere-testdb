@@ -1372,24 +1372,29 @@ class ProfilescreenSubscriber extends StatelessWidget {
                               ),
                             ],
                           ),
-                          child: ListTile(
-                            title: const Text_Widget(text: "Customer Support", fontSize: 14, fontweight: FontWeight.w500),
-                            subtitle: Row(
-                              children: [
-                                Image.asset("assets/images/customer_support.png", scale: 4),
-                                const Text_Widget(
-                                  text: "Tap to any kind of customer support",
-                                  fontSize: 11,
-                                  fontweight: FontWeight.w300,
-                                  color: black1111,
-                                ),
-                              ],
+                          child:InkWell(
+                            onTap: () {
+                              callNext(const CustomerSupportSub(), context);
+                            },
+                            child: ListTile(
+                              title: const Text_Widget(text: "Customer Support", fontSize: 14, fontweight: FontWeight.w500),
+                              subtitle: Row(
+                                children: [
+                                  Image.asset("assets/images/customer_support.png", scale: 4),
+                                  const Text_Widget(
+                                    text: "Tap to any kind of customer support",
+                                    fontSize: 11,
+                                    fontweight: FontWeight.w300,
+                                    color: black1111,
+                                  ),
+                                ],
+                              ),
+                              trailing: InkWell(
+                                  onTap: () {
+                                    callNext(const CustomerSupportSub(), context);
+                                  },
+                                  child: const Icon(Icons.arrow_forward_ios,size: 18,)),
                             ),
-                            trailing: InkWell(
-                                onTap: () {
-                                  callNext(const CustomerSupportGuestModule(), context);
-                                },
-                                child: const Icon(Icons.arrow_forward_ios,size: 18,)),
                           ),
                         ),
                       ),
