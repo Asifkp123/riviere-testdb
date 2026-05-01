@@ -5507,7 +5507,7 @@ class SalesManProvider extends ChangeNotifier {
       i.salesCount = 0;
       i.productSaleQuantity.text="0";
     }
-
+    salesDetailsGrandTotal=0;
     petBottlesWithTissueList = filteredList;
     notifyListeners();
   }
