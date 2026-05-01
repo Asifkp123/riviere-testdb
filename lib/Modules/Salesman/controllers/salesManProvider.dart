@@ -5505,6 +5505,7 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var i in filteredList) {
       i.salesCount = 0;
+      i.productSaleQuantity.text="0";
     }
 
     petBottlesWithTissueList = filteredList;
