@@ -2173,9 +2173,7 @@ class CustomerProvider extends ChangeNotifier {
                     productId, Map<String, dynamic>.from(productData)),
               );
             });
-          }
-
-          // Extract COUPON_DATA
+          } // Extract COUPON_DATA
           List<CouponData> couponDataList = [];
           if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
             Map<String, dynamic> couponMap =
@@ -2203,6 +2201,7 @@ class CustomerProvider extends ChangeNotifier {
             couponData: couponDataList,
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
+            bottleDeposit: (map["DEPOSIT_TOTAL"]) ?? 0
           ));
         }
       }
