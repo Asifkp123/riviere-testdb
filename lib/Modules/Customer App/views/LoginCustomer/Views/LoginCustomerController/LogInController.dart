@@ -632,7 +632,7 @@ class LoginProvider extends ChangeNotifier {
 
         custPro.photoUrlController.text = imageUrl;
         custPro.fetchCustDetails(id);
-        await custPro.getCurrentLocationDetails();
+        // await custPro.getCurrentLocationDetails();
         custPro.fetchBanners();
         custPro.fetchCoupons();
         custPro.fetchPetBottlesAndAccessories();
