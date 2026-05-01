@@ -193,6 +193,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   },
                 ),
                 const PetBottleCheckbox_Widget(),
+                const OneTimeCustomerCheckbox_Widget(),
               ],
             ),
           ),
@@ -446,9 +447,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     padding: const EdgeInsets.only(left: 15.0),
                     child: Consumer<SalesExecutiveProvider>(
                         builder: (context12, provider, child) {
-                      return DeliveryDaySelectionButton_Widget(
-                        provider: provider,
-                      );
+                      return provider.isOneTimeCustomer
+                          ? const SizedBox.shrink()
+                          : DeliveryDaySelectionButton_Widget(provider: provider);
                     }),
                   ),
                 ),
@@ -1486,91 +1487,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                            )
                           ],
                           );
-                    // SizedBox(
-                    //   width: width,
-                    //   child: SecondaryButton_Widget(
-                    //       text: 'Save',
-                    //       onPressed: () {
-                    //         if (formKey.currentState!.validate()) {
-                    //           String key;
-                    //           String customerId;
-                    //           if(fromWhere=="NEW"){
-                    //             key="EN${DateTime.now().millisecondsSinceEpoch}";
-                    //             customerId="CT${DateTime.now().millisecondsSinceEpoch}";
-                    //
-                    //           }
-                    //           else{
-                    //             key=enquiryId;
-                    //             String newCode=enquiryId.replaceFirst("EN", "");
-                    //             customerId= "CT$newCode";
-                    //           }
-                    //           if (loginUserType == "SALESMAN") {
-                    //             if (value3.selectedCustomerCategory.isNotEmpty) {
-                    //
-                    //               value3.isEnquiryLoaderOn();
-                    //               if (value3.isEnquiryLoading) {
-                    //                 value3.addEnquiryForExistingCustomer(
-                    //                   context,
-                    //                   value3.selectedRoute,
-                    //                   region,
-                    //                   regionId,
-                    //                   userName,
-                    //                   userId,
-                    //                   userPhone,
-                    //                   key,
-                    //                   'Continue',
-                    //                   fromWhere,
-                    //                 );
-                    //                 value3.addExistingCustomerProducts(key,customerId,context);
-                    //
-                    //               }
-                    //             } else {
-                    //               value3.showSnackbar(context, "Please select customer category");
-                    //             }
-                    //           }
-                    //           else {
-                    //             if (value3.selectedRoute.isNotEmpty) {
-                    //               if (value3.selectedCustomerCategory.isNotEmpty) {
-                    //                 mainPro.updateTabHome('Enquiries');
-                    //                 value3.isEnquiryLoaderOn();
-                    //                 if (value3.isEnquiryLoading) {
-                    //                   value3.addEnquiryForExistingCustomer(
-                    //                     context,
-                    //                     value3.selectedRoute,
-                    //                     region,
-                    //                     regionId,
-                    //                     userName,
-                    //                     userId,
-                    //                     userPhone,
-                    //                     key,
-                    //                     'Continue',
-                    //                     fromWhere,
-                    //                   );
-                    //                   value3.addExistingCustomerProducts(key,customerId,context);
-                    //
-                    //                 }
-                    //               } else {
-                    //                 value3.showSnackbar(context, "Please select customer category");
-                    //               }
-                    //             } else {
-                    //               value3.showSnackbar(context, "Please select route");
-                    //             }
-                    //           }
-                    //
-                    //         }
-                    //         else {
-                    //           // Show snackbar if any field is invalid
-                    //           ScaffoldMessenger.of(context).showSnackBar(
-                    //             const SnackBar(
-                    //               content: Text('Please fill all required fields'),
-                    //               behavior: SnackBarBehavior.floating,
-                    //               backgroundColor: Colors.red,
-                    //             ),
-                    //           );
-                    //         }
-                    //       }
-                    //   ),
-                    // );
+
                   })
                 : Consumer3<SalesExecutiveProvider, MainProvider,
                         SalesManProvider>(
@@ -1593,7 +1510,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                       child: SecondaryButton_Widget(
                                           text: 'Save as Enquiry',
                                           onPressed: () {
-                                              if(value3.selectedDeliveryDays.isEmpty) {
+                                              // if(value3.selectedDeliveryDays.isEmpty) {
+                                            if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
                                               return;
                                             }
@@ -1791,7 +1709,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
                                                 onPressed: () async {
-                                                     if(value3.selectedDeliveryDays.isEmpty) {
+                                                     // if(value3.selectedDeliveryDays.isEmpty) {
+                                                  if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
                                                     return;
                                                   }
