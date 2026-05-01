@@ -374,6 +374,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      focMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       focMap["REQUEST_FROM"] = 'ENQUIRY';
       await db.collection("FOC_REQUESTS").doc(key).set(focMap);
       // showSuccessSnackBar(context, 'FOC bottle request sent successfully');
@@ -508,6 +509,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      focMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       focMap["REQUEST_FROM"] = 'ENQUIRY';
       await db.collection("PETBOTTLE_FOC_REQUESTS").doc(key).set(focMap);
       isPetBottleFocRequestSuccess = true;
@@ -637,6 +639,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      focMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       focMap["REQUEST_FROM"] = 'ENQUIRY';
       await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(focMap);
       isMarketingFocRequestSuccess = true;
@@ -2273,7 +2276,12 @@ class SalesExecutiveProvider with ChangeNotifier {
     isPetBottleCustomer = value;
     notifyListeners();
   }
+  bool isOneTimeCustomer = false;
 
+  void toggleOneTimeCustomer(bool value) {
+    isOneTimeCustomer = value;
+    notifyListeners();
+  }
   bool isCreditCustomer = false;
   void creditCustomer(bool value) {
     isCreditCustomer = value;
@@ -2895,6 +2903,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       enquiryMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      enquiryMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         enquiryMap["ENQUIRY_DATE"] = now;
         enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
@@ -3201,6 +3210,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["FOLLOW_UP_DATE_MILLIS"] =
             enquiryFollowUpDate.millisecondsSinceEpoch;
         customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+        customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
         customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
         customerMap["NEW_REGISTERED"] = "FALSE";
         customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
@@ -3643,6 +3653,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["BUILDING_LOCATION"] =
           enquiryCustomerBuildingLocationCt.text;
       discountRequestMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      discountRequestMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
 
       await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
@@ -3865,6 +3876,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       customerMap["CUSTOMER_PRICE"] =
           double.parse(enquiryCustomerWaterPriceCt.text);
       customerMap["RECENTLY_ADDED"] = "NO";
@@ -4082,6 +4094,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["FOLLOW_UP_DATE_MILLIS"] =
         enquiryFollowUpDate.millisecondsSinceEpoch;
     enquiryMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+    enquiryMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
 
     if (fromWhere == "NEW") {
       enquiryMap["ENQUIRY_DATE"] = now;
@@ -4227,6 +4240,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       customerMap["RECENTLY_ADDED"] = "YES";
       await db
           .collection("CUSTOMERS")

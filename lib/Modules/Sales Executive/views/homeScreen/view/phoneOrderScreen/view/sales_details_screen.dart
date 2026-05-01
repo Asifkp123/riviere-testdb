@@ -6803,7 +6803,7 @@ salesmanPro.initialFilterProductItem();
     final staffRouteId = prefs.getStringList('routeId');
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
-
+    showConfirmationDialog(context);
     try {
       await salesmanPro.addDailySales(
         context,
@@ -6845,7 +6845,7 @@ salesmanPro.initialFilterProductItem();
         saleDateMilli: DateTime.now().millisecondsSinceEpoch,
       );
     }
-    showConfirmationDialog(context);
+    // showConfirmationDialog(context);
     salesmanPro.removeCustomerFromFilter(widget.customerData.customerId);
     final categoryProvider =
         Provider.of<SalesmenHomescreenProvider>(context, listen: false);
