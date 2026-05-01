@@ -21937,6 +21937,7 @@ print("region called");
         focBottles: focBottles, // Extract FOC_BOTTLES
         billId: (map["BILL_ID"]?.toString()) ?? "",
         agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
+        bottleDeposit: (map["DEPOSIT_TOTAL"]) ?? 0,
       );
     }).toList();
   }
@@ -22219,6 +22220,7 @@ print("region called");
             focBottles: focBottles, // Extract FOC_BOTTLES
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
+            bottleDeposit: (map["DEPOSIT_TOTAL"]) ?? 0,
           ));
         }
       }
@@ -22340,6 +22342,7 @@ print("region called");
             focBottles: focBottles, // Extract FOC_BOTTLES
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
+            bottleDeposit: (map["DEPOSIT_TOTAL"]) ?? 0,
           ));
         }
       }

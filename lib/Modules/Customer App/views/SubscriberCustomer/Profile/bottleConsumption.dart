@@ -74,19 +74,16 @@ class bottleConsumption extends StatelessWidget {
                           } else if (ccMainPro.consumptionList.isEmpty) {
                             return const Text("No Consumption Found");
                           }
-
                           return ListView.builder(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             itemCount: ccMainPro.consumptionList.length,
                             itemBuilder: (context, index) {
                               var item = ccMainPro.consumptionList[index];
-
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: InkWell(
                                   onTap: () {
-                                    // Optional: Navigate to detailed screen
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -132,7 +129,8 @@ class bottleConsumption extends StatelessWidget {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                'Filled Five Gallon Bottle',
+                                                // 'Filled Five Gallon Bottle',
+                                                'Water',
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
@@ -182,6 +180,31 @@ class bottleConsumption extends StatelessWidget {
                                             )),
 
                                         sizedBoxHT5,
+                                        if (item.bottleDeposit != 0)
+                                          Row(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                // 'Filled Five Gallon Bottle',
+                                                'Bottle Deposit',
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 11,
+                                                ),
+                                              ),
+                                              Text(
+                                                "${item.bottleDeposit} " ,
+                                                style: GoogleFonts.poppins(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        if (item.bottleDeposit != 0)    sizedBoxHT5,
 
                                         // Coupons Section
                                         ...item.couponData.map((coupon) => Row(

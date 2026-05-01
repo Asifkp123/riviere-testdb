@@ -1121,7 +1121,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
                 }
 
                 DateTime firstDate = DateTime(start.year, start.month, start.day);
-
                 DateTime endDate = DateTime(
                   end.year,
                   end.month,
@@ -1131,7 +1130,6 @@ class StatsGridForHeadCashier extends StatelessWidget {
                   59,
                   999,
                 );
-
                 cashierProvider.fetchCouponBookSalesForCashier(
                     adminRegionId,
                     mainprovider.selectedSalesReportRoute ?? "",
@@ -1139,6 +1137,7 @@ class StatsGridForHeadCashier extends StatelessWidget {
                     endDate);
                 callNext(CouponBookSaleForCashier(fromWhere: 'sale'), context);
               },
+
               child: StatCardForHeadCashier(
                 color: Color(0xFFEFE9FF),
                 title: 'Coupon Book Sale',
