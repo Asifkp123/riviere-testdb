@@ -5507,7 +5507,7 @@ class SalesManProvider extends ChangeNotifier {
       i.salesCount = 0;
       i.productSaleQuantity.text="0";
     }
-
+    salesDetailsGrandTotal=0;
     petBottlesWithTissueList = filteredList;
     notifyListeners();
   }
@@ -7402,7 +7402,7 @@ class SalesManProvider extends ChangeNotifier {
               (total, product) =>
                   total + (product.couponPrice * product.selectedQuantity));
 
-// Check if couponsDataList has any coupon with "cooler" in the name
+    // Check if couponsDataList has any coupon with "cooler" in the name
       bool hasCoolerCoupon = couponsDataList.any(
         (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
       );
