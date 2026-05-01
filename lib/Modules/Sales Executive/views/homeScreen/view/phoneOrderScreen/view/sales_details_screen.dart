@@ -370,8 +370,7 @@ salesmanPro.initialFilterProductItem();
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
-    SalesManProvider salesmanPro =
-        Provider.of<SalesManProvider>(context, listen: false);
+
 
     return Scaffold(
       backgroundColor: whiteF7F7,
