@@ -5343,7 +5343,7 @@ class SalesManProvider extends ChangeNotifier {
             p.editedPrice =
                 effectivePrice; // Synchronize editedPrice (reset baseline)
             p.priceController.text = effectivePrice.toString();
-            p.productSaleQuantity.text = p.salesCount.toString();
+            p.productSaleQuantity.text ="0";
             p.plans = cp.plans;
           }
         }
@@ -5488,14 +5488,28 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   List<ProductModel> getSelectedProductsItems() {
-    return petBottlesWithTissueList
-        .where((e) =>
-            e.salesCount != 0 ||
-            e.focCount != 0 ||
-            e.removalDebounce?.isActive == true)
-        .toList();
+    return petBottlesWithTissueList;
+        // .where((e) =>
+        //     e.salesCount != 0 ||
+        //     e.focCount != 0 ||
+        //     e.removalDebounce?.isActive == true)
+        // .toList();
   }
+  void initialFilterProductItem() {
+    final filteredList = petBottlesWithTissueList
+        .where((e) =>
+    e.salesCount != 0 ||
+        e.focCount != 0 ||
+        e.removalDebounce?.isActive == true)
+        .toList();
 
+    for (var i in filteredList) {
+      i.salesCount = 0;
+    }
+
+    petBottlesWithTissueList = filteredList;
+    notifyListeners();
+  }
   List<CouponDetailsModel> getSelectedCouponItems() {
     return couponsDataList.where((e) => e.isSelected).toList();
   }
