@@ -569,9 +569,7 @@ class _MyAppState extends State<MyApp> {
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
             home: const SplashScreenForRiviere(),
-            // home: LoginScreenForStoreOperator(
-            //
-            // addedById: '', addedByName: '', addedByPhone: '',),
+            // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
 
             // home: const SplashScreen(),
@@ -610,13 +608,13 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
             // home:StockTransferReportPage(),
+
           );
         });
   }
 }
 
 class NoBouncingScrollBehavior extends ScrollBehavior {
-
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
     return const ClampingScrollPhysics();
