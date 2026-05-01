@@ -55,6 +55,16 @@ class CancelledOrdersList extends StatelessWidget {
               var item= salesmanPro.filterSaleManPhoneOrdersList[index];
               return InkWell(
                   onTap: () async {
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (dialogContext) => WillPopScope(
+                        onWillPop: () async => false,
+                        child: Center(
+                          child: Image.asset('assets/loading.gif', scale: 5),
+                        ),
+                      ),
+                    );
                     if(fromWhere!='BRANCH_MANAGER') {
                       salesmanPro.toggleDismiss();
                       var customerDetailsModel = await salesmanPro
@@ -62,6 +72,11 @@ class CancelledOrdersList extends StatelessWidget {
                         salesmanPro.filterSaleManPhoneOrdersList[index]
                             .customerId,);
                       if (customerDetailsModel != null) {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+
+                        if (!context.mounted) return;
                         callNext(CancelSalesDetailsScreenForPhoneOrder(
                           addedByPhone: addedByPhone,
                           addedById: addedById,
@@ -72,6 +87,8 @@ class CancelledOrdersList extends StatelessWidget {
                       }
                     }
                   },
+
+
                   child: CancelledOrderDetailCard(customerData: salesmanPro.filterSaleManPhoneOrdersList[index],));
             },
             separatorBuilder: (context, index) => sizedBoxHT10,
@@ -121,6 +138,16 @@ class RescheduledOrdersList extends StatelessWidget {
               var item= salesmanPro.filterSaleManPhoneOrdersList[index];
               return InkWell(
                   onTap: () async {
+                    showDialog(
+                      context: context,
+                      barrierDismissible: false,
+                      builder: (dialogContext) => WillPopScope(
+                        onWillPop: () async => false,
+                        child: Center(
+                          child: Image.asset('assets/loading.gif', scale: 5),
+                        ),
+                      ),
+                    );
                     if(fromWhere!='BRANCH_MANAGER') {
                       salesmanPro.toggleDismiss();
                       var customerDetailsModel = await salesmanPro
@@ -128,6 +155,11 @@ class RescheduledOrdersList extends StatelessWidget {
                         salesmanPro.filterSaleManPhoneOrdersList[index]
                             .customerId,);
                       if (customerDetailsModel != null) {
+                        if (Navigator.canPop(context)) {
+                          Navigator.pop(context);
+                        }
+
+                        if (!context.mounted) return;
                         callNext(RescheduledSalesDetailsForPhoneOrder(
                           addedByPhone: addedByPhone,
                           addedById: addedById,
