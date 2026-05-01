@@ -5490,7 +5490,7 @@ class SalesManProvider extends ChangeNotifier {
   List<ProductModel> getSelectedProductsItems() {
     return petBottlesWithTissueList
         .where((e) =>
-            e.salesCount != 0 ||
+            e.salesCount >= 0 ||
             e.focCount != 0 ||
             e.removalDebounce?.isActive == true)
         .toList();

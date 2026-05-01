@@ -15557,8 +15557,15 @@ class StoreManagerWebProvider with ChangeNotifier {
 
         for (var doc in productSnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-          String categoryName =
-              data["PRODUCT_CATEGORY_NAME"] ?? "Uncategorized";
+
+          // Check if product has COUPON_ID - if yes, categorize as "Coupons"
+          String categoryName;
+          if (data["COUPON_ID"] != null &&
+              data["COUPON_ID"].toString().isNotEmpty) {
+            categoryName = "Coupons";
+          } else {
+            categoryName = data["PRODUCT_CATEGORY_NAME"] ?? "Uncategorized";
+          }
 
           if (hiddenCategories.contains(categoryName)) {
             continue;

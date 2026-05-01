@@ -1393,16 +1393,57 @@ class RouteSelectionScreen extends StatelessWidget {
                           text: "Assign",
                           onPressed: provider.isAssigningRoute
                               ? null
-                              : () {
+                              : () async {
+                                  print('=== ASSIGN BUTTON CLICKED ===');
+                                  print(
+                                      'selectedRouteId: "${provider.selectedRouteId}"');
+                                  print(
+                                      'selectedExecutiveId: "${provider.selectedExecutiveId}"');
+                                  print('taskId: "$taskId"');
+                                  print('callType: "$callType"');
+                                  print(
+                                      'bottleCount: "${provider.bottleCount}"');
+
                                   if (provider.selectedRouteId == null &&
                                       provider.selectedExecutiveId == null) {
+                                    print('❌ No route or executive selected');
                                     showSnackbar(
                                         context, "Please select at least one");
                                   } else {
-                                    provider.assignRouteToTask(
+                                    final savedBottleCount =
+                                        provider.bottleCount;
+                                    print(
+                                        '✅ savedBottleCount: $savedBottleCount');
+
+                                    print('✅ Calling assignRouteToTask...');
+                                    await provider.assignRouteToTask(
                                         context: context,
                                         taskId: taskId,
                                         callType: callType);
+
+                                    if (callType == 'Replacement' ||
+                                        callType == 'Quality') {
+                                      print(
+                                          '✅ callType is Replacement/Quality');
+                                      print(
+                                          '✅ Calling updateBottleCount with count: $savedBottleCount');
+                                      await provider.updateBottleCount(
+                                        taskId,
+                                        savedBottleCount, // ✅ saved value
+                                      );
+                                    } else {
+                                      print(
+                                          'ℹ️ callType is "$callType" - NOT Replacement/Quality');
+                                      print(
+                                          'ℹ️ updateBottleCount will NOT be called');
+                                    }
+
+                                    print(
+                                        '✅ Navigating back with result: true');
+                                    if (context.mounted) {
+                                      // ✅ widget active check
+                                      Navigator.pop(context, true);
+                                    }
                                   }
                                 },
                         ),

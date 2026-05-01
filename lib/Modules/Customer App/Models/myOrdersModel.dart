@@ -7,6 +7,7 @@ class OrderModel {
   final String customerPhone;
   final String orderType;
   final String billId;
+  final String phoneOrderId;
   final String orderStatus;
   final String addedById;
   final String addedByName;
@@ -26,6 +27,7 @@ class OrderModel {
     required this.customerPhone,
     required this.orderType,
     required this.billId,
+    required this.phoneOrderId,
     required this.orderStatus,
     required this.addedById,
     required this.addedByName,
@@ -61,6 +63,7 @@ class OrderModel {
       customerPhone: map['CUSTOMER_PHONE'] ?? '',
       orderType: map['ORDER_TYPE'] ?? '',
       billId: map['BILL_ID'] ?? '',
+      phoneOrderId: map['DOC_ID'] ?? '',
       orderStatus: map['ORDER_STATUS'] ?? '',
       addedById: map['ADDED_BY_ID'] ?? '',
       addedByName: map['ADDED_BY_NAME'] ?? '',
@@ -129,5 +132,98 @@ class OrderedProductModel {
       'CATEGORY': category,
       'IMAGE': image,
     };
+  }
+}
+
+
+class BillProductModel {
+  final String name;
+  final String category;
+  final String imageUrl;
+  final String plan;
+  final double price;
+  final int quantity;
+  final double productVatAmountTotal;
+
+  BillProductModel({
+    required this.name,
+    required this.category,
+    required this.imageUrl,
+    required this.plan,
+    required this.price,
+    required this.quantity,
+    required this.productVatAmountTotal,
+  });
+
+  factory BillProductModel.fromMap(Map<String, dynamic> map) {
+    return BillProductModel(
+      name: map['NAME'] ?? '',
+      category: map['CATEGORY'] ?? '',
+      imageUrl: map['IMAGE_URL'] ?? '',
+      plan: map['PLAN'] ?? '',
+      price: (map['PRICE'] ?? 0).toDouble(),
+      quantity: (map['QUANTITY'] ?? 0).toInt(),
+      productVatAmountTotal: (map['PRODUCT_VAT_AMOUNT_TOTAL'] ?? 0).toDouble(),
+    );
+  }
+}
+
+class BillModel {
+  final String billId;
+  final String status;
+  final String addedByName;
+  final double cash;
+  final double grandTotal;
+  final List<String> paymentType;
+  final List<BillProductModel> products;
+  final DateTime? addedByDate;
+  final int filledFiveGallonBottle;
+  final double fiveGallonBottleVatAmountTotal;
+  final double totalFiveGallonBottlePrice;
+  final int returnBottles;
+
+  BillModel({
+    required this.billId,
+    required this.status,
+    required this.addedByName,
+    required this.cash,
+    required this.grandTotal,
+    required this.paymentType,
+    required this.products,
+    this.addedByDate,
+    required this.filledFiveGallonBottle,
+    required this.fiveGallonBottleVatAmountTotal,
+    required this.totalFiveGallonBottlePrice,
+    required this.returnBottles,
+  });
+
+  factory BillModel.fromMap(Map<String, dynamic> map) {
+    List<BillProductModel> productsList = [];
+    if (map['PRODUCTS'] != null && map['PRODUCTS'] is Map) {
+      (map['PRODUCTS'] as Map<String, dynamic>).forEach((key, value) {
+        if (value is Map<String, dynamic>) {
+          productsList.add(BillProductModel.fromMap(value));
+        }
+      });
+    }
+
+    return BillModel(
+      billId: map['BILL_ID'] ?? '',
+      status: map['STATUS'] ?? '',
+      addedByName: map['ADDED_BY_NAME'] ?? '',
+      cash: (map['CASH'] ?? 0).toDouble(),
+      grandTotal: (map['GRAND_TOTAL'] ?? 0).toDouble(),
+      paymentType: List<String>.from(map['PAYMENT_TYPE'] ?? []),
+      products: productsList,
+      addedByDate: map['ADDED_BY_DATE'] != null
+          ? (map['ADDED_BY_DATE'] as Timestamp).toDate()
+          : null,
+      filledFiveGallonBottle: (map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0).toInt(),
+      fiveGallonBottleVatAmountTotal:
+      (map['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 0).toDouble(),
+      totalFiveGallonBottlePrice:
+      (map['TOTAL_FIVE_GALLON_BOTTLE_PRICE'] ?? 0).toDouble(),
+      returnBottles: (map['RETURN_BOTTLES'] ?? 0).toInt(),
+    );
   }
 }
