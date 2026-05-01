@@ -4632,11 +4632,7 @@ class SalesManProvider extends ChangeNotifier {
       if (completedDetails.isNotEmpty) {
         toggleDismiss();
         clearLoadingStates();
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context);
-        }
 
-        if (!context.mounted) return;
         callNext(
           CompletedSalesDetailsScreen(
             addedByPhone: addedByPhone,
