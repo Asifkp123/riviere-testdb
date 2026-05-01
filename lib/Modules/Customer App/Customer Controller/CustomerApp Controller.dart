@@ -2201,7 +2201,10 @@ class CustomerProvider extends ChangeNotifier {
             couponData: couponDataList,
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
-            bottleDeposit: (map["DEPOSIT_TOTAL"]) ?? 0
+            bottleDeposit: (map["FIVE_GALLON_BOTTLE"] != null && map["FIVE_GALLON_BOTTLE"] is Map)
+                ? (map["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0).toDouble()
+                : 0.0,
+            fiveGallonBottle: map["FIVE_GALLON_BOTTLE"],
           ));
         }
       }
