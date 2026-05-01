@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../../Constants/SizedBox.dart';
@@ -1305,6 +1306,20 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                       })
                                     : Consumer<SalesManagerHomeScreenProvider>(
                                         builder: (context222, value, _) {
+                                          final bool isCustomerCareOrCustomer =
+                                              customerData.addedBy?.any((e) =>
+                                                      e.toLowerCase() ==
+                                                          'customer care' ||
+                                                      e.toLowerCase() ==
+                                                          'customer') ??
+                                                  false;
+
+                                          final bool showAssign =
+                                              (customerData.callType ==
+                                                          'Replacement' ||
+                                                      customerData.callType ==
+                                                          'Quality') &&
+                                                  isCustomerCareOrCustomer;
                                           return Container(
                                             margin: const EdgeInsets.all(16),
                                             child: Row(
@@ -1435,99 +1450,247 @@ class CustomerDetailsScreenReplacement extends StatelessWidget {
                                                 Expanded(
                                                   child: PrimaryButton_Widget(
                                                     height: 34,
-                                                    text: 'Approve',
+                                                    text: showAssign
+                                                        ? 'Assign'
+                                                        : 'Approve',
                                                     fontSize: 13,
                                                     onPressed: () async {
-                                                      showDialog(
-                                                        context: context,
-                                                        builder: (BuildContext
-                                                            dialogContext) {
-                                                          return AlertDialog(
-                                                            backgroundColor:
-                                                                Colors.white,
-                                                            shape:
-                                                                RoundedRectangleBorder(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          12),
-                                                            ),
-                                                            title: Text_Widget(
-                                                              text:
-                                                                  'Confirm Approval',
-                                                              fontSize: font16,
-                                                              fontweight: wt600,
-                                                              color:
-                                                                  Colors.black,
-                                                            ),
-                                                            content:
-                                                                Text_Widget(
-                                                              text: customerData
-                                                                          .bottleType ==
-                                                                      'Replacement'
-                                                                  ? 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?'
-                                                                  : 'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
-                                                              fontSize: font14,
-                                                              color: grey9B9B,
-                                                            ),
-                                                            actions: [
-                                                              Row(
-                                                                mainAxisAlignment:
-                                                                    MainAxisAlignment
-                                                                        .spaceBetween,
-                                                                children: [
-                                                                  Expanded(
-                                                                    child:
-                                                                        SecondaryButton_Widget(
-                                                                      // width: 150,
-                                                                      height:
-                                                                          34,
-                                                                      onPressed:
-                                                                          () {
-                                                                        Navigator.of(dialogContext)
-                                                                            .pop();
-                                                                      },
-                                                                      text:
-                                                                          'Cancel',
-                                                                      fontSize:
-                                                                          13,
-                                                                    ),
-                                                                  ),
-                                                                  sizedBoxWT10,
-                                                                  Expanded(
-                                                                    child:
-                                                                        PrimaryButton_Widget(
-                                                                      height:
-                                                                          34,
-                                                                      // width: 150,
-                                                                      text:
-                                                                          'Confirm',
-                                                                      fontSize:
-                                                                          13,
-                                                                      onPressed:
-                                                                          () {
-                                                                        Navigator.of(dialogContext)
-                                                                            .pop();
-                                                                        value
-                                                                            .updateBottleCount(
-                                                                          customerData
-                                                                              .id,
-                                                                          value
-                                                                              .bottleCount,
-                                                                        );
+                                                      if (showAssign) {
+                                                        await value.fetchRoutes(
+                                                            customerData
+                                                                    .regionId ??
+                                                                '');
+                                                        await value.fetchExecutive(
+                                                            customerData
+                                                                    .regionId ??
+                                                                '');
 
-                                                                        Navigator.pop(
-                                                                            context,
-                                                                            customerData);
-                                                                      },
-                                                                    ),
+                                                        final result =
+                                                            await Navigator
+                                                                .push(
+                                                          context,
+                                                          MaterialPageRoute(
+                                                            builder: (context) =>
+                                                                RouteSelectionScreen(
+                                                              taskId:
+                                                                  customerData
+                                                                      .id,
+                                                              callType:
+                                                                  customerData
+                                                                      .callType,
+                                                              shiftedRegionId:
+                                                                  customerData
+                                                                          .regionId ??
+                                                                      '',
+                                                              addedById:
+                                                                  customerData
+                                                                          .forwardedById ??
+                                                                      '',
+                                                              addedByName:
+                                                                  customerData
+                                                                          .addedByName ??
+                                                                      '',
+                                                            ),
+                                                          ),
+                                                        );
+
+                                                        if (result == true) {
+                                                          showDialog(
+                                                            context: context,
+                                                            builder: (BuildContext
+                                                                dialogContext) {
+                                                              return AlertDialog(
+                                                                backgroundColor:
+                                                                    Colors
+                                                                        .white,
+                                                                shape:
+                                                                    RoundedRectangleBorder(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              12),
+                                                                ),
+                                                                title:
+                                                                    Text_Widget(
+                                                                  text:
+                                                                      'Confirm Approval',
+                                                                  fontSize:
+                                                                      font16,
+                                                                  fontweight:
+                                                                      wt600,
+                                                                  color: Colors
+                                                                      .black,
+                                                                ),
+                                                                content:
+                                                                    Text_Widget(
+                                                                  text: customerData
+                                                                              .bottleType ==
+                                                                          'Replacement'
+                                                                      ? 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?'
+                                                                      : 'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
+                                                                  fontSize:
+                                                                      font14,
+                                                                  color:
+                                                                      grey9B9B,
+                                                                ),
+                                                                actions: [
+                                                                  Row(
+                                                                    mainAxisAlignment:
+                                                                        MainAxisAlignment
+                                                                            .spaceBetween,
+                                                                    children: [
+                                                                      Expanded(
+                                                                        child:
+                                                                            SecondaryButton_Widget(
+                                                                          height:
+                                                                              34,
+                                                                          onPressed: () =>
+                                                                              Navigator.of(dialogContext).pop(),
+                                                                          text:
+                                                                              'Cancel',
+                                                                          fontSize:
+                                                                              13,
+                                                                        ),
+                                                                      ),
+                                                                      sizedBoxWT10,
+                                                                      Expanded(
+                                                                        child:
+                                                                            PrimaryButton_Widget(
+                                                                          height:
+                                                                              34,
+                                                                          text:
+                                                                              'Confirm',
+                                                                          fontSize:
+                                                                              13,
+                                                                          onPressed:
+                                                                              () {
+                                                                            Navigator.of(dialogContext).pop();
+                                                                            value.updateBottleCount(
+                                                                              customerData.id,
+                                                                              value.bottleCount,
+                                                                            );
+                                                                            Navigator.pop(context,
+                                                                                customerData);
+                                                                          },
+                                                                        ),
+                                                                      ),
+                                                                    ],
                                                                   ),
                                                                 ],
-                                                              ),
-                                                            ],
+                                                              );
+                                                            },
                                                           );
-                                                        },
-                                                      );
+                                                        }
+                                                      } else {
+                                                        // Original Approve flow for other types
+                                                        showDialog(
+                                                          context: context,
+                                                          builder: (BuildContext
+                                                              dialogContext) {
+                                                            return AlertDialog(
+                                                              backgroundColor:
+                                                                  Colors.white,
+                                                              shape:
+                                                                  RoundedRectangleBorder(
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            12),
+                                                              ),
+                                                              title:
+                                                                  Text_Widget(
+                                                                text:
+                                                                    'Confirm Approval',
+                                                                fontSize:
+                                                                    font16,
+                                                                fontweight:
+                                                                    wt600,
+                                                                color: Colors
+                                                                    .black,
+                                                              ),
+                                                              content:
+                                                                  Text_Widget(
+                                                                text: customerData
+                                                                            .bottleType ==
+                                                                        'Replacement'
+                                                                    ? 'Are you sure you want to approve this replacement with ${value.bottleCount} bottles?'
+                                                                    : 'Are you sure you want to approve this Quality Issue with ${value.bottleCount} bottles?',
+                                                                fontSize:
+                                                                    font14,
+                                                                color: grey9B9B,
+                                                              ),
+                                                              actions: [
+                                                                Row(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .spaceBetween,
+                                                                  children: [
+                                                                    Expanded(
+                                                                      child:
+                                                                          SecondaryButton_Widget(
+                                                                        height:
+                                                                            34,
+                                                                        onPressed:
+                                                                            () {
+                                                                          Navigator.of(dialogContext)
+                                                                              .pop();
+                                                                        },
+                                                                        text:
+                                                                            'Cancel',
+                                                                        fontSize:
+                                                                            13,
+                                                                      ),
+                                                                    ),
+                                                                    sizedBoxWT10,
+                                                                    Expanded(
+                                                                      child:
+                                                                          PrimaryButton_Widget(
+                                                                        height:
+                                                                            34,
+                                                                        text:
+                                                                            'Confirm',
+                                                                        fontSize:
+                                                                            13,
+                                                                        onPressed:
+                                                                            () {
+                                                                          print(
+                                                                              '=== CONFIRM APPROVAL CLICKED ===');
+                                                                          print(
+                                                                              'customerData.id: "${customerData.id}"');
+                                                                          print(
+                                                                              'customerData.bottleType: "${customerData.bottleType}"');
+                                                                          print(
+                                                                              'customerData.callType: "${customerData.callType}"');
+                                                                          print(
+                                                                              'value.bottleCount: "${value.bottleCount}"');
+                                                                          Navigator.of(dialogContext)
+                                                                              .pop();
+                                                                          print(
+                                                                              '✅ Calling updateBottleCount...');
+                                                                          print(
+                                                                              '   taskId: "${customerData.id}"');
+                                                                          print(
+                                                                              '   bottleCount: "${value.bottleCount}"');
+                                                                          value
+                                                                              .updateBottleCount(
+                                                                            customerData.id,
+                                                                            value.bottleCount,
+                                                                          );
+                                                                          print(
+                                                                              '✅ updateBottleCount called, navigating back...');
+                                                                          Navigator.pop(
+                                                                              context,
+                                                                              customerData);
+                                                                        },
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ],
+                                                            );
+                                                          },
+                                                        );
+                                                      }
                                                     },
                                                   ),
                                                 ),

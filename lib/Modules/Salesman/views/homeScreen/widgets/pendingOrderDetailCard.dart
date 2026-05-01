@@ -788,6 +788,17 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
         builder: (context12, salesmanPro, salesmanHomePro, child) {
       return InkWell(
         onTap: () async {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (dialogContext) => WillPopScope(
+              onWillPop: () async => false,
+              child: Center(
+                child: Image.asset('assets/loading.gif', scale: 5),
+              ),
+            ),
+          );
+
           if (fromWhere != 'BRANCH_MANAGER') {
             if (customerData.acknowledgmentStatus == 'PENDING') {
               _showAcceptTaskDialog(context, customerData, salesmanPro);
@@ -835,6 +846,11 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             log("Start salesDetailsGrandTotalSum");
             salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
             salesmanPro.notifySalesShowCount(customerDetailsModel);
+            if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+
+            if (!context.mounted) return;
             callNext(
               SalesDetailsScreen(
                 newfrom: fromWhere,

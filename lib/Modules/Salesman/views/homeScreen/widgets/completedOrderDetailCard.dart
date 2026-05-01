@@ -28,11 +28,13 @@ class CompletedOrderDetailCard extends StatelessWidget {
       builder: (context58,salesmanPro,child) {
         return InkWell(
           onTap: () async {
+
             if(fromWhere!='BRANCH_MANAGER') {
               await salesmanPro.fetchPhoneOrderCompletedDetails(
                 context, customerData.customerId, customerData.phoneOrderId,
                 addedByPhone, addedById, addedByName,);
             }
+
             },
           child: Container(
             width: width / 1.08,

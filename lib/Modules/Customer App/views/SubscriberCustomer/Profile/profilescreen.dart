@@ -456,26 +456,26 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   ],
                                                 ),
 
-                                            sizedBoxHT15,
-                                                    Column(
-                                                      crossAxisAlignment:
-                                                          CrossAxisAlignment.start,
-                                                      children: [
-                                                        const Text_Widget(
-                                                          text: "Next Service date",
-                                                          fontSize: 12,
-                                                          fontweight: FontWeight.w400,
-                                                          color: grey5454,
-                                                        ),
-                                                        sizedBoxHT5,
-                                                        Text_Widget(
-                                                          text:  val.customer.nextServiceDate,
-                                                          fontSize: 14,
-                                                          fontweight: FontWeight.w400,
-                                                          color: black1111,
-                                                        ),
-                                                      ],
-                                                    ),
+                                            // sizedBoxHT15,
+                                            //         Column(
+                                            //           crossAxisAlignment:
+                                            //               CrossAxisAlignment.start,
+                                            //           children: [
+                                            //             const Text_Widget(
+                                            //               text: "Next Service date",
+                                            //               fontSize: 12,
+                                            //               fontweight: FontWeight.w400,
+                                            //               color: grey5454,
+                                            //             ),
+                                            //             sizedBoxHT5,
+                                            //             Text_Widget(
+                                            //               text:  val.customer.nextServiceDate,
+                                            //               fontSize: 14,
+                                            //               fontweight: FontWeight.w400,
+                                            //               color: black1111,
+                                            //             ),
+                                            //           ],
+                                            //         ),
 
                                                 // const SizedBox(),
                                             sizedBoxHT15,
