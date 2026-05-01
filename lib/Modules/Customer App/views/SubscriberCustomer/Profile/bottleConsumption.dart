@@ -132,7 +132,8 @@ class bottleConsumption extends StatelessWidget {
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Text(
-                                                'Filled Five Gallon Bottle',
+                                                // 'Filled Five Gallon Bottle',
+                                                'Water',
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
