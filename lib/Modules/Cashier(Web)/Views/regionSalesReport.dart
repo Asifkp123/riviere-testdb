@@ -1264,71 +1264,71 @@ class StatusCard extends StatelessWidget {
   }
 }
 
-Widget routeWiseDropdown(
-    String hint, BuildContext context, String regionId, String regionName) {
-  return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
-      CashierProvider>(
-    builder: (context1, headDashPro, headMainPro, pro, _) {
-      return Container(
-        height: 50,
-        decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade300),
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: DropdownButtonHideUnderline(
-          child: DropdownButton<String>(
-            value: headMainPro.selectedSalesReportRoute?.isEmpty ?? true
-                ? null
-                : headMainPro.selectedSalesReportRoute,
-            hint: Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Text(
-                hint,
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-            items: headMainPro.routeList.map((executive) {
-              return DropdownMenuItem<String>(
-                value: executive,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: Text(executive),
-                ),
-              );
-            }).toList(),
-            onChanged: (value) async {
-              pro.setSelectedSalesExecutiveId(""); // Clear executive filter
-              headMainPro.setSelectedRoute(value!);
-              await headMainPro.fetchSeOrRouteSalesReportForCashier(
-                  regionId,
-                  headDashPro.startDateForRegionSalesReport!,
-                  headDashPro.endDateForRegionSalesReport!,
-                  headMainPro.selectedSalesReportRoute ?? "");
-              headDashPro.fetchSettlementCountForDateForCash(
-                  headDashPro.startDateForRegionSalesReport!,
-                  headDashPro.endDateForRegionSalesReport!,
-                  regionId,
-                  headMainPro.selectedSalesReportRoute ?? "");
-              headMainPro.fetchCouponSalesForHeadCashier(
-                  regionId,
-                  headDashPro.startDateForRegionSalesReport!,
-                  headDashPro.endDateForRegionSalesReport!,
-                  headMainPro.selectedSalesReportRoute);
-            },
-            isExpanded: true,
-            icon: const Padding(
-              padding: EdgeInsets.only(right: 12),
-              child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
-            ),
-          ),
-        ),
-      );
-    },
-  );
-}
+// Widget routeWiseDropdown(
+//     String hint, BuildContext context, String regionId, String regionName) {
+//   return Consumer3<HeadCashierDashboardScreenProvider, HeadCashierMainProvider,
+//       CashierProvider>(
+//     builder: (context1, headDashPro, headMainPro, pro, _) {
+//       return Container(
+//         height: 50,
+//         decoration: BoxDecoration(
+//           border: Border.all(color: Colors.grey.shade300),
+//           borderRadius: BorderRadius.circular(8),
+//         ),
+//         child: DropdownButtonHideUnderline(
+//           child: DropdownButton<String>(
+//             value: headMainPro.selectedSalesReportRoute?.isEmpty ?? true
+//                 ? null
+//                 : headMainPro.selectedSalesReportRoute,
+//             hint: Padding(
+//               padding: const EdgeInsets.only(left: 12),
+//               child: Text(
+//                 hint,
+//                 style: TextStyle(
+//                   color: Colors.grey.shade600,
+//                   fontSize: 14,
+//                 ),
+//               ),
+//             ),
+//             items: headMainPro.routeList.map((executive) {
+//               return DropdownMenuItem<String>(
+//                 value: executive,
+//                 child: Padding(
+//                   padding: const EdgeInsets.only(left: 12),
+//                   child: Text(executive),
+//                 ),
+//               );
+//             }).toList(),
+//             onChanged: (value) async {
+//               pro.setSelectedSalesExecutiveId(""); // Clear executive filter
+//               headMainPro.setSelectedRoute(value!);
+//               await headMainPro.fetchSeOrRouteSalesReportForCashier(
+//                   regionId,
+//                   headDashPro.startDateForRegionSalesReport!,
+//                   headDashPro.endDateForRegionSalesReport!,
+//                   headMainPro.selectedSalesReportRoute ?? "");
+//               headDashPro.fetchSettlementCountForDateForCash(
+//                   headDashPro.startDateForRegionSalesReport!,
+//                   headDashPro.endDateForRegionSalesReport!,
+//                   regionId,
+//                   headMainPro.selectedSalesReportRoute ?? "");
+//               headMainPro.fetchCouponSalesForHeadCashier(
+//                   regionId,
+//                   headDashPro.startDateForRegionSalesReport!,
+//                   headDashPro.endDateForRegionSalesReport!,
+//                   headMainPro.selectedSalesReportRoute);
+//             },
+//             isExpanded: true,
+//             icon: const Padding(
+//               padding: EdgeInsets.only(right: 12),
+//               child: Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+//             ),
+//           ),
+//         ),
+//       );
+//     },
+//   );
+// }
 
 Widget routeSaleExecutiveDropdown(
     String hint,
@@ -1425,6 +1425,171 @@ Widget routeSaleExecutiveDropdown(
                   color: Colors.grey),
             ),
           ),
+        ),
+      );
+    },
+  );
+}
+Widget routeWiseDropdown(
+    String hint,
+    BuildContext context,
+    String regionId,
+    String regionName,
+    ) {
+  return Consumer3<
+      HeadCashierDashboardScreenProvider,
+      HeadCashierMainProvider,
+      CashierProvider>(
+    builder: (context1, headDashPro, headMainPro, pro, _) {
+      return GestureDetector(
+        onTap: () {
+          showRouteSearchDialog(
+            context,
+            hint,
+            regionId,
+            headDashPro,
+            headMainPro,
+            pro,
+          );
+        },
+        child: Container(
+          height: 50,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          alignment: Alignment.centerLeft,
+          child: Text(
+            (headMainPro.selectedSalesReportRoute == null ||
+                headMainPro.selectedSalesReportRoute!.isEmpty)
+                ? hint
+                : headMainPro.selectedSalesReportRoute!,
+          ),
+        ),
+      );
+    },
+  );
+}
+void showRouteSearchDialog(
+    BuildContext context,
+    String hint,
+    String regionId,
+    HeadCashierDashboardScreenProvider headDashPro,
+    HeadCashierMainProvider headMainPro,
+    CashierProvider pro,
+    ) {
+  List<String> allRoutes = List.from(headMainPro.routeList);
+  List<String> filteredRoutes = List.from(allRoutes);
+
+  TextEditingController searchController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(8), // ✅ radius 3
+        ),
+        title: Text(hint,style: const TextStyle(fontSize: 16),),
+        content: StatefulBuilder(
+          builder: (context, setState) {
+            return SizedBox(
+              width: 200,
+              height: 300,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  children: [
+                    // 🔍 Search Field
+                    TextField(
+                      controller: searchController,
+                      decoration: InputDecoration(
+                        hintText: "Search route...",
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      onChanged: (value) {
+                        setState(() {
+                          filteredRoutes = allRoutes.where((route) {
+                            return route
+                                .toLowerCase()
+                                .contains(value.toLowerCase());
+                          }).toList();
+                        });
+                      },
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    // 📋 Route List
+                    Expanded(
+                      child: filteredRoutes.isEmpty
+                          ? const Center(child: Text("No routes found"))
+                          : ListView.builder(
+                        itemCount: filteredRoutes.length,
+                        itemBuilder: (context, index) {
+                          final route = filteredRoutes[index];
+
+                          bool isSelected =
+                              route ==
+                                  headMainPro.selectedSalesReportRoute;
+
+                          return ListTile(
+                            title: Text(route),
+                            trailing: isSelected
+                                ? const Icon(Icons.check,
+                                color: Colors.green)
+                                : null,
+                            onTap: () async {
+                              Navigator.pop(context);
+
+                              // 🔥 Clear executive when route changes
+                              pro.setSelectedSalesExecutiveId("");
+
+                              headMainPro.setSelectedRoute(route);
+
+                              await headMainPro
+                                  .fetchSeOrRouteSalesReportForCashier(
+                                regionId,
+                                headDashPro
+                                    .startDateForRegionSalesReport!,
+                                headDashPro
+                                    .endDateForRegionSalesReport!,
+                                route,
+                              );
+
+                              headDashPro
+                                  .fetchSettlementCountForDateForCash(
+                                headDashPro
+                                    .startDateForRegionSalesReport!,
+                                headDashPro
+                                    .endDateForRegionSalesReport!,
+                                regionId,
+                                route,
+                              );
+
+                              headMainPro
+                                  .fetchCouponSalesForHeadCashier(
+                                regionId,
+                                headDashPro
+                                    .startDateForRegionSalesReport!,
+                                headDashPro
+                                    .endDateForRegionSalesReport!,
+                                route,
+                              );
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       );
     },
