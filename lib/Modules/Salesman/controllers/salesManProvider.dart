@@ -5488,14 +5488,29 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   List<ProductModel> getSelectedProductsItems() {
-    return petBottlesWithTissueList
-        .where((e) =>
-            e.salesCount != 0 ||
-            e.focCount != 0 ||
-            e.removalDebounce?.isActive == true)
-        .toList();
+    return petBottlesWithTissueList;
+        // .where((e) =>
+        //     e.salesCount != 0 ||
+        //     e.focCount != 0 ||
+        //     e.removalDebounce?.isActive == true)
+        // .toList();
   }
+  void initialFilterProductItem() {
+    final filteredList = petBottlesWithTissueList
+        .where((e) =>
+    e.salesCount != 0 ||
+        e.focCount != 0 ||
+        e.removalDebounce?.isActive == true)
+        .toList();
 
+    for (var i in filteredList) {
+      i.salesCount = 0;
+      i.productSaleQuantity.text="0";
+    }
+    salesDetailsGrandTotal=0;
+    petBottlesWithTissueList = filteredList;
+    notifyListeners();
+  }
   List<CouponDetailsModel> getSelectedCouponItems() {
     return couponsDataList.where((e) => e.isSelected).toList();
   }
@@ -7387,7 +7402,7 @@ class SalesManProvider extends ChangeNotifier {
               (total, product) =>
                   total + (product.couponPrice * product.selectedQuantity));
 
-// Check if couponsDataList has any coupon with "cooler" in the name
+    // Check if couponsDataList has any coupon with "cooler" in the name
       bool hasCoolerCoupon = couponsDataList.any(
         (coupon) => coupon.couponName.toLowerCase().contains('cooler'),
       );

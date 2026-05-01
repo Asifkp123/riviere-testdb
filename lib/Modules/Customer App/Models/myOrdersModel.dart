@@ -173,7 +173,7 @@ class BillModel {
   final String status;
   final String addedByName;
   final double cash;
-  final double grandTotal;
+  final double totalSalesAmount;
   final List<String> paymentType;
   final List<BillProductModel> products;
   final DateTime? addedByDate;
@@ -187,7 +187,7 @@ class BillModel {
     required this.status,
     required this.addedByName,
     required this.cash,
-    required this.grandTotal,
+    required this.totalSalesAmount,
     required this.paymentType,
     required this.products,
     this.addedByDate,
@@ -212,7 +212,7 @@ class BillModel {
       status: map['STATUS'] ?? '',
       addedByName: map['ADDED_BY_NAME'] ?? '',
       cash: (map['CASH'] ?? 0).toDouble(),
-      grandTotal: (map['GRAND_TOTAL'] ?? 0).toDouble(),
+      totalSalesAmount: (map['TOTAL_SALES_AMOUNT'] ?? 0).toDouble(),
       paymentType: List<String>.from(map['PAYMENT_TYPE'] ?? []),
       products: productsList,
       addedByDate: map['ADDED_BY_DATE'] != null

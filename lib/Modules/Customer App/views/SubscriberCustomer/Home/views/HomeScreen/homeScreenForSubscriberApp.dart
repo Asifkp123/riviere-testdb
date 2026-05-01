@@ -1266,7 +1266,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
               // )
             ),
             Padding(
-                padding: const EdgeInsets.all(8),
+                padding: const EdgeInsets.all(6),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1278,37 +1278,98 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                             fontWeight: FontWeight.w500, fontSize: 12)),
                     const SizedBox(height: 4),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Image.asset(
-                          'assets/CustomerApp/dirhamIcon.png',
-                          scale: 4.5,
-                          color: const Color(0xff2C3F9D),
+                        Row(
+                          children: [
+                            Image.asset(
+                              'assets/CustomerApp/dirhamIcon.png',
+                              scale: 4.5,
+                              color: const Color(0xff2C3F9D),
+                            ),
+                            Text(" ${item.couponPrice}",
+                                style: GoogleFonts.poppins(
+                                    color: const Color(0xff2C3F9D),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14)),
+                            const SizedBox(width: 5),
+                            if (item.couponOfferPrice != null &&
+                                item.couponPrice > item.couponOfferPrice)
+                              Text("Save ",
+                                  style: GoogleFonts.poppins(
+                                      color: Colors.grey,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 12)),
+                            Image.asset(
+                              'assets/CustomerApp/dirhamIcon.png',
+                              scale: 5,
+                              color: Colors.grey,
+                            ),
+                            Text(
+                                " ${(item.couponPrice - item.couponOfferPrice).toStringAsFixed(2)}",
+                                style: GoogleFonts.poppins(
+                                    color: Colors.grey,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 12)),
+                          ],
                         ),
-                        Text(" ${item.couponPrice}",
-                            style: GoogleFonts.poppins(
-                                color: const Color(0xff2C3F9D),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 14)),
-                        const SizedBox(width: 5),
-                        if (item.couponOfferPrice != null &&
-                            item.couponPrice > item.couponOfferPrice)
-                          Text("Save ",
-                              style: GoogleFonts.poppins(
-                                  color: Colors.grey,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 12)),
-                        Image.asset(
-                          'assets/CustomerApp/dirhamIcon.png',
-                          scale: 5,
-                          color: Colors.grey,
-                        ),
-                        Text(
-                            " ${(item.couponPrice - item.couponOfferPrice).toStringAsFixed(2)}",
-                            style: GoogleFonts.poppins(
-                                color: Colors.grey,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 12)),
+                        Consumer<CustomerProvider>(builder: (context, subValue, child) {
+                          final isInCart =
+                          subValue.cartProductIds.contains(item.couponId);
+                          return InkWell(
+                            onTap: () async {
+                              if(subValue.addToCartLoader)return;
+                              final added = await subValue.addToCart(
+                                context: context,
+                                productId: item.couponId,
+                                productName: item.couponName,
+                                productImage: item.couponImage,
+                                price: item.couponPrice,
+                                offerPrice: item.couponPrice,
+                                offerPercentage: 0,
+                                productCategory: "coupons",
+                              );
+
+                              if (added && context.mounted) {
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (_) {
+                                    return Center(
+
+
+                                      child: Image.asset("assets/gif/cartLoading.gif"),
+                                    );
+                                  },
+                                );
+                                // Wait for 2 seconds
+                                await Future.delayed(Duration(seconds: 3));
+
+                                // Close Dialog
+                                if (context.mounted) Navigator.of(context).pop();
+                              }
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.grey.withOpacity(0.05),
+                                shape: BoxShape.circle,
+                              ),
+                              child: isInCart
+                                  ? Image.asset(
+                                "assets/cartImageGreen.png",
+                                fit: BoxFit.contain,
+                                height: 25,
+                              )
+                                  : Icon(
+                                Icons.shopping_cart_outlined,
+                                color: Colors.black,
+                                size: 18,
+                              ),
+                            ),
+                          );
+                        }),
                       ],
+
                     )
                   ],
                 ))
