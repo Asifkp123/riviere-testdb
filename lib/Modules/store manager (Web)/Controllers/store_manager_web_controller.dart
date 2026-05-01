@@ -4484,13 +4484,20 @@ class StoreManagerWebProvider with ChangeNotifier {
             .get(),
 
         // [2] STOCK_TRANSFER - Unloaded
+        // FirebaseFirestore.instance
+        //     .collection('STOCK_TRANSFER')
+        //     .where("REGION_ID", isEqualTo: regionId)
+        //     .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+        //     .where('TRANSFER_STATUS', isEqualTo: "Approved")
+        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        //     .get(),
         FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
+            .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
 
         // [3] BILLS
@@ -4505,7 +4512,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Cast snapshots once
       final routesSnapshot = futures[0];
       final loadedSnapshot = futures[1];
-      final unloadedSnapshot = futures[2];
+      // final unloadedSnapshot = futures[2];
+      final returnAgreementsSnapshot = futures[2];
       final billsSnapshot = futures[3];
 
       // Update pagination state
@@ -4545,25 +4553,52 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // From unloaded transfers (with filtering)
-      for (final doc in unloadedSnapshot.docs) {
+      // for (final doc in unloadedSnapshot.docs) {
+      //   final data = doc.data() as Map<String, dynamic>;
+      //
+      //   if (selectedSalesExecutiveIds.isNotEmpty) {
+      //     final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+      //     if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+      //   }
+      //   // Filter by designation
+      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+      //   // if (designation == 'SALES EXECUTIVE') continue;
+      //
+      //   final otherProducts = data['OTHER_PRODUCTS'];
+      //   if (otherProducts is List) {
+      //     for (final product in otherProducts) {
+      //       final category = product['productCategory']?.toString() ?? '';
+      //       if (category == 'Accessories' ||
+      //           category == 'Others' ||
+      //           category == 'Pet Bottles') {
+      //         final productName = product['productName']?.toString() ?? '';
+      //         if (productName.isNotEmpty) {
+      //           uniqueProducts.add(productName);
+      //         }
+      //       }
+      //     }
+      //   }
+      // }
+      // From SERVICE_AGREEMENTS returns — PRODUCTS is a Map
+      for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
         if (selectedSalesExecutiveIds.isNotEmpty) {
           final addedById = data['ADDED_BY_ID']?.toString() ?? '';
           if (!selectedSalesExecutiveIds.contains(addedById)) continue;
         }
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
 
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            if (agreementType != 'RETURN') continue;
+
+            final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
                 category == 'Others' ||
                 category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
+              final productName = productEntry['NAME']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
               }
@@ -4664,33 +4699,69 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Process unloaded transfers (with filtering)
-      for (final doc in unloadedSnapshot.docs) {
+      // // Process unloaded transfers (with filtering)
+      // for (final doc in unloadedSnapshot.docs) {
+      //   final data = doc.data() as Map<String, dynamic>;
+      //
+      //   if (selectedSalesExecutiveIds.isNotEmpty) {
+      //     final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+      //     if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+      //   }
+      //   // Filter by designation
+      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+      //   // if (designation == 'SALES EXECUTIVE') continue;
+      //
+      //   final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+      //   if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+      //     continue;
+      //
+      //   final otherProducts = data['OTHER_PRODUCTS'];
+      //   if (otherProducts is List) {
+      //     for (final product in otherProducts) {
+      //       final category = product['productCategory']?.toString() ?? '';
+      //       if (category == 'Accessories' ||
+      //           category == 'Others' ||
+      //           category == 'Pet Bottles') {
+      //         final productName = product['productName']?.toString() ?? '';
+      //         final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+      //
+      //         if (productName.isNotEmpty) {
+      //           final key = 'return_$productName';
+      //           routeDataMap[routeNumber]![key] =
+      //               (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+      //         }
+      //       }
+      //     }
+      //   }
+      // }
+
+      // Process SERVICE_AGREEMENTS returns — PRODUCTS is a Map, ROUTE_NUMBER at root
+      for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
         if (selectedSalesExecutiveIds.isNotEmpty) {
           final addedById = data['ADDED_BY_ID']?.toString() ?? '';
           if (!selectedSalesExecutiveIds.contains(addedById)) continue;
         }
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
 
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
+        final routeNumber = data['ROUTE_NUMBER']?.toString(); // root-level field
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
 
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+
+            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            if (agreementType != 'RETURN') continue;
+
+            final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
                 category == 'Others' ||
                 category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
-              final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+              final productName = productEntry['NAME']?.toString() ?? '';
+              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty) {
+              if (productName.isNotEmpty && productNames.contains(productName)) {
                 final key = 'return_$productName';
                 routeDataMap[routeNumber]![key] =
                     (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
@@ -4854,14 +4925,23 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
 
-        // [2] STOCK_TRANSFER - Unloaded
+        // // [2] STOCK_TRANSFER - Unloaded
+        // FirebaseFirestore.instance
+        //     .collection('STOCK_TRANSFER')
+        //     .where("REGION_ID", isEqualTo: regionId)
+        //     .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+        //     .where('TRANSFER_STATUS', isEqualTo: "Approved")
+        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        //     .get(),
+
+        // [2] SERVICE_AGREEMENTS - RETURN
         FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
+            .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
 
         // [3] BILLS
@@ -4876,7 +4956,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Cast snapshots once
       final routesSnapshot = futures[0];
       final loadedSnapshot = futures[1];
-      final unloadedSnapshot = futures[2];
+      // final unloadedSnapshot = futures[2];
+      final returnAgreementsSnapshot = futures[2];
       final billsSnapshot = futures[3];
 
       // Collect unique product names
@@ -4907,21 +4988,42 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       // From unloaded transfers (with filtering)
-      for (final doc in unloadedSnapshot.docs) {
+      // for (final doc in unloadedSnapshot.docs) {
+      //   final data = doc.data() as Map<String, dynamic>;
+      //
+      //   // Filter by designation
+      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+      //   // if (designation == 'SALES EXECUTIVE') continue;
+      //
+      //   final otherProducts = data['OTHER_PRODUCTS'];
+      //   if (otherProducts is List) {
+      //     for (final product in otherProducts) {
+      //       final category = product['productCategory']?.toString() ?? '';
+      //       if (category == 'Accessories' ||
+      //           category == 'Others' ||
+      //           category == 'Pet Bottles') {
+      //         final productName = product['productName']?.toString() ?? '';
+      //         if (productName.isNotEmpty) {
+      //           uniqueProducts.add(productName);
+      //         }
+      //       }
+      //     }
+      //   }
+      // }
+      // From SERVICE_AGREEMENTS returns
+      for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            if (agreementType != 'RETURN') continue;
 
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
-
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
+            final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
                 category == 'Others' ||
                 category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
+              final productName = productEntry['NAME']?.toString() ?? '';
               if (productName.isNotEmpty) {
                 uniqueProducts.add(productName);
               }
@@ -5023,29 +5125,58 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Process unloaded transfers (with filtering)
-      for (final doc in unloadedSnapshot.docs) {
+      // // Process unloaded transfers (with filtering)
+      // for (final doc in unloadedSnapshot.docs) {
+      //   final data = doc.data() as Map<String, dynamic>;
+      //
+      //   // Filter by designation
+      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+      //   // if (designation == 'SALES EXECUTIVE') continue;
+      //
+      //   final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+      //   if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+      //     continue;
+      //
+      //   final otherProducts = data['OTHER_PRODUCTS'];
+      //   if (otherProducts is List) {
+      //     for (final product in otherProducts) {
+      //       final category = product['productCategory']?.toString() ?? '';
+      //       if (category == 'Accessories' ||
+      //           category == 'Others' ||
+      //           category == 'Pet Bottles') {
+      //         final productName = product['productName']?.toString() ?? '';
+      //         final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+      //
+      //         if (productName.isNotEmpty) {
+      //           final key = 'return_$productName';
+      //           routeDataMap[routeNumber]![key] =
+      //               (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+      //         }
+      //       }
+      //     }
+      //   }
+      // }
+
+      // Process SERVICE_AGREEMENTS returns
+      for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
+        final routeNumber = data['ROUTE_NUMBER']?.toString();
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
 
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            if (agreementType != 'RETURN') continue;
 
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
-          continue;
-
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
+            final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
                 category == 'Others' ||
                 category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
-              final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+              final productName = productEntry['NAME']?.toString() ?? '';
+              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty) {
+              if (productName.isNotEmpty && productNames.contains(productName)) {
                 final key = 'return_$productName';
                 routeDataMap[routeNumber]![key] =
                     (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
@@ -6401,14 +6532,23 @@ class StoreManagerWebProvider with ChangeNotifier {
             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get(),
 
-        // [1] STOCK_TRANSFER - Unloaded
+        // // [1] STOCK_TRANSFER - Unloaded
+        // FirebaseFirestore.instance
+        //     .collection('STOCK_TRANSFER')
+        //     .where("REGION_ID", isEqualTo: regionId)
+        //     .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
+        //     .where('TRANSFER_STATUS', isEqualTo: "Approved")
+        //     .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
+        //     .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+        //     .get(),
+
+        // [1] SERVICE_AGREEMENTS - RETURN
         FirebaseFirestore.instance
-            .collection('STOCK_TRANSFER')
+            .collection('SERVICE_AGREEMENTS')
             .where("REGION_ID", isEqualTo: regionId)
-            .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('TRANSFER_STATUS', isEqualTo: "Approved")
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .where('AGREEMENT_TYPE', isEqualTo: 'RETURN')
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
             .get(),
 
         // [2] BILLS
@@ -6422,7 +6562,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       // Cast snapshots once
       final loadedSnapshot = futures[0] as QuerySnapshot;
-      final unloadedSnapshot = futures[1] as QuerySnapshot;
+      // final unloadedSnapshot = futures[1] as QuerySnapshot;
+      final returnAgreementsSnapshot = futures[1] as QuerySnapshot;
       final billsSnapshot = futures[2] as QuerySnapshot;
 
       // Process loaded transfers (with filtering)
@@ -6463,8 +6604,46 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
 
-      // Process unloaded transfers (with filtering)
-      for (final doc in unloadedSnapshot.docs) {
+      // // Process unloaded transfers (with filtering)
+      // for (final doc in unloadedSnapshot.docs) {
+      //   final data = doc.data() as Map<String, dynamic>;
+      //
+      //   if (selectedSalesExecutiveIds.isNotEmpty) {
+      //     final addedById = data['ADDED_BY_ID']?.toString() ?? '';
+      //     if (!selectedSalesExecutiveIds.contains(addedById)) continue;
+      //   }
+      //
+      //   // Filter by designation
+      //   // final designation = data['ADDED_BY_DESIGNATION']?.toString();
+      //   // if (designation == 'SALES EXECUTIVE') continue;
+      //
+      //   final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
+      //   if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber))
+      //     continue;
+      //
+      //   final otherProducts = data['OTHER_PRODUCTS'];
+      //   if (otherProducts is List) {
+      //     for (final product in otherProducts) {
+      //       final category = product['productCategory']?.toString() ?? '';
+      //       if (category == 'Accessories' ||
+      //           category == 'Others' ||
+      //           category == 'Pet Bottles') {
+      //         final productName = product['productName']?.toString() ?? '';
+      //         final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+      //
+      //         if (productName.isNotEmpty) {
+      //           final key = 'return_$productName';
+      //           newRouteDataMap[routeNumber]![key] =
+      //               (newRouteDataMap[routeNumber]![key] as int? ?? 0) +
+      //                   quantity;
+      //         }
+      //       }
+      //     }
+      //   }
+      // }
+
+      // Process SERVICE_AGREEMENTS returns
+      for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
 
         if (selectedSalesExecutiveIds.isNotEmpty) {
@@ -6472,29 +6651,26 @@ class StoreManagerWebProvider with ChangeNotifier {
           if (!selectedSalesExecutiveIds.contains(addedById)) continue;
         }
 
-        // Filter by designation
-        // final designation = data['ADDED_BY_DESIGNATION']?.toString();
-        // if (designation == 'SALES EXECUTIVE') continue;
+        final routeNumber = data['ROUTE_NUMBER']?.toString();
+        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
 
-        final routeNumber = data['TRANSFER_TO_ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber))
-          continue;
+        final products = data['PRODUCTS'];
+        if (products is Map) {
+          for (final productEntry in products.values) {
+            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            if (agreementType != 'RETURN') continue;
 
-        final otherProducts = data['OTHER_PRODUCTS'];
-        if (otherProducts is List) {
-          for (final product in otherProducts) {
-            final category = product['productCategory']?.toString() ?? '';
+            final category = productEntry['CATEGORY']?.toString() ?? '';
             if (category == 'Accessories' ||
                 category == 'Others' ||
                 category == 'Pet Bottles') {
-              final productName = product['productName']?.toString() ?? '';
-              final quantity = (product['quantity'] as num?)?.toInt() ?? 0;
+              final productName = productEntry['NAME']?.toString() ?? '';
+              final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty) {
+              if (productName.isNotEmpty && productNames.contains(productName)) {
                 final key = 'return_$productName';
                 newRouteDataMap[routeNumber]![key] =
-                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) +
-                        quantity;
+                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) + quantity;
               }
             }
           }

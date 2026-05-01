@@ -522,10 +522,13 @@ Widget orderTab(BuildContext context) {
             onTap: () async {
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String? customerId = prefs.getString('customerId');
+              print(order.phoneOrderId);
+              print('order.phoneOrderId');
+              await custPro.fetchBillsByPhoneOrderId(order.phoneOrderId);
               custPro.getCustomerDetails(customerId!).then((
                   customerDetailsModel) async {
                 callNext(orderDetails_customerAppSub(orderedProducts: products, orderStatus: order.orderStatus,
-                  billId: order.billId, customerData: customerDetailsModel!,), context);
+                  billId: order.billId, customerData: customerDetailsModel!, billedProducts: custPro.phoneOrderedBill!.products,), context);
                 // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
                 // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
               });
