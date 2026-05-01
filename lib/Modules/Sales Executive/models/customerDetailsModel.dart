@@ -93,6 +93,7 @@ class CustomerDetailsModel {
   final Map<String, dynamic> petBottleProducts;
   final String? productStatus;
   final String orderStatus;
+  final String oneTimeCustomer;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -184,6 +185,8 @@ class CustomerDetailsModel {
     this.petBottleProducts = const {},
     this.productStatus,
     this.orderStatus = '',
+    this.oneTimeCustomer = '',
+
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -933,6 +936,7 @@ class CustomerDetailsModel {
       petBottleProducts: petBottleProducts,
       productStatus: map['PRODUCT_STATUS'] ?? '',
       orderStatus: map['ORDER_STATUS'] ?? '',
+      oneTimeCustomer: map['ONE_TIME'] ?? 'NO',
     );
   }
 
@@ -1040,6 +1044,7 @@ class CustomerDetailsModel {
       'PET_BOTTLE_PRODUCTS': petBottleProducts,
       'PRODUCT_STATUS': productStatus,
       'ORDER_STATUS': orderStatus,
+      'ONE_TIME_CUSTOMER': oneTimeCustomer,
     };
   }
 }
