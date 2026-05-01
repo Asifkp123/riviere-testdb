@@ -5343,7 +5343,7 @@ class SalesManProvider extends ChangeNotifier {
             p.editedPrice =
                 effectivePrice; // Synchronize editedPrice (reset baseline)
             p.priceController.text = effectivePrice.toString();
-            p.productSaleQuantity.text = p.salesCount.toString();
+            p.productSaleQuantity.text ="0";
             p.plans = cp.plans;
           }
         }
@@ -5505,7 +5505,6 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var i in filteredList) {
       i.salesCount = 0;
-      i.productSaleQuantity.text="0";
     }
 
     petBottlesWithTissueList = filteredList;
