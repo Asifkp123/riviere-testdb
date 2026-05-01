@@ -3977,9 +3977,6 @@ class CustomerProvider extends ChangeNotifier {
           .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
           .get();
 
-      print(phoneOrderId);
-      print('dshbhjsfhjbshfhjbas');
-
       if (snapshot.docs.isNotEmpty) {
         phoneOrderedBill = BillModel.fromMap(snapshot.docs.first.data());
       } else {
