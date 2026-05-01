@@ -142,7 +142,10 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               const PetBottleCheckbox_Widget(),
             ],
           ),
-
+          Align(
+            alignment: Alignment.centerLeft, // This pushes it to the left
+            child: const OneTimeCustomerCheckbox_Widget(),
+          ),
           // Consumer<SalesExecutiveProvider>(
           //     builder: (context12,provider,child) {
           //     return TextFormField_Widget(
@@ -572,9 +575,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         left: 15.0,
                       ),
-                      child: DeliveryDaySelectionButton_Widget(
-                        provider: provider,
-                      ),
+                      child: provider.isOneTimeCustomer
+                          ? const SizedBox.shrink()
+                          : DeliveryDaySelectionButton_Widget(provider: provider)
                     ),
                   );
                 }),
@@ -1659,7 +1662,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                       child: SecondaryButton_Widget(
                                           text: 'Save as Enquiry',
                                           onPressed: () {
-                                           if(value3.selectedDeliveryDays.isEmpty) {
+                                           // if(value3.selectedDeliveryDays.isEmpty) {
+                                            if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
                                               return;
                                             }
@@ -1831,7 +1835,8 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
                                                 onPressed: () async {
-                                                     if(value3.selectedDeliveryDays.isEmpty) {
+                                                     // if(value3.selectedDeliveryDays.isEmpty) {
+                                                  if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
                                                     return;
                                                   }

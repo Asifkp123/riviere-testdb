@@ -2280,6 +2280,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   void toggleOneTimeCustomer(bool value) {
     isOneTimeCustomer = value;
+    if (value) {
+      selectedDeliveryDays.clear();
+      enquiryCustomerDeliveryDayCt.clear();
+    }
     notifyListeners();
   }
   bool isCreditCustomer = false;
@@ -4670,6 +4674,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     isEnquiryLoading = false;
     isExistingCustomer = false;
     isPetBottleCustomer = false;
+    isOneTimeCustomer  = false;
     isCreditCustomer = false;
     phoneExistsMap.clear();
     for (var product in petBottleList) {

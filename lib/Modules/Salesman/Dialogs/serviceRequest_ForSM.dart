@@ -333,6 +333,45 @@ void showServiceRequestForSMDialog(
                       );
                     },
                   ),
+                  Consumer<Servicerequestcontrollers>(
+                    builder: (context, pro, child) {
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Transform.scale(
+                            scale: 0.9,
+                            child: Checkbox(
+                              value: pro.isOutsideCooler,
+                              onChanged: (bool? value) {
+                                pro.toggleOutsideCooler(value!);
+                              },
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(4.0),
+                              ),
+                              activeColor: blue3F9D,
+                              checkColor: Colors.white,
+                              side: const BorderSide(color: grey9F9F),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              pro.toggleOutsideCooler(!pro.isOutsideCooler);
+                            },
+                            child: Text(
+                              'Outside Cooler',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                  color: black0000,
+                                  fontWeight: wt500,
+                                  fontSize: font12,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                   sizedBoxHT20,
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -361,17 +400,32 @@ void showServiceRequestForSMDialog(
                                     print('📸 Photo found, submitting...');
                                     pro.setSubmittingRequest(true);
                                     String key = DateTime.now().microsecondsSinceEpoch.toString();
-                                    await pro.addServiceRequestSalesman(
-                                        context,
-                                        customerId,
-                                        customerName,
-                                        customerPhone,
-                                        customerType,
-                                        customerRoute,
-                                        salesmanName,
-                                        key,
-                                        customerData
-                                    );
+                                    // await pro.addServiceRequestSalesman(
+                                    //     context,
+                                    //     customerId,
+                                    //     customerName,
+                                    //     customerPhone,
+                                    //     customerType,
+                                    //     customerRoute,
+                                    //     salesmanName,
+                                    //     key,
+                                    //     customerData
+                                    // );
+                                    if (pro.isOutsideCooler) {
+                                      print(' Submitting as Outside Cooler request');
+                                      await pro.addServiceRequestSalesmanOutSideCooler(
+                                          context, customerId, customerName,
+                                          customerPhone, customerType, customerRoute,
+                                          salesmanName, key, customerData
+                                      );
+                                    } else {
+                                      print(' Submitting as regular Service request');
+                                      await pro.addServiceRequestSalesman(
+                                          context, customerId, customerName,
+                                          customerPhone, customerType, customerRoute,
+                                          salesmanName, key, customerData
+                                      );
+                                    }
                                     print('✅ Request submitted successfully!');
                                   } else {
                                     print('❌ No photo selected');
