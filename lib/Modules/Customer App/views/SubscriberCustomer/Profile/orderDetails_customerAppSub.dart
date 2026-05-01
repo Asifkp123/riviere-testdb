@@ -91,7 +91,7 @@ class orderDetails_customerAppSub extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Align(
-                      alignment: AlignmentGeometry.centerLeft,
+                      // alignment: AlignmentGeometry.centerLeft,
                       child: Text('Delivered Products',style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
                         color: cl000000,
