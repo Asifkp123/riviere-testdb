@@ -989,23 +989,16 @@ class _HomeScreenForStoreManagerWebState
   ) {
     final index = sidebarProvider.selectedIndex;
     print('🏠 [_buildContent] START — index: $index | time: ${DateTime.now()}');
-    print('🏠 [_buildContent] sidebarProvider flags:'
-        ' showTransferPreviewForRoute=${sidebarProvider.showTransferPreviewForRoute}'
-        ' | showTransferStatusForRoute=${sidebarProvider.showTransferStatusForRoute}'
-        ' | showDailyClosingSecond=${sidebarProvider.showDailyClosingSecond}'
-        ' | showDailyClosing=${sidebarProvider.showDailyClosing}'
-        ' | showRouteBottleStoreWeb=${sidebarProvider.showRouteBottleStoreWeb}'
-        ' | showTransferPreview=${sidebarProvider.showTransferPreview}'
-        ' | showTransferStatus=${sidebarProvider.showTransferStatus}'
-        ' | showPendingTransferStatus=${sidebarProvider.showPendingTransferStatus}'
-        ' | showApprovedTransferStatus=${sidebarProvider.showApprovedTransferStatus}'
-        ' | showInventoryTransfer=${sidebarProvider.showInventoryTransfer}'
-        ' | showTransferPreviewForWareHouse=${sidebarProvider.showTransferPreviewForWareHouse}'
-        ' | showEditMOQ=${sidebarProvider.showEditMOQ}'
-        ' | showMinimumOrder=${sidebarProvider.showMinimumOrder}'
-        ' | showStockTransfer=${sidebarProvider.showStockTransfer}'
-        ' | showStoreOperator=${sidebarProvider.showStoreOperator}'
-        ' | time: ${DateTime.now()}');
+
+    // Auto-fetch vendors when Vendors tab is selected
+    if (index == 5) {
+      print('🏪 [HomeScreen] Vendors tab selected — triggering fetchVendors()');
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final storeManagerProvider =
+            Provider.of<StoreManagerWebProvider>(context, listen: false);
+        storeManagerProvider.fetchVendors();
+      });
+    }
 
     Widget result;
 
