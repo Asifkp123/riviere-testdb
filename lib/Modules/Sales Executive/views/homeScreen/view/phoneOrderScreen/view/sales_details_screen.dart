@@ -91,7 +91,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
         salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-salesmanPro.initialFilterProductItem();
+// salesmanPro.initialFilterProductItem();
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
       // loadCoupons();
     });
@@ -5499,7 +5499,7 @@ salesmanPro.initialFilterProductItem();
                                 ? 'Processing...'
                                 : 'Submit',
                             width: width / 2.2,
-                            onPressed: salesManProvider.isProcessing
+                            onPressed: (salesManProvider.isProcessing || salesManProvider.itemSelectedOrNot())
                                 ? null
                                 : () => salesManProvider.saleRunOnce(() async {
                                       log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
