@@ -1641,27 +1641,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       _isLoadingRoutes = true;
       notifyListeners();
 
-      // First test if ROUTES collection exists
-      try {
-        print("🔍 Testing if ROUTES collection exists...");
-        QuerySnapshot testSnapshot =
-            await db.collection('ROUTES').limit(5).get();
-        print(
-            "🔍 ROUTES collection has ${testSnapshot.docs.length} total documents");
-
-        if (testSnapshot.docs.isNotEmpty) {
-          print(
-              "🔍 Sample route document fields: ${(testSnapshot.docs.first.data() as Map?)?.keys?.toList() ?? []}");
-          print("🔍 Sample route REGION_ID: ${testSnapshot.docs.first.get(
-            'REGION_ID',
-          )}");
-        }
-      } catch (e) {
-        print("❌ Error testing ROUTES collection: $e");
-        return;
-      }
-
-      // First fetch initial data
+      // Fetch initial data
       try {
         print("🔍 Starting Firestore query for ROUTES collection...");
         print(
@@ -8914,17 +8894,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     // Use Future.microtask to run after current event loop
     Future.microtask(() async {
       try {
-        print("📊 Loading sales executives...");
-        await fetchSalesExecutives();
-
-        print("📋 Loading pending routes...");
-        await getStoreManagerApprovalPendingRoute();
-
-        print("👥 Loading pending executives...");
-        await getStoreManagerApprovalPendingExecutive();
-
-        print("📦 Loading warehouse pending data...");
-        await getWarehousePending();
+        print(
+            "📊 Loading sales executives, routes, executives, warehouse & vendors in parallel...");
+        await Future.wait([
+          fetchSalesExecutives(),
+          getStoreManagerApprovalPendingRoute(),
+          getStoreManagerApprovalPendingExecutive(),
+          getWarehousePending(),
+          fetchVendors(),
+        ]);
 
         print("✅ All non-critical data loaded successfully");
         notifyListeners();
