@@ -58,12 +58,27 @@ class Sidebar extends StatelessWidget {
                     label: 'Route',
                     selected: sidebarProvider.selectedIndex == 0,
                     onTap: () {
-                      Future.wait([
-                        value.getStoreManagerApprovalPendingRoute(),
-                        value.getStoreManagerApprovalPendingExecutive(),
-                      ]);
                       sidebarProvider.setSelectedIndex(0);
                       sidebarProvider.routeVisible = true;
+                      // Load data asynchronously to prevent blocking
+                      Future.microtask(() async {
+                        print("🚀 Route tab clicked - Starting data fetch...");
+
+                        // First fetch sales executives (required for route operations)
+                        print("👥 Fetching sales executives first...");
+                        await value.fetchSalesExecutives();
+
+                        // Then fetch route data
+                        print("📋 Loading pending routes...");
+                        await value.getStoreManagerApprovalPendingRoute(
+                            regionId: regionId);
+
+                        print("👤 Loading pending executives...");
+                        await value.getStoreManagerApprovalPendingExecutive(
+                            regionId: regionId);
+
+                        print("✅ Route tab data loading completed");
+                      });
                     }),
                 SidebarItem(
                   unselectedicon:
@@ -73,10 +88,15 @@ class Sidebar extends StatelessWidget {
                   selected: sidebarProvider.selectedIndex == 1,
                   onTap: () {
                     print(' clicked transfer details.....');
-                    value.getPendingTransfer();
-                    value.getRegion();
                     sidebarProvider.setSelectedIndex(1);
                     sidebarProvider.routeVisible = false;
+                    // Load data asynchronously to prevent blocking
+                    Future.microtask(() async {
+                      await Future.wait([
+                        value.getPendingTransfer(),
+                        value.getRegion(),
+                      ]);
+                    });
                   },
                 ),
                 SidebarItem(
@@ -88,12 +108,15 @@ class Sidebar extends StatelessWidget {
                     selected: sidebarProvider.selectedIndex == 2,
                     onTap: () {
                       sidebarProvider.setSelectedIndex(2);
-                      Future.wait([
-                        value.fetchRegionCoupons(),
-                        value.getWarehousePending(),
-                        value.getWarehouseApproved(),
-                        value.fetchVendors(),
-                      ]);
+                      // Load data asynchronously to prevent blocking
+                      Future.microtask(() async {
+                        await Future.wait([
+                          value.fetchRegionCoupons(),
+                          value.getWarehousePending(),
+                          value.getWarehouseApproved(),
+                          value.fetchVendors(),
+                        ]);
+                      });
                     }),
                 SidebarItem(
                     unselectedicon:
@@ -103,13 +126,16 @@ class Sidebar extends StatelessWidget {
                     label: 'Transfer Report',
                     selected: sidebarProvider.selectedIndex == 3,
                     onTap: () {
-                      Future.wait([
-                        value.calculateTotalPages(),
-                        value.calculateTotalPagesInvetry('Inventory In'),
-                        value.fetchAllStoreTransferReport(),
-                        value.getInventoryInOutReports("Inventory In"),
-                      ]);
                       sidebarProvider.setSelectedIndex(3);
+                      // Load data asynchronously to prevent blocking
+                      Future.microtask(() async {
+                        await Future.wait([
+                          value.calculateTotalPages(),
+                          value.calculateTotalPagesInvetry('Inventory In'),
+                          value.fetchAllStoreTransferReport(),
+                          value.getInventoryInOutReports("Inventory In"),
+                        ]);
+                      });
                     }),
                 SidebarItem(
                     unselectedicon:
@@ -121,7 +147,8 @@ class Sidebar extends StatelessWidget {
                     onTap: () {
                       sidebarProvider.setSelectedIndex(4);
                       print("clikeddddddddddd");
-                      value.fetchCurrentStockStatus();
+                      // Load data asynchronously to prevent blocking
+                      Future.microtask(() => value.fetchCurrentStockStatus());
                     }),
                 SidebarItem(
                     unselectedicon:
@@ -132,7 +159,8 @@ class Sidebar extends StatelessWidget {
                     selected: sidebarProvider.selectedIndex == 5,
                     onTap: () {
                       sidebarProvider.setSelectedIndex(5);
-                      value.fetchVendors();
+                      // Load data asynchronously to prevent blocking
+                      Future.microtask(() => value.fetchVendors());
                     }),
                 SidebarItem(
                     unselectedicon:
@@ -162,21 +190,23 @@ class Sidebar extends StatelessWidget {
                     label: 'Notifications',
                     selected: sidebarProvider.selectedIndex == 8,
                     onTap: () {
-                      StoreManagerNotificationProvider
-                          storeManagerNotificationProvider =
-                          Provider.of<StoreManagerNotificationProvider>(context,
-                              listen: false);
-                      Future.wait([
-                        storeManagerNotificationProvider
-                            .fetchAdminNotifications(),
-                        storeManagerNotificationProvider
-                            .fetchLowStockProducts(),
-                        storeManagerNotificationProvider
-                            .changeNotificationStatus(),
-                      ]);
-                      // DateTime today = DateTime.now();
                       sidebarProvider.setSelectedIndex(8);
-                      // value.getDeliveryOrder(today);
+                      // Load data asynchronously to prevent blocking
+                      Future.microtask(() async {
+                        StoreManagerNotificationProvider
+                            storeManagerNotificationProvider =
+                            Provider.of<StoreManagerNotificationProvider>(
+                                context,
+                                listen: false);
+                        await Future.wait([
+                          storeManagerNotificationProvider
+                              .fetchAdminNotifications(),
+                          storeManagerNotificationProvider
+                              .fetchLowStockProducts(),
+                          storeManagerNotificationProvider
+                              .changeNotificationStatus(),
+                        ]);
+                      });
                     }),
                 SidebarItem(
                     unselectedicon: 'assets/dashboardgray.png',
@@ -185,9 +215,11 @@ class Sidebar extends StatelessWidget {
                     iconSize: 20,
                     selected: sidebarProvider.selectedIndex == 9,
                     onTap: () {
-                      dbpro.fetchDashboardDataStoreManager(regionId ?? '');
                       sidebarProvider.setSelectedIndex(9);
                       sidebarProvider.routeVisible = false;
+                      // Load data asynchronously to prevent blocking
+                      Future.microtask(() =>
+                          dbpro.fetchDashboardDataStoreManager(regionId ?? ''));
                     }),
                 SidebarItem(
                   unselectedicon: "assets/couponnew.png",
@@ -199,10 +231,13 @@ class Sidebar extends StatelessWidget {
                     sidebarProvider.setSelectedIndex(10);
                     sidebarProvider.routeVisible = false;
                     value.clearCashierSelection();
-                    Future.wait([
-                      value.fetchCashiersForRegion(),
-                      value.fetchRegionCoupons(),
-                    ]);
+                    // Load data asynchronously to prevent blocking
+                    Future.microtask(() async {
+                      await Future.wait([
+                        value.fetchCashiersForRegion(),
+                        value.fetchRegionCoupons(),
+                      ]);
+                    });
                   },
                 ),
                 SidebarItem(

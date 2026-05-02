@@ -59,6 +59,43 @@ class bottleConsumption extends StatelessWidget {
                   child: Column(
                     children: [
                       sizedBoxHT18,
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Total Bottles in Hand',
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 26,
+                                fontWeight: wt600,
+                                color: black1111,
+                              ),
+                            ),
+                            Text(
+                              customerData.fiveGallonBottle.deposit.toString(),
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 22,
+                                fontWeight: wt700,
+                                color: blue2C3F,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      sizedBoxHT18,
                       Consumer<CustomerProvider>(
                         builder: (context, ccMainPro, child) {
                           if (ccMainPro.consumptionLoader) {
@@ -195,7 +232,7 @@ class bottleConsumption extends StatelessWidget {
                                                 ),
                                               ),
                                               Text(
-                                                "${item.bottleDeposit} " ,
+                                                "${item.bottleDeposit.toInt()}  |  ${(item.fiveGallonBottle?['TOTAL_PRICE'] ?? 0).toString()} AED",
                                                 style: GoogleFonts.poppins(
                                                   color: Colors.black,
                                                   fontWeight: FontWeight.w500,
