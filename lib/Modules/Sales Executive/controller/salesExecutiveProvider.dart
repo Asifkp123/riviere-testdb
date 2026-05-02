@@ -791,7 +791,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     int index =
         petBottleList.indexWhere((element) => element.productName == product);
     petBottleList[index].isSelected = true;
-    petBottleList[index].salesCount = 1;
+    petBottleList[index].salesCount = 0;
     petBottleList[index].plans = "One Time";
     petBottleList[index].approvalStatus = "PENDING";
     notifyListeners();
@@ -827,7 +827,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     int index =
         productList.indexWhere((element) => element.productName == product);
     productList[index].isSelected = true;
-    productList[index].salesCount = 1;
+    productList[index].salesCount = 0;
     productList[index].plans = "Sale";
     notifyListeners();
   }
@@ -2280,6 +2280,10 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   void toggleOneTimeCustomer(bool value) {
     isOneTimeCustomer = value;
+    if (value) {
+      selectedDeliveryDays.clear();
+      enquiryCustomerDeliveryDayCt.clear();
+    }
     notifyListeners();
   }
   bool isCreditCustomer = false;
@@ -4670,6 +4674,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     isEnquiryLoading = false;
     isExistingCustomer = false;
     isPetBottleCustomer = false;
+    isOneTimeCustomer  = false;
     isCreditCustomer = false;
     phoneExistsMap.clear();
     for (var product in petBottleList) {

@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../../Constants/my_functions.dart';
 import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
@@ -167,7 +168,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   String firebaseStorageImageUrl = '';
+  bool isOutsideCooler = false;
 
+  void toggleOutsideCooler(bool value) {
+    isOutsideCooler = value;
+    notifyListeners();
+  }
   Future<void> addServiceRequestSalesman(
       BuildContext context,
       String customerId,
@@ -234,27 +240,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .get();
 
       print("Spare parts fetched: ${sparePartsSnapshot.docs.length}");
-      // if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
-      //   try {
-      //     await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
-      //     final blobImage =
-      //         await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
-      //     if (blobImage != null) {
-      //       serviceProductImage = blobImage;
-      //     }
-
-      //     photoUrl = photoUrlController.text.trim();
-      //   } catch (e) {
-      //     print("Error uploading photo: $e");
-      //     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      //       backgroundColor: Colors.red,
-      //       content: Text("Failed to upload photo"),
-      //       duration: Duration(seconds: 3),
-      //     ));
-      //     setServiceRequestLoad(false);
-      //     return;
-      //   }
-      // }
 
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
@@ -436,6 +421,262 @@ class Servicerequestcontrollers extends ChangeNotifier {
       serviceRequestPhotoNetwork = "";
       setServiceRequestLoad(false);
       setSubmittingRequest(false);
+      // Navigator.pop(context);
+    }
+  }
+  Future<void> addServiceRequestSalesmanOutSideCooler(
+      BuildContext context,
+      String customerId,
+      String customerName,
+      String customerPhone,
+      String customerType,
+      String customerRoute,
+      String salesmanName,
+      String key,
+      CustomerDetailsModel customerModel) async {
+    print("Service request started");
+    final db = FirebaseFirestore.instance;
+
+    String complaintTitle = complaintTitleController.text.trim();
+    String complaintDetails = complaintDetailsController.text.trim();
+    String photoUrl = photoUrlController.text.trim();
+
+    // Validate inputs
+    if (complaintTitle.isEmpty || complaintDetails.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: Colors.red,
+        content:
+            Text("Please provide both title and details for your complaint"),
+        duration: Duration(seconds: 3),
+      ));
+      return;
+    }
+
+    // Fetch customer data (assuming pro is a provider or global variable)
+    DocumentSnapshot customerDoc;
+    try {
+      customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      if (!customerDoc.exists) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text("Customer not found"),
+          duration: Duration(seconds: 3),
+        ));
+        return;
+      }
+    } catch (e) {
+      print("Error fetching customer: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: Colors.red,
+        content: Text("Failed to fetch customer data"),
+        duration: Duration(seconds: 3),
+      ));
+      return;
+    }
+
+    Map<String, dynamic> customerData =
+        customerDoc.data() as Map<String, dynamic>;
+
+    setServiceRequestLoad(true);
+    Map<String, dynamic> blobMap = {};
+    try {
+      String serviceRequestId = key; // Firestore auto-ID
+      Blob? serviceProductImage;
+      // Upload photo if it exists and URL is empty
+
+      QuerySnapshot sparePartsSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Spare Parts")
+          .get();
+
+      print("Spare parts fetched: ${sparePartsSnapshot.docs.length}");
+
+      if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
+        try {
+          // Upload to Firebase Storage
+          final storageRef = firebase_storage.FirebaseStorage.instance
+              .ref()
+              .child('service_requests/$key/image.jpg');
+
+          final uploadTask =
+              await storageRef.putFile(_serviceRequestPhotoFile!);
+          firebaseStorageImageUrl = await uploadTask.ref.getDownloadURL();
+
+          photoUrl = firebaseStorageImageUrl;
+          photoUrlController.text = firebaseStorageImageUrl;
+
+          print("Image uploaded to Firebase Storage: $firebaseStorageImageUrl");
+        } catch (e) {
+          print("Error uploading photo: $e");
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("Failed to upload photo"),
+            duration: Duration(seconds: 3),
+          ));
+          setServiceRequestLoad(false);
+          return;
+        }
+      }
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId') ?? "Unknown";
+      final userName = prefs.getString('userName') ?? "Unknown";
+      final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+      final region = prefs.getString('region') ?? "Unknown";
+      final regionId = prefs.getString('regionId') ?? "Unknown";
+      Map<String, dynamic> serviceRequestMap = {
+        "image": firebaseStorageImageUrl,
+        "SERVICE_REQUEST_ID": serviceRequestId,
+        "CUSTOMER_ID": customerId,
+        // "REQUEST_STATUS": "PENDING",
+        "DATE": DateFormat('yyyy-MM-dd').format(DateTime.now()),
+        "CREATED_DATE": Timestamp.now(),
+        "CREATED_AT": Timestamp.now(),
+        "CREATED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        "MAIN_ISSUE": complaintTitle,
+        "COMPLAINT_TITLE": complaintTitle,
+        "COMPLAINT_DETAILS": complaintDetails,
+        "COMPLAINT_BRIEF": complaintDetails,
+        "SERVICE_PHOTO": photoUrl,
+        "CUSTOMER_NAME": customerName,
+        "CUSTOMER_PHONE": customerPhone,
+        "CUSTOMER_STATUS": customerData['CUSTOMER_STATUS'] ?? '',
+        "CUSTOMER_PHONE_NUMBERS": customerData['CUSTOMER_PHONE_NUMBERS'] ?? [],
+        "CUSTOMER_CATEGORY": customerType,
+        "DELIVERY_DAY": customerData['DELIVERY_DAY'] ?? '',
+        "ROUTE": customerRoute,
+        "ROUTE_NUMBER": customerRoute,
+        "REGION_ID": customerData["REGION_ID"],
+        "REGION": customerData["REGION"],
+        "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
+        "FLOOR": customerData['FLOOR'] ?? '',
+        "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
+        "ADDED_ADMIN_TYPE": 'SALESMAN',
+        "ADDED_ADMIN_NAME": salesmanName,
+        "ADDED_ADMIN_ID": userId,
+        "OUT_SIDE_COOLER": "YES",
+        "OUT_SIDE_COOLER_STATUS": "Pending",
+      };
+
+      await db.collection("SERVICE_REQUEST").doc(key).set({
+        ...serviceRequestMap,
+        ...blobMap,
+      }, SetOptions(merge: true));
+
+      for (var doc in sparePartsSnapshot.docs) {
+        Map<String, dynamic> productData = doc.data() as Map<String, dynamic>;
+        String productId = doc.id; // Product ID as document ID
+
+        Map<String, dynamic> filteredProductData = Map.from(productData)
+          ..remove("PRODUCT_PRICE");
+
+        await db
+            .collection("SERVICE_REQUEST")
+            .doc(key)
+            .collection("SPARE_PARTS")
+            .doc(productId)
+            .set(filteredProductData);
+
+        print("Spare part added: $productId");
+      }
+
+      print("All spare parts added to sub-collection.");
+
+      await db.collection("CUSTOMERS").doc(customerId).update({
+        "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
+      });
+
+      final serviceRequest = ServiceRequestSalesMan(
+        serviceRequestId: key,
+        customerId: customerId,
+        customerCode: customerData['CUSTOMER_CODE'] ?? '',
+        requestStatus: "PENDING",
+        createdDate: Timestamp.now(),
+        pickedupDate: Timestamp.now(),
+        serviceDate: Timestamp.now(),
+        returnDate: Timestamp.now(),
+        inProgressDate: Timestamp.now(),
+        completedDate: Timestamp.now(),
+        approvalAwaitDate: Timestamp.now(),
+        postponedDate: Timestamp.now(),
+        serviceDateTime: Timestamp.now(),
+        servicePendingDate: Timestamp.now(),
+        createdDateMillis: DateTime.now().millisecondsSinceEpoch,
+        complaintTitle: complaintTitle,
+        complaintDetails: complaintDetails,
+        servicePhoto: photoUrl,
+        customerName: customerName,
+        customerPhone: customerPhone,
+        customerType: customerType,
+        buildingname: customerData['BUILDING_NAME'] ?? '',
+        buildingno: customerData['ROOM_NUMBER'] ?? '',
+        routeno: customerRoute,
+        floorno: customerData['FLOOR'] ?? '',
+        addedByName: salesmanName,
+        roomNo: customerData['ROOM_NUMBER'] ?? '',
+        whatsappnum: customerData['WHATSAPP_NUMBER'] ?? '',
+        email: customerData['EMAIL'] ?? '',
+        location: customerData['LOCATION'] ?? '',
+        street: customerData['STREET_NAME'] ?? '',
+        mainroad: customerData['MAIN_ROAD'] ?? '',
+        salesmanName: salesmanName,
+        salesexeutiveName: '', // you can fill if needed
+        region: customerData['REGION'] ?? '',
+        customerPrice: 0,
+        deliveryDay: [],
+        serialNumber: '',
+        charges: [],
+        // fiveGallonBottle: null,
+        // products: null,
+        // customerPhoneNumbers: null,
+        // serviceProductImage: serviceProductImage!.bytes,
+        serviceProductImage: photoUrl,
+        postponedReason: customerData['POSTPONED_REASON'] ?? "",
+        statusDate: Timestamp.now(),
+        trn: customerData['TRN_NUMBER'] ?? '',
+        customerMessage: '',
+        acknowledgmentStatus: 'PENDING',
+      );
+
+      print("sadkjanskdjnaklsd");
+
+      // Navigator.push(
+      //   context,
+      //   MaterialPageRoute(
+      //       builder: (context) => ServiceScreenForPhoneOrders(
+      //             addedByPhone: userPhone,
+      //             addedById: userId,
+      //             addedByName: userName,
+      //             request: serviceRequest,
+      //             region: region,
+      //             regionId: regionId,
+      //           )),
+      // );
+      // back(context);
+      back(context);
+      // Clear form fields
+
+      notifyListeners();
+      setSubmittingRequest(false);
+      isOutsideCooler = false;
+      // Navigator.pop(context);
+      // Pop dialog on success
+    } catch (e, stackTrace) {
+      print("Error submitting service request: $e");
+      print("Stack trace: $stackTrace");
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: Colors.red,
+        content: Text("Failed to submit service request: ${e.toString()}"),
+        duration: const Duration(seconds: 3),
+      ));
+    } finally {
+      complaintTitleController.clear();
+      complaintDetailsController.clear();
+      photoUrlController.clear();
+      _serviceRequestPhotoFile = null;
+      serviceRequestPhotoNetwork = "";
+      setServiceRequestLoad(false);
+      setSubmittingRequest(false);
+      isOutsideCooler = false;
       // Navigator.pop(context);
     }
   }

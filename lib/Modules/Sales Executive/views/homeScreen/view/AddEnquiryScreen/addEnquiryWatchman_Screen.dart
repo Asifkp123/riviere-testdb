@@ -155,6 +155,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                   },
                 ),
                 const PetBottleCheckbox_Widget(),
+                const OneTimeCustomerCheckbox_Widget(),
               ],
             ),
           ),
@@ -466,9 +467,9 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         left: 15.0,
                       ),
-                      child: DeliveryDaySelectionButton_Widget(
-                        provider: provider,
-                      ),
+                      child: provider.isOneTimeCustomer
+                          ? const SizedBox.shrink()
+                          : DeliveryDaySelectionButton_Widget(provider: provider)
                     ),
                   );
                 }),
@@ -1554,7 +1555,8 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                       child: SecondaryButton_Widget(
                                           text: 'Save & Request FOC',
                                       onPressed: () {
-                                           if(value3.selectedDeliveryDays.isEmpty) {
+                                           // if(value3.selectedDeliveryDays.isEmpty) {
+                                        if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
                                          showSnackbar(context, "Please select delivery days");
                                           return;
                                         }
@@ -1720,8 +1722,10 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                                             ? PrimaryButton_Widget(
                                                 text: 'Continue',
                                                 onPressed: () async {
-                                                     if(value3.selectedDeliveryDays.isEmpty) {
+                                                     // if(value3.selectedDeliveryDays.isEmpty) {
+                                                  if(!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
+
                                                     return;
                                                   }
                                                   if (value3.isPetBottleCustomer) {
