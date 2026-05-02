@@ -65,6 +65,9 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context59, int index) {
                             var item =salesmanPro.petBottlesWithTissueList[index];
+                            bool isLocked = (customerData.isPetBottleCustomer == "YES" || customerData.isPetBottleCustomer == "true") &&
+                                (customerData.products.values.any((p) => p is ProductsModel && p.productId == item.productId) ||
+                                    customerData.petBottleProducts.values.any((p) => p is ProductsModel && p.productId == item.productId));
 
                             return InkWell(
 
@@ -164,6 +167,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                               height: 40,
                                               width: 88,
                                               child: TextField(
+                                                readOnly: isLocked,
                                                 controller: controller,
                                                 inputFormatters: [
                                                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),

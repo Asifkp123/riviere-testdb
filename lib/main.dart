@@ -568,7 +568,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            // home: const SplashScreenForRiviere(),
+            home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
 
@@ -595,7 +595,7 @@ class _MyAppState extends State<MyApp> {
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
-            // home:  ResponsiveX`ListDetailApp(),
+            // home:  ResponsiveXListDetailApp(),
             // home:  const PendingTasksDashboard(),
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
@@ -603,11 +603,12 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            // home:SplashScreenForCustomerApp(),
+            home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCar  eManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
             // home:StockTransferReportPage(),
+
           );
         });
   }

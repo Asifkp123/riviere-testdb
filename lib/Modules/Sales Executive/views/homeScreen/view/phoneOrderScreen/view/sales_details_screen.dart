@@ -91,7 +91,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
       salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.products, clearFirst: true);
         salesmanPro.initializeSelectedProductsFromCustomer(widget.customerData.petBottleProducts, clearFirst: false);
       salesmanPro.salesDetailsGrandTotalSum(widget.customerData);
-
+// salesmanPro.initialFilterProductItem();
       salesExecutivePro.fetchPetBottleFocStatus(widget.customerData.customerId);
       // loadCoupons();
     });
@@ -370,8 +370,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
-    SalesManProvider salesmanPro =
-        Provider.of<SalesManProvider>(context, listen: false);
+
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -5500,7 +5499,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 ? 'Processing...'
                                 : 'Submit',
                             width: width / 2.2,
-                            onPressed: salesManProvider.isProcessing
+                            onPressed: (salesManProvider.isProcessing || salesManProvider.itemSelectedOrNot())
                                 ? null
                                 : () => salesManProvider.saleRunOnce(() async {
                                       log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
@@ -6803,7 +6802,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     final staffRouteId = prefs.getStringList('routeId');
     final route = prefs.getString('route');
     final key = DateTime.now().microsecondsSinceEpoch.toString();
-
+    showConfirmationDialog(context);
     try {
       await salesmanPro.addDailySales(
         context,
@@ -6845,7 +6844,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
         saleDateMilli: DateTime.now().millisecondsSinceEpoch,
       );
     }
-    showConfirmationDialog(context);
+    // showConfirmationDialog(context);
     salesmanPro.removeCustomerFromFilter(widget.customerData.customerId);
     final categoryProvider =
         Provider.of<SalesmenHomescreenProvider>(context, listen: false);

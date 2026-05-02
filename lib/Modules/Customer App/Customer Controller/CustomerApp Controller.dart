@@ -11,7 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:image_cropper/image_cropper.dart';
+// import 'package:image_cropper/image_cropper.dart';
 // import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -2173,9 +2173,7 @@ class CustomerProvider extends ChangeNotifier {
                     productId, Map<String, dynamic>.from(productData)),
               );
             });
-          }
-
-          // Extract COUPON_DATA
+          } // Extract COUPON_DATA
           List<CouponData> couponDataList = [];
           if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
             Map<String, dynamic> couponMap =
@@ -2203,6 +2201,10 @@ class CustomerProvider extends ChangeNotifier {
             couponData: couponDataList,
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
+            bottleDeposit: (map["FIVE_GALLON_BOTTLE"] != null && map["FIVE_GALLON_BOTTLE"] is Map)
+                ? (map["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0).toDouble()
+                : 0.0,
+            fiveGallonBottle: map["FIVE_GALLON_BOTTLE"],
           ));
         }
       }
@@ -3054,40 +3056,40 @@ class CustomerProvider extends ChangeNotifier {
       );
 
       if (pickedFile != null) {
-        await cropImage(pickedFile.path);
+        // await cropImage(pickedFile.path);
       }
     } catch (e) {
       debugPrint("Pick image error: $e");
     }
   }
 
-  Future<void> cropImage(String path) async {
-    try {
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: path,
-        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
-        uiSettings: [
-          AndroidUiSettings(
-            toolbarTitle: 'Crop Image',
-            toolbarColor: clFFFFFF,
-            toolbarWidgetColor: cl000000,
-          ),
-          // IOSUiSettings(title: 'Crop Image'),
-        ],
-      );
-
-      if (croppedFile == null) return;
-
-      final File croppedImage = File(croppedFile.path);
-      _complaintImage = croppedImage;
-
-      _compressedComplaintImage = await compressImage(croppedImage);
-
-      notifyListeners();
-    } catch (e) {
-      debugPrint("❗ Crop error: $e");
-    }
-  }
+  // Future<void> cropImage(String path) async {
+  //   try {
+  //     final croppedFile = await ImageCropper().cropImage(
+  //       sourcePath: path,
+  //       aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+  //       uiSettings: [
+  //         AndroidUiSettings(
+  //           toolbarTitle: 'Crop Image',
+  //           toolbarColor: clFFFFFF,
+  //           toolbarWidgetColor: cl000000,
+  //         ),
+  //         // IOSUiSettings(title: 'Crop Image'),
+  //       ],
+  //     );
+  //
+  //     if (croppedFile == null) return;
+  //
+  //     final File croppedImage = File(croppedFile.path);
+  //     _complaintImage = croppedImage;
+  //
+  //     _compressedComplaintImage = await compressImage(croppedImage);
+  //
+  //     notifyListeners();
+  //   } catch (e) {
+  //     debugPrint("❗ Crop error: $e");
+  //   }
+  // }
 
   Future<File> compressImage(File file) async {
     try {
@@ -3976,7 +3978,6 @@ class CustomerProvider extends ChangeNotifier {
           .collection('BILLS')
           .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
           .get();
-
 
       if (snapshot.docs.isNotEmpty) {
         phoneOrderedBill = BillModel.fromMap(snapshot.docs.first.data());
