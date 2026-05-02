@@ -174,7 +174,7 @@ class CouponTransferReportScreen extends StatelessWidget {
           optionsBuilder: (TextEditingValue textEditingValue) {
             if (provider.cashierList.isEmpty)
               return const Iterable<CashierModel>.empty();
-            return provider.cashierList.where((cashier) => cashier.staffName
+            return provider.cashierList.where((cashier) => ((cashier as CashierModel?)?.staffName ?? "")
                 .toLowerCase()
                 .contains(textEditingValue.text.toLowerCase()));
           },
