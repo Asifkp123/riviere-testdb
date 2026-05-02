@@ -1556,3 +1556,129 @@ Widget SearchBarWidgetForSubApp(BuildContext context) {
     ),
   );
 }
+
+
+class ServiceInfoCard extends StatelessWidget {
+  const ServiceInfoCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      elevation: 0,
+      color: const Color(0xFFFFFBF0), // Soft cream background
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Top Row: Service Day and Next Service Date
+            IntrinsicHeight(
+              child: Row(
+                children: [
+                  _buildInfoTile(
+                    icon: Icons.calendar_today_outlined,
+                    label: 'Service Day',
+                    value: 'Monday',
+                  ),
+                  VerticalDivider(
+                    color: Colors.grey.withOpacity(0.2),
+                    thickness: 1,
+                    indent: 5,
+                    endIndent: 5,
+                  ),
+                  _buildInfoTile(
+                    icon: Icons.calendar_month_outlined,
+                    label: 'Next Service Date',
+                    value: '12-08-2027',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 24),
+            // Bottom Row: Salesman info and Call button
+            Row(
+              children: [
+                const Icon(Icons.person_outline, size: 32, color: Colors.grey),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Salesman',
+                        style: TextStyle(color: Colors.grey, fontSize: 14),
+                      ),
+                      RichText(
+                        text: TextSpan(
+                          style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          children: [
+                            const TextSpan(text: 'Salman Ali  '),
+                            TextSpan(
+                              text: '5748956235',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black.withOpacity(0.8),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: const BoxDecoration(
+                    color: Color(0xFF32B922), // Vibrant green
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.phone_in_talk, color: Colors.white, size: 20),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoTile({
+    required IconData icon,
+    required String label,
+    required String value,
+  }) {
+    return Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 32, color: Colors.grey),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                style: const TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                  color: Colors.black,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
