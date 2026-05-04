@@ -17,6 +17,9 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/DeliveryDaySelection_Widget.dart';
+import '../../../../Widgets/showBottomSheerCustom.dart';
+import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'getOtpScreen.dart';
 import 'otpScreen.dart';
@@ -398,6 +401,16 @@ class RegistrationscreenForCA extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 16),
+                Consumer<LoginProvider>(
+                    builder: (context12, provider, child) {
+                      return DeliveryDaySelectionButton_WidgetForCustomer(provider: provider);
+                    }),
+                Consumer<LoginProvider>(
+                  builder: (context, provider, child) {
+                    return SelectedDeliveryDaysChips_WidgetForCustomer(provider: provider);
+                  },
+                ),
+                const SizedBox(height: 10),
                 // Floor & Room Number — side by side
                 Row(
                   children: [
@@ -1396,6 +1409,304 @@ class CustomDropdownFormField extends StatelessWidget {
           fontWeight: wt500,
           color: black0000,
         ),
+      ),
+    );
+  }
+}
+class DeliveryDaySelectionButton_WidgetForCustomer extends StatelessWidget {
+  final LoginProvider provider;
+
+  const DeliveryDaySelectionButton_WidgetForCustomer({Key? key, required this.provider}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              "Delivery day",
+              style: GoogleFonts.poppins(
+                textStyle: const TextStyle(
+                  color: grey5454,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+            const Text(
+              ' *',
+              style: TextStyle(
+                color: Colors.red,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        InkWell(
+          onTap: () {
+            provider.setSelectedDeliveryDays();
+            showWeekBottomSheet(context, provider.enquiryCustomerDeliveryDayCt.text);
+          },
+          child: Container(
+            height: 48,
+            width: double.infinity,
+
+
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              border: Border.all(color: Color(0xffE7E7E7), width: 1),
+              borderRadius: BorderRadius.circular(8),
+              color: whiteFFFF,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    provider.selectedDeliveryDays.isEmpty
+                        ? "Select Days"
+                        : "Selected (${provider.selectedDeliveryDays.length})",
+                    style: GoogleFonts.poppins(
+                      color: provider.selectedDeliveryDays.isEmpty ? greyB2B2 : black0000,
+                      fontSize: 13,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const Icon(Icons.calendar_month_rounded, color: grey9B9B, size: 20),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+void showWeekBottomSheet(BuildContext context, String weekController) {
+  TextEditingController searchController = TextEditingController();
+  searchController.text = weekController;
+
+  showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black54,
+    isScrollControlled: true,
+    builder: (context) {
+      return Container(
+        height: MediaQuery.of(context).size.height * 0.65,
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(24),
+          ),
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            child: Consumer<LoginProvider>(
+              builder: (context, provider, child) {
+                bool isAllSelected = provider.selectedDeliveryDays.length ==
+                    provider.deliveryDayList.length;
+
+                return Column(
+                  children: [
+                    /// Drag Indicator
+                    Container(
+                      height: 4,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+
+                    const SizedBox(height: 18),
+
+                    /// Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          "Select Delivery Day",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close),
+                        )
+                      ],
+                    ),
+
+                    const SizedBox(height: 6),
+
+                    /// Selected Count + Select All
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "${provider.selectedDeliveryDays.length} Selected",
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 13,
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            provider
+                                .toggleSelectAllDays(provider.deliveryDayList);
+                          },
+                          child: Text(
+                            isAllSelected ? "Clear All" : "Select All",
+                            style: TextStyle(
+                              color: violet3F9D,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    const Divider(height: 1),
+
+                    const SizedBox(height: 10),
+
+                    /// Scrollable List
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: provider.deliveryDayList.length,
+                        itemBuilder: (context, index) {
+                          String day = provider.deliveryDayList[index].day;
+
+                          bool isSelected =
+                          provider.selectedDeliveryDays.contains(day);
+
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(10),
+                            onTap: () {
+                              provider
+                                  .pickWeekkk(provider.deliveryDayList[index]);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 12),
+                              margin: const EdgeInsets.only(bottom: 6),
+                              decoration: BoxDecoration(
+                                color: isSelected
+                                    ? violet3F9D.withOpacity(0.08)
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      day,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 15,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w600
+                                            : FontWeight.w400,
+                                        color:
+                                        isSelected ? violet3F9D : black3333,
+                                      ),
+                                    ),
+                                  ),
+                                  Checkbox(
+                                    value: isSelected,
+                                    activeColor: violet3F9D,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(4),
+                                    ),
+                                    onChanged: (_) {
+                                      provider.pickWeekkk(
+                                          provider.deliveryDayList[index]);
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    /// Done Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: violet3F9D,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                        ),
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        child: const Text(
+                          "Done",
+                          style: TextStyle(fontSize: 16, color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+class SelectedDeliveryDaysChips_WidgetForCustomer extends StatelessWidget {
+  final LoginProvider provider;
+
+  const SelectedDeliveryDaysChips_WidgetForCustomer({Key? key, required this.provider}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    if (provider.selectedDeliveryDays.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      height: 40,
+      margin: const EdgeInsets.only(top: 10),
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: provider.selectedDeliveryDays.length,
+        itemBuilder: (context, index) {
+          String day = provider.selectedDeliveryDays[index];
+          return Container(
+            margin: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: violet3F9D.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: violet3F9D.withOpacity(0.3)),
+            ),
+            child: Center(
+              child: Text(
+                day,
+                style: GoogleFonts.poppins(
+                  fontSize: 12,
+                  color: violet3F9D,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

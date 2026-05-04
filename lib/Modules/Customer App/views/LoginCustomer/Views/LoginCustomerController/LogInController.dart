@@ -22,6 +22,7 @@ import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
+import '../../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../Customer Controller/subscriberController.dart';
 import '../../../../Models/subscribedCustomerModel.dart';
@@ -221,7 +222,72 @@ class LoginProvider extends ChangeNotifier {
     buildingLocationController.text = address;
     notifyListeners();
   }
+  TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
+  List<String> selectedDeliveryDays = [];
+  void setSelectedDeliveryDays() {
+    if (enquiryCustomerDeliveryDayCt.text.isNotEmpty) {
+      selectedDeliveryDays = enquiryCustomerDeliveryDayCt.text
+          .split(",")
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    } else {
+      selectedDeliveryDays = [];
+    }
+    notifyListeners();
+  }
+  List<DeliveryModel> deliveryDayList = [];
+  void pickWeekkk(DeliveryModel selectedDay) {
+    if (selectedDeliveryDays.contains(selectedDay.day)) {
+      selectedDeliveryDays.remove(selectedDay.day);
+    } else {
+      selectedDeliveryDays.add(selectedDay.day);
+    }
+    enquiryCustomerDeliveryDayCt.text = selectedDeliveryDays.join(", ");
+    notifyListeners();
+  }
+  void toggleSelectAllDays(List<DeliveryModel> allDays) {
+    if (selectedDeliveryDays.length == allDays.length) {
+      // If all selected → clear all
+      selectedDeliveryDays.clear();
+    } else {
+      // Otherwise select all
+      selectedDeliveryDays = allDays.map((e) => e.day).toList();
+    }
 
+    enquiryCustomerDeliveryDayCt.text = selectedDeliveryDays.join(", ");
+
+    notifyListeners();
+  }
+
+  Future<void> fetchDeliveryDays() async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection("DEFAULTS")
+          .doc("DELIVERY_DAYS")
+          .get();
+
+      if (doc.exists) {
+        deliveryDayList.clear();
+        print("Document found: ${doc.data()}");
+        final List<dynamic> fetchedDays = doc.data()?['DELIVERY_DAYS'] ?? [];
+
+        if (fetchedDays.isNotEmpty) {
+          deliveryDayList =
+              fetchedDays.map((e) => DeliveryModel(day: e.toString())).toList();
+          // print("Mapped Days: ${deliveryDayList.map((e) => e.day).toList()}");
+        } else {
+          // print("No 'DELIVERY_DAYS' array found or it's empty.");
+        }
+      } else {
+        // print("Document 'DELIVERY_DAYS' not found.");
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching DELIVERY_DAYS: $e");
+    }
+  }
   // List<LocationModel> locationList = [];
   // List<LocationModel> filteredLocationList = [];
   // bool isLocationLoading = false;
@@ -413,7 +479,7 @@ class LoginProvider extends ChangeNotifier {
         "WHATSAPP_NUMBER": whatsappNumber,
         "COUNTRY_CODE": countryCode,
         "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
-
+       "DELIVERY_DAY" :selectedDeliveryDays,
         // Location info
         "REGION": region,
         "REGION_ID": regionId,
@@ -994,6 +1060,8 @@ class LoginProvider extends ChangeNotifier {
 
           if (status == 200) {
             /// Success login
+
+
             userAuthorized(phone, context);
 
             ScaffoldMessenger.of(context).showSnackBar(
@@ -1332,6 +1400,7 @@ class LoginProvider extends ChangeNotifier {
             await custPro.fetchFiveGallon();
             custPro.fetchTotalStock();
             custPro.fetchCartProducts();
+
             custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
             if (custPro.isFromToSubscribe == true) {
               custPro.isNewUnregisteredCustomer = true;

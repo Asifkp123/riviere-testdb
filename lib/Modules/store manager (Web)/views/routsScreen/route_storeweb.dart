@@ -34,9 +34,9 @@ class _RouteStorewebState extends State<RouteStoreweb> {
   @override
   void initState() {
     super.initState();
-    if (!kIsWeb) {
-      _startDateMonitoring();
-    }
+
+    // Start monitoring date changes
+    _startDateMonitoring();
 
     final provider =
         Provider.of<StoreManagerWebProvider>(context, listen: false);
@@ -44,9 +44,8 @@ class _RouteStorewebState extends State<RouteStoreweb> {
     // This fetches the closing counts (pending/closed stats)
     // provider.fetchDailyClosingCounts(regionId: widget.regionId ?? '');
 
-    // ✅ ADD THIS — this populates storeManagerAprovePendingListRoute
-    provider.getStoreManagerApprovalPendingRoute();
-    provider.getStoreManagerApprovalPendingExecutive();
+    // ✅ Data is pre-loaded by splash screen's _loadNonCriticalDataAsync
+    // No need to fetch again here — avoids duplicate queries
   }
 
   void _startDateMonitoring() {
@@ -1106,225 +1105,237 @@ class RouteListManager extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              value3.storeManagerAprovePendingListRoute.isEmpty
-                  ? Text('No Routes')
-                  : ValueListenableBuilder<List<StockTransferClass>>(
-                      valueListenable: routeFilteredListNotifier,
-                      builder: (context, filteredList, child) {
-                        return value3.isClickedLoading
-                            ? const Center(child: CircularProgressIndicator())
-                            : Expanded(
-                                child: Column(
-                                  children: [
-                                    Expanded(
-                                      child: ListView.builder(
-                                        shrinkWrap: true,
-                                        itemCount: (filteredList.length >
-                                                (value3.routeCurrentPage + 1) *
-                                                    value3.routePaginationLimit)
-                                            ? (value3.routeCurrentPage + 1) *
-                                                value3.routePaginationLimit
-                                            : filteredList.length,
-                                        physics: const BouncingScrollPhysics(),
-                                        itemBuilder: (context, index) {
-                                          final item = filteredList[index];
-                                          final String status =
-                                              item.dailyClosingStatus ?? "";
+              value3.isLoadingRoutes
+                  ? const Center(child: CircularProgressIndicator())
+                  : value3.storeManagerAprovePendingListRoute.isEmpty
+                      ? const Text('No Routes')
+                      : ValueListenableBuilder<List<StockTransferClass>>(
+                          valueListenable: routeFilteredListNotifier,
+                          builder: (context, filteredList, child) {
+                            return value3.isClickedLoading
+                                ? const Center(
+                                    child: CircularProgressIndicator())
+                                : Expanded(
+                                    child: Column(
+                                      children: [
+                                        Expanded(
+                                          child: ListView.builder(
+                                            shrinkWrap: true,
+                                            itemCount: (filteredList.length >
+                                                    (value3.routeCurrentPage +
+                                                            1) *
+                                                        value3
+                                                            .routePaginationLimit)
+                                                ? (value3.routeCurrentPage +
+                                                        1) *
+                                                    value3.routePaginationLimit
+                                                : filteredList.length,
+                                            physics:
+                                                const BouncingScrollPhysics(),
+                                            itemBuilder: (context, index) {
+                                              final item = filteredList[index];
+                                              final String status =
+                                                  item.dailyClosingStatus ?? "";
 
-                                          return Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 10),
-                                            child: Consumer<
-                                                    DbProviderForStoreOperator>(
-                                                builder:
-                                                    (context2, value4, child) {
-                                              return InkWell(
-                                                onTap: () async {
-                                                  final provider = Provider.of<
-                                                          DashboardScreenProviderForStoreManager>(
-                                                      context,
-                                                      listen: false);
-                                                  value3
-                                                      .setSelectedRouteee(item);
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    bottom: 10),
+                                                child: Consumer<
+                                                        DbProviderForStoreOperator>(
+                                                    builder: (context2, value4,
+                                                        child) {
+                                                  return InkWell(
+                                                    onTap: () async {
+                                                      final provider = Provider
+                                                          .of<DashboardScreenProviderForStoreManager>(
+                                                              context,
+                                                              listen: false);
+                                                      value3.setSelectedRouteee(
+                                                          item);
 
-                                                  print(
-                                                      "Route selected in ListView: ${item.routeNumber}");
-                                                  print(
-                                                      "what youndo : ${item.regionId}");
+                                                      print(
+                                                          "Route selected in ListView: ${item.routeNumber}");
+                                                      print(
+                                                          "what youndo : ${item.regionId}");
 
-                                                  value3.setSelectedRoute(
-                                                    item.routeNumber ?? "",
-                                                  );
-                                                  value3.setSelectedRouteId(
-                                                      item.routeId ?? "");
+                                                      value3.setSelectedRoute(
+                                                        item.routeNumber ?? "",
+                                                      );
+                                                      value3.setSelectedRouteId(
+                                                          item.routeId ?? "");
 
-                                                  if (item.routeNumber !=
-                                                      null) {
-                                                    value3.fetchRouteStocks(
-                                                        item.routeNumber ?? "");
-                                                    value3.fetchDamageData(
-                                                        item.routeNumber ?? "");
-                                                    value4
-                                                        .getOperatorSpecialOrders(
+                                                      if (item.routeNumber !=
+                                                          null) {
+                                                        value3.fetchRouteStocks(
                                                             item.routeNumber ??
                                                                 "");
-                                                    value4
-                                                        .getExcessShortageData(
+                                                        value3.fetchDamageData(
                                                             item.routeNumber ??
                                                                 "");
-                                                  }
+                                                        value4.getOperatorSpecialOrders(
+                                                            item.routeNumber ??
+                                                                "");
+                                                        value4.getExcessShortageData(
+                                                            item.routeNumber ??
+                                                                "");
+                                                      }
 
-                                                  if (status == "YES") {
-                                                    provider
-                                                        .fetchDailyFinalClosingCountsStoreManager(
+                                                      if (status == "YES") {
+                                                        provider.fetchDailyFinalClosingCountsStoreManager(
                                                             routeNumber:
                                                                 item.routeNumber ??
                                                                     '');
-                                                    provider
-                                                        .fetchAllStockTransferData(
-                                                      routeNumber:
-                                                          item.routeNumber ??
-                                                              '',
-                                                    );
+                                                        provider
+                                                            .fetchAllStockTransferData(
+                                                          routeNumber:
+                                                              item.routeNumber ??
+                                                                  '',
+                                                        );
 
-                                                    // provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
-                                                    // provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
-                                                    value2.showDailyClosingPageSecond(
-                                                        regionId: regionId,
-                                                        route:
-                                                            item.routeNumber ??
-                                                                "");
-                                                  } else {
-                                                    value2.showRouteBottleStoreWebScreen(
-                                                        executive: false,
-                                                        routeNumber:
-                                                            item.routeNumber ??
-                                                                "",
-                                                        passRouteId:
-                                                            item.routeId ?? "",
-                                                        selectedDriverId: item
-                                                            .transferToExecutiveId);
-                                                    print(
-                                                        "Route Tapped id: ${item.routeId}");
-                                                    print(
-                                                        "Route addedBy id: ${item.addedBy}");
-                                                    print(
-                                                        "Route addedBy id: ${item.addedBy}");
-                                                    print(
-                                                        "Route transferToExecutiveId id: ${item.transferToExecutiveId}");
-                                                  }
-                                                },
-                                                child: Container(
-                                                  margin: const EdgeInsets.only(
-                                                      bottom: 5,
-                                                      left: 2,
-                                                      right: 2),
-                                                  height: 48,
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 16),
-                                                  decoration: BoxDecoration(
-                                                    color: whiteFFFF,
-                                                    boxShadow: const [
-                                                      BoxShadow(
-                                                        color:
-                                                            Color(0x0F000000),
-                                                        offset: Offset(0, 1),
-                                                        blurRadius: 16,
-                                                        spreadRadius: 0,
+                                                        // provider.fetchDailyFinalClosingCountsStoreManager(routeNumber: item.routeNumber??'');
+                                                        // provider.fetchDailyFinalProductsDetailsStoreManager(routeNumber: item.routeNumber??'');
+                                                        value2.showDailyClosingPageSecond(
+                                                            regionId: regionId,
+                                                            route:
+                                                                item.routeNumber ??
+                                                                    "");
+                                                      } else {
+                                                        value2.showRouteBottleStoreWebScreen(
+                                                            executive: false,
+                                                            routeNumber:
+                                                                item.routeNumber ??
+                                                                    "",
+                                                            passRouteId:
+                                                                item.routeId ??
+                                                                    "",
+                                                            selectedDriverId: item
+                                                                .transferToExecutiveId);
+                                                        print(
+                                                            "Route Tapped id: ${item.routeId}");
+                                                        print(
+                                                            "Route addedBy id: ${item.addedBy}");
+                                                        print(
+                                                            "Route addedBy id: ${item.addedBy}");
+                                                        print(
+                                                            "Route transferToExecutiveId id: ${item.transferToExecutiveId}");
+                                                      }
+                                                    },
+                                                    child: Container(
+                                                      margin:
+                                                          const EdgeInsets.only(
+                                                              bottom: 5,
+                                                              left: 2,
+                                                              right: 2),
+                                                      height: 48,
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          horizontal: 16),
+                                                      decoration: BoxDecoration(
+                                                        color: whiteFFFF,
+                                                        boxShadow: const [
+                                                          BoxShadow(
+                                                            color: Color(
+                                                                0x0F000000),
+                                                            offset:
+                                                                Offset(0, 1),
+                                                            blurRadius: 16,
+                                                            spreadRadius: 0,
+                                                          ),
+                                                        ],
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(12),
                                                       ),
-                                                    ],
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            12),
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      CircleAvatar(
-                                                        radius: 14,
-                                                        backgroundColor:
-                                                            const Color(
-                                                                0x26008ED0),
-                                                        child: Image.asset(
-                                                          "assets/icons/route-03New.png",
-                                                          scale: 4,
-                                                          color: black0000,
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 8),
-                                                      Text_Widget(
-                                                        text: item.routeNumber
-                                                            .toString(),
-                                                        fontSize: font14,
-                                                        fontweight:
-                                                            FontWeight.w500,
-                                                      ),
-                                                      const Spacer(),
-                                                      Text_Widget(
-                                                          text: item.dailyClosingStatus ==
-                                                                  "YES"
-                                                              ? "Closed"
-                                                              : item.dailyClosingStatus ==
-                                                                      "NO"
-                                                                  ? "Pending"
-                                                                  : item
-                                                                      .dailyClosingStatus
-                                                                      .toString(),
-                                                          fontSize: font12,
-                                                          fontweight:
-                                                              FontWeight.w600,
-                                                          color:
-                                                              item.dailyClosingStatus ==
+                                                      child: Row(
+                                                        children: [
+                                                          CircleAvatar(
+                                                            radius: 14,
+                                                            backgroundColor:
+                                                                const Color(
+                                                                    0x26008ED0),
+                                                            child: Image.asset(
+                                                              "assets/icons/route-03New.png",
+                                                              scale: 4,
+                                                              color: black0000,
+                                                            ),
+                                                          ),
+                                                          const SizedBox(
+                                                              width: 8),
+                                                          Text_Widget(
+                                                            text: item
+                                                                .routeNumber
+                                                                .toString(),
+                                                            fontSize: font14,
+                                                            fontweight:
+                                                                FontWeight.w500,
+                                                          ),
+                                                          const Spacer(),
+                                                          Text_Widget(
+                                                              text: item.dailyClosingStatus ==
+                                                                      "YES"
+                                                                  ? "Closed"
+                                                                  : item.dailyClosingStatus ==
+                                                                          "NO"
+                                                                      ? "Pending"
+                                                                      : item
+                                                                          .dailyClosingStatus
+                                                                          .toString(),
+                                                              fontSize: font12,
+                                                              fontweight:
+                                                                  FontWeight
+                                                                      .w600,
+                                                              color: item.dailyClosingStatus ==
                                                                       "YES"
                                                                   ? Colors.green
                                                                   : Colors.red),
-                                                    ],
-                                                  ),
-                                                ),
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  );
+                                                }),
                                               );
-                                            }),
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                    if (filteredList.length >
-                                        (value3.routeCurrentPage + 1) *
-                                            value3.routePaginationLimit)
-                                      Padding(
-                                        padding: const EdgeInsets.all(16.0),
-                                        child: Center(
-                                          child: value3.isLoadingMoreRoutes
-                                              ? CircularProgressIndicator()
-                                              : InkWell(
-                                                  onTap: () {
-                                                    value3.loadMoreRoutes();
-                                                  },
-                                                  child: Container(
-                                                    padding:
-                                                        EdgeInsets.symmetric(
-                                                            horizontal: 20,
-                                                            vertical: 5),
-                                                    decoration: BoxDecoration(
-                                                      color: blue3598,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12),
-                                                    ),
-                                                    child: Text_Widget(
-                                                      text: "Load More",
-                                                      color: Colors.white,
-                                                      fontSize: font13,
-                                                      fontweight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                  ),
-                                                ),
+                                            },
+                                          ),
                                         ),
-                                      ),
-                                  ],
-                                ),
-                              );
-                      }),
+                                        if (filteredList.length >
+                                            (value3.routeCurrentPage + 1) *
+                                                value3.routePaginationLimit)
+                                          Padding(
+                                            padding: const EdgeInsets.all(16.0),
+                                            child: Center(
+                                              child: value3.isLoadingMoreRoutes
+                                                  ? CircularProgressIndicator()
+                                                  : InkWell(
+                                                      onTap: () {
+                                                        value3.loadMoreRoutes();
+                                                      },
+                                                      child: Container(
+                                                        padding: EdgeInsets
+                                                            .symmetric(
+                                                                horizontal: 20,
+                                                                vertical: 5),
+                                                        decoration:
+                                                            BoxDecoration(
+                                                          color: blue3598,
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                        ),
+                                                        child: Text_Widget(
+                                                          text: "Load More",
+                                                          color: Colors.white,
+                                                          fontSize: font13,
+                                                          fontweight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                    ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                          }),
             ],
           );
         },
@@ -1742,7 +1753,7 @@ class ExecutiveListManager extends StatelessWidget {
               ),
               sizedBoxHT10,
               value3.storeManagerAprovePendingListExecutive.isEmpty
-                  ? Text("No Executive")
+                  ? const Text("No Executive")
                   : ValueListenableBuilder<List<StockTransferClass>>(
                       valueListenable: executiveFilteredListNotifier,
                       builder: (context, filteredList, child) {

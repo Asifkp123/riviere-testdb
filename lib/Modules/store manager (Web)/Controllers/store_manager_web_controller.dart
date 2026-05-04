@@ -2,16 +2,20 @@
 
 import 'dart:async';
 import 'dart:developer';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:excel/excel.dart' as excelLib;
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/services.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:printing/printing.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/modal/couponModel.dart';
+import 'package:riviere/Modules/SalesManager/modalClass/coupenModel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 import '../../../Constants/myColors.dart';
 import '../../../Models/allStoreDetailsModel.dart';
@@ -19,6 +23,7 @@ import '../../Admin(web)/models/adminModels.dart';
 import '../../Driver/Provider/Driver_provider.dart';
 import '../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../Store Operator/modals/class.dart';
+import '../modal/couponModel.dart' hide CouponModel;
 import '../modal/modalClass.dart';
 import '../modal/vendorModel.dart';
 import 'authProviderForStoreManager.dart';
@@ -1491,9 +1496,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   // end add functions...................................
 
   List<StockTransferClass> storeManagerAprovePendingListRoute = [];
-  late StreamSubscription<QuerySnapshot> stockTransferSubscription;
+  StreamSubscription<QuerySnapshot>? stockTransferSubscription;
   int _pendingCount = 0;
   int _closedCount = 0;
+  bool _isLoadingRoutes = false;
 
   Map<String, int> _routePendingCount = {};
   Map<String, int> _routeClosedCount = {};
@@ -1504,6 +1510,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// 🔹 Getters
   int get pendingCount => _pendingCount;
   int get closedCount => _closedCount;
+  bool get isLoadingRoutes => _isLoadingRoutes;
+  bool get isLoadingExecutives => _isLoadingExecutives;
 
   Map<String, int> get routePendingCount => _routePendingCount;
   Map<String, int> get routeClosedCount => _routeClosedCount;
@@ -1615,21 +1623,175 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  Future<void> getStoreManagerApprovalPendingRoute() async {
+  Future<void> getStoreManagerApprovalPendingRoute({String? regionId}) async {
     try {
       await stockTransferSubscription?.cancel();
-      String regionId = currentStaffDetails?.staffRegionId ?? '';
+      final String effectiveRegionId =
+          regionId ?? currentStaffDetails?.staffRegionId ?? '';
+
+      print(
+          "🚀 getStoreManagerApprovalPendingRoute started with regionId: $effectiveRegionId");
+
+      if (effectiveRegionId.isEmpty) {
+        print("❌ Error: Region ID is empty");
+        return;
+      }
+
+      // Set loading state
+      _isLoadingRoutes = true;
+      notifyListeners();
+
+      // Fetch initial data
+      try {
+        print("🔍 Starting Firestore query for ROUTES collection...");
+        print(
+            "🔍 Query: collection('ROUTES').where('REGION_ID', isEqualTo: '$effectiveRegionId')");
+
+        QuerySnapshot initialSnapshot = await db
+            .collection('ROUTES')
+            .where('REGION_ID', isEqualTo: effectiveRegionId)
+            // .timeout(const Duration(seconds: 10))
+            .get();
+
+        print(
+            "📊 Initial routes snapshot fetched: ${initialSnapshot.docs.length} documents");
+
+        print(
+            "🔍 Debug: Processing ${initialSnapshot.docs.length} route documents...");
+
+        storeManagerAprovePendingListRoute = initialSnapshot.docs.map((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+
+          // Debug log all available fields
+          print("🔍 Route document ${doc.id} fields: ${data.keys.toList()}");
+          print("🔍 ROUTE_NO: ${data['ROUTE_NO']}");
+          print("🔍 REGION_ID: ${data['REGION_ID']}");
+          print("🔍 DAILY_CLOSING: ${data['DAILY_CLOSING']}");
+
+          return StockTransferClass(
+            id: doc.id,
+            routeId: data['ROUTE_ID'] ?? doc.id,
+            routeNumber: data['ROUTE_NO']?.toString() ?? "",
+            dailyClosingStatus: data['DAILY_CLOSING'] ?? "",
+            regionName: data['REGION_NAME'] ?? "",
+            regionId: data['REGION_ID'] ?? "",
+            transferType: "",
+            transferId: "",
+            transferToExecutiveId: "",
+            fiveGallonBottle: 0,
+            emptyFiveGallonBottle: 0,
+            otherProducts: {},
+            addedBy: data['ADDED_BY'] ?? "",
+            addedByType: "",
+            addedDate: (data['ADDED_DATE'] is Timestamp)
+                ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+                : data['ADDED_DATE']?.toString() ?? "",
+            transferTo: "",
+            transferStatus: data['DAILY_CLOSING'] ?? "",
+            approvedDate: "",
+            approvedBy: "",
+            approvedUserType: "",
+          );
+        }).toList();
+
+        print(
+            "✅ Initial routes data processed: ${storeManagerAprovePendingListRoute.length} routes");
+
+        // Set loading state to false
+        _isLoadingRoutes = false;
+        notifyListeners();
+      } on TimeoutException {
+        print(
+            "❌ Timeout: Firestore query took too long. Trying alternative approach...");
+        // Try without timeout and check if collection exists
+        try {
+          QuerySnapshot testSnapshot =
+              await db.collection('ROUTES').limit(1).get();
+          print(
+              "🔍 ROUTES collection exists and has ${testSnapshot.docs.length} documents");
+
+          if (testSnapshot.docs.isEmpty) {
+            print("❌ ROUTES collection is empty");
+            return;
+          }
+
+          // Try the original query without timeout
+          QuerySnapshot retrySnapshot = await db
+              .collection('ROUTES')
+              .where('REGION_ID', isEqualTo: effectiveRegionId)
+              .get();
+
+          print(
+              "📊 Retry snapshot fetched: ${retrySnapshot.docs.length} documents");
+
+          storeManagerAprovePendingListRoute = retrySnapshot.docs.map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return StockTransferClass(
+              id: doc.id,
+              routeId: data['ROUTE_ID'] ?? doc.id,
+              routeNumber: data['ROUTE_NO']?.toString() ?? "",
+              dailyClosingStatus: data['DAILY_CLOSING'] ?? "",
+              regionName: data['REGION_NAME'] ?? "",
+              regionId: data['REGION_ID'] ?? "",
+              transferType: "",
+              transferId: "",
+              transferToExecutiveId: "",
+              fiveGallonBottle: 0,
+              emptyFiveGallonBottle: 0,
+              otherProducts: {},
+              addedBy: data['ADDED_BY'] ?? "",
+              addedByType: "",
+              addedDate: (data['ADDED_DATE'] is Timestamp)
+                  ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+                  : data['ADDED_DATE']?.toString() ?? "",
+              transferTo: "",
+              transferStatus: data['DAILY_CLOSING'] ?? "",
+              approvedDate: "",
+              approvedBy: "",
+              approvedUserType: "",
+            );
+          }).toList();
+
+          print(
+              "✅ Retry processed: ${storeManagerAprovePendingListRoute.length} routes");
+
+          // Set loading state to false
+          _isLoadingRoutes = false;
+          notifyListeners();
+        } catch (retryError) {
+          print("❌ Retry also failed: $retryError");
+          _isLoadingRoutes = false;
+          notifyListeners();
+        }
+      } catch (e) {
+        print("❌ Error fetching initial routes data: $e");
+        print("❌ Error type: ${e.runtimeType}");
+
+        // Set loading state to false on error
+        _isLoadingRoutes = false;
+        notifyListeners();
+      }
+
+      // Then set up real-time listener for updates
       stockTransferSubscription = db
           .collection('ROUTES')
-          .where('REGION_ID', isEqualTo: regionId)
-          .orderBy('ADDED_DATE', descending: true)
+          .where('REGION_ID', isEqualTo: effectiveRegionId)
           .snapshots()
           .listen((QuerySnapshot snapshot) {
-        log("Routes Listen Function Started.............................");
+        log("🔄 Routes real-time listener triggered: ${snapshot.docs.length} documents");
         try {
+          print(
+              "🔍 Debug: Real-time processing ${snapshot.docs.length} route documents...");
+
           storeManagerAprovePendingListRoute = snapshot.docs.map((doc) {
-            log("Document Ids: ${doc.id}");
             final data = doc.data() as Map<String, dynamic>;
+
+            // Debug log all available fields
+            print(
+                "🔍 Real-time Route document ${doc.id} fields: ${data.keys.toList()}");
+            print("🔍 Real-time ROUTE_NO: ${data['ROUTE_NO']}");
+            print("🔍 Real-time REGION_ID: ${data['REGION_ID']}");
+            print("🔍 Real-time DAILY_CLOSING: ${data['DAILY_CLOSING']}");
 
             return StockTransferClass(
               id: doc.id,
@@ -1657,28 +1819,35 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
           }).toList();
 
-          log("Listen Function Completed Successfully");
+          log("✅ Real-time routes data updated: ${storeManagerAprovePendingListRoute.length} routes");
           notifyListeners();
         } catch (e) {
-          print("Error processing routes: $e");
+          print("❌ Error processing real-time routes: $e");
         }
       });
     } catch (e) {
-      print("Error fetching routes: $e");
+      print("❌ Error in getStoreManagerApprovalPendingRoute: $e");
     }
   }
 
   List<StockTransferClass> storeManagerAprovePendingListExecutive = [];
-  late StreamSubscription<QuerySnapshot> stockTransferSubscriptionExe;
+  StreamSubscription<QuerySnapshot>? stockTransferSubscriptionExe;
+  bool _isLoadingExecutives = false;
 
-  Future<void> getStoreManagerApprovalPendingExecutive() async {
+  Future<void> getStoreManagerApprovalPendingExecutive(
+      {String? regionId}) async {
     try {
       await stockTransferSubscriptionExe?.cancel();
-      String regionId = currentStaffDetails?.staffRegionId ?? '';
+      final effectiveRegionId =
+          regionId ?? currentStaffDetails?.staffRegionId ?? '';
+
+      // Set loading state
+      _isLoadingExecutives = true;
+      notifyListeners();
 
       stockTransferSubscriptionExe = FirebaseFirestore.instance
           .collection('STAFF_DETAILS')
-          .where('STAFF_REGION_ID', isEqualTo: regionId)
+          .where('STAFF_REGION_ID', isEqualTo: effectiveRegionId)
           .where('STAFF_JOB_ROLE', isEqualTo: "Sales Executive")
           .orderBy('ADDED_TIME', descending: true)
           .where('STATUS', isEqualTo: "ACTIVE")
@@ -1713,6 +1882,12 @@ class StoreManagerWebProvider with ChangeNotifier {
             );
           }).toList();
 
+          // Set loading state to false after first data load
+          if (_isLoadingExecutives) {
+            _isLoadingExecutives = false;
+            notifyListeners();
+          }
+
           notifyListeners();
         } catch (e) {
           print("Error processing executives: $e");
@@ -1720,6 +1895,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       });
     } catch (e) {
       print("Error fetching executives: $e");
+      _isLoadingExecutives = false;
+      notifyListeners();
     }
   }
 
@@ -4591,7 +4768,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -4744,14 +4922,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           if (!selectedSalesExecutiveIds.contains(addedById)) continue;
         }
 
-        final routeNumber = data['ROUTE_NUMBER']?.toString(); // root-level field
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        final routeNumber =
+            data['ROUTE_NUMBER']?.toString(); // root-level field
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -4761,7 +4941,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               final productName = productEntry['NAME']?.toString() ?? '';
               final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty && productNames.contains(productName)) {
+              if (productName.isNotEmpty &&
+                  productNames.contains(productName)) {
                 final key = 'return_$productName';
                 routeDataMap[routeNumber]![key] =
                     (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
@@ -5016,7 +5197,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -5161,12 +5343,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -5176,7 +5360,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               final productName = productEntry['NAME']?.toString() ?? '';
               final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty && productNames.contains(productName)) {
+              if (productName.isNotEmpty &&
+                  productNames.contains(productName)) {
                 final key = 'return_$productName';
                 routeDataMap[routeNumber]![key] =
                     (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
@@ -6652,12 +6837,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -6667,10 +6854,12 @@ class StoreManagerWebProvider with ChangeNotifier {
               final productName = productEntry['NAME']?.toString() ?? '';
               final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty && productNames.contains(productName)) {
+              if (productName.isNotEmpty &&
+                  productNames.contains(productName)) {
                 final key = 'return_$productName';
                 newRouteDataMap[routeNumber]![key] =
-                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) +
+                        quantity;
               }
             }
           }
@@ -8506,7 +8695,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         prefs.setString('staffRegionId', staffDetails.staffRegionId),
       ]);
 
-      getWarehousePending();
+      // Load warehouse data asynchronously to prevent blocking
+      Future.microtask(() => getWarehousePending());
 
       authProvider.notifyListeners();
       notifyListeners();
@@ -8522,8 +8712,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   // lode previus current user.......
   Future<void> loadSavedStaffDetails() async {
-    if (_isStaffLoaded) {
-      print("⚡ loadSavedStaffDetails() — already loaded, skipping.");
+    if (_isStaffLoaded || currentStaffDetails != null) {
+      print('⚡ loadSavedStaffDetails() — already loaded or loading, skipping.');
       return;
     }
     _isStaffLoaded = true;
@@ -8669,33 +8859,22 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       currentStaffDetails = staffDetails;
 
-      print("Step 7: Starting Future.wait for multiple operations...");
+      print("Step 7: Saving essential data to SharedPreferences...");
 
-      await Future.wait([
-        fetchSalesExecutives(),
-        getStoreManagerApprovalPendingRoute(),
-        getStoreManagerApprovalPendingExecutive(),
-        getWarehousePending(),
-        // Safe prefs saving
-        Future(() async {
-          await prefs.setString(
-              'staffPhoneNumber', staffDetails.staffPhoneNumber);
-          await prefs.setString('staffRegionId', staffDetails.staffRegionId);
-          await prefs.setString(
-              'staffRegionName', staffDetails.staffRegion ?? '');
-          await prefs.setString('staffName', staffDetails.staffName ?? '');
-          await prefs.setString('staffImage', staffDetails.staffImage ?? '');
-          await prefs.setString('staffId', staffDetails.staffId);
+      // Only save essential data during login - load other data asynchronously
+      await prefs.setString('staffPhoneNumber', staffDetails.staffPhoneNumber);
+      await prefs.setString('staffRegionId', staffDetails.staffRegionId);
+      await prefs.setString('staffRegionName', staffDetails.staffRegion ?? '');
+      await prefs.setString('staffName', staffDetails.staffName ?? '');
+      await prefs.setString('staffImage', staffDetails.staffImage ?? '');
+      await prefs.setString('staffId', staffDetails.staffId);
+      await prefs.setStringList('staffRoute', staffDetails.staffRoute);
+      await prefs.setStringList('staffRouteId', staffDetails.staffRouteId);
 
-          // Safe list saving
-          await prefs.setStringList('staffRoute', staffDetails.staffRoute);
-          await prefs.setStringList('staffRouteId', staffDetails.staffRouteId);
+      print("Step 8: SharedPreferences updated successfully");
 
-          print("SharedPreferences updated successfully");
-        }),
-      ]);
-
-      print("Step 8: All Future.wait operations completed successfully");
+      // Load non-critical data asynchronously after login to prevent blocking
+      _loadNonCriticalDataAsync();
 
       print("Step 9: Calling notifyListeners()...");
       notifyListeners();
@@ -8707,6 +8886,32 @@ class StoreManagerWebProvider with ChangeNotifier {
       // Optionally send to Crashlytics here
     }
   }
+
+  // Load non-critical data asynchronously to prevent login blocking
+  void _loadNonCriticalDataAsync() {
+    print("🔄 Starting async loading of non-critical data...");
+
+    // Use Future.microtask to run after current event loop
+    Future.microtask(() async {
+      try {
+        print(
+            "📊 Loading sales executives, routes, executives, warehouse & vendors in parallel...");
+        await Future.wait([
+          fetchSalesExecutives(),
+          getStoreManagerApprovalPendingRoute(),
+          getStoreManagerApprovalPendingExecutive(),
+          getWarehousePending(),
+          fetchVendors(),
+        ]);
+
+        print("✅ All non-critical data loaded successfully");
+        notifyListeners();
+      } catch (e) {
+        print("❌ Error loading non-critical data: $e");
+      }
+    });
+  }
+
 // all inventory reports ...........
 
   List<List<String>> inventoryInRows = [];
@@ -10270,7 +10475,6 @@ class StoreManagerWebProvider with ChangeNotifier {
                   "couponId": coupon.couponId,
                   "couponName": coupon.name,
                   "quantity": quantityToAdd,
-                  "serialNumber": coupon.serialNumber,
                 });
                 print("Added coupon: ${coupon.name} - $quantityToAdd");
               }
@@ -17154,19 +17358,27 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<String> vendorsNameList = [];
 
   Future<void> fetchVendors() async {
+    print('🏪 [fetchVendors] STARTED');
     isVendorsListLoader = true;
+    notifyListeners();
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffID = prefs.getString('staffId');
+      print('🏪 [fetchVendors] staffID from prefs: $staffID');
       if (staffID == null) {
         debugPrint("No staff ID found in SharedPreferences");
         isVendorsListLoader = false;
+        notifyListeners();
         return;
       }
+      print(
+          '🏪 [fetchVendors] Querying VENDORS collection with ADDED_BY_ID=$staffID');
       var querySnapshot = await db
           .collection("VENDORS")
           .where("ADDED_BY_ID", isEqualTo: staffID)
           .get();
+      print(
+          '🏪 [fetchVendors] Query returned ${querySnapshot.docs.length} documents');
 
       vendorModelList = querySnapshot.docs.map((doc) {
         return VendorModel.fromMap(doc.data());
@@ -17176,12 +17388,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           .map((vendor) => vendor.vendorName ?? '')
           .where((name) => name.isNotEmpty)
           .toList();
+      print('🏪 [fetchVendors] Parsed ${vendorModelList.length} vendors');
     } catch (e) {
       isVendorsListLoader = false;
+      notifyListeners();
       debugPrint("Failed to fetch vendors: $e");
+      print('🏪 [fetchVendors] ERROR: $e');
     }
     isVendorsListLoader = false;
     notifyListeners();
+    print('🏪 [fetchVendors] ENDED');
   }
 
   void fetchToEditVendor(VendorModel model) {
@@ -17498,7 +17714,7 @@ class StoreManagerWebProvider with ChangeNotifier {
               "couponId": coupon.couponId,
               "couponName": coupon.name,
               "quantity": quantityToTransfer,
-              "serialNumber": coupon.serialNumber,
+              // "serialNumber": coupon.serialNumber,
             });
           }
         }

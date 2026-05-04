@@ -17,6 +17,7 @@ import '../../../Constants/my_functions.dart';
 import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Service Technician/Model/OutsideCoolerModel.dart';
 import '../views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
@@ -4152,6 +4153,120 @@ class Servicerequestcontrollers extends ChangeNotifier {
   // final TextEditingController serviceAmountController = TextEditingController();
   final TextEditingController serviceDescriptionController =
       TextEditingController();
+
+
+  /// new outside cooler request..................
+
+  List<OutsideCoolerRequestModel> pendingList = [];
+  List<OutsideCoolerRequestModel> approvedList = [];
+  List<OutsideCoolerRequestModel> rejectedList = [];
+
+  bool isLoadingPending = false;
+  bool isLoadingApproved = false;
+  bool isLoadingRejected = false;
+
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  Future<void> fetchPending() async {
+    isLoadingPending = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    final regionId = prefs.getString('regionId') ?? '';
+    print("fetching pending requests");
+    print(regionId);
+    final snapshot = await _firestore
+        .collection('SERVICE_REQUEST')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Pending')
+        .get();
+
+    pendingList = snapshot.docs
+        .map((doc) =>
+        OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))
+        .toList();
+
+    isLoadingPending = false;
+    notifyListeners();
+  }
+
+  Future<void> fetchApproved() async {
+    isLoadingApproved = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    final regionId = prefs.getString('regionId') ?? '';
+
+    final snapshot = await _firestore
+        .collection('SERVICE_REQUEST')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Approved')
+        .get();
+
+    approvedList = snapshot.docs
+        .map((doc) =>
+        OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))
+        .toList();
+
+    isLoadingApproved = false;
+    notifyListeners();
+  }
+
+
+  Future<void> fetchRejected() async {
+    isLoadingRejected = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    final regionId = prefs.getString('regionId') ?? '';
+
+    final snapshot = await _firestore
+        .collection('SERVICE_REQUEST')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Rejected')
+        .get();
+
+    rejectedList = snapshot.docs
+        .map((doc) =>
+        OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))
+        .toList();
+
+    isLoadingRejected = false;
+    notifyListeners();
+  }
+
+
+  Future<void> approveRequest(String serviceRequestId) async {
+    print("Approving request: $serviceRequestId");
+    await _firestore
+        .collection('SERVICE_REQUEST')
+        .doc(serviceRequestId)
+        .set({
+      'OUT_SIDE_COOLER_STATUS': 'Approved',
+      'REQUEST_STATUS': 'PENDING',
+    }, SetOptions(merge: true));
+
+    pendingList.removeWhere(
+            (item) => item.serviceRequestId == serviceRequestId);
+    notifyListeners();
+  }
+
+
+  Future<void> rejectRequest(String serviceRequestId) async {
+    await _firestore
+        .collection('SERVICE_REQUEST')
+        .doc(serviceRequestId)
+        .set({
+      'OUT_SIDE_COOLER_STATUS': 'Rejected',
+    }, SetOptions(merge: true));
+
+    pendingList.removeWhere(
+            (item) => item.serviceRequestId == serviceRequestId);
+    notifyListeners();
+  }
+
+
+
 }
 
 // bool _isSparePartsRequested = false;

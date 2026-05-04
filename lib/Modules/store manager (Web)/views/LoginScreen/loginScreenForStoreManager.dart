@@ -264,7 +264,7 @@ class _LoginFormState extends State<_LoginForm> {
         width: double.infinity,
         height: 50,
         child: ElevatedButton(
-          onPressed: () async {
+          onPressed: (authProvider.isLoading || authProvider.routeListLoader) ? null : () async {
             if (authProvider.isOtpSent) {
               await authProvider.login(context);
 
@@ -274,10 +274,7 @@ class _LoginFormState extends State<_LoginForm> {
                 authProvider.setRouteListLoader(true);
 
                 await value.loadSavedStaffDetails();
-                // await value.fetchSalesExecutives();
-                // await value.getStoreManagerApprovalPendingExecutive();
                 authProvider.setRouteListLoader(false);
-                // await value.getRoutesNames();
               } else {
                 authProvider.setRouteListLoader(false);
               }
@@ -290,8 +287,28 @@ class _LoginFormState extends State<_LoginForm> {
             shape:
                 RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
-          child: Text(authProvider.isOtpSent ? "Log In" : "Send OTP",
-              style: const TextStyle(fontSize: 18, color: Colors.white)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (authProvider.isLoading || authProvider.routeListLoader)
+                const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                ),
+              if (authProvider.isLoading || authProvider.routeListLoader)
+                const SizedBox(width: 8),
+              Text(
+                (authProvider.isLoading || authProvider.routeListLoader) 
+                    ? "Loading..." 
+                    : (authProvider.isOtpSent ? "Log In" : "Send OTP"),
+                style: const TextStyle(fontSize: 18, color: Colors.white),
+              ),
+            ],
+          ),
         ),
       );
     });

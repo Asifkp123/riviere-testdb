@@ -18,6 +18,7 @@ import '../../../SalesManager/views/navigationScreen/salesmanager_navigation_scr
 import '../../../Salesman/controllers/ServiceRequestControllers.dart';
 import '../../../Salesman/models/serviceRequestSalesman.dart';
 import 'NotificationScreen.dart';
+import 'OutsideCoolerRequestPage.dart';
 import 'barcodeScanning.dart';
 
 class ServiceTechnicianHomeScreen extends StatelessWidget {
@@ -90,7 +91,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     width: width / 2.15,
                     child: Text_Widget(
                       text: userName,
-                      fontSize: 14,
+                      fontSize: 13,
                       fontweight: FontWeight.w600,
                       color: blue2C3F,
                       textOverflow: TextOverflow.ellipsis,
@@ -110,6 +111,25 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
             ],
           ),
           actions: [
+            Consumer<Servicerequestcontrollers>(
+              builder: (context78, provider, child) {
+                return  IconButton(
+                  onPressed: () {
+                  callNext(OutsideCoolerRequestPage(), context);
+                  },
+                  icon: Badge.count(
+                    backgroundColor: Colors.red,
+                    isLabelVisible: false,
+                    count:0,
+                    child: const Icon(
+                      Icons.task_outlined,
+                      color: blue3F9D, // Ensure blue3F9D is defined in your project
+                    ),
+                  ),
+
+                );
+              },
+            ),
             Consumer<Servicerequestcontrollers>(
                 builder: (context5, servTechPro, child) {
               return IconButton(
@@ -167,7 +187,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       ),
               ),
             ),
-            sizedBoxWT15,
+
           ],
         ),
         body: Padding(
