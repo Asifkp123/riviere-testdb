@@ -601,6 +601,18 @@ class LoginProvider extends ChangeNotifier {
 
   Future<void> editCustomer(BuildContext context) async {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
+    String oldPhone = custPro.customer.phone;
+    String newPhone = mobileNumberController.text.trim();
+
+    if (oldPhone != newPhone) {
+      await getOtpApiForEditProfile(newPhone, custPro.customer.customerId, custPro.customer.name, context);
+    } else {
+      await updateCustomerData(context);
+    }
+  }
+
+  Future<void> updateCustomerData(BuildContext context) async {
+    final custPro = Provider.of<CustomerProvider>(context, listen: false);
     final subScriberPro =
         Provider.of<SubscriberProvider>(context, listen: false);
 
@@ -781,6 +793,10 @@ class LoginProvider extends ChangeNotifier {
     currentOtp = "";
     showLoading = true;
     otpController.clear();
+    
+    if (!isResend) {
+      Provider.of<CustomerProvider>(context, listen: false).otpControllerCA.clear();
+    }
 
     notifyListeners();
 
@@ -946,6 +962,149 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> getOtpApiForEditProfile(String phone, String loginUserId, String loginUserName, BuildContext context, {bool isResend = false}) async {
+    if (isResend) {
+      _isResending = true;
+      notifyListeners();
+    }
+
+    randomOtp = "";
+    currentOtp = "";
+    showLoading = true;
+    otpController.clear();
+    
+    if (!isResend) {
+      Provider.of<CustomerProvider>(context, listen: false).otpControllerCA.clear();
+    }
+    notifyListeners();
+
+    loginPhone = phone;
+
+    try {
+      if (isFixedNumber(phone)) {
+        randomOtp = getFixedOtp(phone);
+        currentOtp = randomOtp;
+
+        showLoading = false;
+        otpLoader = false;
+        _isResending = false;
+
+        resetCountdown();
+        startCountdown();
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: MaterialColors.Colors.green,
+            content: Text("OTP sent successfully"),
+          ),
+        );
+
+        if (!isResend) {
+          callNext(
+            OtpScreenCA(
+              phoneNumber: phone,
+              from: 'editProfile',
+              customerId: loginUserId,
+              customerName: loginUserName,
+              otp: currentOtp,
+            ),
+            context,
+          );
+        }
+
+        return true;
+      }
+
+      Random random = Random();
+      int otpNumber = 100000 + random.nextInt(900000);
+
+      randomOtp = otpNumber.toString();
+      currentOtp = randomOtp; 
+
+      final Dio dio = Dio();
+      String countryCode = whatsAppCountryCode; // from state
+
+      final response = await dio.post(
+        "https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp",
+        data: {
+          "mobileNumber": "$countryCode$phone",
+          "projectName": "riviere",
+          "otp": randomOtp,
+        },
+        options: Options(headers: {
+          "Content-Type": "application/json",
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        hashedOtp = response.data["hashedOtp"] ?? "";
+
+        await db.collection("OTP_COUNT").doc("OTP_COUNT").set(
+          {"OTP_COUNT": FieldValue.increment(1)},
+          SetOptions(merge: true),
+        );
+
+        showLoading = false;
+        otpLoader = false;
+        _isResending = false;
+
+        resetCountdown();
+        startCountdown();
+
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          backgroundColor: MaterialColors.Colors.green,
+          content: Text("OTP sent to phone successfully"),
+        ));
+
+        if (!isResend) {
+          callNext(
+            OtpScreenCA(
+              phoneNumber: phone,
+              from: 'editProfile',
+              customerId: loginUserId,
+              customerName: loginUserName,
+              otp: currentOtp,
+            ),
+            context,
+          );
+        }
+
+        return true;
+      }
+
+      showLoading = false;
+      otpLoader = false;
+      _isResending = false;
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Failed to send OTP. Please try again."),
+      ));
+
+      return false;
+    } catch (e) {
+      print("Error sending OTP: $e");
+
+      showLoading = false;
+      otpLoader = false;
+      _isResending = false;
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: MaterialColors.Colors.red,
+          content: Text("Failed to send OTP: $e"),
+        ),
+      );
+
+      return false;
+    }
+  }
+
   int _countdown = 60;
   Timer? _timer;
 
@@ -1033,7 +1192,7 @@ class LoginProvider extends ChangeNotifier {
   }
 
   Future<void> verifyApi(
-      String pin, BuildContext context, String userId, String userName) async {
+      String pin, BuildContext context, String userId, String userName, {String from = ''}) async {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
 
     otpLoader = true;
@@ -1045,6 +1204,7 @@ class LoginProvider extends ChangeNotifier {
           loginPhone,
           pin,
           context,
+          from: from,
         );
       } else {
         final dio = Dio();
@@ -1060,17 +1220,19 @@ class LoginProvider extends ChangeNotifier {
 
           if (status == 200) {
             /// Success login
+            if (from == 'editProfile') {
+              await updateCustomerData(context);
+            } else {
+              userAuthorized(phone, context);
 
-
-            userAuthorized(phone, context);
-
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                backgroundColor: MaterialColors.Colors.green,
-                content: Text("Login Success"),
-                duration: Duration(milliseconds: 3000),
-              ),
-            );
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  backgroundColor: MaterialColors.Colors.green,
+                  content: Text("Login Success"),
+                  duration: Duration(milliseconds: 3000),
+                ),
+              );
+            }
           } else {
             otpLoader = false;
             notifyListeners();
@@ -1092,15 +1254,19 @@ class LoginProvider extends ChangeNotifier {
         if (pin == randomOtp) {
           print("Expected OTP: $randomOtp");
 
-          userAuthorized(phone, context);
+          if (from == 'editProfile') {
+            await updateCustomerData(context);
+          } else {
+            userAuthorized(phone, context);
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              backgroundColor: MaterialColors.Colors.green,
-              content: Text("Login Success"),
-              duration: Duration(milliseconds: 3000),
-            ),
-          );
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: MaterialColors.Colors.green,
+                content: Text("Login Success"),
+                duration: Duration(milliseconds: 3000),
+              ),
+            );
+          }
         } else {
           otpLoader = false;
           notifyListeners();
@@ -1150,7 +1316,7 @@ class LoginProvider extends ChangeNotifier {
   }
 
   bool verifyFixedOtp(String mobileNumber, String enteredOtp) {
-    final correctOtp = fixedOtpMap?[mobileNumber];
+    final correctOtp = fixedOtpMap?[mobileNumber]?.toString();
     return correctOtp == enteredOtp;
   }
 
@@ -1172,8 +1338,9 @@ class LoginProvider extends ChangeNotifier {
   Future<void> checkValueForKey(
     String targetKey,
     String pin,
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    String from = '',
+  }) async {
     otpLoader = true;
     notifyListeners();
 
@@ -1200,14 +1367,18 @@ class LoginProvider extends ChangeNotifier {
         // otpLoader = false;
         notifyListeners();
 
-        await userAuthorized(targetKey, context);
+        if (from == 'editProfile') {
+          await updateCustomerData(context);
+        } else {
+          await userAuthorized(targetKey, context);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Colors.green,
-            content: Text("Login Success"),
-          ),
-        );
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.green,
+              content: Text("Login Success"),
+            ),
+          );
+        }
       } else {
         otpLoader = false;
         notifyListeners();
