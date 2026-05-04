@@ -1330,6 +1330,7 @@ class BestOfferScreenForPetBottles extends StatelessWidget {
                   onTap: () {
                     back(context);
                   },
+
                   child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
               elevation: 0,
             ),

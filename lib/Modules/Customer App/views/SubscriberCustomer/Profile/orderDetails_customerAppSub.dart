@@ -154,7 +154,8 @@ class orderDetails_customerAppSub extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: PaymentDetailsCardWidget(orderedProducts: orderedProducts,
           billedProducts: billedProducts,
-          totalPrice: orderedProducts.fold(0.0, (sum, item) => sum + item.totalPrice,), orderStatus: orderStatus, billId: billId, customerData: customerData
+          totalPrice: orderedProducts.fold(0.0, (sum, item) => sum + item.totalPrice,),
+          orderStatus: orderStatus, billId: billId, customerData: customerData
         ,),
       ),
     );

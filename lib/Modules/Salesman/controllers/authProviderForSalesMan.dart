@@ -477,6 +477,8 @@ class AuthProviderForSalesMan with ChangeNotifier {
     // salesExecutiveProvider.fetchDeliveryDays();
 
     salesExecutiveProvider.fetchWaterPriceByRegion();
+    await salesExecutiveProvider.fetchCouponRegionWise(staffRegion);
+
     // salesExecutiveProvider.fetchNotificationForSalesMan(staffRegionId, staffRoute);
     salesExecutiveProvider.fetchFiveGallonBottlePrice(staffRegion);
     await salesExecutiveProvider.fetchPetBottlesAndAccessories(staffRegion);
