@@ -5267,8 +5267,8 @@ class SalesManProvider extends ChangeNotifier {
     int index = petBottlesWithTissueList
         .indexWhere((element) => element.productId == productId);
     petBottlesWithTissueList[index].isSelected = true;
-    petBottlesWithTissueList[index].salesCount = 1;
-    petBottlesWithTissueList[index].productSaleQuantity.text = '1';
+    petBottlesWithTissueList[index].salesCount = 0;
+    petBottlesWithTissueList[index].productSaleQuantity.text = '0';
     petBottlesWithTissueList[index].plans = 'One Time';
     notifyListeners();
   }
@@ -5329,7 +5329,7 @@ class SalesManProvider extends ChangeNotifier {
             log("value: is ProductsModel and productId matched: ${cp.price}");
             log("value: is ProductsModel and productId matched: ${cp.originalPrice}");
             p.isSelected = true;
-            p.salesCount = cp.quantity;
+            p.salesCount = 0;
             p.focCount = cp.focCount;
             p.focController.text = cp.focCount.toString();
             // Robust price fetching:
@@ -5488,16 +5488,18 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   List<ProductModel> getSelectedProductsItems() {
-    return petBottlesWithTissueList;
-        // .where((e) =>
-        //     e.salesCount != 0 ||
-        //     e.focCount != 0 ||
-        //     e.removalDebounce?.isActive == true)
-        // .toList();
+    return petBottlesWithTissueList
+        .where((e) =>
+            e.isSelected ||
+            e.salesCount != 0 ||
+            e.focCount != 0 ||
+            e.removalDebounce?.isActive == true)
+        .toList();
   }
   void initialFilterProductItem() {
     final filteredList = petBottlesWithTissueList
         .where((e) =>
+    e.isSelected ||
     e.salesCount != 0 ||
         e.focCount != 0 ||
         e.removalDebounce?.isActive == true)
@@ -6735,7 +6737,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   bool itemSelectedOrNot() {
-    final bool hasPetBottle = petBottlesWithTissueList.any((e) => e.isSelected);
+    final bool hasPetBottle = petBottlesWithTissueList
+        .any((e) => e.isSelected && (e.salesCount > 0 || e.focCount > 0));
     final bool hasCoupon = couponsDataList.any((e) => e.isSelected);
     final bool hasExtraAgreement = getSelectedExtraAgreementItems().isNotEmpty;
     final bool hasFiveGallon =
