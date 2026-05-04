@@ -564,7 +564,7 @@ class _MyAppState extends State<MyApp> {
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
-            // home:SplashScreenForSalesManager(),
+            // home:SplashScreenForSalesManager(),F
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
