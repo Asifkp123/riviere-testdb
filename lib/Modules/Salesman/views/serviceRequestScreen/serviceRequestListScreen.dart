@@ -82,7 +82,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     Consumer<Servicerequestcontrollers>(
                       builder: (context, controller, _) {
                         return ReusableTabBar(
-                          categories: const ["Pending", "Completed"],
+                          categories: const ["Pending", "Rescheduled", "Completed"],
                           selectedCategory: controller.selectedCategory,
                           onCategorySelected: (selectedCategory) async {
                             try {
@@ -105,6 +105,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   addedRoute,
                                   regionId,
                                 );
+                                await salesManProvider.fetchAssignedPendingTasks(
+                                  regionId,
+                                  addedRoute,
+                                  fromWhere,
+                                  addedById,
+                                  status: "Pending",
+                                );
 
                                 if (fromWhere == "SE") {
                                   print("reevvvvvvvvvvvvvvvvvvvvvvvvvvvv");
@@ -115,6 +122,15 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     'PENDING',
                                   );
                                 }
+                              } else if (selectedCategory == "Rescheduled") {
+                                serviceController.clearPendingServiceRequests();
+                                await salesManProvider.fetchAssignedPendingTasks(
+                                  regionId,
+                                  addedRoute,
+                                  fromWhere,
+                                  addedById,
+                                  status: "Rescheduled",
+                                );
                               } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
 
@@ -179,6 +195,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
         Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
     switch (category) {
       case "Pending":
+      case "Rescheduled":
         return Consumer<Servicerequestcontrollers>(
             builder: (context34, servicePro, child) {
           // if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
@@ -297,18 +314,19 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                 );
               }),
               sizedBoxHT10,
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Pendingservicerequestlist(
-                  addedByName: addedbyName,
-                  addedByPhone: addedbyPhone,
-                  addedById: addedById,
-                  addedRoute: addedRoute,
-                  region: region,
-                  regionId: regionId,
-                  routeId: routeId,
+              if (category == "Pending")
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Pendingservicerequestlist(
+                    addedByName: addedbyName,
+                    addedByPhone: addedbyPhone,
+                    addedById: addedById,
+                    addedRoute: addedRoute,
+                    region: region,
+                    regionId: regionId,
+                    routeId: routeId,
+                  ),
                 ),
-              ),
               sizedBoxHT10,
               Consumer<SalesManProvider>(builder: (
                 context3,
@@ -1272,6 +1290,26 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               ),
                                             ),
                                           ],
+                                        ),
+                                      ),
+                                    if (servicePro.selectedCategory == "Pending")
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                        child: SizedBox(
+                                          width: double.infinity,
+                                          child: ElevatedButton(
+                                            onPressed: () {
+                                              showRescheduleDialog(context, myTicketModelSm.docId, sPro);
+                                            },
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.blue,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                            child: const Text("Reschedule Task",
+                                                style: TextStyle(color: Colors.white)),
+                                          ),
                                         ),
                                       ),
                                     if (myTicketModelSm.acknowledgmentStatus ==
@@ -2452,6 +2490,48 @@ class TicketCard extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (ticket.calledStatus == "Rescheduled" && ticket.rescheduledDate != null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade50,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.orange.shade200),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.event_repeat, color: Colors.orange, size: 16),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      "Rescheduled: ${DateFormat('dd-MM-yyyy').format(ticket.rescheduledDate!)}",
+                                      style: TextStyle(
+                                        color: Colors.orange.shade900,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (ticket.rescheduledRemark != null && ticket.rescheduledRemark!.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4, left: 22),
+                                    child: Text(
+                                      "Remark: ${ticket.rescheduledRemark}",
+                                      style: TextStyle(
+                                        color: Colors.orange.shade800,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
                       const SizedBox(
                         height: 13,
                       ),
@@ -3154,6 +3234,191 @@ void showOtherCallCompletedDialog(BuildContext context, String taskId) {
             );
           }),
         ],
+      );
+    },
+  );
+}
+
+void showRescheduleDialog(BuildContext context, String taskId, SalesManProvider sPro) {
+  DateTime selectedDate = DateTime.now();
+  final TextEditingController remarkController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Dialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Reschedule Task",
+                    style: GoogleFonts.poppins(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF101828),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Select a new date and provide any additional context for the rescheduling.",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: const Color(0xFF667085),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    "New Date",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF344054),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: () async {
+                      final DateTime? picked = await showDatePicker(
+                        context: context,
+                        initialDate: selectedDate,
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          selectedDate = picked;
+                        });
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF4FF),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFD0D5DD)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today_outlined, color: Color(0xFF0061A4), size: 20),
+                          const SizedBox(width: 12),
+                          Text(
+                            "Select Date: ${DateFormat('dd-MM-yyyy').format(selectedDate)}",
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: const Color(0xFF101828),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    "Remark",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF344054),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: remarkController,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      hintText: "Add a reason for rescheduling...",
+                      hintStyle: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: const Color(0xFF98A2B3),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          "Cancel",
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF475467),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      SizedBox(
+                        width: 160,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            if (remarkController.text.isNotEmpty) {
+                              final messenger = ScaffoldMessenger.of(context);
+                              final navigator = Navigator.of(context);
+
+                              try {
+                                await sPro.rescheduleTicketTask(
+                                    taskId, selectedDate, remarkController.text);
+                                navigator.pop();
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        "Task rescheduled to ${DateFormat('dd-MM-yyyy').format(selectedDate)} successfully"),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                              } catch (e) {
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text("Failed to reschedule: $e"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("Please enter a remark")),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0061A4),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            elevation: 0,
+                          ),
+                          child: Text(
+                            "Reschedule",
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       );
     },
   );
