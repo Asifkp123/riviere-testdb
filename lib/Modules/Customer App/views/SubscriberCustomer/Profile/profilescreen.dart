@@ -253,7 +253,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         ?20:0,
                                   ),
                                   Align(
-                                    alignment: AlignmentGeometry.center,
+                                    // alignment: AlignmentGeometry.center,
                                     child: InkWell(
 
 
