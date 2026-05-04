@@ -3543,7 +3543,7 @@ class CustomerProvider extends ChangeNotifier {
         ),
         (route) => false,
       );
-    } else if (fromWhere != 'cart') {
+    } else if (fromWhere != 'cart' && fromWhere != 'specific') {
       back(context);
     }
     if (fromWhere == 'cart') {

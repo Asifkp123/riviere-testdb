@@ -258,7 +258,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                 if (registerType == "TRUE") {
                                                   custPro.addEnquiry(
                                                     context,
-                                                    fromWhere: 'products',
+                                                    fromWhere: 'specific',
                                                     productName:
                                                         accessory.productName,
                                                     offerPrice: double.parse(
@@ -281,7 +281,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                     productCategory: accessory.productCategory,
                                                     offerPrice: accessory.offerPrice,
                                                     productName: accessory.productName,
-                                                    fromWhere: 'products',
+                                                    fromWhere: 'specific',
                                                     productImage: accessory.productImage,
                                                   );
                                                 }
@@ -301,14 +301,20 @@ Widget AccessoriesListWidget(BuildContext context) {
                                                     BorderRadius.circular(28),
                                               ),
                                             ),
-                                            child: Text(
-                                              "Buy Now",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: width / 30.45,
-                                                fontWeight: wt600,
-                                                color: blue3F9D,
-                                              ),
-                                            ),
+                                            child: custPro.isCouponLoading(accessory.productId)
+                                                ? const SizedBox(
+                                                    height: 20,
+                                                    width: 20,
+                                                    child: CircularProgressIndicator(
+                                                        strokeWidth: 2, color: blue3F9D))
+                                                : Text(
+                                                    "Buy Now",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: width / 30.45,
+                                                      fontWeight: wt600,
+                                                      color: blue3F9D,
+                                                    ),
+                                                  ),
                                           ),
                                         );
                                       }),

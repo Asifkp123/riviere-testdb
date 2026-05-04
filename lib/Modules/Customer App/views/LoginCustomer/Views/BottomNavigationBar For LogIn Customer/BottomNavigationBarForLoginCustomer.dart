@@ -48,7 +48,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
               onTap: (index) =>
                   customerValue.updateLoginCustomerAppBottomBarIndex(index),
               type: BottomNavigationBarType.fixed,
-              selectedItemColor: Color(0xff2C3F9D).withOpacity(1),
+              selectedItemColor: blue2C3F,
               unselectedItemColor: black0000,
               selectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
@@ -56,7 +56,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                 fontWeight: wt600,
               ),
               unselectedLabelStyle: GoogleFonts.workSans(
-                color: blue2C3F,
+                color: black0000,
                 fontSize: width / 34.25,
                 fontWeight: wt600,
               ),
@@ -76,14 +76,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.loginCustomerAppCurrentIndex == 0
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/HomeIconn.png',
                         height: 22,
                         width: 22,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),
@@ -97,7 +97,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.loginCustomerAppCurrentIndex == 1
-                          ? Colors.blue.withOpacity(0.1)
+                          ? blue2C3F.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -105,14 +105,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.loginCustomerAppCurrentIndex == 1
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/icons/Subscri For Bottom.png',
                         height: 22,
                         width: 22,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),
@@ -126,7 +126,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.loginCustomerAppCurrentIndex == 2
-                          ? Colors.blue.withOpacity(0.1)
+                          ? blue2C3F.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -134,14 +134,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.loginCustomerAppCurrentIndex == 2
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/icons/Coupon For Bottom.png',
                         height: 22,
                         width: 22,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),
@@ -155,7 +155,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.loginCustomerAppCurrentIndex == 3
-                          ? Colors.blue.withOpacity(0.1)
+                          ? blue2C3F.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -163,14 +163,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.loginCustomerAppCurrentIndex == 3
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/images/cart For Bottom.png',
                         height: 26,
                         width: 25,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),
@@ -192,14 +192,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.loginCustomerAppCurrentIndex == 4
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/images/Profile For Bottom.png',
                         height: 24,
                         width: 24,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),

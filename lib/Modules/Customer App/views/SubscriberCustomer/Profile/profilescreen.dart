@@ -61,7 +61,6 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
   ];
 
-
   final List<String> head = [
     'My Orders',
     'Consumption History',
