@@ -990,15 +990,7 @@ class _HomeScreenForStoreManagerWebState
     final index = sidebarProvider.selectedIndex;
     print('🏠 [_buildContent] START — index: $index | time: ${DateTime.now()}');
 
-    // Auto-fetch vendors when Vendors tab is selected
-    if (index == 5) {
-      print('🏪 [HomeScreen] Vendors tab selected — triggering fetchVendors()');
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final storeManagerProvider =
-            Provider.of<StoreManagerWebProvider>(context, listen: false);
-        storeManagerProvider.fetchVendors();
-      });
-    }
+    // Vendors data is pre-loaded by splash screen _loadNonCriticalDataAsync
 
     Widget result;
 

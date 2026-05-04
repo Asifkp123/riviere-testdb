@@ -262,7 +262,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                           if (registerType == "TRUE") {
                                             custPro.addEnquiry(
                                               context,
-                                              fromWhere: 'products',
+                                              fromWhere: 'specific',
                                               productName: petBottle.productName,
                                               offerPrice: double.parse(
                                                   petBottle.offerPrice.toString()),
@@ -280,7 +280,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                               productCategory: petBottle.productCategory,
                                               offerPrice: petBottle.offerPrice,
                                               productName: petBottle.productName,
-                                              fromWhere: 'products',
+                                              fromWhere: 'specific',
                                               productImage: petBottle.productImage,
                                             );
                                           }
@@ -297,14 +297,20 @@ Widget SmallBottleViewWidget(BuildContext context) {
                                           borderRadius: BorderRadius.circular(28),
                                         ),
                                       ),
-                                      child: Text(
-                                        "Buy Now",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: width / 30.45,
-                                          fontWeight: wt600,
-                                          color: blue3F9D,
-                                        ),
-                                      ),
+                                        child: custPro.isCouponLoading(petBottle.productId)
+                                            ? const SizedBox(
+                                                height: 20,
+                                                width: 20,
+                                                child: CircularProgressIndicator(
+                                                    strokeWidth: 2, color: blue3F9D))
+                                            : Text(
+                                                "Buy Now",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: width / 30.45,
+                                                  fontWeight: wt600,
+                                                  color: blue3F9D,
+                                                ),
+                                              ),
                                     ),
                                   );
                                 }
