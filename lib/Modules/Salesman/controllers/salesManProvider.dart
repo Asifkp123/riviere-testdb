@@ -880,103 +880,141 @@ class SalesManProvider extends ChangeNotifier {
         if (remarks != null) "REJECTION_REMARK": remarks,
       });
 
-      print("✅ CUSTOMER_CARE_LOGS updated - docId: $docId, status: $status");
       final query = await db
           .collection("CUSTOMER_LOGS")
           .where("DOC_ID", isEqualTo: docId)
           .get();
-      print(
-          "🔍 CUSTOMER_LOGS query - found ${query.docs.length} docs for DOC_ID: $docId");
       for (var doc in query.docs) {
         await doc.reference.update({
           "ACKNOWLEDGMENT_STATUS": status,
           if (remarks != null) "REJECTION_REMARK": remarks,
         });
-
-        print("✅ CUSTOMER_LOGS updated - doc.id: ${doc.id}");
       }
+      updateLocalTaskStatus(docId, status, remarks: remarks);
+      notifyListeners();
+    } catch (e) {
+      print("Error updating status: $e");
+    }
+  }
+
+  Future<void> rescheduleTicketTask(
+      String docId, DateTime newDate, String remark) async {
+    try {
+      final Map<String, dynamic> data = {
+        "CALLED_STATUS": "Rescheduled",
+        "CALL_TYPE_STATUS": "RESCHEDULED",
+        "ORDER_STATUS": "Rescheduled",
+        // "PHONE_ORDER_STATUS": "Rescheduled",
+        "STATUS": "Rescheduled",
+        "RESCHEDULED_DATE": Timestamp.fromDate(newDate),
+        "RESCHEDULED_REMARK": remark,
+        "PHONE_ORDER_RESCHEDULED_DATE": DateFormat('dd-MM-yyyy').format(newDate),
+        "DELIVERY_DATE": DateFormat('dd-MM-yyyy').format(newDate),
+        "UPDATED_AT": FieldValue.serverTimestamp(),
+      };
+
+      // Update CUSTOMER_CARE_LOGS
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(data, SetOptions(merge: true));
+      print("Updated CUSTOMER_CARE_LOGS for $docId");
+
+      // Update CUSTOMER_LOGS
+      await db.collection("CUSTOMER_LOGS").doc(docId).set(data, SetOptions(merge: true));
+      print("Updated CUSTOMER_LOGS for $docId");
+
+      // Update PHONE_ORDERS (in case it's linked)
+      await db.collection("PHONE_ORDERS").doc(docId).set(data, SetOptions(merge: true));
+      print("Updated PHONE_ORDERS for $docId");
+
+      // Update CUSTOMER_COMPLAINTS if it exists
+      await db.collection("CUSTOMER_COMPLAINTS").doc(docId).set(data, SetOptions(merge: true));
+      await db.collection("CUSTOMER_COMPLAINTS").doc("Complaint$docId").set(data, SetOptions(merge: true));
+      print("Updated CUSTOMER_COMPLAINTS for $docId and Complaint$docId");
 
       // Update local list
       int index = ticketPendingTasks.indexWhere((task) => task.docId == docId);
-      print("🔍 Local list - index found: $index for docId: $docId");
       if (index != -1) {
-        final existing = ticketPendingTasks[index];
-        // Create a new instance with updated status
-        ticketPendingTasks[index] = TicketModelSm(
-          docId: existing.docId,
-          assignedRoute: existing.assignedRoute,
-          buildingName: existing.buildingName,
-          calledStatus: existing.calledStatus,
-          callType: existing.callType,
-          callTypeStatus: existing.callTypeStatus,
-          createdAt: existing.createdAt,
-          customerCategory: existing.customerCategory,
-          customerId: existing.customerId,
-          customerName: existing.customerName,
-          customerPhone: existing.customerPhone,
-          mainIssue: existing.mainIssue,
-          region: existing.region,
-          regionId: existing.regionId,
-          roomNumber: existing.roomNumber,
-          floor: existing.floor,
-          routeNumber: existing.routeNumber,
-          subIssue: existing.subIssue,
-          subDetailsIssue: existing.subDetailsIssue,
-          dsrBottles: existing.dsrBottles,
-          customerPrice: existing.customerPrice,
-          buildingNumber: existing.buildingNumber,
-          complaintBrief: existing.complaintBrief,
-          enquiryId: existing.enquiryId,
-          customerMessage: existing.customerMessage,
-          addedBy: existing.addedBy,
-          addedById: existing.addedById,
-          bottleCount: existing.bottleCount,
-          bottleType: existing.bottleType,
-          complaintDetails: existing.complaintDetails,
-          complaintId: existing.complaintId,
-          filledFiveGallonBottleId: existing.filledFiveGallonBottleId,
-          latitude: existing.latitude,
-          longitude: existing.longitude,
-          customerStatus: existing.customerStatus,
-          customerWhatsapp: existing.customerWhatsapp,
-          emailId: existing.emailId,
-          buildingLocation: existing.buildingLocation,
-          location: existing.location,
-          mainRoad: existing.mainRoad,
-          streetName: existing.streetName,
-          remarks: existing.remarks,
-          addedDate: existing.addedDate,
-          agreementId: existing.agreementId,
-          focCancelled: existing.focCancelled,
-          selectedChannel: existing.selectedChannel,
-          shiftedBuildingName: existing.shiftedBuildingName,
-          shiftedFloor: existing.shiftedFloor,
-          shiftedRegion: existing.shiftedRegion,
-          shiftedRegionId: existing.shiftedRegionId,
-          shiftedRoomNumber: existing.shiftedRoomNumber,
-          shiftedRoute: existing.shiftedRoute,
-          shiftedRouteId: existing.shiftedRouteId,
-          shiftedBuildingNumber: existing.shiftedBuildingNumber,
-          shiftedLandMark: existing.shiftedLandMark,
-          shiftedStreetName: existing.shiftedStreetName,
-          shiftedStreetLat: existing.shiftedStreetLat,
-          shiftedStreetLong: existing.shiftedStreetLong,
-          shiftedLocation: existing.shiftedLocation,
-          shiftedMainRoad: existing.shiftedMainRoad,
-          shiftedBuildingId: existing.shiftedBuildingId,
-          assignedRegion: existing.assignedRegion,
-          assignedRegionId: existing.assignedRegionId,
-          orderedProducts: existing.orderedProducts,
-          fromCustomer: existing.fromCustomer,
-          acknowledgmentStatus: status,
-          rejectionRemark: remarks ?? existing.rejectionRemark,
-        );
-        print("✅ Local list updated at index: $index");
+        ticketPendingTasks.removeAt(index);
+        notifyListeners();
       }
-
-      notifyListeners();
     } catch (e) {
-      print("Error updating acknowledgment status: $e");
+      print("Error rescheduling task: $e");
+      rethrow;
+    }
+  }
+
+  void updateLocalTaskStatus(String docId, String status, {String? remarks}) {
+    int index = ticketPendingTasks.indexWhere((task) => task.docId == docId);
+    if (index != -1) {
+      final existing = ticketPendingTasks[index];
+      ticketPendingTasks[index] = TicketModelSm(
+        docId: existing.docId,
+        assignedRoute: existing.assignedRoute,
+        buildingName: existing.buildingName,
+        calledStatus: existing.calledStatus,
+        callType: existing.callType,
+        callTypeStatus: existing.callTypeStatus,
+        createdAt: existing.createdAt,
+        customerCategory: existing.customerCategory,
+        customerId: existing.customerId,
+        customerName: existing.customerName,
+        customerPhone: existing.customerPhone,
+        mainIssue: existing.mainIssue,
+        region: existing.region,
+        regionId: existing.regionId,
+        roomNumber: existing.roomNumber,
+        floor: existing.floor,
+        routeNumber: existing.routeNumber,
+        subIssue: existing.subIssue,
+        subDetailsIssue: existing.subDetailsIssue,
+        dsrBottles: existing.dsrBottles,
+        customerPrice: existing.customerPrice,
+        buildingNumber: existing.buildingNumber,
+        complaintBrief: existing.complaintBrief,
+        enquiryId: existing.enquiryId,
+        customerMessage: existing.customerMessage,
+        addedBy: existing.addedBy,
+        addedById: existing.addedById,
+        bottleCount: existing.bottleCount,
+        bottleType: existing.bottleType,
+        complaintDetails: existing.complaintDetails,
+        complaintId: existing.complaintId,
+        filledFiveGallonBottleId: existing.filledFiveGallonBottleId,
+        latitude: existing.latitude,
+        longitude: existing.longitude,
+        customerStatus: existing.customerStatus,
+        customerWhatsapp: existing.customerWhatsapp,
+        emailId: existing.emailId,
+        buildingLocation: existing.buildingLocation,
+        location: existing.location,
+        mainRoad: existing.mainRoad,
+        streetName: existing.streetName,
+        remarks: existing.remarks,
+        addedDate: existing.addedDate,
+        agreementId: existing.agreementId,
+        focCancelled: existing.focCancelled,
+        selectedChannel: existing.selectedChannel,
+        shiftedBuildingName: existing.shiftedBuildingName,
+        shiftedFloor: existing.shiftedFloor,
+        shiftedRegion: existing.shiftedRegion,
+        shiftedRegionId: existing.shiftedRegionId,
+        shiftedRoomNumber: existing.shiftedRoomNumber,
+        shiftedRoute: existing.shiftedRoute,
+        shiftedRouteId: existing.shiftedRouteId,
+        shiftedBuildingNumber: existing.shiftedBuildingNumber,
+        shiftedLandMark: existing.shiftedLandMark,
+        shiftedStreetName: existing.shiftedStreetName,
+        shiftedStreetLat: existing.shiftedStreetLat,
+        shiftedStreetLong: existing.shiftedStreetLong,
+        shiftedLocation: existing.shiftedLocation,
+        shiftedMainRoad: existing.shiftedMainRoad,
+        shiftedBuildingId: existing.shiftedBuildingId,
+        assignedRegion: existing.assignedRegion,
+        assignedRegionId: existing.assignedRegionId,
+        orderedProducts: existing.orderedProducts,
+        fromCustomer: existing.fromCustomer,
+        acknowledgmentStatus: status,
+        rejectionRemark: remarks ?? existing.rejectionRemark,
+      );
     }
   }
 
@@ -15065,8 +15103,9 @@ class SalesManProvider extends ChangeNotifier {
     String regionId,
     String routeNumber,
     String fromWhere,
-    String userId,
-  ) async {
+    String userId, {
+    String status = "Pending",
+  }) async {
     print(regionId);
     print(userId);
     print("userId1111");
@@ -15092,7 +15131,7 @@ class SalesManProvider extends ChangeNotifier {
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .where("CALLED_STATUS", isEqualTo: status)
           .get();
 
       final query2 = db
@@ -15109,7 +15148,7 @@ class SalesManProvider extends ChangeNotifier {
             "Quality"
           ])
           .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .where("CALLED_STATUS", isEqualTo: status)
           .get();
 
       snapshots = await Future.wait([query1, query2]);
@@ -15132,7 +15171,7 @@ class SalesManProvider extends ChangeNotifier {
           ])
           .where("REGION_ID", isEqualTo: regionId)
           .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
-          .where("CALLED_STATUS", isEqualTo: "Pending")
+          .where("CALLED_STATUS", isEqualTo: status)
           .get();
 
       snapshots.add(snapshot);

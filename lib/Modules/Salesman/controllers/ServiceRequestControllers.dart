@@ -2853,6 +2853,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
       notifyListeners();
     }
   }
+  void clearPendingServiceRequests() {
+    _pendingserviceRequests = [];
+    _pendingServiceRequestsCount = 0;
+    notifyListeners();
+  }
+
 
   Future<void> fetchServicedRequests(
       String servicetechroute, String regionId) async {
