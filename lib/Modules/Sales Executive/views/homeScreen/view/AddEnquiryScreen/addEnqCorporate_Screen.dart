@@ -2275,14 +2275,9 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                                             }
                                             if (formKey.currentState!
                                                 .validate()) {
-                                              if (value3
-                                                      .enquiryCustomerBuildingNameCt
-                                                      .text
-                                                      .isEmpty &&
-                                                  value3
-                                                      .enquiryCustomerBuildingNumberCt
-                                                      .text
-                                                      .isEmpty) {
+                                              if (!value3.isOneTimeCustomer &&
+                                                  value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                                                  value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
                                                 showSnackbar(context,
                                                     "Please enter Building Name or Number");
                                                 return;
