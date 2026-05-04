@@ -150,7 +150,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           //     builder: (context12,provider,child) {
           //     return TextFormField_Widget(
           //       controller: provider.enquiryCustomerPhoneCt,
-          //       showMandatoryIcon: true,
+          //       showMandatoryIcon: !provider.isOneTimeCustomer,
           //       title: "Shop Mobile Number",
           //       keyboardType: TextInputType.phone,
           //       inputFormatters: [
@@ -211,7 +211,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   // Expanded(
                   //   child: TextFormField_Widget(
                   //     controller: provider.customerPhoneControllers[0],
-                  //     showMandatoryIcon: true,
+                  //     showMandatoryIcon: !provider.isOneTimeCustomer,
                   //     title: "Primary Mobile Number",
                   //     keyboardType: TextInputType.phone,
                   //     inputFormatters: [
@@ -249,9 +249,17 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           provider.updateWhatsAppNumber(value);
                         }
                       },
+                      // validator: (value) {
+                      //   if (value == null || value.isEmpty) {
+                      //     return "Please enter  Primary Mobile Number";
+                      //   }
+                      //   return null;
+                      // },
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return "Please enter  Primary Mobile Number";
+                        if (!provider.isOneTimeCustomer) {
+                          if (value == null || value.isEmpty) {
+                            return "Please enter Primary Mobile Number";
+                          }
                         }
                         return null;
                       },
@@ -285,7 +293,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       //   child: TextFormField_Widget(
                       //     controller:
                       //         provider.customerPhoneControllers[realIndex],
-                      //     showMandatoryIcon: true,
+                      //     showMandatoryIcon: !provider.isOneTimeCustomer,
                       //     title: "Alternate Mobile Number($realIndex)",
                       //     keyboardType: TextInputType.phone,
                       //     inputFormatters: [
@@ -315,13 +323,21 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           provider.validateRoomAndPhones(
                               changedPhoneIndex: realIndex);
                         },
+                        // validator: (value) {
+                        //   if (value == null || value.isEmpty) {
+                        //     return 'Please enter your phone number';
+                        //   }
+                        //   // else if (value.length != 10) {
+                        //   //   return 'Phone number must be 10 digits long';
+                        //   // }
+                        //   return null;
+                        // },
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your phone number';
+                          if (!provider.isOneTimeCustomer) {
+                            if (value == null || value.isEmpty) {
+                              return 'Please enter your phone number';
+                            }
                           }
-                          // else if (value.length != 10) {
-                          //   return 'Phone number must be 10 digits long';
-                          // }
                           return null;
                         },
                       ),
@@ -350,7 +366,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           //         TextFormField_Widget(
           //           controller: provider.enquiryCustomerWhatsappCt,
           //           title: "WhatsApp Number",
-          //           showMandatoryIcon: true,
+          //           showMandatoryIcon: !provider.isOneTimeCustomer,
           //           keyboardType: TextInputType.phone,
           //           enabled: !provider
           //               .isSameAsMobile, // Disable when checkbox is checked
@@ -384,7 +400,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   TextFormField_Widget(
                     controller: provider.enquiryCustomerWhatsappCt,
                     title: "WhatsApp Number",
-                    showMandatoryIcon: true,
+                    showMandatoryIcon: !provider.isOneTimeCustomer,
                     enabled: !provider.isSameAsMobile,
                     keyboardType: TextInputType.phone,
                     inputFormatters: [
@@ -393,11 +409,19 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     onChanged: (value) async {
                       provider.validateRoomAndPhones(changedPhoneIndex: 999);
                     },
+                    // validator: (value) {
+                    //   if (value == null || value.isEmpty) {
+                    //     return 'Please enter your WhatsApp number';
+                    //   }
+                    //
+                    //   return null;
+                    // },
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your WhatsApp number';
+                      if (!provider.isOneTimeCustomer) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your WhatsApp number';
+                        }
                       }
-
                       return null;
                     },
                   ),
@@ -430,11 +454,19 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context124, provider, child) {
             return TextFormField_Widget(
               controller: provider.enquiryCustomerAuthorityNameCt,
-              showMandatoryIcon: true,
+              showMandatoryIcon: !provider.isOneTimeCustomer,
               title: "Authority Name",
+              // validator: (value) {
+              //   if (value == null || value.isEmpty) {
+              //     return 'Please enter authority name';
+              //   }
+              //   return null;
+              // },
               validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter authority name';
+                if (!provider.isOneTimeCustomer) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter authority name';
+                  }
                 }
                 return null;
               },
@@ -447,7 +479,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context52, provider, child) {
             return TextFormField_Widget(
               controller: provider.enquiryCustomerDesignationCt,
-              showMandatoryIcon: true,
+              showMandatoryIcon: !provider.isOneTimeCustomer,
               title: "Designation",
               validator: (value) {
                 if (value == null || value.isEmpty) {
@@ -464,7 +496,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               builder: (context12, provider, child) {
             return TextFormField_Widget(
               controller: provider.enquiryCustomerStaffPhoneCt,
-              showMandatoryIcon: true,
+              showMandatoryIcon: !provider.isOneTimeCustomer,
               title: "Mobile Number",
               keyboardType: TextInputType.phone,
               inputFormatters: [
@@ -474,13 +506,21 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               onChanged: (value) async {
                 provider.validateRoomAndPhones(changedPhoneIndex: 3);
               },
+              // validator: (value) {
+              //   if (value == null || value.isEmpty) {
+              //     return 'Please enter your phone number';
+              //   }
+              //   // else if (value.length != 10) {
+              //   //   return 'Phone number must be 10 digits long';
+              //   // }
+              //   return null;
+              // },
               validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your phone number';
+                if (!provider.isOneTimeCustomer) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter your phone number';
+                  }
                 }
-                // else if (value.length != 10) {
-                //   return 'Phone number must be 10 digits long';
-                // }
                 return null;
               },
             );
@@ -503,12 +543,20 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               },
               readOnly: true,
               controller: provider.enquiryCustomerLocationCt,
-              showMandatoryIcon: true,
+              showMandatoryIcon: !provider.isOneTimeCustomer,
               title: "Location",
               keyboardType: TextInputType.emailAddress,
+              // validator: (value) {
+              //   if (value == null || value.isEmpty) {
+              //     return 'Please select your location';
+              //   }
+              //   return null;
+              // },
               validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please select your location';
+                if (!provider.isOneTimeCustomer) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select your location';
+                  }
                 }
                 return null;
               },
@@ -599,7 +647,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   child: TextFormField2_Widget(
                     controller: value3.enquiryCustomerFloorCt,
                     textCapitalization: TextCapitalization.characters,
-                    showMandatoryIcon: true,
+                    showMandatoryIcon: !value3.isOneTimeCustomer,
                     inputFormatters: [
                       LengthLimitingTextInputFormatter(5),
                     ],
@@ -607,9 +655,17 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                     onChanged: (value) async {
                       value3.enquiryCustomerRoomNumberCt.clear();
                     },
+                    // validator: (value) {
+                    //   if (value == null || value.isEmpty) {
+                    //     return 'Please enter your Floor';
+                    //   }
+                    //   return null;
+                    // },
                     validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Floor';
+                      if (!value3.isOneTimeCustomer) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Floor';
+                        }
                       }
                       return null;
                     },
@@ -651,29 +707,34 @@ class AddEnquiryShop_Screen extends StatelessWidget {
           const SizedBox(
             height: 10,
           ),
-          Padding(
-            padding: const EdgeInsets.only(left: 16.0),
-            child: Row(
-              children: [
-                Text(
-                  "Building Location",
-                  style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                          color: grey5454,
-                          fontSize: font13,
-                          fontWeight: wt400)),
+          Consumer<SalesExecutiveProvider>(builder: (context15, value3, child) {
+              return Padding(
+                padding: const EdgeInsets.only(left: 16.0),
+                child: Row(
+                  children: [
+                    Text(
+                      "Building Location",
+                      style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                              color: grey5454,
+                              fontSize: font13,
+                              fontWeight: wt400)),
+                    ),
+                    sizedBoxWT3,
+                    value3.isOneTimeCustomer
+                        ? const SizedBox.shrink()
+                        : Text(
+                      ' *',
+                      style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                              color: red04700,
+                              fontSize: font13,
+                              fontWeight: wt400)),
+                    )
+                  ],
                 ),
-                sizedBoxWT3,
-                Text(
-                  ' *',
-                  style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                          color: red04700,
-                          fontSize: font13,
-                          fontWeight: wt400)),
-                )
-              ],
-            ),
+              );
+            }
           ),
           const SizedBox(
             height: 2,
@@ -693,9 +754,17 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                   },
                 ), context);
               },
+              // validator: (value) {
+              //   if (value == null || value.isEmpty) {
+              //     return 'Please select Building Location';
+              //   }
+              //   return null;
+              // },
               validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please select Building Location';
+                if (!provider.isOneTimeCustomer) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please select Building Location';
+                  }
                 }
                 return null;
               },
@@ -859,7 +928,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       //               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                       //               keyboardType: TextInputType.number,
                       //               controller:value4. enquiryCustomerRequiredBottleCt,
-                      //               showMandatoryIcon: true,
+                      //               showMandatoryIcon: !provider.isOneTimeCustomer,
                       //               title: "Required Bottles",
                       //               onChanged: (String value){
                       //                 value4.fetchBottlePriceCalculation(value);
@@ -929,19 +998,18 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   keyboardType: TextInputType.number,
                                   controller:
                                       value4.enquiryCustomerRequiredBottleCt,
-                                  showMandatoryIcon: !value4.isPetBottleCustomer,
+                                  showMandatoryIcon: !value4.isPetBottleCustomer && !value4.isOneTimeCustomer,
                                   title: "Required Bottles",
                                   onChanged: (String value) {
                                     value4.fetchBottlePriceCalculation(value);
                                   },
                                   validator: (value) {
-                                                                        if (!value4.isPetBottleCustomer) {
+                                    if (!value4.isPetBottleCustomer && !value4.isOneTimeCustomer) {
                                       if (value == null || value.isEmpty) {
                                         return 'Please enter Bottle Count';
                                       }
                                       int? bottleCount = int.tryParse(value);
-                                      if (bottleCount == null ||
-                                          bottleCount <= 0) {
+                                      if (bottleCount == null || bottleCount <= 0) {
                                         return 'Please enter a valid number greater than zero';
                                       }
                                     }
@@ -962,7 +1030,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           //           FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*$'))],
                           //         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                           //         controller: value5.enquiryCustomerWaterPriceCt,
-                          //         showMandatoryIcon: true,
+                          //         showMandatoryIcon: !provider.isOneTimeCustomer,
                           //         title: "Bottle Price (AED)",
                           //         validator: (value) {
                           //           if (value == null || value.isEmpty) {
@@ -991,7 +1059,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                           decimal: true),
                                   controller:
                                       value5.enquiryCustomerWaterPriceCt,
-                                  showMandatoryIcon: true,
+                                  showMandatoryIcon: !value5.isOneTimeCustomer,
                                   title: "Bottle Price (AED)",
                                   // onChanged: (value) {
                                   //   Future.delayed(Duration(milliseconds: 50),
@@ -1001,20 +1069,32 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                   //   value5.notifyListeners();
                                   // },
                                   validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter Bottle Price';
+                                    if (!value5.isOneTimeCustomer) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Please enter Bottle Price';
+                                      }
+                                      double? bottlePrice = double.tryParse(value);
+                                      if (bottlePrice == null || bottlePrice <= 0) {
+                                        return 'Please enter a valid price greater than zero';
+                                      }
                                     }
-                                    double? bottlePrice =
-                                        double.tryParse(value);
-                                    if (bottlePrice == null ||
-                                        bottlePrice <= 0) {
-                                      return 'Please enter a valid price greater than zero';
-                                    }
-                                    // if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
-                                    //   return 'Price cannot be less than ${value5.regionWaterPrice} AED';
-                                    // }
                                     return null;
                                   },
+                                  // validator: (value) {
+                                  //   if (value == null || value.isEmpty) {
+                                  //     return 'Please enter Bottle Price';
+                                  //   }
+                                  //   double? bottlePrice =
+                                  //       double.tryParse(value);
+                                  //   if (bottlePrice == null ||
+                                  //       bottlePrice <= 0) {
+                                  //     return 'Please enter a valid price greater than zero';
+                                  //   }
+                                  //   // if (value5.regionWaterPrice > 0 && bottlePrice < value5.regionWaterPrice) {
+                                  //   //   return 'Price cannot be less than ${value5.regionWaterPrice} AED';
+                                  //   // }
+                                  //   return null;
+                                  // },
                                 );
                               },
                             ),
@@ -1271,7 +1351,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             controller: value5.enquiryCustomerWaterPriceCt,
-                            showMandatoryIcon: true,
+                            showMandatoryIcon: !value5.isOneTimeCustomer,
                             title: "Customer Price (AED)",
                             validator: (value) {
                               if (value == null || value.isEmpty) {
@@ -1688,14 +1768,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                               }
                                             }
                                             if (formKey.currentState!.validate()) {
-                                          if (value3
-                                                  .enquiryCustomerBuildingNameCt
-                                                  .text
-                                                  .isEmpty &&
-                                              value3
-                                                  .enquiryCustomerBuildingNumberCt
-                                                  .text
-                                                  .isEmpty) {
+                                              if (!value3.isOneTimeCustomer &&
+                                                  value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                                                  value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
                                             showSnackbar(context,
                                                 "Please enter Building Name or Number");
                                             return;
@@ -1864,14 +1939,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                                                   }
                                                   if (formKey.currentState!
                                                       .validate()) {
-                                                    if (value3
-                                                            .enquiryCustomerBuildingNameCt
-                                                            .text
-                                                            .isEmpty &&
-                                                        value3
-                                                            .enquiryCustomerBuildingNumberCt
-                                                            .text
-                                                            .isEmpty) {
+                                                    if (!value3.isOneTimeCustomer &&
+                                                        value3.enquiryCustomerBuildingNameCt.text.isEmpty &&
+                                                        value3.enquiryCustomerBuildingNumberCt.text.isEmpty) {
                                                       showSnackbar(context,
                                                           "Please enter Building Name or Number");
                                                       return;
