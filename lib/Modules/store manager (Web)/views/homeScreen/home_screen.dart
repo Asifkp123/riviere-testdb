@@ -989,23 +989,8 @@ class _HomeScreenForStoreManagerWebState
   ) {
     final index = sidebarProvider.selectedIndex;
     print('🏠 [_buildContent] START — index: $index | time: ${DateTime.now()}');
-    print('🏠 [_buildContent] sidebarProvider flags:'
-        ' showTransferPreviewForRoute=${sidebarProvider.showTransferPreviewForRoute}'
-        ' | showTransferStatusForRoute=${sidebarProvider.showTransferStatusForRoute}'
-        ' | showDailyClosingSecond=${sidebarProvider.showDailyClosingSecond}'
-        ' | showDailyClosing=${sidebarProvider.showDailyClosing}'
-        ' | showRouteBottleStoreWeb=${sidebarProvider.showRouteBottleStoreWeb}'
-        ' | showTransferPreview=${sidebarProvider.showTransferPreview}'
-        ' | showTransferStatus=${sidebarProvider.showTransferStatus}'
-        ' | showPendingTransferStatus=${sidebarProvider.showPendingTransferStatus}'
-        ' | showApprovedTransferStatus=${sidebarProvider.showApprovedTransferStatus}'
-        ' | showInventoryTransfer=${sidebarProvider.showInventoryTransfer}'
-        ' | showTransferPreviewForWareHouse=${sidebarProvider.showTransferPreviewForWareHouse}'
-        ' | showEditMOQ=${sidebarProvider.showEditMOQ}'
-        ' | showMinimumOrder=${sidebarProvider.showMinimumOrder}'
-        ' | showStockTransfer=${sidebarProvider.showStockTransfer}'
-        ' | showStoreOperator=${sidebarProvider.showStoreOperator}'
-        ' | time: ${DateTime.now()}');
+
+    // Vendors data is pre-loaded by splash screen _loadNonCriticalDataAsync
 
     Widget result;
 

@@ -44,13 +44,8 @@ class _RouteStorewebState extends State<RouteStoreweb> {
     // This fetches the closing counts (pending/closed stats)
     // provider.fetchDailyClosingCounts(regionId: widget.regionId ?? '');
 
-    // ✅ ADD THIS — this populates storeManagerAprovePendingListRoute
-    // Call without await to avoid blocking UI, but ensure loading state is set
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      provider.getStoreManagerApprovalPendingRoute(regionId: widget.regionId);
-      provider.getStoreManagerApprovalPendingExecutive(
-          regionId: widget.regionId);
-    });
+    // ✅ Data is pre-loaded by splash screen's _loadNonCriticalDataAsync
+    // No need to fetch again here — avoids duplicate queries
   }
 
   void _startDateMonitoring() {

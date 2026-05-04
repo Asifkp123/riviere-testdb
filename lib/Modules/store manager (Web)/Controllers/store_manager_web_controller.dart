@@ -1641,27 +1641,7 @@ class StoreManagerWebProvider with ChangeNotifier {
       _isLoadingRoutes = true;
       notifyListeners();
 
-      // First test if ROUTES collection exists
-      try {
-        print("🔍 Testing if ROUTES collection exists...");
-        QuerySnapshot testSnapshot =
-            await db.collection('ROUTES').limit(5).get();
-        print(
-            "🔍 ROUTES collection has ${testSnapshot.docs.length} total documents");
-
-        if (testSnapshot.docs.isNotEmpty) {
-          print(
-              "🔍 Sample route document fields: ${(testSnapshot.docs.first.data() as Map?)?.keys?.toList() ?? []}");
-          print("🔍 Sample route REGION_ID: ${testSnapshot.docs.first.get(
-            'REGION_ID',
-          )}");
-        }
-      } catch (e) {
-        print("❌ Error testing ROUTES collection: $e");
-        return;
-      }
-
-      // First fetch initial data
+      // Fetch initial data
       try {
         print("🔍 Starting Firestore query for ROUTES collection...");
         print(
@@ -4788,7 +4768,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -4941,14 +4922,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           if (!selectedSalesExecutiveIds.contains(addedById)) continue;
         }
 
-        final routeNumber = data['ROUTE_NUMBER']?.toString(); // root-level field
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        final routeNumber =
+            data['ROUTE_NUMBER']?.toString(); // root-level field
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -4958,7 +4941,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               final productName = productEntry['NAME']?.toString() ?? '';
               final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty && productNames.contains(productName)) {
+              if (productName.isNotEmpty &&
+                  productNames.contains(productName)) {
                 final key = 'return_$productName';
                 routeDataMap[routeNumber]![key] =
                     (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
@@ -5213,7 +5197,8 @@ class StoreManagerWebProvider with ChangeNotifier {
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -5358,12 +5343,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       for (final doc in returnAgreementsSnapshot.docs) {
         final data = doc.data() as Map<String, dynamic>;
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !routeDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !routeDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -5373,7 +5360,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               final productName = productEntry['NAME']?.toString() ?? '';
               final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty && productNames.contains(productName)) {
+              if (productName.isNotEmpty &&
+                  productNames.contains(productName)) {
                 final key = 'return_$productName';
                 routeDataMap[routeNumber]![key] =
                     (routeDataMap[routeNumber]![key] as int? ?? 0) + quantity;
@@ -6849,12 +6837,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
 
         final routeNumber = data['ROUTE_NUMBER']?.toString();
-        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber)) continue;
+        if (routeNumber == null || !newRouteDataMap.containsKey(routeNumber))
+          continue;
 
         final products = data['PRODUCTS'];
         if (products is Map) {
           for (final productEntry in products.values) {
-            final agreementType = productEntry['AGREEMENT_TYPE']?.toString() ?? '';
+            final agreementType =
+                productEntry['AGREEMENT_TYPE']?.toString() ?? '';
             if (agreementType != 'RETURN') continue;
 
             final category = productEntry['CATEGORY']?.toString() ?? '';
@@ -6864,10 +6854,12 @@ class StoreManagerWebProvider with ChangeNotifier {
               final productName = productEntry['NAME']?.toString() ?? '';
               final quantity = (productEntry['QUANTITY'] as num?)?.toInt() ?? 0;
 
-              if (productName.isNotEmpty && productNames.contains(productName)) {
+              if (productName.isNotEmpty &&
+                  productNames.contains(productName)) {
                 final key = 'return_$productName';
                 newRouteDataMap[routeNumber]![key] =
-                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) + quantity;
+                    (newRouteDataMap[routeNumber]![key] as int? ?? 0) +
+                        quantity;
               }
             }
           }
@@ -8902,17 +8894,15 @@ class StoreManagerWebProvider with ChangeNotifier {
     // Use Future.microtask to run after current event loop
     Future.microtask(() async {
       try {
-        print("📊 Loading sales executives...");
-        await fetchSalesExecutives();
-
-        print("📋 Loading pending routes...");
-        await getStoreManagerApprovalPendingRoute();
-
-        print("👥 Loading pending executives...");
-        await getStoreManagerApprovalPendingExecutive();
-
-        print("📦 Loading warehouse pending data...");
-        await getWarehousePending();
+        print(
+            "📊 Loading sales executives, routes, executives, warehouse & vendors in parallel...");
+        await Future.wait([
+          fetchSalesExecutives(),
+          getStoreManagerApprovalPendingRoute(),
+          getStoreManagerApprovalPendingExecutive(),
+          getWarehousePending(),
+          fetchVendors(),
+        ]);
 
         print("✅ All non-critical data loaded successfully");
         notifyListeners();
@@ -17368,19 +17358,27 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<String> vendorsNameList = [];
 
   Future<void> fetchVendors() async {
+    print('🏪 [fetchVendors] STARTED');
     isVendorsListLoader = true;
+    notifyListeners();
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffID = prefs.getString('staffId');
+      print('🏪 [fetchVendors] staffID from prefs: $staffID');
       if (staffID == null) {
         debugPrint("No staff ID found in SharedPreferences");
         isVendorsListLoader = false;
+        notifyListeners();
         return;
       }
+      print(
+          '🏪 [fetchVendors] Querying VENDORS collection with ADDED_BY_ID=$staffID');
       var querySnapshot = await db
           .collection("VENDORS")
           .where("ADDED_BY_ID", isEqualTo: staffID)
           .get();
+      print(
+          '🏪 [fetchVendors] Query returned ${querySnapshot.docs.length} documents');
 
       vendorModelList = querySnapshot.docs.map((doc) {
         return VendorModel.fromMap(doc.data());
@@ -17390,12 +17388,16 @@ class StoreManagerWebProvider with ChangeNotifier {
           .map((vendor) => vendor.vendorName ?? '')
           .where((name) => name.isNotEmpty)
           .toList();
+      print('🏪 [fetchVendors] Parsed ${vendorModelList.length} vendors');
     } catch (e) {
       isVendorsListLoader = false;
+      notifyListeners();
       debugPrint("Failed to fetch vendors: $e");
+      print('🏪 [fetchVendors] ERROR: $e');
     }
     isVendorsListLoader = false;
     notifyListeners();
+    print('🏪 [fetchVendors] ENDED');
   }
 
   void fetchToEditVendor(VendorModel model) {

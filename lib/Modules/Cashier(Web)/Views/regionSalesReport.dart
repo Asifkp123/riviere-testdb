@@ -1459,11 +1459,16 @@ Widget routeWiseDropdown(
             borderRadius: BorderRadius.circular(8),
           ),
           alignment: Alignment.centerLeft,
-          child: Text(
-            (headMainPro.selectedSalesReportRoute == null ||
-                headMainPro.selectedSalesReportRoute!.isEmpty)
-                ? hint
-                : headMainPro.selectedSalesReportRoute!,
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                (headMainPro.selectedSalesReportRoute == null ||
+                    headMainPro.selectedSalesReportRoute!.isEmpty)
+                    ? hint
+                    : headMainPro.selectedSalesReportRoute!,
+              ),
+               Icon(Icons.keyboard_arrow_down_outlined,color: Colors.grey.shade300,)
+            ],
           ),
         ),
       );
@@ -1487,6 +1492,9 @@ void showRouteSearchDialog(
     context: context,
     builder: (context) {
       return AlertDialog(
+        surfaceTintColor: Colors.transparent,
+        contentPadding: const EdgeInsets.all(8),
+        titlePadding: const EdgeInsets.all(8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8), // ✅ radius 3
         ),
@@ -1496,96 +1504,93 @@ void showRouteSearchDialog(
             return SizedBox(
               width: 200,
               height: 300,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(
-                  children: [
-                    // 🔍 Search Field
-                    TextField(
-                      controller: searchController,
-                      decoration: InputDecoration(
-                        hintText: "Search route...",
-                        prefixIcon: Icon(Icons.search),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+              child: Column(
+                children: [
+                  // 🔍 Search Field
+                  TextField(
+                    controller: searchController,
+                    decoration: InputDecoration(
+                      hintText: "Search route...",
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      onChanged: (value) {
-                        setState(() {
-                          filteredRoutes = allRoutes.where((route) {
-                            return route
-                                .toLowerCase()
-                                .contains(value.toLowerCase());
-                          }).toList();
-                        });
+                    ),
+                    onChanged: (value) {
+                      setState(() {
+                        filteredRoutes = allRoutes.where((route) {
+                          return route
+                              .toLowerCase()
+                              .contains(value.toLowerCase());
+                        }).toList();
+                      });
+                    },
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // 📋 Route List
+                  Expanded(
+                    child: filteredRoutes.isEmpty
+                        ? const Center(child: Text("No routes found"))
+                        : ListView.builder(
+                      itemCount: filteredRoutes.length,
+                      itemBuilder: (context, index) {
+                        final route = filteredRoutes[index];
+
+                        bool isSelected =
+                            route ==
+                                headMainPro.selectedSalesReportRoute;
+
+                        return ListTile(
+                          title: Text(route),
+                          trailing: isSelected
+                              ? const Icon(Icons.check,
+                              color: Colors.green)
+                              : null,
+                          onTap: () async {
+                            Navigator.pop(context);
+
+                            // 🔥 Clear executive when route changes
+                            pro.setSelectedSalesExecutiveId("");
+
+                            headMainPro.setSelectedRoute(route);
+
+                            await headMainPro
+                                .fetchSeOrRouteSalesReportForCashier(
+                              regionId,
+                              headDashPro
+                                  .startDateForRegionSalesReport!,
+                              headDashPro
+                                  .endDateForRegionSalesReport!,
+                              route,
+                            );
+
+                            headDashPro
+                                .fetchSettlementCountForDateForCash(
+                              headDashPro
+                                  .startDateForRegionSalesReport!,
+                              headDashPro
+                                  .endDateForRegionSalesReport!,
+                              regionId,
+                              route,
+                            );
+
+                            headMainPro
+                                .fetchCouponSalesForHeadCashier(
+                              regionId,
+                              headDashPro
+                                  .startDateForRegionSalesReport!,
+                              headDashPro
+                                  .endDateForRegionSalesReport!,
+                              route,
+                            );
+                          },
+                        );
                       },
                     ),
-
-                    const SizedBox(height: 10),
-
-                    // 📋 Route List
-                    Expanded(
-                      child: filteredRoutes.isEmpty
-                          ? const Center(child: Text("No routes found"))
-                          : ListView.builder(
-                        itemCount: filteredRoutes.length,
-                        itemBuilder: (context, index) {
-                          final route = filteredRoutes[index];
-
-                          bool isSelected =
-                              route ==
-                                  headMainPro.selectedSalesReportRoute;
-
-                          return ListTile(
-                            title: Text(route),
-                            trailing: isSelected
-                                ? const Icon(Icons.check,
-                                color: Colors.green)
-                                : null,
-                            onTap: () async {
-                              Navigator.pop(context);
-
-                              // 🔥 Clear executive when route changes
-                              pro.setSelectedSalesExecutiveId("");
-
-                              headMainPro.setSelectedRoute(route);
-
-                              await headMainPro
-                                  .fetchSeOrRouteSalesReportForCashier(
-                                regionId,
-                                headDashPro
-                                    .startDateForRegionSalesReport!,
-                                headDashPro
-                                    .endDateForRegionSalesReport!,
-                                route,
-                              );
-
-                              headDashPro
-                                  .fetchSettlementCountForDateForCash(
-                                headDashPro
-                                    .startDateForRegionSalesReport!,
-                                headDashPro
-                                    .endDateForRegionSalesReport!,
-                                regionId,
-                                route,
-                              );
-
-                              headMainPro
-                                  .fetchCouponSalesForHeadCashier(
-                                regionId,
-                                headDashPro
-                                    .startDateForRegionSalesReport!,
-                                headDashPro
-                                    .endDateForRegionSalesReport!,
-                                route,
-                              );
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             );
           },
