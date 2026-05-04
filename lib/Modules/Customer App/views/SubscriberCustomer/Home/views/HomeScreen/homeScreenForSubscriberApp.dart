@@ -9,8 +9,10 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Accessories/Accessories Page.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
@@ -455,6 +457,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                             ])))),
                           ],
                         ),
+                        sizedBoxHT32,
+                        ServiceInfoCard(),
                         //Coupons Divaider
                         SizedBox(
                           height: height / 44.78,
@@ -1559,126 +1563,157 @@ Widget SearchBarWidgetForSubApp(BuildContext context) {
 
 
 class ServiceInfoCard extends StatelessWidget {
+
   const ServiceInfoCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 0,
-      color: const Color(0xFFFFFBF0), // Soft cream background
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            Colors.white,
+            Color(0xFFFFF9E9),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        border: Border.all(
+          color: Colors.black.withOpacity(0.04), // 4% black
+          width: 0.5, // 0.5 px
+        ),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Top Row: Service Day and Next Service Date
-            IntrinsicHeight(
-              child: Row(
-                children: [
-                  _buildInfoTile(
-                    icon: Icons.calendar_today_outlined,
-                    label: 'Service Day',
-                    value: 'Monday',
-                  ),
-                  VerticalDivider(
-                    color: Colors.grey.withOpacity(0.2),
-                    thickness: 1,
-                    indent: 5,
-                    endIndent: 5,
-                  ),
-                  _buildInfoTile(
-                    icon: Icons.calendar_month_outlined,
-                    label: 'Next Service Date',
-                    value: '12-08-2027',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Bottom Row: Salesman info and Call button
-            Row(
+        padding: const EdgeInsets.all(12.0),
+        child: Consumer<CustomerProvider>(
+          builder: (context,customerPro,child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.person_outline, size: 32, color: Colors.grey),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                // Top Row: Service Day and Next Service Date
+                IntrinsicHeight(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
-                        'Salesman',
-                        style: TextStyle(color: Colors.grey, fontSize: 14),
+                      _buildInfoTile(
+                        icon: "assets/CustomerApp/img.png",
+                        label: 'Service Day',
+                        value: customerPro.customer.serviceDay,
                       ),
-                      RichText(
-                        text: TextSpan(
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          children: [
-                            const TextSpan(text: 'Salman Ali  '),
-                            TextSpan(
-                              text: '5748956235',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                color: Colors.black.withOpacity(0.8),
-                              ),
-                            ),
-                          ],
+                      SizedBox(
+                        height: 33,
+                        child: VerticalDivider(
+                          color: Colors.grey.withValues(alpha: 0.2),
+                          thickness: 1,
                         ),
+                      ),
+                      _buildInfoTile(
+                        icon: "assets/CustomerApp/img.png",
+                        label: 'Next Service Date',
+                        value: customerPro.customer.nextServiceDate,
                       ),
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF32B922), // Vibrant green
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.phone_in_talk, color: Colors.white, size: 20),
+                const SizedBox(height: 24),
+                // Bottom Row: Salesman info and Call button
+                Consumer<CustomerCareWebMainProvider>(
+                    builder: (context,CustWebMainPro,child) {
+                    return Row(
+                      children: [
+                       Image.asset("assets/CustomerApp/img_1.png",height: 31,width: 31,),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                               const Text(
+                                 "Salesman",
+                                style: TextStyle(color: Colors.grey, fontSize: 14),
+                              ),
+                              RichText(
+                                text: TextSpan(
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: Color(0xff111111),
+                                  ),
+                                  children: [
+                                     TextSpan(text: CustWebMainPro.salesmanName),
+                                    TextSpan(
+                                      text: CustWebMainPro.salesmanPhone,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () {
+                            makeCall(CustWebMainPro.salesmanPhone);
+                          },
+                          child: Container(
+                            height: 28,
+                            width :28,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF32B922), // Vibrant green
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.phone_outlined, color: Colors.white,size: 17.5,),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
                 ),
               ],
-            ),
-          ],
+            );
+          }
         ),
       ),
     );
   }
 
   Widget _buildInfoTile({
-    required IconData icon,
+    required String icon,
     required String label,
     required String value,
   }) {
-    return Expanded(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 32, color: Colors.grey),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(color: Colors.grey, fontSize: 14),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+       Image.asset(icon,height: 31,width: 31,),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(color: Color(0xff6D6D6D), fontSize: 12,fontWeight: FontWeight.w400),
+            ),
+            Text(
+              value,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: Color(0xff111111),
               ),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                  color: Colors.black,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
+  }
+}
+
+Future<void> makeCall(String number) async {
+  final Uri url = Uri.parse('tel:$number');
+
+  if (await canLaunchUrl(url)) {
+    await launchUrl(url);
+  } else {
+    throw 'Could not launch $url';
   }
 }
