@@ -1772,63 +1772,77 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     return Column(
       children: [
         Row(children: [
-          _buildDetailCell("Route", data['route'], context, value),
-          _buildDetailCell("Location", data['location'], context, value, isLink: true, isExpandedText: true),
-          _buildDetailCell("Building Name", data['bldgName'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
-          _buildDetailCell("Building Number", data['bldgNum'], context, value),
-          _buildDetailCell("Floor", data['floor'], context, value),
-          _buildDetailCell("Room Number", data['room'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
+          _buildDetailCell("customer", data['name'], context, value),
           _buildDetailCell("Phone Number 1", data['phone1'], context, value, isPhone: true, phoneIndex: 0),
           _buildDetailCell("Phone Number 2", data['phone2'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("code", data['custIdFull'], context, value),
           _buildDetailCell("Phone Number 3", data['phone3'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
           _buildDetailCell("Phone Number 4", data['phone4'], context, value),
-          _buildDetailCell("Customer ID", data['custIdFull'], context, value),
-          _buildDetailCell("Street Name", data['street'], context, value),
         ]),
         sizedBoxHT20,
         Row(children: [
-          _buildConditionalDetailCell("Sales Executive", salesExecutiveName, context, value,
-              isVisible: salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error"),
+          _buildDetailCell("route", data['route'], context, value),
+          _buildDetailCell("Street Name", data['street'], context, value),
+          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("room", data['room'], context, value),
+          _buildDetailCell("Emirates", data['region'], context, value),
+          _buildDetailCell("Email", data['email'], context, value, color: blue8ED0),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("floor", data['floor'], context, value),
+          _buildDetailCell("Main Road", data['mainRoad'], context, value),
+          _buildDetailCell("Customer Type", data['category'], context, value),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("building no", data['bldgNum'], context, value),
           _buildDetailCell("Previous Supplier", data['prevSupplier'], context, value),
           _buildDetailCell("Weekly Average Consumption", salesPro.customerAverageConsumption.toString(), context, value, isBold: true, color: blue8ED0),
         ]),
         sizedBoxHT20,
         Row(children: [
-          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
-          _buildServiceDayCell(context, value),
-          _buildDetailCell("Emirates", data['region'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
-          _buildDetailCell("Main Road", data['mainRoad'], context, value),
-          _buildDetailCell("Salesman", salesManName, context, value, isExpandedText: true),
-          _buildDetailCell("Customer Type", data['category'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
+          _buildDetailCell("building name", data['bldgName'], context, value),
           _buildDetailCell("Customer Price", data['price'], context, value, isBold: true, color: blue3F9D),
           _buildDetailCell("Joined Date", data['joined'], context, value),
-          _buildDetailCell("Next Service Date", value.getNextDeliveryDate(data['weekly']), context, value),
         ]),
         sizedBoxHT20,
         Row(children: [
-          _buildDetailCell("Email", data['email'], context, value, color: blue8ED0),
-          _buildDetailCell("Landmark", data['landmark'], context, value),
+          _buildDetailCell("location", data['location'], context, value, isLink: true, isExpandedText: true),
+          _buildDetailCell("Next Service Date", value.getNextDeliveryDate(data['weekly']), context, value),
           const Expanded(child: SizedBox.shrink()),
         ]),
-        sizedBoxHT10,
-        _buildRemarksSection(data['remarks'], context, value),
-        _buildAddedBySection(data['added_by']??'', context, value),
-
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("land mark", data['landmark'], context, value),
+          _buildDetailCell("Remarks", data['remarks'], context, value),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildServiceDayCell(context, value),
+          _buildDetailCell("Added By", data['added_by'] ?? '', context, value),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildDetailCell("salesman", salesManName, context, value, isExpandedText: true),
+          const Expanded(child: SizedBox.shrink()),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+        sizedBoxHT20,
+        Row(children: [
+          _buildConditionalDetailCell("executive", salesExecutiveName, context, value,
+              isVisible: salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error"),
+          const Expanded(child: SizedBox.shrink()),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
       ],
     );
   }

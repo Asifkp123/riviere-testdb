@@ -44,8 +44,9 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
-    print(productCategoryName + productPrice.toString() + "ssssssssssssssssssssseeeeeeeeeeeeeeeeessssssssss");
+    print(productCategoryName +
+        productPrice.toString() +
+        "ssssssssssssssssssssseeeeeeeeeeeeeeeeessssssssss");
     final functionProvider = Provider.of<AdminProvider>(context, listen: false);
     // WidgetsBinding.instance.addPostFrameCallback((_) {
     //   functionProvider.selectedCategoryForProducts = productCategoryName;
@@ -83,472 +84,530 @@ class ProductDetailsScreen extends StatelessWidget {
 
       if (productPrice.isNotEmpty && productPrice['allRegionsPrice'] != null) {
         List<dynamic> allRegionsPrice = productPrice['allRegionsPrice'];
-        // print("All Regions Price: $allRegionsPrice");
 
-        functionProvider.regionsList.forEach((region) {
-          try {
-            var matchingPrice = allRegionsPrice.firstWhere(
-                  (priceData) => priceData['region'] == region.regionName,
-            );
+        print("🔍 allRegionsPrice count: ${allRegionsPrice.length}");
+        print("🔍 allRegionsPrice: $allRegionsPrice");
 
+        for (var region in functionProvider.regionsList) {
+          // ✅ firstWhere crash ഒഴിവാക്കി where+firstOrNull use ചെയ്യൂ
+          final match = allRegionsPrice
+              .where((p) => p['region'] == region.regionName)
+              .firstOrNull;
+
+          if (match != null) {
             functionProvider.getDiscountController(region.regionId).text =
-                (matchingPrice['offPrice'] ?? 0.0).toString();
+                (match['offPrice'] ?? 0.0).toString();
             functionProvider.getPriceController(region.regionId).text =
-                (matchingPrice['price'] ?? 0.0).toString();
+                (match['price'] ?? 0.0).toString();
             functionProvider.getOfferPriceController(region.regionId).text =
-                (matchingPrice['offerPrice'] ?? 0.0).toString();
-          } catch (e) {
-            functionProvider.getDiscountController(region.regionId).text = "0.0";
+                (match['offerPrice'] ?? 0.0).toString();
+            print("✅ ${region.regionName}: price=${match['price']}");
+          } else {
+            functionProvider.getDiscountController(region.regionId).text =
+                "0.0";
             functionProvider.getPriceController(region.regionId).text = "0.0";
-            functionProvider.getOfferPriceController(region.regionId).text = "0.0";
+            functionProvider.getOfferPriceController(region.regionId).text =
+                "0.0";
+            print("❌ No match: ${region.regionName}");
           }
-        });
+        }
 
-        // Fetch WATER_PRICE from FIVE_GALLON_BOTTLE collection if it's "Five Gallon Bottle" category and "Filled Five Gallon Bottle" product
-        if (productCategoryName == "Five Gallon Bottle" && productName == "Filled Five Gallon Bottle") {
+        // Water price
+        if (productCategoryName == "Five Gallon Bottle" &&
+            productName == "Filled Five Gallon Bottle") {
           for (var region in functionProvider.regionsList) {
             try {
-              final regionDoc = await functionProvider.db
+              final doc = await functionProvider.db
                   .collection("FIVE_GALLON_BOTTLE")
                   .doc(region.regionName)
                   .get();
-              
-              if (regionDoc.exists) {
-                final data = regionDoc.data() as Map<String, dynamic>?;
-                final waterPrice = (data?["WATER_PRICE"] ?? 0.0).toDouble();
-                functionProvider.getWaterPriceController(region.regionId).text = waterPrice.toString();
+              if (doc.exists) {
+                final data = doc.data() as Map<String, dynamic>?;
+                functionProvider.getWaterPriceController(region.regionId).text =
+                    (data?["WATER_PRICE"] ?? 0.0).toString();
               } else {
-                functionProvider.getWaterPriceController(region.regionId).text = "0.0";
+                functionProvider.getWaterPriceController(region.regionId).text =
+                    "0.0";
               }
             } catch (e) {
-              print('Error fetching water price for ${region.regionName}: $e');
-              functionProvider.getWaterPriceController(region.regionId).text = "0.0";
+              functionProvider.getWaterPriceController(region.regionId).text =
+                  "0.0";
             }
           }
         }
 
         functionProvider.notifyListeners();
+      } else {
+        print("❌ productPrice empty or allRegionsPrice null");
+        print("productPrice keys: ${productPrice.keys.toList()}");
+        print("allRegionsPrice value: ${productPrice['allRegionsPrice']}");
       }
     });
 
     final regions = functionProvider.regionsList;
 
-    return Consumer<AdminProvider>(
-      builder: (context1,value,child) {
-
-        return Scaffold(
-          backgroundColor: whiteFFFF,
-          appBar: Appbar_Widget(
-            title: 'Product Details',
-            onBackPressed: () {
-             back(context);
-            },
-            fontSize: 16,
-            fontWeight: wt600,
-          ),
-          body: Container(
-            padding: EdgeInsets.all(16),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(vertical: 10),
-                            height: 250,
-                            width: 250,
-                            decoration: BoxDecoration(
-                              color: whiteF4F4,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: productImage.isNotEmpty
-                                ? Image.network(
-                              "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, stackTrace) {
-                                return Icon(
+    return Consumer<AdminProvider>(builder: (context1, value, child) {
+      return Scaffold(
+        backgroundColor: whiteFFFF,
+        appBar: Appbar_Widget(
+          title: 'Product Details',
+          onBackPressed: () {
+            back(context);
+          },
+          fontSize: 16,
+          fontWeight: wt600,
+        ),
+        body: Container(
+          padding: EdgeInsets.all(16),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          height: 250,
+                          width: 250,
+                          decoration: BoxDecoration(
+                            color: whiteF4F4,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: productImage.isNotEmpty
+                              ? Image.network(
+                                  "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$productImage",
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Icon(
+                                      Icons.image_not_supported,
+                                      size: 50,
+                                      color: Colors.grey,
+                                    );
+                                  },
+                                )
+                              : Icon(
                                   Icons.image_not_supported,
                                   size: 50,
                                   color: Colors.grey,
+                                ),
+                          // child: productImage.isNotEmpty
+                          //     ? Image.memory(
+                          //   base64Decode(productImage),
+                          //   fit: BoxFit.contain,
+                          //   errorBuilder: (context, error, stackTrace) {
+                          //     return Icon(
+                          //       Icons.image_not_supported,
+                          //       size: 50,
+                          //       color: Colors.grey,
+                          //     );
+                          //   },
+                          // )
+                          //     : Icon(
+                          //   Icons.image_not_supported,
+                          //   size: 50,
+                          //   color: Colors.grey,
+                          // ),
+                        ),
+                        sizedBoxHT10,
+                        Text_Widget(
+                          text: '  • Dimensions: 1200px × 800px ',
+                          fontSize: 12,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                        Text_Widget(
+                          text: '  • Maximum File Size: 2 MB',
+                          fontSize: 12,
+                          fontweight: wt400,
+                          color: grey5454,
+                        )
+                      ],
+                    ),
+                    sizedBoxWT15,
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(
+                          height: 250,
+                          child: Column(
+                            children: [
+                              CategoryDropDown(),
+                              sizedBoxHT10,
+                              buildTextField(
+                                  'Product Name',
+                                  'Riviere 500ml Bottle',
+                                  270,
+                                  null,
+                                  null,
+                                  value.productNameController,
+                                  redOnly: true),
+                              sizedBoxHT10,
+                              buildTextField(
+                                  'Description',
+                                  'Riviere 500ml Bottle',
+                                  270,
+                                  73,
+                                  3,
+                                  value.productDescriptionController,
+                                  redOnly: true),
+                            ],
+                          ),
+                        ),
+                        sizedBoxHT10,
+                        Text_Widget(
+                          text: '  • Minimum Size: 800px × 800px ',
+                          fontSize: 12,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                        Row(
+                          // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: '  • Format: JPG, PNG',
+                              fontSize: 12,
+                              fontweight: wt400,
+                              color: grey5454,
+                            ),
+                            // Edit Container
+                            SizedBox(
+                              width: 200,
+                            ),
+                            InkWell(
+                              onTap: () {
+                                value.selectedProductImage = null;
+                                callNext(
+                                    ProductEditPage(
+                                      productPrice: productPrice,
+                                      productImage: productImage,
+                                      productName: productName,
+                                      productId: productId,
+                                      productCategoryName: productCategoryName,
+                                      docId: docId,
+                                    ),
+                                    context);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white, // Fill color white
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(color: Color(0xFF2C3F9D)),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Image.asset(
+                                      "assets/editIcons.png",
+                                      scale: 5,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            InkWell(
+                              onTap: () {
+                                showDeleteConfirmationDialoggg(
+                                  context,
+                                  sub:
+                                      "Are you sure you want to delete the product?",
+                                  cancelText: "Cancel",
+                                  okText: "Delete",
+                                  onOkPressed: () {
+                                    value.deletedProducts(productId, context);
+                                  },
                                 );
                               },
-                            )
-                                : Icon(
-                              Icons.image_not_supported,
-                              size: 50,
-                              color: Colors.grey,
-                            ),
-                            // child: productImage.isNotEmpty
-                            //     ? Image.memory(
-                            //   base64Decode(productImage),
-                            //   fit: BoxFit.contain,
-                            //   errorBuilder: (context, error, stackTrace) {
-                            //     return Icon(
-                            //       Icons.image_not_supported,
-                            //       size: 50,
-                            //       color: Colors.grey,
-                            //     );
-                            //   },
-                            // )
-                            //     : Icon(
-                            //   Icons.image_not_supported,
-                            //   size: 50,
-                            //   color: Colors.grey,
-                            // ),
-                          ),
-
-                          sizedBoxHT10,
-                          Text_Widget(
-                            text: '  • Dimensions: 1200px × 800px ',
-                            fontSize: 12,
-                            fontweight: wt400,
-                            color: grey5454,
-                          ),
-                          Text_Widget(
-                            text: '  • Maximum File Size: 2 MB',
-                            fontSize: 12,
-                            fontweight: wt400,
-                            color: grey5454,
-                          )
-                        ],
-                      ),
-                      sizedBoxWT15,
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: 250,
-                            child: Column(
-                              children: [
-                                CategoryDropDown(),
-                                sizedBoxHT10,
-                                buildTextField('Product Name', 'Riviere 500ml Bottle',
-                                    270, null, null,value.productNameController,redOnly: true),
-                                sizedBoxHT10,
-                                buildTextField('Description', 'Riviere 500ml Bottle',
-                                    270, 73, 3,value.productDescriptionController,redOnly: true),
-                              ],
-                            ),
-                          ),
-                          sizedBoxHT10,
-                          Text_Widget(
-                            text: '  • Minimum Size: 800px × 800px ',
-                            fontSize: 12,
-                            fontweight: wt400,
-                            color: grey5454,
-                          ),
-                          Row(
-                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text_Widget(
-                                text: '  • Format: JPG, PNG',
-                                fontSize: 12,
-                                fontweight: wt400,
-                                color: grey5454,
-                              ),
-                              // Edit Container
-                              SizedBox(width: 200,),
-                              InkWell(
-                                onTap: () {
-                                  value.selectedProductImage=null;
-                                  callNext(ProductEditPage(
-                                    productPrice: productPrice,
-                                    productImage: productImage,
-                                    productName: productName,
-                                    productId: productId,
-                                    productCategoryName: productCategoryName,docId: docId,
-
-                                  ), context);
-                                },
-                                child:Container(
-                                  padding:
-                                  EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: Colors
-                                        .white, // Fill color white
-                                    borderRadius:
-                                    BorderRadius.circular(
-                                        30),
-                                    border: Border.all(
-                                        color: Color(
-                                            0xFF2C3F9D)),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Image.asset(
-                                        "assets/editIcons.png",
-                                        scale: 5,
-                                      ),
-                                    ],
-                                  ),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: red04700),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.delete_outline_outlined,
+                                      color: Colors.red,
+                                      size: 20,
+                                    ),
+                                  ],
                                 ),
                               ),
-                              sizedBoxWT10,
-                              InkWell(
-                                onTap: () {
-                                  showDeleteConfirmationDialoggg(
-                                    context,
-                                    sub: "Are you sure you want to delete the product?",
-                                    cancelText: "Cancel",
-                                    okText: "Delete",
-                                    onOkPressed: () {
-                                      value.deletedProducts(productId,context);
+                            ),
+                          ],
+                        )
+                      ],
+                    )
+                  ],
+                ),
+                sizedBoxHT15,
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: regions.map((region) {
+                      return Container(
+                        width: 200,
+                        margin: EdgeInsets.only(right: 8),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Region name header
+                            Padding(
+                              padding: const EdgeInsets.all(12.0),
+                              child: Text(
+                                region.regionName,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            functionProvider.selectedCategoryForProducts ==
+                                        "Five Gallon Bottle" &&
+                                    value.productNameController.text ==
+                                        "Filled Five Gallon Bottle"
+                                ? Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(14),
+                                      color: Color(0xffF4F4F4),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12.0,
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'Water Price ',
+                                          style: TextStyle(
+                                              fontSize: 13,
+                                              color: Color(0xff545454)),
+                                        ),
+                                        TextFormField(
+                                          controller: functionProvider
+                                              .getWaterPriceController(
+                                                  region.regionId),
+                                          keyboardType: TextInputType.number,
+                                          decoration: InputDecoration(
+                                            contentPadding:
+                                                EdgeInsets.only(left: 0),
+                                            hintText: " ",
+                                            hintStyle:
+                                                TextStyle(color: Colors.grey),
+                                            border: OutlineInputBorder(
+                                                borderSide: BorderSide.none),
+                                          ),
+                                          readOnly: true,
+                                          style: TextStyle(fontSize: 16),
+                                          onChanged: (value) {
+                                            final priceText = functionProvider
+                                                .getPriceController(
+                                                    region.regionId)
+                                                .text
+                                                .trim();
+                                            final discountText = value.trim();
 
+                                            // if (priceText.isNotEmpty && discountText.isNotEmpty) {
+                                            //   functionProvider.calculateOfferPrice(region.regionId);
+                                            // }
+                                          },
+                                          validator: (value) {
+                                            if (value == null ||
+                                                value.trim().isEmpty) {
+                                              return 'Please enter a offPrice';
+                                            }
+                                            return null;
+                                          },
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                : SizedBox(),
+                            sizedBoxHT15,
+                            // Off % field
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: Color(0xffF4F4F4),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Off %',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Color(0xff545454)),
+                                  ),
+                                  TextFormField(
+                                    controller: functionProvider
+                                        .getDiscountController(region.regionId),
+                                    keyboardType: TextInputType.number,
+                                    decoration: InputDecoration(
+                                      contentPadding: EdgeInsets.only(left: 0),
+                                      hintText: "5 ",
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none),
+                                    ),
+                                    style: TextStyle(fontSize: 16),
+                                    onChanged: (value) {
+                                      // functionProvider.calculateOfferPrice(region.regionId);
                                     },
-                                  );
-
-                                },
-                                child: Container(
-                                  padding:
-                                  EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius:
-                                    BorderRadius.circular(
-                                        20),
-                                    border: Border.all(
-                                        color: red04700),
+                                    readOnly: true,
                                   ),
-                                  child: Row(
-                                    children: [
-                                      Icon(
-                                        Icons
-                                            .delete_outline_outlined,
-                                        color: Colors.red,
-                                        size: 20,
-                                      ),
-                                    ],
-                                  ),
-                                ),
+                                ],
                               ),
-                            ],
-                          )
-                        ],
-                      )
-                    ],
+                            ),
+
+                            sizedBoxHT15,
+
+                            // Price field
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: Color(0xffF4F4F4),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Offer Price',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Color(0xff545454)),
+                                  ),
+                                  TextFormField(
+                                    controller: functionProvider
+                                        .getPriceController(region.regionId),
+                                    keyboardType: TextInputType.number,
+                                    decoration: InputDecoration(
+                                      contentPadding: EdgeInsets.only(left: 0),
+                                      hintText: "10 AED",
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none),
+                                    ),
+                                    style: TextStyle(fontSize: 16),
+                                    onChanged: (value) {
+                                      functionProvider
+                                          .calculateOfferPrice(region.regionId);
+                                    },
+                                    readOnly: true,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // this my detail page map.............
+
+                            sizedBoxHT15,
+
+                            Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(14),
+                                color: Color(0xffF4F4F4),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12.0,
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Price',
+                                    style: TextStyle(
+                                        fontSize: 13, color: Color(0xff545454)),
+                                  ),
+                                  TextFormField(
+                                    controller: functionProvider
+                                        .getOfferPriceController(
+                                            region.regionId),
+                                    keyboardType: TextInputType.number,
+                                    decoration: InputDecoration(
+                                      contentPadding: EdgeInsets.only(left: 0),
+                                      hintText: "9 AED",
+                                      border: OutlineInputBorder(
+                                          borderSide: BorderSide.none),
+                                    ),
+                                    style: TextStyle(
+                                        fontSize: 16, color: Colors.black),
+                                    enabled: false,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
                   ),
-                  sizedBoxHT15,
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: regions.map((region) {
-                        return Container(
-                          width: 200,
-                          margin: EdgeInsets.only(right: 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Region name header
-                              Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: Text(
-                                  region.regionName,
-                                  style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                              functionProvider.selectedCategoryForProducts=="Five Gallon Bottle"&&value.productNameController.text=="Filled Five Gallon Bottle"?  Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Color(0xffF4F4F4),
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Water Price ', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                    TextFormField(
-                                      controller: functionProvider.getWaterPriceController(region.regionId),
-                                      keyboardType: TextInputType.number,
-                                      decoration: InputDecoration(
-                                        contentPadding: EdgeInsets.only(left: 0),
-                                        hintText: " ",hintStyle: TextStyle(color: Colors.grey),
-                                        border: OutlineInputBorder(borderSide: BorderSide.none),
-                                      ),
-                                      readOnly: true,
-                                      style: TextStyle(fontSize: 16),
-                                      onChanged: (value) {
-                                        final priceText = functionProvider.getPriceController(region.regionId).text.trim();
-                                        final discountText = value.trim();
-
-                                        // if (priceText.isNotEmpty && discountText.isNotEmpty) {
-                                        //   functionProvider.calculateOfferPrice(region.regionId);
-                                        // }
-                                      },
-                                      validator: (value) {
-                                        if (value == null || value.trim().isEmpty) {
-                                          return 'Please enter a offPrice';
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ):SizedBox(),
-                              sizedBoxHT15,
-                              // Off % field
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Color(0xffF4F4F4),
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Off %', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                    TextFormField(
-                                      controller: functionProvider.getDiscountController(region.regionId),
-                                      keyboardType: TextInputType.number,
-                                      decoration: InputDecoration(
-                                        contentPadding: EdgeInsets.only(left: 0),
-                                        hintText: "5 ",
-                                        border: OutlineInputBorder(borderSide: BorderSide.none),
-                                      ),
-                                      style: TextStyle(fontSize: 16),
-                                      onChanged: (value) {
-                                        // functionProvider.calculateOfferPrice(region.regionId);
-                                      },
-                                      readOnly: true,
-                                    ),
-                                  ],
-                                ),
-                              ),
-
-                              sizedBoxHT15,
-
-                              // Price field
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Color(0xffF4F4F4),
-                                ),
-
-                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Offer Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                    TextFormField(
-                                      controller: functionProvider.getPriceController(region.regionId),
-                                      keyboardType: TextInputType.number,
-                                      decoration: InputDecoration(
-                                        contentPadding: EdgeInsets.only(left: 0),
-                                        hintText: "10 AED",
-                                        border: OutlineInputBorder(borderSide: BorderSide.none),
-                                      ),
-                                      style: TextStyle(fontSize: 16),
-                                      onChanged: (value) {
-                                        functionProvider.calculateOfferPrice(region.regionId);
-                                      },
-                                      readOnly: true,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              // this my detail page map.............
-
-                              sizedBoxHT15,
-
-                              Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(14),
-                                  color: Color(0xffF4F4F4),
-                                ),
-
-                                padding: const EdgeInsets.symmetric(horizontal: 12.0, ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Price', style: TextStyle(fontSize: 13,color: Color(0xff545454)),),
-                                    TextFormField(
-                                      controller: functionProvider.getOfferPriceController(region.regionId),
-                                      keyboardType: TextInputType.number,
-                                      decoration: InputDecoration(
-                                        contentPadding: EdgeInsets.only(left: 0),
-                                        hintText: "9 AED",
-                                        border: OutlineInputBorder(borderSide: BorderSide.none),
-                                      ),
-                                      style: TextStyle(fontSize: 16,color: Colors.black),
-                                      enabled: false,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                  // Container(
-                  //   height: 270,
-                  //   child: ListView.builder(
-                  //     scrollDirection: Axis.horizontal,
-                  //     itemCount: functionProvider.regionsList.length,
-                  //     itemBuilder: (context, index) {
-                  //       RegionModel region = functionProvider.regionsList[index];
-                  //       Widget textFieldGroup;
-                  //       switch(region.regionName.toLowerCase()) {
-                  //         case 'dubai':
-                  //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName,);
-                  //           break;
-                  //         case 'abu dhabi':
-                  //           textFieldGroup = buildTextFieldGroup_AbuDhabi(region.regionName);
-                  //           break;
-                  //         case 'al ain':
-                  //           textFieldGroup = buildTextFieldGroup_AlAin(region.regionName);
-                  //           break;
-                  //         case 'sharjah':
-                  //           textFieldGroup = buildTextFieldGroup_Sharja(region.regionName);
-                  //           break;
-                  //         case 'ajman':
-                  //           textFieldGroup = buildTextFieldGroup_Ajman(region.regionName);
-                  //           break;
-                  //         default:
-                  //         // Fallback case if region name doesn't match any cases
-                  //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
-                  //           break;
-                  //       }
-                  //
-                  //       return Container(
-                  //         width: 230,
-                  //         margin: EdgeInsets.only(right: 10),
-                  //         child: textFieldGroup,
-                  //       );
-                  //     },
-                  //   ),
-                  // ),
-                  sizedBoxHT20,
-                  // Row(
-                  //   children: [
-                  //     Expanded(
-                  //         child: SecondaryButton_Widget(
-                  //             text: 'Cancel', onPressed: () {})),
-                  //     sizedBoxWT15,
-                  //     Expanded(
-                  //         child: PrimaryButton_Widget(text: 'Save', onPressed: () {}))
-                  //   ],
-                  // )
-                ],
-              ),
+                ),
+                // Container(
+                //   height: 270,
+                //   child: ListView.builder(
+                //     scrollDirection: Axis.horizontal,
+                //     itemCount: functionProvider.regionsList.length,
+                //     itemBuilder: (context, index) {
+                //       RegionModel region = functionProvider.regionsList[index];
+                //       Widget textFieldGroup;
+                //       switch(region.regionName.toLowerCase()) {
+                //         case 'dubai':
+                //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName,);
+                //           break;
+                //         case 'abu dhabi':
+                //           textFieldGroup = buildTextFieldGroup_AbuDhabi(region.regionName);
+                //           break;
+                //         case 'al ain':
+                //           textFieldGroup = buildTextFieldGroup_AlAin(region.regionName);
+                //           break;
+                //         case 'sharjah':
+                //           textFieldGroup = buildTextFieldGroup_Sharja(region.regionName);
+                //           break;
+                //         case 'ajman':
+                //           textFieldGroup = buildTextFieldGroup_Ajman(region.regionName);
+                //           break;
+                //         default:
+                //         // Fallback case if region name doesn't match any cases
+                //           textFieldGroup = buildTextFieldGroup_Dubai(region.regionName);
+                //           break;
+                //       }
+                //
+                //       return Container(
+                //         width: 230,
+                //         margin: EdgeInsets.only(right: 10),
+                //         child: textFieldGroup,
+                //       );
+                //     },
+                //   ),
+                // ),
+                sizedBoxHT20,
+                // Row(
+                //   children: [
+                //     Expanded(
+                //         child: SecondaryButton_Widget(
+                //             text: 'Cancel', onPressed: () {})),
+                //     sizedBoxWT15,
+                //     Expanded(
+                //         child: PrimaryButton_Widget(text: 'Save', onPressed: () {}))
+                //   ],
+                // )
+              ],
             ),
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
-
 }
 
 // Widget buildTextFieldGroup(String location) {
@@ -574,14 +633,9 @@ class ProductDetailsScreen extends StatelessWidget {
 //   );
 // }
 
-Widget buildTextField(
-    String label,
-    String hint,
-    double? width,
-    double? height,
-    int? maxline,
-    TextEditingController controller,
-    {bool redOnly=false}) {
+Widget buildTextField(String label, String hint, double? width, double? height,
+    int? maxline, TextEditingController controller,
+    {bool redOnly = false}) {
   return Container(
     width: width ?? double.infinity,
     margin: EdgeInsets.symmetric(horizontal: 4),
@@ -608,7 +662,8 @@ Widget buildTextField(
             maxLines: maxline ?? 1,
             decoration: InputDecoration(
               contentPadding: EdgeInsets.only(left: 0),
-              hintText: hint,hintStyle: TextStyle(color: Colors.grey),
+              hintText: hint,
+              hintStyle: TextStyle(color: Colors.grey),
               border: OutlineInputBorder(borderSide: BorderSide.none),
             ),
             onChanged: (text) {
@@ -621,6 +676,7 @@ Widget buildTextField(
     ),
   );
 }
+
 class CategoryDropDown extends StatelessWidget {
   CategoryDropDown({super.key});
 
@@ -636,7 +692,8 @@ class CategoryDropDown extends StatelessWidget {
     return Consumer<AdminProvider>(
       builder: (context, categoryProvider, child) {
         // For debugging - print the current value
-        print("CURRENT CATEGORY VALUE: ${categoryProvider.selectedCategoryForProducts}");
+        print(
+            "CURRENT CATEGORY VALUE: ${categoryProvider.selectedCategoryForProducts}");
 
         String currentValue = categoryProvider.selectedCategoryForProducts;
 
@@ -683,5 +740,3 @@ class CategoryDropDown extends StatelessWidget {
     );
   }
 }
-
-
