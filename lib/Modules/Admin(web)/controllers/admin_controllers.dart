@@ -511,6 +511,10 @@ class AdminProvider with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+  void setSelectedDsrIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
 
   // void setSelectedCity(String city) {
   //   _selectedCity = city;
@@ -7054,14 +7058,16 @@ class AdminProvider with ChangeNotifier {
 
         dsrClearanceRequestsListAdmin.clear();
         filterDsrClearanceRequestsListAdmin.clear();
-
+        selectedDsrListIndex.clear();
+        isEnableSelection=false;
         dsrClearanceCurrentPageIndex = 0;
         dsrClearanceTotalPages = 0;
         dsrClearanceDocCount = 0;
       } else {
         isUsingAlgoliaForDsrClearance = true;
         dsrClearanceCurrentPageIndex = 0;
-
+        selectedDsrListIndex.clear();
+        isEnableSelection=false;
         final results = await searchAllDsrClearance(
           queryText: queryText,
           regionQuery: regionQuery,
@@ -28189,4 +28195,44 @@ class AdminProvider with ChangeNotifier {
   final focusArabic = FocusNode();
   final focusEnglish = FocusNode();
   final focusValue = FocusNode();
+  bool isEnableSelection=false;
+  void enableSelectionDsr(){
+    isEnableSelection=!isEnableSelection;
+    notifyListeners();
+  }
+  List<int> selectedDsrListIndex=[];
+  void addDsrSelectedIndex (int index){
+    if(selectedDsrListIndex.contains(index)){
+      selectedDsrListIndex.remove(index);
+    }else {
+      selectedDsrListIndex.add(index);
+    }
+    notifyListeners();
+  }
+  void selectAllIndex() {
+    selectedDsrListIndex = List.generate(
+      filterDsrClearanceRequestsListAdmin.length,
+          (index) => index,
+    );
+
+    notifyListeners();
+  }
+  void removeAllIndex() {
+    selectedDsrListIndex.clear();
+    notifyListeners();
+  }
+
+  void clearAllClearence(BuildContext context) {
+    for (var index in selectedDsrListIndex) {
+      if (index >= 0 && index < dsrClearanceRequestsListAdmin.length) {
+        var order = dsrClearanceRequestsListAdmin[index];
+
+        sendDsrClearanceRequestFromAdmin(
+          context,
+          order.docId,
+          order.customerId,
+        );
+      }
+    }
+  }
 }

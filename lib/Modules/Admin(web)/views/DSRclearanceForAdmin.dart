@@ -604,7 +604,17 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                     borderColor: Colors.transparent,
                                     borderRadius: 8,
                                     items: admin.statusItems,
-                                    onItemSelected: (item) async {},
+                                    onItemSelected: (item) async {
+                                      await admin.fetchInitialDsrClearance(
+                                        queryText: admin.dsrClearanceSearchQuery.text,
+                                        regionQuery: admin.selectedRegionForDSR == "All"
+                                            ? null
+                                            : admin.selectedRegionForDSR,
+                                        statusQuery: item.name,
+                                        fromDate: admin.fromDate,
+                                        toDate: admin.toDate,
+                                      );
+                                    },
                                   );
                                 },
                               )
@@ -669,6 +679,65 @@ class Dsrclearanceforadmin extends StatelessWidget {
                         ),
                       ],
                     ),
+                    Consumer<AdminProvider>(
+                      builder: (context,adminPro,child) {
+                        if(adminPro.selectedDsrStatus=="REQUESTED") {
+                          return Row(
+                            children: [
+                              adminPro.isEnableSelection?InkWell(
+                                  onTap: () {
+                                    adminPro.selectAllIndex();
+                                  },
+                                  child: const Text("Select all")):InkWell(
+                        onTap: () {
+                        adminPro.enableSelectionDsr();
+                        },
+                        child: const Text("Select")),
+                             adminPro.selectedDsrListIndex.isNotEmpty? InkWell(
+                                  onTap: () {
+                                    adminPro.removeAllIndex();
+                                  },
+                                  child: const Text("Unselect all")):const SizedBox.shrink(),
+                              Spacer(),
+                              adminPro.isEnableSelection?InkWell(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) {
+                                        return AlertDialog(
+                                          title: const Text("Confirm Clearance"),
+                                          content: Text("Are you sure you want to clear ${adminPro.selectedDsrListIndex.length} DSR?"),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.pop(context); // close dialog
+                                              },
+                                              child: const Text("Cancel"),
+                                            ),
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.pop(context);
+                                                adminPro.clearAllClearence(context);
+
+                                              },
+                                              child: const Text(
+                                                "Yes, Clear",
+                                                style: TextStyle(color: Colors.red),
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                  },
+                                  child: Container(child: const Text("Clear"))):const SizedBox.shrink(),
+                            ],
+                          );
+                        }else{
+                          return const SizedBox.shrink();
+                        }
+                      }
+                    )
                   ],
                 ),
               ),
