@@ -9,7 +9,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
-import '../../../../../../Widgets/AlertBoxes/orderCancel_customerApp.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Constants/my_functions.dart';

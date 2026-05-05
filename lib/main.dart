@@ -564,7 +564,7 @@ class _MyAppState extends State<MyApp> {
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
-            // home:SplashScreenForSalesManager(),F
+            // home:SplashScreenForSalesManager(),
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
@@ -608,7 +608,6 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
             // home:StockTransferReportPage(),
-
           );
         });
   }

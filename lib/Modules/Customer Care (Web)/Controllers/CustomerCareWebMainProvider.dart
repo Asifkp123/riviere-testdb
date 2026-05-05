@@ -20553,7 +20553,8 @@ print("region called");
     }
     return salesExecutive;
   }
-
+String salesmanPhone="-";
+String salesmanName="-";
   Future<String> fetchSalesManName(
       String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
@@ -20572,6 +20573,8 @@ print("region called");
         Map<String, dynamic> data =
             querySnapshot.docs.first.data() as Map<String, dynamic>;
         salesExecutive = data['STAFF_NAME'] ?? '';
+        salesmanName = data['STAFF_NAME'] ?? '';
+        salesmanPhone = data['STAFF_PHONE_NUMBER'] ?? '-';
       }
     } catch (e) {
       print("Error fetching Sales Executive: $e");

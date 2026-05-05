@@ -21,6 +21,7 @@ import '../../../../../../updateScreen.dart';
 import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
+import '../../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
 import '../../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
@@ -1498,6 +1499,7 @@ class LoginProvider extends ChangeNotifier {
           String buildingLocation = map['BUILDING_LOCATION'] ?? '';
           String imageUrl = map['CUSTOMER_IMAGE'] ?? '';
           String routeNo = map['ROUTE_NUMBER'] ?? '';
+          String section = map['SECTION'] ?? '';
           prefs.setString('customerId', custId);
           prefs.setString('customerPhone', phone);
           prefs.setString('customerName', name);
@@ -1560,14 +1562,18 @@ class LoginProvider extends ChangeNotifier {
             // if (type == "CUSTOMER") {
             CustomerProvider custPro =
                 Provider.of<CustomerProvider>(context, listen: false);
+            CustomerCareWebMainProvider custWebMainPro =
+                Provider.of<CustomerCareWebMainProvider>(context, listen: false);
             custPro.photoUrlController.text = imageUrl;
             custPro.fetchCustDetails(id);
             // await custPro.getCurrentLocationDetails();
+            String salesManName=await custWebMainPro.fetchSalesManName(routeNo, region, section);
             custPro.fetchBanners();
             custPro.fetchCoupons();
             custPro.fetchPetBottlesAndAccessories();
             custPro.fetchWaterPriceByRegion();
             custPro.fetchAllCartProducts();
+            custPro.loadInHandProductData(custId);
             await custPro.fetchFiveGallon();
             custPro.fetchTotalStock();
             custPro.fetchCartProducts();

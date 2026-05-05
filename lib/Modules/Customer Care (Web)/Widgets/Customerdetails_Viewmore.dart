@@ -1584,7 +1584,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           final loc = value.getCustomerValue("LOCATION", "-");
           final finalLocation = bldgLoc == "-" ? loc : bldgLoc;
           final deliveryDay = value.getCustomerValue("DELIVERY_DAY", "-");
-
+/////
           // Pack data for the grid methods
           final dataMap = {
             'name': customerName,

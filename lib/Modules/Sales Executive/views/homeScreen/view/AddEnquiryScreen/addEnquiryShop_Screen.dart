@@ -481,12 +481,20 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               controller: provider.enquiryCustomerDesignationCt,
               showMandatoryIcon: !provider.isOneTimeCustomer,
               title: "Designation",
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your designation';
+              // validator: (value) {
+              //   if (value == null || value.isEmpty) {
+              //     return 'Please enter your designation';
+              //   }
+              //   return null;
+              // },
+                validator: (value) {
+                  if (!provider.isOneTimeCustomer) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your designation';
+                    }
+                  }
+                  return null;
                 }
-                return null;
-              },
             );
           }),
           const SizedBox(
