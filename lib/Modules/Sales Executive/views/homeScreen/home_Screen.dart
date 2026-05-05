@@ -702,6 +702,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                       );
 
                                       salesManPro.updatePhoneOrderDate(now);
+                                      await salesExecutiveProvider.fetchCouponRegionWise(region);
 
                                       await salesManPro.fetchPhoneOrdersForSalesMan(
                                         regionId,

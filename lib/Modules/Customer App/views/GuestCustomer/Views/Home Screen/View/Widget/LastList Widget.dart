@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp
 
 import '../../../../../Login Screen/registrationScreen.dart';
 import '../Accessories/Accessories Page.dart';
+import '../bestOfferScreen.dart';
 import '../hotCoolDispenser.dart';
 import '../riviere1.5LtrBittleScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -200,19 +201,34 @@ Widget LastList() {
                               width: double.infinity,
                               child: OutlinedButton(
                                 onPressed: () async {
-                                  SharedPreferences prefs =
-                                      await SharedPreferences.getInstance();
-                                  String? region = prefs.getString("region");
-                                  custPro.fetchCartProducts();
+                                  // SharedPreferences prefs =
+                                  //     await SharedPreferences.getInstance();
+                                  // String? region = prefs.getString("region");
+                                  // custPro.fetchCartProducts();
+                                  // if (item.productCategory == "Pet Bottles") {
+                                  //   if (custPro.productPetBottlesLoader) return;
+                                  //   custPro.fetchPetBottles();
+                                  //   callNext(SmallBottleScreen(), context);
+                                  // } else {
+                                  //   if (custPro.productAccessoriesLoader)
+                                  //     return;
+                                  //   custPro.fetchAccessories();
+                                  //   callNext(AccessoriesPage(), context);
+                                  // }
                                   if (item.productCategory == "Pet Bottles") {
-                                    if (custPro.productPetBottlesLoader) return;
-                                    custPro.fetchPetBottles();
-                                    callNext(SmallBottleScreen(), context);
+                                    custPro.fetchSimilarPetBottles(item.productId);
+                                    callNext(
+                                        BestOfferScreenForPetBottles(
+                                          petBottleData: item,
+                                        ),
+                                        context);
                                   } else {
-                                    if (custPro.productAccessoriesLoader)
-                                      return;
-                                    custPro.fetchAccessories();
-                                    callNext(AccessoriesPage(), context);
+                                    custPro.fetchSimilarAccessories(item.productId);
+                                    callNext(
+                                        BestOfferScreenForAccessories(
+                                          accessoryData: item,
+                                        ),
+                                        context);
                                   }
                                 },
                                 style: OutlinedButton.styleFrom(

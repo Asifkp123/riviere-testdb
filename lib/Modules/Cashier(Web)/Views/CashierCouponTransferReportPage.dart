@@ -66,10 +66,11 @@ class _CashierCouponTransferReportPageState
 
                             InkWell(
                               onTap: () async {
-                                await provider.generateCouponDistributionPDF(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
+                                await provider.generateCouponDistributionPDF(widget.regionId,
+                                    DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
                               },
-                              child:Container(                                margin: EdgeInsets.only(bottom: 4),
-
+                              child:Container(
+                                margin: EdgeInsets.only(bottom: 4),
                                 width: 44,
                                 height: 44,
                                 decoration: BoxDecoration(
@@ -96,7 +97,8 @@ class _CashierCouponTransferReportPageState
 
                             InkWell(
                               onTap: () async {
-                                await provider.generateCouponDistributionExcel(widget.regionId,DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
+                                await provider.generateCouponDistributionExcel(widget.regionId,
+                                    DateFormat("dd-MM-yyyy").format(provider.selectedReportDate!));
                               },
                               child:Container(
                                 margin: EdgeInsets.only(bottom: 4),

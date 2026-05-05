@@ -9,7 +9,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
-import '../../../../../../Widgets/AlertBoxes/orderCancel_customerApp.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Constants/my_functions.dart';
@@ -91,7 +90,7 @@ class orderDetails_customerAppSub extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Align(
-                      alignment: AlignmentGeometry.centerLeft,
+                      // alignment: AlignmentGeometry.centerLeft,
                       child: Text('Delivered Products',style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
                         color: cl000000,
@@ -154,7 +153,8 @@ class orderDetails_customerAppSub extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: PaymentDetailsCardWidget(orderedProducts: orderedProducts,
           billedProducts: billedProducts,
-          totalPrice: orderedProducts.fold(0.0, (sum, item) => sum + item.totalPrice,), orderStatus: orderStatus, billId: billId, customerData: customerData
+          totalPrice: orderedProducts.fold(0.0, (sum, item) => sum + item.totalPrice,),
+          orderStatus: orderStatus, billId: billId, customerData: customerData
         ,),
       ),
     );

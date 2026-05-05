@@ -54,6 +54,7 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
       var customerPhone = prefs.getString("whatsAppNumber");
 
       custPro.getAllRegions();
+      loginPro.fetchDeliveryDays();
 
       if (customerId == null) {
         callNextReplacement(Addlocationscreen(), context);
