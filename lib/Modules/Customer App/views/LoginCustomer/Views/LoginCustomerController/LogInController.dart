@@ -1573,6 +1573,7 @@ class LoginProvider extends ChangeNotifier {
             custPro.fetchPetBottlesAndAccessories();
             custPro.fetchWaterPriceByRegion();
             custPro.fetchAllCartProducts();
+            custPro.loadInHandProductData(custId);
             await custPro.fetchFiveGallon();
             custPro.fetchTotalStock();
             custPro.fetchCartProducts();
