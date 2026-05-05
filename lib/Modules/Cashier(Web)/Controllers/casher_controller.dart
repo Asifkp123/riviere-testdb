@@ -7907,20 +7907,34 @@ selectedReportStaff = 'All';
   void calculateDailySettlementPendingAmount(String enterAmount) {
     final parsedAmount = double.tryParse(enterAmount.trim());
 
-    final double receivableAmount =
-        (totalSalesByCashAmount + shortageAmount) - depositReturnedAmount.abs();
+    final double receivableAmount = (totalSalesByCashAmount + shortageAmount) - depositReturnedAmount.abs();
 
     // if (parsedAmount == null || parsedAmount > receivableAmount) {
     if (parsedAmount == null) {
       salesPendingAmount = receivableAmount;
+      // excessAmountSub = 0.0;
     } else {
       final double difference = receivableAmount - parsedAmount;
       salesPendingAmount = difference >= 0 ? difference : 0;
+      // excessAmountSub = parsedAmount > receivableAmount ? parsedAmount - receivableAmount : 0.0;
     }
 
     notifyListeners();
   }
+  void calculateExcessAmount(String enterAmount) {
+    final parsedAmount = double.tryParse(enterAmount.trim()) ?? 0.0;
 
+    final double cashAmount = (totalSalesByCashAmount + couponReceivedCash + shortageAmount) -
+        depositReturnedAmount.abs() - cashExcessTransferAmount + cardExcessTransferAmount;
+
+    final double creditAmount = totalCreditAmountForStaff.abs();
+
+    final double totalReceivable = cashAmount + creditAmount;
+
+    excessAmountSub = parsedAmount > totalReceivable ? parsedAmount - totalReceivable : 0.0;
+
+    notifyListeners();
+  }
   double checkIsCreditSettlement() {
     // Safely parse the received amount text
     final double receivedAmount =
@@ -7932,7 +7946,9 @@ selectedReportStaff = 'All';
 
     // Calculate the difference
     final double difference = receivableAmount - receivedAmount;
-
+    if (difference.abs() > totalCreditAmountForStaff.abs()) {
+      return -totalCreditAmountForStaff.abs();
+    }
     return difference;
   }
 
@@ -7940,6 +7956,7 @@ selectedReportStaff = 'All';
   fetchCreditAmount(String staffId) async {
     print("stafId....................." + staffId);
     totalCreditAmountForStaff = 0;
+    excessAmountSub = 0;
     final results = await Future.wait([
       db
           .collection("CREDIT_SETTLEMENT")
@@ -7953,11 +7970,20 @@ selectedReportStaff = 'All';
           .where('STAFF_ID', isEqualTo: staffId)
           .aggregate(sum('RECEIVED_AMOUNT'))
           .get(),
+      db
+          .collection("CASHIER_SETTLEMENT")
+          .where('STAFF_ID', isEqualTo: staffId)
+          .aggregate(sum('EXCESS_AMOUNT'))
+          .get(),
     ]);
     final totalCreditQuery = results[0] as AggregateQuerySnapshot;
     final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+    final totalExcessQuery = results[2] as AggregateQuerySnapshot;
     double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
     double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+    double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
+    excessAmountSub = totalExcessAmount;
+    print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
     totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
     print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
     notifyListeners();
@@ -7966,6 +7992,7 @@ selectedReportStaff = 'All';
   fetchCreditAmountRouteWise(String routeNo) async {
     print("RouteID....................." + routeNo);
     totalCreditAmountForStaff = 0;
+    excessAmountSub = 0;
     final results = await Future.wait([
       db
           .collection("CREDIT_SETTLEMENT")
@@ -7979,11 +8006,19 @@ selectedReportStaff = 'All';
           .where('ROUTE_NUMBER', arrayContains: routeNo)
           .aggregate(sum('RECEIVED_AMOUNT'))
           .get(),
+      db
+          .collection("CASHIER_SETTLEMENT")
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .aggregate(sum('EXCESS_AMOUNT'))
+          .get(),
     ]);
     final totalCreditQuery = results[0] as AggregateQuerySnapshot;
     final totalSettledQuery = results[1] as AggregateQuerySnapshot;
+    final totalExcessQuery = results[2] as AggregateQuerySnapshot;
     double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
     double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+    double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
+    excessAmountSub = totalExcessAmount;
     totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
     notifyListeners();
   }
@@ -7999,7 +8034,7 @@ selectedReportStaff = 'All';
     selectedIndexNotifier.value = index;
     notifyListeners();
   }
-
+  double excessAmountSub = 0.0;
   Future<void> addDailySettlement(
     BuildContext context,
     SearchRouteAndSEModel item,
@@ -8073,6 +8108,7 @@ selectedReportStaff = 'All';
         'COUPON_BOOK_SALE_AMOUNT': totalCouponBookSaleAmount,
         'COUPON_BOOK_SALE_COUNT': totalCouponBookSaleCount,
         'CREDIT': 0.0,
+        'EXCESS_AMOUNT': excessAmountSub,
         'SALES_BY_CREDIT': totalSalesByCorporateCustomers,
         'SALES_BY_CREDIT_COUNT': totalSalesByCorporateCustomersCount,
         'SALES_BY_OFFLINE_COUPON': 0.0,
@@ -16581,10 +16617,12 @@ selectedReportStaff = 'All';
   double settlementReceivableAmount = 0.0;
   double settlementCashReceived = 0.0;
   double settlementCredit = 0.0;
+  double settlementExcessAmount = 0.0;
   bool isSettlementDataLoaded = false;
 
   Future<void> fetchSettlementDetails(String staffId, DateTime date,
-      {bool isRoute = false, String? regionId, String? routeNumber}) async {
+      {bool isRoute = false, String? regionId, String? routeNumber})
+  async {
     try {
       DateTime startOfDay = DateTime(date.year, date.month, date.day);
       DateTime endOfDay =
@@ -16612,6 +16650,7 @@ selectedReportStaff = 'All';
         settlementReceivableAmount = 0.0;
         settlementCashReceived = 0.0;
         settlementCredit = 0.0;
+         settlementExcessAmount = 0.0;
 
         for (var doc in snapshot.docs) {
           var data = doc.data() as Map<String, dynamic>;
@@ -16619,6 +16658,7 @@ selectedReportStaff = 'All';
               (data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0);
           settlementCashReceived += (data['CASH_RECEIVED']?.toDouble() ?? 0.0);
           settlementCredit += (data['PENDING_AMOUNT']?.toDouble() ?? 0.0);
+          settlementExcessAmount += (data['EXCESS_AMOUNT']?.toDouble() ?? 0.0);
         }
 
         isSettlementDataLoaded = true;
@@ -16627,6 +16667,7 @@ selectedReportStaff = 'All';
         settlementReceivableAmount = 0.0;
         settlementCashReceived = 0.0;
         settlementCredit = 0.0;
+         settlementExcessAmount = 0.0;
       }
       notifyListeners();
     } catch (e) {
@@ -16635,6 +16676,7 @@ selectedReportStaff = 'All';
       settlementReceivableAmount = 0.0;
       settlementCashReceived = 0.0;
       settlementCredit = 0.0;
+       settlementExcessAmount = 0.0;
       notifyListeners();
     }
   }
@@ -16642,7 +16684,8 @@ selectedReportStaff = 'All';
   /// for region..........
 
   Future<void> fetchSettlementDetailsForRegion(
-      String staffId, DateTime date) async {
+      String staffId, DateTime date)
+  async {
     try {
       DateTime startOfDay = DateTime(date.year, date.month, date.day);
       DateTime endOfDay =
@@ -16660,13 +16703,14 @@ selectedReportStaff = 'All';
         settlementReceivableAmount = 0.0;
         settlementCashReceived = 0.0;
         settlementCredit = 0.0;
-
+        settlementExcessAmount = 0.0;
         for (var doc in snapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
           settlementReceivableAmount +=
               data['RECEIVABLE_AMOUNT']?.toDouble() ?? 0.0;
           settlementCashReceived += data['CASH_RECEIVED']?.toDouble() ?? 0.0;
           settlementCredit += data['PENDING_AMOUNT']?.toDouble() ?? 0.0;
+          settlementExcessAmount += (data['EXCESS_AMOUNT']?.toDouble() ?? 0.0);
         }
 
         isSettlementDataLoaded = true;
@@ -16675,6 +16719,7 @@ selectedReportStaff = 'All';
         settlementReceivableAmount = 0.0;
         settlementCashReceived = 0.0;
         settlementCredit = 0.0;
+        settlementExcessAmount = 0.0;
       }
       notifyListeners();
     } catch (e) {

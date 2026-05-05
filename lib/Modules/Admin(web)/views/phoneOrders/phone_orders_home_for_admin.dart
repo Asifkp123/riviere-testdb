@@ -367,7 +367,13 @@ class OrderCard extends StatelessWidget {
                       height: 24,
                     ),
                     sizedBoxWT8,
-                    Text(order.name,
+                    // Text(order.name,
+                    //     style: GoogleFonts.poppins(
+                    //         fontSize: 16,
+                    //         fontWeight: FontWeight.w500,
+                    //         color: black1111)),
+
+                    Text(order.customerName,
                         style: GoogleFonts.poppins(
                             fontSize: 16,
                             fontWeight: FontWeight.w500,
@@ -391,14 +397,17 @@ class OrderCard extends StatelessWidget {
                 sizedBoxHT12,
                 Row(
                   children: [
+                    // _infoRow('assets/icons/call.png', 'Phone:', order.phone),
                     _infoRow(
-                        'assets/icons/call.png', 'Phone:', order.phone),
+                        'assets/icons/call.png', 'Phone:', order.customerPhone),
                     sizedBoxWT10,
                     _infoRow('assets/icons/customer id.png', 'Customer ID',
                         order.customerId),
                     sizedBoxWT10,
+                    // _infoRow('assets/icons/price.png', 'Price:',
+                    //     order.price.toString()),
                     _infoRow('assets/icons/price.png', 'Price:',
-                        order.price.toString()),
+                        order.customerPrice.toString()),
                   ],
                 ),
                 sizedBoxHT12,

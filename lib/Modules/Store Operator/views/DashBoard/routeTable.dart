@@ -61,7 +61,6 @@ class _RouteStatsTablePageState extends State<RouteStatsTablePage> {
                   child:  Center(child: Image.asset('assets/loading.gif', scale:5,)),
               );
             }
-        
             if (provider.routeStatsList.isEmpty) {
               return Center(
                 child: Text(
@@ -73,7 +72,6 @@ class _RouteStatsTablePageState extends State<RouteStatsTablePage> {
                 ),
               );
             }
-        
             return SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.all(16.0),

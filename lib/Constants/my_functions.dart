@@ -441,9 +441,11 @@ Future<void> showCalendarRangeAlert({
                     onConfirm(start!, end!);
                   } else {
                     // Picker validation
-                    if (rangeStart == null || rangeEnd == null) return;
+                    if (rangeStart == null && rangeEnd == null) return;
+                    DateTime finalStart = rangeStart ?? rangeEnd!;
+                    DateTime finalEnd = rangeEnd ?? rangeStart!;
                     Navigator.pop(context);
-                    onConfirm(rangeStart!, rangeEnd!);
+                    onConfirm(finalStart, finalEnd);
                   }
                 },
                 child: const Text("APPLY"),
