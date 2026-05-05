@@ -343,7 +343,7 @@ class _BottleTrackerTableState extends State<BottleTrackerTable> {
                               ? 'Loading...'
                               : dbprovider.newCustomerCount.toString()),
                      _buildDataRow(
-                          'New Agreement',
+                          'New Bottles',
                           dbprovider.isLoadingDailyClosingRoute
                               ? 'Loading...'
                               : dbprovider.newAgreementCount.toString()),

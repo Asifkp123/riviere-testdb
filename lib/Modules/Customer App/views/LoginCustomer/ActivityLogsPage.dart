@@ -6,7 +6,6 @@ import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/AlertBoxes/orderCancel_customerApp.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ActivitylogsPage extends StatelessWidget {

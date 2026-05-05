@@ -173,7 +173,9 @@ class StockTransferPending_Screen extends StatelessWidget {
                                       ),
                                       sizedBoxWT3,
                                       Text_Widget(
-                                        text: 'Transfer From : ',
+                                        text: item.addedById ==  userId?
+
+                                            'Transfer To : ': 'Transfer From : ',
                                         fontSize: font16,
                                         fontweight: wt500,
                                       ),
@@ -183,8 +185,11 @@ class StockTransferPending_Screen extends StatelessWidget {
 
                                         child: Text(
                                            item.transferTo == "Sales Executive"
-                                              ? item.addedByName ?? "Executive"
-                                              : item.transferRoute,
+                                              ?
+
+                                           item.addedById ==  userId?
+                                           item.transferToExecutiveName :item.addedByName
+                                               : item.transferRoute,
                                            maxLines: 2, overflow: TextOverflow.ellipsis,
                                           style: GoogleFonts.poppins(
                                             fontSize: font16,

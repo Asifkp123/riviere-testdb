@@ -1512,6 +1512,22 @@ print("########################################${querySnapshot.docs.length}#####
           prefs.setString('buildingLocation', buildingLocation);
           prefs.setString('routeNo', routeNo);
 
+          String routeId = '';
+          try {
+            final routeSnapshot = await db
+                .collection('ROUTES')
+                .where('ROUTE_NO', isEqualTo: routeNo)
+                .get();
+
+            if (routeSnapshot.docs.isNotEmpty) {
+              routeId = routeSnapshot.docs.first.data()['ROUTE_ID'] ?? '';
+            }
+          } catch (e) {
+            print('Error fetching ROUTE_ID: $e');
+          }
+
+          prefs.setString('routeId', routeId);
+
           final dynamic vacationToRaw = map['VACATION_TO'];
           if (vacationToRaw != null && vacationStatus == 'ON_VACATION') {
             DateTime? vacationTo;
@@ -1574,6 +1590,7 @@ print("########################################${querySnapshot.docs.length}#####
             custPro.fetchPetBottlesAndAccessories();
             custPro.fetchWaterPriceByRegion();
             custPro.fetchAllCartProducts();
+            custPro.loadInHandProductData(custId);
             await custPro.fetchFiveGallon();
             custPro.fetchTotalStock();
             custPro.fetchCartProducts();

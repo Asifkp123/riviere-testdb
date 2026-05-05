@@ -547,6 +547,18 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .orderBy("CREATED_AT", descending: true)
           .get();
 
+      // QuerySnapshot snapshot8 = await db
+      //     .collection("CUSTOMER_CARE_LOGS")
+      //     .where('CALL_TYPE', whereIn: [
+      //   "PRODUCT RETURN",
+      // ])
+      //     .where("ADDED_BY", isEqualTo: "CUSTOMER")
+      //     .where("RETURN_STATUS", isEqualTo: "PENDING")
+      //     .where('CREATED_AT', isGreaterThanOrEqualTo: firstDate)
+      //     .where('CREATED_AT', isLessThanOrEqualTo: endDate)
+      //     .orderBy("CREATED_AT", descending: true)
+      //     .get();
+
       pendingCustomerCareList.clear();
       filteredPendingCustomerCareList.clear();
 
@@ -558,6 +570,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         ...snapshot5.docs,
         ...snapshot6.docs,
         ...snapshot7.docs,
+        // ...snapshot8.docs,
       ];
 
       for (var doc in allDocs) {
