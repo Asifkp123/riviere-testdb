@@ -26,6 +26,8 @@ class TicketModelSm {
   final String complaintBrief;
   final String enquiryId;
   List<Map<String, dynamic>>? orderedProducts;
+  final DateTime? rescheduledDate;
+  final String? rescheduledRemark;
 
 
   String? addedBy;
@@ -141,10 +143,16 @@ class TicketModelSm {
     this.fromCustomer,
     required this.acknowledgmentStatus,
     this.rejectionRemark,
+    this.rescheduledDate,
+    this.rescheduledRemark,
 
   });
 
-  factory TicketModelSm.fromMap(Map<String, dynamic> map,String docId) {
+  factory TicketModelSm.fromMap(Map<String, dynamic> map, String docId) {
+    DateTime? resDate;
+    if (map['RESCHEDULED_DATE'] != null && map['RESCHEDULED_DATE'] is Timestamp) {
+      resDate = (map['RESCHEDULED_DATE'] as Timestamp).toDate();
+    }
     return TicketModelSm(
       docId:docId,
       assignedRoute: map['ASSIGNED_ROUTE'] ?? '',
@@ -242,6 +250,8 @@ class TicketModelSm {
         fromCustomer : map['FROM_CUSTOMER'] ??'',
         acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
         rejectionRemark: map['REJECTION_REMARK']?.toString(),
+        rescheduledDate: resDate,
+        rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
     );
 
   }
@@ -307,6 +317,8 @@ class TicketModelSm {
       'ASSIGNED_REGION_ID': assignedRegionId,
       'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
       'REJECTION_REMARK': rejectionRemark,
+      'RESCHEDULED_DATE': rescheduledDate != null ? Timestamp.fromDate(rescheduledDate!) : null,
+      'RESCHEDULED_REMARK': rescheduledRemark,
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)

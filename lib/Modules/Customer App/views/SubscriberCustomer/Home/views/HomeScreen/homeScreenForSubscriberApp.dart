@@ -9,8 +9,10 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Accessories/Accessories Page.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
@@ -306,57 +308,57 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                                 ),
                                               ),
                                             ])))),
-                            const SizedBox(width: 8),
-                            Expanded(
-                                child: InkWell(
-                                    onTap: () {
-                                      if (val.couponListLoader) return;
-                                      val.fetchCartProducts();
-                                      val.fetchCoupons();
-                                      callNext(
-                                          CouponPageGuestApp(
-                                            from: '',
-                                          ),
-                                          context);
-                                    },
-                                    child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 10, horizontal: 2),
-                                        decoration: BoxDecoration(
-                                          gradient: const LinearGradient(
-                                            colors: [
-                                              Color(0xFFFFFFFF),
-                                              Color(0xFFD8F2FD),
-                                            ],
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                        ),
-                                        child: Column(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Image.asset(
-                                                  "assets/CustomerApp/customerHomeNewCouponImage.png",
-                                                  height: 50,
-                                                  fit: BoxFit.contain,
-                                                  errorBuilder: (c, e, s) =>
-                                                      const SizedBox(
-                                                          height: 50)),
-                                              const SizedBox(height: 8),
-                                              FittedBox(
-                                                child: Text(
-                                                  "Coupons",
-                                                  style: GoogleFonts.poppins(
-                                                      fontSize: 10,
-                                                      fontWeight:
-                                                          FontWeight.w800,
-                                                      color: const Color(
-                                                          0xFF163E72)),
-                                                ),
-                                              ),
-                                            ])))),
+                            // const SizedBox(width: 8),
+                            // Expanded(
+                            //     child: InkWell(
+                            //         onTap: () {
+                            //           if (val.couponListLoader) return;
+                            //           val.fetchCartProducts();
+                            //           val.fetchCoupons();
+                            //           callNext(
+                            //               CouponPageGuestApp(
+                            //                 from: '',
+                            //               ),
+                            //               context);
+                            //         },
+                            //         child: Container(
+                            //             padding: const EdgeInsets.symmetric(
+                            //                 vertical: 10, horizontal: 2),
+                            //             decoration: BoxDecoration(
+                            //               gradient: const LinearGradient(
+                            //                 colors: [
+                            //                   Color(0xFFFFFFFF),
+                            //                   Color(0xFFD8F2FD),
+                            //                 ],
+                            //                 begin: Alignment.topCenter,
+                            //                 end: Alignment.bottomCenter,
+                            //               ),
+                            //               borderRadius:
+                            //                   BorderRadius.circular(10),
+                            //             ),
+                            //             child: Column(
+                            //                 mainAxisSize: MainAxisSize.min,
+                            //                 children: [
+                            //                   Image.asset(
+                            //                       "assets/CustomerApp/customerHomeNewCouponImage.png",
+                            //                       height: 50,
+                            //                       fit: BoxFit.contain,
+                            //                       errorBuilder: (c, e, s) =>
+                            //                           const SizedBox(
+                            //                               height: 50)),
+                            //                   const SizedBox(height: 8),
+                            //                   FittedBox(
+                            //                     child: Text(
+                            //                       "Coupons",
+                            //                       style: GoogleFonts.poppins(
+                            //                           fontSize: 10,
+                            //                           fontWeight:
+                            //                               FontWeight.w800,
+                            //                           color: const Color(
+                            //                               0xFF163E72)),
+                            //                     ),
+                            //                   ),
+                            //                 ])))),
                             const SizedBox(width: 8),
                             Expanded(
                                 child: InkWell(
@@ -455,193 +457,195 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                             ])))),
                           ],
                         ),
+                        sizedBoxHT32,
+                        ServiceInfoCard(),
                         //Coupons Divaider
-                        SizedBox(
-                          height: height / 44.78,
-                        ),
+                        // SizedBox(
+                        //   height: height / 44.78,
+                        // ),
+                        //
+                        // // Coupons Refill Widget
+                        // Consumer<CustomerProvider>(
+                        //     builder: (context2, custPro, _) {
+                        //   return Container(
+                        //     width: double.infinity,
+                        //     height: 180,
+                        //     decoration: BoxDecoration(
+                        //       borderRadius: BorderRadius.circular(15),
+                        //       image: const DecorationImage(
+                        //         image: AssetImage(
+                        //             'assets/CustomerApp/rifillCouponGroupImage.png'),
+                        //         fit: BoxFit.cover,
+                        //       ),
+                        //     ),
+                        //     child: Stack(
+                        //       children: [
+                        //         Positioned(
+                        //           top: 25,
+                        //           left: width * 0.35,
+                        //           child: Row(
+                        //             crossAxisAlignment:
+                        //                 CrossAxisAlignment.center,
+                        //             children: [
+                        //               ShaderMask(
+                        //                 shaderCallback: (Rect bounds) {
+                        //                   return const LinearGradient(
+                        //                     colors: [
+                        //                       Color(0xffFF5B5B),
+                        //                       Color(0xffFF8E3C)
+                        //                     ],
+                        //                     begin: Alignment.topCenter,
+                        //                     end: Alignment.bottomCenter,
+                        //                   ).createShader(bounds);
+                        //                 },
+                        //                 child: Text(
+                        //                   custPro.totalInHandCoupons
+                        //                       .toStringAsFixed(0),
+                        //                   style: GoogleFonts.poppins(
+                        //                     fontSize: 45,
+                        //                     fontWeight: FontWeight.w700,
+                        //                     color: Colors.white,
+                        //                   ),
+                        //                 ),
+                        //               ),
+                        //               const SizedBox(width: 8),
+                        //               Column(
+                        //                 crossAxisAlignment:
+                        //                     CrossAxisAlignment.start,
+                        //                 children: [
+                        //                   Text(
+                        //                     'Coupons left',
+                        //                     style: GoogleFonts.poppins(
+                        //                       fontSize: 22,
+                        //                       fontWeight: FontWeight.w800,
+                        //                       color: const Color(0xff2C3F9D),
+                        //                       height: 1.1,
+                        //                     ),
+                        //                   ),
+                        //                   Text(
+                        //                     'in your book',
+                        //                     style: GoogleFonts.poppins(
+                        //                       fontSize: 22,
+                        //                       fontWeight: FontWeight.w800,
+                        //                       color: const Color(0xff2C3F9D),
+                        //                       height: 1.1,
+                        //                     ),
+                        //                   ),
+                        //                 ],
+                        //               ),
+                        //             ],
+                        //           ),
+                        //         ),
+                        //         Align(
+                        //           alignment: Alignment.bottomCenter,
+                        //           child: Padding(
+                        //             padding: const EdgeInsets.only(bottom: 12),
+                        //             child: InkWell(
+                        //               onTap: () {
+                        //                 if (val.couponListLoader) return;
+                        //                 val.fetchCartProducts();
+                        //                 val.fetchCoupons();
+                        //                 callNext(
+                        //                     CouponPageGuestApp(
+                        //                       from: '',
+                        //                     ),
+                        //                     context);
+                        //               },
+                        //               child: Container(
+                        //                 padding: const EdgeInsets.symmetric(
+                        //                     horizontal: 45, vertical: 10),
+                        //                 decoration: BoxDecoration(
+                        //                   color: const Color(0xffFEE700),
+                        //                   borderRadius:
+                        //                       BorderRadius.circular(30),
+                        //                   boxShadow: [
+                        //                     BoxShadow(
+                        //                       color:
+                        //                           Colors.black.withOpacity(0.1),
+                        //                       blurRadius: 5,
+                        //                       offset: const Offset(0, 3),
+                        //                     ),
+                        //                   ],
+                        //                 ),
+                        //                 child: Text(
+                        //                   'Refill Coupon',
+                        //                   style: GoogleFonts.poppins(
+                        //                     fontSize: 18,
+                        //                     fontWeight: FontWeight.w700,
+                        //                     color: Colors.black,
+                        //                   ),
+                        //                 ),
+                        //               ),
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ],
+                        //     ),
+                        //   );
+                        // }),
 
-                        // Coupons Refill Widget
-                        Consumer<CustomerProvider>(
-                            builder: (context2, custPro, _) {
-                          return Container(
-                            width: double.infinity,
-                            height: 180,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              image: const DecorationImage(
-                                image: AssetImage(
-                                    'assets/CustomerApp/rifillCouponGroupImage.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  top: 25,
-                                  left: width * 0.35,
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    children: [
-                                      ShaderMask(
-                                        shaderCallback: (Rect bounds) {
-                                          return const LinearGradient(
-                                            colors: [
-                                              Color(0xffFF5B5B),
-                                              Color(0xffFF8E3C)
-                                            ],
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                          ).createShader(bounds);
-                                        },
-                                        child: Text(
-                                          custPro.totalInHandCoupons
-                                              .toStringAsFixed(0),
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 45,
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            'Coupons left',
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 22,
-                                              fontWeight: FontWeight.w800,
-                                              color: const Color(0xff2C3F9D),
-                                              height: 1.1,
-                                            ),
-                                          ),
-                                          Text(
-                                            'in your book',
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 22,
-                                              fontWeight: FontWeight.w800,
-                                              color: const Color(0xff2C3F9D),
-                                              height: 1.1,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Align(
-                                  alignment: Alignment.bottomCenter,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(bottom: 12),
-                                    child: InkWell(
-                                      onTap: () {
-                                        if (val.couponListLoader) return;
-                                        val.fetchCartProducts();
-                                        val.fetchCoupons();
-                                        callNext(
-                                            CouponPageGuestApp(
-                                              from: '',
-                                            ),
-                                            context);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 45, vertical: 10),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xffFEE700),
-                                          borderRadius:
-                                              BorderRadius.circular(30),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color:
-                                                  Colors.black.withOpacity(0.1),
-                                              blurRadius: 5,
-                                              offset: const Offset(0, 3),
-                                            ),
-                                          ],
-                                        ),
-                                        child: Text(
-                                          'Refill Coupon',
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        }),
+                        // SizedBox(
+                        //   height: height / 44.78,
+                        // ),
+                        // Center(
+                        //   child: SizedBox(
+                        //     width: width / 1.11,
+                        //     child: Row(
+                        //       children: [
+                        //         Expanded(
+                        //             child: Container(
+                        //                 margin: const EdgeInsets.only(
+                        //                     right: 15, top: 5),
+                        //                 height: 1,
+                        //                 color: Colors.grey[300])),
+                        //         Text("Coupons",
+                        //             style: GoogleFonts.agbalumo(
+                        //                 fontSize: 16,
+                        //                 fontWeight: FontWeight.w500,
+                        //                 color: const Color(0xff545454))),
+                        //         Expanded(
+                        //             child: Container(
+                        //                 margin: const EdgeInsets.only(
+                        //                     left: 15, top: 5),
+                        //                 height: 1,
+                        //                 color: Colors.grey[300])),
+                        //       ],
+                        //     ),
+                        //   ),
+                        // ),
 
-                        SizedBox(
-                          height: height / 44.78,
-                        ),
-                        Center(
-                          child: SizedBox(
-                            width: width / 1.11,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                    child: Container(
-                                        margin: const EdgeInsets.only(
-                                            right: 15, top: 5),
-                                        height: 1,
-                                        color: Colors.grey[300])),
-                                Text("Coupons",
-                                    style: GoogleFonts.agbalumo(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                        color: const Color(0xff545454))),
-                                Expanded(
-                                    child: Container(
-                                        margin: const EdgeInsets.only(
-                                            left: 15, top: 5),
-                                        height: 1,
-                                        color: Colors.grey[300])),
-                              ],
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(
-                          height: height / 56.78,
-                        ),
-                        Consumer<CustomerProvider>(
-                            builder: (context1, custPro1, _) {
-                          return custPro1.couponListLoader
-                              ? const Center(
-                                  child: SizedBox(
-                                      width: 35,
-                                      height: 35,
-                                      child: CircularProgressIndicator()))
-                              : custPro1.couponsDataList.isEmpty
-                                  ? const Center(
-                                      child: Padding(
-                                      padding: EdgeInsets.only(top: 10.0),
-                                      child: Text("No Coupons Available"),
-                                    ))
-                                  : SizedBox(
-                                      height: 205,
-                                      child: ListView.builder(
-                                        scrollDirection: Axis.horizontal,
-                                        itemCount:
-                                            custPro1.couponsDataList.length,
-                                        itemBuilder: (context, index) {
-                                          var item =
-                                              custPro1.couponsDataList[index];
-                                          return _buildCouponCard(
-                                              item, width, context, custPro1);
-                                        },
-                                      ),
-                                    );
-                        }),
+                        // SizedBox(
+                        //   height: height / 56.78,
+                        // ),
+                        // Consumer<CustomerProvider>(
+                        //     builder: (context1, custPro1, _) {
+                        //   return custPro1.couponListLoader
+                        //       ? const Center(
+                        //           child: SizedBox(
+                        //               width: 35,
+                        //               height: 35,
+                        //               child: CircularProgressIndicator()))
+                        //       : custPro1.couponsDataList.isEmpty
+                        //           ? const Center(
+                        //               child: Padding(
+                        //               padding: EdgeInsets.only(top: 10.0),
+                        //               child: Text("No Coupons Available"),
+                        //             ))
+                        //           : SizedBox(
+                        //               height: 205,
+                        //               child: ListView.builder(
+                        //                 scrollDirection: Axis.horizontal,
+                        //                 itemCount:
+                        //                     custPro1.couponsDataList.length,
+                        //                 itemBuilder: (context, index) {
+                        //                   var item =
+                        //                       custPro1.couponsDataList[index];
+                        //                   return _buildCouponCard(
+                        //                       item, width, context, custPro1);
+                        //                 },
+                        //               ),
+                        //             );
+                        // }),
 
                         SizedBox(
                           height: height / 23.87,
@@ -1555,4 +1559,161 @@ Widget SearchBarWidgetForSubApp(BuildContext context) {
       ),
     ),
   );
+}
+
+
+class ServiceInfoCard extends StatelessWidget {
+
+  const ServiceInfoCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            Colors.white,
+            Color(0xFFFFF9E9),
+          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+        border: Border.all(
+          color: Colors.black.withOpacity(0.04), // 4% black
+          width: 0.5, // 0.5 px
+        ),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Consumer<CustomerProvider>(
+          builder: (context,customerPro,child) {
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Top Row: Service Day and Next Service Date
+                IntrinsicHeight(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildInfoTile(
+                        icon: "assets/CustomerApp/img.png",
+                        label: 'Service Day',
+                        value: customerPro.customer.serviceDay,
+                      ),
+                      SizedBox(
+                        height: 33,
+                        child: VerticalDivider(
+                          color: Colors.grey.withValues(alpha: 0.2),
+                          thickness: 1,
+                        ),
+                      ),
+                      _buildInfoTile(
+                        icon: "assets/CustomerApp/img.png",
+                        label: 'Next Service Date',
+                        value: customerPro.customer.nextServiceDate,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                // Bottom Row: Salesman info and Call button
+                Consumer<CustomerCareWebMainProvider>(
+                    builder: (context,CustWebMainPro,child) {
+                    return Row(
+                      children: [
+                       Image.asset("assets/CustomerApp/img_1.png",height: 31,width: 31,),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                               const Text(
+                                 "Salesman",
+                                style: TextStyle(color: Colors.grey, fontSize: 14),
+                              ),
+                              RichText(
+                                text: TextSpan(
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: Color(0xff111111),
+                                  ),
+                                  children: [
+                                     TextSpan(text: CustWebMainPro.salesmanName),
+                                    TextSpan(
+                                      text: CustWebMainPro.salesmanPhone,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () {
+                            makeCall(CustWebMainPro.salesmanPhone);
+                          },
+                          child: Container(
+                            height: 28,
+                            width :28,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF32B922), // Vibrant green
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.phone_outlined, color: Colors.white,size: 17.5,),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
+                ),
+              ],
+            );
+          }
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoTile({
+    required String icon,
+    required String label,
+    required String value,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+       Image.asset(icon,height: 31,width: 31,),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(color: Color(0xff6D6D6D), fontSize: 12,fontWeight: FontWeight.w400),
+            ),
+            Text(
+              value,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: Color(0xff111111),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+Future<void> makeCall(String number) async {
+  final Uri url = Uri.parse('tel:$number');
+
+  if (await canLaunchUrl(url)) {
+    await launchUrl(url);
+  } else {
+    throw 'Could not launch $url';
+  }
 }

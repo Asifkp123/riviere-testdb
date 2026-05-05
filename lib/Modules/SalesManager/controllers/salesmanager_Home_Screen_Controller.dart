@@ -3991,7 +3991,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .map((doc) => DiscountPriceModel.fromMap(doc.data()))
           .where((item) {
         double itemPrice = item.customerPrice ?? 0.0;
-        return regionWaterPrice < itemPrice;
+        return itemPrice < regionWaterPrice;
       }).toList();
 
       print("discountPriceDataList ${discountPriceDataList.length}");
@@ -4009,7 +4009,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .map((doc) => DiscountPriceModel.fromMap(doc.data()))
             .where((item) {
           double itemPrice = item.customerPrice ?? 0.0;
-          return regionWaterPrice < itemPrice;
+          return itemPrice < regionWaterPrice;
         }).toList();
         notifyListeners();
       });

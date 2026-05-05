@@ -1084,7 +1084,7 @@ class CustomerProvider extends ChangeNotifier {
       ];
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
-          whereIn: {"Accessories", "Pet Bottles"}).get();
+          whereIn: {"Accessories", "Pet Bottles", "Others"}).get();
 
       for (var document in snapshot.docs) {
         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
@@ -1133,6 +1133,17 @@ class CustomerProvider extends ChangeNotifier {
       productPetBottlesAndAccessoriesList.clear();
       productPetBottlesAndAccessoriesLoader = false;
     }
+    
+    productPetBottlesAndAccessoriesList.sort((a, b) {
+      int getPriority(String category) {
+        if (category == 'Pet Bottles') return 1;
+        if (category == 'Others') return 2;
+        if (category == 'Accessories') return 3;
+        return 4;
+      }
+      return getPriority(a.productCategory).compareTo(getPriority(b.productCategory));
+    });
+
     productPetBottlesAndAccessoriesLoader = false;
     notifyListeners();
   }
@@ -3686,7 +3697,7 @@ class CustomerProvider extends ChangeNotifier {
         ),
         (route) => false,
       );
-    } else if (fromWhere != 'cart') {
+    } else if (fromWhere != 'cart' && fromWhere != 'specific') {
       back(context);
     }
     if (fromWhere == 'cart') {

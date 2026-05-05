@@ -90,7 +90,7 @@ class orderDetails_customerAppSub extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Align(
-                      alignment: AlignmentGeometry.centerLeft,
+                      // alignment: AlignmentGeometry.centerLeft,
                       child: Text('Delivered Products',style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
                         color: cl000000,
@@ -153,7 +153,8 @@ class orderDetails_customerAppSub extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: PaymentDetailsCardWidget(orderedProducts: orderedProducts,
           billedProducts: billedProducts,
-          totalPrice: orderedProducts.fold(0.0, (sum, item) => sum + item.totalPrice,), orderStatus: orderStatus, billId: billId, customerData: customerData
+          totalPrice: orderedProducts.fold(0.0, (sum, item) => sum + item.totalPrice,),
+          orderStatus: orderStatus, billId: billId, customerData: customerData
         ,),
       ),
     );

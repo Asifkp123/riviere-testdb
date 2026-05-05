@@ -59,7 +59,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                 }
               },
               type: BottomNavigationBarType.fixed,
-              selectedItemColor: Color(0xff2C3F9D).withOpacity(1),
+              selectedItemColor: blue2C3F,
               unselectedItemColor: black0000,
               selectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
@@ -67,7 +67,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                 fontWeight: wt600,
               ),
               unselectedLabelStyle: GoogleFonts.workSans(
-                color: blue2C3F,
+                color: black0000,
                 fontSize: width / 34.25,
                 fontWeight: wt600,
               ),
@@ -79,7 +79,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 0
-                          ? Colors.blue.withOpacity(0.1)
+                          ? blue2C3F.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -87,14 +87,14 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 0
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/HomeIconn.png',
                         height: 24,
                         width: 24,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),
@@ -108,7 +108,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 1
-                          ? Colors.blue.withOpacity(0.1)
+                          ? blue2C3F.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -116,14 +116,14 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 1
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/icons/Subscri For Bottom.png',
                         height: 24,
                         width: 24,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),
@@ -137,7 +137,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 2
-                          ? Colors.blue.withOpacity(0.1)
+                          ? blue2C3F.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -145,14 +145,14 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 2
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/icons/Coupon For Bottom.png',
                         height: 23,
                         width: 23,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),
@@ -166,7 +166,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 3
-                          ? Colors.blue.withOpacity(0.1)
+                          ? blue2C3F.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -174,14 +174,14 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 3
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/images/cart For Bottom.png',
                         height: 28,
                         width: 28,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),
@@ -195,7 +195,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 4
-                          ? Colors.blue.withOpacity(0.1)
+                          ? blue2C3F.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
@@ -203,14 +203,14 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 4
                             ? blue2C3F
-                            : Colors.black,
+                            : black0000,
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
                         'assets/images/Profile For Bottom.png',
                         height: 24,
                         width: 24,
-                        color: Colors.black,
+                        color: black0000,
                       ),
                     ),
                   ),

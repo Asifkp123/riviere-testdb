@@ -170,7 +170,7 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                     showCursor: true,
                     onCompleted: (pin) => {
                     loginProvider.verifyApi(value.otpControllerCA.text,
-                    context, widget.customerId, widget.customerName),
+                    context, widget.customerId, widget.customerName, from: widget.from),
                     },
                   ),
                       const SizedBox(height: 15),
@@ -213,24 +213,28 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                             return;
                           }
                           if (loginProvider.verifyFixedOtp(
-                              widget.phoneNumber, widget.otp)) {
+                              widget.phoneNumber, value.otpControllerCA.text)) {
                             loginProvider.otpLoader = true;
                             value.notifyListeners();
-                            callNext(
-                                BottomNavigationBarForLoginCustomer(
-                                  userId: widget.customerId,
-                                  userName: widget.phoneNumber,
-                                ),
-                                context);
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(const SnackBar(
-                              backgroundColor: Colors.green,
-                              content: Text("Login Success"),
-                              duration: Duration(milliseconds: 3000),
-                            ));
+                            if (widget.from == 'editProfile') {
+                              loginProvider.updateCustomerData(context);
+                            } else {
+                              callNext(
+                                  BottomNavigationBarForLoginCustomer(
+                                    userId: widget.customerId,
+                                    userName: widget.phoneNumber,
+                                  ),
+                                  context);
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(const SnackBar(
+                                backgroundColor: Colors.green,
+                                content: Text("Login Success"),
+                                duration: Duration(milliseconds: 3000),
+                              ));
+                            }
                           } else {
                             loginProvider.verifyApi(value.otpControllerCA.text,
-                                context, widget.customerId, widget.customerName);
+                                context, widget.customerId, widget.customerName, from: widget.from);
                           }
                         },
                         style: ElevatedButton.styleFrom(

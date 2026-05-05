@@ -282,7 +282,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
   void deleteCustomers1() async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
-    await firestore.collection('CUSTOMERS').where("ROUTE_NUMBER", isEqualTo: "9048").get().then((value) async {
+    await firestore.collection('CUSTOMERS').where("LOOP_NUMBER_NEW", isEqualTo: 1).get().then((value) async {
       if(value.docs.isNotEmpty){
         for(var element in value.docs){
           print('element docs count');
@@ -1657,11 +1657,11 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // clearStockById("1768996457188");
                       // syncCouponsToProducts("1757318619480000");
-                      syncCouponsToStaffProducts("1739871714485000","1775884288277");
+                      // syncCouponsToStaffProducts("1739871714485000","1775884288277");
                       // syncCouponsToAllStaffInRegion("1739871723728000",);
                       // addStockForExistingStaff(context);
                       // deleteCouponsFromAllStaffInRegion("1739871741817000");
-
+                      deleteCustomers1();
 
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
@@ -1702,7 +1702,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addRegionForAllProducts("SHARJAH - AJMAN");
                       // syncStockProductsAndCoupons();
                     },
-                    child: const Text('Reset All Stocks',style: TextStyle(
+                    child: const Text('Reset All Stocksasif',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),

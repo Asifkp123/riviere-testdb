@@ -604,11 +604,10 @@ class _MyAppState extends State<MyApp> {
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
             home:SplashScreenForCustomerApp(),
-            // home:SplashScreenForCustomerCar  eManager(),
+            // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
             // home:StockTransferReportPage(),
-
           );
         });
   }
