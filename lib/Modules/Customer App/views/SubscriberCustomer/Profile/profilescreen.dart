@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/service_request_for_customer.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/shiftloc_customer.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
-
+import 'package:intl/intl.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -28,6 +28,7 @@ import 'complaintRegistrationScreen.dart';
 import 'markVacationScreen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'return_product_page.dart';
 
 
 
@@ -40,7 +41,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'assets/icons/currency_exchange_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png',
     'assets/icons/gpp_bad_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png',
     'assets/icons/do_not_disturb_on.png',
-    'assets/images/power-service-customer.png'
+    'assets/images/power-service-customer.png',
+    'assets/icons/archive.png',
   ];
 
   final List<String> gridtitle = [
@@ -48,7 +50,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'Shift Location',
     'Register a Complaint',
     'DND\nDo not Disturb',
-    'Service Request'
+    'Service Request',
+    'Return Product',
   ];
 
 
@@ -170,30 +173,35 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     ),
                                   ),
                                   sizedBoxHT65,
-                                  Align(
-                                    alignment: Alignment.topLeft,
-                                    child: RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: "Service Day: ",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 10,
-                                              color: black1111,
-                                              fontWeight: FontWeight.w400,
-                                            ),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Align(
+                                        alignment: Alignment.topLeft,
+                                        child: RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "Service Day: ",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 10,
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: val.customer.serviceDay,
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                          TextSpan(
-                                            text: val.customer.serviceDay,
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              color: black1111,
-                                              fontWeight: FontWeight.w500,
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
+                                    ],
                                   ),
                                   const SizedBox(
                                     height: 20,
@@ -1073,7 +1081,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                         builder: (context1, custPro, servicePro, serviceRequest, _) {
 
                           return GridView.builder(
-                            itemCount: 5,
+                            itemCount: 6,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -1181,6 +1189,22 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         context,
                                       );
                                     }
+
+                                    else if (index == 5) {
+                                      if (custPro.customer.newRegistered == 'TRUE') {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text(
+                                                "Action not allowed before initial sale."),
+                                          ),
+                                        );
+                                        return;
+                                      }
+
+                                      custPro.clearReturnControllers();
+                                      callNext(ReturnProductPage(customerId: custId!), context);
+                                    }
                                   } catch (e) {
                                     debugPrint("Error: $e");
                                   } finally {
@@ -1237,6 +1261,28 @@ class ProfilescreenSubscriber extends StatelessWidget {
                           );
                         },
                       ),
+                      sizedBoxHT15,
+                      if (val.customer.serviceDay.toLowerCase().contains(DateFormat('EEEE').format(DateTime.now()).toLowerCase()))
+                        InkWell(
+                          onTap: () {
+                            // callNext( CancelDeliveryCustomerScreen(customerData: val.customer,), context);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: redFF3010,
+                            ),
+                            child: Text(
+                              "Cancel Today's Delivery",
+                              style: GoogleFonts.poppins(
+                                fontSize: 10,
+                                color: Colors.white,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ),
                       sizedBoxHT15,
                       SizedBox(
                         child: Consumer2<CustomerProvider,ServiceAgreementProviderForSalesMan>(

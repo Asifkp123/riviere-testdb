@@ -349,7 +349,7 @@ class CustomerProvider extends ChangeNotifier {
   final shiftingRoomNumberController = TextEditingController();
   final shiftingBottlesCarriedController = TextEditingController();
   final shiftingBottlesNeededController = TextEditingController();
-  
+
   DateTime? shiftingDate;
 
   void setShiftingDate(DateTime date) {
@@ -389,6 +389,39 @@ class CustomerProvider extends ChangeNotifier {
     selectedShiftingRegionName = null;
     selectedShiftingLocation = null;
     selectedShiftingAddress = "";
+    notifyListeners();
+  }
+
+  // Product Return Controllers
+  final returnMessageController = TextEditingController();
+  final fiveGallonReturnController = TextEditingController();
+  Map<String, TextEditingController> productReturnControllers = {};
+  DateTime? returnProductDate;
+  bool isReturnLoading = false;
+
+  void setReturnProductDate(DateTime date) {
+    returnProductDate = date;
+    notifyListeners();
+  }
+
+  void clearReturnControllers() {
+    returnMessageController.clear();
+    fiveGallonReturnController.clear();
+    productReturnControllers.values.forEach((controller) => controller.clear());
+    returnProductDate = null;
+    isReturnLoading = false;
+    notifyListeners();
+  }
+
+  TextEditingController getProductReturnController(String productId) {
+    if (!productReturnControllers.containsKey(productId)) {
+      productReturnControllers[productId] = TextEditingController();
+    }
+    return productReturnControllers[productId]!;
+  }
+
+  void setReturnLoading(bool value) {
+    isReturnLoading = value;
     notifyListeners();
   }
 
@@ -618,6 +651,116 @@ class CustomerProvider extends ChangeNotifier {
     } finally {
       isShiftingLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> submitReturnRequest(
+    String customerId,
+    BuildContext context,
+  ) async {
+    if (returnProductDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Please select a return date"),
+        backgroundColor: orangeF67F00,
+      ));
+      return;
+    }
+
+    try {
+      setReturnLoading(true);
+
+      // Fetch customer data for ticket
+      final customerDoc = await db.collection('CUSTOMERS').doc(customerId).get();
+      if (!customerDoc.exists) {
+        throw "Customer not found";
+      }
+      final customerData = customerDoc.data() as Map<String, dynamic>;
+
+      // Prepare return data
+      final returnData = {
+        'fiveGallonBottle': {
+          'return': double.tryParse(fiveGallonReturnController.text) ?? 0.0
+        },
+        'products': productReturnControllers.map((productId, controller) =>
+            MapEntry(productId, {'return': double.tryParse(controller.text) ?? 0.0})),
+        'returnDate': returnProductDate!.toIso8601String(),
+        'customerMessage': returnMessageController.text,
+      };
+
+      // Search prefixes
+      final prefixes = <String>{};
+      void addPrefixes(String s) {
+        for (int i = 1; i <= s.length; i++) prefixes.add(s.substring(0, i).toLowerCase());
+      }
+      addPrefixes(customerData['CUSTOMER_NAME'] ?? '');
+      addPrefixes(customerData['CUSTOMER_PHONE'] ?? '');
+      addPrefixes(customerId);
+
+      final docId = DateTime.now().millisecondsSinceEpoch.toString();
+      final formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0.0,
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'REGION_ID': customerData['REGION_ID'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'LOCATION': customerData['LOCATION'] ?? '',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '',
+        'LAND_MARK': customerData['LAND_MARK'] ?? '',
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
+        'DATE': formattedDate,
+        'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
+        'ADDED_BY': "CUSTOMER",
+        'FORWARDED_BY_NAME': "CustomerApp",
+        'FORWARDED_BY_ID': customerId,
+
+        'COMPLAINT_BRIEF': returnMessageController.text,
+        'CUSTOMER_MESSAGE': returnMessageController.text,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "PRODUCT RETURN",
+        'PRODUCT_RETURN_DATA': returnData,
+        'RETURN_STATUS': 'PENDING',
+        'CALL_TYPE_STATUS': 'PENDING',
+        'CALLED_STATUS': "Pending",
+        'ASSIGNED_REGION_ID': customerData['REGION_ID']??'',
+        'RETURN_DATE': Timestamp.fromDate(returnProductDate!),
+      };
+
+      final batch = db.batch();
+      batch.set(db.collection("PRODUCT RETURN").doc(docId), ticketData);
+      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(docId), ticketData);
+      batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId), ticketData);
+
+      await batch.commit();
+
+      clearReturnControllers();
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Product return request submitted successfully"),
+        backgroundColor: greenCB00,
+      ));
+
+      Navigator.pop(context);
+    } catch (e) {
+      print("Error submitting return request: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Failed to submit request"),
+        backgroundColor: redFF3B30,
+      ));
+    } finally {
+      setReturnLoading(false);
     }
   }
 
@@ -1643,7 +1786,7 @@ class CustomerProvider extends ChangeNotifier {
       }
       return;
     }
-    
+
     fetchAllProductsAndCouponsLoader = true;
     // Don't call notifyListeners() here to avoid unnecessary rebuilds during splash
     try {
