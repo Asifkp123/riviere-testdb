@@ -898,46 +898,55 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<void> rescheduleTicketTask(
-      String docId, DateTime newDate, String remark) async {
+      String docId, DateTime rescheduledDate, String remark) async {
+    print("Rescheduling task $docId to $rescheduledDate");
     try {
-      final Map<String, dynamic> data = {
+      WriteBatch batch = db.batch();
+
+      Map<String, dynamic> updateData = {
         "CALLED_STATUS": "Rescheduled",
         "CALL_TYPE_STATUS": "RESCHEDULED",
         "ORDER_STATUS": "Rescheduled",
-        // "PHONE_ORDER_STATUS": "Rescheduled",
+        "PHONE_ORDER_STATUS": "Rescheduled",
         "STATUS": "Rescheduled",
-        "RESCHEDULED_DATE": Timestamp.fromDate(newDate),
+        "RESCHEDULED_DATE": Timestamp.fromDate(rescheduledDate),
+        "RESCHEDULED_DATE_STR": DateFormat('dd-MM-yyyy').format(rescheduledDate),
+        "PHONE_ORDER_RESCHEDULED_DATE": DateFormat('dd-MM-yyyy').format(rescheduledDate),
+        "DELIVERY_DATE": DateFormat('dd-MM-yyyy').format(rescheduledDate),
+        "DATE": DateFormat('yyyy-MM-dd').format(rescheduledDate), // Update main date field
+        "REMARKS": remark,
         "RESCHEDULED_REMARK": remark,
-        "PHONE_ORDER_RESCHEDULED_DATE": DateFormat('dd-MM-yyyy').format(newDate),
-        "DELIVERY_DATE": DateFormat('dd-MM-yyyy').format(newDate),
         "UPDATED_AT": FieldValue.serverTimestamp(),
       };
+      
+      print("Update Data for Reschedule: $updateData");
 
-      // Update CUSTOMER_CARE_LOGS
-      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(data, SetOptions(merge: true));
-      print("Updated CUSTOMER_CARE_LOGS for $docId");
+      // Update multiple collections where this task might be stored
+      batch.set(db.collection('CUSTOMER_CARE_LOGS').doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection('CUSTOMER_LOGS').doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection('PHONE_ORDERS').doc(docId), updateData, SetOptions(merge: true));
+      batch.set(db.collection('CUSTOMER_COMPLAINTS').doc(docId), updateData, SetOptions(merge: true));
+      
+      // Also update SERVICE_REQUEST if it exists
+      batch.set(db.collection('SERVICE_REQUEST').doc(docId), {
+        'REQUEST_STATUS': 'RESCHEDULED',
+        'POSTPONED_TIME': Timestamp.fromDate(rescheduledDate),
+        'DATE': DateFormat('yyyy-MM-dd').format(rescheduledDate),
+        ...updateData,
+      }, SetOptions(merge: true));
 
-      // Update CUSTOMER_LOGS
-      await db.collection("CUSTOMER_LOGS").doc(docId).set(data, SetOptions(merge: true));
-      print("Updated CUSTOMER_LOGS for $docId");
+      await batch.commit();
+      print("Reschedule successful for docId: $docId");
 
-      // Update PHONE_ORDERS (in case it's linked)
-      await db.collection("PHONE_ORDERS").doc(docId).set(data, SetOptions(merge: true));
-      print("Updated PHONE_ORDERS for $docId");
-
-      // Update CUSTOMER_COMPLAINTS if it exists
-      await db.collection("CUSTOMER_COMPLAINTS").doc(docId).set(data, SetOptions(merge: true));
-      await db.collection("CUSTOMER_COMPLAINTS").doc("Complaint$docId").set(data, SetOptions(merge: true));
-      print("Updated CUSTOMER_COMPLAINTS for $docId and Complaint$docId");
-
-      // Update local list
-      int index = ticketPendingTasks.indexWhere((task) => task.docId == docId);
-      if (index != -1) {
-        ticketPendingTasks.removeAt(index);
-        notifyListeners();
-      }
+      // Update local state: remove from current list as it's no longer for 'today'
+      ticketPendingTasks.removeWhere((task) => task.docId == docId);
+      
+      // If you have a way to access ServiceRequestControllers, you should also remove it there.
+      // For now, notifying listeners will at least update the main task list.
+      notifyListeners();
+      
     } catch (e) {
-      print("Error rescheduling task: $e");
+      print("Error in rescheduleTicketTask: $e");
       rethrow;
     }
   }
@@ -15106,86 +15115,97 @@ class SalesManProvider extends ChangeNotifier {
     String userId, {
     String status = "Pending",
   }) async {
-    print(regionId);
-    print(userId);
-    print("userId1111");
-    print(routeNumber);
-    print(fromWhere);
+    print("--- fetchAssignedPendingTasks DEBUG ---");
+    print("Status requested: '$status'");
+    print("RegionId: '$regionId'");
+    print("RouteNumber: '$routeNumber'");
+    print("FromWhere: '$fromWhere'");
+    print("---------------------------------------");
+    
     ticketPendingTasks.clear();
-
     List<QuerySnapshot<Map<String, dynamic>>> snapshots = [];
 
-    if (fromWhere == "SALESMAN") {
-      final query1 = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "Replacement",
-            "LostAdjustment",
-            "CancelAgreement",
-            "LostAgreement",
+    final String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    print("Filtering by date: $todayDate");
 
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: status)
-          .get();
+    try {
+      if (fromWhere == "SALESMAN" || fromWhere == "SM") {
+        print("Querying CUSTOMER_CARE_LOGS for SALESMAN...");
+        
+        final q1 = db.collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: ["TICKET", "SHIFT_LOCATION", "OTHERCALL", "PRODUCT RETURN", "Replacement", "LostAdjustment", "CancelAgreement", "LostAgreement", "Quality"])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("CALLED_STATUS", isEqualTo: status)
+            .where("DATE", isEqualTo: todayDate)
+            .get();
 
-      final query2 = db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "Replacement",
-            "LostAdjustment",
-            "CancelAgreement",
-            "LostAgreement",
-            "Quality"
-          ])
-          .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
-          .where("CALLED_STATUS", isEqualTo: status)
-          .get();
+        final q2 = db.collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: ["TICKET", "SHIFT_LOCATION", "OTHERCALL", "PRODUCT RETURN", "Replacement", "LostAdjustment", "CancelAgreement", "LostAgreement", "Quality"])
+            .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+            .where("CALLED_STATUS", isEqualTo: status)
+            .where("DATE", isEqualTo: todayDate)
+            .get();
 
-      snapshots = await Future.wait([query1, query2]);
-    } else {
-      final snapshot = await db
-          .collection("CUSTOMER_CARE_LOGS")
-          .where("CALL_TYPE", whereIn: [
-            "TICKET",
-            "SHIFT_LOCATION",
-            "OTHERCALL",
-            "PRODUCT RETURN",
-            "Replacement",
-            "LostAdjustment",
-            "CancelAgreement",
-            "LostAgreement",
-            "NEW CUSTOMER",
-            "NEW_CONNECTION",
-            "ENQUIRY",
-            "Quality"
-          ])
-          .where("REGION_ID", isEqualTo: regionId)
-          .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
-          .where("CALLED_STATUS", isEqualTo: status)
-          .get();
+        // If searching for Rescheduled, also check CALL_TYPE_STATUS field which might be 'RESCHEDULED'
+        if (status == "Rescheduled") {
+          final q3 = db.collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: ["TICKET", "SHIFT_LOCATION", "OTHERCALL", "PRODUCT RETURN", "Replacement", "LostAdjustment", "CancelAgreement", "LostAgreement", "Quality"])
+              .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
+              .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
+              .where("DATE", isEqualTo: todayDate)
+              .get();
+          snapshots = await Future.wait([q1, q2, q3]);
+        } else {
+          snapshots = await Future.wait([q1, q2]);
+        }
+        
+        print("Snapshots retrieved: ${snapshots.length}");
+      } else {
+        print("Querying CUSTOMER_CARE_LOGS for $fromWhere...");
+        final q1 = db.collection("CUSTOMER_CARE_LOGS")
+            .where("CALL_TYPE", whereIn: ["TICKET", "SHIFT_LOCATION", "OTHERCALL", "PRODUCT RETURN", "Replacement", "LostAdjustment", "CancelAgreement", "LostAgreement", "NEW CUSTOMER", "NEW_CONNECTION", "ENQUIRY", "Quality"])
+            .where("REGION_ID", isEqualTo: regionId)
+            .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
+            .where("CALLED_STATUS", isEqualTo: status)
+            .where("DATE", isEqualTo: todayDate)
+            .get();
 
-      snapshots.add(snapshot);
+        if (status == "Rescheduled") {
+          final q2 = db.collection("CUSTOMER_CARE_LOGS")
+              .where("CALL_TYPE", whereIn: ["TICKET", "SHIFT_LOCATION", "OTHERCALL", "PRODUCT RETURN", "Replacement", "LostAdjustment", "CancelAgreement", "LostAgreement", "NEW CUSTOMER", "NEW_CONNECTION", "ENQUIRY", "Quality"])
+              .where("REGION_ID", isEqualTo: regionId)
+              .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
+              .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
+              .where("DATE", isEqualTo: todayDate)
+              .get();
+          snapshots = await Future.wait([q1, q2]);
+        } else {
+          snapshots.add(await q1);
+        }
+        print("Snapshots retrieved: ${snapshots.length}");
+      }
+    } catch (e, stack) {
+      print("Error fetching assigned tasks: $e");
+      print(stack);
     }
     print(regionId);
     print(routeNumber);
 
     final Map<String, TicketModelSm> tempMap = {};
 
-    for (var snap in snapshots) {
+    for (int i = 0; i < snapshots.length; i++) {
+      var snap = snapshots[i];
+      print("Snapshot $i docs count: ${snap.docs.length}");
       for (var doc in snap.docs) {
-        print(doc.id);
-        print("doc.id124444");
-        tempMap[doc.id] = TicketModelSm.fromMap(doc.data(), doc.id);
+        var data = doc.data();
+        print("Found Doc ID: ${doc.id}");
+        print(" - CALLED_STATUS: ${data['CALLED_STATUS']}");
+        print(" - CALL_TYPE_STATUS: ${data['CALL_TYPE_STATUS']}");
+        print(" - DATE Field: '${data['DATE']}'");
+        print(" - RESCHEDULED_DATE_STR: ${data['RESCHEDULED_DATE_STR']}");
+        
+        tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
       }
     }
 
