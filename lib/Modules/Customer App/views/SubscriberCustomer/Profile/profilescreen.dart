@@ -28,6 +28,7 @@ import 'complaintRegistrationScreen.dart';
 import 'markVacationScreen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:intl/intl.dart';
 import 'return_product_page.dart';
 
 
@@ -119,6 +120,15 @@ class ProfilescreenSubscriber extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
             child: Consumer<CustomerProvider>(builder: (context2, val, child) {
+              bool isTodayServiceDay = false;
+              String currentDateStr = "";
+              if (val.customer.serviceDay.isNotEmpty) {
+                 String currentDay = DateFormat('EEEE').format(DateTime.now());
+                 if (val.customer.serviceDay.toLowerCase().contains(currentDay.toLowerCase())) {
+                   isTodayServiceDay = true;
+                   currentDateStr = DateFormat('MMM dd, yyyy').format(DateTime.now());
+                 }
+              }
               return Column(
                 children: [
                   if(customerId.isNotEmpty)Column(
@@ -189,7 +199,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                 ),
                                               ),
                                               TextSpan(
-                                                text: val.customer.serviceDay,
+                                                text: "${val.customer.serviceDay}${isTodayServiceDay ? ' ($currentDateStr)' : ''}",
                                                 style: GoogleFonts.poppins(
                                                   fontSize: 14,
                                                   color: black1111,
@@ -466,6 +476,30 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                     ),
                                                   ],
                                                 ),
+                                            if (isTodayServiceDay) ...[
+                                              sizedBoxHT15,
+                                              Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  const Text_Widget(
+                                                    text: "Service Date",
+                                                    fontSize: 12,
+                                                    fontweight: FontWeight.w400,
+                                                    color: grey5454,
+                                                  ),
+                                                  sizedBoxHT5,
+                                                  SizedBox(
+                                                    width: width,
+                                                    child: Text_Widget(
+                                                      text: currentDateStr,
+                                                      fontSize: 14,
+                                                      fontweight: FontWeight.w400,
+                                                      color: black1111,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
 
                                             // sizedBoxHT15,
                                             //         Column(

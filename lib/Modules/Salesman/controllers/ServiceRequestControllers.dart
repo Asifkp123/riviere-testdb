@@ -2822,6 +2822,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String servicetechroute, String regionId)
   async {
     print("${servicetechroute} ddddddddddkhvjjhvhgvh");
+    final String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
     try {
       _isLoading = true;
       _error = null;
@@ -2832,6 +2833,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
+          .where('DATE', isEqualTo: todayDate)
           .get();
 
       _pendingserviceRequests = querySnapshot.docs
@@ -2849,6 +2851,41 @@ class Servicerequestcontrollers extends ChangeNotifier {
       _pendingServiceRequestsCount = 0; // Reset count on error
       _pendingserviceRequests = [];
       _error = e.toString();
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchRescheduledServiceRequests(
+      String servicetechroute, String regionId) async {
+    print("Fetching rescheduled service requests for route $servicetechroute");
+    final String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    print(todayDate);
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'RESCHEDULED')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
+          .where('DATE', isEqualTo: todayDate)
+          .get();
+
+      _pendingserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+      _pendingServiceRequestsCount = _pendingserviceRequests.length;
+      _isLoading = false;
+
+      notifyListeners();
+      print("Fetched ${_pendingserviceRequests.length} rescheduled service requests");
+    } catch (e) {
+      print('Error fetching rescheduled service requests: $e');
+      _pendingServiceRequestsCount = 0;
+      _pendingserviceRequests = [];
       _isLoading = false;
       notifyListeners();
     }

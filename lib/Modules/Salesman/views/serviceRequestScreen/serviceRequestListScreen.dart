@@ -123,7 +123,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                   );
                                 }
                               } else if (selectedCategory == "Rescheduled") {
-                                serviceController.clearPendingServiceRequests();
+                                print("called rescheduled fetch");
+                                serviceController.fetchRescheduledServiceRequests(
+                                    addedRoute, regionId);
                                 await salesManProvider.fetchAssignedPendingTasks(
                                   regionId,
                                   addedRoute,
@@ -314,7 +316,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                 );
               }),
               sizedBoxHT10,
-              if (category == "Pending")
+              if (category == "Pending" || category == "Rescheduled")
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8.0),
                   child: Pendingservicerequestlist(
@@ -1299,7 +1301,15 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           width: double.infinity,
                                           child: ElevatedButton(
                                             onPressed: () {
-                                              showRescheduleDialog(context, myTicketModelSm.docId, sPro);
+                                              showRescheduleDialog(
+                                                  context,
+                                                  myTicketModelSm.docId,
+                                                  sPro,
+                                                  regionId,
+                                                  addedRoute,
+                                                  fromWhere,
+                                                  addedById,
+                                                  servicePro.selectedCategory);
                                             },
                                             style: ElevatedButton.styleFrom(
                                               backgroundColor: Colors.blue,
@@ -3239,7 +3249,16 @@ void showOtherCallCompletedDialog(BuildContext context, String taskId) {
   );
 }
 
-void showRescheduleDialog(BuildContext context, String taskId, SalesManProvider sPro) {
+void showRescheduleDialog(
+    BuildContext context, 
+    String taskId, 
+    SalesManProvider sPro, 
+    String regionId, 
+    String addedRoute, 
+    String fromWhere, 
+    String addedById, 
+    String category) {
+  final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
   DateTime selectedDate = DateTime.now();
   final TextEditingController remarkController = TextEditingController();
 
@@ -3374,6 +3393,18 @@ void showRescheduleDialog(BuildContext context, String taskId, SalesManProvider 
                               try {
                                 await sPro.rescheduleTicketTask(
                                     taskId, selectedDate, remarkController.text);
+                                
+                                // Refresh both lists using the passed parameters
+                                await sPro.fetchAssignedPendingTasks(
+                                    regionId, addedRoute, fromWhere, addedById, 
+                                    status: category);
+                                await serviceController.fetchPendingServiceRequests(
+                                    addedRoute, regionId);
+                                if (category == "Rescheduled") {
+                                  await serviceController.fetchRescheduledServiceRequests(
+                                      addedRoute, regionId);
+                                }
+
                                 navigator.pop();
                                 messenger.showSnackBar(
                                   SnackBar(
