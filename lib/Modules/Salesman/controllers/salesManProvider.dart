@@ -7892,6 +7892,9 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> customerUpdateMap = {
         'LAST_SERVICE_DATE': DateTime.now(),
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
+        "IS_NEW_CUSTOMER_ENQUIRY":"FALSE",
+
+
       };
 
       final int extraFoc = customerData.extraRequestedCount ?? 0;
