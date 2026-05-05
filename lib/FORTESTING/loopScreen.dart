@@ -354,8 +354,8 @@ class _LoopScreenState extends State<LoopScreen> {
     final db = FirebaseFirestore.instance;
 
     final snap = await db
-        .collection("CUSTOMERS")
-        .where("REGION_ID", isEqualTo: "1739871736669000")
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("ROUTE_NUMBER", isEqualTo: "9058")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -1835,7 +1835,7 @@ class _LoopScreenState extends State<LoopScreen> {
                       // updateNameSearchForRoute81();
                       // updateCustomerCategoryForRouteAndRegion();
                     },
-                    child: const Text('Delete location customer',style: TextStyle(
+                    child: const Text('Delete 9058 loop customer',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
