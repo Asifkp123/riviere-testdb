@@ -10468,7 +10468,7 @@ class SalesManProvider extends ChangeNotifier {
       {bool isForInvoice = false}) {
     return salesExecutiveProvider.extraAgreementAccessoriesList
         .where((e) =>
-            e.salesCount != 0 &&
+            (e.isSelected || e.salesCount != 0) &&
             (!isForInvoice ||
                 (e.productId != "1774249286458" &&
                     !(e.productName.toLowerCase().trim().contains("cooler") &&
