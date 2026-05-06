@@ -30,6 +30,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import 'return_product_page.dart';
+import 'cancel_delivery_customer.dart';
+
 
 
 
@@ -44,6 +46,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'assets/icons/do_not_disturb_on.png',
     'assets/images/power-service-customer.png',
     'assets/icons/archive.png',
+    'assets/cancelorder.png',
   ];
 
   final List<String> gridtitle = [
@@ -53,6 +56,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'DND\nDo not Disturb',
     'Service Request',
     'Return Product',
+    'Cancel Delivery',
   ];
 
 
@@ -185,28 +189,31 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Align(
-                                        alignment: Alignment.topLeft,
-                                        child: RichText(
-                                          text: TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: "Service Day: ",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 10,
-                                                  color: black1111,
-                                                  fontWeight: FontWeight.w400,
+                                      SizedBox(
+                                        width:width/1.2,
+                                        child: Align(
+                                          alignment: Alignment.topLeft,
+                                          child: RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: "Service Day : ",
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 10,
+                                                    color: black1111,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
                                                 ),
-                                              ),
-                                              TextSpan(
-                                                text: "${val.customer.serviceDay}${isTodayServiceDay ? ' ($currentDateStr)' : ''}",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 14,
-                                                  color: black1111,
-                                                  fontWeight: FontWeight.w500,
+                                                TextSpan(
+                                                  text: "${val.customer.serviceDay}${isTodayServiceDay ? ' ($currentDateStr)' : ''}",
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 14,
+                                                    color: black1111,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
                                                 ),
-                                              ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -1093,7 +1100,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                         builder: (context1, custPro, servicePro, serviceRequest, _) {
 
                           return GridView.builder(
-                            itemCount: 6,
+                            itemCount: 7,
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -1190,6 +1197,48 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         return;
                                       }
 
+                                      // var inHandData =
+                                      //     custPro.inHandProductData;
+                                      // bool hasRequiredProduct =
+                                      // false;
+                                      //
+                                      // if (inHandData[
+                                      // 'products'] !=
+                                      //     null &&
+                                      //     inHandData['products']
+                                      //     is Map) {
+                                      //   Map products = inHandData[
+                                      //   'products'];
+                                      //   hasRequiredProduct = products
+                                      //       .values
+                                      //       .any((item) =>
+                                      //   item is Map &&
+                                      //       (item['name'] ??
+                                      //           '') ==
+                                      //           "Fresh Hot & Cool Dispenser" &&
+                                      //       ((item['totalCount'] ??
+                                      //           0.0)
+                                      //           .toDouble() >
+                                      //           0));
+                                      // }
+                                      //
+                                      // if (!hasRequiredProduct) {
+                                      //   ScaffoldMessenger.of(
+                                      //       context)
+                                      //       .showSnackBar(
+                                      //     const SnackBar(
+                                      //       content: Text(
+                                      //           'You do not have the Fresh Hot & Cool Dispenser product.'),
+                                      //       backgroundColor:
+                                      //       Colors.red,
+                                      //       duration: Duration(
+                                      //           seconds: 2),
+                                      //     ),
+                                      //   );
+                                      //   return;
+                                      // }
+                                      //
+
                                       serviceRequest.setSubmittingRequest(false);
                                       serviceRequest.clearRequestControllers();
 
@@ -1216,6 +1265,28 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
                                       custPro.clearReturnControllers();
                                       callNext(ReturnProductPage(customerId: custId!), context);
+                                    }
+                                    else{
+                                      if (val.customer.serviceDay.toLowerCase().contains(DateFormat('EEEE').format(DateTime.now()).toLowerCase())) {
+                                        val.clearCancellationState();
+                                        final result = await val.hasCancelledTodaysDelivery();
+                                        final bool isDeliveryCancelled = result.hasCancelled;
+                                        final String cancellationReason = result.reason;
+
+                                        callNext(CancelDeliveryCustomerScreen(
+                                          customerData: val.customer, hasCancelled: isDeliveryCancelled,reason: cancellationReason??"",),
+                                            context);
+                                      }
+                                      else{
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          const SnackBar(
+                                            backgroundColor: Colors.red,
+                                            content: Text(
+                                                "Today is not a scheduled service day."),
+                                          ),
+                                        );
+                                        return;
+                                      }
                                     }
                                   } catch (e) {
                                     debugPrint("Error: $e");
@@ -1273,28 +1344,6 @@ class ProfilescreenSubscriber extends StatelessWidget {
                           );
                         },
                       ),
-                      sizedBoxHT15,
-                      if (val.customer.serviceDay.toLowerCase().contains(DateFormat('EEEE').format(DateTime.now()).toLowerCase()))
-                        InkWell(
-                          onTap: () {
-                            // callNext( CancelDeliveryCustomerScreen(customerData: val.customer,), context);
-                          },
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(15),
-                              color: redFF3010,
-                            ),
-                            child: Text(
-                              "Cancel Today's Delivery",
-                              style: GoogleFonts.poppins(
-                                fontSize: 10,
-                                color: Colors.white,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
                       sizedBoxHT15,
                       SizedBox(
                         child: Consumer2<CustomerProvider,ServiceAgreementProviderForSalesMan>(
