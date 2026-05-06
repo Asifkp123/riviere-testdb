@@ -44,263 +44,266 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: whiteEBEB),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      adpro.isEnableSelection? Checkbox(
-                        value: isSelected,
-                        onChanged: (value) {
-                          adpro.addDsrSelectedIndex(index);
-                        },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(2), // very small = square look
-                        ),
-                      ):const SizedBox.shrink(),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Image.asset(
-                                  'assets/icons/personWithCircle.png',
-                                  width: width /80,
-                                ),
-                                sizedBoxWT10,
-                                Text(
-                                  order.customerName,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: width / 90,
-                                    fontWeight: FontWeight.w500,
+                child: InkWell(
+                  onTap:  adpro.isEnableSelection?(){ adpro.addDsrSelectedIndex(index);}:null,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: whiteEBEB),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        adpro.isEnableSelection? Checkbox(
+                          value: isSelected,
+                          onChanged: (value) {
+                            adpro.addDsrSelectedIndex(index);
+                          },
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(2), // very small = square look
+                          ),
+                        ):const SizedBox.shrink(),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Image.asset(
+                                    'assets/icons/personWithCircle.png',
+                                    width: width /80,
                                   ),
-                                ),
+                                  sizedBoxWT10,
+                                  Text(
+                                    order.customerName,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: width / 90,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
 
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    _buildInfoRow(
-                                      '',
-                                      '',
-                                     order.buildingName,
-                                      'assets/icons/buildingblackicon.png',
-                                      width,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    _buildInfoRow(
-                                      '',
-                                      '',
-                                     order.buildingNumber,
-                                      'assets/icons/mage_building-b.png',
-                                      width,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT10,
-                            Row(
-                              children: [
+                                ],
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Row(
+                                    children: [
+                                      _buildInfoRow(
+                                        '',
+                                        '',
+                                       order.buildingName,
+                                        'assets/icons/buildingblackicon.png',
+                                        width,
+                                      ),
+                                    ],
+                                  ),
+                                  Row(
+                                    children: [
+                                      _buildInfoRow(
+                                        '',
+                                        '',
+                                       order.buildingNumber,
+                                        'assets/icons/mage_building-b.png',
+                                        width,
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                children: [
+                                  _buildInfoRow(
+                                    '',
+                                    '',
+                                   order.customerPhone,
+                                    'assets/icons/call.png',
+                                    width,
+                                  ),
+
+
+                          sizedBoxWT10,
                                 _buildInfoRow(
                                   '',
                                   '',
-                                 order.customerPhone,
-                                  'assets/icons/call.png',
+                                 order.dsrBottle.toString(),
+                                  'assets/icons/emptyGallonBottleNew.png',
                                   width,
                                 ),
-
-
-                        sizedBoxWT10,
-                              _buildInfoRow(
-                                '',
-                                '',
-                               order.dsrBottle.toString(),
-                                'assets/icons/emptyGallonBottleNew.png',
-                                width,
-                              ),
-                              sizedBoxWT10,
-                              _buildInfoRow(
-                                '',
-                                '',
-                              order.floor,
-                                'assets/icons/floor.png',
-                                width,
-                              ),
-                              sizedBoxWT10,
-                              _buildInfoRow(
-                                '',
-                                '',
-                               order.roomNumber,
-                                'assets/images/bed.png',
-                                width,
-                              ),
-                              sizedBoxWT10,
-                              _buildInfoRow('Region', 'Region', order.region,
-                                  'assets/images/location.png', width,
-                                  isBlue: true),
-                              sizedBoxWT10,
-                              _buildInfoRow(
-                                '',
-                                '',
-                                order.routeNumber,
-                                'assets/icons/routeIcon.png',
-                                width,
-                              ),
-                            ]),
-
-                            Row(
-                              children: [
-                                Text('Enquiry By',
-                                    style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                            fontSize: width / 90,
-                                            fontWeight: wt400,
-                                            color: grey5454))),
-                                sizedBoxWT3,
-                                Text(order.addedBy,
-                                    style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(
-                                            fontSize: width / 90,
-                                            fontWeight: wt500,
-                                            color: black1111))),
-                              ],
-                            ),
-                            Text(
-                              "Sales Manager Remark: ${order.managerRemark}",
-                              style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  fontSize: width / 90,
-                                  fontWeight: wt500,
-                                  color: black1111,
+                                sizedBoxWT10,
+                                _buildInfoRow(
+                                  '',
+                                  '',
+                                order.floor,
+                                  'assets/icons/floor.png',
+                                  width,
                                 ),
-                              ),
-                            ),
-
-                            Text(
-                              "Executive Remark: ${order.executiveRemark}",
-                              style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                  fontSize: width / 90,
-                                  fontWeight: wt500,
-                                  color: black1111,
+                                sizedBoxWT10,
+                                _buildInfoRow(
+                                  '',
+                                  '',
+                                 order.roomNumber,
+                                  'assets/images/bed.png',
+                                  width,
                                 ),
+                                sizedBoxWT10,
+                                _buildInfoRow('Region', 'Region', order.region,
+                                    'assets/images/location.png', width,
+                                    isBlue: true),
+                                sizedBoxWT10,
+                                _buildInfoRow(
+                                  '',
+                                  '',
+                                  order.routeNumber,
+                                  'assets/icons/routeIcon.png',
+                                  width,
+                                ),
+                              ]),
+
+                              Row(
+                                children: [
+                                  Text('Enquiry By',
+                                      style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              fontSize: width / 90,
+                                              fontWeight: wt400,
+                                              color: grey5454))),
+                                  sizedBoxWT3,
+                                  Text(order.addedBy,
+                                      style: GoogleFonts.poppins(
+                                          textStyle: TextStyle(
+                                              fontSize: width / 90,
+                                              fontWeight: wt500,
+                                              color: black1111))),
+                                ],
                               ),
-                            ),
-
-
-                          ],
-                        ),
-                      ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          sizedBoxHT10,
-                          Text(order.addedDate.toUtc().toString(),
-                              style: GoogleFonts.poppins(
+                              Text(
+                                "Sales Manager Remark: ${order.managerRemark}",
+                                style: GoogleFonts.poppins(
                                   textStyle: TextStyle(
-                                      fontSize: width /100, color: black1111))),
-
-                          // sizedBoxHT10,
-                          // Row(
-                          //   children: [
-                          //     Image.asset(
-                          //       'assets/mapButton.png',
-                          //       scale: 3,
-                          //     ),
-                          //     sizedBoxWT8,
-                          //     Image.asset(
-                          //       'assets/whatsAppButton.png',
-                          //       scale: 3,
-                          //     ),
-                          //     sizedBoxWT8,
-                          //     Image.asset(
-                          //       'assets/callButton.png',
-                          //       scale: 3,
-                          //     ),
-                          //   ],
-                          // ),
-                          sizedBoxHT10,
-                          order.status=="DSR_CLEARED"&&adpro.isEnableSelection==false?SizedBox():  InkWell(
-                          onTap: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) {
-                                return AlertDialog(
-                                  title: const Text("Confirm Clearance"),
-                                  content: const Text("Are you sure you want to clear this DSR?"),
-                                  actions: [
-                                    TextButton(
-                                      onPressed: () {
-                                        Navigator.pop(context); // close dialog
-                                      },
-                                      child: const Text("Cancel"),
-                                    ),
-                                    TextButton(
-                                      onPressed: () {
-                                        Navigator.pop(context);
-
-                                        adpro.sendDsrClearanceRequestFromAdmin(
-                                          context,
-                                          order.docId,
-                                          order.customerId,
-                                        );
-                                      },
-                                      child: const Text(
-                                        "Yes, Clear",
-                                        style: TextStyle(color: Colors.red),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            );
-                          },
-                          child: Container(
-                            height: 40,
-                            alignment: Alignment.center,
-                            width: width / 9.14,
-                            padding: EdgeInsets.symmetric(
-                              horizontal: width / 106.6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(30),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0xFF333333),
-                                  offset: Offset(0, 4),
-                                  blurRadius: 10,
-                                  spreadRadius: -2,
+                                    fontSize: width / 90,
+                                    fontWeight: wt500,
+                                    color: black1111,
+                                  ),
                                 ),
-                              ],
-                            ),
-                            child: Text_Widget(
-                              text: "Clear",
-                              fontSize: width / 90,
-                              fontweight: wt500,
-                              color: whiteFFFF,
-                            ),
+                              ),
+
+                              Text(
+                                "Executive Remark: ${order.executiveRemark}",
+                                style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                    fontSize: width / 90,
+                                    fontWeight: wt500,
+                                    color: black1111,
+                                  ),
+                                ),
+                              ),
+
+
+                            ],
                           ),
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            sizedBoxHT10,
+                            Text(order.addedDate.toUtc().toString(),
+                                style: GoogleFonts.poppins(
+                                    textStyle: TextStyle(
+                                        fontSize: width /100, color: black1111))),
+
+                            // sizedBoxHT10,
+                            // Row(
+                            //   children: [
+                            //     Image.asset(
+                            //       'assets/mapButton.png',
+                            //       scale: 3,
+                            //     ),
+                            //     sizedBoxWT8,
+                            //     Image.asset(
+                            //       'assets/whatsAppButton.png',
+                            //       scale: 3,
+                            //     ),
+                            //     sizedBoxWT8,
+                            //     Image.asset(
+                            //       'assets/callButton.png',
+                            //       scale: 3,
+                            //     ),
+                            //   ],
+                            // ),
+                            sizedBoxHT10,
+                            order.status=="DSR_CLEARED"||adpro.isEnableSelection?SizedBox():  InkWell(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return AlertDialog(
+                                    title: const Text("Confirm Clearance"),
+                                    content: const Text("Are you sure you want to clear this DSR?"),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(context); // close dialog
+                                        },
+                                        child: const Text("Cancel"),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(context);
+
+                                          adpro.sendDsrClearanceRequestFromAdmin(
+                                            context,
+                                            order.docId,
+                                            order.customerId,
+                                          );
+                                        },
+                                        child: const Text(
+                                          "Yes, Clear",
+                                          style: TextStyle(color: Colors.red),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                                },
+                              );
+                            },
+                            child: Container(
+                              height: 40,
+                              alignment: Alignment.center,
+                              width: width / 9.14,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: width / 106.6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: blue3F9D,
+                                borderRadius: BorderRadius.circular(30),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0xFF333333),
+                                    offset: Offset(0, 4),
+                                    blurRadius: 10,
+                                    spreadRadius: -2,
+                                  ),
+                                ],
+                              ),
+                              child: Text_Widget(
+                                text: "Clear",
+                                fontSize: width / 90,
+                                fontweight: wt500,
+                                color: whiteFFFF,
+                              ),
+                            ),
+                          )
+                          ],
                         )
-                        ],
-                      )
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );

@@ -679,27 +679,81 @@ class Dsrclearanceforadmin extends StatelessWidget {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 8,),
                     Consumer<AdminProvider>(
                       builder: (context,adminPro,child) {
+                        var isAllSelected=adminPro.selectedDsrListIndex.length==adminPro.dsrClearanceRequestsListAdmin.length;
                         if(adminPro.selectedDsrStatus=="REQUESTED") {
                           return Row(
                             children: [
                               adminPro.isEnableSelection?InkWell(
-                                  onTap: () {
+                                  onTap:isAllSelected?null: () {
                                     adminPro.selectAllIndex();
                                   },
-                                  child: const Text("Select all")):InkWell(
+                                  child: Container(
+                                    height: 30,
+                                    alignment: Alignment.center,
+                                    // width: width / 9.14,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: width / 106.6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:isAllSelected?blue3F9D: whiteF3F3,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text_Widget(
+                                      text: "Select all",
+                                      fontSize: width / 100,
+                                      fontweight: wt500,
+                                      color:isAllSelected?Colors.white: black5454,
+                                    ),
+                                  )):InkWell(
                         onTap: () {
                         adminPro.enableSelectionDsr();
                         },
-                        child: const Text("Select")),
+                        child: Container(
+                          height: 30,
+                          alignment: Alignment.center,
+                          // width: width / 9.14,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: width / 106.6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: whiteF3F3,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text_Widget(
+                            text: "Select",
+                            fontSize: width / 100,
+                            fontweight: wt500,
+                            color: black5454,
+                          ),
+                        )),
+                              const SizedBox(width: 8,),
                              adminPro.selectedDsrListIndex.isNotEmpty? InkWell(
-                                  onTap: () {
+                                  onTap:() {
                                     adminPro.removeAllIndex();
                                   },
-                                  child: const Text("Unselect all")):const SizedBox.shrink(),
+                                  child: Container(
+                                    height: 30,
+                                    alignment: Alignment.center,
+                                    // width: width / 9.14,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: width / 106.6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: whiteF3F3,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text_Widget(
+                                      text: "Unselect all",
+                                      fontSize: width / 100,
+                                      fontweight: wt500,
+                                      color: black5454,
+                                    ),
+                                  )):const SizedBox.shrink(),
                               Spacer(),
-                              adminPro.isEnableSelection?InkWell(
+                              adminPro.selectedDsrListIndex.isNotEmpty?InkWell(
                                   onTap: () {
                                     showDialog(
                                       context: context,
@@ -730,7 +784,32 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                       },
                                     );
                                   },
-                                  child: Container(child: const Text("Clear"))):const SizedBox.shrink(),
+                                  child: Container(
+                                    height: 40,
+                                    alignment: Alignment.center,
+                                    width: width / 9.14,
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: width / 106.6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: blue3F9D,
+                                      borderRadius: BorderRadius.circular(30),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0xFF333333),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 10,
+                                          spreadRadius: -2,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Text_Widget(
+                                      text: "Clear ${adminPro.selectedDsrListIndex.length} DSR",
+                                      fontSize: width / 90,
+                                      fontweight: wt500,
+                                      color: whiteFFFF,
+                                    ),
+                                  )):const SizedBox.shrink(),
                             ],
                           );
                         }else{

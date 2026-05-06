@@ -28201,18 +28201,21 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
   List<int> selectedDsrListIndex=[];
-  void addDsrSelectedIndex (int index){
-    if(selectedDsrListIndex.contains(index)){
+  void addDsrSelectedIndex(int index) {
+    if (selectedDsrListIndex.contains(index)) {
       selectedDsrListIndex.remove(index);
-    }else {
+    } else {
       selectedDsrListIndex.add(index);
     }
     notifyListeners();
   }
   void selectAllIndex() {
-    selectedDsrListIndex = List.generate(
-      filterDsrClearanceRequestsListAdmin.length,
-          (index) => index,
+    selectedDsrListIndex.clear();
+    selectedDsrListIndex.addAll(
+      List.generate(
+        filterDsrClearanceRequestsListAdmin.length,
+            (index) => index,
+      ),
     );
 
     notifyListeners();
