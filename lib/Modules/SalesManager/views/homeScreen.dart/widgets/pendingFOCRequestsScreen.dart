@@ -692,6 +692,40 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
               ),
             ],
           ):SizedBox.shrink(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                   Text_Widget(
+                      text: 'Added By',
+                      fontSize: font12,
+                      fontweight: wt500,
+                      color: grey5454),
+                  Text_Widget(
+                      text: customerType.addedByName ?? 'N/A',
+                      fontSize: font13,
+                      fontweight: wt600),
+                ],
+              ),
+              // sizedBoxHT5,
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //      Text_Widget(
+              //         text: 'Requester Type',
+              //         fontSize: font12,
+              //         fontweight: wt500,
+              //         color: grey5454),
+              //     Text_Widget(
+              //         text: customerType.addedByType ?? 'N/A',
+              //         fontSize: font13,
+              //         fontweight: wt600),
+              //   ],
+              // ),
+            ],
+          ),
           sizedBoxHT8,
           if (fromWhere == "Pending")
             Row(

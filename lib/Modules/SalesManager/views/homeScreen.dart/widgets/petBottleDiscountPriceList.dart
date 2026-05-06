@@ -604,6 +604,22 @@ class DetailCardForPb extends StatelessWidget {
             ),
           ),
 
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+               Text_Widget(
+                  text: 'Added By',
+                  fontSize: font12,
+                  fontweight: wt500,
+                  color: grey5454),
+              Text_Widget(
+                  text: customerType.addedByName.isNotEmpty
+                      ? customerType.addedByName
+                      : 'N/A',
+                  fontSize: font13,
+                  fontweight: wt600),
+            ],
+          ),
           sizedBoxHT10,
           Consumer<SalesManagerHomeScreenProvider>(
             builder: (context, smHPro, child) {
