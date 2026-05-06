@@ -3955,10 +3955,11 @@ class AdminProvider with ChangeNotifier {
   TextEditingController buildingLongitudeController = TextEditingController();
   TextEditingController buildingStreetNameController = TextEditingController();
 
-
   //composition controllers
-  TextEditingController compositionNameEnglishController = TextEditingController();
-  TextEditingController compositionNameArabicController = TextEditingController();
+  TextEditingController compositionNameEnglishController =
+      TextEditingController();
+  TextEditingController compositionNameArabicController =
+      TextEditingController();
   TextEditingController compositionValueController = TextEditingController();
   String capitalizeFirstLetter(String text) {
     if (text.isEmpty) return text;
@@ -4885,7 +4886,7 @@ class AdminProvider with ChangeNotifier {
       final Set<String> stockRoles = {
         "Salesman",
         "Driver",
-            "Store Operator",
+        "Store Operator",
         "Cashier",
         "Head Cashier",
         "Finance Manager",
@@ -15460,6 +15461,7 @@ class AdminProvider with ChangeNotifier {
   int _totalRouteDocCount = 0;
   int get totalRouteDocCount => _totalRouteDocCount;
   int routeDocCount = 0;
+  bool hasMoreRoutes = true;
   final int routePageSize = 100;
 
   void setCurrentPageIndex(int index) {
@@ -15511,127 +15513,146 @@ class AdminProvider with ChangeNotifier {
   //   }
   // }
 
+// ─── STATE VARIABLES (add these to your provider if not already present) ───
+  bool isFetchingMore = false;
+
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Initial fetch — clears everything and loads first 3
+// ─────────────────────────────────────────────────────────────────────────────
   Future<void> fetchAdminRoutes() async {
     isLoadingRoutes = true;
+    hasMoreRoutes = true;
+    isFetchingMore = false;
     notifyListeners();
 
     try {
+      // ✅ Clear everything on fresh fetch
       routePages.clear();
       routeCurrentPageIndex = 0;
       routeLastDocument = null;
+      adminViewRoutesList.clear();
+      filteradminViewRoutesList.clear();
 
-      print("⏱️ [1] Function started");
       final t0 = DateTime.now();
+      print("⏱️ [1] fetchAdminRoutes started");
 
-      Query baseQuery =
-          db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
+      // ✅ Correct order: filters → orderBy
+      Query baseQuery = db.collection("ROUTES");
       baseQuery = _applyRouteFilters(baseQuery);
+      baseQuery = baseQuery.orderBy("ADDED_DATE", descending: true);
 
-      Query countSnap = db.collection("ROUTES");
-      countSnap = _applyRouteFilters(countSnap);
+      Query countQuery = db.collection("ROUTES");
+      countQuery = _applyRouteFilters(countQuery);
 
+      // Count
       print("⏱️ [2] Starting count query...");
       final t1 = DateTime.now();
       final snapshotCount =
-          await countSnap.count().get(source: AggregateSource.server);
-      _totalRouteDocCount = snapshotCount.count!;
+          await countQuery.count().get(source: AggregateSource.server);
+      _totalRouteDocCount = snapshotCount.count ?? 0;
       routeDocCount = _totalRouteDocCount;
       print(
-          "✅ [2] Count query done: ${DateTime.now().difference(t1).inMilliseconds}ms | count: $_totalRouteDocCount");
+          "✅ [2] Count done: ${DateTime.now().difference(t1).inMilliseconds}ms | count: $_totalRouteDocCount");
 
-      print("⏱️ [3] Starting first 3 docs fetch...");
+      // First page
+      print("⏱️ [3] Fetching first 3 docs...");
       final t2 = DateTime.now();
       final firstSnapshot = await baseQuery.limit(3).get();
       print(
-          "✅ [3] First 3 docs fetched: ${DateTime.now().difference(t2).inMilliseconds}ms");
+          "✅ [3] First 3 fetched: ${DateTime.now().difference(t2).inMilliseconds}ms");
 
       if (firstSnapshot.docs.isEmpty) {
-        adminViewRoutesList.clear();
-        filteradminViewRoutesList.clear();
+        hasMoreRoutes = false;
+        isLoadingRoutes = false;
+        notifyListeners();
         return;
+      }
+
+      if (firstSnapshot.docs.length < 3) {
+        hasMoreRoutes = false;
       }
 
       routePages = [firstSnapshot.docs];
       routeCurrentPageIndex = 0;
       routeLastDocument = firstSnapshot.docs.last;
 
-      print("⏱️ [4] Starting _processRouteDocs for first 3...");
+      print("⏱️ [4] Processing first 3 docs...");
       final t3 = DateTime.now();
       await _processRouteDocs(firstSnapshot.docs);
       print(
-          "✅ [4] _processRouteDocs done: ${DateTime.now().difference(t3).inMilliseconds}ms");
+          "✅ [4] Processing done: ${DateTime.now().difference(t3).inMilliseconds}ms");
 
       isLoadingRoutes = false;
       notifyListeners();
       print(
-          "✅ [5] UI updated with first 3 | total elapsed: ${DateTime.now().difference(t0).inMilliseconds}ms");
-
-      if (_totalRouteDocCount > 3) {
-        print("⏱️ [6] Starting full page fetch (limit: $routePageSize)...");
-        final t4 = DateTime.now();
-        final fullSnapshot = await baseQuery.limit(routePageSize).get();
-        print(
-            "✅ [6] Full page fetched: ${DateTime.now().difference(t4).inMilliseconds}ms");
-
-        if (fullSnapshot.docs.isNotEmpty) {
-          routePages = [fullSnapshot.docs];
-          routeCurrentPageIndex = 0;
-          routeLastDocument = fullSnapshot.docs.last;
-
-          print("⏱️ [7] Starting _processRouteDocs for full page...");
-          final t5 = DateTime.now();
-          await _processRouteDocs(fullSnapshot.docs);
-          print(
-              "✅ [7] _processRouteDocs full done: ${DateTime.now().difference(t5).inMilliseconds}ms");
-
-          notifyListeners();
-          print(
-              "✅ [8] UI updated with full page | total elapsed: ${DateTime.now().difference(t0).inMilliseconds}ms");
-        }
-      }
+          "✅ [5] UI updated | total: ${DateTime.now().difference(t0).inMilliseconds}ms");
     } catch (e, st) {
-      debugPrint("❌ Error fetching routes: $e\n$st");
+      debugPrint("❌ fetchAdminRoutes error: $e\n$st");
+      hasMoreRoutes = false;
+      isLoadingRoutes = false;
+      notifyListeners();
     } finally {
       isLoadingRoutes = false;
       notifyListeners();
     }
   }
 
-  /// Fetch next page
-  Future<void> fetchNextRoutes({String? regionId}) async {
-    if (routeLastDocument == null) return;
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Infinite scroll — fetch next 3 and APPEND to existing list
+// ─────────────────────────────────────────────────────────────────────────────
+  Future<void> fetchNextRoutes() async {
+    // ✅ Guard: prevent double fetch
+    if (routeLastDocument == null || !hasMoreRoutes || isFetchingMore) return;
+
+    isFetchingMore = true;
+    notifyListeners();
 
     try {
-      Query query = db
-          .collection("ROUTES")
+      // ✅ Correct order: filters → orderBy → startAfter → limit
+      Query query = db.collection("ROUTES");
+      query = _applyRouteFilters(query);
+      query = query
           .orderBy("ADDED_DATE", descending: true)
           .startAfterDocument(routeLastDocument!)
-          .limit(routePageSize);
+          .limit(3);
 
-      query = _applyRouteFilters(query);
-
+      print(
+          "⏱️ fetchNextRoutes: fetching next 3 after doc: ${routeLastDocument!.id}");
       final snapshot = await query.get();
+      print("✅ fetchNextRoutes: got ${snapshot.docs.length} docs");
 
       if (snapshot.docs.isNotEmpty) {
         routePages.add(snapshot.docs);
         routeLastDocument = snapshot.docs.last;
 
-        // Only process if we are viewing this new page
-        if (routeCurrentPageIndex == routePages.length - 1) {
-          await _processRouteDocs(snapshot.docs);
+        if (snapshot.docs.length < 3) {
+          hasMoreRoutes = false;
+          print("✅ fetchNextRoutes: reached end of data");
         }
+
+        // ✅ APPEND — _processRouteDocs will addAll, not replace
+        await _processRouteDocs(snapshot.docs);
+      } else {
+        hasMoreRoutes = false;
+        print("✅ fetchNextRoutes: no more docs");
       }
     } catch (e, st) {
-      debugPrint("❌ Error fetching next route page: $e\n$st");
+      debugPrint("❌ fetchNextRoutes error: $e\n$st");
+      hasMoreRoutes = false;
+    } finally {
+      isFetchingMore = false;
+      notifyListeners();
     }
   }
 
-  /// Navigate to specific page
-  Future<void> fetchRoutesAtPage(
-    int pageIndex,
-  ) async {
-    if (pageIndex < 0 || pageIndex >= (routeDocCount / routePageSize).ceil()) {
-      debugPrint("⚠️ Invalid route page index: $pageIndex");
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Jump to specific page (for manual pagination if needed)
+// ─────────────────────────────────────────────────────────────────────────────
+  Future<void> fetchRoutesAtPage(int pageIndex) async {
+    final totalPages = (routeDocCount / routePageSize).ceil();
+    if (pageIndex < 0 || pageIndex >= totalPages) {
+      debugPrint(
+          "⚠️ Invalid page index: $pageIndex (total pages: $totalPages)");
       return;
     }
 
@@ -15639,36 +15660,55 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      // Page already cached — use it directly, no refetch
       if (pageIndex < routePages.length) {
         routeCurrentPageIndex = pageIndex;
-        await _processRouteDocs(routePages[pageIndex]);
-        isLoadingRoutes = true;
+        isLoadingRoutes = false;
         notifyListeners();
-
         return;
       }
 
+      // Fetch all pages up to target
       for (int i = routePages.length; i <= pageIndex; i++) {
         await fetchNextRoutes();
       }
 
-      if (pageIndex < routePages.length) {
-        routeCurrentPageIndex = pageIndex;
-        await _processRouteDocs(routePages[pageIndex]);
-      }
+      routeCurrentPageIndex = pageIndex;
     } catch (e, st) {
-      debugPrint("❌ Error paginating routes: $e\n$st");
+      debugPrint("❌ fetchRoutesAtPage error: $e\n$st");
     } finally {
       isLoadingRoutes = false;
       notifyListeners();
     }
   }
 
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Process docs — ALWAYS APPENDS, never clears
+// ─────────────────────────────────────────────────────────────────────────────
+// Future<void> _processRouteDocs(List<QueryDocumentSnapshot> docs) async {
+//   final newRoutes = docs
+//       .map((doc) =>
+//           RouteModel.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+//       .toList();
+
+//   // ✅ Append to existing list — scroll up will still show old items
+//   adminViewRoutesList.addAll(newRoutes);
+//   filteradminViewRoutesList.addAll(newRoutes);
+
+//   notifyListeners();
+// }
+
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Filters — applied BEFORE orderBy (Firestore requirement)
+// ─────────────────────────────────────────────────────────────────────────────
   Query _applyRouteFilters(Query query) {
-    if (selectedRegions != 'All' && selectedRegions!.isNotEmpty) {
+    if (selectedRegions != null &&
+        selectedRegions != 'All' &&
+        selectedRegions!.isNotEmpty) {
       query = query.where("REGION_NAME", isEqualTo: selectedRegions);
     }
-    if (selectedRouteNoForReport != 'All' &&
+    if (selectedRouteNoForReport != null &&
+        selectedRouteNoForReport != 'All' &&
         selectedRouteNoForReport != 'Route' &&
         selectedRouteNoForReport!.isNotEmpty) {
       query = query.where("ROUTE_NO", isEqualTo: selectedRouteNoForReport);
@@ -15689,15 +15729,78 @@ class AdminProvider with ChangeNotifier {
   }
 
   /// Process route documents
+  // Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
+  //   if (kDebugMode) {
+  //     print("📦 Processing ${docs.length} route documents...");
+  //   }
+
+  //   adminViewRoutesList.clear();
+
+  //   if (docs.isEmpty) {
+  //     filteradminViewRoutesList.clear();
+  //     notifyListeners();
+  //     return;
+  //   }
+
+  //   try {
+  //     final routeFutures = docs.map((doc) async {
+  //       final routeData = doc.data() as Map<String, dynamic>;
+  //       final regionIdFromDoc = routeData['REGION_ID'];
+  //       final routeno = routeData['ROUTE_NO'];
+
+  //       final addedDate = routeData['ADDED_DATE'] != null
+  //           ? (routeData['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+
+  //       final results = await Future.wait([
+  //         getStaffNamesByRole(regionIdFromDoc, 'Driver', routeno),
+  //         getStaffNamesByRole(regionIdFromDoc, 'Salesman', routeno),
+  //         getStaffNamesByRole(regionIdFromDoc, 'Sales Executive', routeno),
+  //         getbuildingsnames(routeno, regionIdFromDoc),
+  //         getbuildingList(regionIdFromDoc, routeno),
+  //         getCustomersList(regionIdFromDoc, routeno),
+  //       ]);
+
+  //       return AdminViewRoutesModel(
+  //         regionIdFromDoc,
+  //         routeData['ROUTE_NAME'] ?? "",
+  //         routeData['ROUTE_ID'] ?? "",
+  //         routeData['REGION_ID'] ?? "",
+  //         routeData['REGION_NAME'] ?? "",
+  //         routeData['ROUTE_NO'] ?? "",
+  //         addedDate,
+  //         results[0],
+  //         results[1],
+  //         results[2],
+  //         results[3],
+  //         results[4],
+  //         results[5],
+  //       );
+  //     }).toList();
+
+  //     final fetchedRoutes = await Future.wait(routeFutures);
+
+  //     adminViewRoutesList.addAll(fetchedRoutes);
+  //     filteradminViewRoutesList = List.from(adminViewRoutesList);
+
+  //     if (kDebugMode) {
+  //       print("✅ adminViewRoutesList: ${adminViewRoutesList.length}");
+  //     }
+
+  //     notifyListeners();
+  //   } catch (e, st) {
+  //     debugPrint("❌ Error processing route docs: $e\n$st");
+  //   }
+  // }
+
   Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
     if (kDebugMode) {
       print("📦 Processing ${docs.length} route documents...");
     }
 
-    adminViewRoutesList.clear();
+    // ✅ REMOVED adminViewRoutesList.clear() — never clear here
 
     if (docs.isEmpty) {
-      filteradminViewRoutesList.clear();
       notifyListeners();
       return;
     }
@@ -15740,11 +15843,15 @@ class AdminProvider with ChangeNotifier {
 
       final fetchedRoutes = await Future.wait(routeFutures);
 
+      // ✅ APPEND to existing list — old items remain
       adminViewRoutesList.addAll(fetchedRoutes);
-      filteradminViewRoutesList = List.from(adminViewRoutesList);
+
+      // ✅ APPEND to filter list too — not replace
+      filteradminViewRoutesList.addAll(fetchedRoutes);
 
       if (kDebugMode) {
-        print("✅ adminViewRoutesList: ${adminViewRoutesList.length}");
+        print("✅ Added ${fetchedRoutes.length} routes | "
+            "Total now: ${adminViewRoutesList.length}");
       }
 
       notifyListeners();
@@ -28048,7 +28155,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> addOrUpdateComposition({required BuildContext context,String? docId}) async {
+  Future<void> addOrUpdateComposition(
+      {required BuildContext context, String? docId}) async {
     if (addCompositionLoader ||
         compositionNameArabicController.text.isEmpty ||
         compositionValueController.text.isEmpty ||
@@ -28067,9 +28175,9 @@ class AdminProvider with ChangeNotifier {
       final ar = compositionNameArabicController.text.trim();
       final value = compositionValueController.text.trim();
       Map<String, dynamic> data = {
-        "COMPOSITION_ENGLISH":en,
-        "COMPOSITION_ARABIC":ar,
-        "COMPOSITION_VALUE":value,
+        "COMPOSITION_ENGLISH": en,
+        "COMPOSITION_ARABIC": ar,
+        "COMPOSITION_VALUE": value,
         "UPDATED_DATE": now,
         "ADDED_BY": userId,
       };
@@ -28112,10 +28220,7 @@ class AdminProvider with ChangeNotifier {
       compositionNameEnglishController.clear();
       compositionValueController.clear();
 
-      print(docId == null
-          ? "✅ Composition added"
-          : "✏️ Composition updated");
-
+      print(docId == null ? "✅ Composition added" : "✏️ Composition updated");
     } catch (e) {
       print("❌ Error: $e");
     } finally {
@@ -28123,6 +28228,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   List<CompositionModel> compositions = [];
   bool isLoadingComposition = false;
 
@@ -28139,7 +28245,6 @@ class AdminProvider with ChangeNotifier {
       compositions = snapshot.docs
           .map((docId) => CompositionModel.fromDoc(docId))
           .toList();
-
     } catch (e) {
       print("❌ Fetch error: $e");
     } finally {
@@ -28147,18 +28252,19 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void setEditCompositionCtrls({
     required String englishComposition,
     required String arabicComposition,
     required String valueComposition,
-}){
-    compositionNameEnglishController.text=englishComposition;
-    compositionNameArabicController.text=arabicComposition;
-    compositionValueController.text=valueComposition;
+  }) {
+    compositionNameEnglishController.text = englishComposition;
+    compositionNameArabicController.text = arabicComposition;
+    compositionValueController.text = valueComposition;
     notifyListeners();
-
   }
-  Future<void> deleteComposition(String docId,BuildContext context) async {
+
+  Future<void> deleteComposition(String docId, BuildContext context) async {
     try {
       addCompositionLoader = true;
       notifyListeners();
@@ -28172,7 +28278,6 @@ class AdminProvider with ChangeNotifier {
       compositions.removeWhere((item) => item.id == docId);
       finish(context);
       print("🗑 Composition deleted");
-
     } catch (e) {
       print("❌ Delete error: $e");
     } finally {
@@ -28180,12 +28285,14 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  void clearCompositionCntrl(){
+
+  void clearCompositionCntrl() {
     compositionNameEnglishController.clear();
     compositionNameArabicController.clear();
     compositionValueController.clear();
     notifyListeners();
   }
+
   final focusArabic = FocusNode();
   final focusEnglish = FocusNode();
   final focusValue = FocusNode();
