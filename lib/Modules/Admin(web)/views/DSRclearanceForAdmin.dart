@@ -683,7 +683,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                     Consumer<AdminProvider>(
                       builder: (context,adminPro,child) {
                         var isAllSelected=adminPro.selectedDsrListIndex.length==adminPro.dsrClearanceDocCount;
-                        if(adminPro.selectedDsrStatus=="REQUESTED") {
+                        if(adminPro.selectedDsrStatus=="REQUESTED"&&adminPro.filterDsrClearanceRequestsListAdmin.isNotEmpty) {
                           return Row(
                             children: [
                               adminPro.isEnableSelection?InkWell(
