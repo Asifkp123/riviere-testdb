@@ -1588,6 +1588,8 @@ class ServiceInfoCard extends StatelessWidget {
         padding: const EdgeInsets.all(12.0),
         child: Consumer<CustomerProvider>(
           builder: (context,customerPro,child) {
+            print("########################${customerPro.customer.serviceDay}################################");
+            print("########################${customerPro.customer.nextServiceDate}################################");
             return Column(
               mainAxisSize: MainAxisSize.min,
               children: [

@@ -4146,5 +4146,201 @@ class CustomerProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  String? selectedCancelReason;
+  final TextEditingController otherReasonController = TextEditingController();
+  bool isOtherSelected = false;
+
+  void setSelectedCancelReason(String? reason) {
+    selectedCancelReason = reason;
+    isOtherSelected = reason == "Other";
+    notifyListeners();
+  }
+
+  void clearCancellationState() {
+    selectedCancelReason = null;
+    otherReasonController.clear();
+    isOtherSelected = false;
+    notifyListeners();
+  }
+
+  bool isCustomerInactive(DateTime lastServiceDate) {
+    DateTime now = DateTime.now();
+    int differenceInDays = now.difference(lastServiceDate).inDays;
+    return differenceInDays >= 42;
+  }
+
+  bool isDeliveryAdded = false;
+  Future<void> cancelTodaysDelivery(String reason, BuildContext context) async {
+    try {
+      isDeliveryAdded = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String routeId = prefs.getString('routeId') ?? '';
+
+      final customerData = await getCustomerDetails(_customer.customerId);
+      if (customerData == null) {
+        showSnackbar(context, "Customer details not found");
+        return;
+      }
+
+
+      String key = DateTime.now().microsecondsSinceEpoch.toString();
+      String routeInfo = customerData.route.isEmpty ? "NoRoute" : customerData.route;
+      String billId = "${routeInfo}_$key";
+
+      final cancelMap = {
+        "BILL_ID": billId,
+        "ADDED_BY_ID": customerData.customerId,
+        "ADDED_BY_NAME": customerData.customerName,
+        "ADDED_BY_PHONE": customerData.customerPhone,
+        "ADDED_BY_DESIGNATION": "CUSTOMER",
+        "STATUS": "CANCELLED",
+        "PHONE_ORDER_STATUS": "CANCELLED",
+        "CANCELLATION_TYPE": "Cancelled",
+        "RESPONSE_STATUS": "PENDING",
+        "CANCELLED_DATE": DateTime.now(),
+        "REASON": reason,
+        "DELIVERY_STATUS": "PENDING",
+        "DSR_BOTTLES": customerData.dsrBottles,
+        "REQUIRED_BOTTLES": customerData.dsrBottles,
+        "CUSTOMER_PRICE": customerData.customerPrice,
+        "LAST_SERVICE_QUANTITY": 0,
+        "RETURN_BOTTLES": 0,
+        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": 0,
+        "CUSTOMER_CATEGORY": customerData.classification,
+        "CUSTOMER_ID": customerData.customerId,
+        "CUSTOMER_PHONE": customerData.customerPhone,
+        "CUSTOMER_NAME": customerData.customerName,
+        "ROUTE_NUMBER": customerData.route,
+        "BUILDING_NAME": customerData.buildingName,
+        "BUILDING_NUMBER": customerData.buildingNumber,
+        "SECTION": customerData.section ?? "",
+        "BUILDING_ID": customerData.buildingId,
+        "BUILDING_LOCATION": customerData.buildingLocation,
+        "REGION": customerData.region,
+        "REGION_ID": customerData.regionId,
+        "FLOOR": customerData.floor,
+        "ROOM_NUMBER": customerData.roomNumber,
+        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+        "ADDED_BY_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
+        "ORDER_TYPE": 'DSR',
+        "CANCELLED_USER_TYPE": "Customer",
+      };
+
+      final cancelMapForCustomerCare = {
+        'BILL_ID': billId,
+        'CUSTOMER_ID': customerData.customerId,
+        'BUILDING_NAME': customerData.buildingName,
+        'SECTION': customerData.section ?? "",
+        'CUSTOMER_CATEGORY': customerData.classification,
+        'DELIVERY_DAY': customerData.serviceDay,
+        'FLOOR': customerData.floor,
+        'NAME': customerData.customerName,
+        'PHONE': customerData.customerPhone,
+        'REGION': customerData.region,
+        'ROOM_NUMBER': customerData.roomNumber,
+        'ROUTE': customerData.route,
+        'CANCELLATION_TYPE': "Cancelled",
+        'RESPONSE_STATUS': "PENDING",
+        'REASON': reason,
+        'ADDED_BY_NAME': customerData.customerName,
+        'ADDED_BY_ID': customerData.customerId,
+        'ADDED_BY_PHONE': customerData.customerPhone,
+        'ADDED_BY_DESIGNATION': "CUSTOMER",
+        'CANCELLED_BY_DESIGNATION': "CUSTOMER",
+        'PHONE_ORDER_STATUS': "CANCELLED",
+        'SEARCHABLE_FIELD': [
+          customerData.customerName.toLowerCase(),
+          customerData.customerPhone,
+          customerData.customerId.toLowerCase(),
+        ],
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "CANCELLED_ORDER",
+        "CANCELLED_USER_TYPE": "Customer",
+      };
+
+      await db
+          .collection("STOCKS")
+          .doc(routeId)
+          .collection("STOCK_TRANSFER")
+          .doc(billId)
+          .set(cancelMap);
+
+      await db.collection("BILLS").doc(billId).set(cancelMap);
+      await db.collection("CANCELLED_ORDERS").doc(billId).set(cancelMap);
+
+      await db
+          .collection("CUSTOMER_LOGS")
+          .doc(DateTime.now().microsecondsSinceEpoch.toString())
+          .set(cancelMapForCustomerCare, SetOptions(merge: true));
+
+      if (customerData.lastServiceDate != null) {
+        if (isCustomerInactive(customerData.lastServiceDate!)) {
+          await db.collection("CUSTOMERS").doc(customerData.customerId).set(
+              {"CUSTOMER_STATUS": "INACTIVE", "INACTIVE_DATE": DateTime.now()},
+              SetOptions(merge: true));
+        }
+      }
+
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerData.customerId)
+          .collection("DSR_REMARKS")
+          .doc(DateTime.now().microsecondsSinceEpoch.toString())
+          .set({
+        "REMARKS": reason,
+        "CANCELLED_USER_TYPE": "Customer",
+        "CANCELLED_USER": customerData.customerName,
+        "CANCELLED_USER_PHONE": customerData.customerPhone,
+        "CANCELLED_USER_DESIGNATION": "CUSTOMER",
+        "CANCELLED_DATE": DateTime.now(),
+        "CANCELLED_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
+      }, SetOptions(merge: true));
+
+      isDeliveryAdded = false;
+      notifyListeners();
+      showSuccessSnackbar(context, "Delivery cancelled successfully");
+      Navigator.pop(context);
+    } catch (e, stackTrace) {
+      debugPrint("Error cancelling delivery: $e");
+      debugPrint("Stack trace: $stackTrace");
+      isDeliveryAdded = false;
+      notifyListeners();
+      showSnackbar(context, "Failed to cancel delivery: $e");
+    }
+  }
+
+  Future<({bool hasCancelled, String reason})> hasCancelledTodaysDelivery() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String customerId = prefs.getString('customerId') ?? '';
+
+      if (customerId.isEmpty) return (hasCancelled: false, reason: '');
+
+      final DateTime now = DateTime.now();
+      final DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      final querySnapshot = await db
+          .collection("CANCELLED_ORDERS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final String reason = querySnapshot.docs.first.data()['REASON'] ?? '';
+        return (hasCancelled: true, reason: reason);
+      }
+
+      return (hasCancelled: false, reason: '');
+    } catch (e) {
+      debugPrint("Error checking today's cancellation: $e");
+      return (hasCancelled: false, reason: '');
+    }
+  }
 
 }

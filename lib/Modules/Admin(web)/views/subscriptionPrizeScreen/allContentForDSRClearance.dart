@@ -39,7 +39,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
             itemCount: adpro.dsrClearanceRequestsListAdmin.length,
             itemBuilder: (context, index) {
               final order = adpro.dsrClearanceRequestsListAdmin[index];
-
+              bool isSelected=adpro.selectedDsrListIndex.contains(index);
 
 
               return Padding(
@@ -55,6 +55,15 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      adpro.isEnableSelection? Checkbox(
+                        value: isSelected,
+                        onChanged: (value) {
+                          adpro.addDsrSelectedIndex(index);
+                        },
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(2), // very small = square look
+                        ),
+                      ):const SizedBox.shrink(),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -227,7 +236,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                           //   ],
                           // ),
                           sizedBoxHT10,
-                          order.status=="DSR_CLEARED"?SizedBox():  InkWell(
+                          order.status=="DSR_CLEARED"&&adpro.isEnableSelection==false?SizedBox():  InkWell(
                           onTap: () {
                             showDialog(
                               context: context,

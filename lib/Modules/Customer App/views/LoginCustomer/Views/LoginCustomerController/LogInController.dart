@@ -1476,7 +1476,7 @@ class LoginProvider extends ChangeNotifier {
           .collection("CUSTOMERS")
           .where("WHATSAPP_NUMBER", isEqualTo: phoneNumber)
           .get();
-
+print("########################################${querySnapshot.docs.length}#######################");
       if (querySnapshot.docs.isNotEmpty) {
         final SharedPreferences pref = await SharedPreferences.getInstance();
         // Capture guestId BEFORE clearing prefs so we can migrate the cart
@@ -1511,6 +1511,22 @@ class LoginProvider extends ChangeNotifier {
           // prefs.setString('vacationStatus', vacationStatus);
           prefs.setString('buildingLocation', buildingLocation);
           prefs.setString('routeNo', routeNo);
+
+          String routeId = '';
+          try {
+            final routeSnapshot = await db
+                .collection('ROUTES')
+                .where('ROUTE_NO', isEqualTo: routeNo)
+                .get();
+
+            if (routeSnapshot.docs.isNotEmpty) {
+              routeId = routeSnapshot.docs.first.data()['ROUTE_ID'] ?? '';
+            }
+          } catch (e) {
+            print('Error fetching ROUTE_ID: $e');
+          }
+
+          prefs.setString('routeId', routeId);
 
           final dynamic vacationToRaw = map['VACATION_TO'];
           if (vacationToRaw != null && vacationStatus == 'ON_VACATION') {
@@ -1565,6 +1581,7 @@ class LoginProvider extends ChangeNotifier {
             CustomerCareWebMainProvider custWebMainPro =
                 Provider.of<CustomerCareWebMainProvider>(context, listen: false);
             custPro.photoUrlController.text = imageUrl;
+            print("######$id################################");
             custPro.fetchCustDetails(id);
             // await custPro.getCurrentLocationDetails();
             String salesManName=await custWebMainPro.fetchSalesManName(routeNo, region, section);
