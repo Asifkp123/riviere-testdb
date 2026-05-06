@@ -682,7 +682,7 @@ class Dsrclearanceforadmin extends StatelessWidget {
                     const SizedBox(height: 8,),
                     Consumer<AdminProvider>(
                       builder: (context,adminPro,child) {
-                        var isAllSelected=adminPro.selectedDsrListIndex.length==adminPro.dsrClearanceRequestsListAdmin.length;
+                        var isAllSelected=adminPro.selectedDsrListIndex.length==adminPro.dsrClearanceDocCount;
                         if(adminPro.selectedDsrStatus=="REQUESTED") {
                           return Row(
                             children: [

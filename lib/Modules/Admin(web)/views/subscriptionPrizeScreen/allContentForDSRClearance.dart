@@ -39,13 +39,16 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
             itemCount: adpro.dsrClearanceRequestsListAdmin.length,
             itemBuilder: (context, index) {
               final order = adpro.dsrClearanceRequestsListAdmin[index];
-              bool isSelected=adpro.selectedDsrListIndex.contains(index);
-
+              String docId=order.docId;
+              String custId=order.customerId;
+              bool isSelected = adpro.selectedDsrListIndex.any(
+                    (e) => e['docId'] == docId && e['customerId'] == custId,
+              );
 
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: InkWell(
-                  onTap:  adpro.isEnableSelection?(){ adpro.addDsrSelectedIndex(index);}:null,
+                  onTap:  adpro.isEnableSelection?(){ adpro.addDsrSelectedIndex(docId,custId);}:null,
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
@@ -60,7 +63,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                         adpro.isEnableSelection? Checkbox(
                           value: isSelected,
                           onChanged: (value) {
-                            adpro.addDsrSelectedIndex(index);
+                            adpro.addDsrSelectedIndex(docId,custId);
                           },
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(2), // very small = square look
