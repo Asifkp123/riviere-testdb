@@ -111,7 +111,8 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                               style: DefaultTextStyle.of(context).style,
                               children: <TextSpan>[
                                 new TextSpan(
-                                    text: ' ${custPro.phoneOrderedBill==null?widget.totalPrice:custPro.phoneOrderedBill?.totalSalesAmount.toStringAsFixed(2)} AED',
+                                    text: ' ${custPro.phoneOrderedBill==null?widget.totalPrice:
+                                    custPro.phoneOrderedBill?.totalSalesAmount.toStringAsFixed(2)} AED',
                                     style: new TextStyle(fontWeight: wt500,fontSize: 17)),
 
                               ],
@@ -220,12 +221,14 @@ class _PaymentDetailsCardState extends State<PaymentDetailsCardWidget> {
                                   final combined = salesmanPro.isAgreementGenerated&&salesmanPro.shouldShowInvoice();
 
                                     InvoicePdfExport.generateAndSharePdfForCA(
-                                      orderedProducts: widget.orderedProducts,
+                                      billedProduct: (widget.billedProducts ?? [])
+                                          .whereType<BillProductModel>()
+                                          .toList(),
                                       context: context,
                                       customerData: widget.customerData,
                                       billId: widget.billId,
                                       salesmanPro: Provider.of<SalesManProvider>(context, listen: false),
-                                      totalAmount: widget.totalPrice,
+                                      totalAmount: '${custPro.phoneOrderedBill == null ? widget.totalPrice : custPro.phoneOrderedBill?.totalSalesAmount.toStringAsFixed(2)} AED',
                                       showDeliveryNote: false,
                                     );
                               },);
