@@ -35,30 +35,44 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
   }
 
   Future<void> _init() async {
+    print("11111111111111111111111111rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
     await localDB();
+    print("2222222222222222222222222rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
 
     final loginPro = Provider.of<LoginProvider>(context, listen: false);
     final custPro  = Provider.of<CustomerProvider>(context, listen: false);
+    print("33333333333333333333rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
 
     await loginPro.getAppVersion();
+    print("44444444444444444444rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
+
     loginPro.fixedOtpChecking();
+    print("5555555555555555555555555rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
+
     loginPro.lockApp();
-    
+    print("6666666666666666666666rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
+
     // Pre-fetch all products and coupons for cart price resolution
     custPro.fetchAllProductsAndCoupons();
+    print("7777777777777777rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
 
     _splashTimer = Timer(const Duration(seconds: 3), () {
       if (!mounted) return;
+      print("8888888888888888888888rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
 
       var customerId = prefs.getString("customerId");
       var customerPhone = prefs.getString("whatsAppNumber");
 
       custPro.getAllRegions();
+      print("999999999999999999rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
+
       loginPro.fetchDeliveryDays();
 
       if (customerId == null) {
         callNextReplacement(Addlocationscreen(), context);
       } else {
+        print("101010101001010rfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfrfruivdfjvnbrfvbn");
+
         loginPro.userAuthorized(customerPhone, context);
       }
     });
