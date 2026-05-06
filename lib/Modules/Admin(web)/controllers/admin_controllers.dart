@@ -28301,7 +28301,7 @@ class AdminProvider with ChangeNotifier {
         item['customerId'],
       );
     }
-
+    isEnableSelection=false;
     selectedDsrListIndex.clear(); // optional
     notifyListeners();
   }
