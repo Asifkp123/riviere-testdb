@@ -71,7 +71,7 @@ class CustomerScreenTabBar extends StatelessWidget {
       onTap: () => onCategorySelected(category),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15),
-        height: width * 0.064,
+        height: width > 600 ? 40 : 27,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(7),
           color: isSelected ? blue3F9D : greyF3F3,
