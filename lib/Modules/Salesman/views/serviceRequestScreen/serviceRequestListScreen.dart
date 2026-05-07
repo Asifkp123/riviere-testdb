@@ -65,6 +65,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: const Appbar_Widget(
@@ -188,7 +191,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
   Widget getContentForSelectedCategory(
       String category, userId, userName, userPhone, BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     SalesExecutiveProvider salesExe =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     SalesManProvider salesmanPro =
@@ -287,7 +292,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Image.asset('assets/icons/shiftLocation.png', scale: 3),
+                        Image.asset('assets/icons/shiftLocation.png', scale: isWeb?2:3),
                         sizedBoxWT8,
                         Expanded(
                           child: Column(
@@ -297,7 +302,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               Text(
                                 "Location Shifted Customers",
                                 style: GoogleFonts.inter(
-                                  fontSize: 14,
+                                  fontSize: isWeb?16:14,
                                   color: black5454,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -305,10 +310,10 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                             ],
                           ),
                         ),
-                        const Icon(
+                         Icon(
                           Icons.chevron_right,
                           color: Colors.black,
-                          size: 25,
+                          size: isWeb?28:25,
                         ),
                       ],
                     ),
