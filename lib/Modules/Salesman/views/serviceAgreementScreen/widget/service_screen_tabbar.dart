@@ -66,7 +66,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("New"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height: width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "New"
@@ -122,7 +122,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("Extra"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height: width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Extra"
@@ -179,7 +179,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("Return"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height: width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Return"
@@ -235,7 +235,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("Lost"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height:width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Lost"
@@ -292,7 +292,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("Cancel"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height: width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Cancel" ? blue3F9D : greyF3F3,

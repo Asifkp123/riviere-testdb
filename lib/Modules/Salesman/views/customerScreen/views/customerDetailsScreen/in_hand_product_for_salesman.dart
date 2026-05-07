@@ -189,21 +189,25 @@ class FiveGallonDisplayWidget extends StatelessWidget {
         TableRow(
           children: [
             const SizedBox(),
-            _headerCell('Issued'),
-            _headerCell('Return'),
-            _headerCell('Net'),
+            _headerCell('Issued',context),
+            _headerCell('Return',context),
+            _headerCell('Net',context),
           ],
         ),
       ],
     );
   }
 
-  Widget _headerCell(String text) {
+  Widget _headerCell(String text,BuildContext context) {
+    var width=MediaQuery.of(context).size.width;
+    var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Text_Widget(
         text: text.toLowerCase(),
-        fontSize: 12,
+        fontSize:isWeb?15: 12,
         color: Colors.black,
         fontweight: wt400,
         textAlign: TextAlign.center,
@@ -212,42 +216,54 @@ class FiveGallonDisplayWidget extends StatelessWidget {
   }
 
   Map<int, TableColumnWidth> commonColumnWidths(BuildContext context) {
+    var width=MediaQuery.of(context).size.width;
+    var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return {
-      0: const FixedColumnWidth(60),
-      1: const FixedColumnWidth(50),
-      2: const FixedColumnWidth(50),
-      3: const FixedColumnWidth(50),
+      0:  FixedColumnWidth(isWeb?70:60),
+      1:  FixedColumnWidth(isWeb?60:50),
+      2:  FixedColumnWidth(isWeb?60:50),
+      3:  FixedColumnWidth(isWeb?60:50),
     };
   }
   Widget buildDataRow(String label, Map<String, dynamic> data,BuildContext context) {
+    var width=MediaQuery.of(context).size.width;
+    var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return Table(
       columnWidths: commonColumnWidths(context),
       children: [
         TableRow(
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 6,top: 3),
+              padding:  EdgeInsets.only(left: isWeb?8:6,top: isWeb?5:3),
               child: Text_Widget(
                 text: label,
-                fontSize: 12,
+                fontSize: isWeb?14:12,
                 color: black5454,
                 fontweight: wt400,
               ),
             ),
-            _dataCell(data['issued']),
-            _dataCell(data['return']),
-            _dataCell(data['net']),
+            _dataCell(data['issued'],context),
+            _dataCell(data['return'],context),
+            _dataCell(data['net'],context),
           ],
         ),
       ],
     );
   }
 
-  Widget _dataCell(dynamic value) {
+  Widget _dataCell(dynamic value,BuildContext context) {
+  var width=MediaQuery.of(context).size.width;
+  var height=MediaQuery.of(context).size.height;
+  final size = MediaQuery.of(context).size;
+  final isWeb = size.width > 600;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Container(
-        height: 22,
+        height: isWeb?27:22,
         margin: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
           color: Colors.white,
@@ -260,7 +276,7 @@ class FiveGallonDisplayWidget extends StatelessWidget {
         child: Center(
           child: Text_Widget(
             text: ((value as num).toInt()).toString(),
-            fontSize: 12,
+            fontSize:isWeb?15: 12,
             color: Colors.black,
             fontweight: wt400,
           ),
@@ -281,9 +297,9 @@ class FiveGallonDisplayWidget extends StatelessWidget {
           children: [
             sizedBoxHT10,
             Padding(
-              padding: const EdgeInsets.all(6.0),
+              padding:  const EdgeInsets.all(6),
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                padding:  EdgeInsets.symmetric(vertical:isWeb?22: 12, horizontal:isWeb?18: 8),
                 decoration: BoxDecoration(
                   color: const Color(0xffFAFAFA),
                   borderRadius: BorderRadius.circular(15),
@@ -305,12 +321,12 @@ class FiveGallonDisplayWidget extends StatelessWidget {
                         ),
                         child: CircleAvatar(
                           backgroundColor: whiteFFFF,
-                          radius: 20,
+                          radius: isWeb?30:20,
                           child: fromWhere=="Product"?
-                          Image.network(imageAsset,width: 22,height: 22,):
+                          Image.network(imageAsset,width: isWeb?32:22,height: isWeb?32:22,):
                               Image.asset(
                             imageAsset,
-                            scale: 7,
+                            scale: isWeb?3:7,
                           ),
                         ),
                       ),
@@ -343,20 +359,20 @@ class FiveGallonDisplayWidget extends StatelessWidget {
                         children: [
                           Text_Widget(
                             text: "Deposit",
-                            fontSize: 11,
+                            fontSize:isWeb?15: 11,
                             color: black5454,
                             fontweight: wt500,
                           ),
                           sizedBoxHT8,
                           Text_Widget(
                             text: "$total",
-                            fontSize: font14,
+                            fontSize: isWeb?font18:font14,
                             color: blue3F9D,
                             fontweight: wt600,
                           ),
                           Text_Widget(
                             text: "AED",
-                            fontSize: 10,
+                            fontSize: isWeb?14:10,
                             color: blue3F9D,
                             fontweight: wt600,
                           ),
@@ -373,9 +389,9 @@ class FiveGallonDisplayWidget extends StatelessWidget {
 
         // Positioned Product Name
         Positioned(
-          left: 23,
+          left: isWeb?33:23,
           child: Container(
-            height: 40,
+            height: isWeb?50:40,
             width: context.width * 0.4,
             decoration: BoxDecoration(
               color: Colors.white,
@@ -393,7 +409,7 @@ class FiveGallonDisplayWidget extends StatelessWidget {
                 child: Center(
                   child: Text_Widget(
                     text: productName,
-                    fontSize: font11,
+                    fontSize: isWeb?font15:font11,
                     fontweight: wt600,
                     color: black1111,
                   ),
@@ -428,33 +444,37 @@ class ProductDisplayWidget extends StatelessWidget {
   });
 
   Widget buildDataRow(String label, Map<String, dynamic> data,BuildContext context) {
-
+    var width=MediaQuery.of(context).size.width;
+    var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return Padding(
-      padding: const EdgeInsets.only(left: 10, top: 5),
+      padding:  EdgeInsets.only(left: isWeb?8:6,top: isWeb?5:3),
       child: Row(
         children: [
           // SizedBox(
           SizedBox(
-            // width: 50,
-            width: context.width * 0.19, // Adjust width based on screen size
+            width:isWeb?70:60,
+            // width: context.width * 0.19, // Adjust width based on screen size
             child: Text_Widget(
               text: label,
-              fontSize: 12,
+              fontSize: isWeb?15:12,
               color: black5454,
               fontweight: wt400,
             ),
           ),
           ...['issued', 'return', 'net'].map(
                 (key) => Padding(
-              padding: const EdgeInsets.only(left: 13),
+                  padding:  EdgeInsets.symmetric(horizontal:key=="return"? 6:0),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                height: 22,
-                constraints: const BoxConstraints(
-                  minWidth: 25,
-                  maxWidth: 42,
-                  minHeight: 17,
-                ),
+                // padding: const EdgeInsets.symmetric(horizontal: 10),
+                height: isWeb?27:22,
+                width: isWeb?50:42,
+                // constraints:  BoxConstraints(
+                //   minWidth:isWeb?50:25,
+                //   maxWidth: isWeb?50:42,
+                //   minHeight: 17,
+                // ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(5),
@@ -467,7 +487,7 @@ class ProductDisplayWidget extends StatelessWidget {
                   child: Text_Widget(
                     // text: "${data[key]}",
                     text: ((data[key]) as num).toInt().toString(),
-                    fontSize: 12,
+                    fontSize: isWeb?15: 12,
                     color: Colors.black,
                     fontweight: wt400,
                   ),
@@ -480,22 +500,30 @@ class ProductDisplayWidget extends StatelessWidget {
     );
   }
   Widget buildProductHeadRow(String label,BuildContext context){
+    var width=MediaQuery.of(context).size.width;
+    var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return Padding(
       padding: const EdgeInsets.only(left: 5, top: 10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
            SizedBox(
-               width: context.width * 0.106,
+               width: isWeb?70:60,
           ),
           ...['issued', 'return', 'net'].map(
                 (key) => Padding(
-                  padding:  EdgeInsets.symmetric(horizontal:key=="return"? 19:0),
-                  child: Text_Widget(
-                    text:key,
-                    fontSize: 12,
-                    color: Colors.black,
-                    fontweight: wt400,
+                  padding:  EdgeInsets.symmetric(horizontal:key=="return"? 6:0),
+                  child: SizedBox(
+                    width: isWeb?50:42,
+                    child: Text_Widget(
+                      textAlign: TextAlign.center,
+                      text:key,
+                      fontSize: isWeb?15:12,
+                      color: Colors.black,
+                      fontweight: wt400,
+                    ),
                   ),
                 ),
           )
@@ -506,6 +534,10 @@ class ProductDisplayWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width=MediaQuery.of(context).size.width;
+    var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
 
     return Stack(
       children: [
@@ -538,12 +570,13 @@ class ProductDisplayWidget extends StatelessWidget {
                         ),
                         child: CircleAvatar(
                           backgroundColor: whiteFFFF,
-                          radius: 20,
+                          radius: isWeb?30:20,
                           child: fromWhere=="Product"?
-                          Image.network(imageAsset,width: 22,height: 22,):
+                          Image.network(imageAsset,width: isWeb?32:22,height: isWeb?32:22,):
                               Image.asset(
                             imageAsset,
-                            scale: 7,
+
+                            scale: isWeb?3:7,
                           ),
                         ),
                       ),
@@ -556,11 +589,11 @@ class ProductDisplayWidget extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          sizedBoxHT6,
+                          sizedBoxHT8,
                           buildProductHeadRow('',context),
-                          sizedBoxHT3,
+                          sizedBoxHT8,
                           buildDataRow(secondRowLabel, secondRowData,context),
-                          sizedBoxHT3,
+                          sizedBoxHT8,
                           buildDataRow("Facility", facilityData,context),
                         ],
                       ),
@@ -576,20 +609,20 @@ class ProductDisplayWidget extends StatelessWidget {
                         children: [
                           Text_Widget(
                             text: "Deposit",
-                            fontSize: 11,
+                            fontSize: isWeb?15: 11,
                             color: black5454,
                             fontweight: wt500,
                           ),
                           sizedBoxHT8,
                           Text_Widget(
                             text: "$total",
-                            fontSize: font14,
+                            fontSize: isWeb?font18:font14,
                             color: blue3F9D,
                             fontweight: wt600,
                           ),
                           Text_Widget(
                             text: "AED",
-                            fontSize: 10,
+                            fontSize: isWeb?14:10,
                             color: blue3F9D,
                             fontweight: wt600,
                           ),
@@ -606,9 +639,9 @@ class ProductDisplayWidget extends StatelessWidget {
 
         // Positioned Product Name
         Positioned(
-          left: 20,
+          left: isWeb?33:23,
           child: Container(
-            height: 45,
+            height: isWeb?50:40,
             width: context.width * 0.4, // Adjust width based on screen size
             decoration: BoxDecoration(
               color: Colors.white,
@@ -628,7 +661,7 @@ class ProductDisplayWidget extends StatelessWidget {
                   child: Text_Widget(
                     maxLine: 2,
                     text: productName,
-                    fontSize: font11,
+                    fontSize:  isWeb?font15:font11,
                     fontweight: wt600,
                     color: black1111,
                   ),
