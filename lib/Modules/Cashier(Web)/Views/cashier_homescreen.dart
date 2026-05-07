@@ -3768,27 +3768,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                               (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
                                                                           if (receivableAmount > 0) {
-                                                                            // if (text.isNotEmpty &&
-                                                                            //     double.tryParse(text) != null &&
-                                                                            //     double.parse(text) > receivableAmount) {
-                                                                            //   ScaffoldMessenger.of(context58).showSnackBar(
-                                                                            //     SnackBar(
-                                                                            //       content: Center(
-                                                                            //         child: Text(
-                                                                            //           "Cannot pay more than the amount due",
-                                                                            //           style: GoogleFonts.poppins(
-                                                                            //             fontSize: 14,
-                                                                            //             fontWeight: FontWeight.w500,
-                                                                            //           ),
-                                                                            //         ),
-                                                                            //       ),
-                                                                            //       backgroundColor: Colors.red,
-                                                                            //       duration: const Duration(seconds: 2),
-                                                                            //     ),
-                                                                            //   );
-                                                                            //   cashierPro.receiveAmountCt.clear();
-                                                                            //   return;
-                                                                            // }
+
                                                                             cashierPro.calculateDailySettlementPendingAmount(text);
                                                                             cashierPro.calculateExcessAmount(text);
                                                                           }

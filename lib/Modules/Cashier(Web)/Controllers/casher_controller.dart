@@ -7912,11 +7912,11 @@ selectedReportStaff = 'All';
     // if (parsedAmount == null || parsedAmount > receivableAmount) {
     if (parsedAmount == null) {
       salesPendingAmount = receivableAmount;
-      // excessAmountSub = 0.0;
+
     } else {
       final double difference = receivableAmount - parsedAmount;
       salesPendingAmount = difference >= 0 ? difference : 0;
-      // excessAmountSub = parsedAmount > receivableAmount ? parsedAmount - receivableAmount : 0.0;
+
     }
 
     notifyListeners();
@@ -8035,6 +8035,7 @@ selectedReportStaff = 'All';
     notifyListeners();
   }
   double excessAmountSub = 0.0;
+  double shortageFromExcess = 0.0;
   Future<void> addDailySettlement(
     BuildContext context,
     SearchRouteAndSEModel item,
@@ -8072,8 +8073,17 @@ selectedReportStaff = 'All';
       final cashierName = prefs.getString('userName') ?? "Unknown";
       final cashierId = prefs.getString('userId') ?? "Unknown";
       final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
-      double receivableAmount = totalSalesByCashAmount +
-          (shortageAmount - depositReturnedAmount.abs());
+
+      double receivableAmount = totalSalesByCashAmount + (shortageAmount - depositReturnedAmount.abs());
+
+
+      if (receivedAmount < receivableAmount && excessAmountSub > 0) {
+        shortageFromExcess = receivableAmount - receivedAmount;
+        if (shortageFromExcess <= excessAmountSub) {
+          excessAmountSub = excessAmountSub - shortageFromExcess;
+          receivedAmount = receivableAmount;
+        }
+      }
       final baseData = {
         'DOC_ID': searchStaffId,
         'CREDIT_LIMIT': searchStaffCreditLimit,
@@ -8109,6 +8119,7 @@ selectedReportStaff = 'All';
         'COUPON_BOOK_SALE_COUNT': totalCouponBookSaleCount,
         'CREDIT': 0.0,
         'EXCESS_AMOUNT': excessAmountSub,
+        'SHORTAGE_TAKEN_FROM_EXCESS': shortageFromExcess,
         'SALES_BY_CREDIT': totalSalesByCorporateCustomers,
         'SALES_BY_CREDIT_COUNT': totalSalesByCorporateCustomersCount,
         'SALES_BY_OFFLINE_COUPON': 0.0,
