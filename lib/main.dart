@@ -630,6 +630,7 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
     return const ClampingScrollPhysics();
+
   }
 
   @override
