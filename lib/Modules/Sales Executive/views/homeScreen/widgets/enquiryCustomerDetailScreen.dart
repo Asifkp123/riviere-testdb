@@ -2047,6 +2047,8 @@ class _EnquiryCustomerDetailsScreenState
                                               .preloadProductsSelectionsWithOriginalPrice(
                                                   widget.customerData.products);
                                         }
+                                        provider.isPetBottleCustomer =
+                                            widget.customerData.isPetBottleCustomer.toString().toUpperCase() == 'YES';
                                         // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
                                         ///ASIF COMMENTED FOR WEB
                                         if (context.mounted) Navigator.pop(context);

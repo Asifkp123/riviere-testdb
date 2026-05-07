@@ -544,6 +544,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int returnAgreementCount = 0;
   int lostAgreementCount = 0;
   int newCustomerCount = 0;
+  int newPetBottleCustomerCount = 0;
   int balance = 0;
   bool isLoadingDailyClosingRoute = false;
   int totalDepositCount = 0;
@@ -576,6 +577,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     int? customerCount = 0;
+    int? petBottleCustomerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
     cancelFocBottle = 0;
@@ -632,6 +634,20 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .get();
 
     customerCount = customerSnapshot.count;
+
+    final petBottleCustomerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
+    petBottleCustomerCount = petBottleCustomerSnapshot.count;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -785,6 +801,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     lostAgreementCount = lostAgreement;
     totalEmptybottleCount = emptybottle;
     newCustomerCount = customerCount!;
+    newPetBottleCustomerCount = petBottleCustomerCount!;
     this.totalDepositCount = totalDepositCount;
 
     print("Total Loaded: $totalLoadedCount");
@@ -1292,6 +1309,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     int? customerCount = 0;
+    int? petBottleCustomerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
     customerDamage = 0;
@@ -1326,6 +1344,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .get();
 
     customerCount = customerSnapshot.count;
+
+    final petBottleCustomerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where("ADDED_BY_ID", isEqualTo: executive)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
+    petBottleCustomerCount = petBottleCustomerSnapshot.count;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -1453,6 +1484,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     lostAgreementCount = lostAgreement;
     totalEmptybottleCount = emptybottle;
     newCustomerCount = customerCount!;
+    newPetBottleCustomerCount = petBottleCustomerCount!;
 
     print("Total Loaded: $totalLoadedCount");
     print("Total Empty: $totalEmptyCount");
