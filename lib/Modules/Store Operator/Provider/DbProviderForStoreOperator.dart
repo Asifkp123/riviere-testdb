@@ -8,7 +8,9 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../Admin(web)/models/adminModels.dart';
+import '../../Cashier(Web)/models/staff.dart';
 import '../../Driver/Dialogs/model/modelClass.dart';
+import '../../store manager (Web)/modal/damgeReportModel.dart' show VehicleDamageModel, CustomerDamageModel;
 import '../../store manager (Web)/modal/modalClass.dart';
 import '../modals/class.dart';
 import '../modals/staffDetails.dart';
@@ -30,6 +32,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
       reloadStockTransferDataLists(),
       getTransferReport(),
       loadProductNames(),
+      initializeDamageReport(),
     ]);
     // getNotification();
     // getPendingData();
@@ -9054,4 +9057,249 @@ class DbProviderForStoreOperator with ChangeNotifier {
       return false;
     }
   }
+
+
+  // ═══════════════════════════════════════════════════════════════════════
+  // DAMAGE REPORT
+  // ═══════════════════════════════════════════════════════════════════════
+
+  // -- state --
+  int damageSelectedTabIndex = 0; // 0 = Route, 1 = Sales Executive
+  bool isDamageLoading = false;
+  List<VehicleDamageModel> vehicleDamageList = [];
+  List<CustomerDamageModel> customerDamageList = [];
+
+  // damage filter models
+  List<DamageRouteSimple> damageRoutes = [];
+  List<StaffModel> damageStaffList = [];
+  DamageRouteSimple? damageSelectedRoute;
+  StaffModel? damageSelectedStaff;
+  String damageSelectedCategory = 'All';
+  DateTime? damageStartDate;
+  DateTime? damageEndDate;
+  int totalDamageReportCount = 0;
+
+  final List<String> damageCategoryOptions = [
+    'All',
+    'Vehicle Damage',
+    'Customer Damage',
+  ];
+
+  // -- helpers --
+  Future<String?> _getDamageRegionId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('operatorRegionId');
+  }
+
+  // -- init --
+  Future<void> initializeDamageReport() async {
+    final now = DateTime.now();
+    damageStartDate ??= DateTime(now.year, now.month, now.day);
+    damageEndDate ??= DateTime(now.year, now.month, now.day);
+    await Future.wait([fetchDamageRoutes(), fetchDamageStaff()]);
+    await fetchDamageData();
+  }
+
+  Future<void> fetchDamageRoutes() async {
+    final regionId = await _getDamageRegionId();
+    if (regionId == null || regionId.isEmpty) return;
+    final snapshot = await FirebaseFirestore.instance
+        .collection('ROUTES')
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+    final routes = snapshot.docs
+        .map((d) {
+          final data = d.data();
+          return DamageRouteSimple(
+            routeId: data['ROUTE_ID'] ?? '',
+            routeNo: data['ROUTE_NO'] ?? '',
+            routeDescription: data['ROUTE_DESCRIPTION'] ?? '',
+            regionName: data['REGION_NAME'] ?? '',
+          );
+        })
+        .toList();
+    damageRoutes = routes;
+    notifyListeners();
+  }
+
+  Future<void> fetchDamageStaff() async {
+    final regionId = await _getDamageRegionId();
+    if (regionId == null || regionId.isEmpty) return;
+    final snapshot = await FirebaseFirestore.instance
+        .collection('STAFF_DETAILS')
+        .where('STAFF_REGION_ID', isEqualTo: regionId)
+        .where('STAFF_JOB_ROLE', isEqualTo: 'Sales Executive')
+        .get();
+    damageStaffList =
+        snapshot.docs.map((d) => StaffModel.fromJson(d.data())).toList();
+    notifyListeners();
+  }
+
+  Future<void> fetchDamageData() async {
+    isDamageLoading = true;
+    vehicleDamageList = [];
+    customerDamageList = [];
+    notifyListeners();
+
+    final regionId = await _getDamageRegionId();
+    if (regionId == null || regionId.isEmpty) {
+      isDamageLoading = false;
+      notifyListeners();
+      return;
+    }
+
+    if (damageSelectedTabIndex == 0) {
+      await _fetchRouteBasedDamage(regionId);
+    } else {
+      await _fetchExecutiveBasedDamage(regionId);
+    }
+
+    totalDamageReportCount = vehicleDamageList.length + customerDamageList.length;
+    isDamageLoading = false;
+    notifyListeners();
+  }
+
+  Future<void> _fetchRouteBasedDamage(String regionId) async {
+    Query query = FirebaseFirestore.instance
+        .collection('MARK_DAMAGE')
+        .where('REGION_ID', isEqualTo: regionId);
+
+    if (damageSelectedRoute != null) {
+      query = query.where(
+        'ROUTE_NUMBER',
+        arrayContains: damageSelectedRoute!.routeNo,
+      );
+    }
+
+    if (damageStartDate != null && damageEndDate != null) {
+      final start = DateTime(
+          damageStartDate!.year, damageStartDate!.month, damageStartDate!.day);
+      final end = DateTime(damageEndDate!.year, damageEndDate!.month,
+          damageEndDate!.day, 23, 59, 59, 999);
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+          .where('ADDED_DATE', isLessThanOrEqualTo: end);
+    }
+
+    final snapshot = await query.get();
+    for (final doc in snapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
+        if (damageSelectedCategory == 'All' ||
+            damageSelectedCategory == 'Vehicle Damage') {
+          vehicleDamageList.add(VehicleDamageModel.fromJson(data));
+        }
+      } else if (data.containsKey('FROM')) {
+        final fromValue = data['FROM'] ?? '';
+        if (fromValue == 'SALESMAN_REPLACE') {
+          if (damageSelectedCategory == 'All' ||
+              damageSelectedCategory == 'Customer Damage') {
+            customerDamageList.add(CustomerDamageModel.fromJson(data));
+          }
+        }
+      }
+    }
+  }
+
+  Future<void> _fetchExecutiveBasedDamage(String regionId) async {
+    Query query = FirebaseFirestore.instance
+        .collection('MARK_DAMAGE')
+        .where('REGION_ID', isEqualTo: regionId);
+
+    if (damageSelectedStaff != null) {
+      query =
+          query.where('ADDED_BY', isEqualTo: damageSelectedStaff!.staffId);
+    } else {
+      query = query.where('ADDED_BY_TYPE', isEqualTo: 'Sales Executive');
+    }
+
+    if (damageStartDate != null && damageEndDate != null) {
+      final start = DateTime(
+          damageStartDate!.year, damageStartDate!.month, damageStartDate!.day);
+      final end = DateTime(damageEndDate!.year, damageEndDate!.month,
+          damageEndDate!.day, 23, 59, 59, 999);
+      query = query
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
+          .where('ADDED_DATE', isLessThanOrEqualTo: end);
+    }
+
+    final snapshot = await query.get();
+    for (final doc in snapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (data.containsKey('DAMAGE_ITEMS') && !data.containsKey('FROM')) {
+        if (damageSelectedCategory == 'All' ||
+            damageSelectedCategory == 'Vehicle Damage') {
+          vehicleDamageList.add(VehicleDamageModel.fromJson(data));
+        }
+      } else if (data.containsKey('FROM')) {
+        final fromValue = data['FROM'] ?? '';
+        if (fromValue == 'SALES_EXECUTIVE_REPLACE') {
+          if (damageSelectedCategory == 'All' ||
+              damageSelectedCategory == 'Customer Damage') {
+            customerDamageList.add(CustomerDamageModel.fromJson(data));
+          }
+        }
+      }
+    }
+  }
+
+  void setDamageTab(int index) {
+    damageSelectedTabIndex = index;
+    damageSelectedRoute = null;
+    damageSelectedStaff = null;
+    damageSelectedCategory = 'All';
+    notifyListeners();
+    fetchDamageData();
+  }
+
+  void setDamageRoute(DamageRouteSimple? route) {
+    damageSelectedRoute = route;
+    notifyListeners();
+    fetchDamageData();
+  }
+
+  void setDamageStaff(StaffModel? staff) {
+    damageSelectedStaff = staff;
+    notifyListeners();
+    fetchDamageData();
+  }
+
+  void setDamageCategory(String category) {
+    damageSelectedCategory = category;
+    notifyListeners();
+    fetchDamageData();
+  }
+
+  void setDamageDateRange(DateTime start, DateTime end) {
+    damageStartDate = start;
+    damageEndDate = end;
+    notifyListeners();
+    fetchDamageData();
+  }
+
+  void clearDamageFilters() {
+    damageSelectedRoute = null;
+    damageSelectedStaff = null;
+    damageSelectedCategory = 'All';
+    final now = DateTime.now();
+    damageStartDate = DateTime(now.year, now.month, now.day);
+    damageEndDate = DateTime(now.year, now.month, now.day);
+    notifyListeners();
+    fetchDamageData();
+  }
 }
+
+/// Lightweight route model used only by the Damage Report section.
+class DamageRouteSimple {
+  final String routeId;
+  final String routeNo;
+  final String routeDescription;
+  final String regionName;
+  DamageRouteSimple({
+    required this.routeId,
+    required this.routeNo,
+    required this.routeDescription,
+    required this.regionName,
+  });
+}
+

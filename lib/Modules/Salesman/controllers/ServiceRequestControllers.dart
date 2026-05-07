@@ -741,17 +741,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
     Map<String, dynamic> blobMap = {};
     try {
       String serviceRequestId = key; // Firestore auto-ID
-      Blob? serviceProductImage;
       // Upload photo if it exists and URL is empty
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
           await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
-          final blobImage =
-          await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
-          if (blobImage != null) {
-            serviceProductImage = blobImage;
-          }
-
           photoUrl = photoUrlController.text.trim();
         } catch (e) {
           print("Error uploading photo: $e");
@@ -763,11 +756,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
           setServiceRequestLoad(false);
           return;
         }
-      }
-      final prefs = await SharedPreferences.getInstance();
+      }      final prefs = await SharedPreferences.getInstance();
       final userId = prefs.getString('customerId') ?? "Unknown";
       Map<String, dynamic> serviceRequestMap = {
-        "image": serviceProductImage,
+        "image": photoUrl,
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
@@ -893,6 +885,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
     try {
       await db.collection("SERVICE_REQUEST").doc(requestId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        "REQUEST_STATUS": status,
       });
 
       // Update local list
@@ -952,6 +945,24 @@ class Servicerequestcontrollers extends ChangeNotifier {
           acknowledgmentStatus: status,
         );
       }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error updating acknowledgment status: $e");
+    }
+  }
+
+  Future<void> requestServiceRequestStatus(
+      String requestId,BuildContext context) async {
+    try {
+      await db.collection("SERVICE_REQUEST").doc(requestId).update({
+        "ACKNOWLEDGMENT_STATUS": 'REQUESTED',
+        "REQUEST_STATUS": 'REQUESTED',
+        'OUT_SIDE_COOLER_STATUS':'Pending',
+      });
+
+      // Update local list
+      _pendingserviceRequests.removeWhere((req) => req.serviceRequestId == requestId);
 
       notifyListeners();
     } catch (e) {
@@ -4286,6 +4297,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         .doc(serviceRequestId)
         .set({
       'OUT_SIDE_COOLER_STATUS': 'Approved',
+      'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
       'REQUEST_STATUS': 'PENDING',
     }, SetOptions(merge: true));
 

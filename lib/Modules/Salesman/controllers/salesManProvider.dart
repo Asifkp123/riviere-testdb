@@ -7892,6 +7892,9 @@ class SalesManProvider extends ChangeNotifier {
       Map<String, dynamic> customerUpdateMap = {
         'LAST_SERVICE_DATE': DateTime.now(),
         "LAST_SERVICE_QUANTITY": totalDsrBottles,
+        "IS_NEW_CUSTOMER_ENQUIRY":"FALSE",
+
+
       };
 
       final int extraFoc = customerData.extraRequestedCount ?? 0;
@@ -10465,7 +10468,7 @@ class SalesManProvider extends ChangeNotifier {
       {bool isForInvoice = false}) {
     return salesExecutiveProvider.extraAgreementAccessoriesList
         .where((e) =>
-            e.salesCount != 0 &&
+            (e.isSelected || e.salesCount != 0) &&
             (!isForInvoice ||
                 (e.productId != "1774249286458" &&
                     !(e.productName.toLowerCase().trim().contains("cooler") &&

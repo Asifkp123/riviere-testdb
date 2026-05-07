@@ -511,6 +511,10 @@ class AdminProvider with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+  void setSelectedDsrIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
 
   // void setSelectedCity(String city) {
   //   _selectedCity = city;
@@ -7054,14 +7058,16 @@ class AdminProvider with ChangeNotifier {
 
         dsrClearanceRequestsListAdmin.clear();
         filterDsrClearanceRequestsListAdmin.clear();
-
+        selectedDsrListIndex.clear();
+        isEnableSelection=false;
         dsrClearanceCurrentPageIndex = 0;
         dsrClearanceTotalPages = 0;
         dsrClearanceDocCount = 0;
       } else {
         isUsingAlgoliaForDsrClearance = true;
         dsrClearanceCurrentPageIndex = 0;
-
+        selectedDsrListIndex.clear();
+        isEnableSelection=false;
         final results = await searchAllDsrClearance(
           queryText: queryText,
           regionQuery: regionQuery,
@@ -28189,4 +28195,114 @@ class AdminProvider with ChangeNotifier {
   final focusArabic = FocusNode();
   final focusEnglish = FocusNode();
   final focusValue = FocusNode();
+  bool isEnableSelection=false;
+  void enableSelectionDsr(){
+    isEnableSelection=!isEnableSelection;
+    notifyListeners();
+  }
+  List<Map<String, dynamic>> selectedDsrListIndex = [];
+
+  void addDsrSelectedIndex(String docId, String customerId) {
+    final exists = selectedDsrListIndex.any(
+          (e) => e['docId'] == docId && e['customerId'] == customerId,
+    );
+
+    if (exists) {
+      selectedDsrListIndex.removeWhere(
+            (e) => e['docId'] == docId && e['customerId'] == customerId,
+      );
+    } else {
+      selectedDsrListIndex.add({
+        'docId': docId,
+        'customerId': customerId,
+      });
+    }
+
+    notifyListeners();
+  }
+  Set<String> _uniqueKeys = {};
+
+  Future<void> selectAllIndex() async {
+    selectedDsrListIndex.clear();
+    _uniqueKeys.clear();
+
+    final int totalPages =
+    (dsrClearanceDocCount / dsrClearancePageSize).ceil();
+
+    isLoadingDsrClearance = true;
+    notifyListeners();
+
+    await _fetchAllPages(totalPages: totalPages);
+
+    isLoadingDsrClearance = false;
+    notifyListeners();
+  }
+  Future<void> _fetchAllPages({
+    required int totalPages,
+  }) async {
+    for (int page = 0; page < totalPages; page++) {
+      await fetchDsrClearanceAtPage(
+        page,
+        queryText: dsrClearanceSearchQuery.text,
+        regionQuery: selectedRegionForDSR == "All"
+            ? null
+            : selectedRegionForDSR,
+        statusQuery: selectedDsrStatus,
+        fromDate: fromDate,
+        toDate: toDate,
+        // important
+      );
+
+      _addItemsToSelection(
+        filterDsrClearanceRequestsListAdmin,
+        _uniqueKeys, // will define below
+      );
+    }
+    fetchDsrClearanceAtPage(
+      0,
+      queryText: dsrClearanceSearchQuery.text,
+      regionQuery: selectedRegionForDSR == "All"
+          ? null
+          : selectedRegionForDSR,
+      statusQuery: selectedDsrStatus,
+      fromDate: fromDate,
+      toDate: toDate,
+      // important
+    );
+  }
+  void _addItemsToSelection(
+      List<dynamic> items,
+      Set<String> uniqueKeys,
+      ) {
+    for (var item in items) {
+      final key = _getKey(item.docId, item.customerId);
+
+      if (uniqueKeys.add(key)) {
+        selectedDsrListIndex.add({
+          'docId': item.docId,
+          'customerId': item.customerId,
+        });
+      }
+    }
+  }
+  String _getKey(String docId, String customerId) {
+    return "${docId}_$customerId";
+  }
+  void removeAllIndex() {
+    selectedDsrListIndex.clear();
+    notifyListeners();
+  }
+
+  Future<void> clearAllClearence(BuildContext context) async {
+    for (var item in selectedDsrListIndex) {
+      await sendDsrClearanceRequestFromAdmin(
+        context,
+        item['docId'],
+        item['customerId'],
+      );
+    }
+    isEnableSelection=false;
+    selectedDsrListIndex.clear(); // optional
+    notifyListeners();
+  }
 }

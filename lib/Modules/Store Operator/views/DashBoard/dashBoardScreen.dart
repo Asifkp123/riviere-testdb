@@ -23,6 +23,7 @@ import '../../../store manager (Web)/Controllers/store_manager_web_controller.da
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import '../../../store manager (Web)/views/currentStatusScreen/current_status_storemanager.dart';
 import '../../modals/class.dart';
+import '../DamageReport/DamageReportScreenForStoreOperator.dart';
 
 
 class dashBoardScreen extends StatelessWidget {
@@ -255,55 +256,110 @@ class dashBoardScreen extends StatelessWidget {
                                 }
                             ),
                           ),
-
                         ],
                       ),
                       sizedBoxHT10,
-                      Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
-                          builder: (context32,salesManagerPro,smPro,child) {
-                            return InkWell(
-                              onTap: () {
-                                callNext(RouteStatsTablePage(), context);
-                              },
-                              child: Container(
-                                width: width / 2.25,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 13),
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/totalSales.png",
-                                      scale: 3.6,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
+                                builder: (context32,salesManagerPro,smPro,child) {
+                                  return InkWell(
+                                    onTap: () {
+                                      callNext(RouteStatsTablePage(), context);
+                                    },
+                                    child: Container(
+                                      width: width / 2.25,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 13),
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(10)),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/totalSales.png",
+                                            scale: 3.6,
+                                          ),
+                                          const SizedBox(
+                                            width: 7,
+                                          ),
+                                          Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(salesManagerPro.totalSold.toInt().toString(),
+                                                  style: GoogleFonts.inter(
+                                                    color: blue3F9D,
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 16,
+                                                  )),
+                                              Text("Sales",
+                                                  style: GoogleFonts.inter(
+                                                    color: grey5454,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 9,
+                                                  )),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    const SizedBox(
-                                      width: 7,
+                                  );
+                                }
+                            ),
+                          ),
+                          sizedBoxWT15,
+                          Expanded(
+                            child: Consumer2<DbProviderForStoreOperator,SalesManagerHomeScreenProvider>(
+                                builder: (context32,salesManagerPro,smPro,child) {
+                                  return InkWell(
+                                    onTap: () {
+                                      salesManagerPro.clearDamageFilters();
+                                      callNext(DamageReportScreenForStoreOperator(), context);
+                                      },
+                                    child: Container(
+                                      width: width / 2.25,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10, vertical: 13),
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius: BorderRadius.circular(10)),
+                                      child: Row(
+                                        crossAxisAlignment: CrossAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/damageBottle.png",
+                                            scale: 3.6,
+                                          ),
+                                          const SizedBox(
+                                            width: 7,
+                                          ),
+                                          Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(value1.totalDamageReportCount.toString(),
+                                                  style: GoogleFonts.inter(
+                                                    color: blue3F9D,
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 16,
+                                                  )),
+                                              Text("Damage Report",
+                                                  style: GoogleFonts.inter(
+                                                    color: grey5454,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 9,
+                                                  )),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                    Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(salesManagerPro.totalSold.toInt().toString(),
-                                            style: GoogleFonts.inter(
-                                              color: blue3F9D,
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 16,
-                                            )),
-                                        Text("Sales",
-                                            style: GoogleFonts.inter(
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w500,
-                                              fontSize: 9,
-                                            )),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
+                                  );
+                                }
+                            ),
+                          ),
+                        ],
                       ),
                       sizedBoxHT15,
                       Bottlestatus_Web(
@@ -563,7 +619,9 @@ class dashBoardScreenManager extends StatelessWidget {
                                   builder: (context,value,salesManagerProvider,child) {
                                     return InkWell(
                                       onTap: () async{
+
                                     callNext(RouteStatsTablePageManager(regionId: regionId,), context);
+
                                       },
                                       child: Container(
                                         width: width / 2.25,
@@ -892,7 +950,7 @@ class Bottlestatus_Web extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+      padding: const EdgeInsets.symmetric(vertical: 10, ),
       //margin: const EdgeInsets.symmetric(horizontal: 16,),
       decoration: BoxDecoration(
           color: blue4E9E,
@@ -913,43 +971,39 @@ class Bottlestatus_Web extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              SizedBox(
-                child: Row(
-                  children: [
-                    Image(image: AssetImage('assets/bottleFilled_Img.png',),width: 70,height:70,),
-                    SizedBox(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: filledCount,
-                            fontSize:13,
-                            fontweight: wt600,
-                            color: whiteFFFF,
-                          ),
-                          Text_Widget(
-                            text: 'Filled',
-                            fontSize:12,
-                            color: whiteFFFF,
-                          ),
-                        ],
+              Row(
+                children: [
+                  Image(image: AssetImage('assets/bottleFilled_Img.png',),width: 50,height:70,),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: filledCount,
+                        fontSize:12,
+                        fontweight: wt600,
+                        color: whiteFFFF,
                       ),
-                    ),
-                  ],
-                ),
+                      Text_Widget(
+                        text: 'Filled',
+                        fontSize:12,
+                        color: whiteFFFF,
+                      ),
+                    ],
+                  ),
+                ],
               ),
               SizedBox(
                 child: Row(
                   children: [
                      Image(
-                        image: AssetImage('assets/bottleEmpty_Img.png'),width: 60,height:60,),
+                        image: AssetImage('assets/bottleEmpty_Img.png'),width: 50,height:60,),
                     SizedBox(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
                             text: emptyCount,
-                            fontSize: 13,
+                            fontSize: 12,
                             fontweight: wt600,
                             color: whiteFFFF,
                           ),
@@ -970,14 +1024,14 @@ class Bottlestatus_Web extends StatelessWidget {
                   children: [
                     const Image(
                         image: AssetImage(
-                            'assets/bottleDamage_Img.png'),width: 60,height:60,),
+                            'assets/bottleDamage_Img.png'),width: 50,height:60,),
                     SizedBox(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
                             text: damagedCount,
-                            fontSize: 13,
+                            fontSize: 12,
                             fontweight: wt600,
                             color: whiteFFFF,
                           ),
