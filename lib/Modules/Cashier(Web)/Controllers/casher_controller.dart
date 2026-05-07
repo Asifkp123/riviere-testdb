@@ -7912,11 +7912,11 @@ selectedReportStaff = 'All';
     // if (parsedAmount == null || parsedAmount > receivableAmount) {
     if (parsedAmount == null) {
       salesPendingAmount = receivableAmount;
-      // excessAmountSub = 0.0;
+
     } else {
       final double difference = receivableAmount - parsedAmount;
       salesPendingAmount = difference >= 0 ? difference : 0;
-      // excessAmountSub = parsedAmount > receivableAmount ? parsedAmount - receivableAmount : 0.0;
+
     }
 
     notifyListeners();
@@ -7928,11 +7928,17 @@ selectedReportStaff = 'All';
         depositReturnedAmount.abs() - cashExcessTransferAmount + cardExcessTransferAmount;
 
     final double creditAmount = totalCreditAmountForStaff.abs();
-
     final double totalReceivable = cashAmount + creditAmount;
 
-    excessAmountSub = parsedAmount > totalReceivable ? parsedAmount - totalReceivable : 0.0;
+    newExcessAmount = parsedAmount > totalReceivable ? parsedAmount - totalReceivable : 0.0;
 
+    excessAmountSub = dbExcessAmount + newExcessAmount;
+    if (parsedAmount < cashAmount && dbExcessAmount > 0) {
+      shortageFromExcess = cashAmount - parsedAmount;
+      excessAmountSub = dbExcessAmount - shortageFromExcess;
+    } else {
+      shortageFromExcess = 0.0;
+    }
     notifyListeners();
   }
   double checkIsCreditSettlement() {
@@ -7975,14 +7981,22 @@ selectedReportStaff = 'All';
           .where('STAFF_ID', isEqualTo: staffId)
           .aggregate(sum('EXCESS_AMOUNT'))
           .get(),
+      db
+          .collection("CASHIER_SETTLEMENT")
+          .where('STAFF_ID', isEqualTo: staffId)
+          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+          .get(),
     ]);
     final totalCreditQuery = results[0] as AggregateQuerySnapshot;
     final totalSettledQuery = results[1] as AggregateQuerySnapshot;
     final totalExcessQuery = results[2] as AggregateQuerySnapshot;
+    final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
     double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
     double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
     double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
-    excessAmountSub = totalExcessAmount;
+    double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+    excessAmountSub = totalExcessAmount - totalShortageTaken;
+    dbExcessAmount = totalExcessAmount - totalShortageTaken;
     print(excessAmountSub.toString() + ' FJRNFJRRNasdasdasdadaF ');
     totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
     print(totalCreditAmountForStaff.toString() + ' FIJRNFJRRNF ');
@@ -8011,14 +8025,22 @@ selectedReportStaff = 'All';
           .where('ROUTE_NUMBER', arrayContains: routeNo)
           .aggregate(sum('EXCESS_AMOUNT'))
           .get(),
+      db
+          .collection("CASHIER_SETTLEMENT")
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
+          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+          .get(),
     ]);
     final totalCreditQuery = results[0] as AggregateQuerySnapshot;
     final totalSettledQuery = results[1] as AggregateQuerySnapshot;
     final totalExcessQuery = results[2] as AggregateQuerySnapshot;
+    final totalShortageTakenQuery = results[3] as AggregateQuerySnapshot;
     double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
     double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
     double totalExcessAmount = totalExcessQuery.getSum('EXCESS_AMOUNT') ?? 0;
-    excessAmountSub = totalExcessAmount;
+    double totalShortageTaken = totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0;
+    excessAmountSub = totalExcessAmount - totalShortageTaken;
+    dbExcessAmount = totalExcessAmount - totalShortageTaken;
     totalCreditAmountForStaff = totalCreditAmount - totalSettleAmount;
     notifyListeners();
   }
@@ -8035,6 +8057,9 @@ selectedReportStaff = 'All';
     notifyListeners();
   }
   double excessAmountSub = 0.0;
+  double shortageFromExcess = 0.0;
+  double newExcessAmount = 0.0;
+  double dbExcessAmount = 0.0;
   Future<void> addDailySettlement(
     BuildContext context,
     SearchRouteAndSEModel item,
@@ -8072,8 +8097,13 @@ selectedReportStaff = 'All';
       final cashierName = prefs.getString('userName') ?? "Unknown";
       final cashierId = prefs.getString('userId') ?? "Unknown";
       final cashierPhone = prefs.getString('phoneNumber') ?? "Unknown";
-      double receivableAmount = totalSalesByCashAmount +
-          (shortageAmount - depositReturnedAmount.abs());
+
+      double receivableAmount = totalSalesByCashAmount + (shortageAmount - depositReturnedAmount.abs());
+
+
+      if (shortageFromExcess > 0) {
+        receivedAmount = receivableAmount;
+      }
       final baseData = {
         'DOC_ID': searchStaffId,
         'CREDIT_LIMIT': searchStaffCreditLimit,
@@ -8108,7 +8138,8 @@ selectedReportStaff = 'All';
         'COUPON_BOOK_SALE_AMOUNT': totalCouponBookSaleAmount,
         'COUPON_BOOK_SALE_COUNT': totalCouponBookSaleCount,
         'CREDIT': 0.0,
-        'EXCESS_AMOUNT': excessAmountSub,
+        'EXCESS_AMOUNT': newExcessAmount,
+        'SHORTAGE_TAKEN_FROM_EXCESS': shortageFromExcess,
         'SALES_BY_CREDIT': totalSalesByCorporateCustomers,
         'SALES_BY_CREDIT_COUNT': totalSalesByCorporateCustomersCount,
         'SALES_BY_OFFLINE_COUPON': 0.0,
@@ -8152,7 +8183,7 @@ selectedReportStaff = 'All';
       final docId =  DateTime.now().millisecondsSinceEpoch.toString();
       await db.collection('CASHIER_SETTLEMENT').doc(docId).set(baseData);
 
-      if (salesPendingAmount > 0) {
+      if (salesPendingAmount > 0 && excessAmountSub == 0) {
         final creditData = {
           ...baseData,
           'CREDIT_AMOUNT': salesPendingAmount,

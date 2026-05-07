@@ -61,6 +61,13 @@ class OutsideCoolerRequestModel {
 
   factory OutsideCoolerRequestModel.fromMap(
       Map<String, dynamic> map, String id) {
+
+    String safeString(dynamic value, [String fallback = '']) {
+      if (value == null) return fallback;
+      if (value is String) return value;
+      if (value is Blob) return ''; // or handle Blob differently if needed
+      return value.toString();
+    }
     return OutsideCoolerRequestModel(
       serviceRequestId: map['SERVICE_REQUEST_ID'] ?? id,
       addedAdminId: map['ADDED_ADMIN_ID'] ?? '',
@@ -92,7 +99,8 @@ class OutsideCoolerRequestModel {
       route: map['ROUTE'] ?? '',
       routeNumber: map['ROUTE_NUMBER'] ?? '',
       servicePhoto: map['SERVICE_PHOTO'] ?? '',
-      image: map['image'] ?? '',
+      image: safeString(map['image']),
+      // image: map['image'] ?? '',
     );
   }
 }

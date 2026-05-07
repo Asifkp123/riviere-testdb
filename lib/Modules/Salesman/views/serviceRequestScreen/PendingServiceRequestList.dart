@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -167,6 +168,7 @@ class IssueListScreen extends StatelessWidget {
   }
 }
 
+
 class IssueCard extends StatelessWidget {
   final ServiceRequestSalesMan request;
 
@@ -316,7 +318,8 @@ class IssueCard extends StatelessWidget {
                                                 BorderRadius.circular(16),
                                           ),
                                           padding: const EdgeInsets.all(8),
-                                          child: request.serviceProductImage !=
+                                          child:
+                                          request.serviceProductImage !=
                                                       null &&
                                                   request.serviceProductImage!
                                                       .isNotEmpty
@@ -554,7 +557,8 @@ class IssueCard extends StatelessWidget {
                             ),
                             const SizedBox(width: 2),
                             Text_Widget(
-                              text: request.floorno ?? '1025', // Use dynamic data
+                              text:
+                                  request.floorno ?? '1025', // Use dynamic data
                               fontSize: font14,
                               fontweight: wt500,
                             ),
@@ -671,7 +675,7 @@ class IssueCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 10),
-                          Expanded(
+                          request.complaintTitle != 'Other Brand Cooler'?Expanded(
                             child: ElevatedButton(
                               onPressed: () {
                                 showDialog(
@@ -708,6 +712,42 @@ class IssueCard extends StatelessWidget {
                                 ),
                               ),
                               child: const Text("Accept",
+                                  style: TextStyle(color: Colors.white)),
+                            ),
+                          ):
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: const Text("Request Task"),
+                                    content: const Text(
+                                        "Are you sure you want to Request this task?"),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: const Text("Cancel"),
+                                      ),
+                                      TextButton(
+                                        onPressed: () {
+                                          Navigator.pop(context);
+                                          controller.requestServiceRequestStatus(request.serviceRequestId,context);
+                                        },
+                                        child: const Text("Request",
+                                            style: TextStyle(color: Colors.green)),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(10),
+                                ),
+                              ),
+                              child: const Text("Request",
                                   style: TextStyle(color: Colors.white)),
                             ),
                           ),
