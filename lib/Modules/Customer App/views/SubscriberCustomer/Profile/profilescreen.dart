@@ -1197,47 +1197,6 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         return;
                                       }
 
-                                      // var inHandData =
-                                      //     custPro.inHandProductData;
-                                      // bool hasRequiredProduct =
-                                      // false;
-                                      //
-                                      // if (inHandData[
-                                      // 'products'] !=
-                                      //     null &&
-                                      //     inHandData['products']
-                                      //     is Map) {
-                                      //   Map products = inHandData[
-                                      //   'products'];
-                                      //   hasRequiredProduct = products
-                                      //       .values
-                                      //       .any((item) =>
-                                      //   item is Map &&
-                                      //       (item['name'] ??
-                                      //           '') ==
-                                      //           "Fresh Hot & Cool Dispenser" &&
-                                      //       ((item['totalCount'] ??
-                                      //           0.0)
-                                      //           .toDouble() >
-                                      //           0));
-                                      // }
-                                      //
-                                      // if (!hasRequiredProduct) {
-                                      //   ScaffoldMessenger.of(
-                                      //       context)
-                                      //       .showSnackBar(
-                                      //     const SnackBar(
-                                      //       content: Text(
-                                      //           'You do not have the Fresh Hot & Cool Dispenser product.'),
-                                      //       backgroundColor:
-                                      //       Colors.red,
-                                      //       duration: Duration(
-                                      //           seconds: 2),
-                                      //     ),
-                                      //   );
-                                      //   return;
-                                      // }
-                                      //
 
                                       serviceRequest.setSubmittingRequest(false);
                                       serviceRequest.clearRequestControllers();
