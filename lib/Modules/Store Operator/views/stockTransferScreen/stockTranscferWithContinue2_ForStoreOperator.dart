@@ -34,7 +34,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
 
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-
+final isWeb=width>600;
     return Consumer<DbProviderForStoreOperator>(
         builder: (context1, value, child) {
       return Scaffold(
@@ -52,7 +52,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () => value.selectStaffType('Route'),
                       child: Container(
-                        height: 40,
+                        height: isWeb?50:40,
                         decoration: BoxDecoration(
                           color: value.staffType == 'Route'
                               ? Color(0xFF008ED0)
@@ -85,7 +85,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () => value.selectStaffType('Sales Executive'),
                       child: Container(
-                        height: 40,
+                        height: isWeb?50:40,
                         decoration: BoxDecoration(
                           color: value.staffType == 'Sales Executive'
                               ? Color(0xFF008ED0)
@@ -1002,7 +1002,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                     child: Text(
                                       provider.isLoadingStock ? 'Loading' : 'Current Stock',
                                       style: GoogleFonts.poppins(
-                                        fontSize: 13,
+                                        fontSize:isWeb?16: 13,
                                         fontWeight: FontWeight.w500,
                                         color: Colors.white,
                                       ),
@@ -2472,6 +2472,9 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Container(
       decoration: BoxDecoration(
         color: whiteFFFF,
@@ -2518,7 +2521,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   hintText: "Select Routes",
                   hintStyle: TextStyle(
                     color: grey5454,
-                    fontSize: 14,
+                    fontSize: isWeb?16:14,
                     fontFamily: 'Poppins',
                     fontWeight: wt500,
                     height: 0,
@@ -2545,7 +2548,7 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                         size: 19, color: grey5454),
                   ),
                 ),
-                style: TextStyle(fontWeight: wt400, fontSize: 14),
+                style: TextStyle(fontWeight: wt400, fontSize: isWeb?16:14),
               );
             },
             onSelected: (String selection) async {
