@@ -595,6 +595,7 @@ class ProductDisplayWidget extends StatelessWidget {
                           buildDataRow(secondRowLabel, secondRowData,context),
                           sizedBoxHT8,
                           buildDataRow("Facility", facilityData,context),
+                          sizedBoxHT8,
                         ],
                       ),
                     ),
