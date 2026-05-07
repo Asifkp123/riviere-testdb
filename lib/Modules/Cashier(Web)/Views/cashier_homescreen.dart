@@ -3769,6 +3769,12 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
 
                                                                           if (receivableAmount > 0) {
 
+                                                                            if (text.isEmpty) {
+                                                                              cashierPro.excessAmountSub = cashierPro.dbExcessAmount;
+                                                                              cashierPro.notifyListeners();
+                                                                              return;
+                                                                            }
+
                                                                             cashierPro.calculateDailySettlementPendingAmount(text);
                                                                             cashierPro.calculateExcessAmount(text);
                                                                           }
