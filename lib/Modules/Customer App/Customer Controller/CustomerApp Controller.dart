@@ -1629,7 +1629,8 @@ class CustomerProvider extends ChangeNotifier {
         "CUSTOMER_IMAGE": url,
       });
 
-      // Update local UI
+      // Update local UI state immediately
+      _customer = _customer.copyWith(photoUrl: url);
       photoUrlController.text = url;
       serviceRequestPhotoNetwork = url;
     } catch (e) {
@@ -1649,11 +1650,22 @@ class CustomerProvider extends ChangeNotifier {
 
     if (!remove) return;
 
-    await db.collection("CUSTOMERS").doc(id).update({
-      "CUSTOMER_IMAGE": "",
-    });
+    isUploading = true;
+    notifyListeners();
 
-    photoUrlController.text = "";
+    try {
+      await db.collection("CUSTOMERS").doc(id).update({
+        "CUSTOMER_IMAGE": "",
+      });
+
+      // Update local UI state immediately
+      _customer = _customer.copyWith(photoUrl: "");
+      photoUrlController.text = "";
+    } catch (e) {
+      print("Remove image error: $e");
+    }
+
+    isUploading = false;
     notifyListeners();
   }
 

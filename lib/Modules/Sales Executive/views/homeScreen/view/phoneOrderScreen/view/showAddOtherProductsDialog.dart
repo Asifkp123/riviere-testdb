@@ -276,7 +276,6 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                               var item =salesExPro.extraAgreementAccessoriesList[index];
                               return InkWell(
                                   onTap: () async {
-                                    print('${item.productId} RFfrfr');
 
                                     // ✅ Get route ID safely (works for both Salesman & Driver)
                                     final stockId = await salesmanPro.getUnifiedRouteId(context);

@@ -33,7 +33,7 @@ class BuildingWithFloorsCardList extends StatelessWidget {
       builder: (context56, provider,salesHomePro, child) {
         final buildingsData = provider.filterSalesBuildingsData;
         if (provider.isBuildingLoad) {
-         return Image.asset('assets/loading.gif', scale: 4.5,);
+         return Expanded(child: Center(child: Image.asset('assets/loading.gif', scale: 4.5,)));
         }
         if (buildingsData == null || buildingsData.buildings.isEmpty) {
           return SizedBox(

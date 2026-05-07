@@ -1510,8 +1510,9 @@ class InvoicePdfExport {
     required CustomerDetailsModel customerData,
     required String billId,
     required SalesManProvider salesmanPro,
-    required num totalAmount,
-    required List<OrderedProductModel> orderedProducts,
+    required String totalAmount,
+    // required List<OrderedProductModel> orderedProducts,
+    required List<BillProductModel> billedProduct,
     bool showDeliveryNote = false,
   }) async {
     final pdf = pw.Document();
@@ -1882,7 +1883,7 @@ class InvoicePdfExport {
                         child: pw.Column(
                           children: [
                             _buildItemsTableWithVATForCA(
-                              orderedProducts: orderedProducts,
+                              orderedProducts: billedProduct,
                               customerData: customerData,
                             ),
                             pw.SizedBox(height: 10),
@@ -1904,7 +1905,7 @@ class InvoicePdfExport {
                                         ),
                                         pw.TextSpan(
                                           text:
-                                              "${totalAmount.toStringAsFixed(2)} AED",
+                                              "$totalAmount",
                                           style: pw.TextStyle(
                                             fontSize: 9,
                                             color: PdfColors.black,
@@ -1997,7 +1998,8 @@ class InvoicePdfExport {
   }
 
   static pw.Widget _buildItemsTableWithVATForCA({
-    required List<OrderedProductModel> orderedProducts,
+    // required List<OrderedProductModel> orderedProducts,
+    required List<BillProductModel> orderedProducts,
     required CustomerDetailsModel customerData,
   }) {
     List<List<String>> tableData = [];

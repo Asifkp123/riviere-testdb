@@ -1,6 +1,7 @@
 // ignore_for_file: avoid_print, unused_local_variable, unused_catch_stack
 
 import 'dart:async';
+import 'dart:typed_data';
 import 'dart:developer';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:excel/excel.dart' as excelLib;
@@ -30,6 +31,9 @@ import 'authProviderForStoreManager.dart';
 import 'package:excel/excel.dart' as excelLib;
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:universal_html/html.dart' as html;
+import 'package:flutter/foundation.dart' show kIsWeb;
 // import 'dart:html' as html;
 
 class StoreManagerWebProvider with ChangeNotifier {
@@ -5584,17 +5588,23 @@ class StoreManagerWebProvider with ChangeNotifier {
     );
 
     final bytes = await pdf.save();
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    //
-    // html.AnchorElement(href: url)
-    //   ..setAttribute(
-    //     "download",
-    //     "Product_Report_${DateTime.now().millisecondsSinceEpoch}.pdf",
-    //   )
-    //   ..click();
-    //
-    // html.Url.revokeObjectUrl(url);
+    final String fileName = "Product_Report_${DateTime.now().millisecondsSinceEpoch}.pdf";
+
+    if (kIsWeb) {
+      final blob = html.Blob([bytes], 'application/pdf');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } else {
+      final XFile xFile = XFile.fromData(
+        bytes,
+        name: fileName,
+        mimeType: 'application/pdf',
+      );
+      await Share.shareXFiles([xFile]);
+    }
   }
 
   Future<void> generateProductsReportExcel() async {
@@ -5705,17 +5715,26 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
 
     final bytes = excel.encode();
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    //
-    // html.AnchorElement(href: url)
-    //   ..setAttribute(
-    //     "download",
-    //     "Product_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx",
-    //   )
-    //   ..click();
-    //
-    // html.Url.revokeObjectUrl(url);
+    if (bytes != null) {
+      final String fileName = "Product_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
+      final String mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], mimeType);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        final XFile xFile = XFile.fromData(
+          Uint8List.fromList(bytes),
+          name: fileName,
+          mimeType: mimeType,
+        );
+        await Share.shareXFiles([xFile]);
+      }
+    }
   }
 
   // Future<void> loadMoreRoutesTable() async {
@@ -7103,12 +7122,27 @@ class StoreManagerWebProvider with ChangeNotifier {
       sheet.setColWidth(i, 18);
     }
 
-    // final bytes = excel.encode();
-    //   final blob = html.Blob([bytes]);
-    //   final url = html.Url.createObjectUrlFromBlob(blob);
-    //   html.AnchorElement(href: url)
-    //     ..setAttribute( "download", "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx")
-    //     ..click(); html.Url.revokeObjectUrl(url);
+    final bytes = excel.encode();
+    if (bytes != null) {
+      final String fileName = "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
+      final String mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+
+      if (kIsWeb) {
+        final blob = html.Blob([bytes], mimeType);
+        final url = html.Url.createObjectUrlFromBlob(blob);
+        final anchor = html.AnchorElement(href: url)
+          ..setAttribute("download", fileName)
+          ..click();
+        html.Url.revokeObjectUrl(url);
+      } else {
+        final XFile xFile = XFile.fromData(
+          Uint8List.fromList(bytes),
+          name: fileName,
+          mimeType: mimeType,
+        );
+        await Share.shareXFiles([xFile]);
+      }
+    }
   }
 
   Future<void> generateDeliveryReportPdf() async {
@@ -7302,16 +7336,23 @@ class StoreManagerWebProvider with ChangeNotifier {
     );
     //
     final bytes = await pdf.save();
+    final String fileName = "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.pdf";
 
-    // final blob = html.Blob([bytes]);
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    //
-    // html.AnchorElement(href: url)
-    //   ..setAttribute("download",
-    //       "Delivery_Report_${DateTime.now().millisecondsSinceEpoch}.pdf")
-    //   ..click();
-    //
-    // html.Url.revokeObjectUrl(url);
+    if (kIsWeb) {
+      final blob = html.Blob([bytes], 'application/pdf');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } else {
+      final XFile xFile = XFile.fromData(
+        bytes,
+        name: fileName,
+        mimeType: 'application/pdf',
+      );
+      await Share.shareXFiles([xFile]);
+    }
   }
 
   String formatDate(dynamic timestamp) {
@@ -18266,58 +18307,39 @@ class StoreManagerWebProvider with ChangeNotifier {
     }
   }
 
-  ///excel and pdf
   Future<void> generateCouponDistributionPDF(
     String regionId,
     String selectedReportDate,
   ) async {
-    final processed = await processCouponReport(regionId);
-
-    String regionName = processed["regionName"] ?? "N/A";
-
-    // 1. Map data to Cashiers instead of Routes/Executives
-    // Ensure your processCouponReport returns a "cashiers" key
-    Map<String, Map<String, int>> cashiers =
-        Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
-
-    List<String> couponTypes =
-        List<String>.from(processed["couponTypes"] ?? []);
-    couponTypes.sort();
+    List<String> couponColumns = selectedReportCoupon == 'All'
+        ? reportCouponList.map((c) => c['name'].toString()).toList()
+        : [
+            reportCouponList
+                .firstWhere((c) => c['couponId'] == selectedReportCoupon)['name']
+                .toString()
+          ];
 
     final pdf = pw.Document();
     final boldFont = await PdfGoogleFonts.notoSansBold();
     final normalFont = await PdfGoogleFonts.notoSansRegular();
 
-    /// ================= TOTAL CALCULATION =================
-    Map<String, int> cashierTotals = {for (var t in couponTypes) t: 0};
-
-    cashiers.forEach((_, data) {
-      for (var type in couponTypes) {
-        cashierTotals[type] = cashierTotals[type]! + (data[type] ?? 0);
-      }
-    });
+    PdfColor headerBlue = PdfColor.fromInt(0xffAFDDF3);
 
     final logoBytes =
         (await rootBundle.load("assets/riviere.png")).buffer.asUint8List();
     final logoImage = pw.MemoryImage(logoBytes);
-    PdfColor headerBlue = PdfColor.fromInt(0xffAFDDF3);
 
-    /// ================= UI HELPERS =================
-    String getCouponHeader(String name) {
-      if (name.isEmpty) return "";
-      String onlyLetters = name.replaceAll(RegExp(r'[^A-Za-z]'), '');
-      return onlyLetters.isNotEmpty
-          ? onlyLetters.substring(onlyLetters.length - 1).toUpperCase()
-          : name.substring(0, 1).toUpperCase();
-    }
-
-    pw.Widget tableCell(String text, pw.Font font) {
+    pw.Widget tableCell(String text, pw.Font font, {bool isHeader = false}) {
       return pw.Container(
         padding: const pw.EdgeInsets.all(4),
         alignment: pw.Alignment.center,
         child: pw.Text(
           text,
-          style: pw.TextStyle(font: font, fontSize: 9),
+          style: pw.TextStyle(
+            font: font,
+            fontSize: 8,
+            fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
+          ),
         ),
       );
     }
@@ -18331,7 +18353,6 @@ class StoreManagerWebProvider with ChangeNotifier {
           marginBottom: 15,
         ),
         build: (context) => [
-          /// ================= TOP HEADER (Kept Exactly Same) =================
           pw.Container(
             padding: const pw.EdgeInsets.all(10),
             decoration: pw.BoxDecoration(
@@ -18347,10 +18368,18 @@ class StoreManagerWebProvider with ChangeNotifier {
                 pw.Row(
                   mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
                   children: [
-                    pw.Text(regionName,
-                        style: pw.TextStyle(font: boldFont, fontSize: 14)),
-                    pw.Text("COUPON DISTRIBUTION DETAILS",
-                        style: pw.TextStyle(font: boldFont, fontSize: 18)),
+                    pw.Column(
+                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                      children: [
+                        pw.Text("Report Results",
+                            style: pw.TextStyle(font: boldFont, fontSize: 16)),
+                        pw.Text("${filteredReportData.length} Records",
+                            style: pw.TextStyle(
+                                font: boldFont,
+                                fontSize: 12,
+                                color: PdfColors.blue)),
+                      ],
+                    ),
                     pw.Container(
                         width: 80,
                         height: 40,
@@ -18360,56 +18389,64 @@ class StoreManagerWebProvider with ChangeNotifier {
               ],
             ),
           ),
-
           pw.SizedBox(height: 25),
-
-          /// ================= CASHIER TABLE (Replaces Route/Exe) =================
           pw.Table(
             border: pw.TableBorder.all(),
             children: [
               // Header Row
               pw.TableRow(
                 children: [
-                  tableCell("CASHIER NAME", boldFont),
-                  ...couponTypes
-                      .map((e) => tableCell(getCouponHeader(e), boldFont))
+                  tableCell("Date", boldFont, isHeader: true),
+                  tableCell("Time", boldFont, isHeader: true),
+                  tableCell("Cashier", boldFont, isHeader: true),
+                  ...couponColumns
+                      .map((name) => tableCell(name, boldFont, isHeader: true))
                 ],
               ),
               // Data Rows
-              ...cashiers.entries.map((entry) {
+              ...filteredReportData.map((item) {
                 return pw.TableRow(
                   children: [
-                    tableCell(entry.key, normalFont), // The Cashier's Name
-                    ...couponTypes.map(
-                      (type) =>
-                          tableCell("${entry.value[type] ?? 0}", normalFont),
-                    )
+                    tableCell(item['date'] ?? '', normalFont),
+                    tableCell(item['time'] ?? '', normalFont),
+                    tableCell(item['particular'] ?? '', normalFont),
+                    ...couponColumns.map((name) {
+                      var coupon =
+                          reportCouponList.firstWhere((c) => c['name'] == name);
+                      String count = (item['coupons'] != null &&
+                              item['coupons'][coupon['couponId']] != null)
+                          ? item['coupons'][coupon['couponId']].toString()
+                          : '0';
+                      return tableCell(count, normalFont);
+                    })
                   ],
                 );
               }),
-              // Total Row
-              pw.TableRow(
-                children: [
-                  tableCell("TOTAL", boldFont),
-                  ...couponTypes.map(
-                    (type) => tableCell("${cashierTotals[type]}", boldFont),
-                  )
-                ],
-              ),
             ],
           ),
         ],
       ),
     );
 
-    /// ================= SAVE & DOWNLOAD =================
+    /// ================= SAVE PDF =================
     final Uint8List bytes = await pdf.save();
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // html.AnchorElement(href: url)
-    //   ..setAttribute("download", "Cashier_Coupon_Distribution.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
+    final String fileName = "Cashier_Coupon_Distribution_${DateTime.now().millisecondsSinceEpoch}.pdf";
+
+    if (kIsWeb) {
+      final blob = html.Blob([bytes], 'application/pdf');
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } else {
+      final XFile xFile = XFile.fromData(
+        bytes,
+        name: fileName,
+        mimeType: 'application/pdf',
+      );
+      await Share.shareXFiles([xFile]);
+    }
   }
 
   Future<String> fetchRegionName(String regionId) async {
@@ -18430,104 +18467,16 @@ class StoreManagerWebProvider with ChangeNotifier {
     return regionId; // fallback if not found
   }
 
-  Future<Map<String, dynamic>> processCouponReport(String regionId) async {
-    List<Map<String, dynamic>> rawData =
-        await fetchCouponTransferRawData(regionId);
-
-    String regionName = await fetchRegionName(regionId);
-
-    // Grouping by Cashier Name: Map<CashierName, Map<CouponName, Quantity>>
-    Map<String, Map<String, int>> cashierData = {};
-    Set<String> couponTypes = {};
-
-    for (var data in rawData) {
-      /// 1. Extract Cashier Info
-      // Using Name as the key for the PDF display
-      String cashierName =
-          (data['TRANSFER_TO_CASHIER_NAME'] ?? 'Unknown Cashier').toString();
-
-      /// 2. Extract Coupon List
-      List<dynamic> coupons = (data['COUPONS'] as List?) ?? [];
-
-      for (var coupon in coupons) {
-        if (coupon is! Map) continue;
-
-        String couponName = (coupon['couponName'] ?? '').toString();
-        if (couponName.isEmpty) continue;
-
-        int qty = 0;
-        if (coupon['quantity'] is int) {
-          qty = coupon['quantity'];
-        } else {
-          qty = int.tryParse(coupon['quantity'].toString()) ?? 0;
-        }
-
-        // Add to unique coupon set for table columns
-        couponTypes.add(couponName);
-
-        /// 3. Grouping Logic (Strictly Cashier)
-        cashierData.putIfAbsent(cashierName, () => {});
-        cashierData[cashierName]![couponName] =
-            (cashierData[cashierName]![couponName] ?? 0) + qty;
-      }
-    }
-
-    return {
-      "regionName": regionName,
-      "cashiers": cashierData,
-      "couponTypes": couponTypes.toList()..sort(),
-    };
-  }
-
-  Future<List<Map<String, dynamic>>> fetchCouponTransferRawData(
-      String regionId) async {
-    DateTime targetDate = selectedReportDate ?? DateTime.now();
-    DateTime startDate =
-        DateTime(targetDate.year, targetDate.month, targetDate.day);
-    DateTime endDate =
-        startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
-    QuerySnapshot snapshot = await FirebaseFirestore.instance
-        .collection('STOCK_TRANSFER')
-        .where('TRANSFER_TYPE', isEqualTo: 'COUPON_TRANSFER')
-        .where('ADDED_BY_TYPE', isEqualTo: "Store Manager")
-        .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-        .where('REGION_ID', isEqualTo: regionId)
-        .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-        .orderBy('ADDED_DATE', descending: true)
-        .get();
-
-    List<Map<String, dynamic>> result = [];
-
-    for (var doc in snapshot.docs) {
-      result.add(doc.data() as Map<String, dynamic>);
-    }
-
-    return result;
-  }
 
   Future<void> generateCouponDistributionExcel(
       String regionId, String date) async {
-    final processed = await processCouponReport(regionId);
-
-    String regionName = processed["regionName"] ?? "";
-
-    // 1. Get Cashier data from processed map
-    Map<String, Map<String, int>> cashiers =
-        Map<String, Map<String, int>>.from(processed["cashiers"] ?? {});
-
-    List<String> couponTypes = List<String>.from(processed["couponTypes"]);
-    couponTypes.sort();
-
-    /// ================= TOTAL CALCULATION =================
-    Map<String, int> cashierTotals = {for (var type in couponTypes) type: 0};
-
-    cashiers.forEach((name, data) {
-      for (var type in couponTypes) {
-        cashierTotals[type] = cashierTotals[type]! + (data[type] ?? 0);
-      }
-    });
+    List<String> couponColumns = selectedReportCoupon == 'All'
+        ? reportCouponList.map((c) => c['name'].toString()).toList()
+        : [
+            reportCouponList
+                .firstWhere((c) => c['couponId'] == selectedReportCoupon)['name']
+                .toString()
+          ];
 
     /// ================= CREATE EXCEL =================
     final xlsio.Workbook workbook = xlsio.Workbook();
@@ -18535,13 +18484,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     int row = 1;
 
-    /// ================= REGION + DATE =================
-    sheet.getRangeByIndex(row, 1)
-      ..setText("Region : $regionName")
-      ..cellStyle.bold = true;
-
-    row++;
-
+    /// ================= DATE =================
     sheet.getRangeByIndex(row, 1)
       ..setText("Date : $date")
       ..cellStyle.bold = true;
@@ -18549,13 +18492,13 @@ class StoreManagerWebProvider with ChangeNotifier {
     row += 2;
 
     /// ================= MAIN HEADER =================
-    // Total columns = Cashier Name Column (1) + Coupon Columns
-    int totalColumns = couponTypes.length + 1;
+    // Columns: Date, Time, Cashier + Coupon Columns
+    int totalColumns = couponColumns.length + 3;
 
     final xlsio.Range headerRange =
         sheet.getRangeByIndex(row, 1, row, totalColumns);
     headerRange.merge();
-    headerRange.setText("COUPON DISTRIBUTION DETAILS");
+    headerRange.setText("Report Results (${filteredReportData.length} Records)");
     headerRange.cellStyle.backColor = '#C5D9F1';
     headerRange.cellStyle.bold = true;
     headerRange.cellStyle.hAlign = xlsio.HAlignType.center;
@@ -18566,93 +18509,74 @@ class StoreManagerWebProvider with ChangeNotifier {
     row += 2;
     int tableStartRow = row;
 
-    /// ================= TABLE HEADER (Cashier Name + Coupons) =================
-    sheet.getRangeByIndex(row, 1)
-      ..setText("CASHIER NAME")
-      ..cellStyle.bold = true
-      ..cellStyle.backColor = '#F2F2F2'
-      ..cellStyle.hAlign = xlsio.HAlignType.left;
+    /// ================= TABLE HEADER =================
+    sheet.getRangeByIndex(row, 1).setText("Date");
+    sheet.getRangeByIndex(row, 2).setText("Time");
+    sheet.getRangeByIndex(row, 3).setText("Cashier");
 
-    for (int i = 0; i < couponTypes.length; i++) {
-      final cell = sheet.getRangeByIndex(row, i + 2);
-      cell.setText(getCouponHeader(couponTypes[i]));
-      cell.cellStyle.bold = true;
-      cell.cellStyle.backColor = '#F2F2F2';
-      cell.cellStyle.hAlign = xlsio.HAlignType.center;
+    for (int i = 0; i < couponColumns.length; i++) {
+      sheet.getRangeByIndex(row, i + 4).setText(couponColumns[i]);
     }
+
+    // Header Styling
+    final xlsio.Range tableHeaderRange =
+        sheet.getRangeByIndex(row, 1, row, totalColumns);
+    tableHeaderRange.cellStyle.bold = true;
+    tableHeaderRange.cellStyle.backColor = '#F2F2F2';
+    tableHeaderRange.cellStyle.hAlign = xlsio.HAlignType.center;
 
     row++;
 
     /// ================= DATA ROWS =================
-    cashiers.forEach((name, data) {
-      sheet.getRangeByIndex(row, 1).setText(name);
+    for (var item in filteredReportData) {
+      sheet.getRangeByIndex(row, 1).setText(item['date'] ?? '');
+      sheet.getRangeByIndex(row, 2).setText(item['time'] ?? '');
+      sheet.getRangeByIndex(row, 3).setText(item['particular'] ?? '');
 
-      for (int i = 0; i < couponTypes.length; i++) {
-        final cell = sheet.getRangeByIndex(row, i + 2);
-        cell.setNumber((data[couponTypes[i]] ?? 0).toDouble());
-        cell.cellStyle.hAlign = xlsio.HAlignType.center;
+      for (int i = 0; i < couponColumns.length; i++) {
+        var coupon = reportCouponList.firstWhere((c) => c['name'] == couponColumns[i]);
+        String count = (item['coupons'] != null &&
+                item['coupons'][coupon['couponId']] != null)
+            ? item['coupons'][coupon['couponId']].toString()
+            : '0';
+        sheet.getRangeByIndex(row, i + 4).setNumber(double.tryParse(count) ?? 0);
       }
       row++;
-    });
-
-    /// ================= TOTAL ROW =================
-    sheet.getRangeByIndex(row, 1)
-      ..setText("GRAND TOTAL")
-      ..cellStyle.bold = true
-      ..cellStyle.backColor = '#EBF1DE';
-
-    for (int i = 0; i < couponTypes.length; i++) {
-      final cell = sheet.getRangeByIndex(row, i + 2);
-      cell.setNumber(cashierTotals[couponTypes[i]]!.toDouble());
-      cell.cellStyle.bold = true;
-      cell.cellStyle.backColor = '#EBF1DE';
-      cell.cellStyle.hAlign = xlsio.HAlignType.center;
     }
 
     /// ================= BORDERS & STYLING =================
     final xlsio.Range fullTableRange =
-        sheet.getRangeByIndex(tableStartRow, 1, row, totalColumns);
+        sheet.getRangeByIndex(tableStartRow, 1, row - 1, totalColumns);
     fullTableRange.cellStyle.borders.all.lineStyle = xlsio.LineStyle.thin;
 
-    // Outer Border
-    fullTableRange.cellStyle.borders.top.lineStyle = xlsio.LineStyle.medium;
-    fullTableRange.cellStyle.borders.bottom.lineStyle = xlsio.LineStyle.medium;
-    fullTableRange.cellStyle.borders.left.lineStyle = xlsio.LineStyle.medium;
-    fullTableRange.cellStyle.borders.right.lineStyle = xlsio.LineStyle.medium;
-
     /// ================= COLUMN WIDTHS =================
-    sheet.getRangeByIndex(1, 1).columnWidth = 25; // Cashier name column wider
-    for (int i = 0; i < couponTypes.length; i++) {
-      sheet.getRangeByIndex(1, i + 2).columnWidth = 6; // Coupon columns compact
+    sheet.getRangeByIndex(1, 1).columnWidth = 15;
+    sheet.getRangeByIndex(1, 2).columnWidth = 15;
+    sheet.getRangeByIndex(1, 3).columnWidth = 25;
+    for (int i = 0; i < couponColumns.length; i++) {
+      sheet.getRangeByIndex(1, i + 4).columnWidth = 15;
     }
 
     /// ================= SAVE FILE =================
-    final List<int> bytes = workbook.saveAsStream();
+    final List<int> excelBytes = workbook.saveAsStream();
     workbook.dispose();
+    final String fileName = "Cashier_Coupon_Report_${date.replaceAll('-', '_')}.xlsx";
+    final String mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-    // final blob = html.Blob([Uint8List.fromList(bytes)],
-    //     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    //
-    // html.AnchorElement(href: url)
-    //   ..setAttribute("download", "Cashier_Coupon_Report_${date.replaceAll('-', '_')}.xlsx")
-    //   ..click();
-    //
-    // html.Url.revokeObjectUrl(url);
-  }
-
-  String getCouponHeader(String name) {
-    if (name.isEmpty) return "";
-
-    if (RegExp(r'^[0-9]').hasMatch(name)) {
-      String onlyLetters = name.replaceAll(RegExp(r'[^A-Za-z]'), '');
-
-      if (onlyLetters.isNotEmpty) {
-        return onlyLetters.substring(onlyLetters.length - 1).toUpperCase();
-      }
-      return "";
+    if (kIsWeb) {
+      final blob = html.Blob([excelBytes], mimeType);
+      final url = html.Url.createObjectUrlFromBlob(blob);
+      final anchor = html.AnchorElement(href: url)
+        ..setAttribute("download", fileName)
+        ..click();
+      html.Url.revokeObjectUrl(url);
+    } else {
+      final XFile xFile = XFile.fromData(
+        Uint8List.fromList(excelBytes),
+        name: fileName,
+        mimeType: mimeType,
+      );
+      await Share.shareXFiles([xFile]);
     }
-
-    return name.substring(0, 1).toUpperCase();
   }
 }

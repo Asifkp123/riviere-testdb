@@ -452,15 +452,7 @@ class CurrentStatusScreen extends StatelessWidget {
                                     ),
                                     child: Row(
                                       children: [
-                                        Container(
-                                          width: width / 20,
-                                          height: height / 40,
-                                          decoration: const BoxDecoration(
-                                              image: DecorationImage(
-                                                image: AssetImage('assets/icons/inventory_Icon.png'),
-                                                fit: BoxFit.cover,
-                                              )),
-                                        ),
+                                        Image.asset('assets/icons/inventory_Icon.png',height: 20,width: 20,),
                                         sizedBoxWT10,
                                         Text_Widget(
                                           text: 'Product wise sales ',
@@ -503,16 +495,11 @@ class CurrentStatusScreen extends StatelessWidget {
                                   ),
                                   child: Row(
                                     children: [
-                                      Container(
-                                        width: width / 20,
-                                        height: height / 40,
-                                        alignment: Alignment.center,
-                                        child: Icon(
+                                     const Icon(
                                           CupertinoIcons.ticket_fill,
                                           color: Colors.white,
-                                          size: width / 20,
+                                          size:  20,
                                         ),
-                                      ),
                                       sizedBoxWT10,
                                       Text_Widget(
                                         text: 'Coupons',
