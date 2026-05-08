@@ -240,6 +240,28 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         fontweight: FontWeight.w400,
                                         color: black1111,
                                       ),
+                                      sizedBoxHT3,
+                                      Row(
+                                        crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                        children: [
+                                          const Text_Widget(
+                                            text: "Customer Code : ",
+                                            fontSize: 12,
+                                            fontweight: FontWeight.w400,
+                                            color: grey5454,
+                                          ),
+                                          sizedBoxHT5,
+                                          Text_Widget(
+                                            text: val.customer.customerCode,
+                                            fontSize: 12,
+                                            fontweight: FontWeight.w400,
+                                            color: black1111,
+                                          ),
+                                          sizedBoxHT10,
+                                        ],
+                                      ),
+                                      sizedBoxHT3,
                                       RichText(
                                         text: TextSpan(
                                           children: [
@@ -449,7 +471,9 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               color: black1111,
                                             ),
                                             sizedBoxHT10,
-                                            if (val.customer.phoneNumbers.skip(1).join(', ').isNotEmpty)Row(
+                                            Column(
+                                              crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                               children: [
                                                 const Text_Widget(
                                                   text: "Secondary Number",
@@ -461,7 +485,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                SizedBox(
                                                   width: 300,
                                                   child: Text_Widget(
-                                                    text: val.customer.phoneNumbers.skip(1).join(', '),
+                                                    text: val.customer.phoneNumbers.join(', '),
                                                     fontSize: 12,
                                                     fontweight: FontWeight.w400,
                                                     color: black1111,
@@ -545,10 +569,14 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                             ),
                                             sizedBoxHT10,
                                             Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                               children: [
                                                 SizedBox(
-                                                  width:width/2.5,
+                                                  width:width/2.4,
                                                   child: Column(
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                     children: [
                                                       const Text_Widget(
                                                         text: "Street Name ",
@@ -567,8 +595,10 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                                   ),
                                                 ),
                                                 SizedBox(
-                                                  width:width/2.5,
+                                                  width:width/2.4,
                                                   child: Column(
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
                                                     children: [
                                                       const Text_Widget(
                                                         text: "Main Road",
