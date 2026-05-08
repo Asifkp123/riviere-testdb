@@ -1216,7 +1216,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_NAME": currentStaffDetails?.staffName,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          "ADDED_DATE": DateTime.now(),
+          "ADDED_DATE": FieldValue.serverTimestamp(),
           "TRANSFER_TO": staffType,
           "TRANSFER_STATUS": "Pending",
           "DAILY_CLOSING_STATUS": "Pending",

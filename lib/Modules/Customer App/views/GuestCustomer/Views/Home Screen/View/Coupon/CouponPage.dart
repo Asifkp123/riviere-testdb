@@ -31,6 +31,7 @@ class CouponPageGuestApp extends StatelessWidget {
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
+    final isWeb=width>600;
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -103,7 +104,7 @@ class CouponPageGuestApp extends StatelessWidget {
                                   children: [
                                     // Image section
                                     Container(
-                                      height: 140,
+                                      height: isWeb?130:140,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         image: DecorationImage(

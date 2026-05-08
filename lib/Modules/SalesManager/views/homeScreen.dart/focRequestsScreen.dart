@@ -36,7 +36,7 @@ class FocRequestsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-
+    var isWeb=width>600;
     return Scaffold(
       appBar: Appbar_Widget(
         title: "FOC Requests",
@@ -217,7 +217,7 @@ class FocRequestsScreen extends StatelessWidget {
                                               ? whiteFFFF
                                               : blue3F9D,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 10),
+                                          fontSize: isWeb?14:10),
                                     ),
                                   ),
                                 ),
@@ -259,7 +259,7 @@ class FocRequestsScreen extends StatelessWidget {
                                               ? whiteFFFF
                                               : blue3F9D,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 10),
+                                          fontSize: isWeb?14:10),
                                     ),
                                   ),
                                 ),
@@ -298,7 +298,7 @@ class FocRequestsScreen extends StatelessWidget {
                                               ? whiteFFFF
                                               : blue3F9D,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 10),
+                                          fontSize: isWeb?14:10),
                                     ),
                                   ),
                                 ),

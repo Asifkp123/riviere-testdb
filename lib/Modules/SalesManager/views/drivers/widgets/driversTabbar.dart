@@ -30,10 +30,13 @@ class SalesMenTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     final TabProvider = Provider.of<SalesExecutiveScreenProvider>(context);
     final salesMen = Provider.of<SalesManagerMainProvider>(context);
     String selectedTab = TabProvider.driverScreenSelectedTab;
     return Container(
+      height: isWeb?70:60,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
@@ -44,6 +47,7 @@ class SalesMenTabBar extends StatelessWidget {
         children: [
           Expanded(
             child: MenuScreenTab(
+              height: isWeb?60:50,
               text: "Active",
               fontSize: font14,
               fontweight: FontWeight.w400,
@@ -61,6 +65,7 @@ class SalesMenTabBar extends StatelessWidget {
           sizedBoxWT10,
           Expanded(
             child: MenuScreenTab(
+              height: isWeb?60:50,
               text: "Vacation",
               text1: salesMen.vacationCountSalesMan.toString(),
               onPressed: () {
@@ -103,6 +108,8 @@ class DriverTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     final TabProvider = Provider.of<SalesExecutiveScreenProvider>(context);
     final salesMen = Provider.of<SalesManagerMainProvider>(context);
     String selectedTab = TabProvider.driverScreenSelectedTab;
@@ -117,6 +124,7 @@ class DriverTabBar extends StatelessWidget {
         children: [
           Expanded(
             child: MenuScreenTab(
+              height: isWeb?40:30,
               text: "Active",
               fontSize: font14,
               fontweight: FontWeight.w400,
@@ -134,6 +142,7 @@ class DriverTabBar extends StatelessWidget {
           sizedBoxWT10,
           Expanded(
             child: MenuScreenTab(
+              height: isWeb?40:30,
               text: "Vacation",
                text1: salesMen.vacationdriverList.length.toString(),
               onPressed: () {

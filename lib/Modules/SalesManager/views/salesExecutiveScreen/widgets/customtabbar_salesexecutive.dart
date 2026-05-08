@@ -14,6 +14,8 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Consumer<SalesManagerMainProvider>(
       builder: (context1,admin,child) {
         return Consumer<MainProvider>(
@@ -21,6 +23,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
             String selectedCategory = provider.selectedCategoryExecutive;
 
             return Container(
+              height: isWeb?60:50,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.grey.shade300),

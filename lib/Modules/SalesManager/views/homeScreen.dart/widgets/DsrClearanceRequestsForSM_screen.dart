@@ -33,6 +33,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -49,7 +50,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              height: 50,
+              height: isWeb?60:50,
               width: width / 1.03,
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 13),
@@ -64,12 +65,12 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     salesHomePro.dsrClearanceTabHome == 'Pending'
-                        ? FittedBox(
+                        ? Expanded(
                             child: CustomButton(
-                              height: 35,
+                              height: isWeb?45:35,
                               text: 'Pending',
                               text1: '',
-                              fontSize: 12,
+                              fontSize: isWeb?14:12,
                               radius: 13,
                               backgroundColor:
                                   salesHomePro.dsrClearanceTabHome == 'Pending'
@@ -101,8 +102,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                           )
                         : Expanded(
                             child: CustomButton(
-                              height: 35,
-                              fontSize: 12,
+                              height: isWeb?45:35,
+                              fontSize: isWeb?14:12,
                               text: 'Pending',
                               text1: '',
                               radius: 13,
@@ -140,8 +141,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                         ? FittedBox(
                             child: CustomButton(
                               text: 'Requested',
-                              fontSize: 12,
-                              height: 35,
+                              fontSize: isWeb?14:12,
+                              height: isWeb?45:35,
                               text1: '',
                               radius: 13,
                               backgroundColor:
@@ -177,8 +178,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                         : Expanded(
                             child: CustomButton(
                               text: 'Requested',
-                              fontSize: 12,
-                              height: 35,
+                              fontSize: isWeb?14:12,
+                              height: isWeb?45:35,
                               text1: '',
                               radius: 13,
                               backgroundColor:
@@ -217,9 +218,9 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                             child: CustomButton(
                               text: 'DSR Cleared',
                               text1: '',
-                              fontSize: 11,
+                              fontSize: isWeb?14:12,
                               radius: 13,
-                              height: 35,
+                              height: isWeb?45:35,
                               backgroundColor:
                                   salesHomePro.dsrClearanceTabHome ==
                                           'DSR Cleared'
@@ -256,8 +257,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                               text: 'DSR Cleared',
                               text1: '',
                               radius: 13,
-                              fontSize: 10.5,
-                              height: 35,
+                              fontSize: isWeb?14:12,
+                              height: isWeb?45:35,
                               backgroundColor:
                                   salesHomePro.dsrClearanceTabHome ==
                                           'DSR Cleared'
@@ -299,6 +300,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                 position: PopupMenuPosition.under,
                 color: Colors.white,
                 child: Container(
+                  height: isWeb?50:40,
                   width: width,
                   margin:
                       const EdgeInsets.symmetric(horizontal: 15, vertical: 5),
@@ -317,8 +319,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                         smHomePro.selectedDsrClearanceRoute.isNotEmpty
                             ? smHomePro.selectedDsrClearanceRoute
                             : 'Route',
-                        style: const TextStyle(
-                          fontSize: 14,
+                        style:  TextStyle(
+                          fontSize:isWeb?16: 14,
                           fontFamily: "Poppins",
                           color: Colors.black,
                         ),
@@ -365,8 +367,8 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                       value: value,
                       child: Text(
                         value.routeName,
-                        style: const TextStyle(
-                          fontSize: 14,
+                        style:  TextStyle(
+                          fontSize: isWeb?16:14,
                           fontFamily: "Poppins",
                           color: Colors.black,
                         ),
@@ -456,7 +458,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                   text: smHomePro.dsrClearReqFromDate.isNotEmpty
                                       ? smHomePro.dsrClearReqFromDate
                                       : "From Date",
-                                  fontSize: font13),
+                                  fontSize: isWeb?font15:font13),
                               const SizedBox(
                                 width: 7,
                               ),
@@ -567,7 +569,7 @@ class DsrClearanceScreenForSM extends StatelessWidget {
                                   text: smHomePro.dsrClearReqToDate.isNotEmpty
                                       ? smHomePro.dsrClearReqToDate
                                       : "To Date",
-                                  fontSize: font13),
+                                  fontSize:isWeb?font15: font13),
                               const SizedBox(
                                 width: 7,
                               ),

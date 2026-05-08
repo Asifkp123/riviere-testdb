@@ -57,6 +57,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
+    var isWeb=width>600;
     return Container(
       child: ListView(
         children: [
@@ -146,7 +147,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
             builder: (context32, salesManagerPro, child) {
               return Container(
                 width: width,
-                height: 40,
+                height: isWeb?50:40,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
                 decoration: BoxDecoration(
@@ -181,7 +182,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                       controller: controller,
                       focusNode: focusNode,
                       style: GoogleFonts.poppins(
-                        fontSize: 14,
+                        fontSize: isWeb?16:14,
                         color: Colors.black,
                       ),
                       // Prevent re-selection of the same route and clear focus
@@ -194,7 +195,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                         hintText: "Route/Staff",
                         hintStyle: GoogleFonts.poppins(
                           height: 1.4,
-                          fontSize: 14,
+                          fontSize: isWeb?16:14,
                           color: Colors.black,
                         ),
                         border: InputBorder.none,
@@ -398,7 +399,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                         .salesReportFromDate.isNotEmpty
                                     ? salesManagerPro.salesReportFromDate
                                     : "From Date",
-                                fontSize: font13,
+                                fontSize: isWeb?font15:font13,
                               ),
                               const SizedBox(width: 7),
                               const Icon(Icons.calendar_month_outlined,
@@ -501,7 +502,7 @@ class _ApprovedFocRequestsScreenState extends State<ApprovedFocRequestsScreen> {
                                     salesManagerPro.salesReportToDate.isNotEmpty
                                         ? salesManagerPro.salesReportToDate
                                         : "To Date",
-                                fontSize: font13,
+                                fontSize: isWeb?font15:font13,
                               ),
                               const SizedBox(width: 7),
                               const Icon(Icons.calendar_month_outlined,
