@@ -240,16 +240,6 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                         fontweight: FontWeight.w400,
                                         color: black1111,
                                       ),
-                                      sizedBoxHT5,
-                                      SizedBox(
-                                        width: 300,
-                                        child: Text_Widget(
-                                          text: val.customer.phoneNumbers.join(', '),
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: black1111,
-                                        ),
-                                      ),
                                       RichText(
                                         text: TextSpan(
                                           children: [
@@ -366,207 +356,57 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               ],
                                             ),
                                             sizedBoxHT10,
-                                            const Text_Widget(
-                                              text: "Building Location",
-                                              fontSize: 12,
-                                              fontweight: FontWeight.w400,
-                                              color: grey5454,
-                                            ),
-                                            Text_Widget(
-                                              text:  val.customer.buildingLocation,
-                                              fontSize: 14,
-                                              fontweight: FontWeight.w400,
-                                              color: black1111,
-                                            ),
-                                            sizedBoxHT10,
                                             Row(
                                               mainAxisAlignment:
-                                                  MainAxisAlignment.spaceBetween,
+                                              MainAxisAlignment.spaceBetween,
                                               children: [
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    const Text_Widget(
-                                                      text: "Region",
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    sizedBoxHT5,
-                                                    Text_Widget(
-                                                      text:  val.customer.region,
-                                                      fontSize: 14,
-                                                      fontweight: FontWeight.w400,
-                                                      color: black1111,
-                                                    ),
-                                                  ],
-                                                ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    const Text_Widget(
-                                                      text: "Route",
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    sizedBoxHT5,
-                                                    Text_Widget(
-                                                      text:  val.customer.route,
-                                                      fontSize: 14,
-                                                      fontweight: FontWeight.w400,
-                                                      color: black1111,
-                                                    ),
-                                                  ],
-                                                ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    const Text_Widget(
-                                                      text: "Floor",
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    sizedBoxHT5,
-                                                    Text_Widget(
-                                                      text:  val.customer.floor,
-                                                      fontSize: 14,
-                                                      fontweight: FontWeight.w400,
-                                                      color: black1111,
-                                                    ),
-                                                  ],
-                                                ),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    const Text_Widget(
-                                                      text: "Room Number",
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    sizedBoxHT5,
-                                                    Text_Widget(
-                                                      text:  val.customer.roomNumber,
-                                                      fontSize: 14,
-                                                      fontweight: FontWeight.w400,
-                                                      color: black1111,
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
-                                            ),
-                                            sizedBoxHT15,
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    const Text_Widget(
-                                                      text: "Service Day",
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    sizedBoxHT5,
-                                                    SizedBox(
-                                                      width: width,
-                                                      child: Text_Widget(
-                                                        text:  val.customer.serviceDay,
+                                                SizedBox(
+                                                  width:width/2.5,
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                    children: [
+                                                      const Text_Widget(
+                                                        text: "Floor",
+                                                        fontSize: 12,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      sizedBoxHT5,
+                                                      Text_Widget(
+                                                        text:  val.customer.floor,
                                                         fontSize: 14,
                                                         fontweight: FontWeight.w400,
                                                         color: black1111,
                                                       ),
-                                                    ),
-                                                  ],
-                                                ),
-                                            if (isTodayServiceDay) ...[
-                                              sizedBoxHT15,
-                                              Column(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  const Text_Widget(
-                                                    text: "Service Date",
-                                                    fontSize: 12,
-                                                    fontweight: FontWeight.w400,
-                                                    color: grey5454,
+                                                    ],
                                                   ),
-                                                  sizedBoxHT5,
-                                                  SizedBox(
-                                                    width: width,
-                                                    child: Text_Widget(
-                                                      text: currentDateStr,
-                                                      fontSize: 14,
-                                                      fontweight: FontWeight.w400,
-                                                      color: black1111,
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                            ],
-
-                                            // sizedBoxHT15,
-                                            //         Column(
-                                            //           crossAxisAlignment:
-                                            //               CrossAxisAlignment.start,
-                                            //           children: [
-                                            //             const Text_Widget(
-                                            //               text: "Next Service date",
-                                            //               fontSize: 12,
-                                            //               fontweight: FontWeight.w400,
-                                            //               color: grey5454,
-                                            //             ),
-                                            //             sizedBoxHT5,
-                                            //             Text_Widget(
-                                            //               text:  val.customer.nextServiceDate,
-                                            //               fontSize: 14,
-                                            //               fontweight: FontWeight.w400,
-                                            //               color: black1111,
-                                            //             ),
-                                            //           ],
-                                            //         ),
-
-                                                // const SizedBox(),
-                                            sizedBoxHT15,
-                                            Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    const Text_Widget(
-                                                      text: "Bottle Price",
-                                                      fontSize: 12,
-                                                      fontweight: FontWeight.w400,
-                                                      color: grey5454,
-                                                    ),
-                                                    sizedBoxHT5,
-                                                    Text_Widget(
-                                                      text:  val.customer.price,
-                                                      fontSize: 14,
-                                                      fontweight: FontWeight.w400,
-                                                      color: black1111,
-                                                    ),
-                                                  ],
                                                 ),
-
-                                            sizedBoxHT15,
-                                            const Text_Widget(
-                                              text: "WfhatsApp Number",
-                                              fontSize: 12,
-                                              fontweight: FontWeight.w400,
-                                              color: grey5454,
+                                                SizedBox(
+                                                  width:width/2.5,
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                    children: [
+                                                      const Text_Widget(
+                                                        text: "Room Number",
+                                                        fontSize: 12,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      sizedBoxHT5,
+                                                      Text_Widget(
+                                                        text:  val.customer.roomNumber,
+                                                        fontSize: 14,
+                                                        fontweight: FontWeight.w400,
+                                                        color: black1111,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                            sizedBoxHT5,
-                                            Text_Widget(
-                                              text: "${ val.customer.countryCode} ${ val.customer.whatsApp}",
-                                              fontSize: 14,
-                                              fontweight: FontWeight.w400,
-                                              color: black1111,
-                                            ),
-                                            sizedBoxHT15,
+                                            sizedBoxHT10,
                                             const Text_Widget(
                                               text: "Location",
                                               fontSize: 12,
@@ -580,34 +420,175 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               fontweight: FontWeight.w400,
                                               color: black1111,
                                             ),
-                                            sizedBoxHT15,
+                                            sizedBoxHT10,
                                             const Text_Widget(
-                                              text: "Street Name ",
+                                              text: "Building Location",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text:  val.customer.streetName,
+                                              text:  val.customer.buildingLocation,
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
                                             ),
-                                            sizedBoxHT15,
+                                            sizedBoxHT10,
                                             const Text_Widget(
-                                              text: "Main Road",
+                                              text: "WhatsApp Number",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
                                               color: grey5454,
                                             ),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                              text:  val.customer.mainRoad,
+                                              text: "${ val.customer.countryCode} ${ val.customer.whatsApp}",
                                               fontSize: 14,
                                               fontweight: FontWeight.w400,
                                               color: black1111,
-                                            ), sizedBoxHT15,
+                                            ),
+                                            sizedBoxHT10,
+                                            if (val.customer.phoneNumbers.skip(1).join(', ').isNotEmpty)Row(
+                                              children: [
+                                                const Text_Widget(
+                                                  text: "Secondary Number",
+                                                  fontSize: 12,
+                                                  fontweight: FontWeight.w400,
+                                                  color: grey5454,
+                                                ),
+                                                sizedBoxHT5,
+                                               SizedBox(
+                                                  width: 300,
+                                                  child: Text_Widget(
+                                                    text: val.customer.phoneNumbers.skip(1).join(', '),
+                                                    fontSize: 12,
+                                                    fontweight: FontWeight.w400,
+                                                    color: black1111,
+                                                  ),
+                                                ),
+                                                sizedBoxHT10,
+                                              ],
+                                            ),
+                                            Row(
+                                              mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                SizedBox(
+                                                  width: width/4,
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                    children: [
+                                                      const Text_Widget(
+                                                        text: "Bottle Price",
+                                                        fontSize: 12,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      sizedBoxHT5,
+                                                      Text_Widget(
+                                                        text:  val.customer.price,
+                                                        fontSize: 14,
+                                                        fontweight: FontWeight.w400,
+                                                        color: black1111,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+
+                                                SizedBox(
+                                                  width:width/2.8,
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                    children: [
+                                                      const Text_Widget(
+                                                        text: "Region",
+                                                        fontSize: 12,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      sizedBoxHT5,
+                                                      Text_Widget(
+                                                        text:  val.customer.region,
+                                                        fontSize: 14,
+                                                        fontweight: FontWeight.w400,
+                                                        color: black1111,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width:width/5,
+                                                  child: Column(
+                                                    crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                    children: [
+                                                      const Text_Widget(
+                                                        text: "Route",
+                                                        fontSize: 12,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      sizedBoxHT5,
+                                                      Text_Widget(
+                                                        text:  val.customer.route,
+                                                        fontSize: 14,
+                                                        fontweight: FontWeight.w400,
+                                                        color: black1111,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            sizedBoxHT10,
+                                            Row(
+                                              children: [
+                                                SizedBox(
+                                                  width:width/2.5,
+                                                  child: Column(
+                                                    children: [
+                                                      const Text_Widget(
+                                                        text: "Street Name ",
+                                                        fontSize: 12,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      sizedBoxHT5,
+                                                      Text_Widget(
+                                                        text:  val.customer.streetName,
+                                                        fontSize: 14,
+                                                        fontweight: FontWeight.w400,
+                                                        color: black1111,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width:width/2.5,
+                                                  child: Column(
+                                                    children: [
+                                                      const Text_Widget(
+                                                        text: "Main Road",
+                                                        fontSize: 12,
+                                                        fontweight: FontWeight.w400,
+                                                        color: grey5454,
+                                                      ),
+                                                      sizedBoxHT5,
+                                                      Text_Widget(
+                                                        text:  val.customer.mainRoad,
+                                                        fontSize: 14,
+                                                        fontweight: FontWeight.w400,
+                                                        color: black1111,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                )
+                                              ],
+                                            ),
+                                            sizedBoxHT15,
                                             const Text_Widget(
                                               text: "Land Mark",
                                               fontSize: 12,
