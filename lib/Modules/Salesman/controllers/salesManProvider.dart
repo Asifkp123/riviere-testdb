@@ -6783,21 +6783,16 @@ class SalesManProvider extends ChangeNotifier {
     final bool hasPetBottle = petBottlesWithTissueList
         .any((e) => e.isSelected && (e.salesCount > 0 || e.focCount > 0));
     final bool hasCoupon = couponsDataList.any((e) => e.isSelected);
-    final bool hasExtraAgreement = getSelectedExtraAgreementItems().isNotEmpty;
+    final bool hasExtraAgreement =
+        getSelectedExtraAgreementItems().any((e) => e.salesCount > 0);
     final bool hasFiveGallon =
         extraFiveGallonFacilityQty > 0 || extraFiveGallonDepositQty > 0;
 
-    if (dsrSaleCount == 0 &&
-        !hasPetBottle &&
-        !hasCoupon &&
-        !hasExtraAgreement &&
-        !hasFiveGallon) {
-      print("Nothing selected");
-      return true;
-    } else {
-      print("Something selected");
-      return false;
-    }
+    return dsrSaleCount > 0 ||
+        hasPetBottle ||
+        hasCoupon ||
+        hasExtraAgreement ||
+        hasFiveGallon;
   }
 
   // bool itemSelectedOrNot() {
