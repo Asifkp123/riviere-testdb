@@ -319,6 +319,9 @@ class InventoryReport_driver extends StatelessWidget {
                     sizedBoxHT10,
                     Consumer<MainProvider>(
                       builder: (context1, filterProvider, child) {
+                        final height = MediaQuery.of(context).size.height;
+                        final width = MediaQuery.of(context).size.width;
+                        final isWeb=width>600;
                         return Column(
                           children: [
                             if (filterProvider.selectedFilter == 'Route') ...[
@@ -336,12 +339,13 @@ class InventoryReport_driver extends StatelessWidget {
                                   Expanded(
                                     child: Consumer<SalesManagerMainProvider>(
                                       builder: (context, productProvider, _) {
+
                                         String? currentValue = productProvider.productNamesListForReport.contains(productProvider.productController.text)
                                             ? productProvider.productController.text
                                             : null;
 
                                         return Container(
-                                          height: 46,
+                                          height:isWeb?60: 46,
                                           decoration: BoxDecoration(
                                             color: Colors.white,
                                             borderRadius: BorderRadius.circular(8),
@@ -383,7 +387,7 @@ class InventoryReport_driver extends StatelessWidget {
                             ],
                             if (filterProvider.selectedFilter != 'Route') ...[
                               SizedBox(
-                                height: 45,
+                                height: isWeb?60:46,
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
@@ -398,7 +402,7 @@ class InventoryReport_driver extends StatelessWidget {
                                               : null;
 
                                           return Container(
-                                            height: 46,
+                                            height:isWeb?60: 46,
                                             decoration: BoxDecoration(
                                               color: Colors.white,
                                               borderRadius: BorderRadius.circular(8),

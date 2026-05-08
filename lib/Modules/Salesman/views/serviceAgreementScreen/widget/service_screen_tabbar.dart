@@ -66,7 +66,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("New"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height: width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "New"
@@ -122,7 +122,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("Extra"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height: width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Extra"
@@ -179,7 +179,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("Return"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height: width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Return"
@@ -235,7 +235,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("Lost"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height:width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Lost"
@@ -292,7 +292,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
               onTap: () => selectCategory("Cancel"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: width * 0.064,
+                height: width > 600 ? 40 : 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Cancel" ? blue3F9D : greyF3F3,
@@ -386,9 +386,12 @@ class _ServiceScreenTabbarStateDriver extends State<ServiceScreenTabbarDriver> {
 
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      height: 45,
+      height: isWeb?65:45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
@@ -403,7 +406,7 @@ class _ServiceScreenTabbarStateDriver extends State<ServiceScreenTabbarDriver> {
               onTap: () => selectCategory("New"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?40:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "New"
@@ -459,7 +462,7 @@ class _ServiceScreenTabbarStateDriver extends State<ServiceScreenTabbarDriver> {
               onTap: () => selectCategory("Extra"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?40:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Extra"
@@ -516,7 +519,7 @@ class _ServiceScreenTabbarStateDriver extends State<ServiceScreenTabbarDriver> {
               onTap: () => selectCategory("Return"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?40:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Return"
@@ -572,7 +575,7 @@ class _ServiceScreenTabbarStateDriver extends State<ServiceScreenTabbarDriver> {
               onTap: () => selectCategory("Lost"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?40:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Lost"
@@ -629,7 +632,7 @@ class _ServiceScreenTabbarStateDriver extends State<ServiceScreenTabbarDriver> {
               onTap: () => selectCategory("Cancel"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?40:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Cancel" ? blue3F9D : greyF3F3,

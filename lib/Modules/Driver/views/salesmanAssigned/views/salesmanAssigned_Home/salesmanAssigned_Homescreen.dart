@@ -38,6 +38,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
+    var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
@@ -99,8 +100,8 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                               },
                               child: Container(
                                 height: 45,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 14),
+                                padding:  EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: isWeb?10:14),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
                                   color: blue8ED0,
@@ -111,7 +112,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                                       Image.asset("assets/icons/inventory_Icon.png",
                                           scale: 3),
                                       sizedBoxWT8,
-                                      const Text_Widget(
+                                       const Text_Widget(
                                         text: "Sales Report",
                                         fontSize: 13,
                                         fontweight: FontWeight.w500,
