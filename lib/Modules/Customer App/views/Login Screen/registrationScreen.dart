@@ -199,7 +199,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                     ),
                   ),
                   style:
-                      GoogleFonts.poppins(fontSize: font14, color: black3333),
+                  GoogleFonts.poppins(fontSize: font14, color: black3333),
                   onCountryChanged: (country) {
                     provider.setWhatsAppCountryCode('+${country.dialCode}');
                   },
@@ -280,7 +280,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                               children: [
                                 _FieldLabel(
                                     label:
-                                        'Additional Phone Number ${index + 1}',
+                                    'Additional Phone Number ${index + 1}',
                                     required: false),
                                 IconButton(
                                   padding: EdgeInsets.zero,
@@ -295,7 +295,7 @@ class RegistrationscreenForCA extends StatelessWidget {
                             ),
                             _OutlinedTextField(
                               controller:
-                                  provider.additionalPhoneControllers[index],
+                              provider.additionalPhoneControllers[index],
                               keyboardType: TextInputType.phone,
                               inputFormatters: [
                                 FilteringTextInputFormatter.digitsOnly,
@@ -554,37 +554,47 @@ class RegistrationscreenForCA extends StatelessWidget {
                   builder: (context1, logPro, _) {
                     return logPro.registerLoad
                         ? const Center(
-                            child: CircularProgressIndicator(color: blue2C3F))
+                        child: CircularProgressIndicator(color: blue2C3F))
                         : SizedBox(
-                            width: double.infinity,
-                            height: 50,
-                            child: ElevatedButton(
-                              onPressed: () {
-                                if (logPro.registerLoad) return;
-                                if (formKey.currentState!.validate()) {
-                                  logPro.otpController.clear();
-                                  logPro.registerCustomer(context);
-                                  callNext(Getotpscreen(), context);
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: blue2C3F,
-                                foregroundColor: whiteFFFF,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          if (logPro.registerLoad) return;
+                          if (formKey.currentState!.validate()) {
+                            if (logPro.selectedDeliveryDays.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  backgroundColor: Colors.red,
+                                  content: Text("Please select at least one delivery day."),
+                                  duration: Duration(milliseconds: 2000),
                                 ),
-                                elevation: 0,
-                              ),
-                              child: Text(
-                                'Get OTP',
-                                style: GoogleFonts.poppins(
-                                  fontSize: font16,
-                                  fontWeight: wt600,
-                                  color: whiteFFFF,
-                                ),
-                              ),
-                            ),
-                          );
+                              );
+                              return;
+                            }
+                            logPro.otpController.clear();
+                            logPro.registerCustomer(context);
+                            callNext(Getotpscreen(), context);
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: blue2C3F,
+                          foregroundColor: whiteFFFF,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          elevation: 0,
+                        ),
+                        child: Text(
+                          'Get OTP',
+                          style: GoogleFonts.poppins(
+                            fontSize: font16,
+                            fontWeight: wt600,
+                            color: whiteFFFF,
+                          ),
+                        ),
+                      ),
+                    );
                   },
                 ),
                 const SizedBox(height: 20),
@@ -632,7 +642,8 @@ class RegistrationscreenForCA extends StatelessWidget {
 }
 
 class EditSubscribedCustomer extends StatelessWidget {
-  EditSubscribedCustomer({super.key});
+  String isNewRegistered;
+  EditSubscribedCustomer({super.key,required this.isNewRegistered});
 
   final formKey = GlobalKey<FormState>();
 
@@ -642,6 +653,17 @@ class EditSubscribedCustomer extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
 
     final provider = Provider.of<LoginProvider>(context, listen: false);
+    final custPro = Provider.of<CustomerProvider>(context, listen: false);
+
+    // Initial load if not already set
+    if (provider.enquiryCustomerDeliveryDayCt.text.isEmpty && custPro.customer.serviceDay != '_') {
+      provider.enquiryCustomerDeliveryDayCt.text = custPro.customer.serviceDay;
+      provider.setSelectedDeliveryDays();
+    }
+    
+    if (provider.deliveryDayList.isEmpty) {
+      provider.fetchDeliveryDays();
+    }
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -697,6 +719,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Name', required: true),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
+                  readOnly: isNewRegistered == 'FALSE',
                   controller: provider.customerNameController,
                   keyboardType: TextInputType.name,
                   validator: (value) {
@@ -714,6 +737,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 Consumer<LoginProvider>(
                   builder: (context, logPro, _) {
                     return _OutlinedTextField(
+                      readOnly: isNewRegistered == 'FALSE',
                       controller: logPro.mobileNumberController,
                       keyboardType: TextInputType.phone,
                       inputFormatters: [
@@ -778,6 +802,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                 Consumer<LoginProvider>(
                   builder: (context, logPro, _) {
                     return IntlPhoneField(
+                      readOnly: isNewRegistered == 'FALSE',
                       controller: logPro.whatsappNumberController,
                       initialCountryCode: 'IN',
                       languageCode: 'en',
@@ -965,7 +990,18 @@ class EditSubscribedCustomer extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
 
-                // Floor & Room Number — side by side
+                Consumer<LoginProvider>(
+                    builder: (context12, provider, child) {
+                      return DeliveryDaySelectionButton_WidgetForCustomer(provider: provider);
+                    }),
+                Consumer<LoginProvider>(
+                  builder: (context, provider, child) {
+                    return SelectedDeliveryDaysChips_WidgetForCustomer(provider: provider);
+                  },
+                ),
+                const SizedBox(height: 10),
+
+                // Floor & Room Number
                 Row(
                   children: [
                     Expanded(
@@ -975,7 +1011,8 @@ class EditSubscribedCustomer extends StatelessWidget {
                           const _FieldLabel(label: 'Floor', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            controller: provider.floorController,
+                            readOnly: isNewRegistered == 'FALSE',
+controller: provider.floorController,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
@@ -996,7 +1033,8 @@ class EditSubscribedCustomer extends StatelessWidget {
                               label: 'Room Number', required: false),
                           const SizedBox(height: 6),
                           _OutlinedTextField(
-                            controller: provider.roomNumberController,
+                            readOnly: isNewRegistered == 'FALSE',
+controller: provider.roomNumberController,
                             // keyboardType: TextInputType.number,
                             // validator: (value) {
                             //   if (value == null || value.isEmpty) {
@@ -1027,7 +1065,7 @@ class EditSubscribedCustomer extends StatelessWidget {
                       child: LocationTextfield_Widget(
                         controller: logPro.buildingLocationController,
                         readOnly: true,
-                        onPressed: () {
+                        onPressed: isNewRegistered == 'FALSE' ? null : () {
                           callNext(
                             DetailedMapScreen(
                               onLocationPicked: (LatLng location,
@@ -1054,7 +1092,8 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Street Name', required: false),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  controller: provider.streetNameController,
+                  readOnly: isNewRegistered == 'FALSE',
+controller: provider.streetNameController,
                   validator: (_) => null,
                 ),
                 const SizedBox(height: 16),
@@ -1063,7 +1102,8 @@ class EditSubscribedCustomer extends StatelessWidget {
                 const _FieldLabel(label: 'Landmark', required: false),
                 const SizedBox(height: 6),
                 _OutlinedTextField(
-                  controller: provider.landmarkController,
+                  readOnly: isNewRegistered == 'FALSE',
+controller: provider.landmarkController,
                   validator: (_) => null,
                 ),
                 const SizedBox(height: 16),
@@ -1113,7 +1153,19 @@ class EditSubscribedCustomer extends StatelessWidget {
                             height: 50,
                             child: ElevatedButton(
                               onPressed: () {
-                                logPro.editCustomer(context);
+                                if (formKey.currentState!.validate()) {
+                                  if (logPro.selectedDeliveryDays.isEmpty) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        backgroundColor: Colors.red,
+                                        content: Text("Please select at least one delivery day."),
+                                        duration: Duration(milliseconds: 2000),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  logPro.editCustomer(context);
+                                }
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: blue2C3F,
@@ -1186,6 +1238,7 @@ class _OutlinedTextField extends StatelessWidget {
   final String? Function(String?)? validator;
   final ValueChanged<String>? onChanged;
   final String? hintText;
+  final bool readOnly;
 
   const _OutlinedTextField({
     this.controller,
@@ -1194,11 +1247,13 @@ class _OutlinedTextField extends StatelessWidget {
     this.validator,
     this.onChanged,
     this.hintText,
+    this.readOnly = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
+      readOnly: readOnly,
       controller: controller,
       keyboardType: keyboardType ?? TextInputType.text,
       inputFormatters: inputFormatters,
