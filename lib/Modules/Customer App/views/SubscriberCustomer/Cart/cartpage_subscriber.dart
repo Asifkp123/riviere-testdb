@@ -68,6 +68,7 @@ class _CartpageSubscriberState extends State<CartpageSubscriber> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return SafeArea(
       child: Scaffold(
         backgroundColor: whiteFFFF,
@@ -249,11 +250,11 @@ class _CartpageSubscriberState extends State<CartpageSubscriber> {
                                         // PRODUCT IMAGE
                                         Container(
                                           width: 66,
-                                          height: 66,
+                                          height: isWeb?100:66,
                                           decoration: BoxDecoration(
                                             image: DecorationImage(
                                               image: NetworkImage(item.productImage),
-                                              fit: BoxFit.cover,
+                                              fit: BoxFit.fitHeight,
                                             ),
                                           ),
                                         ),

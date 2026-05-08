@@ -39,6 +39,9 @@ class _SalesManagerServiceAgreementScreenTabBarState
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       // height: 45,
@@ -58,7 +61,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                 padding: const EdgeInsets.symmetric(
                   horizontal: 15,
                 ),
-                height: 30,
+                height: isWeb?40:30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "New"
@@ -70,7 +73,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                   children: [
                     Text_Widget(
                       text: "New",
-                      fontSize: 12,
+                      fontSize:  isWeb?16:12,
                       fontweight: FontWeight.w400,
                       color: selectedCategory == "New"
                           ? Colors.white
@@ -93,7 +96,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                             child: Center(
                               child: Text_Widget(
                                 text: widget.ServiceNew.toString(),
-                                fontSize: 12,
+                                fontSize: isWeb?16:12,
                                 fontweight: FontWeight.w400,
                                 color: selectedCategory == "New"
                                     ? Colors
@@ -116,7 +119,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                 padding: const EdgeInsets.symmetric(
                   horizontal: 15,
                 ),
-                height: 30,
+                height: isWeb?40:30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Extra"
@@ -128,7 +131,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                   children: [
                     Text_Widget(
                       text: "Extra",
-                      fontSize: 12,
+                      fontSize:  isWeb?16:12,
                       fontweight: FontWeight.w400,
                       color: selectedCategory == "Extra"
                           ? Colors
@@ -153,7 +156,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                             child: Center(
                               child: Text_Widget(
                                 text: widget.SerivceExtra.toString(),
-                                fontSize: 12,
+                                fontSize:  isWeb?16:12,
                                 fontweight: FontWeight.w400,
                                 color: selectedCategory == "Extra"
                                     ? Colors
@@ -176,7 +179,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                 padding: const EdgeInsets.symmetric(
                   horizontal: 15,
                 ),
-                height: 30,
+                height: isWeb?40:30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Return"
@@ -188,7 +191,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                   children: [
                     Text_Widget(
                       text: "Return",
-                      fontSize: 12,
+                      fontSize:  isWeb?16:12,
                       fontweight: FontWeight.w400,
                       color: selectedCategory == "Return"
                           ? Colors
@@ -212,7 +215,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                             child: Center(
                               child: Text_Widget(
                                 text: widget.ServiceReturn.toString(),
-                                fontSize: 12,
+                                fontSize:  isWeb?16:12,
                                 fontweight: FontWeight.w400,
                                 color: selectedCategory == "Return"
                                     ? Colors.white
@@ -234,7 +237,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                 padding: const EdgeInsets.symmetric(
                   horizontal: 15,
                 ),
-                height: 30,
+                height: isWeb?40:30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Lost"
@@ -246,7 +249,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                   children: [
                     Text_Widget(
                       text: "Lost",
-                      fontSize: 12,
+                      fontSize:  isWeb?16:12,
                       fontweight: FontWeight.w400,
                       color: selectedCategory == "Lost"
                           ? Colors
@@ -270,7 +273,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                             child: Center(
                               child: Text_Widget(
                                 text: widget.ServiceLost.toString(),
-                                fontSize: 12,
+                                fontSize:isWeb?16:12,
                                 fontweight: FontWeight.w400,
                                 color: selectedCategory == "Lost"
                                     ? Colors
@@ -293,7 +296,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                 padding: const EdgeInsets.symmetric(
                   horizontal: 15,
                 ),
-                height: 30,
+                height: isWeb?40:30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Cancel" ? blue3F9D : greyF3F3,
@@ -303,7 +306,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                   children: [
                     Text_Widget(
                       text: "Cancel",
-                      fontSize: 12,
+                      fontSize:  isWeb?16:12,
                       fontweight: FontWeight.w400,
                       color: selectedCategory == "Cancel"
                           ? Colors.white
@@ -326,7 +329,7 @@ class _SalesManagerServiceAgreementScreenTabBarState
                             child: Center(
                               child: Text_Widget(
                                 text: widget.ServiceCancel.toString(),
-                                fontSize: 12,
+                                fontSize: isWeb?16:12,
                                 fontweight: FontWeight.w400,
                                 color: selectedCategory == "Cancel"
                                     ? Colors

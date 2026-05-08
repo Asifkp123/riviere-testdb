@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/widgets/petBottleDiscountPriceList.dart';
 
+import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
@@ -21,6 +22,7 @@ class DiscountPriceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     log("Region ID: $regionId");
     var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -199,6 +201,7 @@ class DiscountPriceScreen extends StatelessWidget {
                             child: Text(
                               'Water Price',
                               style: TextStyle(
+                                fontSize: isWeb?font16:font15,
                                 color:
                                     salesManagerPro.selectedDiscountPriceType ==
                                             'WATER_PRICE'
@@ -246,6 +249,7 @@ class DiscountPriceScreen extends StatelessWidget {
                             child: Text(
                               'Pet Bottle',
                               style: TextStyle(
+                                fontSize: isWeb?font16:font15,
                                 color:
                                     salesManagerPro.selectedDiscountPriceType ==
                                             'PET_BOTTLE'
@@ -336,6 +340,8 @@ class CustomTabBarForSm extends StatelessWidget {
             final String category = categories[index];
             final int count = counts.length > index ? counts[index] : 0;
             final bool isSelected = category == selectedCategory;
+            var width = MediaQuery.of(context).size.width;
+            var isWeb=width>600;
             return Expanded(
               child: GestureDetector(
                 onTap: () {
@@ -363,7 +369,7 @@ class CustomTabBarForSm extends StatelessWidget {
                             category,
                             style: TextStyle(
                               color: isSelected ? whiteColor : greyText,
-                              fontSize: 14,
+                              fontSize: isWeb?16:14,
                               fontWeight: FontWeight.w400,
                             ),
                             overflow: TextOverflow.ellipsis,

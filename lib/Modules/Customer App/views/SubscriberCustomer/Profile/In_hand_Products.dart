@@ -883,7 +883,8 @@ class ProductDisplayWidget extends StatelessWidget {
   });
 
   Widget buildDataRow(String label, Map<String, dynamic> data,BuildContext context) {
-
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Padding(
       padding: const EdgeInsets.only(left: 10, top: 5),
       child: Row(
@@ -891,7 +892,7 @@ class ProductDisplayWidget extends StatelessWidget {
           // SizedBox(
           SizedBox(
             // width: 50,
-            width: context.width * 0.19, // Adjust width based on screen size
+            width: isWeb?50:context.width * 0.19, // Adjust width based on screen size
             child: Text_Widget(
               text: label,
               fontSize: 12,
@@ -935,22 +936,27 @@ class ProductDisplayWidget extends StatelessWidget {
     );
   }
   Widget buildProductHeadRow(String label,BuildContext context){
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Padding(
       padding: const EdgeInsets.only(left: 5, top: 10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           SizedBox(
-            width: context.width * 0.106,
+            width: isWeb?70:context.width * 0.106,
           ),
           ...['issued', 'return', 'net'].map(
                 (key) => Padding(
-              padding:  EdgeInsets.symmetric(horizontal:key=="return"? 19:0),
-              child: Text_Widget(
-                text:key,
-                fontSize: 12,
-                color: Colors.black,
-                fontweight: wt400,
+              padding:  EdgeInsets.symmetric(horizontal:key=="return"? isWeb?15:19:0),
+              child: SizedBox(
+                width: 45,
+                child: Text_Widget(
+                  text:key,
+                  fontSize: 12,
+                  color: Colors.black,
+                  fontweight: wt400,
+                ),
               ),
             ),
           )

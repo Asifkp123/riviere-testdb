@@ -1585,6 +1585,7 @@ print("########################################${querySnapshot.docs.length}#####
             custPro.fetchCustDetails(id);
             // await custPro.getCurrentLocationDetails();
             String salesManName=await custWebMainPro.fetchSalesManName(routeNo, region, section);
+            custPro.calculateNextDay(days:custPro.customer.serviceDay);
             custPro.fetchBanners();
             custPro.fetchCoupons();
             custPro.fetchPetBottlesAndAccessories();

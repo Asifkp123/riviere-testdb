@@ -62,6 +62,7 @@ class Cancelleddsrscreen extends StatelessWidget {
     final provider = Provider.of<RouteProvider>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
+    var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -246,7 +247,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                     builder: (context32, salesManagerPro, child) {
                       return Container(
                         width: width,
-                        height: 40,
+                        height: isWeb?50:40,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 15, vertical: 8),
                         decoration: BoxDecoration(
@@ -301,7 +302,7 @@ class Cancelleddsrscreen extends StatelessWidget {
                                 hintText: "Route",
                                 hintStyle: GoogleFonts.poppins(
                                   height: 1.4,
-                                  fontSize: 14,
+                                  fontSize: isWeb?18:14,
                                   color: Colors.black,
                                 ),
                                 border: InputBorder.none,
@@ -1010,6 +1011,7 @@ class SalesOverview extends StatelessWidget {
     final provider = Provider.of<RouteProvider>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
+    var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -1444,13 +1446,13 @@ class SalesOverview extends StatelessWidget {
                       child: Row(
                         children: [
                           SizedBox(
-                            width: 53,
+                            width: isWeb?73:53,
                             child: Column(
                               children: [
                                 Image.asset(
                                   color: blue2C3F,
                                   "assets/images/buildings.png",
-                                  scale: 3.9,
+                                  scale: isWeb?2.9:3.9,
                                 ),
                                 const SizedBox(
                                   height: 3,
@@ -1460,7 +1462,7 @@ class SalesOverview extends StatelessWidget {
                                   style: GoogleFonts.inter(
                                     color: grey5454,
                                     fontWeight: FontWeight.w500,
-                                    fontSize: 7.34,
+                                    fontSize: isWeb?10:7.34,
                                   ),
                                   maxLines: 1,
                                 ),
@@ -1472,7 +1474,7 @@ class SalesOverview extends StatelessWidget {
                           ),
                           SizedBox(
                             width: MediaQuery.of(context).size.width * .56,
-                            height: 33,
+                            height: isWeb?43:33,
                             child: SfCartesianChart(
                                 margin: EdgeInsets.zero,
                                 plotAreaBorderWidth: 0,
@@ -1501,7 +1503,7 @@ class SalesOverview extends StatelessWidget {
                                       textStyle: GoogleFonts.inter(
                                         color: whiteFFFF,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 10,
+                                        fontSize: isWeb?12:10,
                                       ),
                                     ),
                                   ),
@@ -1526,7 +1528,7 @@ class SalesOverview extends StatelessWidget {
                                       textStyle: GoogleFonts.inter(
                                         color: whiteFFFF,
                                         fontWeight: FontWeight.w600,
-                                        fontSize: 10,
+                                        fontSize:isWeb?12: 10,
                                       ),
                                     ),
                                   ),
@@ -1545,7 +1547,7 @@ class SalesOverview extends StatelessWidget {
                                 style: GoogleFonts.inter(
                                   color: black1111,
                                   fontWeight: FontWeight.w500,
-                                  fontSize: 12,
+                                  fontSize: isWeb?14:12,
                                 )),
                           )
                         ],
@@ -1617,14 +1619,14 @@ class SalesOverview extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       Image.asset(listItems[index],
-                                          scale: 3.9, color: blue2C3F),
+                                          scale: isWeb?2.9:3.9, color: blue2C3F),
                                       const SizedBox(height: 3),
                                       Text(
                                         productType[index],
                                         style: GoogleFonts.inter(
                                           color: grey5454,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: 7.34,
+                                          fontSize: isWeb?10:7.34,
                                         ),
                                         maxLines: 1,
                                       ),
@@ -1637,7 +1639,7 @@ class SalesOverview extends StatelessWidget {
                                 SizedBox(
                                   width:
                                       MediaQuery.of(context).size.width * 0.54,
-                                  height: 36,
+                                  height: isWeb?43:36,
                                   child: SfCartesianChart(
                                     margin: EdgeInsets.zero,
                                     plotAreaBorderWidth: 0,
@@ -1673,7 +1675,7 @@ class SalesOverview extends StatelessWidget {
                                           textStyle: GoogleFonts.inter(
                                             color: whiteFFFF,
                                             fontWeight: FontWeight.w600,
-                                            fontSize: 8,
+                                            fontSize: isWeb?12:8,
                                           ),
                                         ),
                                       ),
@@ -1700,7 +1702,7 @@ class SalesOverview extends StatelessWidget {
                                           textStyle: GoogleFonts.inter(
                                             color: whiteFFFF,
                                             fontWeight: FontWeight.w600,
-                                            fontSize: 8,
+                                            fontSize: isWeb?12:8,
                                           ),
                                         ),
                                       ),
@@ -1749,7 +1751,7 @@ class SalesOverview extends StatelessWidget {
                                     style: GoogleFonts.inter(
                                       color: black1111,
                                       fontWeight: FontWeight.w500,
-                                      fontSize: 12,
+                                      fontSize: isWeb?14:12,
                                     ),
                                   ),
                                 ),

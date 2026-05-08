@@ -108,6 +108,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return SafeArea(
       child: Scaffold(
         backgroundColor: whiteFFFF,
@@ -1310,7 +1311,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                       const SizedBox(width: 4),
                                       Text_Widget(
                                         text: gridtitle[index],
-                                        fontSize:
+                                        fontSize:isWeb?16:
                                         MediaQuery.of(context).size.width / 32,
                                         fontweight: FontWeight.w400,
                                         color: black1111,

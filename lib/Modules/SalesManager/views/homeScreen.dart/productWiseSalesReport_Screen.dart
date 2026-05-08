@@ -23,6 +23,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -61,7 +62,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                               flex: 1,
                               child: Container(
                                 width: width,
-                                height: 40,
+                                height: isWeb?50:40,
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
@@ -185,7 +186,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                             return Expanded(
                               flex: 1,
                               child: Container(
-                                height: 40,
+                                height:isWeb?50: 40,
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: Colors.white,
@@ -356,7 +357,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                               .salesReportFromDate.isNotEmpty
                                           ? smMainPro.salesReportFromDate
                                           : "From Date",
-                                      fontSize: font13),
+                                      fontSize: isWeb?font15:font13),
                                   const SizedBox(
                                     width: 7,
                                   ),
@@ -436,7 +437,7 @@ class ProductWiseSalesReportScreenForSalesManager extends StatelessWidget {
                                           smMainPro.salesReportToDate.isNotEmpty
                                               ? smMainPro.salesReportToDate
                                               : "To Date",
-                                      fontSize: font13),
+                                      fontSize: isWeb?font15:font13),
                                   const SizedBox(
                                     width: 7,
                                   ),
