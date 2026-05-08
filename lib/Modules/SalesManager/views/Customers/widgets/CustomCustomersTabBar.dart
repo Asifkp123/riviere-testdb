@@ -80,6 +80,9 @@ class CategoryTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -92,6 +95,7 @@ class CategoryTab extends StatelessWidget {
           title,
           textAlign: TextAlign.center,
           style: TextStyle(
+            fontSize: isWeb?16:14,
             color: isSelected ? Colors.white : Colors.black,
           ),
         ),
