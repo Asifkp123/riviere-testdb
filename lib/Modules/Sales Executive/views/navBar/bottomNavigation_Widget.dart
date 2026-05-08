@@ -29,6 +29,9 @@ class BottomNavigation extends StatelessWidget {
    BottomNavigation({super.key,required this.userId,required this.userName,required this.userPhone,required this.region,required this.regionId,});
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     final mainProvider = Provider.of<MainProvider>(context);
     SalesExecutiveHomeScreenProvider salesExHomePro = Provider.of<SalesExecutiveHomeScreenProvider>(context);
     final List<Widget> pages = [

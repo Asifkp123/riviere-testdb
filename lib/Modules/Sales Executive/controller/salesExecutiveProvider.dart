@@ -2645,14 +2645,6 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
   bool checkWaterPriceChange() {
     double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
-
-    // print('   Text Field Value: "${enquiryCustomerWaterPriceCt.text}"');
-    // print('   Parsed newPrice: $newPrice');
-    // print('   waterPrice variable: $waterPrice');
-    // print('   regionWaterPrice variable: $regionWaterPrice');
-    // print('   Are they equal? ${newPrice == regionWaterPrice }');
-    // print('==========================================');
-
     if (newPrice == null) return false;
 
     bool hasChanged = false;
@@ -3113,6 +3105,25 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
+      bool changed = checkWaterPriceChange();
+      if (changed) {
+        print("Water price has been changed — update in data");
+        double discountPrice =
+            double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
+          ...enquiryMap,
+          "DISCOUNT_PRICE": discountPrice,
+          "APPROVAL_STATUS": 'PENDING',
+          "UPDATED_CUSTOMER_PRICE": discountPrice,
+          "PREVIOUS_CUSTOMER_PRICE":
+              double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+          "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
+          "ENQUIRY_DETAILS": enquiryMap,
+          "ENQUIRY_ID": enquiryId,
+        }, SetOptions(merge: true));
+        print("Water price has been changed — update in data");
+      }
+
       if (addedType == "Continue") {
         print("entered to from continue .. ");
         recentlyAdded = "YES";
@@ -3252,22 +3263,6 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         print('customerId is snackbar  $customerId');
         // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
-      } else {
-        bool changed = checkWaterPriceChange();
-        if (changed) {
-          print("Water price has been changed — update in data");
-          double discountPrice =
-              double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
-          await db
-              .collection("WATER_PRICE_DISCOUNT_APPROVALS")
-              .doc(enquiryId)
-              .set({
-            ...enquiryMap,
-            "DISCOUNT_PRICE": discountPrice,
-            "APPROVAL_STATUS": 'PENDING'
-          }, SetOptions(merge: true));
-          print("Water price has been changed — update in data");
-        }
       }
 
       if (enquiryCustomerFloorCt.text.isNotEmpty) {
@@ -3742,6 +3737,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     return keywords;
   }
 
+
   addEnquiryForExistingCustomer(
       BuildContext context,
       String route,
@@ -3918,8 +3914,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         addMap["ROUTE_NUMBER"] = route;
         addMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
         addMap["FLOOR_ID"] = floorId;
-        addMap["ROOM_NUMBER"] =
-            enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
+        addMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("FLOOR_NUMBERS").doc(floorId).set(addMap);
       }
     }
@@ -3954,9 +3949,29 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
     }
 
+    bool changed = checkWaterPriceChange();
+    if (changed) {
+      double discountPrice =
+          double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+
+      await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
+        ...customerMap,
+        "DISCOUNT_PRICE": discountPrice,
+        "APPROVAL_STATUS": 'PENDING',
+        "UPDATED_CUSTOMER_PRICE": discountPrice,
+        "PREVIOUS_CUSTOMER_PRICE":
+            double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+        "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
+        "ENQUIRY_DETAILS": customerMap,
+        "ENQUIRY_ID": enquiryId,
+      }, SetOptions(merge: true));
+
+    }
+
     if (isFromTask == true) {
       addOtherCallCompletedStatus(docId);
     }
+
     if (addedType == "Save") {
       String content = (fromWhere == "NEW") ? "added" : "edited";
       ScaffoldMessenger.of(context).showSnackBar(
@@ -22153,6 +22168,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         (data['CURRENT_PRICE']?.toString() ?? '');
     enquiryCustomerCurrentWeeklyConsumptionCt.text =
         (data['WEEKLY_CONSUMPTION']?.toString() ?? '');
+    enquiryCustomerWaterPriceCt.text =
+        (data['CUSTOMER_PRICE']?.toString() ?? '');
 
     // === Existing Customer Specific Fields (if applicable) ===
     if (isExistingCustomer) {
