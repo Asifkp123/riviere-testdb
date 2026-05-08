@@ -281,6 +281,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   fontSize: font12),
                               sizedBoxHT5,
                               Text_Widget(
+
                                   text:
                                       "${customerData.customerPrice.toStringAsFixed(2)} AED",
                                   fontSize: font14),
@@ -330,6 +331,11 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT10,
+                      // Text_Widget(
+                      //     text: customerData.appro,
+                      //     color: grey9B9B,
+                      //     fontSize: font12),
+                      // sizedBoxHT10,
                       Text_Widget(
                           text: "DSR Bottles",
                           color: grey9B9B,

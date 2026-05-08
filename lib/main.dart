@@ -619,6 +619,7 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
     return const ClampingScrollPhysics();
   }
 
+
   @override
   Widget buildViewportChrome(
       BuildContext context, Widget child, AxisDirection axisDirection) {
@@ -630,6 +631,8 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
     return const ClampingScrollPhysics();
+
+
 
   }
 

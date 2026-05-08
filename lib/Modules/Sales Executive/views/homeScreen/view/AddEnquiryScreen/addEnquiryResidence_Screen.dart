@@ -1410,12 +1410,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                           ),
                                           child: TextFormField2_Widget(
                                             keyboardType: TextInputType.phone,
-                                            inputFormatters: [
-                                              LengthLimitingTextInputFormatter(
-                                                  5),
-                                            ],
-                                            controller:
-                                                item.productFacilityQuantity,
+                                            inputFormatters: [LengthLimitingTextInputFormatter(5)],
+                                            controller: item.productFacilityQuantity,
                                             showMandatoryIcon: false,
                                             title: "Facility",
                                             validator: (value) {
@@ -1433,9 +1429,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                               );
                             });
                       }),
-                      const SizedBox(
-                        height: 15,
-                      ),
+                      const SizedBox(height: 15,),
                     ],
                   );
           }),
@@ -1449,9 +1443,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                         ? const SizedBox(
                             height: 28,
                             width: 28,
-                            child: CircularProgressIndicator(
-                              color: blue0DED,
-                            ))
+                            child: CircularProgressIndicator(color: blue0DED,))
                         : Column(
                           children: [
                             const PetBottleEnquiry_Widget(),
@@ -1492,8 +1484,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                         actions: [
                                           TextButton(
                                             onPressed: () {
-                                              Navigator.pop(
-                                                  context); // Use Navigator.pop instead of back(context)
+                                              Navigator.pop(context); // Use Navigator.pop instead of back(context)
                                             },
                                             child: Text_Widget(
                                               text: 'Cancel',
@@ -1549,8 +1540,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                   // Invalid form — show snackbar
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
-                                      content: Text(
-                                          'Please fill all required fields'),
+                                      content: Text('Please fill all required fields'),
                                       behavior: SnackBarBehavior.floating,
                                       backgroundColor: Colors.red,
                                     ),
@@ -1561,10 +1551,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                            )
                           ],
                           );
-
                   })
-                : Consumer3<SalesExecutiveProvider, MainProvider,
-                        SalesManProvider>(
+                : Consumer3<SalesExecutiveProvider, MainProvider, SalesManProvider>(
                     builder: (context523, value3, mainPro, salesmanPro, child) {
                     // value3.isEnquiryLoading=false;
                     return value3.isEnquiryLoading
@@ -1587,8 +1575,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                               // if(value3.selectedDeliveryDays.isEmpty) {
                                             if (!value3.isOneTimeCustomer && value3.selectedDeliveryDays.isEmpty) {
                                    showSnackbar(context, "Please select delivery days");
-                                              return;
-                                            }
+                                   return;}
                                             if (value3.isPetBottleCustomer) {
                                               var selectedProducts = value3.petBottleList
                                                   .where((product) => product.isSelected)
@@ -1738,7 +1725,6 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                                       isFromTask,
                                                     );
                                                   }
-
                                                 }
                                               } else {
                                                 showSnackbar(context,
