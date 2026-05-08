@@ -482,17 +482,17 @@ class CashierSettlementReport extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    // SizedBox(
-                                    //   width: width / 5.5,
-                                    //   child: Text(
-                                    //     "Credit Party",
-                                    //     style: GoogleFonts.poppins(
-                                    //       color: black1111,
-                                    //       fontWeight: FontWeight.w500,
-                                    //       fontSize: 12,
-                                    //     ),
-                                    //   ),
-                                    // ),
+                                    SizedBox(
+                                      width: width / 5.5,
+                                      child: Text(
+                                        "Excess Amount",
+                                        style: GoogleFonts.poppins(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -566,6 +566,7 @@ class CashierSettlementReport extends StatelessWidget {
                                               9: FixedColumnWidth(width / 6),
                                               10: FixedColumnWidth(width / 6),
                                               11: FixedColumnWidth(width / 6),
+                                              12: FixedColumnWidth(width / 6),
                                               // 12: FixedColumnWidth(width / 5.5),
                                             },
                                             children: List.generate(
@@ -1006,23 +1007,23 @@ class CashierSettlementReport extends StatelessWidget {
                                                       ),
                                                     ),
                                                   ),
-                                                  // TableCell(
-                                                  //   child: Container(
-                                                  //     alignment: Alignment.centerLeft,
-                                                  //     height: height / 15,
-                                                  //     child: Padding(
-                                                  //       padding: const EdgeInsets.only(left: 20),
-                                                  //       child: Text(
-                                                  //         settlement.cashier,
-                                                  //         style: GoogleFonts.poppins(
-                                                  //           color: black1111,
-                                                  //           fontWeight: FontWeight.w500,
-                                                  //           fontSize: 12,
-                                                  //         ),
-                                                  //       ),
-                                                  //     ),
-                                                  //   ),
-                                                  // ),
+                                                  TableCell(
+                                                    child: Container(
+                                                      alignment: Alignment.centerLeft,
+                                                      height: height / 15,
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.only(left: 20),
+                                                        child: Text(
+                                                          settlement.excessAmount.toStringAsFixed(2),
+                                                          style: GoogleFonts.poppins(
+                                                            color: black1111,
+                                                            fontWeight: FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ],
                                               );
                                             }),
@@ -1274,66 +1275,6 @@ class CashierSettlementReport extends StatelessWidget {
     );
   }
 }
-
-// class DatePickersettlement extends StatelessWidget {
-//   const DatePickersettlement();
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-//       decoration: BoxDecoration(
-//         color: Colors.white,
-//         borderRadius: BorderRadius.circular(30),
-//         border: Border.all(color: Colors.grey),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.1),
-//             offset: const Offset(0, 4),
-//             blurRadius: 8,
-//             spreadRadius: -2,
-//           ),
-//         ],
-//       ),
-//       child: Consumer<CashierProvider>(
-//         builder: (context, dateProvider, _) => Row(
-//           mainAxisSize: MainAxisSize.min,
-//           children: [
-//             GestureDetector(
-//               onTap: () => _showDatePicker(context, dateProvider),
-//               child: Text(
-//                 dateProvider.selectedsettlementdate.isEmpty
-//                     ? 'Today'
-//                     : dateProvider.selectedsettlementdate,
-//                 style: const TextStyle(fontSize: 14),
-//               ),
-//             ),
-//             const SizedBox(width: 25),
-//             const Icon(Icons.calendar_month),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Future<void> _showDatePicker(
-//       BuildContext context, CashierProvider dateProvider) async {
-//     final DateTime? pickedDate = await showDatePicker(
-//       context: context,
-//       initialDate: DateTime.now(),
-//       firstDate: DateTime(2000),
-//       lastDate: DateTime(2101),
-//     );
-//
-//     if (pickedDate != null) {
-//       final formattedDate =
-//           "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-//       dateProvider.selectSettlementDate(formattedDate);
-//       Provider.of<CashierSettlementProvider>(context, listen: false)
-//           .setDateFilter(formattedDate);
-//     }
-//   }
-// }
 
 class DatePickersettlement extends StatelessWidget {
   const DatePickersettlement();

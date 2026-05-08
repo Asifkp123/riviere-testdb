@@ -5561,21 +5561,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                       print(
                                           '${salesManProvider.itemSelectedOrNot()} KMRFKRMFRKF ${salesManProvider.selectedSaleAgreements.isEmpty} $focCount');
-                                      if ((salesManProvider
-                                                  .itemSelectedOrNot() &&
-                                              salesManProvider
-                                                  .selectedSaleAgreements
-                                                  .isEmpty &&
-                                              focCount <= 0 &&
-                                              ((widget.customerData
-                                                          .extraRequestedMFOCCount ??
-                                                      0) ==
-                                                  0)) &&
-                                          (mFoc <= 0)) {
-                                        print(widget
-                                            .customerData.approvedFocBottles);
-                                        print(
-                                            "widget.customerData.focBottlesCount");
+                                      if (!salesManProvider.itemSelectedOrNot()) {
                                         showSnackbar(context,
                                             "Please select a product or agreement");
                                         return;
