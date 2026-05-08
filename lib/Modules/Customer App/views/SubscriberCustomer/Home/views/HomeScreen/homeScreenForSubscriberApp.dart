@@ -798,6 +798,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
   }
 
   Widget _buildGuestHome(BuildContext context, double width, double height) {
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Consumer<CustomerProvider>(builder: (context, custPro, _) {
       return SingleChildScrollView(
           child: Column(children: [
@@ -1018,7 +1020,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
             : custPro.couponsDataList.isEmpty
                 ? const Center(child: Text("No Coupons Available"))
                 : SizedBox(
-                    height: 210,
+                    height: isWeb?340:210,
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       padding: EdgeInsets.symmetric(horizontal: width / 38.45),
@@ -1054,7 +1056,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       },
                     ),
                   ),
-        const SizedBox(height: 30),
+         SizedBox(height:isWeb?80: 30),
         Padding(
           padding: EdgeInsets.symmetric(horizontal: width / 38.45),
           child: CustomerSupportContainerSubApp(),
@@ -1184,6 +1186,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
 
   Widget _buildCouponCard(dynamic item, double width, BuildContext context,
       CustomerProvider custPro) {
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return InkWell(
       onTap: () {
         if (custPro.similarCouponLoader) {
@@ -1218,12 +1222,12 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              height: 120,
+              height:isWeb?245: 120,
               decoration: BoxDecoration(
                 borderRadius:
                     const BorderRadius.vertical(top: Radius.circular(15)),
                 image: DecorationImage(
-                    image: NetworkImage(item.couponImage), fit: BoxFit.fill),
+                    image: NetworkImage(item.couponImage), fit: BoxFit.fitWidth),
                 // color: Color(0xff2C3F9D),
               ),
               // child: Stack(
@@ -1574,6 +1578,7 @@ class ServiceInfoCard extends StatelessWidget {
           colors: [
             Colors.white,
             Color(0xFFFFF9E9),
+            Color(0xFFFFF9E9),
           ],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -1613,7 +1618,7 @@ class ServiceInfoCard extends StatelessWidget {
                       _buildInfoTile(
                         icon: "assets/CustomerApp/img.png",
                         label: 'Next Service Date',
-                        value: customerPro.customer.nextServiceDate,
+                        value: customerPro.nextDateString,
                       ),
                     ],
                   ),
@@ -1642,9 +1647,14 @@ class ServiceInfoCard extends StatelessWidget {
                                     color: Color(0xff111111),
                                   ),
                                   children: [
-                                     TextSpan(text: CustWebMainPro.salesmanName),
+                                     TextSpan(text:"${CustWebMainPro.salesmanName} \t"),
                                     TextSpan(
                                       text: CustWebMainPro.salesmanPhone,
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                        color: Colors.black54,
+                                      ),
                                     ),
                                   ],
                                 ),
