@@ -6780,6 +6780,9 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   bool itemSelectedOrNot() {
+    final int focCount = int.tryParse(focSelectedCountCT.text) ?? 0;
+    final int mFocCount = int.tryParse(mFocSelectedCountCT.text) ?? 0;
+
     final bool hasPetBottle = petBottlesWithTissueList
         .any((e) => e.isSelected && (e.salesCount > 0 || e.focCount > 0));
     final bool hasCoupon = couponsDataList.any((e) => e.isSelected);
@@ -6789,10 +6792,13 @@ class SalesManProvider extends ChangeNotifier {
         extraFiveGallonFacilityQty > 0 || extraFiveGallonDepositQty > 0;
 
     return dsrSaleCount > 0 ||
+        focCount > 0 ||
+        mFocCount > 0 ||
         hasPetBottle ||
         hasCoupon ||
         hasExtraAgreement ||
-        hasFiveGallon;
+        hasFiveGallon ||
+        selectedSaleAgreements.isNotEmpty;
   }
 
   // bool itemSelectedOrNot() {
