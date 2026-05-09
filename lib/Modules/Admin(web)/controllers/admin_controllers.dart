@@ -28625,13 +28625,34 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  List<int> selectedDsrListIndex = [];
-  void addDsrSelectedIndex(int index) {
-    if (selectedDsrListIndex.contains(index)) {
-      selectedDsrListIndex.remove(index);
+  List<Map<String, dynamic>> selectedDsrListIndex = [];
+  void addDsrSelectedIndex(String docId, String customerId) {
+    final exists = selectedDsrListIndex.any(
+          (e) => e['docId'] == docId && e['customerId'] == customerId,
+    );
+
+    if (exists)  {
+      selectedDsrListIndex.removeWhere(
+            (e) => e['docId'] == docId && e['customerId'] == customerId,);
     } else {
-      selectedDsrListIndex.add(index);
+      selectedDsrListIndex.add({
+        'docId': docId,
+        'customerId': customerId,
+      });
     }
+
+    notifyListeners();
+  }
+  Set<String> _uniqueKeys = {};
+
+  Future<void> selectAllIndex() async {
+    selectedDsrListIndex.clear();
+    _uniqueKeys.clear();
+
+    final int totalPages =
+    (dsrClearanceDocCount / dsrClearancePageSize).ceil();
+
+    isLoadingDsrClearance = true;
     notifyListeners();
   }
 
@@ -28641,26 +28662,78 @@ class AdminProvider with ChangeNotifier {
       (index) => index,
     );
 
+    await _fetchAllPages(totalPages: totalPages);
+
+    isLoadingDsrClearance = false;
     notifyListeners();
   }
+  Future<void> _fetchAllPages({
+    required int totalPages,
+  }) async {
+    for (int page = 0; page < totalPages; page++) {
+      await fetchDsrClearanceAtPage(
+        page,
+        queryText: dsrClearanceSearchQuery.text,
+        regionQuery: selectedRegionForDSR == "All"
+            ? null
+            : selectedRegionForDSR,
+        statusQuery: selectedDsrStatus,
+        fromDate: fromDate,
+        toDate: toDate,
+        // important
+      );
 
+      _addItemsToSelection(
+        filterDsrClearanceRequestsListAdmin,
+        _uniqueKeys, // will define below
+      );
+    }
+    fetchDsrClearanceAtPage(
+      0,
+      queryText: dsrClearanceSearchQuery.text,
+      regionQuery: selectedRegionForDSR == "All"
+          ? null
+          : selectedRegionForDSR,
+      statusQuery: selectedDsrStatus,
+      fromDate: fromDate,
+      toDate: toDate,
+      // important
+    );
+  }
+  void _addItemsToSelection(
+      List<dynamic> items,
+      Set<String> uniqueKeys,
+      ) {
+    for (var item in items) {
+      final key = _getKey(item.docId, item.customerId);
+
+      if (uniqueKeys.add(key)) {
+        selectedDsrListIndex.add({
+          'docId': item.docId,
+          'customerId': item.customerId,
+        });
+      }
+    }
+  }
+  String _getKey(String docId, String customerId) {
+    return "${docId}_$customerId";
+  }
   void removeAllIndex() {
     selectedDsrListIndex.clear();
     notifyListeners();
   }
 
-  void clearAllClearence(BuildContext context) {
-    for (var index in selectedDsrListIndex) {
-      if (index >= 0 && index < dsrClearanceRequestsListAdmin.length) {
-        var order = dsrClearanceRequestsListAdmin[index];
-
-        sendDsrClearanceRequestFromAdmin(
-          context,
-          order.docId,
-          order.customerId,
-        );
-      }
+  Future<void> clearAllClearence(BuildContext context) async {
+    for (var item in selectedDsrListIndex) {
+      await sendDsrClearanceRequestFromAdmin(
+        context,
+        item['docId'],
+        item['customerId'],
+      );
     }
+    isEnableSelection=false;
+    selectedDsrListIndex.clear(); // optional
+    notifyListeners();
   }
 
   Future<void> fetchStaffForPhoneOrderFilter({String? regionId}) async {
@@ -28672,7 +28745,7 @@ class AdminProvider with ChangeNotifier {
     ];
 
     log("🔄 fetchStaffForPhoneOrderFilter called with regionId: $regionId");
-    
+
     isStaffLoading = true;
     notifyListeners();
 

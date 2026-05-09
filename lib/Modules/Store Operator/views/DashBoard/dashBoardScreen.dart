@@ -317,8 +317,7 @@ class dashBoardScreen extends StatelessWidget {
                                     onTap: () {
                                       salesManagerPro.clearDamageFilters();
                                       callNext(DamageReportScreenForStoreOperator(), context);
-
-                                    },
+                                      },
                                     child: Container(
                                       width: width / 2.25,
                                       padding: const EdgeInsets.symmetric(

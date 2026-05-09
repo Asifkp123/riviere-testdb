@@ -28,6 +28,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     MainProvider mainPro = MainProvider();
     return Scaffold(
         backgroundColor: whiteF7F7,
@@ -204,7 +205,7 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                     builder: (context32, salesManagerPro,mainPro, child) {
                       return Container(
                         width: width,
-                        height: 40,
+                        height: isWeb?50:40,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 15, vertical: 8),
                         decoration: BoxDecoration(
@@ -223,14 +224,14 @@ class MissingExcessAdjustmentScreen extends StatelessWidget {
                               controller: controller,
                               focusNode: focusNode,
                               style: GoogleFonts.poppins(
-                                fontSize: 14,
+                                fontSize: isWeb?16:14,
                                 color: Colors.black,
                               ),
                               decoration: InputDecoration(
                                 hintText: "Route / Staff",
                                 hintStyle: GoogleFonts.poppins(
                                   height: 1.4,
-                                  fontSize: 14,
+                                  fontSize: isWeb?16:14,
                                   color: Colors.black,
                                 ),
                                 border: InputBorder.none,

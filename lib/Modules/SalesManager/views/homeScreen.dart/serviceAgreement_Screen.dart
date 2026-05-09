@@ -75,6 +75,7 @@ class ServiceAgreementScreen extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     final categoryProvider = Provider.of<MainProvider>(context);
 
     return Scaffold(

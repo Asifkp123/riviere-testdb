@@ -188,7 +188,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
+    double width = MediaQuery.of(context).size.width;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
@@ -204,6 +204,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
               builder: (context33,salesmanPro,salesHomePro,child) {
                 return BasicButton_Widget_PhoneOrder(
+                  height: width * 0.064,
                   text: "Pending",
                   fontSize: font14,
                   fontweight: FontWeight.w400,
@@ -223,6 +224,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
                 builder: (context33,salesmanPro,salesHomePro,child) {
                 return BasicButton_Widget_PhoneOrder(
+                  height: width * 0.064,
                   text: "Completed",
                   text1:salesmanPro.saleManPhoneOrdersList.length.toString(),
                   onPressed: () {
@@ -241,6 +243,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
                 builder: (context33,salesmanPro,salesHomePro,child) {
                   return BasicButton_Widget_PhoneOrder(
+                    height: width * 0.064,
                     text: "Rescheduled",
                     text1:salesmanPro.saleManPhoneOrdersList.length.toString(),
                     onPressed: () {
@@ -258,6 +261,7 @@ class CustomTabBarPhoneOrder extends StatelessWidget {
             Consumer2<SalesManProvider,SalesmenHomescreenProvider>(
                 builder: (context33,salesmanPro,salesHomePro,child) {
                 return BasicButton_Widget_PhoneOrder(
+                  height: width * 0.064,
                   text: "Cancelled",
                   text1:salesmanPro.saleManPhoneOrdersList.length.toString(),
                   onPressed: () {

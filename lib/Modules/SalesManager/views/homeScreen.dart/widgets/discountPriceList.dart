@@ -20,6 +20,8 @@ class DiscountPriceWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Column(
       children: [
         Consumer<SalesManagerHomeScreenProvider>(
@@ -107,7 +109,7 @@ class DiscountPriceWidget extends StatelessWidget {
                                     Text_Widget(text:
                                     smHPro.dpFromDate.isNotEmpty?
                                     smHPro.dpFromDate:
-                                    "From Date", fontSize: font13),
+                                    "From Date", fontSize: isWeb?font15:font13),
                                     const SizedBox(width: 7,),
                                     const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                                   ],
@@ -162,7 +164,7 @@ class DiscountPriceWidget extends StatelessWidget {
                                     Text_Widget(text:
                                     smHPro.dpToDate.isNotEmpty?
                                     smHPro.dpToDate:
-                                    "To Date", fontSize: font13),
+                                    "To Date", fontSize: isWeb?font15:font13),
                                     const SizedBox(width: 7,),
                                     const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                                   ],
@@ -609,6 +611,22 @@ class DetailCard extends StatelessWidget {
             ),
           ),
 
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+               Text_Widget(
+                  text: 'Added By',
+                  fontSize: font12,
+                  fontweight: wt500,
+                  color: grey5454),
+              Text_Widget(
+                  text: customerType.addedBy.isNotEmpty
+                      ? customerType.addedBy
+                      : 'N/A',
+                  fontSize: font13,
+                  fontweight: wt600),
+            ],
+          ),
           sizedBoxHT10,
           Consumer<SalesManagerHomeScreenProvider>(
             builder: (context, smHPro, child) {

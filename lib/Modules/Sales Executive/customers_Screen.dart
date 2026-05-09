@@ -28,6 +28,7 @@ class CustomersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
@@ -38,7 +39,7 @@ class CustomersScreen extends StatelessWidget {
               return Padding(
                 padding: const EdgeInsets.only(top: 16),
                 child: Container(
-                  height: height / 16.86,
+                  height:isWeb?70: height / 16.86,
                   width: width / 1.06,
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
@@ -57,7 +58,7 @@ class CustomersScreen extends StatelessWidget {
                           },
                           image: 'assets/icons/customers_Icon.png',
                           scale: 3.3,
-                          fontSize: 12,
+                          fontSize: isWeb?14:12,
                           label: 'All Customers',
                           iconColor:
                               value.currentCustomersScreenTabItem == 'Customers'
@@ -73,7 +74,7 @@ class CustomersScreen extends StatelessWidget {
                                   ? whiteFFFF
                                   : blue3F9D,
                           width: width / 3.3,
-                          height: height / 28.1,
+                          height: isWeb?50:height / 28.1,
                         ),
                         sizedBoxWT10,
                         IconTextButton_Widget(
@@ -88,7 +89,7 @@ class CustomersScreen extends StatelessWidget {
                           },
                           image: 'assets/refferal.png',
                           scale: 3.3,
-                          fontSize: 12,
+                          fontSize: isWeb?14:12,
                           iconColor: value.currentCustomersScreenTabItem ==
                                   'My Referrals'
                               ? whiteFFFF
@@ -106,7 +107,7 @@ class CustomersScreen extends StatelessWidget {
                               ? whiteFFFF
                               : blue3F9D,
                           width: width / 2.3,
-                          height: height / 28.1,
+                          height: isWeb?50:height / 28.1,
                         ),
                         sizedBoxWT10,
                         IconTextButton_Widget(
@@ -122,7 +123,7 @@ class CustomersScreen extends StatelessWidget {
                             salesExPro.clearCalenderVariables();
                           },
                           image: 'assets/icons/inactive.png',
-                          fontSize: 12,
+                          fontSize: isWeb?14:12,
                           iconColor:
                               value.currentCustomersScreenTabItem == 'Inactive'
                                   ? whiteFFFF
@@ -139,7 +140,7 @@ class CustomersScreen extends StatelessWidget {
                                   ? whiteFFFF
                                   : blue3F9D,
                           width: width / 2.5,
-                          height: height / 28.1,
+                          height: isWeb?50:height / 28.1,
                         ),
                       ],
                     ),

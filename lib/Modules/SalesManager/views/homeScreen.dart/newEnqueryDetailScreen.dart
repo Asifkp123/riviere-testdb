@@ -32,7 +32,7 @@ class Newenquerydetailscreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -70,6 +70,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                             child: Text(
                               'Enquiries',
                               style: TextStyle(
+                                fontSize: isWeb?font16:font13,
                                 color: salesManagerPro.selectedEnquiriesType ==
                                         'Enq'
                                     ? whiteFFFF
@@ -101,6 +102,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                             child: Text(
                               'Sale',
                               style: TextStyle(
+                                fontSize: isWeb?font16:font13,
                                 color: salesManagerPro.selectedEnquiriesType ==
                                         'Sale'
                                     ? whiteFFFF
@@ -133,6 +135,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                             child: Text(
                               'Follow up',
                               style: TextStyle(
+                                fontSize: isWeb?font16:font13,
                                 color: salesManagerPro.selectedEnquiriesType ==
                                         'followUp'
                                     ? whiteFFFF
@@ -166,7 +169,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                           flex: 1,
                           child: Container(
                             width: width,
-                            height: 40,
+                            height: isWeb?50:40,
                             padding: EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: Colors.white,
@@ -273,7 +276,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                         return Expanded(
                           flex: 1,
                           child: Container(
-                            height: 40,
+                            height:isWeb?50: 40,
                             padding: EdgeInsets.all(8),
                             decoration: BoxDecoration(
                               color: Colors.white,
@@ -439,7 +442,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                                       salesManagerPro.enquiryFromDate.isNotEmpty
                                           ? salesManagerPro.enquiryFromDate
                                           : "From Date",
-                                  fontSize: font13,
+                                  fontSize: isWeb?font15:font13,
                                 ),
                                 const SizedBox(width: 7),
                                 const Icon(Icons.calendar_month_outlined,
@@ -513,7 +516,7 @@ class Newenquerydetailscreen extends StatelessWidget {
                                   text: salesManagerPro.enquiryToDate.isNotEmpty
                                       ? salesManagerPro.enquiryToDate
                                       : "To Date",
-                                  fontSize: font13,
+                                  fontSize:isWeb?font15: font13,
                                 ),
                                 const SizedBox(width: 7),
                                 const Icon(Icons.calendar_month_outlined,

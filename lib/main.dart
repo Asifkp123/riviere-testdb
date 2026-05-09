@@ -561,6 +561,7 @@ class _MyAppState extends State<MyApp> {
 
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
+
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
@@ -602,7 +603,7 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            // home:SplashScreenForCustomerApp(),
+            home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
@@ -618,6 +619,7 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
     return const ClampingScrollPhysics();
   }
 
+
   @override
   Widget buildViewportChrome(
       BuildContext context, Widget child, AxisDirection axisDirection) {
@@ -629,6 +631,9 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
     return const ClampingScrollPhysics();
+
+
+
   }
 
   @override

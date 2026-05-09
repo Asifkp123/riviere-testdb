@@ -358,7 +358,6 @@ class ServiceRequestSalesMan {
     // }
 
     final String? firebaseImageUrl = (data['image'] ?? data['SERVICE_PHOTO'])?.toString();
-
     final Map<String, dynamic>? productRaw =
         data['PRODUCTS'] as Map<String, dynamic>?;
 

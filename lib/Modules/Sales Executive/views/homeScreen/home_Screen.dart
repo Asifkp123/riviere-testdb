@@ -40,6 +40,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
     print("kjrbfvhebrgthrbg ");
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+  final isWeb=width>600;
     SalesExecutiveProvider salesExecutiveProvider =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     return Scaffold(
@@ -48,7 +49,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              height: 50,
+              height: isWeb?70:50,
               width: width / 1.03,
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 13),
@@ -65,13 +66,13 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     value.currentTabHome == 'Enquiries'
                         ? FittedBox(
                             child: CustomButton(
-                              height: 35,
+                              height: isWeb?45:35,
                               text: 'Enquiries',
                               text1: saleExProvider.filterEnquiriesList
                                   .where((e) => e.orderStatus != "CANCEL")
                                   .length
                                   .toString(),
-                              fontSize: 11,
+                              fontSize: isWeb?13:11,
                               radius: 12,
                               backgroundColor: blue3F9D,
                               textColor: whiteFFFF,
@@ -102,8 +103,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           )
                         : Expanded(
                             child: CustomButton(
-                              height: 35,
-                              fontSize: 11,
+                              height: isWeb?45:35,
+                              fontSize: isWeb?13:11,
                               text: 'Enquiries',
                               text1: saleExProvider.filterEnquiriesList
                                   .where((e) => e.orderStatus != "CANCEL")
@@ -142,8 +143,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         ? FittedBox(
                             child: CustomButton(
                               text: 'Sales',
-                              fontSize: 11,
-                              height: 35,
+                              fontSize: isWeb?13:11,
+                              height: isWeb?45:35,
                               text1: saleExProvider.filterEnquiriesList
                                   .where((e) => e.orderStatus != "CANCEL")
                                   .length
@@ -179,8 +180,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                         : Expanded(
                             child: CustomButton(
                               text: 'Sales',
-                              fontSize: 11,
-                              height: 35,
+                              fontSize: isWeb?13:11,
+                              height: isWeb?45:35,
                               text1: saleExProvider.filterEnquiriesList
                                   .where((e) => e.orderStatus != "CANCEL")
                                   .length
@@ -227,9 +228,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                               (e) => e.orderStatus != "CANCEL")
                                           .length)
                                   .toString(),
-                              fontSize: 11,
+                              fontSize: isWeb?13:11,
                               radius: 12,
-                              height: 35,
+                              height: isWeb?45:35,
                               backgroundColor: blue3F9D,
                               textColor: whiteFFFF,
                               onPressed: () {
@@ -273,8 +274,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                                           .length)
                                   .toString(),
                               radius: 12,
-                              fontSize: 11,
-                              height: 35,
+                              fontSize: isWeb?13:11,
+                              height: isWeb?45:35,
                               backgroundColor: greyF3F3,
                               textColor: black0000,
                               onPressed: () {
@@ -310,13 +311,13 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     value.currentTabHome == 'Cancelled'
                         ? FittedBox(
                             child: CustomButton(
-                              height: 35,
+                              height: isWeb?45:35,
                               text: 'Cancelled',
                               text1: saleExProvider.filterEnquiriesList
                                   .where((e) => e.orderStatus == "CANCEL")
                                   .length
                                   .toString(),
-                              fontSize: 11,
+                              fontSize: isWeb?13:11,
                               radius: 12,
                               backgroundColor: blue3F9D,
                               textColor: whiteFFFF,
@@ -347,8 +348,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           )
                         : Expanded(
                             child: CustomButton(
-                              height: 35,
-                              fontSize: 11,
+                              height: isWeb?45:35,
+                              fontSize: isWeb?13:11,
                               text: 'Cancelled',
                               text1: saleExProvider.filterEnquiriesList
                                   .where((e) => e.orderStatus == "CANCEL")

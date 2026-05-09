@@ -30,7 +30,8 @@ class CustomerScreenTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 45,
+      padding: EdgeInsets.symmetric(vertical: 10),
+      // height: 45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
@@ -45,17 +46,17 @@ class CustomerScreenTabBar extends StatelessWidget {
 
             // 👇 Hide "Customers" tab if fromWhere == 'BRANCH_MANAGER'
             // if (fromWhere != 'BRANCH_MANAGER') ...[
-              _buildTab("Customers", CustomerCount),
+              _buildTab("Customers", CustomerCount,context),
               sizedBoxWT10,
             // ],
 
-            _buildTab("Enquiries", EnqiriesCount),
+            _buildTab("Enquiries", EnqiriesCount,context),
             sizedBoxWT10,
-            _buildTab("Sales", SalesCount),
+            _buildTab("Sales", SalesCount,context),
             sizedBoxWT10,
-            _buildTab("Follow-Up", Follow_UpCount),
+            _buildTab("Follow-Up", Follow_UpCount,context),
             sizedBoxWT10,
-            _buildTab("Cancelled", CancelledCount),
+            _buildTab("Cancelled", CancelledCount,context),
             sizedBoxWT10,
           ],
         ),
@@ -63,13 +64,14 @@ class CustomerScreenTabBar extends StatelessWidget {
     );
   }
 
-  Widget _buildTab(String category, int count) {
+  Widget _buildTab(String category, int count,BuildContext context) {
+    double width = MediaQuery.of(context).size.width;
     bool isSelected = selectedCategory == category;
     return InkWell(
       onTap: () => onCategorySelected(category),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 15),
-        height: 27,
+        height: width > 600 ? 40 : 27,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(7),
           color: isSelected ? blue3F9D : greyF3F3,

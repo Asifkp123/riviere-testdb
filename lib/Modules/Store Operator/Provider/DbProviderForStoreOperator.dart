@@ -1216,7 +1216,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_NAME": currentStaffDetails?.staffName,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          "ADDED_DATE": DateTime.now(),
+          "ADDED_DATE": FieldValue.serverTimestamp(),
           "TRANSFER_TO": staffType,
           "TRANSFER_STATUS": "Pending",
           "DAILY_CLOSING_STATUS": "Pending",
@@ -5312,6 +5312,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   int cancelFocBottle = 0;
   int newCustomerCount = 0;
   int customerDamage = 0;
+  int newPetBottleCustomerCount = 0;
 
   bool isLoadingDailyClosingRoute = false;
   List<ProductSummary> dailyProductSummaryList = [];
@@ -5339,6 +5340,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     int? customerCount = 0;
+    int? petBottleCustomerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
     cancelFocBottle = 0;
@@ -5394,6 +5396,20 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .get();
 
     customerCount = customerSnapshot.count;
+
+    final petBottleCustomerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: operatorRegionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
+    petBottleCustomerCount = petBottleCustomerSnapshot.count;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -5532,6 +5548,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     lostAgreementCount = lostAgreement;
     totalEmptybottleCount = emptybottle;
     newCustomerCount = customerCount!;
+    newPetBottleCustomerCount = petBottleCustomerCount!;
 
     isLoadingDailyClosingRoute = false;
     notifyListeners();
@@ -5563,6 +5580,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     int? customerCount = 0;
+    int? petBottleCustomerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
     customerDamage = 0;
@@ -5613,6 +5631,19 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .get();
 
     customerCount = customerSnapshot.count;
+
+    final petBottleCustomerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where("ADDED_BY_ID", isEqualTo: executiveId)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
+    petBottleCustomerCount = petBottleCustomerSnapshot.count;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -5742,6 +5773,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     lostAgreementCount = lostAgreement;
     totalEmptybottleCount = emptybottle;
     newCustomerCount = customerCount!;
+    newPetBottleCustomerCount = petBottleCustomerCount!;
 
     print("Total Loaded: $totalLoadedCount");
     print("Total Empty: $totalEmptyCount");

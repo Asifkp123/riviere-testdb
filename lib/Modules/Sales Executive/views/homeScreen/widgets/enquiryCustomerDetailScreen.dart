@@ -105,6 +105,7 @@ class _EnquiryCustomerDetailsScreenState
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -302,14 +303,15 @@ class _EnquiryCustomerDetailsScreenState
                                                   },
                                                   backgroundColor: blue8ED0,
                                                   iconColor: whiteFFFF,
-                                                  width: 70,
-                                                  height: 30,
-                                                  borderRadius: 4,
+                                                  width: isWeb?80:70,
+                                                  height: isWeb?40:30,
+                                                  borderRadius: isWeb?6:4,
                                                 );
                                         }),
                                       ),
                                     ],
                                   ),
+                                   SizedBox(height: isWeb?8:0,),
                                   Container(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 8, vertical: 5),
@@ -1007,17 +1009,17 @@ class _EnquiryCustomerDetailsScreenState
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Column(
+                                   Column(
                                     children: [
                                       Icon(
                                         Icons.keyboard_arrow_up_outlined,
                                         color: blue3F9D,
-                                        size: 10,
+                                        size: isWeb?12:10,
                                       ),
                                       Icon(
                                         Icons.keyboard_arrow_down_outlined,
                                         color: blue3F9D,
-                                        size: 10,
+                                        size: isWeb?12:10,
                                       ),
                                     ],
                                   ),
@@ -1026,7 +1028,7 @@ class _EnquiryCustomerDetailsScreenState
                                     text: value.isExpanded
                                         ? 'View Less'
                                         : 'View More',
-                                    fontSize: font11,
+                                    fontSize:isWeb?font13: font11,
                                     color: blue3F9D,
                                     fontweight: wt500,
                                   ),
@@ -2045,6 +2047,8 @@ class _EnquiryCustomerDetailsScreenState
                                               .preloadProductsSelectionsWithOriginalPrice(
                                                   widget.customerData.products);
                                         }
+                                        provider.isPetBottleCustomer =
+                                            widget.customerData.isPetBottleCustomer.toString().toUpperCase() == 'YES';
                                         // callNext(SalesDetailsScreen_AddEnquirySE(docId: customerData.enquiryId,userId: userId, userName: userName, userPhone: userPhone, region: region, regionId: regionId,route:customerData.route, fromWhere: 'NEW',loginUserType: 'Sales Executive', customerId: customerData.customerId, fromAddedEnquiry: '',), context);
                                         ///ASIF COMMENTED FOR WEB
                                         if (context.mounted) Navigator.pop(context);

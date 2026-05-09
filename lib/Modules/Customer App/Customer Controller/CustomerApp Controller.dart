@@ -1629,7 +1629,8 @@ class CustomerProvider extends ChangeNotifier {
         "CUSTOMER_IMAGE": url,
       });
 
-      // Update local UI
+      // Update local UI state immediately
+      _customer = _customer.copyWith(photoUrl: url);
       photoUrlController.text = url;
       serviceRequestPhotoNetwork = url;
     } catch (e) {
@@ -1649,11 +1650,22 @@ class CustomerProvider extends ChangeNotifier {
 
     if (!remove) return;
 
-    await db.collection("CUSTOMERS").doc(id).update({
-      "CUSTOMER_IMAGE": "",
-    });
+    isUploading = true;
+    notifyListeners();
 
-    photoUrlController.text = "";
+    try {
+      await db.collection("CUSTOMERS").doc(id).update({
+        "CUSTOMER_IMAGE": "",
+      });
+
+      // Update local UI state immediately
+      _customer = _customer.copyWith(photoUrl: "");
+      photoUrlController.text = "";
+    } catch (e) {
+      print("Remove image error: $e");
+    }
+
+    isUploading = false;
     notifyListeners();
   }
 
@@ -4342,5 +4354,46 @@ class CustomerProvider extends ChangeNotifier {
       return (hasCancelled: false, reason: '');
     }
   }
+  DateTime? nextDate;
+  String nextDateString="-";
+  void calculateNextDay({required String days}) {
+    List<String> dayList =
+    days.split(',').map((e) => e.trim()).toList();
+    // Week order
+    List<String> weekDays = [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ];
 
+    DateTime today = DateTime.now();
+
+    int todayIndex =
+    weekDays.indexOf(DateFormat('EEEE').format(today));
+
+    int nearestDiff = 7;
+    String nextDay = "";
+
+
+    for (String day in dayList) {
+      int dayIndex = weekDays.indexOf(day);
+
+      int diff = (dayIndex - todayIndex + 7) % 7;
+
+      // Skip today
+      if (diff == 0) continue;
+
+      if (diff < nearestDiff) {
+        nearestDiff = diff;
+        nextDay = day;
+        nextDate = today.add(Duration(days: diff));
+      }
+    }
+    print("Next Day : $nextDay");
+    nextDateString=DateFormat('dd/MM/yyyy').format(nextDate!);
+  }
 }

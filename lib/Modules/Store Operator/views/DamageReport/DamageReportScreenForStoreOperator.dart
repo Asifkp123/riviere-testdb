@@ -31,7 +31,6 @@ class _DamageReportScreenForStoreOperatorState
   @override
   Widget build(BuildContext context) {
     final height = MediaQuery.of(context).size.height;
-
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: AppBar(
@@ -58,7 +57,7 @@ class _DamageReportScreenForStoreOperatorState
               children: [
                 _buildTabBar(p),
                 const SizedBox(height: 15),
-                _buildFilters(p),
+                _buildFilters(p,context),
                 const SizedBox(height: 20),
                 Expanded(child: _buildDataTable(p)),
               ],
@@ -110,7 +109,7 @@ class _DamageReportScreenForStoreOperatorState
   }
 
   // ── Filters ────────────────────────────────────────────────────────────
-  Widget _buildFilters(DbProviderForStoreOperator p) {
+  Widget _buildFilters(DbProviderForStoreOperator p,BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -136,9 +135,9 @@ class _DamageReportScreenForStoreOperatorState
         // Row 2 – category | date range
         Row(
           children: [
-            Expanded(child: _buildCategoryDropdown(p)),
+            Expanded(child: _buildCategoryDropdown(p,context)),
             const SizedBox(width: 12),
-            Expanded(child: _buildDatePicker(p)),
+            Expanded(child: _buildDatePicker(p,context)),
           ],
         ),
       ],
@@ -296,12 +295,16 @@ class _DamageReportScreenForStoreOperatorState
     );
   }
 
-  Widget _buildCategoryDropdown(DbProviderForStoreOperator p) {
+  Widget _buildCategoryDropdown(DbProviderForStoreOperator p,BuildContext context) {
+    var width=MediaQuery.of(context).size.width;
+    var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Category',
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+         Text('Category',
+            style: TextStyle(fontSize: isWeb?16:10, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -326,12 +329,16 @@ class _DamageReportScreenForStoreOperatorState
     );
   }
 
-  Widget _buildDatePicker(DbProviderForStoreOperator p) {
+  Widget _buildDatePicker(DbProviderForStoreOperator p,BuildContext) {
+    var width=MediaQuery.of(context).size.width;
+    var height=MediaQuery.of(context).size.height;
+    final size = MediaQuery.of(context).size;
+    final isWeb = size.width > 600;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Date Range',
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+         Text('Date Range',
+            style: TextStyle(fontSize: isWeb?16:10, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         InkWell(
           onTap: () async {
@@ -395,7 +402,7 @@ class _DamageReportScreenForStoreOperatorState
                       ? '${DateFormat('dd/MM/yyyy').format(p.damageStartDate!)} - ${p.damageEndDate == null ? 'End date' : DateFormat('dd/MM/yyyy').format(p.damageEndDate!)}'
                       : 'Select date Range',
                   style: TextStyle(
-                    fontSize: 10,
+                    fontSize: isWeb?16:10,
                     color: p.damageStartDate != null && p.damageEndDate != null
                         ? Colors.black87
                         : Colors.grey[600],

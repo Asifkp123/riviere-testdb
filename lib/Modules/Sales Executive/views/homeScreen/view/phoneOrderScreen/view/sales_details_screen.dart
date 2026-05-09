@@ -5499,9 +5499,11 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                 ? 'Processing...'
                                 : 'Submit',
                             width: width / 2.2,
-                            onPressed: (salesManProvider.isProcessing || salesManProvider.itemSelectedOrNot())
+                            onPressed:
+                            (salesManProvider.isProcessing || !salesManProvider.itemSelectedOrNot())
                                 ? null
-                                : () => salesManProvider.saleRunOnce(() async {
+                                :
+                                () => salesManProvider.saleRunOnce(() async {
                                       log("Submit button pressed sales cusromer id ${widget.customerData.customerId} and name ${widget.customerData.customerName} and phone ${widget.customerData.customerPhone}");
                                       ServiceAgreementProviderForSE
                                           agreementPro = Provider.of<
@@ -5559,21 +5561,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                       print(
                                           '${salesManProvider.itemSelectedOrNot()} KMRFKRMFRKF ${salesManProvider.selectedSaleAgreements.isEmpty} $focCount');
-                                      if ((salesManProvider
-                                                  .itemSelectedOrNot() &&
-                                              salesManProvider
-                                                  .selectedSaleAgreements
-                                                  .isEmpty &&
-                                              focCount <= 0 &&
-                                              ((widget.customerData
-                                                          .extraRequestedMFOCCount ??
-                                                      0) ==
-                                                  0)) &&
-                                          (mFoc <= 0)) {
-                                        print(widget
-                                            .customerData.approvedFocBottles);
-                                        print(
-                                            "widget.customerData.focBottlesCount");
+                                      if (!salesManProvider.itemSelectedOrNot()) {
                                         showSnackbar(context,
                                             "Please select a product or agreement");
                                         return;
@@ -7054,7 +7042,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
               Consumer<SalesManProvider>(
                   builder: (context23, salesmanPro, child) {
                 return Text_Widget(
-                  text: 'Return Bottle Count: ${salesmanPro.returnDsrCt.text} ',
+                  text: 'Return Bottle Count: ${salesmanPro.returnDsrAndFocCt.text} ',
                   fontSize: 13,
                   fontweight: FontWeight.w600,
                   color: black1111,
