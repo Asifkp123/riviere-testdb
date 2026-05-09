@@ -167,21 +167,21 @@ class FiltersContainer extends StatelessWidget {
               // ),
               Expanded(
                 child: SizedBox(
-                  // width: 250,
                   height: 44,
                   child: CustomDropdownWidget(
+                    key: const ValueKey('regionsDropdown'),
                     title: '',
                     height: 44,
                     showTitle: false,
                     borderColor: grey9B9B,
                     borderRadius: 30,
-                    // width: 250,
                     label: 'Select Region',
                     textColor: grey5454,
                     fontSize: 12,
                     fontWeight: wt400,
                     selectedValue: adminCtrl.selectedRegionNameForDSR,
                     onChanged: (val) async {
+                      // ✅ ITHILE onChanged UPDATE CHEYYUKA
                       final selectedRegion =
                           adminCtrl.allRegionsList.firstWhere(
                         (e) => e.regionName == val,
@@ -190,10 +190,47 @@ class FiltersContainer extends StatelessWidget {
                           .setSelectedRegionForDSR(selectedRegion.regionID);
                       adminCtrl.setSelectedRegionNameForDSR(
                           selectedRegion.regionName);
+
+                      // ✅ Staff list refresh
+                      adminCtrl.setSelectedStaffForPhoneOrder(null);
+                      adminCtrl.fetchStaffForPhoneOrderFilter(
+                        regionId: selectedRegion.regionID,
+                      );
                     },
                     items: adminCtrl.allRegionsList
                         .map((e) => e.regionName ?? '')
+                        .toSet()
                         .toList(),
+                    showShadow: true,
+                  ),
+                ),
+              ),
+              sizedBoxWT10,
+              Expanded(
+                child: SizedBox(
+                  height: 44,
+                  child: CustomDropdownWidget(
+                    key: ValueKey(adminCtrl.selectedRegionNameForDSR),
+                    title: '',
+                    height: 44,
+                    showTitle: false,
+                    borderColor: grey9B9B,
+                    borderRadius: 30,
+                    label: 'Select Location',
+                    textColor: grey5454,
+                    fontSize: 12,
+                    fontWeight: wt400,
+                    selectedValue: adminCtrl.selectedLocationForPhoneOrder,
+                    onChanged: (val) {
+                      if (val != null) {
+                        adminCtrl.setSelectedLocationForPhoneOrder(val);
+                      }
+                    },
+                    items: <String>[
+                      'All',
+                      ...adminCtrl.getLocationNamesByRegion(
+                          adminCtrl.selectedRegionNameForDSR)
+                    ].toSet().toList(),
                     showShadow: true,
                   ),
                 ),
@@ -274,8 +311,20 @@ class FiltersContainer extends StatelessWidget {
           Row(
             children: [
               Expanded(
+                flex: 2,
                 child: StatusFilterBar(adminCtrl: adminCtrl, width: width),
               ),
+              sizedBoxWT10,
+              SizedBox(
+                width: 200,
+                child: StatusDropdownFilter(adminCtrl: adminCtrl, width: width),
+              ),
+              sizedBoxWT10,
+              SizedBox(
+                width: 200,
+                child: StaffFilterDropdown(adminCtrl: adminCtrl, width: width),
+              ),
+              const Spacer(),
               Consumer<AdminProvider>(builder: (context34, value, child) {
                 return ActionButtonsRow(
                   adminCtrl: adminCtrl,
@@ -408,6 +457,10 @@ class OrderCard extends StatelessWidget {
                     //     order.price.toString()),
                     _infoRow('assets/icons/price.png', 'Price:',
                         order.customerPrice.toString()),
+                    sizedBoxWT10,
+
+                    _infoRow('assets/icons/customer id.png', 'Code:',
+                        order.customerCode),
                   ],
                 ),
                 sizedBoxHT12,
@@ -507,6 +560,86 @@ class OrderCard extends StatelessWidget {
               Text('${order.orderByDesignation} - ${order.orderByName}',
                   style: GoogleFonts.poppins(
                       fontSize: width / 91.42, color: black1111)),
+              if (order.phoneOrderStatus.toLowerCase() == 'cancelled' &&
+                  order.cancelReason.isNotEmpty)
+                Text(
+                  'Reason: ${order.cancelReason}',
+                  style: GoogleFonts.poppins(
+                    fontSize: width / 91.42,
+                    color: const Color(0xffFF3B30),
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              if (order.phoneOrderStatus.toLowerCase() == 'pending') ...[
+                sizedBoxHT8,
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  // decoration: BoxDecoration(
+                  //   color: order.acknowledgmentStatus.toLowerCase() ==
+                  //           'accepted'
+                  //       ? const Color(0xffE0FFE5)
+                  //       : order.acknowledgmentStatus.toLowerCase() == 'rejected'
+                  //           ? const Color(0xffFFECEB)
+                  //           : const Color(0xffFFF5CC),
+                  //   borderRadius: BorderRadius.circular(8),
+                  //   border: Border.all(
+                  //     color:
+                  //         order.acknowledgmentStatus.toLowerCase() == 'accepted'
+                  //             ? const Color(0xff0D841F)
+                  //             : order.acknowledgmentStatus.toLowerCase() ==
+                  //                     'rejected'
+                  //                 ? const Color(0xffFF3B30)
+                  //                 : const Color(0xffE5B800),
+                  //   ),
+                  // ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Acknowledgment Status
+                      Text(
+                        'Staff Acknowled Status: ${order.acknowledgmentStatus.isEmpty ? 'Pending' : order.acknowledgmentStatus}',
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: order.acknowledgmentStatus.toLowerCase() ==
+                                  'accepted'
+                              ? const Color(0xff0D841F)
+                              : order.acknowledgmentStatus.toLowerCase() ==
+                                      'rejected'
+                                  ? const Color(0xffFF3B30)
+                                  : const Color(0xffE5B800),
+                        ),
+                      ),
+
+                      // Accepted
+                      if (order.acknowledgmentStatus.toLowerCase() ==
+                              'accepted' &&
+                          order.acknowledgedStaffName.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'By: ${order.acknowledgedStaffName}',
+                          style: GoogleFonts.poppins(
+                              fontSize: 15, color: const Color(0xff0D841F)),
+                        ),
+                      ],
+
+                      // Rejected
+                      if (order.acknowledgmentStatus.toLowerCase() ==
+                              'rejected' &&
+                          order.rejectedStaffName.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'By: ${order.rejectedStaffName}',
+                          style: GoogleFonts.poppins(
+                              fontSize: 15, color: const Color(0xffFF3B30)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
             ],
           ),
         ],

@@ -1485,22 +1485,18 @@ class ServiceRequestScreen extends StatelessWidget {
                                           "Are you sure you want to reject this request?",
                                       confirmText: "Reject",
                                       confirmColor: const Color(0xffFF3B30),
-                                      onConfirm: () async {
-                                        await v.rejectSpareRequest(
-                                          context: context,
-                                          serviceRequestId: customer
-                                              .serviceRequestId, // your doc ID field
-                                        );
-                                        // Refresh the list after action
-                                        v.fetchInitialServiceRequestReport(
-                                          statusQuery:
-                                              v.selectedServiceRequestStatus,
-                                          regionQuery:
-                                              v.selectedServiceRequestRegion,
-                                          routeQuery:
-                                              v.selectedServiceRequestRoute,
-                                        );
-                                      },
+                                     onConfirm: () async {
+  await v.rejectSpareRequest(
+    context: context,
+    serviceRequestId: customer.serviceRequestId,
+  );
+  await Future.delayed(const Duration(milliseconds: 500));
+  v.fetchInitialServiceRequestReport(
+    statusQuery: v.selectedServiceRequestStatus,
+    regionQuery: v.selectedServiceRequestRegion,
+    routeQuery: v.selectedServiceRequestRoute,
+  );
+},
                                     );
                                   },
                                 ),
@@ -1516,22 +1512,18 @@ class ServiceRequestScreen extends StatelessWidget {
                                           "Are you sure you want to approve this request?",
                                       confirmText: "Approve",
                                       confirmColor: const Color(0xff34C759),
-                                      onConfirm: () async {
-                                        await v.approveSpareRequest(
-                                          context: context,
-                                          serviceRequestId: customer
-                                              .serviceRequestId, // your doc ID field
-                                        );
-                                        // Refresh the list after action
-                                        v.fetchInitialServiceRequestReport(
-                                          statusQuery:
-                                              v.selectedServiceRequestStatus,
-                                          regionQuery:
-                                              v.selectedServiceRequestRegion,
-                                          routeQuery:
-                                              v.selectedServiceRequestRoute,
-                                        );
-                                      },
+                                     onConfirm: () async {
+  await v.approveSpareRequest(
+    context: context,
+    serviceRequestId: customer.serviceRequestId,
+  );
+  await Future.delayed(const Duration(milliseconds: 800));
+  v.fetchInitialServiceRequestReport(
+    statusQuery: v.selectedServiceRequestStatus,
+    regionQuery: v.selectedServiceRequestRegion,
+    routeQuery: v.selectedServiceRequestRoute,
+  );
+},
                                     );
                                   },
                                 ),

@@ -210,6 +210,10 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
                     ],
                   ),
                 ),
+                sizedBoxHT10,
+                Expanded(
+                  child: abuDhabiContent(context, addedBy),
+                ),
               ],
             );
           }),
@@ -265,9 +269,17 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
         },
         child: ListView.builder(
           padding: const EdgeInsets.symmetric(vertical: 16),
-          itemCount: value.filteradminViewRoutesList.length,
+          itemCount: value.filteradminViewRoutesList.length +
+              ((value.isFetchingMore || value.hasMoreRoutes) ? 1 : 0),
           cacheExtent: 3000,
           itemBuilder: (context, index) {
+            // ✅ Show loading indicator at the bottom
+            if (index == value.filteradminViewRoutesList.length) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(child: CircularProgressIndicator()),
+              );
+            }
             final routeData = value.filteradminViewRoutesList[index];
 
             return Container(

@@ -3,6 +3,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:algolia_client_search/algolia_client_search.dart';
 import 'package:ant_design_flutter/ant_design_flutter.dart';
@@ -16,6 +17,7 @@ import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:pdf/pdf.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../Constants/my_functions.dart';
@@ -37,6 +39,7 @@ import '../../Head Cashier/model/modelClass.dart';
 import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../SalesManager/modalClass/deliveryOrdelModel.dart';
 import '../../SalesManager/modelsScreen/percentage_Model.dart';
+import '../../SalesManager/modalClass/Focrequest.dart';
 import '../Branch Controller/branchProvider.dart';
 import '../Models/calss.dart';
 import '../views/CRM/Model/vacationCustomer_model.dart';
@@ -1223,7 +1226,8 @@ class BranchManagerProvider extends ChangeNotifier {
           completedById,
           map["ACKNOWLEDGMENT_STATUS"]?.toString() ?? "PENDING",
           map["DELIVERY_TIME"]?.toString() ?? "-",
-          map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",map['REJECTION_REMARK']!.toString(),
+          map["CUSTOMER_CARE_COMPLETION_REMARK"]?.toString() ?? "-",
+          map['REJECTION_REMARK']!.toString(),
         ));
       } catch (e, stacktrace) {
         print("Unable to fetch activity data: $e");
@@ -14580,4 +14584,587 @@ class BranchManagerProvider extends ChangeNotifier {
 
   String? selectedProductionUnitInventoryIn;
   String? selectedProductionUnitInventoryOut;
+
+  //
+//  // ── Price Request Report ──────────────────
+// ============================================================
+// BRANCH MANAGER PROVIDER — PAGINATION + PET BOTTLE FOC FIX
+// Replace only the fields/methods shown below inside your
+// existing BranchManagerProvider class.
+// ============================================================
+
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+
+  // ─── PRICE REQUEST FIELDS ───────────────────────────────
+  String _priceRequestType = 'WATER_PRICE';
+  String _priceRequestStatus = 'PENDING';
+  String _priceRequestSearchText = '';
+  DateTime? _priceReqFromDate;
+  DateTime? _priceReqToDate;
+  String _priceReqRoute = 'All';
+  bool _isLoadingPriceRequests = false;
+  bool _isFetchingMorePriceRequests = false;
+  bool _hasMorePriceRequests = true;
+  List<String> _priceReqRouteList = [];
+
+  // Pagination cursors for price requests
+  DocumentSnapshot? _lastWaterPriceDoc;
+  DocumentSnapshot? _lastPetBottlePriceDoc;
+
+  List<WaterPriceRequestModel> waterPriceRequestList = [];
+  List<PetBottlePriceRequestModel> petBottleRequestList = [];
+
+  // Getters
+  String get priceRequestType => _priceRequestType;
+  String get priceRequestStatus => _priceRequestStatus;
+  String get priceRequestSearchText => _priceRequestSearchText;
+  DateTime? get priceReqFromDate => _priceReqFromDate;
+  DateTime? get priceReqToDate => _priceReqToDate;
+  String get priceReqRoute => _priceReqRoute;
+  bool get isLoadingPriceRequests => _isLoadingPriceRequests;
+  bool get isFetchingMorePriceRequests => _isFetchingMorePriceRequests;
+  bool get hasMorePriceRequests => _hasMorePriceRequests;
+  List<String> get priceReqRouteList => _priceReqRouteList;
+
+  // Setters
+  void setPriceRequestType(String type) {
+    _priceRequestType = type;
+    notifyListeners();
+  }
+
+  void setPriceRequestStatus(String status) {
+    _priceRequestStatus = status;
+    notifyListeners();
+  }
+
+  void setPriceReqSearchText(String text) {
+    _priceRequestSearchText = text;
+    notifyListeners();
+  }
+
+  void setPriceReqFromDate(DateTime? date) {
+    _priceReqFromDate = date;
+    notifyListeners();
+  }
+
+  void setPriceReqToDate(DateTime? date) {
+    _priceReqToDate = date;
+    notifyListeners();
+  }
+
+  void setPriceReqRoute(String route) {
+    _priceReqRoute = route;
+    notifyListeners();
+  }
+
+  void clearPriceRequestFilters() {
+    _priceRequestSearchText = '';
+    _priceReqFromDate = null;
+    _priceReqToDate = null;
+    _priceReqRoute = 'All';
+    _priceRequestStatus = 'PENDING';
+    _lastWaterPriceDoc = null;
+    _lastPetBottlePriceDoc = null;
+    _hasMorePriceRequests = true;
+    notifyListeners();
+  }
+
+  // ─── FOC REQUEST FIELDS ─────────────────────────────────
+  String _focRequestType = 'FOC';
+  String _focRequestStatus = 'PENDING';
+  DateTime? _focReqFromDate;
+  DateTime? _focReqToDate;
+  String _focReqRoute = 'All';
+  bool _isLoadingFOCReport = false;
+  bool _isFetchingMoreFOC = false;
+  bool _hasMoreFOC = true;
+
+  // Pagination cursors for FOC
+  DocumentSnapshot? _lastFOCDoc;
+  DocumentSnapshot? _lastMarketingFOCDoc;
+  DocumentSnapshot? _lastPetBottleFOCDoc;
+
+  List<FOCCombinedModel> focRequestList = [];
+  List<FOCCombinedModel> marketingFOCList = [];
+  List<FOCCombinedModel> petBottleFOCList = [];
+
+  // Getters
+  String get focRequestType => _focRequestType;
+  String get focRequestStatus => _focRequestStatus;
+  DateTime? get focReqFromDate => _focReqFromDate;
+  DateTime? get focReqToDate => _focReqToDate;
+  String get focReqRoute => _focReqRoute;
+  bool get isLoadingFOCReport => _isLoadingFOCReport;
+  bool get isFetchingMoreFOC => _isFetchingMoreFOC;
+  bool get hasMoreFOC => _hasMoreFOC;
+  List<String> get focReqRouteList => _priceReqRouteList;
+
+  // Setters
+  void setFOCRRequestType(String type) {
+    _focRequestType = type;
+    notifyListeners();
+  }
+
+  void setFOCRRequestStatus(String status) {
+    _focRequestStatus = status;
+    notifyListeners();
+  }
+
+  void setFOCRRequestFromDate(DateTime? date) {
+    _focReqFromDate = date;
+    notifyListeners();
+  }
+
+  void setFOCRRequestToDate(DateTime? date) {
+    _focReqToDate = date;
+    notifyListeners();
+  }
+
+  void setFOCRRequestRoute(String route) {
+    _focReqRoute = route;
+    notifyListeners();
+  }
+
+  void clearFOCRFilters() {
+    _focReqFromDate = null;
+    _focReqToDate = null;
+    _focReqRoute = 'All';
+    _focRequestStatus = 'PENDING';
+    _lastFOCDoc = null;
+    _lastMarketingFOCDoc = null;
+    _lastPetBottleFOCDoc = null;
+    _hasMoreFOC = true;
+    focRequestList.clear();
+    marketingFOCList.clear();
+    petBottleFOCList.clear();
+    notifyListeners();
+  }
+
+  // ─── FOC FETCH — INITIAL (resets list + cursor) ─────────
+  Future<void> fetchFOCReport() async {
+    try {
+      _isLoadingFOCReport = true;
+      _hasMoreFOC = true;
+      _lastFOCDoc = null;
+      _lastMarketingFOCDoc = null;
+      _lastPetBottleFOCDoc = null;
+      focRequestList.clear();
+      marketingFOCList.clear();
+      petBottleFOCList.clear();
+      notifyListeners();
+
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId') ?? '';
+      if (regionId.isEmpty) {
+        debugPrint('ERROR: regionId is empty for FOC report!');
+        _isLoadingFOCReport = false;
+        notifyListeners();
+        return;
+      }
+
+      if (_priceReqRouteList.isEmpty) await fetchBMRoutes();
+
+      final fromDt = _focReqFromDate;
+      final toDt = _focReqToDate != null
+          ? DateTime(_focReqToDate!.year, _focReqToDate!.month,
+              _focReqToDate!.day, 23, 59, 59)
+          : null;
+
+      if (_focRequestType == 'FOC') {
+        await _fetchRegularFOCRequests(regionId, fromDt, toDt,
+            startAfter: null);
+      } else if (_focRequestType == 'MARKETING_FOC') {
+        await _fetchMarketingFOCRequests(regionId, fromDt, toDt,
+            startAfter: null);
+      } else if (_focRequestType == 'PET_BOTTLE_FOC') {
+        await _fetchPetBottleFOCRequests(regionId, fromDt, toDt,
+            startAfter: null);
+      }
+    } catch (e) {
+      debugPrint('fetchFOCReport error: $e');
+    } finally {
+      _isLoadingFOCReport = false;
+      notifyListeners();
+    }
+  }
+
+  // ─── FOC FETCH — LOAD MORE (append + advance cursor) ────
+  Future<void> fetchMoreFOC() async {
+    if (_isFetchingMoreFOC || !_hasMoreFOC) return;
+    try {
+      _isFetchingMoreFOC = true;
+      notifyListeners();
+
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId') ?? '';
+      if (regionId.isEmpty) return;
+
+      final fromDt = _focReqFromDate;
+      final toDt = _focReqToDate != null
+          ? DateTime(_focReqToDate!.year, _focReqToDate!.month,
+              _focReqToDate!.day, 23, 59, 59)
+          : null;
+
+      if (_focRequestType == 'FOC') {
+        await _fetchRegularFOCRequests(regionId, fromDt, toDt,
+            startAfter: _lastFOCDoc);
+      } else if (_focRequestType == 'MARKETING_FOC') {
+        await _fetchMarketingFOCRequests(regionId, fromDt, toDt,
+            startAfter: _lastMarketingFOCDoc);
+      } else if (_focRequestType == 'PET_BOTTLE_FOC') {
+        await _fetchPetBottleFOCRequests(regionId, fromDt, toDt,
+            startAfter: _lastPetBottleFOCDoc);
+      }
+    } catch (e) {
+      debugPrint('fetchMoreFOC error: $e');
+    } finally {
+      _isFetchingMoreFOC = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _fetchRegularFOCRequests(
+      String regionId, DateTime? from, DateTime? to,
+      {DocumentSnapshot? startAfter}) async {
+    Query query = _db
+        .collection('FOC_REQUESTS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .orderBy('ADDED_DATE', descending: true);
+
+    if (from != null)
+      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
+    if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
+    if (_focReqRoute != 'All')
+      query = query.where('ROUTE_NUMBER', isEqualTo: _focReqRoute);
+    if (_focRequestStatus != 'ALL')
+      query = query.where('STATUS', isEqualTo: _focRequestStatus);
+
+    if (startAfter != null) query = query.startAfterDocument(startAfter);
+    query = query.limit(50);
+
+    final snapshot = await query.get();
+    if (snapshot.docs.isEmpty) {
+      _hasMoreFOC = false;
+      return;
+    }
+    if (snapshot.docs.length < 50) _hasMoreFOC = false;
+    _lastFOCDoc = snapshot.docs.last;
+
+    for (var doc in snapshot.docs) {
+      focRequestList.add(FOCCombinedModel.fromData(
+        id: doc.id,
+        focData: doc.data() as Map<String, dynamic>,
+        filterByApprovalStatus:
+            _focRequestStatus != 'ALL' ? _focRequestStatus : null,
+      ));
+    }
+  }
+
+  Future<void> _fetchMarketingFOCRequests(
+      String regionId, DateTime? from, DateTime? to,
+      {DocumentSnapshot? startAfter}) async {
+    Query query = _db
+        .collection('MARKETING_FOC_REQUESTS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .orderBy('ADDED_DATE', descending: true);
+
+    if (from != null)
+      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
+    if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
+    if (_focReqRoute != 'All')
+      query = query.where('ROUTE_NUMBER', isEqualTo: _focReqRoute);
+    if (_focRequestStatus != 'ALL')
+      query = query.where('STATUS', isEqualTo: _focRequestStatus);
+
+    if (startAfter != null) query = query.startAfterDocument(startAfter);
+    query = query.limit(50);
+
+    final snapshot = await query.get();
+    if (snapshot.docs.isEmpty) {
+      _hasMoreFOC = false;
+      return;
+    }
+    if (snapshot.docs.length < 50) _hasMoreFOC = false;
+    _lastMarketingFOCDoc = snapshot.docs.last;
+
+    for (var doc in snapshot.docs) {
+      marketingFOCList.add(FOCCombinedModel.fromData(
+        id: doc.id,
+        focData: doc.data() as Map<String, dynamic>,
+        filterByApprovalStatus:
+            _focRequestStatus != 'ALL' ? _focRequestStatus : null,
+      ));
+    }
+  }
+
+  Future<void> _fetchPetBottleFOCRequests(
+      String regionId, DateTime? from, DateTime? to,
+      {DocumentSnapshot? startAfter}) async {
+    Query query = _db
+        .collection('PETBOTTLE_FOC_REQUESTS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .orderBy('ADDED_DATE', descending: true);
+
+    if (from != null)
+      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
+    if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
+    if (_focReqRoute != 'All')
+      query = query.where('ROUTE_NUMBER', isEqualTo: _focReqRoute);
+
+    // ✅ STATUS is at document level — filter directly
+    if (_focRequestStatus != 'ALL')
+      query = query.where('STATUS', isEqualTo: _focRequestStatus);
+
+    if (startAfter != null) query = query.startAfterDocument(startAfter);
+    query = query.limit(50);
+
+    final snapshot = await query.get();
+    if (snapshot.docs.isEmpty) {
+      _hasMoreFOC = false;
+      return;
+    }
+    if (snapshot.docs.length < 50) _hasMoreFOC = false;
+    _lastPetBottleFOCDoc = snapshot.docs.last;
+
+    for (var doc in snapshot.docs) {
+      petBottleFOCList.add(FOCCombinedModel.fromData(
+        id: doc.id,
+        focData: doc.data() as Map<String, dynamic>,
+        filterByApprovalStatus: null,
+      ));
+    }
+  }
+
+  // ─── PRICE REQUEST FETCH — INITIAL ──────────────────────
+  Future<void> fetchPriceRequestReport() async {
+    try {
+      _isLoadingPriceRequests = true;
+      _hasMorePriceRequests = true;
+      _lastWaterPriceDoc = null;
+      _lastPetBottlePriceDoc = null;
+      waterPriceRequestList.clear();
+      petBottleRequestList.clear();
+      notifyListeners();
+
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId') ?? '';
+      if (regionId.isEmpty) {
+        debugPrint('ERROR: regionId is empty!');
+        _isLoadingPriceRequests = false;
+        notifyListeners();
+        return;
+      }
+
+      final fromDt = _priceReqFromDate;
+      final toDt = _priceReqToDate != null
+          ? DateTime(_priceReqToDate!.year, _priceReqToDate!.month,
+              _priceReqToDate!.day, 23, 59, 59)
+          : null;
+
+      if (_priceRequestType == 'WATER_PRICE') {
+        await _fetchWaterPriceRequests(regionId, fromDt, toDt,
+            startAfter: null);
+      } else {
+        await _fetchPetBottlePriceRequests(regionId, fromDt, toDt,
+            startAfter: null);
+      }
+    } catch (e) {
+      debugPrint('fetchPriceRequestReport error: $e');
+    } finally {
+      _isLoadingPriceRequests = false;
+      notifyListeners();
+    }
+  }
+
+  // ─── PRICE REQUEST FETCH — LOAD MORE ────────────────────
+  Future<void> fetchMorePriceRequests() async {
+    if (_isFetchingMorePriceRequests || !_hasMorePriceRequests) return;
+    try {
+      _isFetchingMorePriceRequests = true;
+      notifyListeners();
+
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId') ?? '';
+      if (regionId.isEmpty) return;
+
+      final fromDt = _priceReqFromDate;
+      final toDt = _priceReqToDate != null
+          ? DateTime(_priceReqToDate!.year, _priceReqToDate!.month,
+              _priceReqToDate!.day, 23, 59, 59)
+          : null;
+
+      if (_priceRequestType == 'WATER_PRICE') {
+        await _fetchWaterPriceRequests(regionId, fromDt, toDt,
+            startAfter: _lastWaterPriceDoc);
+      } else {
+        await _fetchPetBottlePriceRequests(regionId, fromDt, toDt,
+            startAfter: _lastPetBottlePriceDoc);
+      }
+    } catch (e) {
+      debugPrint('fetchMorePriceRequests error: $e');
+    } finally {
+      _isFetchingMorePriceRequests = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _fetchWaterPriceRequests(
+      String regionId, DateTime? from, DateTime? to,
+      {DocumentSnapshot? startAfter}) async {
+    debugPrint('DEBUG: _fetchWaterPriceRequests called');
+    debugPrint('DEBUG: regionId: $regionId');
+    debugPrint('DEBUG: _priceReqRoute: $_priceReqRoute');
+    debugPrint('DEBUG: _priceRequestStatus: $_priceRequestStatus');
+    
+    Query query = _db
+        .collection('WATER_PRICE_DISCOUNT_APPROVALS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .orderBy('ADDED_BY_DATE', descending: true);
+
+    if (from != null)
+      query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
+    if (to != null)
+      query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
+    if (_priceReqRoute != 'All') {
+      debugPrint('DEBUG: Adding route filter: $_priceReqRoute');
+      query = query.where('ROUTE_NUMBER', isEqualTo: _priceReqRoute);
+    }
+    if (_priceRequestStatus != 'ALL') {
+      debugPrint('DEBUG: Adding status filter: $_priceRequestStatus');
+      query = query.where('APPROVAL_STATUS', isEqualTo: _priceRequestStatus);
+    }
+
+    if (startAfter != null) query = query.startAfterDocument(startAfter);
+    query = query.limit(50);
+
+    final snapshot = await query.get();
+    debugPrint('DEBUG: Query returned ${snapshot.docs.length} documents');
+    
+    if (snapshot.docs.isEmpty) {
+      debugPrint('DEBUG: No documents found for current filters');
+      _hasMorePriceRequests = false;
+      return;
+    }
+    if (snapshot.docs.length < 50) _hasMorePriceRequests = false;
+    _lastWaterPriceDoc = snapshot.docs.last;
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final model = WaterPriceRequestModel.fromMap(doc.id, data);
+      if (_priceRequestSearchText.isEmpty ||
+          model.customerName
+              .toLowerCase()
+              .contains(_priceRequestSearchText.toLowerCase()) ||
+          model.customerId
+              .toLowerCase()
+              .contains(_priceRequestSearchText.toLowerCase()) ||
+          model.addedByName
+              .toLowerCase()
+              .contains(_priceRequestSearchText.toLowerCase())) {
+        waterPriceRequestList.add(model);
+      }
+    }
+  }
+
+  Future<void> _fetchPetBottlePriceRequests(
+      String regionId, DateTime? from, DateTime? to,
+      {DocumentSnapshot? startAfter}) async {
+    Query query = _db
+        .collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .orderBy('ADDED_BY_DATE', descending: true);
+
+    if (from != null)
+      query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
+    if (to != null)
+      query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
+    if (_priceReqRoute != 'All')
+      query = query.where('ROUTE_NUMBER', isEqualTo: _priceReqRoute);
+
+    if (startAfter != null) query = query.startAfterDocument(startAfter);
+    query = query.limit(50);
+
+    final snapshot = await query.get();
+    if (snapshot.docs.isEmpty) {
+      _hasMorePriceRequests = false;
+      return;
+    }
+    if (snapshot.docs.length < 50) _hasMorePriceRequests = false;
+    _lastPetBottlePriceDoc = snapshot.docs.last;
+
+    for (var doc in snapshot.docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? {});
+      for (var productKey in productsMap.keys) {
+        final productData =
+            Map<String, dynamic>.from(productsMap[productKey] ?? {});
+        final String status =
+            (productData['APPROVAL_STATUS']?.toString() ?? 'PENDING')
+                .toUpperCase();
+        if (_priceRequestStatus != 'ALL' && status != _priceRequestStatus)
+          continue;
+        final model =
+            PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
+        if (_priceRequestSearchText.isEmpty ||
+            model.customerName
+                .toLowerCase()
+                .contains(_priceRequestSearchText.toLowerCase()) ||
+            model.customerId
+                .toLowerCase()
+                .contains(_priceRequestSearchText.toLowerCase()) ||
+            model.addedByName
+                .toLowerCase()
+                .contains(_priceRequestSearchText.toLowerCase()) ||
+            model.productName
+                .toLowerCase()
+                .contains(_priceRequestSearchText.toLowerCase())) {
+          petBottleRequestList.add(model);
+        }
+      }
+    }
+  }
+
+  // ─── ROUTES ─────────────────────────────────────────────
+  Future<void> fetchBMRoutes() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final regionId = prefs.getString('regionId');
+      if (regionId == null || regionId.isEmpty) return;
+
+      final snapshot = await _db
+          .collection('ROUTES')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get();
+
+      _priceReqRouteList = snapshot.docs
+          .map((d) => d.data()['ROUTE_NO']?.toString() ?? '')
+          .where((r) => r.isNotEmpty)
+          .toList();
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint('fetchBMRoutes error: $e');
+    }
+  }
+
+  // ─── DATE PICKERS ────────────────────────────────────────
+  Future<void> selectPriceReqFromDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _priceReqFromDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) setPriceReqFromDate(picked);
+  }
+
+  Future<void> selectPriceReqToDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _priceReqToDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) setPriceReqToDate(picked);
+  }
 }

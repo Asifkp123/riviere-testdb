@@ -4480,6 +4480,7 @@ class SalesManProvider extends ChangeNotifier {
     phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
     phoneMap["CUSTOMER_PHONE_NUMBERS"] = customerData.customerPhone;
     phoneMap["CUSTOMER_ID"] = customerData.customerId;
+    phoneMap["CUSTOMER_CODE"] = customerData.customerCode;
     phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
     phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
     phoneMap["DSR_BOTTLES"] = customerData.dsrBottles;

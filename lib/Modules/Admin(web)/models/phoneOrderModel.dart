@@ -37,47 +37,64 @@ class PhoneOrderModelAdmin {
   String orderByName;
   String orderByDesignation;
   int dsr;
+  String acknowledgedBy;
+  String acknowledgedAt;
+  String rejectedBy;
+  String rejectedAt;
+  String acknowledgedStaffName;
+  String rejectedStaffName;
+  String acknowledgmentStatus;
+  String customerCode;
 
   PhoneOrderModelAdmin(
-      this.serialNo,
-      this.phoneOrderId,
-      this.customerId,
-      this.customerName,
-      this.customerCategory,
-      this.customerPhone,
-      this.phoneOrderStatus,
-      this.region,
-      this.regionId,
-      this.buildingName,
-      this.buildingNumber,
-      // this.buildingId,
-      this.roomNumber,
-      this.route,
-      this.floor,
-      this.deliveryTime,
-      this.customerStatus,
-      this.dndStatus,
-      this.orderByDate,
-      this.fiveGallonBottle,
-      this.customerPrice,
-      this.cancelReason,
-      this.cancelType,
-      this.dateTime,
-      // this.customerWhatsapp,
-      this.customerLocation,
-      this.customerStreet,
-      // this.customerEmail,
-      this.customerMainRoad,
-      this.addedBy,
-      // this.customerLat,
-      // this.customerLong,
-      this.orderByName,
-      this.orderByDesignation,
-      this.dsr,
-      );
+    this.serialNo,
+    this.phoneOrderId,
+    this.customerId,
+    this.customerName,
+    this.customerCategory,
+    this.customerPhone,
+    this.phoneOrderStatus,
+    this.region,
+    this.regionId,
+    this.buildingName,
+    this.buildingNumber,
+    // this.buildingId,
+    this.roomNumber,
+    this.route,
+    this.floor,
+    this.deliveryTime,
+    this.customerStatus,
+    this.dndStatus,
+    this.orderByDate,
+    this.fiveGallonBottle,
+    this.customerPrice,
+    this.cancelReason,
+    this.cancelType,
+    this.dateTime,
+    // this.customerWhatsapp,
+    this.customerLocation,
+    this.customerStreet,
+    // this.customerEmail,
+    this.customerMainRoad,
+    this.addedBy,
+    // this.customerLat,
+    // this.customerLong,
+    this.orderByName,
+    this.orderByDesignation,
+    this.dsr,
+    this.acknowledgedBy,
+    this.acknowledgedAt,
+    this.rejectedBy,
+    this.rejectedAt,
+    this.acknowledgedStaffName,
+    this.rejectedStaffName,
+    this.acknowledgmentStatus,
+    this.customerCode,
+  );
 
   /// ✅ From Firestore Map → Model
-  factory PhoneOrderModelAdmin.fromMap(Map<String, dynamic> map, {int serialNo = 0}) {
+  factory PhoneOrderModelAdmin.fromMap(Map<String, dynamic> map,
+      {int serialNo = 0}) {
     try {
       final DateTime orderDate = _parseDate(map['ORDER_BY_DATE']);
       final DateTime dateTime = _parseDate(map['ADDED_DATE']);
@@ -119,43 +136,56 @@ class PhoneOrderModelAdmin {
         map["ORDER_BY_NAME"]?.toString() ?? '',
         map["ORDER_BY_DESIGNATION"]?.toString() ?? '',
         map["DSR_BOTTLE"] ?? 0,
+        map["ACKNOWLEDGED_BY"] ?? '',
+        map["ACKNOWLEDGED_AT"] ?? '',
+        map["REJECTED_BY"] ?? '',
+        map["REJECTED_AT"] ?? '',
+        map["ACKNOWLEDGED_STAFF_NAME"] ?? '',
+        map["REJECTED_STAFF_NAME"] ?? '',
+        map["ACKNOWLEDGMENT_STATUS"] ?? '',
+        map["CUSTOMER_CODE"] ?? '',
       );
     } catch (e, st) {
       debugPrint('Error parsing PhoneOrderModelAdmin: $e\n$st');
       return PhoneOrderModelAdmin(
-        0,
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        '',
-        DateTime.now(),
-        0,
-        0.0,
-        '',
-        '',
-        DateTime.now(),
-        '',
-        '',
-        '',
-        '',
-        '',
-
-        '',
-
-        0,
-      );
+          0,
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          DateTime.now(),
+          0,
+          0.0,
+          '',
+          '',
+          DateTime.now(),
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          0,
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '',
+          '');
     }
   }
 
@@ -196,9 +226,16 @@ class PhoneOrderModelAdmin {
       "ORDER_BY_NAME": orderByName,
       "ORDER_BY_DESIGNATION": orderByDesignation,
       "DSR_BOTTLE": dsr,
+      "ACKNOWLEDGED_BY": acknowledgedBy,
+      "ACKNOWLEDGED_AT": acknowledgedAt,
+      "REJECTED_BY": rejectedBy,
+      "REJECTED_AT": rejectedAt,
+      "ACKNOWLEDGED_STAFF_NAME": acknowledgedStaffName,
+      "REJECTED_STAFF_NAME": rejectedStaffName,
+      "ACKNOWLEDGMENT_STATUS": acknowledgmentStatus,
+      "CUSTOMER_CODE": customerCode,
     };
   }
-
 
   static double _parseDouble(dynamic value) {
     if (value == null) return 0.0;
@@ -219,8 +256,6 @@ class PhoneOrderModelAdmin {
     return DateTime.now();
   }
 }
-
-
 
 class FOCCModelAdmin {
   final String? id;
@@ -304,7 +339,7 @@ class FOCCModelAdmin {
       customerLat: enquiryData?['LATITUDE']?.toString(),
       customerLong: enquiryData?['LONGITUDE']?.toString(),
       focStatus: enquiryData?['STATUS']?.toString(),
-      requestDateMilli: enquiryData?['REQUEST_DATE_MILLI']??0,
+      requestDateMilli: enquiryData?['REQUEST_DATE_MILLI'] ?? 0,
     );
   }
 
