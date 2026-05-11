@@ -328,6 +328,19 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                       "Selected route: \${provider.selectedRoute?.routeName}, showRouteDetail: \${provider.showRouteDetail}");
                   adminWebProvider.setRegionId = routeData.regionID;
                   log("Selected Route: \${routeData.routeNo}, Region: \${routeData.regionID}");
+
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (context) => RouteDetailScreenForAdmin(
+                  //       routeId: routeData.routID,
+                  //       regionId: routeData.regionID,
+                  //       region: routeData.regionName,
+                  //       routeNumber: routeData.routeNo, // ✅ required
+                  //       regionName: routeData.regionName, // ✅ required
+                  //     ),
+                  //   ),
+                  // );
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -392,42 +405,51 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                                           content: const Text(
                                               'Are you sure you want to delete this route?'),
                                           actions: [
-                                            TextButton(
-                                              onPressed: () {
-                                                value.deleteRoute(
-                                                    routeData.routID, context);
-                                                back(context);
-                                              },
-                                              child: const Text('Delete'),
-                                            ),
+                                            // TextButton(
+                                            //   onPressed: () {
+                                            //     value.deleteRoute(
+                                            //         routeData.routID, context);
+                                            //     back(context);
+                                            //   },
+                                            //   child: const Text('Delete'),
+                                            // ),
                                             TextButton(
                                               onPressed: () => back(context),
                                               child: const Text('Cancel'),
+                                            ),
+
+                                            TextButton(
+                                              onPressed: () async {
+                                                back(context);
+                                                await value.deleteRoute(
+                                                    routeData.routID, context);
+                                              },
+                                              child: const Text('Delete'),
                                             ),
                                           ],
                                         ),
                                       );
                                     },
                                   ),
-                                  InkWell(
-                                    onTap: () {
-                                      value.routeDetailsForEditing(
-                                          routeData.routID);
-                                      callNext(
-                                        AddRoutesScreen(
-                                          addedBy: addedBy,
-                                          from: "edit",
-                                          routeId: routeData.routID,
-                                        ),
-                                        context,
-                                      );
-                                    },
-                                    child: const Icon(
-                                      Icons.edit,
-                                      color: Colors.blue,
-                                      size: 25,
-                                    ),
-                                  ),
+                                  // InkWell(
+                                  //   onTap: () {
+                                  //     value.routeDetailsForEditing(
+                                  //         routeData.routID);
+                                  //     callNext(
+                                  //       AddRoutesScreen(
+                                  //         addedBy: addedBy,
+                                  //         from: "edit",
+                                  //         routeId: routeData.routID,
+                                  //       ),
+                                  //       context,
+                                  //     );
+                                  //   },
+                                  //   child: const Icon(
+                                  //     Icons.edit,
+                                  //     color: Colors.blue,
+                                  //     size: 25,
+                                  //   ),
+                                  // ),
                                 ],
                               ),
                             ],
