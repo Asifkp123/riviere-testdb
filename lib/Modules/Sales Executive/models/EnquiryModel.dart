@@ -673,6 +673,7 @@ class AdminEnquiryModel {
   String creditLimit;
   String paymentMode;
   String paymentTerm;
+  String orderStatus;
 
 
   AdminEnquiryModel(
@@ -722,6 +723,7 @@ class AdminEnquiryModel {
       this.creditLimit,
       this.paymentMode,
       this.paymentTerm,
+      this.orderStatus,
       );
 
   // Dummy Data Constructor
@@ -771,7 +773,8 @@ class AdminEnquiryModel {
       "",
       "",
       "",
-      ""
+      "",
+      "",
 
     );
   }
@@ -831,7 +834,7 @@ class AdminEnquiryModel {
       "",
       "",
       "",
-      "",
+      "", '',
     );
   }
 
@@ -880,7 +883,8 @@ class AdminEnquiryModel {
       "",
       "",
       "",
-      ""
+      "",
+      "",
 
     );
   }
@@ -930,7 +934,8 @@ class AdminEnquiryModel {
       "",
       "",
       "",
-      ""
+      "",
+      "",
 
     );
   }
@@ -980,7 +985,8 @@ class AdminEnquiryModel {
       "",
       "",
       "",
-      ""
+      "",
+      "",
 
     );
   }
@@ -1030,7 +1036,8 @@ class AdminEnquiryModel {
       "",
       "",
       "",
-      ""
+      "",
+      "",
 
     );
   }
@@ -1084,6 +1091,7 @@ class AdminEnquiryModel {
         _parseString(map["CREDIT_LIMIT"]),
         _parseString(map["PAYMENT_MODE"]),
         _parseString(map["PAYMENT_TERM"]),
+        _parseString(map["ORDER_STATUS"]),
 
       );
     } catch (e, st) {
@@ -1134,7 +1142,8 @@ class AdminEnquiryModel {
         "",
         "",
         "",
-        ""
+        "",
+        "",
       );
     }
   }

@@ -34,6 +34,7 @@ import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscri
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/routeDetailScreenForBM.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -148,6 +149,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   Widget getMainContent(
     DashboardScreenProviderForAdmin sidebarProvider,
     AdminProvider adminProvider,
+    AdminWebProvider adminWebProvider,
   ) {
     switch (sidebarProvider.selectedIndex) {
       case 0:
@@ -181,6 +183,22 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             region: sidebarProvider.selectedRoute?.regionName ?? '',
           );
         }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (adminProvider.enquiryPages.isNotEmpty) return;
+        adminProvider.fetchSameCustomersPage(
+          isInitial: true,
+          enquiryByQuery: adminWebProvider.selectedEnquiryBy,
+          executiveQuery: adminWebProvider.selectedExecutive,
+          toDate: adminWebProvider.toEnquiryDate,
+          statusQuery: adminProvider.selectedSameCustomerStatus,
+          queryText: adminProvider.searchSameCustomerController.text,
+          regionQuery: adminProvider.selectedCity,
+          fromDate: adminWebProvider.fromEnquiryDate,
+          routeQuery: adminProvider.selectedRouteNoForReport != "Route"
+              ? adminProvider.selectedRouteNoForReport
+              : null,
+        );
+        });
         return sections[2];
       case 3:
         return Builder(
@@ -198,7 +216,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             });
 
             if (sidebarProvider.showRouteDetail == true) {
-              return RouteDetailScreenForBM(
+              return RouteDetailScreenForAdmin(
                 routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
                 regionName: sidebarProvider.selectedRoute?.regionName ?? '',
                 routeId: sidebarProvider.selectedRoute?.routID ?? '',
@@ -233,6 +251,28 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         }
         return sections[9];
 
+      case 4: // ✅ Routes
+        if (sidebarProvider.routeSubIndex == 1 &&
+            sidebarProvider.selectedRoute != null) {
+          return Builder(
+            builder: (ctx) {
+              // Clear date filters when route changes
+              final salesManagerProvider =
+                  Provider.of<SalesManagerMainProvider>(ctx, listen: false);
+              salesManagerProvider.setRouteSelectedFromDate(null);
+              salesManagerProvider.setRouteSelectedToDate(null);
+
+              return RouteDetailScreenForAdmin(
+                routeId: sidebarProvider.selectedRoute!.routID,
+                regionId: sidebarProvider.selectedRoute!.regionID,
+                region: sidebarProvider.selectedRoute!.regionName,
+                routeNumber: sidebarProvider.selectedRoute!.routeNo,
+                regionName: sidebarProvider.selectedRoute!.regionName,
+              );
+            },
+          );
+        }
+        return sections[4];
 
       case 21:
         return sections[21];
@@ -255,8 +295,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: Consumer2<DashboardScreenProviderForAdmin, AdminProvider>(
-          builder: (context47, sidebarProvider, adminProvider, child) {
+      body: Consumer3<DashboardScreenProviderForAdmin, AdminProvider,AdminWebProvider>(
+          builder: (context47, sidebarProvider, adminProvider,adminWeb, child) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
           child: Row(
@@ -267,7 +307,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
                   : SidebarForAdmin(adminName: widget.addedByName),
               sizedBoxWT10,
               Expanded(
-                child: getMainContent(sidebarProvider, adminProvider),
+                child: getMainContent(sidebarProvider, adminProvider,adminWeb),
               ),
             ],
           ),

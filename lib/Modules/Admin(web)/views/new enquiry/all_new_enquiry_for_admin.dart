@@ -64,7 +64,7 @@ Widget allContent(BuildContext context, String selectedCity,) {
                   builder: (context,adWebPro,dashBoPro,_) {
                     return InkWell(
                       onTap: () async {
-
+                        print("ENQID ${enquiry.enquiryId}");
                         dashBoPro.setSelectedEnquiry(enquiry);
                         dashBoPro.showEnquiryDetailScreen();
                         adWebPro.fetchDeliveryDays();
@@ -189,13 +189,28 @@ Widget allContent(BuildContext context, String selectedCity,) {
                                 //   ],
                                 // ),
                                 sizedBoxHT20,
-                                Text_Widget(
-                                  text: enquiry.addedType,
-                                  fontSize: 14,
-                                  fontweight: wt400,
-                                  color: black1111,
+                              Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text_Widget(
+                                      text: enquiry.addedType,
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxHT5,
+                                     Text_Widget(
+                                       text: enquiry.enquiryStatus == "CANCELLED"
+                                           ? "Cancelled"
+                                           : enquiry.enquiryStatus == "SALE"
+                                           ? "Sale"
+                                           : "",
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                      color: black1111,
+                                    ),
+                                  ],
                                 ),
-                                sizedBoxHT5,
                               ],
                             ),
                           ],

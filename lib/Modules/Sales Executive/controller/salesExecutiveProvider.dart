@@ -2643,27 +2643,56 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   notifyListeners();
   //   return hasChanged;
   // }
+  // bool checkWaterPriceChange() {
+  //   double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
+  //   if (newPrice == null) return false;
+  //
+  //   bool hasChanged = false;
+  //
+  //   if (newPrice > regionWaterPrice) {
+  //     hasChanged = true;
+  //     print('Water price increased to $newPrice');
+  //   } else if (newPrice < regionWaterPrice) {
+  //     hasChanged = true;
+  //     print('Water price decreased to $newPrice');
+  //   } else {
+  //     hasChanged = false;
+  //     print('Water price unchanged (6.5 AED)');
+  //   }
+  //
+  //   notifyListeners();
+  //   return hasChanged;
+  // }
   bool checkWaterPriceChange() {
     double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
-    if (newPrice == null) return false;
 
-    bool hasChanged = false;
+    // If current customer price is empty, use region price as baseline
+    double currentPrice =
+        double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? regionWaterPrice;
+    if (currentPrice <= 0) currentPrice = regionWaterPrice;
 
-    if (newPrice > regionWaterPrice) {
-      hasChanged = true;
-      print('Water price increased to $newPrice');
-    } else if (newPrice < regionWaterPrice) {
-      hasChanged = true;
-      print('Water price decreased to $newPrice');
-    } else {
-      hasChanged = false;
-      print('Water price unchanged (6.5 AED)');
+    if (currentPrice <= 0) {
+      print("CHECK_PRICE: No valid baseline price found (current and region price are 0).");
+      return false;
     }
 
-    notifyListeners();
-    return hasChanged;
-  }
+    print("CHECK_PRICE: Entered Price: ${enquiryCustomerWaterPriceCt.text}");
+    print("CHECK_PRICE: Baseline Price: $currentPrice (Region: $regionWaterPrice)");
 
+    if (newPrice == null) {
+      print("CHECK_PRICE: New price is null or empty");
+      return false;
+    }
+
+    // Trigger approval only when entered price is lower than the baseline
+    if (newPrice < currentPrice) {
+      print("CHECK_PRICE: Water price decreased from $currentPrice to $newPrice");
+      return true;
+    }
+
+    print("CHECK_PRICE: No discount detected (New: $newPrice, Baseline: $currentPrice)");
+    return false;
+  }
   addEnquiry(
     BuildContext context,
     String callType,
@@ -3471,6 +3500,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       await db.collection("ENQUIRIES").doc(enquiryId).update({
         "ORDER_STATUS": "CANCEL",
+        "ENQUIRY_STATUS": "CANCELLED",
       });
 
       // Update local list
@@ -3733,7 +3763,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     for (int i = 1; i <= phone.length; i++) {
       keywords.add(phone.substring(0, i));
     }
-
     return keywords;
   }
 
@@ -3948,24 +3977,37 @@ class SalesExecutiveProvider with ChangeNotifier {
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
     }
-
+    print("Existing Customer Flow: Finalizing enquiry save...");
     bool changed = checkWaterPriceChange();
+
+    print("Changed Status : $changed");
+
     if (changed) {
+      print("Creating discount approval request");
+
       double discountPrice =
           double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
 
-      await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
-        ...customerMap,
+      double previousPrice =
+          double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0;
+
+      Map<String, dynamic> approvalMap = {
         "DISCOUNT_PRICE": discountPrice,
         "APPROVAL_STATUS": 'PENDING',
         "UPDATED_CUSTOMER_PRICE": discountPrice,
         "PREVIOUS_CUSTOMER_PRICE":
-            double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+        double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
         "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
         "ENQUIRY_DETAILS": customerMap,
         "ENQUIRY_ID": enquiryId,
-      }, SetOptions(merge: true));
+      };
 
+      await db
+          .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+          .doc(enquiryId)
+          .set(approvalMap, SetOptions(merge: true));
+
+      print("Approval request added successfully");
     }
 
     if (isFromTask == true) {
@@ -4455,6 +4497,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerCurrentWeeklyConsumptionCt.text =
         customerDetails.weeklyConsumption.toString();
     enquiryCustomerCurrentPrizeCt.text =
+        customerDetails.currentPrice.toString();
+    enquiryCustomerWaterPriceCt.text =
         customerDetails.currentPrice.toString();
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
     enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
@@ -21644,14 +21688,19 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   /// fetch bottle price ,,,,,,,
   double regionWaterPrice = 0.0;
-  Future<void> fetchWaterPriceByRegion() async {
+  Future<void> fetchWaterPriceByRegion({String? regionName}) async {
     try {
       print("Fetching water price for region...");
-      final prefs = await SharedPreferences.getInstance();
-      String? regionName = prefs.getString('region');
-      print("Region from prefs: $regionName");
+      String? targetRegion = regionName;
+
+      if (targetRegion == null || targetRegion.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        targetRegion = prefs.getString('region');
+      }
+
+      print("Target Region: $targetRegion");
       DocumentSnapshot regionPriceDoc =
-          await db.collection("FIVE_GALLON_BOTTLE").doc(regionName).get();
+          await db.collection("FIVE_GALLON_BOTTLE").doc(targetRegion).get();
 
       if (regionPriceDoc.exists) {
         Map<String, dynamic>? data =

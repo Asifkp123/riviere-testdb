@@ -222,6 +222,13 @@ Widget LastList() {
                                           petBottleData: item,
                                         ),
                                         context);
+                                  } else if (item.productCategory == "Others") {
+                                    custPro.fetchSimilarOtherProducts(item.productId);
+                                    callNext(
+                                        BestOfferScreenForOthers(
+                                          otherData: item,
+                                        ),
+                                        context);
                                   } else {
                                     custPro.fetchSimilarAccessories(item.productId);
                                     callNext(

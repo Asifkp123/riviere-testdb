@@ -511,6 +511,7 @@ class AdminProvider with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+
   void setSelectedDsrIndex(int index) {
     _selectedIndex = index;
     notifyListeners();
@@ -3959,10 +3960,11 @@ class AdminProvider with ChangeNotifier {
   TextEditingController buildingLongitudeController = TextEditingController();
   TextEditingController buildingStreetNameController = TextEditingController();
 
-
   //composition controllers
-  TextEditingController compositionNameEnglishController = TextEditingController();
-  TextEditingController compositionNameArabicController = TextEditingController();
+  TextEditingController compositionNameEnglishController =
+      TextEditingController();
+  TextEditingController compositionNameArabicController =
+      TextEditingController();
   TextEditingController compositionValueController = TextEditingController();
   String capitalizeFirstLetter(String text) {
     if (text.isEmpty) return text;
@@ -4889,7 +4891,7 @@ class AdminProvider with ChangeNotifier {
       final Set<String> stockRoles = {
         "Salesman",
         "Driver",
-            "Store Operator",
+        "Store Operator",
         "Cashier",
         "Head Cashier",
         "Finance Manager",
@@ -5174,6 +5176,88 @@ class AdminProvider with ChangeNotifier {
     }
 
     return keywords;
+  }
+
+  /// Combined search method that uses both keyword search and direct field searches
+  Future<void> _performCombinedSearch(
+      String queryText, Query baseQuery, Query countQuery) async {
+    final searchText = queryText.toLowerCase().trim();
+    Set<DocumentSnapshot> allResults = {};
+
+    // Method 1: Keyword search (existing method)
+    try {
+      Query keywordQuery =
+          baseQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
+      QuerySnapshot keywordSnapshot = await keywordQuery.get();
+      for (var doc in keywordSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error in keyword search: $e");
+    }
+
+    // Method 2: Direct field searches
+    // Search in customer name (partial match)
+    try {
+      Query nameQuery = baseQuery
+          .where("CUSTOMER_NAME", isGreaterThanOrEqualTo: searchText)
+          .where("CUSTOMER_NAME", isLessThanOrEqualTo: searchText + '\uf8ff');
+      QuerySnapshot nameSnapshot = await nameQuery.get();
+      for (var doc in nameSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching by name: $e");
+    }
+
+    // Search in customer ID (exact match)
+    try {
+      Query idQuery = baseQuery.where("CUSTOMER_ID", isEqualTo: searchText);
+      QuerySnapshot idSnapshot = await idQuery.get();
+      for (var doc in idSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching by ID: $e");
+    }
+
+    // Search in customer code (exact match)
+    try {
+      Query codeQuery = baseQuery.where("CUSTOMER_CODE", isEqualTo: searchText);
+      QuerySnapshot codeSnapshot = await codeQuery.get();
+      for (var doc in codeSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching by code: $e");
+    }
+
+    // Search in customer phone (exact match)
+    try {
+      Query phoneQuery =
+          baseQuery.where("CUSTOMER_PHONE", isEqualTo: searchText);
+      QuerySnapshot phoneSnapshot = await phoneQuery.get();
+      for (var doc in phoneSnapshot.docs) {
+        allResults.add(doc);
+      }
+    } catch (e) {
+      print("Error searching by phone: $e");
+    }
+
+    // Convert to list and process results
+    List<DocumentSnapshot> resultsList = allResults.toList();
+    if (resultsList.isNotEmpty) {
+      phoneOrderPages = [resultsList];
+      phoneOrderCurrentPageIndex = 0;
+      phoneOrderLastDocument = resultsList.last;
+      _processFetchedPhoneOrders(resultsList, startSerial: 1);
+      phoneOrderDocCount = resultsList.length;
+    } else {
+      adminPhoneOrdersList.clear();
+      filterAdminPhoneOrdersList.clear();
+      phoneOrderDocCount = 0;
+      notifyListeners();
+    }
   }
 
   ///commented on 15/10/2025 fro above new changed function
@@ -5750,6 +5834,8 @@ class AdminProvider with ChangeNotifier {
 
   List<StaffDetailsClass> addStaffDetailsList = [];
   List<StaffDetailsClass> filteredStaffList = [];
+  List<StaffDetailsClass> phoneOrderStaffList =
+      []; // Separate list for phone orders
 
   bool _isLoading = false;
 
@@ -5888,6 +5974,14 @@ class AdminProvider with ChangeNotifier {
   String selectedStaffRole = 'All';
   String selectedRegionIds = '';
 
+  // Per-role filter presets for staff list
+  final Map<String, String> _roleRegionMap = {};
+  final Map<String, String> _roleStatusMap = {};
+
+  // Helper methods for per-role presets
+  String _getRegionForRole(String role) => _roleRegionMap[role] ?? 'All';
+  String _getStatusForRole(String role) => _roleStatusMap[role] ?? 'Active';
+
   // Add this method to your AdminProvider class
   // Add this method to your AdminProvider class
   int getRegionCountWithRoleFilter(String regionId) {
@@ -5994,13 +6088,8 @@ class AdminProvider with ChangeNotifier {
   ///fetch staff section
   String selectedStatuss = 'Active';
   void setActiveVaction(String status) {
-    selectedStatuss = status;
-    fetchStaffDetails(
-        staffRole: selectedStaffRole,
-        regionId: selectedRegionId,
-        status: selectedStatuss,
-        staffRoute: _selectedRouteNoForReport);
-    notifyListeners();
+    // Use filter change handler to persist status per role
+    onFilterChanged(newStatus: status);
   }
 
   int currentPage = 0;
@@ -6020,6 +6109,14 @@ class AdminProvider with ChangeNotifier {
     _selectedRegions = "All";
     selectedStatuss = "Active";
     selectedStaffRole = "All";
+    // Reset per-role presets
+    _roleRegionMap.clear();
+    _roleStatusMap.clear();
+    _roleRegionMap['All'] = 'All';
+    _roleStatusMap['All'] = 'Active';
+    // Reset UI state
+    _showAllStaff = true;
+    _selectedRegion = '';
     notifyListeners();
   }
 
@@ -6071,6 +6168,7 @@ class AdminProvider with ChangeNotifier {
       } else {
         staffList.clear();
         filteredStaffList.clear();
+        addStaffDetailsList.clear(); // Also clear addStaffDetailsList
       }
     } catch (e, st) {
       debugPrint('Error fetching staff: $e\n$st');
@@ -6082,17 +6180,22 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController searchStaffController = TextEditingController();
   Query _applyFilters(Query query) {
-    // 🔹 1. Region Filter (skip only if 'All')
+    print(
+        '🔍 Applying filters - Region: $selectedRegionId, Role: $selectedStaffRole, Route: "$selectedRouteNoForReport", Status: $selectedStatuss');
+
+    // 🔹 1. Region Filter (skip only if 'All' or null)
     if (selectedRegionId != null &&
         selectedRegionId!.isNotEmpty &&
         selectedRegionId != 'All') {
+      print('🔍 Applying region filter: $selectedRegionId');
       query = query.where("STAFF_REGION", isEqualTo: selectedRegionId);
     }
 
-    // 🔹 2. Staff Role Filter
+    // 🔹 2. Staff Role Filter (skip only if 'All' or null)
     if (selectedStaffRole != null &&
         selectedStaffRole!.isNotEmpty &&
         selectedStaffRole != 'All') {
+      print('🔍 Applying role filter: $selectedStaffRole');
       query = query.where("STAFF_JOB_ROLE", isEqualTo: selectedStaffRole);
     }
 
@@ -6104,8 +6207,9 @@ class AdminProvider with ChangeNotifier {
       );
     }
 
-    // 🔹 4. Status Filter
+    // 🔹 4. Status Filter (skip only if null or empty)
     if (selectedStatuss != null && selectedStatuss!.isNotEmpty) {
+      print('🔍 Applying status filter: $selectedStatuss');
       query = query.where(
         "STATUS",
         isEqualTo: selectedStatuss == 'Active' ? 'ACTIVE' : 'VACATION',
@@ -6302,12 +6406,22 @@ class AdminProvider with ChangeNotifier {
 
   /// Process documents efficiently
   Future<void> _processStaffDocs(List<DocumentSnapshot> docs) async {
+    print('🔍 Processing ${docs.length} staff documents');
     staffList = docs.map((doc) {
       final map = doc.data() as Map<String, dynamic>;
       return StaffDetailsClass.fromMap(map);
     }).toList();
 
     filteredStaffList = List.from(staffList);
+    addStaffDetailsList =
+        List.from(staffList); // Also populate addStaffDetailsList
+
+    // Debug: Print first 5 staff roles
+    print('👤 Staff roles fetched:');
+    for (var staff in addStaffDetailsList.take(5)) {
+      print('  - ${staff.staffName}: ${staff.staffJobRole}');
+    }
+
     notifyListeners();
   }
 
@@ -6367,18 +6481,55 @@ class AdminProvider with ChangeNotifier {
   }
 
   /// Filter change handler
-  void onFilterChanged(
-      {String? newRegionId,
-      String? newStaffRole,
-      String? newStatus,
-      String? route}) {
-    if (newRegionId != null) selectedRegionId = newRegionId;
-    if (newStaffRole != null) selectedStaffRole = newStaffRole;
-    if (newStatus != null) selectedStatuss = newStatus;
+  Future<void> onFilterChanged({
+    String? newRegionId,
+    String? newStaffRole,
+    String? newStatus,
+    String? route,
+  }) async {
+    if (newStaffRole != null) {
+      // Switching role: load role-specific region and status presets
+      selectedStaffRole = newStaffRole;
+      String savedRegion = _getRegionForRole(newStaffRole);
+      selectedRegionId = savedRegion;
+      _selectedRegionName = savedRegion;
+      if (savedRegion == 'All') {
+        _showAllStaff = true;
+        _selectedRegion = '';
+        _selectedRegions = 'All';
+      } else {
+        _showAllStaff = false;
+        _selectedRegion = savedRegion;
+        _selectedRegions = savedRegion;
+      }
+      selectedStatuss = _getStatusForRole(newStaffRole);
+      // Update selectedIndex based on status (0=Active, 1=Vacation)
+      _selectedIndex = (selectedStatuss == 'Active') ? 0 : 1;
+    }
+
+    if (newRegionId != null) {
+      selectedRegionId = newRegionId;
+      _selectedRegionName = newRegionId;
+      _roleRegionMap[selectedStaffRole] = newRegionId;
+      if (newRegionId == 'All') {
+        _showAllStaff = true;
+        _selectedRegion = '';
+        _selectedRegions = 'All';
+      } else {
+        _showAllStaff = false;
+        _selectedRegion = newRegionId;
+        _selectedRegions = newRegionId;
+      }
+    }
+    if (newStatus != null) {
+      selectedStatuss = newStatus;
+      _roleStatusMap[selectedStaffRole] = newStatus;
+      _selectedIndex = (newStatus == 'Active') ? 0 : 1;
+    }
+
     if (route != null) _selectedRouteNoForReport = route;
 
-    // Refresh staff list
-    fetchStaffDetails(
+    await fetchStaffDetails(
       regionId: selectedRegionId,
       staffRole: selectedStaffRole,
       status: selectedStatuss,
@@ -6988,11 +7139,20 @@ class AdminProvider with ChangeNotifier {
   void setSelectedRegionForDSR(String region) {
     routeNumberController.clear();
     selectedRegionForDSR = region;
+    _selectedLocationForPhoneOrder = 'All';
     notifyListeners();
   }
 
   void setSelectedRegionNameForDSR(String name) {
     selectedRegionNameForDSR = name;
+    notifyListeners();
+  }
+
+  // Location filter for phone orders
+  String _selectedLocationForPhoneOrder = 'All';
+  String get selectedLocationForPhoneOrder => _selectedLocationForPhoneOrder;
+  void setSelectedLocationForPhoneOrder(String location) {
+    _selectedLocationForPhoneOrder = location;
     notifyListeners();
   }
 
@@ -7059,7 +7219,7 @@ class AdminProvider with ChangeNotifier {
         dsrClearanceRequestsListAdmin.clear();
         filterDsrClearanceRequestsListAdmin.clear();
         selectedDsrListIndex.clear();
-        isEnableSelection=false;
+        isEnableSelection = false;
         dsrClearanceCurrentPageIndex = 0;
         dsrClearanceTotalPages = 0;
         dsrClearanceDocCount = 0;
@@ -7067,7 +7227,7 @@ class AdminProvider with ChangeNotifier {
         isUsingAlgoliaForDsrClearance = true;
         dsrClearanceCurrentPageIndex = 0;
         selectedDsrListIndex.clear();
-        isEnableSelection=false;
+        isEnableSelection = false;
         final results = await searchAllDsrClearance(
           queryText: queryText,
           regionQuery: regionQuery,
@@ -11546,6 +11706,20 @@ class AdminProvider with ChangeNotifier {
   List<LocationsModel> _filteredLocations = [];
 
   List<LocationsModel> get filteredLocations => _filteredLocations;
+  List<String> get allLocationNamesForPhoneOrders =>
+      _locationsList.map((loc) => loc.locationName).toList();
+
+  List<String> getLocationNamesByRegion(String regionName) {
+    if (regionName.isEmpty || regionName == 'All') {
+      return _locationsList.map((loc) => loc.locationName).toSet().toList();
+    }
+    return _locationsList
+        .where((loc) => loc.regionName == regionName)
+        .map((loc) => loc.locationName)
+        .toSet()
+        .toList();
+  }
+
   List<BuildingsDetails> _filteredBuildings = [];
 
   List<BuildingsDetails> get filteredBuildings => _filteredBuildings;
@@ -12731,14 +12905,84 @@ class AdminProvider with ChangeNotifier {
   //     print("Error deleting route: $e");
   //   }
   // }
+  // Future<void> deleteRoute(String routeId, BuildContext context) async {
+  //   try {
+  //     isAddingRoute = true;
+  //     notifyListeners();
+
+  //     print("🗑️ Deleting Route: $routeId");
+
+  //     /// ================= DELETE PRODUCTS SUBCOLLECTION =================
+  //     final productsSnapshot = await db
+  //         .collection("STOCKS")
+  //         .doc(routeId)
+  //         .collection("PRODUCTS")
+  //         .get();
+
+  //     if (productsSnapshot.docs.isNotEmpty) {
+  //       WriteBatch batch = db.batch();
+
+  //       for (var doc in productsSnapshot.docs) {
+  //         batch.delete(doc.reference);
+  //       }
+
+  //       await batch.commit();
+  //     }
+
+  //     /// ================= DELETE STOCK DOCUMENT =================
+  //     await db.collection("STOCKS").doc(routeId).delete();
+
+  //     /// ================= DELETE ROUTE DOCUMENT =================
+  //     await db.collection("ROUTES").doc(routeId).delete();
+
+  //     /// ================= ✅ UPDATE BOTH LISTS =================
+  //     routeDetailsList.removeWhere((route) => route.routeId == routeId);
+
+  //     filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
+
+  //     notifyListeners();
+
+  //     /// ================= UI FEEDBACK =================
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Route deleted successfully!'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+
+  //     print("✅ Route deleted successfully");
+  //   } catch (e) {
+  //     print("❌ Error deleting route: $e");
+
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Error deleting route'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   } finally {
+  //     isAddingRoute = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> deleteRoute(String routeId, BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context,
+        rootNavigator: true); 
+
     try {
       isAddingRoute = true;
       notifyListeners();
 
-      print("🗑️ Deleting Route: $routeId");
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
 
-      /// ================= DELETE PRODUCTS SUBCOLLECTION =================
       final productsSnapshot = await db
           .collection("STOCKS")
           .doc(routeId)
@@ -12747,40 +12991,32 @@ class AdminProvider with ChangeNotifier {
 
       if (productsSnapshot.docs.isNotEmpty) {
         WriteBatch batch = db.batch();
-
         for (var doc in productsSnapshot.docs) {
           batch.delete(doc.reference);
         }
-
         await batch.commit();
       }
 
-      /// ================= DELETE STOCK DOCUMENT =================
       await db.collection("STOCKS").doc(routeId).delete();
-
-      /// ================= DELETE ROUTE DOCUMENT =================
       await db.collection("ROUTES").doc(routeId).delete();
 
-      /// ================= ✅ UPDATE BOTH LISTS =================
       routeDetailsList.removeWhere((route) => route.routeId == routeId);
-
       filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
 
       notifyListeners();
 
-      /// ================= UI FEEDBACK =================
-      ScaffoldMessenger.of(context).showSnackBar(
+      navigator.pop();
+
+      messenger.showSnackBar(
         const SnackBar(
           content: Text('Route deleted successfully!'),
-          backgroundColor: Colors.red,
+          backgroundColor: Colors.green,
         ),
       );
-
-      print("✅ Route deleted successfully");
     } catch (e) {
-      print("❌ Error deleting route: $e");
+      navigator.pop();
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(
           content: Text('Error deleting route'),
           backgroundColor: Colors.red,
@@ -14054,6 +14290,11 @@ class AdminProvider with ChangeNotifier {
       "Pending"; // Default to "Pending" to match your initial filter
   String get selectedStatus => _selectedStatus;
 
+  void setPhoneOrderStatus(String status) {
+    _selectedStatus = status;
+    notifyListeners();
+  }
+
   void refreshold(BuildContext context) {
     print("Region list length: ${regionList.length}");
     print(
@@ -14062,6 +14303,7 @@ class AdminProvider with ChangeNotifier {
     setSelectedCityIndex(0, 'Pending');
     _selectedRouteNoPhoneOrder = '';
     setSelectedPhoneOrderStatusIndex(0, 'Pending');
+    _selectedLocationForPhoneOrder = 'All';
     fromPhoneOrderDate = null;
     toPhoneOrderDate = null;
     searchPhoneOrderController.clear();
@@ -14079,22 +14321,29 @@ class AdminProvider with ChangeNotifier {
     roomNumberController.clear();
     selectedRegionNameForDSR = "All";
     selectedRegionForDSR = "All";
+    _selectedLocationForPhoneOrder = 'All';
     setSelectedPhoneOrderStatusIndex(0, 'PENDING');
+    _selectedStaffForPhoneOrder = null;
     _fromDate = null;
     _toDate = null;
     searchPhoneOrderController.clear();
     regionController.clear();
     fetchAdminRoutes();
+
+    // ✅ Staff fetch — region filter illaathe all regions
+    fetchStaffForPhoneOrderFilter(regionId: null);
+
     fetchInitialPhoneOrders(
       toDate: toDate,
       fromDate: fromDate,
       regionQuery: selectedRegionForDSR,
       routeQuery: 'Route',
+      locationQuery: selectedLocationForPhoneOrder,
+      staffQuery: null,
       queryText: searchPhoneOrderController.text,
       statusQuery: selectedStatus,
     );
     notifyListeners();
-    // });
   }
 
   Future<void> fetchAndExportAllFilteredStaff(
@@ -14370,6 +14619,8 @@ class AdminProvider with ChangeNotifier {
       final headers = [
         'Date',
         'Customer Name',
+        'Customer ID',
+        'Customer Code',
         'Mobile Number',
         'Region',
         'Route',
@@ -14377,9 +14628,19 @@ class AdminProvider with ChangeNotifier {
         'Building Name',
         'Building No',
         'Floor No',
-        'Room No'
+        'Room No',
+        'DSR',
+        'Price',
+        'Five Gallon',
+        'Delivery Time',
+        'Status',
+        'Cancel Reason',
+        'Ordered By',
+        'Order By Designation',
+        'Acknowledgment Status',
+        'Acknowledged Staff',
+        'Rejected Staff',
       ];
-
       for (var i = 0; i < headers.length; i++) {
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
@@ -14390,35 +14651,75 @@ class AdminProvider with ChangeNotifier {
       var row = 4;
       for (var settlement in filterAdminPhoneOrdersList) {
         customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-            .value = DateFormat('dd/MM/yyyy').format(settlement.dateTime);
+                .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+                .value =
+            DateFormat('dd/MM/yyyy hh:mm a').format(settlement.dateTime);
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
             .value = settlement.customerName;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-            .value = settlement.customerPhone;
+            .value = settlement.customerId;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-            .value = settlement.region;
+            .value = settlement.customerCode;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-            .value = settlement.route;
+            .value = settlement.customerPhone;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-            .value = settlement.addedBy;
+            .value = settlement.region;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-            .value = settlement.buildingName;
+            .value = settlement.route;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-            .value = settlement.buildingNumber;
+            .value = settlement.addedBy;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-            .value = settlement.floor;
+            .value = settlement.buildingName;
         customSheet
             .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+            .value = settlement.buildingNumber;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+            .value = settlement.floor;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
             .value = settlement.roomNumber;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+            .value = settlement.dsr;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+            .value = settlement.customerPrice;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+            .value = settlement.fiveGallonBottle;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
+            .value = settlement.deliveryTime;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+            .value = settlement.phoneOrderStatus;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+            .value = settlement.cancelReason;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 18, rowIndex: row))
+            .value = settlement.orderByName;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 19, rowIndex: row))
+            .value = settlement.orderByDesignation;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 20, rowIndex: row))
+            .value = settlement.acknowledgmentStatus;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 21, rowIndex: row))
+            .value = settlement.acknowledgedStaffName;
+        customSheet
+            .cell(CellIndex.indexByColumnRow(columnIndex: 22, rowIndex: row))
+            .value = settlement.rejectedStaffName;
         row++;
       }
 
@@ -14599,12 +14900,28 @@ class AdminProvider with ChangeNotifier {
   List<List<DocumentSnapshot>> phoneOrderPages = [];
   DocumentSnapshot? phoneOrderLastDocument;
 
+  // Staff filter for phone orders
+  String? _selectedStaffForPhoneOrder;
+  String? get selectedStaffForPhoneOrder => _selectedStaffForPhoneOrder;
+
+  void setSelectedStaffForPhoneOrder(String? staffId) {
+    _selectedStaffForPhoneOrder = staffId;
+    notifyListeners();
+  }
+
+  void clearStaffFilter() {
+    _selectedStaffForPhoneOrder = null;
+    notifyListeners();
+  }
+
   ///fetch phone orders functions
   Future<void> fetchInitialPhoneOrders({
     String? queryText,
     String? regionQuery,
     String? routeQuery,
     String? statusQuery,
+    String? locationQuery,
+    String? staffQuery,
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
@@ -14658,6 +14975,19 @@ class AdminProvider with ChangeNotifier {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeQuery);
       }
 
+      if (locationQuery != null &&
+          locationQuery.isNotEmpty &&
+          locationQuery != "All") {
+        countQuery = countQuery.where("LOCATION", isEqualTo: locationQuery);
+        query = query.where("LOCATION", isEqualTo: locationQuery);
+      }
+
+      if (staffQuery != null && staffQuery.isNotEmpty && staffQuery != "All") {
+        countQuery =
+            countQuery.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+        query = query.where("ASSIGNED_STAFF_ID", arrayContains: staffQuery);
+      }
+
       if (fromDate != null && toDate != null) {
         countQuery = countQuery
             .where("ADDED_DATE",
@@ -14673,10 +15003,9 @@ class AdminProvider with ChangeNotifier {
       }
 
       if (queryText != null && queryText.trim().isNotEmpty) {
-        final searchText = queryText.toLowerCase().trim();
-        countQuery =
-            countQuery.where("SEARCHABLE_FIELD", arrayContains: searchText);
-        query = query.where("SEARCHABLE_FIELD", arrayContains: searchText);
+        // Use both keyword search and multi-field search together
+        await _performCombinedSearch(queryText, query, countQuery);
+        return; // Skip normal query execution when using combined search
       }
 
       // Get total count
@@ -14767,6 +15096,11 @@ class AdminProvider with ChangeNotifier {
         selectedRouteNoForReport != "") {
       query = query.where("ROUTE_NUMBER", isEqualTo: selectedRouteNoForReport);
     }
+    if (selectedLocationForPhoneOrder != null &&
+        selectedLocationForPhoneOrder.isNotEmpty &&
+        selectedLocationForPhoneOrder != "All") {
+      query = query.where("LOCATION", isEqualTo: selectedLocationForPhoneOrder);
+    }
     if (fromDate != null && toDate != null) {
       query = query
           .where("ADDED_DATE",
@@ -14777,6 +15111,13 @@ class AdminProvider with ChangeNotifier {
     if (searchPhoneOrderController.text.trim().isNotEmpty) {
       query = query.where("SEARCHABLE_FIELD",
           arrayContains: searchPhoneOrderController.text.toLowerCase().trim());
+    }
+
+    if (_selectedStaffForPhoneOrder != null &&
+        _selectedStaffForPhoneOrder!.isNotEmpty &&
+        _selectedStaffForPhoneOrder != "All") {
+      query = query.where("ACKNOWLEDGED_BY",
+          isEqualTo: _selectedStaffForPhoneOrder);
     }
 
     if (phoneOrderLastDocument != null) {
@@ -15064,13 +15405,26 @@ class AdminProvider with ChangeNotifier {
   String selectedStatusNew = "PENDING";
   String selectedCitys = "All";
 
+  // Future<void> setSelectedPhoneOrderStatusIndex(
+  //     int index, String status) async {
+  //   selectedPhoneOrderStatusIndex = index;
+  //   _selectedStatus = status.toUpperCase().trim(); // Use this consistently
+
+  //   // Call main unified filter
+  //   // filterPhoneOrdersByCityAndStatus();
+  //   notifyListeners();
+  // }
+
   Future<void> setSelectedPhoneOrderStatusIndex(
       int index, String status) async {
     selectedPhoneOrderStatusIndex = index;
-    _selectedStatus = status.toUpperCase().trim(); // Use this consistently
 
-    // Call main unified filter
-    // filterPhoneOrdersByCityAndStatus();
+    if (index == 0) {
+      _selectedStatus = '';
+    } else {
+      _selectedStatus = status.toUpperCase().trim();
+    }
+
     notifyListeners();
   }
 
@@ -15177,11 +15531,14 @@ class AdminProvider with ChangeNotifier {
       'PENDING': 0,
       'COMPLETED': 0,
       'CANCELLED': 0,
-      'RESHEDULED': 0,
+      'RESCHEDULED': 0,
     };
 
     for (var order in adminPhoneOrdersList) {
-      String status = order.phoneOrderStatus;
+      String status = order.phoneOrderStatus.toUpperCase();
+      if (status == 'RESHEDULED') {
+        status = 'RESCHEDULED';
+      }
       if (counts.containsKey(status)) {
         counts[status] = counts[status]! + 1;
       }
@@ -15466,6 +15823,7 @@ class AdminProvider with ChangeNotifier {
   int _totalRouteDocCount = 0;
   int get totalRouteDocCount => _totalRouteDocCount;
   int routeDocCount = 0;
+  bool hasMoreRoutes = true;
   final int routePageSize = 100;
 
   void setCurrentPageIndex(int index) {
@@ -15517,127 +15875,145 @@ class AdminProvider with ChangeNotifier {
   //   }
   // }
 
+// ─── STATE VARIABLES (add these to your provider if not already present) ───
+  bool isFetchingMore = false;
+
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Initial fetch — clears everything and loads first batch
+// ─────────────────────────────────────────────────────────────────────────────
+  static const int _routeBatchSize = 3;
+
   Future<void> fetchAdminRoutes() async {
     isLoadingRoutes = true;
+    hasMoreRoutes = true;
+    isFetchingMore = false;
     notifyListeners();
 
     try {
+      // ✅ Clear everything on fresh fetch
       routePages.clear();
       routeCurrentPageIndex = 0;
       routeLastDocument = null;
+      adminViewRoutesList.clear();
+      filteradminViewRoutesList.clear();
 
-      print("⏱️ [1] Function started");
       final t0 = DateTime.now();
+      print("⏱️ [1] fetchAdminRoutes started");
 
-      Query baseQuery =
-          db.collection("ROUTES").orderBy("ADDED_DATE", descending: true);
+      // ✅ Correct order: filters → orderBy
+      Query baseQuery = db.collection("ROUTES");
       baseQuery = _applyRouteFilters(baseQuery);
+      baseQuery = baseQuery.orderBy("ADDED_DATE", descending: true);
 
-      Query countSnap = db.collection("ROUTES");
-      countSnap = _applyRouteFilters(countSnap);
+      Query countQuery = db.collection("ROUTES");
+      countQuery = _applyRouteFilters(countQuery);
 
-      print("⏱️ [2] Starting count query...");
+      // ✅ Run count + first page fetch IN PARALLEL — saves one round-trip
+      print("⏱️ [2] Starting count + first page in parallel...");
       final t1 = DateTime.now();
-      final snapshotCount =
-          await countSnap.count().get(source: AggregateSource.server);
-      _totalRouteDocCount = snapshotCount.count!;
+      final results = await Future.wait([
+        countQuery.count().get(source: AggregateSource.server),
+        baseQuery.limit(_routeBatchSize).get(),
+      ]);
+      print(
+          "✅ [2] Parallel fetch done: ${DateTime.now().difference(t1).inMilliseconds}ms");
+
+      final snapshotCount = results[0] as AggregateQuerySnapshot;
+      final firstSnapshot = results[1] as QuerySnapshot;
+
+      _totalRouteDocCount = snapshotCount.count ?? 0;
       routeDocCount = _totalRouteDocCount;
       print(
-          "✅ [2] Count query done: ${DateTime.now().difference(t1).inMilliseconds}ms | count: $_totalRouteDocCount");
-
-      print("⏱️ [3] Starting first 3 docs fetch...");
-      final t2 = DateTime.now();
-      final firstSnapshot = await baseQuery.limit(3).get();
-      print(
-          "✅ [3] First 3 docs fetched: ${DateTime.now().difference(t2).inMilliseconds}ms");
+          "✅ Count: $_totalRouteDocCount | Docs: ${firstSnapshot.docs.length}");
 
       if (firstSnapshot.docs.isEmpty) {
-        adminViewRoutesList.clear();
-        filteradminViewRoutesList.clear();
+        hasMoreRoutes = false;
+        isLoadingRoutes = false;
+        notifyListeners();
         return;
+      }
+
+      if (firstSnapshot.docs.length < _routeBatchSize) {
+        hasMoreRoutes = false;
       }
 
       routePages = [firstSnapshot.docs];
       routeCurrentPageIndex = 0;
       routeLastDocument = firstSnapshot.docs.last;
 
-      print("⏱️ [4] Starting _processRouteDocs for first 3...");
+      print("⏱️ [3] Processing ${firstSnapshot.docs.length} docs...");
       final t3 = DateTime.now();
       await _processRouteDocs(firstSnapshot.docs);
       print(
-          "✅ [4] _processRouteDocs done: ${DateTime.now().difference(t3).inMilliseconds}ms");
+          "✅ [3] Processing done: ${DateTime.now().difference(t3).inMilliseconds}ms");
 
-      isLoadingRoutes = false;
-      notifyListeners();
       print(
-          "✅ [5] UI updated with first 3 | total elapsed: ${DateTime.now().difference(t0).inMilliseconds}ms");
-
-      if (_totalRouteDocCount > 3) {
-        print("⏱️ [6] Starting full page fetch (limit: $routePageSize)...");
-        final t4 = DateTime.now();
-        final fullSnapshot = await baseQuery.limit(routePageSize).get();
-        print(
-            "✅ [6] Full page fetched: ${DateTime.now().difference(t4).inMilliseconds}ms");
-
-        if (fullSnapshot.docs.isNotEmpty) {
-          routePages = [fullSnapshot.docs];
-          routeCurrentPageIndex = 0;
-          routeLastDocument = fullSnapshot.docs.last;
-
-          print("⏱️ [7] Starting _processRouteDocs for full page...");
-          final t5 = DateTime.now();
-          await _processRouteDocs(fullSnapshot.docs);
-          print(
-              "✅ [7] _processRouteDocs full done: ${DateTime.now().difference(t5).inMilliseconds}ms");
-
-          notifyListeners();
-          print(
-              "✅ [8] UI updated with full page | total elapsed: ${DateTime.now().difference(t0).inMilliseconds}ms");
-        }
-      }
+          "✅ [4] UI updated | total: ${DateTime.now().difference(t0).inMilliseconds}ms");
     } catch (e, st) {
-      debugPrint("❌ Error fetching routes: $e\n$st");
+      debugPrint("❌ fetchAdminRoutes error: $e\n$st");
+      hasMoreRoutes = false;
     } finally {
       isLoadingRoutes = false;
       notifyListeners();
     }
   }
 
-  /// Fetch next page
-  Future<void> fetchNextRoutes({String? regionId}) async {
-    if (routeLastDocument == null) return;
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Infinite scroll — fetch next batch and APPEND to existing list
+// ─────────────────────────────────────────────────────────────────────────────
+  Future<void> fetchNextRoutes() async {
+    // ✅ Guard: prevent double fetch
+    if (routeLastDocument == null || !hasMoreRoutes || isFetchingMore) return;
+
+    isFetchingMore = true;
+    notifyListeners();
 
     try {
-      Query query = db
-          .collection("ROUTES")
+      // ✅ Correct order: filters → orderBy → startAfter → limit
+      Query query = db.collection("ROUTES");
+      query = _applyRouteFilters(query);
+      query = query
           .orderBy("ADDED_DATE", descending: true)
           .startAfterDocument(routeLastDocument!)
-          .limit(routePageSize);
+          .limit(_routeBatchSize);
 
-      query = _applyRouteFilters(query);
-
+      print(
+          "⏱️ fetchNextRoutes: fetching next $_routeBatchSize after doc: ${routeLastDocument!.id}");
       final snapshot = await query.get();
+      print("✅ fetchNextRoutes: got ${snapshot.docs.length} docs");
 
       if (snapshot.docs.isNotEmpty) {
         routePages.add(snapshot.docs);
         routeLastDocument = snapshot.docs.last;
 
-        // Only process if we are viewing this new page
-        if (routeCurrentPageIndex == routePages.length - 1) {
-          await _processRouteDocs(snapshot.docs);
+        if (snapshot.docs.length < _routeBatchSize) {
+          hasMoreRoutes = false;
+          print("✅ fetchNextRoutes: reached end of data");
         }
+
+        // ✅ APPEND — _processRouteDocs will addAll, not replace
+        await _processRouteDocs(snapshot.docs);
+      } else {
+        hasMoreRoutes = false;
+        print("✅ fetchNextRoutes: no more docs");
       }
     } catch (e, st) {
-      debugPrint("❌ Error fetching next route page: $e\n$st");
+      debugPrint("❌ fetchNextRoutes error: $e\n$st");
+      hasMoreRoutes = false;
+    } finally {
+      isFetchingMore = false;
+      notifyListeners();
     }
   }
 
-  /// Navigate to specific page
-  Future<void> fetchRoutesAtPage(
-    int pageIndex,
-  ) async {
-    if (pageIndex < 0 || pageIndex >= (routeDocCount / routePageSize).ceil()) {
-      debugPrint("⚠️ Invalid route page index: $pageIndex");
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Jump to specific page (for manual pagination if needed)
+// ─────────────────────────────────────────────────────────────────────────────
+  Future<void> fetchRoutesAtPage(int pageIndex) async {
+    final totalPages = (routeDocCount / routePageSize).ceil();
+    if (pageIndex < 0 || pageIndex >= totalPages) {
+      debugPrint(
+          "⚠️ Invalid page index: $pageIndex (total pages: $totalPages)");
       return;
     }
 
@@ -15645,36 +16021,55 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     try {
+      // Page already cached — use it directly, no refetch
       if (pageIndex < routePages.length) {
         routeCurrentPageIndex = pageIndex;
-        await _processRouteDocs(routePages[pageIndex]);
-        isLoadingRoutes = true;
+        isLoadingRoutes = false;
         notifyListeners();
-
         return;
       }
 
+      // Fetch all pages up to target
       for (int i = routePages.length; i <= pageIndex; i++) {
         await fetchNextRoutes();
       }
 
-      if (pageIndex < routePages.length) {
-        routeCurrentPageIndex = pageIndex;
-        await _processRouteDocs(routePages[pageIndex]);
-      }
+      routeCurrentPageIndex = pageIndex;
     } catch (e, st) {
-      debugPrint("❌ Error paginating routes: $e\n$st");
+      debugPrint("❌ fetchRoutesAtPage error: $e\n$st");
     } finally {
       isLoadingRoutes = false;
       notifyListeners();
     }
   }
 
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Process docs — ALWAYS APPENDS, never clears
+// ─────────────────────────────────────────────────────────────────────────────
+// Future<void> _processRouteDocs(List<QueryDocumentSnapshot> docs) async {
+//   final newRoutes = docs
+//       .map((doc) =>
+//           RouteModel.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+//       .toList();
+
+//   // ✅ Append to existing list — scroll up will still show old items
+//   adminViewRoutesList.addAll(newRoutes);
+//   filteradminViewRoutesList.addAll(newRoutes);
+
+//   notifyListeners();
+// }
+
+// ─────────────────────────────────────────────────────────────────────────────
+  /// Filters — applied BEFORE orderBy (Firestore requirement)
+// ─────────────────────────────────────────────────────────────────────────────
   Query _applyRouteFilters(Query query) {
-    if (selectedRegions != 'All' && selectedRegions!.isNotEmpty) {
+    if (selectedRegions != null &&
+        selectedRegions != 'All' &&
+        selectedRegions!.isNotEmpty) {
       query = query.where("REGION_NAME", isEqualTo: selectedRegions);
     }
-    if (selectedRouteNoForReport != 'All' &&
+    if (selectedRouteNoForReport != null &&
+        selectedRouteNoForReport != 'All' &&
         selectedRouteNoForReport != 'Route' &&
         selectedRouteNoForReport!.isNotEmpty) {
       query = query.where("ROUTE_NO", isEqualTo: selectedRouteNoForReport);
@@ -15695,15 +16090,155 @@ class AdminProvider with ChangeNotifier {
   }
 
   /// Process route documents
+  // Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
+  //   if (kDebugMode) {
+  //     print("📦 Processing ${docs.length} route documents...");
+  //   }
+
+  //   adminViewRoutesList.clear();
+
+  //   if (docs.isEmpty) {
+  //     filteradminViewRoutesList.clear();
+  //     notifyListeners();
+  //     return;
+  //   }
+
+  //   try {
+  //     final routeFutures = docs.map((doc) async {
+  //       final routeData = doc.data() as Map<String, dynamic>;
+  //       final regionIdFromDoc = routeData['REGION_ID'];
+  //       final routeno = routeData['ROUTE_NO'];
+
+  //       final addedDate = routeData['ADDED_DATE'] != null
+  //           ? (routeData['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+
+  //       final results = await Future.wait([
+  //         getStaffNamesByRole(regionIdFromDoc, 'Driver', routeno),
+  //         getStaffNamesByRole(regionIdFromDoc, 'Salesman', routeno),
+  //         getStaffNamesByRole(regionIdFromDoc, 'Sales Executive', routeno),
+  //         getbuildingsnames(routeno, regionIdFromDoc),
+  //         getbuildingList(regionIdFromDoc, routeno),
+  //         getCustomersList(regionIdFromDoc, routeno),
+  //       ]);
+
+  //       return AdminViewRoutesModel(
+  //         regionIdFromDoc,
+  //         routeData['ROUTE_NAME'] ?? "",
+  //         routeData['ROUTE_ID'] ?? "",
+  //         routeData['REGION_ID'] ?? "",
+  //         routeData['REGION_NAME'] ?? "",
+  //         routeData['ROUTE_NO'] ?? "",
+  //         addedDate,
+  //         results[0],
+  //         results[1],
+  //         results[2],
+  //         results[3],
+  //         results[4],
+  //         results[5],
+  //       );
+  //     }).toList();
+
+  //     final fetchedRoutes = await Future.wait(routeFutures);
+
+  //     adminViewRoutesList.addAll(fetchedRoutes);
+  //     filteradminViewRoutesList = List.from(adminViewRoutesList);
+
+  //     if (kDebugMode) {
+  //       print("✅ adminViewRoutesList: ${adminViewRoutesList.length}");
+  //     }
+
+  //     notifyListeners();
+  //   } catch (e, st) {
+  //     debugPrint("❌ Error processing route docs: $e\n$st");
+  //   }
+  // }
+
+  // Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
+  //   if (kDebugMode) {
+  //     print("📦 Processing ${docs.length} route documents...");
+  //   }
+
+  //   if (docs.isEmpty) {
+  //     notifyListeners();
+  //     return;
+  //   }
+
+  //   try {
+  //     // ✅ Process ALL docs in parallel — each doc's 6 sub-queries run concurrently
+  //     final routeFutures = docs.map((doc) async {
+  //       final routeData = doc.data() as Map<String, dynamic>;
+  //       final regionIdFromDoc = routeData['REGION_ID'] ?? '';
+  //       final routeno = routeData['ROUTE_NO'] ?? '';
+
+  //       final addedDate = routeData['ADDED_DATE'] != null
+  //           ? (routeData['ADDED_DATE'] as Timestamp).toDate()
+  //           : DateTime.now();
+
+  //       // ✅ Staff queries + building names + COUNT queries (not full doc fetches)
+  //       final results = await Future.wait([
+  //         getStaffNamesByRole(regionIdFromDoc, 'Driver', routeno), // [0]
+  //         getStaffNamesByRole(regionIdFromDoc, 'Salesman', routeno), // [1]
+  //         getStaffNamesByRole(
+  //             regionIdFromDoc, 'Sales Executive', routeno), // [2]
+  //         getbuildingsnames(routeno, regionIdFromDoc), // [3]
+  //         // ✅ COUNT queries — much faster than fetching full documents
+  //         db
+  //             .collection('BUILDINGS')
+  //             .where('REGION_ID', isEqualTo: regionIdFromDoc)
+  //             .where('ROUTE_NUMBER', isEqualTo: routeno)
+  //             .count()
+  //             .get(source: AggregateSource.server), // [4]
+  //         db
+  //             .collection('CUSTOMERS')
+  //             .where('REGION_ID', isEqualTo: regionIdFromDoc)
+  //             .where('ROUTE_NUMBER', isEqualTo: routeno)
+  //             .count()
+  //             .get(source: AggregateSource.server), // [5]
+  //       ]);
+
+  //       final buildingCount = (results[4] as AggregateQuerySnapshot).count ?? 0;
+  //       final customerCount = (results[5] as AggregateQuerySnapshot).count ?? 0;
+
+  //       return AdminViewRoutesModel(
+  //         regionIdFromDoc,
+  //         routeData['ROUTE_NAME'] ?? "",
+  //         routeData['ROUTE_ID'] ?? "",
+  //         routeData['REGION_ID'] ?? "",
+  //         routeData['REGION_NAME'] ?? "",
+  //         routeData['ROUTE_NO'] ?? "",
+  //         addedDate,
+  //         results[0] as List<dynamic>,
+  //         results[1] as List<dynamic>,
+  //         results[2] as List<dynamic>,
+  //         results[3] as List<dynamic>,
+  //         List.filled(buildingCount, null),
+  //         List.filled(customerCount, null),
+  //       );
+  //     }).toList();
+
+  //     // ✅ All docs processed in parallel (not sequentially)
+  //     final fetchedRoutes = await Future.wait(routeFutures);
+
+  //     // ✅ APPEND to existing list — old items remain
+  //     adminViewRoutesList.addAll(fetchedRoutes);
+
+  //     // ✅ APPEND to filter list too — not replace
+  //     filteradminViewRoutesList.addAll(fetchedRoutes);
+
+  //     if (kDebugMode) {
+  //       print("✅ Added ${fetchedRoutes.length} routes | "
+  //           "Total now: ${adminViewRoutesList.length}");
+  //     }
+
+  //     notifyListeners();
+  //   } catch (e, st) {
+  //     debugPrint("❌ Error processing route docs: $e\n$st");
+  //   }
+  // }
+
   Future<void> _processRouteDocs(List<DocumentSnapshot> docs) async {
-    if (kDebugMode) {
-      print("📦 Processing ${docs.length} route documents...");
-    }
-
-    adminViewRoutesList.clear();
-
     if (docs.isEmpty) {
-      filteradminViewRoutesList.clear();
       notifyListeners();
       return;
     }
@@ -15711,8 +16246,8 @@ class AdminProvider with ChangeNotifier {
     try {
       final routeFutures = docs.map((doc) async {
         final routeData = doc.data() as Map<String, dynamic>;
-        final regionIdFromDoc = routeData['REGION_ID'];
-        final routeno = routeData['ROUTE_NO'];
+        final regionIdFromDoc = routeData['REGION_ID'] ?? '';
+        final routeno = routeData['ROUTE_NO'] ?? '';
 
         final addedDate = routeData['ADDED_DATE'] != null
             ? (routeData['ADDED_DATE'] as Timestamp).toDate()
@@ -15723,8 +16258,6 @@ class AdminProvider with ChangeNotifier {
           getStaffNamesByRole(regionIdFromDoc, 'Salesman', routeno),
           getStaffNamesByRole(regionIdFromDoc, 'Sales Executive', routeno),
           getbuildingsnames(routeno, regionIdFromDoc),
-          getbuildingList(regionIdFromDoc, routeno),
-          getCustomersList(regionIdFromDoc, routeno),
         ]);
 
         return AdminViewRoutesModel(
@@ -15735,42 +16268,29 @@ class AdminProvider with ChangeNotifier {
           routeData['REGION_NAME'] ?? "",
           routeData['ROUTE_NO'] ?? "",
           addedDate,
-          results[0],
-          results[1],
-          results[2],
-          results[3],
-          results[4],
-          results[5],
+          results[0] as List<dynamic>,
+          results[1] as List<dynamic>,
+          results[2] as List<dynamic>,
+          results[3] as List<dynamic>,
+          [], // buildings — removed
+          [], // customers — removed
         );
       }).toList();
 
       final fetchedRoutes = await Future.wait(routeFutures);
 
       adminViewRoutesList.addAll(fetchedRoutes);
-      filteradminViewRoutesList = List.from(adminViewRoutesList);
+      filteradminViewRoutesList.addAll(fetchedRoutes);
 
       if (kDebugMode) {
-        print("✅ adminViewRoutesList: ${adminViewRoutesList.length}");
+        print(
+            "✅ Added ${fetchedRoutes.length} routes | Total: ${adminViewRoutesList.length}");
       }
 
       notifyListeners();
     } catch (e, st) {
       debugPrint("❌ Error processing route docs: $e\n$st");
     }
-  }
-
-  void searchRouteList(String query) {
-    filteradminViewRoutesList = adminViewRoutesList
-        .where((route) =>
-            route.routeName.toLowerCase().contains(query.toLowerCase()) ||
-            route.routeNo.toLowerCase().contains(query.toLowerCase()) ||
-            route.regionName.toLowerCase().contains(query.toLowerCase()))
-        .toList();
-
-    // Reset page for filtered list
-    // currentRoutePage = 1;
-
-    notifyListeners();
   }
 
   void clearRoutePagination() {
@@ -16026,22 +16546,10 @@ class AdminProvider with ChangeNotifier {
     String routeno,
     String regionId,
   ) async {
-    if (kDebugMode) {
-      print('Fetching buildings for routeNo: $routeno, regionId: $regionId');
-    }
-
     try {
       if (regionId.isEmpty || routeno.isEmpty) {
-        print('Invalid input: regionId or routeNo is empty');
-        buildingNames.clear();
-        floorsByBuilding.clear();
-        notifyListeners();
         return [];
       }
-
-      buildingNames.clear();
-      floorsByBuilding.clear();
-      notifyListeners();
 
       final customersSnapshot = await db
           .collection('CUSTOMERS')
@@ -16050,12 +16558,11 @@ class AdminProvider with ChangeNotifier {
           .get();
 
       if (customersSnapshot.docs.isEmpty) {
-        print('No customers found for region: $regionId, routeNo: $routeno');
-        notifyListeners();
         return [];
       }
 
       final Map<String, CustomerModel> uniqueBuildingsMap = {};
+      final Map<String, List<CustomerModel>> localFloors = {};
 
       for (final doc in customersSnapshot.docs) {
         try {
@@ -16067,8 +16574,8 @@ class AdminProvider with ChangeNotifier {
             continue;
           }
 
-          floorsByBuilding.putIfAbsent(buildingId, () => []);
-          floorsByBuilding[buildingId]!.add(customer);
+          localFloors.putIfAbsent(buildingId, () => []);
+          localFloors[buildingId]!.add(customer);
 
           uniqueBuildingsMap.putIfAbsent(buildingId, () => customer);
         } catch (e) {
@@ -16076,33 +16583,13 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
+      // ✅ Update state once at the end — no intermediate notifyListeners
       buildingNames = uniqueBuildingsMap.values.toList();
+      floorsByBuilding = localFloors;
 
-      if (buildingNames.isEmpty) {
-        if (kDebugMode) {
-          print('No building names found for routeNo: $routeno');
-        }
-      } else {
-        if (kDebugMode) {
-          print('✅ Buildings fetched successfully (${buildingNames.length})');
-        }
-        for (final customer in buildingNames) {
-          if (kDebugMode) {
-            print(
-              'Building ID: ${customer.buildingId ?? 'N/A'}, '
-              'Building Name: ${customer.buildingName ?? 'N/A'}, '
-              'Route: ${customer.routeNumber ?? 'N/A'}',
-            );
-          }
-        }
-      }
-
-      notifyListeners();
       return buildingNames;
     } catch (e, stackTrace) {
       print('Error fetching buildings: $e');
-      print(stackTrace);
-      notifyListeners();
       return [];
     }
   }
@@ -25956,16 +26443,16 @@ class AdminProvider with ChangeNotifier {
   int enquiryCurrentPageIndex = 0;
 
   DocumentSnapshot? enquiryLastDocument;
-  List<List<DocumentSnapshot>> enquiryPages = [];
+  // List<List<DocumentSnapshot>> enquiryPages = [];
 
   List<CustomerModel> enquiryList = [];
   List<CustomerModel> filterEnquiryList = [];
-  String selectedSameCustomerStatus = 'REQUESTED';
+  String selectedSameCustomerStatus = 'ALL';
   void sameCusRefresh(AdminWebProvider adminController) {
     debugPrint("🔄 SAME CUSTOMER REFRESH START");
 
     /// 🔹 Filters
-    selectedSameCustomerStatus = 'REQUESTED';
+    selectedSameCustomerStatus = 'ALL';
     _selectedCity = '';
     _selectedRouteNoForReport = 'Route';
     adminController.selectedEnquiryBy = '';
@@ -25996,9 +26483,20 @@ class AdminProvider with ChangeNotifier {
     debugPrint("✅ SAME CUSTOMER FILTERS RESET");
   }
 
-  void selectSameCustomerStatus(String status) {
+  void selectSameCustomerStatus(String status,AdminWebProvider adminWebPro) {
     selectedSameCustomerStatus = status;
-
+   fetchSameCustomersPage(
+      isInitial:true,
+      regionQuery: selectedCity,
+      enquiryByQuery: adminWebPro.selectedEnquiryBy,
+      executiveQuery: adminWebPro.selectedExecutive,
+      toDate: adminWebPro.toEnquiryDate,
+      statusQuery: selectedSameCustomerStatus,
+      queryText:searchSameCustomerController.text,
+      routeQuery: selectedRouteNoForReport != "Route"
+          ? selectedRouteNoForReport
+          : null,
+    );
     notifyListeners();
   }
 
@@ -26045,8 +26543,9 @@ class AdminProvider with ChangeNotifier {
     // fromPage.value = from;
     notifyListeners();
   }
-
-  Future<void> fetchInitialSameCustomers({
+  Map<int, List<QueryDocumentSnapshot<Map<String, dynamic>>>> enquiryPages = {};
+  Map<int, QueryDocumentSnapshot<Map<String, dynamic>>> enquiryLastDocs = {};
+  Future<void> fetchSameCustomersPage({
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -26055,141 +26554,490 @@ class AdminProvider with ChangeNotifier {
     String? executiveQuery,
     DateTime? fromDate,
     DateTime? toDate,
+
+    /// ✅ PAGE NUMBER
+    int page = 1,
+
+    /// ✅ INITIAL LOAD
+    bool isInitial = false,
   }) async {
-    isLoadingEnquiries = true;
-    notifyListeners();
-
-    debugPrint("🚀 fetchInitialSameCustomers START");
-
     try {
+
+      /// ✅ PREVENT INVALID PAGE
+      if (page < 1) {
+        print("invalid");
+        page = 1;
+      }
+
+      isLoadingEnquiries = true;
+      notifyListeners();
+
+      debugPrint("🚀 FETCH PAGE → $page");
+
+      /// ✅ INITIAL LOAD
+      if (isInitial) {
+
+        debugPrint("♻️ CLEARING ALL PAGINATION CACHE");
+
+        enquiryPages.clear();
+        enquiryLastDocs.clear();
+
+        enquiryList.clear();
+        filterEnquiryList.clear();
+
+        /// ✅ RESET TO PAGE 1
+        enquiryCurrentPageIndex = 0;
+
+        enquiryDocCount = 0;
+
+        /// ✅ ALWAYS FIRST PAGE
+        page = 1;
+      }
+
+      /// ✅ LOAD FROM CACHE
+      if (enquiryPages.containsKey(page)) {
+
+        debugPrint("⚡ PAGE $page LOADED FROM CACHE");
+
+        enquiryCurrentPageIndex = page-1;
+
+        enquiryList.clear();
+        filterEnquiryList.clear();
+
+        _processFetchedEnquiries(
+          enquiryPages[page]!,
+        );
+
+        isLoadingEnquiries = false;
+        notifyListeners();
+
+        return;
+      }
+
+      /// 🔹 BASE QUERY
       Query<Map<String, dynamic>> baseQuery =
-          FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+      FirebaseFirestore.instance.collection(
+        "SAME_CUSTOMERS",
+      );
 
       Query<Map<String, dynamic>> countQuery =
-          FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+      FirebaseFirestore.instance.collection(
+        "SAME_CUSTOMERS",
+      );
 
       /// 🔹 STATUS
-      if (statusQuery != null && statusQuery.isNotEmpty) {
-        debugPrint("🔎 STATUS filter → $statusQuery");
+      if (statusQuery != null &&
+          statusQuery.isNotEmpty&&statusQuery!="ALL") {
 
-        baseQuery =
-            baseQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
-        countQuery =
-            countQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
+        baseQuery = baseQuery.where(
+          "SAME_CUSTOMER_STATUS",
+          isEqualTo: statusQuery,
+        );
+
+        countQuery = countQuery.where(
+          "SAME_CUSTOMER_STATUS",
+          isEqualTo: statusQuery,
+        );
       }
 
       /// 🔹 REGION
-      if (regionQuery != null && regionQuery.trim().isNotEmpty) {
-        final region = regionQuery.trim();
-        debugPrint("🌍 REGION filter → '$region'");
+      if (regionQuery != null &&
+          regionQuery.trim().isNotEmpty) {
 
-        baseQuery = baseQuery.where("REGION", isEqualTo: region);
-        countQuery = countQuery.where("REGION", isEqualTo: region);
-      } else {
-        debugPrint("⚠️ REGION filter skipped");
+        final region = regionQuery.trim();
+
+        baseQuery = baseQuery.where(
+          "REGION",
+          isEqualTo: region,
+        );
+
+        countQuery = countQuery.where(
+          "REGION",
+          isEqualTo: region,
+        );
       }
 
       /// 🔹 ROUTE
       if (routeQuery != null &&
           routeQuery.isNotEmpty &&
           routeQuery != 'Route') {
-        debugPrint("🛣️ ROUTE filter → $routeQuery");
 
-        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        baseQuery = baseQuery.where(
+          "ROUTE_NUMBER",
+          isEqualTo: routeQuery,
+        );
+
+        countQuery = countQuery.where(
+          "ROUTE_NUMBER",
+          isEqualTo: routeQuery,
+        );
       }
 
       /// 🔹 ENQUIRY BY
-      if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
-        debugPrint("👤 ENQUIRY BY → $enquiryByQuery");
+      if (enquiryByQuery != null &&
+          enquiryByQuery.isNotEmpty) {
 
-        baseQuery = baseQuery.where("ADDED_ADMIN_TYPE",
-            isEqualTo: enquiryByQuery.toLowerCase().trim());
-        countQuery = countQuery.where("ADDED_ADMIN_TYPE",
-            isEqualTo: enquiryByQuery.toLowerCase().trim());
+        baseQuery = baseQuery.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo:
+          enquiryByQuery.toLowerCase().trim(),
+        );
+
+        countQuery = countQuery.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo:
+          enquiryByQuery.toLowerCase().trim(),
+        );
       }
 
       /// 🔹 EXECUTIVE
-      if (executiveQuery != null && executiveQuery.isNotEmpty) {
-        debugPrint("🧑 EXECUTIVE → $executiveQuery");
+      if (executiveQuery != null &&
+          executiveQuery.isNotEmpty) {
 
-        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
-        countQuery =
-            countQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
+        baseQuery = baseQuery.where(
+          "ADDED_BY_NAME",
+          isEqualTo: executiveQuery,
+        );
+
+        countQuery = countQuery.where(
+          "ADDED_BY_NAME",
+          isEqualTo: executiveQuery,
+        );
       }
 
-      /// 🔹 DATE RANGE
-      if (fromDate != null && toDate != null) {
-        debugPrint(
-          "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}",
+      /// 🔹 FROM DATE
+      if (fromDate != null) {
+
+        final start =
+        Timestamp.fromDate(fromDate);
+
+        baseQuery = baseQuery.where(
+          "ENQUIRY_DATE",
+          isGreaterThanOrEqualTo: start,
         );
 
-        final start = Timestamp.fromDate(fromDate);
+        countQuery = countQuery.where(
+          "ENQUIRY_DATE",
+          isGreaterThanOrEqualTo: start,
+        );
+      }
+
+      /// 🔹 TO DATE
+      if (toDate != null) {
+
         final end = Timestamp.fromDate(
-          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
+          DateTime(
+            toDate.year,
+            toDate.month,
+            toDate.day,
+            23,
+            59,
+            59,
+          ),
         );
 
-        baseQuery = baseQuery
-            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+        baseQuery = baseQuery.where(
+          "ENQUIRY_DATE",
+          isLessThanOrEqualTo: end,
+        );
 
-        countQuery = countQuery
-            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+        countQuery = countQuery.where(
+          "ENQUIRY_DATE",
+          isLessThanOrEqualTo: end,
+        );
       }
 
       /// 🔹 SEARCH
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        final text = queryText.trim().toLowerCase();
-        debugPrint("🔍 SEARCH → '$text'");
+      if (queryText != null &&
+          queryText.trim().isNotEmpty) {
 
-        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
-        countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+        final text =
+        queryText.trim().toLowerCase();
+
+        baseQuery = baseQuery.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: text,
+        );
+
+        countQuery = countQuery.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: text,
+        );
       }
 
       /// 🔹 ORDER
-      debugPrint("⬇️ ORDER BY → ENQUIRY_DATE desc");
-      baseQuery = baseQuery.orderBy("ENQUIRY_DATE", descending: true);
+      baseQuery = baseQuery.orderBy(
+        "ENQUIRY_DATE",
+        descending: true,
+      );
 
-      /// 🔹 COUNT
-      debugPrint("📊 COUNT QUERY START");
-      final countSnap =
-          await countQuery.count().get(source: AggregateSource.server);
+      /// 🔹 TOTAL COUNT
+      if (page == 1) {
 
-      enquiryDocCount = countSnap.count ?? 0;
-      debugPrint("📊 TOTAL COUNT → $enquiryDocCount");
+        final countSnap =
+        await countQuery.count().get(
+          source:
+          AggregateSource.server,
+        );
 
-      /// 🔹 FETCH FIRST PAGE
-      debugPrint("📥 FETCH FIRST PAGE → limit $enquiryPageSize");
+        enquiryDocCount =
+            countSnap.count ?? 0;
 
-      final snap = await baseQuery.limit(enquiryPageSize).get();
+        debugPrint(
+          "📊 TOTAL COUNT → $enquiryDocCount",
+        );
+      }
 
-      debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
+      /// ✅ FIRST PAGE
+      if (page == 1) {
 
-      enquiryPages.clear();
-      enquiryList.clear();
-      filterEnquiryList.clear();
+        debugPrint(
+          "📥 FETCH FIRST PAGE",
+        );
 
-      if (snap.docs.isNotEmpty) {
-        enquiryPages.add(snap.docs);
-        enquiryLastDocument = snap.docs.last;
-        enquiryCurrentPageIndex = 0;
+        final snap = await baseQuery
+            .limit(enquiryPageSize)
+            .get();
 
-        debugPrint("📄 LAST DOC ID → ${enquiryLastDocument!.id}");
+        enquiryPages[1] = snap.docs;
 
-        _processFetchedEnquiries(snap.docs);
-      } else {
-        debugPrint("⚠️ NO DOCUMENTS FOUND");
+        if (snap.docs.isNotEmpty) {
+          enquiryLastDocs[1] =
+              snap.docs.last;
+        }
+
+        /// ✅ IMPORTANT
+        enquiryCurrentPageIndex =0;
+
+        enquiryList.clear();
+        filterEnquiryList.clear();
+
+        _processFetchedEnquiries(
+          snap.docs,
+        );
+      }
+
+      /// ✅ OTHER PAGES
+      else {
+
+        for (
+        int i = 2;
+        i <= page;
+        i++) {
+
+          /// already fetched
+          if (enquiryPages.containsKey(i)) {
+            continue;
+          }
+
+          debugPrint(
+            "📥 FETCH PAGE → $i",
+          );
+
+          final prevLastDoc =
+          enquiryLastDocs[i - 1];
+
+          if (prevLastDoc == null) {
+
+            debugPrint(
+              "⚠️ PREVIOUS PAGE LAST DOC NULL",
+            );
+
+            break;
+          }
+
+          final snap = await baseQuery
+              .startAfterDocument(
+            prevLastDoc,
+          )
+              .limit(enquiryPageSize)
+              .get();
+
+          enquiryPages[i] = snap.docs;
+
+          if (snap.docs.isNotEmpty) {
+            enquiryLastDocs[i] =
+                snap.docs.last;
+          }
+
+          debugPrint(
+            "📦 PAGE $i DOCS → ${snap.docs.length}",
+          );
+        }
+
+        enquiryCurrentPageIndex = page-1;
+
+        enquiryList.clear();
+        filterEnquiryList.clear();
+
+        final docs =
+            enquiryPages[page] ?? [];
+
+        _processFetchedEnquiries(
+          docs,
+        );
       }
     } catch (e, s) {
+
       debugPrint("❌ ERROR → $e");
-      debugPrintStack(stackTrace: s);
+
+      debugPrintStack(
+        stackTrace: s,
+      );
+
     } finally {
+
       isLoadingEnquiries = false;
+
       notifyListeners();
-      debugPrint("✅ fetchInitialSameCustomers END");
+
+      debugPrint("✅ FETCH END");
     }
   }
+  // Future<void> fetchInitialSameCustomers({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? statusQuery,
+  //   String? enquiryByQuery,
+  //   String? executiveQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   isLoadingEnquiries = true;
+  //   notifyListeners();
+  //
+  //   debugPrint("🚀 fetchInitialSameCustomers START");
+  //
+  //   try {
+  //     Query<Map<String, dynamic>> baseQuery =
+  //         FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+  //
+  //     Query<Map<String, dynamic>> countQuery =
+  //         FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+  //
+  //     /// 🔹 STATUS
+  //     if (statusQuery != null && statusQuery.isNotEmpty) {
+  //       debugPrint("🔎 STATUS filter → $statusQuery");
+  //
+  //       baseQuery =
+  //           baseQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
+  //       countQuery =
+  //           countQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
+  //     }
+  //
+  //     /// 🔹 REGION
+  //     if (regionQuery != null && regionQuery.trim().isNotEmpty) {
+  //       final region = regionQuery.trim();
+  //       debugPrint("🌍 REGION filter → '$region'");
+  //
+  //       baseQuery = baseQuery.where("REGION", isEqualTo: region);
+  //       countQuery = countQuery.where("REGION", isEqualTo: region);
+  //     } else {
+  //       debugPrint("⚠️ REGION filter skipped");
+  //     }
+  //
+  //     /// 🔹 ROUTE
+  //     if (routeQuery != null &&
+  //         routeQuery.isNotEmpty &&
+  //         routeQuery != 'Route') {
+  //       debugPrint("🛣️ ROUTE filter → $routeQuery");
+  //
+  //       baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+  //       countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+  //     }
+  //
+  //     /// 🔹 ENQUIRY BY
+  //     if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
+  //       debugPrint("👤 ENQUIRY BY → $enquiryByQuery");
+  //
+  //       baseQuery = baseQuery.where("ADDED_ADMIN_TYPE",
+  //           isEqualTo: enquiryByQuery.toLowerCase().trim());
+  //       countQuery = countQuery.where("ADDED_ADMIN_TYPE",
+  //           isEqualTo: enquiryByQuery.toLowerCase().trim());
+  //     }
+  //
+  //     /// 🔹 EXECUTIVE
+  //     if (executiveQuery != null && executiveQuery.isNotEmpty) {
+  //       debugPrint("🧑 EXECUTIVE → $executiveQuery");
+  //
+  //       baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
+  //       countQuery =
+  //           countQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
+  //     }
+  //
+  //     /// 🔹 DATE RANGE
+  //     if (fromDate != null && toDate != null) {
+  //       debugPrint(
+  //         "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}",
+  //       );
+  //
+  //       final start = Timestamp.fromDate(fromDate);
+  //       final end = Timestamp.fromDate(
+  //         DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
+  //       );
+  //
+  //       baseQuery = baseQuery
+  //           .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
+  //           .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+  //
+  //       countQuery = countQuery
+  //           .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
+  //           .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+  //     }
+  //
+  //     /// 🔹 SEARCH
+  //     if (queryText != null && queryText.trim().isNotEmpty) {
+  //       final text = queryText.trim().toLowerCase();
+  //       debugPrint("🔍 SEARCH → '$text'");
+  //
+  //       baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+  //       countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+  //     }
+  //
+  //     /// 🔹 ORDER
+  //     debugPrint("⬇️ ORDER BY → ENQUIRY_DATE desc");
+  //     baseQuery = baseQuery.orderBy("ENQUIRY_DATE", descending: true);
+  //
+  //     /// 🔹 COUNT
+  //     debugPrint("📊 COUNT QUERY START");
+  //     final countSnap =
+  //         await countQuery.count().get(source: AggregateSource.server);
+  //
+  //     enquiryDocCount = countSnap.count ?? 0;
+  //     debugPrint("📊 TOTAL COUNT → $enquiryDocCount");
+  //
+  //     /// 🔹 FETCH FIRST PAGE
+  //     debugPrint("📥 FETCH FIRST PAGE → limit $enquiryPageSize");
+  //
+  //     final snap = await baseQuery.limit(enquiryPageSize).get();
+  //
+  //     debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
+  //
+  //     enquiryPages.clear();
+  //     enquiryList.clear();
+  //     filterEnquiryList.clear();
+  //
+  //     if (snap.docs.isNotEmpty) {
+  //       enquiryPages.add(snap.docs);
+  //       enquiryLastDocument = snap.docs.last;
+  //       enquiryCurrentPageIndex = 0;
+  //
+  //       debugPrint("📄 LAST DOC ID → ${enquiryLastDocument!.id}");
+  //
+  //       _processFetchedEnquiries(snap.docs);
+  //     } else {
+  //       debugPrint("⚠️ NO DOCUMENTS FOUND");
+  //     }
+  //   } catch (e, s) {
+  //     debugPrint("❌ ERROR → $e");
+  //     debugPrintStack(stackTrace: s);
+  //   } finally {
+  //     isLoadingEnquiries = false;
+  //     notifyListeners();
+  //     debugPrint("✅ fetchInitialSameCustomers END");
+  //   }
+  // }
 
   Future<CustomerDetailsModel?> getCustomerDetailsByRoomAndPhone({
     required String room,
@@ -26371,100 +27219,100 @@ class AdminProvider with ChangeNotifier {
     return query;
   }
 
-  Future<void> fetchNextEnquiries({
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    String? statusQuery,
-    String? enquiryByQuery,
-    String? executiveQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
-    if (enquiryLastDocument == null) return;
+  // Future<void> fetchNextEnquiries({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? statusQuery,
+  //   String? enquiryByQuery,
+  //   String? executiveQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   if (enquiryLastDocument == null) return;
+  //
+  //   try {
+  //     Query query = FirebaseFirestore.instance
+  //         .collection("SAME_CUSTOMERS")
+  //         .orderBy("ENQUIRY_DATE", descending: true)
+  //         .startAfterDocument(enquiryLastDocument!)
+  //         .limit(enquiryPageSize);
+  //
+  //     query = _buildSameCustomerQuery(
+  //       query: query,
+  //       queryText: queryText,
+  //       regionQuery: regionQuery,
+  //       routeQuery: routeQuery,
+  //       statusQuery: statusQuery,
+  //       enquiryByQuery: enquiryByQuery,
+  //       executiveQuery: executiveQuery,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //     );
+  //
+  //     final snap = await query.get();
+  //
+  //     if (snap.docs.isNotEmpty) {
+  //       enquiryPages.add(snap.docs);
+  //       enquiryLastDocument = snap.docs.last;
+  //
+  //       if (enquiryCurrentPageIndex == enquiryPages.length - 1) {
+  //         _processFetchedEnquiries(snap.docs);
+  //       }
+  //     }
+  //   } catch (e) {
+  //     debugPrint("fetchNextEnquiries error: $e");
+  //   }
+  //
+  //   notifyListeners();
+  // }
 
-    try {
-      Query query = FirebaseFirestore.instance
-          .collection("SAME_CUSTOMERS")
-          .orderBy("ENQUIRY_DATE", descending: true)
-          .startAfterDocument(enquiryLastDocument!)
-          .limit(enquiryPageSize);
-
-      query = _buildSameCustomerQuery(
-        query: query,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        statusQuery: statusQuery,
-        enquiryByQuery: enquiryByQuery,
-        executiveQuery: executiveQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-
-      final snap = await query.get();
-
-      if (snap.docs.isNotEmpty) {
-        enquiryPages.add(snap.docs);
-        enquiryLastDocument = snap.docs.last;
-
-        if (enquiryCurrentPageIndex == enquiryPages.length - 1) {
-          _processFetchedEnquiries(snap.docs);
-        }
-      }
-    } catch (e) {
-      debugPrint("fetchNextEnquiries error: $e");
-    }
-
-    notifyListeners();
-  }
-
-  Future<void> fetchEnquiriesAtPage(
-    int pageIndex, {
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    String? statusQuery,
-    String? enquiryByQuery,
-    String? executiveQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
-    if (pageIndex < 0 ||
-        pageIndex >= (enquiryDocCount / enquiryPageSize).ceil()) return;
-
-    isLoadingEnquiries = true;
-    notifyListeners();
-
-    try {
-      if (pageIndex < enquiryPages.length) {
-        enquiryCurrentPageIndex = pageIndex;
-        _processFetchedEnquiries(enquiryPages[pageIndex]);
-        return;
-      }
-
-      for (int i = enquiryPages.length; i <= pageIndex; i++) {
-        await fetchNextEnquiries(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          statusQuery: statusQuery,
-          enquiryByQuery: enquiryByQuery,
-          executiveQuery: executiveQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-        );
-      }
-
-      enquiryCurrentPageIndex = pageIndex;
-      _processFetchedEnquiries(enquiryPages[pageIndex]);
-    } catch (e) {
-      debugPrint("fetchEnquiriesAtPage error: $e");
-    } finally {
-      isLoadingEnquiries = false;
-      notifyListeners();
-    }
-  }
+  // Future<void> fetchEnquiriesAtPage(
+  //   int pageIndex, {
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? statusQuery,
+  //   String? enquiryByQuery,
+  //   String? executiveQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   if (pageIndex < 0 ||
+  //       pageIndex >= (enquiryDocCount / enquiryPageSize).ceil()) return;
+  //
+  //   isLoadingEnquiries = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     if (pageIndex < enquiryPages.length) {
+  //       enquiryCurrentPageIndex = pageIndex;
+  //       _processFetchedEnquiries(enquiryPages[pageIndex]);
+  //       return;
+  //     }
+  //
+  //     for (int i = enquiryPages.length; i <= pageIndex; i++) {
+  //       await fetchNextEnquiries(
+  //         queryText: queryText,
+  //         regionQuery: regionQuery,
+  //         routeQuery: routeQuery,
+  //         statusQuery: statusQuery,
+  //         enquiryByQuery: enquiryByQuery,
+  //         executiveQuery: executiveQuery,
+  //         fromDate: fromDate,
+  //         toDate: toDate,
+  //       );
+  //     }
+  //
+  //     enquiryCurrentPageIndex = pageIndex;
+  //     _processFetchedEnquiries(enquiryPages[pageIndex]);
+  //   } catch (e) {
+  //     debugPrint("fetchEnquiriesAtPage error: $e");
+  //   } finally {
+  //     isLoadingEnquiries = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   void _processFetchedEnquiries(List<DocumentSnapshot> docs) {
     enquiryList.clear();
@@ -26620,7 +27468,8 @@ class AdminProvider with ChangeNotifier {
       );
 
       await batch.commit();
-      fetchInitialSameCustomers();
+      fetchSameCustomersPage();
+      // fetchInitialSameCustomers();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -28054,7 +28903,8 @@ class AdminProvider with ChangeNotifier {
     }
   }
 
-  Future<void> addOrUpdateComposition({required BuildContext context,String? docId}) async {
+  Future<void> addOrUpdateComposition(
+      {required BuildContext context, String? docId}) async {
     if (addCompositionLoader ||
         compositionNameArabicController.text.isEmpty ||
         compositionValueController.text.isEmpty ||
@@ -28073,9 +28923,9 @@ class AdminProvider with ChangeNotifier {
       final ar = compositionNameArabicController.text.trim();
       final value = compositionValueController.text.trim();
       Map<String, dynamic> data = {
-        "COMPOSITION_ENGLISH":en,
-        "COMPOSITION_ARABIC":ar,
-        "COMPOSITION_VALUE":value,
+        "COMPOSITION_ENGLISH": en,
+        "COMPOSITION_ARABIC": ar,
+        "COMPOSITION_VALUE": value,
         "UPDATED_DATE": now,
         "ADDED_BY": userId,
       };
@@ -28118,10 +28968,7 @@ class AdminProvider with ChangeNotifier {
       compositionNameEnglishController.clear();
       compositionValueController.clear();
 
-      print(docId == null
-          ? "✅ Composition added"
-          : "✏️ Composition updated");
-
+      print(docId == null ? "✅ Composition added" : "✏️ Composition updated");
     } catch (e) {
       print("❌ Error: $e");
     } finally {
@@ -28129,6 +28976,7 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   List<CompositionModel> compositions = [];
   bool isLoadingComposition = false;
 
@@ -28145,7 +28993,6 @@ class AdminProvider with ChangeNotifier {
       compositions = snapshot.docs
           .map((docId) => CompositionModel.fromDoc(docId))
           .toList();
-
     } catch (e) {
       print("❌ Fetch error: $e");
     } finally {
@@ -28153,18 +29000,19 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void setEditCompositionCtrls({
     required String englishComposition,
     required String arabicComposition,
     required String valueComposition,
-}){
-    compositionNameEnglishController.text=englishComposition;
-    compositionNameArabicController.text=arabicComposition;
-    compositionValueController.text=valueComposition;
+  }) {
+    compositionNameEnglishController.text = englishComposition;
+    compositionNameArabicController.text = arabicComposition;
+    compositionValueController.text = valueComposition;
     notifyListeners();
-
   }
-  Future<void> deleteComposition(String docId,BuildContext context) async {
+
+  Future<void> deleteComposition(String docId, BuildContext context) async {
     try {
       addCompositionLoader = true;
       notifyListeners();
@@ -28178,7 +29026,6 @@ class AdminProvider with ChangeNotifier {
       compositions.removeWhere((item) => item.id == docId);
       finish(context);
       print("🗑 Composition deleted");
-
     } catch (e) {
       print("❌ Delete error: $e");
     } finally {
@@ -28186,30 +29033,32 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-  void clearCompositionCntrl(){
+
+  void clearCompositionCntrl() {
     compositionNameEnglishController.clear();
     compositionNameArabicController.clear();
     compositionValueController.clear();
     notifyListeners();
   }
+
   final focusArabic = FocusNode();
   final focusEnglish = FocusNode();
   final focusValue = FocusNode();
-  bool isEnableSelection=false;
-  void enableSelectionDsr(){
-    isEnableSelection=!isEnableSelection;
+  bool isEnableSelection = false;
+  void enableSelectionDsr() {
+    isEnableSelection = !isEnableSelection;
     notifyListeners();
   }
-  List<Map<String, dynamic>> selectedDsrListIndex = [];
 
+  List<Map<String, dynamic>> selectedDsrListIndex = [];
   void addDsrSelectedIndex(String docId, String customerId) {
     final exists = selectedDsrListIndex.any(
-          (e) => e['docId'] == docId && e['customerId'] == customerId,
+      (e) => e['docId'] == docId && e['customerId'] == customerId,
     );
 
     if (exists) {
       selectedDsrListIndex.removeWhere(
-            (e) => e['docId'] == docId && e['customerId'] == customerId,
+        (e) => e['docId'] == docId && e['customerId'] == customerId,
       );
     } else {
       selectedDsrListIndex.add({
@@ -28220,23 +29069,30 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
   Set<String> _uniqueKeys = {};
 
   Future<void> selectAllIndex() async {
     selectedDsrListIndex.clear();
     _uniqueKeys.clear();
 
-    final int totalPages =
-    (dsrClearanceDocCount / dsrClearancePageSize).ceil();
+    final int totalPages = (dsrClearanceDocCount / dsrClearancePageSize).ceil();
 
     isLoadingDsrClearance = true;
     notifyListeners();
-
-    await _fetchAllPages(totalPages: totalPages);
-
-    isLoadingDsrClearance = false;
-    notifyListeners();
   }
+
+  // void selectAllIndex() {
+  //   selectedDsrListIndex = List.generate(
+  //     filterDsrClearanceRequestsListAdmin.length,
+  //     (index) => index,
+  //   );
+
+  //   await _fetchAllPages(totalPages: totalPages);
+
+  //   isLoadingDsrClearance = false;
+  //   notifyListeners();
+  // }
   Future<void> _fetchAllPages({
     required int totalPages,
   }) async {
@@ -28244,9 +29100,8 @@ class AdminProvider with ChangeNotifier {
       await fetchDsrClearanceAtPage(
         page,
         queryText: dsrClearanceSearchQuery.text,
-        regionQuery: selectedRegionForDSR == "All"
-            ? null
-            : selectedRegionForDSR,
+        regionQuery:
+            selectedRegionForDSR == "All" ? null : selectedRegionForDSR,
         statusQuery: selectedDsrStatus,
         fromDate: fromDate,
         toDate: toDate,
@@ -28261,19 +29116,18 @@ class AdminProvider with ChangeNotifier {
     fetchDsrClearanceAtPage(
       0,
       queryText: dsrClearanceSearchQuery.text,
-      regionQuery: selectedRegionForDSR == "All"
-          ? null
-          : selectedRegionForDSR,
+      regionQuery: selectedRegionForDSR == "All" ? null : selectedRegionForDSR,
       statusQuery: selectedDsrStatus,
       fromDate: fromDate,
       toDate: toDate,
       // important
     );
   }
+
   void _addItemsToSelection(
-      List<dynamic> items,
-      Set<String> uniqueKeys,
-      ) {
+    List<dynamic> items,
+    Set<String> uniqueKeys,
+  ) {
     for (var item in items) {
       final key = _getKey(item.docId, item.customerId);
 
@@ -28285,9 +29139,11 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
+
   String _getKey(String docId, String customerId) {
     return "${docId}_$customerId";
   }
+
   void removeAllIndex() {
     selectedDsrListIndex.clear();
     notifyListeners();
@@ -28301,8 +29157,56 @@ class AdminProvider with ChangeNotifier {
         item['customerId'],
       );
     }
-    isEnableSelection=false;
+    isEnableSelection = false;
     selectedDsrListIndex.clear(); // optional
     notifyListeners();
+  }
+
+  Future<void> fetchStaffForPhoneOrderFilter({String? regionId}) async {
+    const allowedRoles = [
+      'Driver',
+      'Salesman',
+      'Sales Executive',
+      'Customer Care',
+    ];
+
+    log("🔄 fetchStaffForPhoneOrderFilter called with regionId: $regionId");
+
+    isStaffLoading = true;
+    notifyListeners();
+
+    try {
+      // ✅ whereIn mathram — orderBy illaa (index issue avoid cheyyaan)
+      Query query = db
+          .collection("STAFF_DETAILS")
+          .where("STAFF_JOB_ROLE", whereIn: allowedRoles)
+          .where("STATUS", isEqualTo: "ACTIVE");
+
+      // Region filter
+      if (regionId != null && regionId.isNotEmpty && regionId != 'All') {
+        query = query.where("STAFF_REGION", isEqualTo: regionId);
+        log("🔍 Applying region filter: $regionId");
+      }
+
+      log("📡 Executing Firestore query...");
+      final snapshot = await query.get();
+
+      phoneOrderStaffList = snapshot.docs
+          .map((doc) =>
+              StaffDetailsClass.fromMap(doc.data() as Map<String, dynamic>))
+          .toList();
+
+      log("✅ Staff fetched: ${phoneOrderStaffList.length}");
+      if (phoneOrderStaffList.isNotEmpty) {
+        log("📋 First 3 staff names: ${phoneOrderStaffList.take(3).map((s) => s.staffName).toList()}");
+      }
+    } catch (e) {
+      log("❌ Error fetching staff: $e");
+      phoneOrderStaffList = [];
+    } finally {
+      isStaffLoading = false;
+      notifyListeners();
+      log("🏁 fetchStaffForPhoneOrderFilter completed");
+    }
   }
 }

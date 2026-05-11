@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/notificationScreen/notificationScreen_CA.dart';
 
+import 'package:provider/provider.dart';
+import '../../../../../../Customer Controller/CustomerApp Controller.dart';
 
 class NotificationBellWidgetSubApp extends StatefulWidget {
-  const NotificationBellWidgetSubApp({Key? key}) : super(key: key);
+  final String customerId;
+  const NotificationBellWidgetSubApp({Key? key, required this.customerId}) : super(key: key);
 
   @override
   State<NotificationBellWidgetSubApp> createState() => _NotificationBellWidgetSubAppState();
@@ -56,14 +60,15 @@ class _NotificationBellWidgetSubAppState extends State<NotificationBellWidgetSub
 
   @override
   Widget build(BuildContext context) {
+    final customerProvider = Provider.of<CustomerProvider>(context, listen: false);
+
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>  NotificationScreenCA(),
-          ),
-        );
+        if (widget.customerId.isNotEmpty) {
+          customerProvider.markNotificationsAsViewedForCustomer(widget.customerId);
+          customerProvider.fetchNotificationForCustomer();
+        }
+        callNext(NotificationScreenCA(), context);
       },
       child: AnimatedBuilder(
         animation: _controller,
@@ -82,31 +87,43 @@ class _NotificationBellWidgetSubAppState extends State<NotificationBellWidgetSub
                     fit: BoxFit.contain,
                   ),
                   // Apply opacity animation to the red notification container
-                  Positioned(
-                    top: -3,
-                    child: FadeTransition(
-                      opacity: _opacityAnimation,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 16,
-                          minHeight: 16,
-                        ),
-                        child: const Text(
-                          '3',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                  StreamBuilder<int>(
+                    stream: widget.customerId.isEmpty 
+                      ? Stream.value(0) 
+                      : customerProvider.getUnreadNotificationsCountForCustomer(widget.customerId),
+                    initialData: 0,
+                    builder: (context, snapshot) {
+                      int notViewedCount = snapshot.data ?? 0;
+                      if (notViewedCount <= 0) return const SizedBox.shrink();
+                      
+                      return Positioned(
+                        top: -3,
+                        right: -2,
+                        child: FadeTransition(
+                          opacity: _opacityAnimation,
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(
+                              color: Colors.red,
+                              shape: BoxShape.circle,
+                            ),
+                            constraints: const BoxConstraints(
+                              minWidth: 16,
+                              minHeight: 16,
+                            ),
+                            child: Text(
+                              notViewedCount.toString(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
-                          textAlign: TextAlign.center,
                         ),
-                      ),
-                    ),
+                      );
+                    }
                   ),
                 ],
               ),
