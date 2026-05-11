@@ -28656,13 +28656,13 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void selectAllIndex() {
-    selectedDsrListIndex = List.generate(
-      filterDsrClearanceRequestsListAdmin.length,
-      (index) => index,
-    );
+  // void selectAllIndex() {
+  //   selectedDsrListIndex = List.generate(
+  //     filterDsrClearanceRequestsListAdmin.length,
+  //     (index) => index,
+  //   );
 
-    await _fetchAllPages(totalPages: totalPages);
+    // await _fetchAllPages(totalPages: totalPages);
 
     isLoadingDsrClearance = false;
     notifyListeners();
@@ -28783,4 +28783,4 @@ class AdminProvider with ChangeNotifier {
       log("🏁 fetchStaffForPhoneOrderFilter completed");
     }
   }
-}
+
