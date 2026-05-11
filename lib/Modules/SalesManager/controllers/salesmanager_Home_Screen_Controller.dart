@@ -3962,6 +3962,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
       } catch (e) {
         print("Error fetching region price: $e");
+        print("Error fetching region price: $e");
+
       }
 
       final collectionRef = db.collection("WATER_PRICE_DISCOUNT_APPROVALS");
