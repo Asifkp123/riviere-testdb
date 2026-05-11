@@ -4534,8 +4534,11 @@ class CustomerProvider extends ChangeNotifier {
 
   Stream<int> getUnreadNotificationsCountForCustomer(
     String currentUserId,
-  ) {
-    return db
+  ) async* {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
+    yield* db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
         .snapshots()
@@ -4544,6 +4547,12 @@ class CustomerProvider extends ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
+
+        final List<String> regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+        final List<String> routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+
+        if (!regions.contains(regionId)) continue;
+        if (!routes.contains(routeNo)) continue;
 
         List<String> viewedBy = [];
         if (data["VIEWED_BY"] is List) {
@@ -4562,6 +4571,11 @@ class CustomerProvider extends ChangeNotifier {
   }
 
   Future<void> markNotificationsAsViewedForCustomer(String userId) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
+
+
     final snapshot = await db
         .collection("NOTIFICATIONS")
         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
@@ -4569,7 +4583,14 @@ class CustomerProvider extends ChangeNotifier {
         
     WriteBatch batch = FirebaseFirestore.instance.batch();
     for (var doc in snapshot.docs) {
-      List<dynamic> viewedBy = doc.data()["VIEWED_BY"] ?? [];
+      final data = doc.data();
+      final List<String> regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+      final List<String> routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+
+      if (!regions.contains(regionId)) continue;
+      if (!routes.contains(routeNo)) continue;
+
+      List<dynamic> viewedBy = data["VIEWED_BY"] ?? [];
       if(!viewedBy.contains(userId)){
         batch.update(doc.reference, {
           "VIEWED_BY": FieldValue.arrayUnion([userId])
@@ -4590,7 +4611,9 @@ class CustomerProvider extends ChangeNotifier {
   Future<void> fetchNotificationForCustomer() async {
     loadingNotification(true);
     notificationsList.clear();
-
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
     try {
       final snapshot = await db
           .collection("NOTIFICATIONS")
@@ -4602,12 +4625,16 @@ class CustomerProvider extends ChangeNotifier {
         for (var doc in snapshot.docs) {
           final map = doc.data();
 
-          final List<String> routes =
-              List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
-          final List<String> regions =
-              List<String>.from(map["NOTIFICATION_REGION"] ?? []);
           final List<String> regionIds =
               List<String>.from(map["NOTIFICATION_REGION_ID"] ?? []);
+          final List<String> routes =
+              List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
+
+          if (!regionIds.contains(regionId)) continue;
+          if (!routes.contains(routeNo)) continue;
+
+          final List<String> regions =
+              List<String>.from(map["NOTIFICATION_REGION"] ?? []);
           final List<String> viewedBy = List<String>.from(map["VIEWED_BY"] ?? []);
 
           final Timestamp? timestamp = map['NOTIFICATION_ADDED_TIME'];

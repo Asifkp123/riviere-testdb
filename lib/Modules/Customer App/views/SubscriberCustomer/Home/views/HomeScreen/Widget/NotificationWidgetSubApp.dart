@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/notificationScreen/notificationScreen_CA.dart';
 
 import 'package:provider/provider.dart';
@@ -65,13 +66,9 @@ class _NotificationBellWidgetSubAppState extends State<NotificationBellWidgetSub
       onTap: () {
         if (widget.customerId.isNotEmpty) {
           customerProvider.markNotificationsAsViewedForCustomer(widget.customerId);
+          customerProvider.fetchNotificationForCustomer();
         }
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) =>  NotificationScreenCA(),
-          ),
-        );
+        callNext(NotificationScreenCA(), context);
       },
       child: AnimatedBuilder(
         animation: _controller,

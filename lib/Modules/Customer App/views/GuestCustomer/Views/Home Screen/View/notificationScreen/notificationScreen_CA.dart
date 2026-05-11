@@ -9,21 +9,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../../Constants/my_functions.dart';
 import '../../../../../../Customer Controller/CustomerApp Controller.dart';
 
-class NotificationScreenCA extends StatefulWidget {
+class NotificationScreenCA extends StatelessWidget {
   const NotificationScreenCA({super.key});
-
-  @override
-  State<NotificationScreenCA> createState() => _NotificationScreenCAState();
-}
-
-class _NotificationScreenCAState extends State<NotificationScreenCA> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CustomerProvider>(context, listen: false).fetchNotificationForCustomer();
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +122,6 @@ class _NotificationScreenCAState extends State<NotificationScreenCA> {
     );
   }
 }
-
 
 // class NotificationScreenCA extends StatelessWidget {
 //   NotificationScreenCA({super.key});
