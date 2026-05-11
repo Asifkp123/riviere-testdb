@@ -1305,7 +1305,7 @@ class CustomerProvider extends ChangeNotifier {
 
   bool productPetBottlesLoader = false;
 
-  Future<void> fetchPetBottles() async {
+  Future<void>  fetchPetBottles() async {
     try {
       productPetBottlesList.clear();
       productPetBottlesLoader = true;
@@ -1431,7 +1431,141 @@ class CustomerProvider extends ChangeNotifier {
       similarPetBottlesList.clear();
       similarPetBottlesLoader = false;
     }
-    similarPetBottlesLoader = false;
+  similarPetBottlesLoader = false;
+    notifyListeners();
+  }
+
+  List<MergedProductModel> otherProductsList = [];
+
+  bool otherProductsLoader = false;
+
+  Future<void>  fetchOtherProducts() async {
+    try {
+      otherProductsList.clear();
+      otherProductsLoader = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Others")
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        otherProductsList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region!,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
+          ),
+        );
+      }
+    } catch (error) {
+      otherProductsList.clear();
+      otherProductsLoader = false;
+    }
+    otherProductsLoader = false;
+    notifyListeners();
+  }
+
+  List<MergedProductModel> similarOtherProductsList = [];
+
+  bool similarOtherProductsLoader = false;
+
+  Future<void> fetchSimilarOtherProducts(productId) async {
+    try {
+      _quantityController = 1;
+      similarOtherProductsList.clear();
+      similarOtherProductsLoader = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Others")
+          .where("PRODUCT_ID", isNotEqualTo: productId)
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        print("PRICE: $price | OFFER: $offerPrice");
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        similarOtherProductsList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region!,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint("Error fetching products: $error");
+      similarOtherProductsList.clear();
+      similarOtherProductsLoader = false;
+    }
+    similarOtherProductsLoader = false;
     notifyListeners();
   }
 
