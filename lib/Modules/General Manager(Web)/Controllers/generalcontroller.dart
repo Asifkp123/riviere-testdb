@@ -1,7 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Models/WaterPriceRequestModel.dart';
+import 'package:riviere/Modules/SalesManager/modalClass/Focrequest.dart';
 
 class GeneralProvider extends ChangeNotifier {
   String selectedcreditsettlementdate = '';
@@ -1232,5 +1235,621 @@ class GeneralProvider extends ChangeNotifier {
   void updateSalesReportSalesMenTab(String tabName) {
     _currentSalesReportSalesMenTab = tabName;
     notifyListeners();
+  }
+
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  static const int _pageSize = 50;
+
+  // ==================== PRICE REQUEST - GM ====================
+
+  String _gmPriceRequestType = 'WATER_PRICE';
+  String _gmPriceRequestStatus = 'PENDING';
+  String _gmPriceRequestSearchText = '';
+  DateTime? _gmPriceReqFromDate;
+  DateTime? _gmPriceReqToDate;
+  String _gmPriceReqRoute = 'All';
+  String _gmPriceReqRegion = 'All';
+  bool _isLoadingGMPriceRequests = false;
+  bool _isLoadingMoreGMPriceRequests = false;
+  bool _hasMoreGMPriceRequests = true;
+  List<String> _gmPriceReqRouteList = [];
+  DocumentSnapshot? _gmPriceReqLastDoc;
+
+  List<WaterPriceRequestModel> gmWaterPriceRequestList = [];
+  List<PetBottlePriceRequestModel> gmPetBottleRequestList = [];
+
+  // Getters
+  String get gmPriceRequestType => _gmPriceRequestType;
+  String get gmPriceRequestStatus => _gmPriceRequestStatus;
+  String get gmPriceRequestSearchText => _gmPriceRequestSearchText;
+  DateTime? get gmPriceReqFromDate => _gmPriceReqFromDate;
+  DateTime? get gmPriceReqToDate => _gmPriceReqToDate;
+  String get gmPriceReqRoute => _gmPriceReqRoute;
+  String get gmPriceReqRegion => _gmPriceReqRegion;
+  bool get isLoadingGMPriceRequests => _isLoadingGMPriceRequests;
+  bool get isLoadingMoreGMPriceRequests => _isLoadingMoreGMPriceRequests;
+  bool get hasMoreGMPriceRequests => _hasMoreGMPriceRequests;
+  List<String> get gmPriceReqRouteList => _gmPriceReqRouteList;
+
+  // Setters
+  void setGMPriceRequestType(String type) {
+    _gmPriceRequestType = type;
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
+  void setGMPriceRequestStatus(String status) {
+    _gmPriceRequestStatus = status;
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
+  void setGMPriceReqSearchText(String text) {
+    _gmPriceRequestSearchText = text;
+    notifyListeners();
+  }
+
+  void setGMPriceReqRegion(String region) {
+    debugPrint("Selecting Region: $region");
+    _gmPriceReqRegion = region;
+    _gmPriceReqRoute = 'All';
+    fetchGMRoutes(region: region);
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
+  void setGMPriceReqRoute(String route) {
+    _gmPriceReqRoute = route;
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
+  void setGMPriceReqFromDate(DateTime? date) {
+    _gmPriceReqFromDate = date;
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
+  void setGMPriceReqToDate(DateTime? date) {
+    _gmPriceReqToDate = date;
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
+  void clearGMPriceRequestFilters() {
+    _gmPriceRequestSearchText = '';
+    _gmPriceReqFromDate = null;
+    _gmPriceReqToDate = null;
+    _gmPriceReqRoute = 'All';
+    _gmPriceReqRegion = 'All';
+    _gmPriceRequestStatus = 'PENDING';
+    _gmPriceReqLastDoc = null;
+    _hasMoreGMPriceRequests = true;
+    fetchGMPriceRequestReport();
+    notifyListeners();
+  }
+
+  // ==================== FOC REQUESTS - GM ====================
+
+  String _gmFocRequestType = 'FOC';
+  String _gmFocRequestStatus = 'PENDING';
+  DateTime? _gmFocReqFromDate;
+  DateTime? _gmFocReqToDate;
+  String _gmFocReqRoute = 'All';
+  String _gmFocReqRegion = 'All';
+  bool _isLoadingGMFOCReport = false;
+  bool _isLoadingMoreGMFOCReport = false;
+  bool _hasMoreGMFOCReport = true;
+  DocumentSnapshot? _gmFocReqLastDoc;
+  List<String> _gmFocReqRouteList = [];
+
+  List<FOCCombinedModel> gmFocRequestList = [];
+  List<FOCCombinedModel> gmMarketingFOCList = [];
+  List<FOCCombinedModel> gmPetBottleFOCList = [];
+
+  // Getters
+  String get gmFocRequestType => _gmFocRequestType;
+  String get gmFocRequestStatus => _gmFocRequestStatus;
+  DateTime? get gmFocReqFromDate => _gmFocReqFromDate;
+  DateTime? get gmFocReqToDate => _gmFocReqToDate;
+  String get gmFocReqRoute => _gmFocReqRoute;
+  String get gmFocReqRegion => _gmFocReqRegion;
+  bool get isLoadingGMFOCReport => _isLoadingGMFOCReport;
+  bool get isLoadingMoreGMFOCReport => _isLoadingMoreGMFOCReport;
+  bool get hasMoreGMFOCReport => _hasMoreGMFOCReport;
+  List<String> get gmFocReqRouteList => _gmFocReqRouteList;
+
+  // Setters
+  void setGMFocRequestType(String type) {
+    _gmFocRequestType = type;
+    fetchGMFOCReport();
+    notifyListeners();
+  }
+
+  void setGMFocRequestStatus(String status) {
+    _gmFocRequestStatus = status;
+    fetchGMFOCReport();
+    notifyListeners();
+  }
+
+  void setGMFocReqRegion(String region) {
+    _gmFocReqRegion = region;
+    _gmFocReqRoute = 'All';
+    _gmFocReqRouteList = [];
+    fetchGMFocRoutes(region: region);
+    fetchGMFOCReport();
+    notifyListeners();
+  }
+
+  void setGMFocReqRoute(String route) {
+    _gmFocReqRoute = route;
+    fetchGMFOCReport();
+    notifyListeners();
+  }
+
+  void setGMFocReqFromDate(DateTime? date) {
+    _gmFocReqFromDate = date;
+    fetchGMFOCReport();
+    notifyListeners();
+  }
+
+  void setGMFocReqToDate(DateTime? date) {
+    _gmFocReqToDate = date;
+    fetchGMFOCReport();
+    notifyListeners();
+  }
+
+  void clearGMFocFilters() {
+    _gmFocReqFromDate = null;
+    _gmFocReqToDate = null;
+    _gmFocReqRoute = 'All';
+    _gmFocReqRegion = 'All';
+    _gmFocRequestStatus = 'PENDING';
+    _gmFocReqLastDoc = null;
+    _hasMoreGMFOCReport = true;
+    gmFocRequestList.clear();
+    gmMarketingFOCList.clear();
+    gmPetBottleFOCList.clear();
+    fetchGMFOCReport();
+    notifyListeners();
+  }
+
+  // ==================== FETCH ROUTES & REGIONS ====================
+
+  Future<void> fetchGMRegions() async {
+    try {
+      final snapshot = await _db.collection('REGIONS').get();
+      _gmRegionList = snapshot.docs
+          .map((d) => d.data()['REGION_NAME']?.toString() ?? '')
+          .where((r) => r.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('fetchGMRegions error: $e');
+    }
+  }
+
+  Future<void> fetchGMRoutes({String region = 'All'}) async {
+    try {
+      Query query = _db.collection('ROUTES');
+      if (region != 'All') {
+        query = query.where('REGION_NAME', isEqualTo: region);
+      }
+      final snapshot = await query.get();
+      _gmPriceReqRouteList = snapshot.docs
+          .map((d) =>
+              (d.data() as Map<String, dynamic>?)?['ROUTE_NO']?.toString() ??
+              '')
+          .where((r) => r.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('fetchGMRoutes error: $e');
+    }
+  }
+
+  Future<void> fetchGMFocRoutes({String region = 'All'}) async {
+    try {
+      Query query = _db.collection('ROUTES');
+      if (region != 'All') {
+        query = query.where('REGION_NAME', isEqualTo: region);
+      }
+      final snapshot = await query.get();
+      _gmFocReqRouteList = snapshot.docs
+          .map((d) =>
+              (d.data() as Map<String, dynamic>?)?['ROUTE_NO']?.toString() ??
+              '')
+          .where((r) => r.isNotEmpty)
+          .toList();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('fetchGMFocRoutes error: $e');
+    }
+  }
+
+  // ==================== FETCH FOC REPORT LOGIC ====================
+
+  Query _buildFOCQuery(
+      String collection, DateTime? from, DateTime? to, String regionField) {
+    Query query = _db.collection(collection);
+    if (_gmFocReqRegion != 'All') {
+      query = query.where(regionField, isEqualTo: _gmFocReqRegion);
+    }
+    if (from != null)
+      query = query.where('ADDED_DATE', isGreaterThanOrEqualTo: from);
+    if (to != null) query = query.where('ADDED_DATE', isLessThanOrEqualTo: to);
+    if (_gmFocReqRoute != 'All')
+      query = query.where('ROUTE_NUMBER', isEqualTo: _gmFocReqRoute);
+    if (_gmFocRequestStatus != 'ALL')
+      query = query.where('STATUS', isEqualTo: _gmFocRequestStatus);
+
+    // Order by is required for pagination/startAfterDocument
+    return query.orderBy('ADDED_DATE', descending: true);
+  }
+
+  Future<void> fetchGMFOCReport() async {
+    try {
+      _isLoadingGMFOCReport = true;
+      _gmFocReqLastDoc = null;
+      _hasMoreGMFOCReport = true;
+      gmFocRequestList.clear();
+      gmMarketingFOCList.clear();
+      gmPetBottleFOCList.clear();
+      notifyListeners();
+
+      final fromDt = _gmFocReqFromDate;
+      final toDt = _gmFocReqToDate != null
+          ? DateTime(_gmFocReqToDate!.year, _gmFocReqToDate!.month,
+              _gmFocReqToDate!.day, 23, 59, 59)
+          : null;
+
+      if (_gmFocRequestType == 'FOC') {
+        await _fetchGMRegularFOCRequests(fromDt, toDt, isLoadMore: false);
+      } else if (_gmFocRequestType == 'MARKETING_FOC') {
+        await _fetchGMMarketingFOCRequests(fromDt, toDt, isLoadMore: false);
+      } else if (_gmFocRequestType == 'PET_BOTTLE_FOC') {
+        await _fetchGMPetBottleFOCRequests(fromDt, toDt, isLoadMore: false);
+      }
+    } catch (e) {
+      debugPrint('fetchGMFOCReport error: $e');
+    } finally {
+      _isLoadingGMFOCReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _fetchGMRegularFOCRequests(DateTime? from, DateTime? to,
+      {required bool isLoadMore}) async {
+    Query query =
+        _buildFOCQuery('FOC_REQUESTS', from, to, 'REGION').limit(_pageSize);
+    if (isLoadMore && _gmFocReqLastDoc != null)
+      query = query.startAfterDocument(_gmFocReqLastDoc!);
+
+    final snapshot = await query.get();
+    if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
+    if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
+
+    for (var doc in snapshot.docs) {
+      gmFocRequestList.add(FOCCombinedModel.fromData(
+        id: doc.id,
+        focData: doc.data() as Map<String, dynamic>,
+        filterByApprovalStatus:
+            _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
+      ));
+    }
+  }
+
+  Future<void> _fetchGMMarketingFOCRequests(DateTime? from, DateTime? to,
+      {required bool isLoadMore}) async {
+    Query query = _buildFOCQuery('MARKETING_FOC_REQUESTS', from, to, 'REGION')
+        .limit(_pageSize);
+    if (isLoadMore && _gmFocReqLastDoc != null)
+      query = query.startAfterDocument(_gmFocReqLastDoc!);
+
+    final snapshot = await query.get();
+    if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
+    if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
+
+    for (var doc in snapshot.docs) {
+      gmMarketingFOCList.add(FOCCombinedModel.fromData(
+        id: doc.id,
+        focData: doc.data() as Map<String, dynamic>,
+        filterByApprovalStatus:
+            _gmFocRequestStatus != 'ALL' ? _gmFocRequestStatus : null,
+      ));
+    }
+  }
+
+  Future<void> _fetchGMPetBottleFOCRequests(DateTime? from, DateTime? to,
+      {required bool isLoadMore}) async {
+    Query query = _buildFOCQuery('PETBOTTLE_FOC_REQUESTS', from, to, 'REGION')
+        .limit(_pageSize);
+    if (isLoadMore && _gmFocReqLastDoc != null)
+      query = query.startAfterDocument(_gmFocReqLastDoc!);
+
+    final snapshot = await query.get();
+    if (snapshot.docs.isNotEmpty) _gmFocReqLastDoc = snapshot.docs.last;
+    if (snapshot.docs.length < _pageSize) _hasMoreGMFOCReport = false;
+
+    for (var doc in snapshot.docs) {
+      gmPetBottleFOCList.add(FOCCombinedModel.fromData(
+        id: doc.id,
+        focData: doc.data() as Map<String, dynamic>,
+        filterByApprovalStatus: null,
+      ));
+    }
+  }
+
+  // ==================== FETCH PRICE REQUEST REPORT LOGIC ====================
+
+  Future<void> fetchGMPriceRequestReport() async {
+    try {
+      _isLoadingGMPriceRequests = true;
+      _gmPriceReqLastDoc = null;
+      _hasMoreGMPriceRequests = true;
+      gmWaterPriceRequestList.clear();
+      gmPetBottleRequestList.clear();
+      notifyListeners();
+
+      final fromDt = _gmPriceReqFromDate;
+      final toDt = _gmPriceReqToDate != null
+          ? DateTime(_gmPriceReqToDate!.year, _gmPriceReqToDate!.month,
+              _gmPriceReqToDate!.day, 23, 59, 59)
+          : null;
+
+      if (_gmPriceRequestType == 'WATER_PRICE') {
+        await _fetchGMWaterPriceRequests(fromDt, toDt, isLoadMore: false);
+      } else {
+        await _fetchGMPetBottlePriceRequests(fromDt, toDt, isLoadMore: false);
+      }
+    } catch (e) {
+      debugPrint('fetchGMPriceRequestReport error: $e');
+    } finally {
+      _isLoadingGMPriceRequests = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _fetchGMWaterPriceRequests(DateTime? from, DateTime? to,
+      {required bool isLoadMore}) async {
+    try {
+      Query query = _db.collection('WATER_PRICE_DISCOUNT_APPROVALS');
+
+      // 1. MATCHED KEY: REGION (Matches your model)
+      if (_gmPriceReqRegion != 'All' && _gmPriceReqRegion.isNotEmpty) {
+        query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
+      }
+
+      // 2. MATCHED KEY: ROUTE_NUMBER (Matches your model)
+      if (_gmPriceReqRoute != 'All' && _gmPriceReqRoute.isNotEmpty) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
+      }
+
+      // 3. DATE FILTERS
+      if (from != null) {
+        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
+      }
+      if (to != null) {
+        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
+      }
+
+      // 4. STATUS FILTER
+      if (_gmPriceRequestStatus != 'ALL') {
+        query = query.where('APPROVAL_STATUS',
+            isEqualTo: _gmPriceRequestStatus.trim());
+      }
+
+      // 5. ORDERING (Crucial for indices)
+      query = query.orderBy('ADDED_BY_DATE', descending: true);
+
+      // 6. PAGINATION (Null-Safe Check)
+      if (isLoadMore) {
+        if (_gmPriceReqLastDoc != null) {
+          query = query.startAfterDocument(_gmPriceReqLastDoc!);
+        } else {
+          _hasMoreGMPriceRequests = false;
+          return; // Stop if no doc to start after
+        }
+      }
+
+      query = query.limit(_pageSize);
+
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isEmpty) {
+        if (!isLoadMore) debugPrint("No data found for: $_gmPriceReqRegion");
+        _hasMoreGMPriceRequests = false;
+      } else {
+        _gmPriceReqLastDoc = snapshot.docs.last;
+        if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
+
+        for (var doc in snapshot.docs) {
+          final model = WaterPriceRequestModel.fromMap(
+              doc.id, doc.data() as Map<String, dynamic>);
+
+          if (_gmPriceRequestSearchText.isEmpty ||
+              model.customerName
+                  .toLowerCase()
+                  .contains(_gmPriceRequestSearchText.toLowerCase())) {
+            gmWaterPriceRequestList.add(model);
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint("GM Water Price Filter Error: $e");
+    }
+    notifyListeners();
+  }
+
+  Future<void> _fetchGMPetBottlePriceRequests(DateTime? from, DateTime? to,
+      {required bool isLoadMore}) async {
+    try {
+      Query query = _db.collection('PETBOTTLE_PRICE_DISCOUNT_APPROVALS');
+
+      // Matching Keys with PETBOTTLE collection
+      if (_gmPriceReqRegion != 'All') {
+        query = query.where('REGION', isEqualTo: _gmPriceReqRegion.trim());
+      }
+      if (_gmPriceReqRoute != 'All') {
+        query = query.where('ROUTE_NUMBER', isEqualTo: _gmPriceReqRoute.trim());
+      }
+
+      if (from != null)
+        query = query.where('ADDED_BY_DATE', isGreaterThanOrEqualTo: from);
+      if (to != null)
+        query = query.where('ADDED_BY_DATE', isLessThanOrEqualTo: to);
+
+      query = query.orderBy('ADDED_BY_DATE', descending: true);
+
+      if (isLoadMore && _gmPriceReqLastDoc != null) {
+        query = query.startAfterDocument(_gmPriceReqLastDoc!);
+      }
+
+      query = query.limit(_pageSize);
+      final snapshot = await query.get();
+
+      if (snapshot.docs.isNotEmpty) {
+        _gmPriceReqLastDoc = snapshot.docs.last;
+        if (snapshot.docs.length < _pageSize) _hasMoreGMPriceRequests = false;
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data() as Map<String, dynamic>;
+          final productsMap = Map<String, dynamic>.from(data['PRODUCTS'] ?? {});
+
+          for (var productKey in productsMap.keys) {
+            final model =
+                PetBottlePriceRequestModel.fromMap(doc.id, data, productKey);
+
+            // Check status filter for Pet Bottle products
+            if (_gmPriceRequestStatus != 'ALL' &&
+                model.approvalStatus != _gmPriceRequestStatus) continue;
+
+            if (_gmPriceRequestSearchText.isEmpty ||
+                model.customerName
+                    .toLowerCase()
+                    .contains(_gmPriceRequestSearchText.toLowerCase())) {
+              gmPetBottleRequestList.add(model);
+            }
+          }
+        }
+      } else {
+        _hasMoreGMPriceRequests = false;
+      }
+    } catch (e) {
+      debugPrint("GM Pet Bottle Filter Error: $e");
+    }
+    notifyListeners();
+  }
+
+  // List for regions
+  List<String> _gmRegionList = [];
+  List<String> get gmRegionList => _gmRegionList;
+
+  // ==================== DATE PICKERS - GM ====================
+
+  Future<void> selectGMPriceReqFromDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _gmPriceReqFromDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setGMPriceReqFromDate(picked);
+      // Data is refreshed inside the setter
+    }
+  }
+
+  Future<void> selectGMPriceReqToDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _gmPriceReqToDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setGMPriceReqToDate(picked);
+      // Data is refreshed inside the setter
+    }
+  }
+
+  Future<void> selectGMFocReqFromDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _gmFocReqFromDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setGMFocReqFromDate(picked);
+    }
+  }
+
+  Future<void> selectGMFocReqToDate(BuildContext context) async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _gmFocReqToDate ?? DateTime.now(),
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) {
+      setGMFocReqToDate(picked);
+    }
+  }
+
+  Future<void> fetchMoreGMFOCReport() async {
+    if (_isLoadingMoreGMFOCReport ||
+        !_hasMoreGMFOCReport ||
+        _isLoadingGMFOCReport) return;
+    try {
+      _isLoadingMoreGMFOCReport = true;
+      notifyListeners();
+
+      final fromDt = _gmFocReqFromDate;
+      final toDt = _gmFocReqToDate != null
+          ? DateTime(_gmFocReqToDate!.year, _gmFocReqToDate!.month,
+              _gmFocReqToDate!.day, 23, 59, 59)
+          : null;
+
+      if (_gmFocRequestType == 'FOC') {
+        await _fetchGMRegularFOCRequests(fromDt, toDt, isLoadMore: true);
+      } else if (_gmFocRequestType == 'MARKETING_FOC') {
+        await _fetchGMMarketingFOCRequests(fromDt, toDt, isLoadMore: true);
+      } else if (_gmFocRequestType == 'PET_BOTTLE_FOC') {
+        await _fetchGMPetBottleFOCRequests(fromDt, toDt, isLoadMore: true);
+      }
+    } catch (e) {
+      debugPrint('fetchMoreGMFOCReport error: $e');
+    } finally {
+      _isLoadingMoreGMFOCReport = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchMoreGMPriceRequestReport() async {
+    if (_isLoadingMoreGMPriceRequests ||
+        !_hasMoreGMPriceRequests ||
+        _isLoadingGMPriceRequests) return;
+    try {
+      _isLoadingMoreGMPriceRequests = true;
+      notifyListeners();
+
+      final fromDt = _gmPriceReqFromDate;
+      final toDt = _gmPriceReqToDate != null
+          ? DateTime(_gmPriceReqToDate!.year, _gmPriceReqToDate!.month,
+              _gmPriceReqToDate!.day, 23, 59, 59)
+          : null;
+
+      if (_gmPriceRequestType == 'WATER_PRICE') {
+        await _fetchGMWaterPriceRequests(fromDt, toDt, isLoadMore: true);
+      } else {
+        await _fetchGMPetBottlePriceRequests(fromDt, toDt, isLoadMore: true);
+      }
+    } catch (e) {
+      debugPrint('fetchMoreGMPriceRequestReport error: $e');
+    } finally {
+      _isLoadingMoreGMPriceRequests = false;
+      notifyListeners();
+    }
   }
 }

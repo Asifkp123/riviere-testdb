@@ -28,12 +28,15 @@ import '../../controllers/admin_controllers.dart';
 import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import 'existing_customers_screen.dart';
 import 'lost_adjustment_report_screen.dart';
+import '../../../../Modules/Branch Manager (web)/views/HomeScreen/ReportScreen/pricerequestreport.dart';
+import '../../../../Modules/Branch Manager (web)/views/HomeScreen/ReportScreen/focrequestreport.dart';
 
 class ReportsDashboardScreen extends StatelessWidget {
   final List<Widget> sections = [
     AllCustomersScreen(),
     ExistingCustomersScreen(),
     ServiceAgreementReportScreen(),
+
     ///comment for future
     //     ComingSoonScreen(),
     CompanyAdjustmentReportScreen(),
@@ -57,12 +60,13 @@ class ReportsDashboardScreen extends StatelessWidget {
     // ComingSoonScreen(),
     // ComingSoonScreen(),
 
-
     CouponRedemptionReport(),
     CouponIssueReport(),
     DSRClearanceReportScreen(),
     StoreReportScreen(),
     LostAdjustmentReportScreen(),
+    PriceRequestReportBM(),
+    FOCReportBM(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
     // ComingSoonScreen(),
@@ -99,7 +103,7 @@ class ReportsDashboardScreen extends StatelessWidget {
               duration: Duration(milliseconds: 800),
               curve: Curves.easeInOut,
               width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
-              child: ReportSidebarForAdmin()),
+              child: ReportSidebarForAdmin(userRole: 'admin')),
 
           sizedBoxWT10,
           // Main Content

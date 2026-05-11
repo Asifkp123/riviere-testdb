@@ -52,7 +52,6 @@ class CustomDropdownWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dropDownProvider = Provider.of<AdminProvider>(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -155,18 +154,21 @@ class CustomDropdownWidget extends StatelessWidget {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Container(
-                    child: Text(value,
-                      style: itemStyle ??
-                          GoogleFonts.poppins(
-                            textStyle: TextStyle(
-                              color: black0000,
-                              fontSize: font12,
-                              overflow: TextOverflow.ellipsis, // Prevent text breaking
-                            ),
+                  child: Text(
+                    value,
+                    style: itemStyle ??
+                        GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            color: black0000,
+                            fontSize: font12,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                      maxLines: 1,),
+                        ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                enabled: value != '',  // disable selection
+                enabled: value.isNotEmpty,
               );
             }).toList(),
 

@@ -21,6 +21,10 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceReportScre
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/shiftedCustomersReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/storeReportScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/focrequestreport.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/pricerequestreport.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/FOCReportGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/PriceRequestReportGM.dart';
 
 import '../../../../../Constants/comingSoon_view.dart';
 import '../../../../Admin(web)/controllers/admin_controllers.dart';
@@ -36,7 +40,13 @@ import 'ServiceAgreementReportScreenBM.dart';
 import 'ServiceReportScreen.dart';
 import 'ShiftedCustomersReportScreen.dart';
 import '../../../../Admin(web)/views/reportsScreen/existing_customers_screen.dart';
+
 class ReportScreen_BM extends StatelessWidget {
+  final String userRole;
+  ReportScreen_BM({
+    Key? key,
+    required this.userRole,
+  }) : super(key: key);
   // final List<Widget> sections = [
   //   Consumer<BranchManagerProvider>(builder: (context, adminPro, child) {
   //     // adminPro.searchControllerforCustomerReport.clear();
@@ -88,57 +98,69 @@ class ReportScreen_BM extends StatelessWidget {
   //   //   child: Text('Executive Commission Report'),
   //   // ),
   // ];
-  final List<Widget> sections = [
-    AllCustomersScreen(),
-    ExistingCustomersScreen(),
-    ServiceAgreementReportScreen(),
-    ///comment for future
-    //     ComingSoonScreen(),
-    CompanyAdjustmentReportScreen(),
-    CustomerConsumptionReportScreen(),
-    DepositReportScreen(),
-    // ShiftedCustomersReportScreen(),
-    DailySalesReportScreen(),
-    NewEnquiriesReportScreen(),
-    // NewReferalsReportScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
+  // final List<Widget> sections = [...];
+  List<Widget> get sections => [
+        AllCustomersScreen(),
+        ExistingCustomersScreen(),
+        ServiceAgreementReportScreen(),
 
-    // ServiceReportScreen(),
-    ComplaintsReportScreen(),
-    // AccessoriesTrackingReportScreen(),
-    // ComingSoonScreen(),
-    CouponCustomersReport(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
+        ///comment for future
+        //     ComingSoonScreen(),
+        CompanyAdjustmentReportScreen(),
+        CustomerConsumptionReportScreen(),
+        DepositReportScreen(),
+        // ShiftedCustomersReportScreen(),
+        DailySalesReportScreen(),
+        NewEnquiriesReportScreen(),
+        // NewReferalsReportScreen(),
+        // ComingSoonScreen(),
+        // ComingSoonScreen(),
 
+        // ServiceReportScreen(),
+        ComplaintsReportScreen(),
+        // AccessoriesTrackingReportScreen(),
+        // ComingSoonScreen(),
+        CouponCustomersReport(),
+        // ComingSoonScreen(),
+        // ComingSoonScreen(),
+        // ComingSoonScreen(),
+        // ComingSoonScreen(),
+        // ComingSoonScreen(),
 
-    // CouponRedemptionReport(),
-    // CouponIssueReport(),
-    DSRClearanceReportScreen(),
-    StoreReportScreen(),
-    // StoreReportScreen(),
-    ComingSoonScreen(),
-    // ComingSoonScreen(),
-    // ComingSoonScreen(),
+        // CouponRedemptionReport(),
+        // CouponIssueReport(),
+        DSRClearanceReportScreen(),
+        StoreReportScreen(),
+        // StoreReportScreen(),
+        ComingSoonScreen(),
+        ComingSoonScreen(),
+        ComingSoonScreen(),
+        // ComingSoonScreen(),
+        // ComingSoonScreen(),
+        ComingSoonScreen(),
+        ComingSoonScreen(),
+        userRole == 'General Manager'
+            ? const PriceRequestReportGM()
+            : const PriceRequestReportBM(), // index 17
+        userRole == 'General Manager'
+            ? FOCReportGM()
+            : FOCReportBM(), // index 18
+        ComingSoonScreen(),
 
-    // Center(
-    //   child: Text('Customer Details Changes Report'),
-    // ),
-    // Center(
-    //   child: Text('Sales Commission Report'),
-    // ),
-    // Center(
-    //   child: Text('Executive Commission Report'),
-    // ),
-  ];
+        // Center(
+        //   child: Text('Customer Details Changes Report'),
+        // ),
+        // Center(
+        //   child: Text('Sales Commission Report'),
+        // ),
+        // Center(
+        //   child: Text('Executive Commission Report'),
+        // ),
+      ];
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-    Provider.of<DashboardScreenProviderForAdmin>(context);
+        Provider.of<DashboardScreenProviderForAdmin>(context);
 
     Widget getReportsContent() {
       switch (sidebarProvider.selectedReportIndex) {
@@ -156,7 +178,7 @@ class ReportScreen_BM extends StatelessWidget {
               duration: Duration(milliseconds: 800),
               curve: Curves.easeInOut,
               width: sidebarProvider.isReportSidebarVisible ? 260.0 : 0.0,
-              child: ReportSidebarForAdmin()),
+              child: ReportSidebarForAdmin(userRole: userRole)),
 
           sizedBoxWT10,
           // Main Content

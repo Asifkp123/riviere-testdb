@@ -152,17 +152,27 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
     try {
       final sidebarProvider =
-      Provider.of<DashboardScreenProviderForGM>(context, listen: false);final
-      financeProvider = Provider.of<FinanaceManagerMainProvider>(context, listen: false);
-      final financeProviderM = Provider.of<FinanceManagerProvider>(context, listen: false);
-      final bmpsalero = Provider.of<BranchManagerSalesProvider>(context, listen: false);
+          Provider.of<DashboardScreenProviderForGM>(context, listen: false);
+      final financeProvider =
+          Provider.of<FinanaceManagerMainProvider>(context, listen: false);
+      final financeProviderM =
+          Provider.of<FinanceManagerProvider>(context, listen: false);
+      final bmpsalero =
+          Provider.of<BranchManagerSalesProvider>(context, listen: false);
       final adminPro = Provider.of<AdminProvider>(context, listen: false);
-      final custpro = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      HeadCashierDashboardScreenProvider hcDash = Provider.of<HeadCashierDashboardScreenProvider>(context,listen: false);
-      BranchManagerProvider branchProvider = Provider.of<BranchManagerProvider>(context,listen: false);
-      BranchProvider branchController = Provider.of<BranchProvider>(context,listen: false);
-      CustomerCareWebMainProvider provider = Provider.of<CustomerCareWebMainProvider>(context, listen: false);
-      DashboardScreenProviderForAdmin provider2 = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+      final custpro =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      HeadCashierDashboardScreenProvider hcDash =
+          Provider.of<HeadCashierDashboardScreenProvider>(context,
+              listen: false);
+      BranchManagerProvider branchProvider =
+          Provider.of<BranchManagerProvider>(context, listen: false);
+      BranchProvider branchController =
+          Provider.of<BranchProvider>(context, listen: false);
+      CustomerCareWebMainProvider provider =
+          Provider.of<CustomerCareWebMainProvider>(context, listen: false);
+      DashboardScreenProviderForAdmin provider2 =
+          Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
       final mainpro = Provider.of<MainProvider>(context, listen: false);
       int index = sidebarProvider.selectedIndex;
 
@@ -172,8 +182,9 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         case 0:
           DateTime day = DateTime.now();
           DateTime firstDate = DateTime(day.year, day.month, day.day);
-          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-          branchProvider.fetchManagerSalesReportGM(firstDate,endDate);
+          DateTime endDate = firstDate
+              .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          branchProvider.fetchManagerSalesReportGM(firstDate, endDate);
           branchProvider.fetchCurrentStockStatusGM();
           print("➡ Dashboard");
           break;
@@ -226,7 +237,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         case 7:
           mainpro.fetchRegionsForGM();
           bmpsalero.fetchRoutesByRegionGMHome();
-          bmpsalero.getBranchAllNewCustomersGMHome('','');
+          bmpsalero.getBranchAllNewCustomersGMHome('', '');
           branchController.updateSelectedDriverBmIndex(0);
           print("➡ New Customer (Pending)");
           break;
@@ -279,7 +290,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           print("➡ Agent Main");
           break;
 
-      // ---------- ACCOUNTS ----------
+        // ---------- ACCOUNTS ----------
 
         case 20:
           print("➡ Accounts Dashboard start,,,,,,,,,,,,,,");
@@ -287,8 +298,12 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           financeProviderM.resetTabToAll();
           DateTime day = DateTime.now();
           DateTime firstDate = DateTime(day.year, day.month, day.day);
-          DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-          await financeProvider.fetchAllSalesCountAndAmounts(firstDate,endDate,);
+          DateTime endDate = firstDate
+              .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+          await financeProvider.fetchAllSalesCountAndAmounts(
+            firstDate,
+            endDate,
+          );
           print("➡ Accounts Dashboard end,,,,,,,,,,,,,,");
           break;
 
@@ -299,7 +314,13 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           financeProvider.resetRegionToAll();
           financeProvider.refreshSettlement();
           financeProviderM.resetTabToAll();
-          financeProvider.fetchCashierSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+          financeProvider.fetchCashierSettlementReportAlgolia(
+              singleDate: DateTime.now(),
+              regionId: "All",
+              routeNo: '',
+              staffJobRole: '',
+              staffId: '',
+              cashierId: '');
           print("➡ Settlement Report");
           break;
 
@@ -310,7 +331,13 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           financeProvider.resetRegionToAll();
           financeProviderM.resetTabToAll();
           financeProvider.refreshSettlement();
-          financeProvider.fetchCreditSettlementReportAlgolia(singleDate: DateTime.now(),regionId: "All",routeNo: '',staffJobRole: '',staffId: '',cashierId: '');
+          financeProvider.fetchCreditSettlementReportAlgolia(
+              singleDate: DateTime.now(),
+              regionId: "All",
+              routeNo: '',
+              staffJobRole: '',
+              staffId: '',
+              cashierId: '');
           print("➡ Credit Settlement");
           break;
 
@@ -319,10 +346,10 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           financeProvider.clearCreditCustomerDateFilter(context);
           break;
 
-      // ---------- STORE ----------
+        // ---------- STORE ----------
 
         case 24:
-        branchProvider.fetchCurrentStockStatusGM();
+          branchProvider.fetchCurrentStockStatusGM();
           print("➡ Store Current Status");
           break;
 
@@ -341,7 +368,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
           print("➡ Store Operator Screen");
           break;
 
-      // ---------- REGION ADD ----------
+        // ---------- REGION ADD ----------
 
         case 28:
           print("➡ Add Building Screen");
@@ -364,17 +391,17 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     }
   }
 
-
-
   final List<Widget> sections = [
     DashboardScreen_GM(),
-    ReportScreen_BM(),
+    ReportScreen_BM(userRole: 'General Manager'),
     NormalAndStaticGM(),
     SalesExecutiveToggleGM(),
     SalesMenToggleGM(),
     DriverToggleGM(),
     CustomersScreenGM(),
-    NewCustomerScreenGMHome(from: 'HOME',),
+    NewCustomerScreenGMHome(
+      from: 'HOME',
+    ),
     DashboardScreen_CRMGM(),
     TicketsRaisedScreenCRMGM(),
     PhoneOrderScreenCRMGM(),
@@ -390,7 +417,10 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
     DashboardsectionGM(),
     FinanceSettlementTabGM(),
     CreditSettlementGM(),
-    CorporateCustomersScreengGM(staffId: "staffId" ?? '',jobRole: "jobRole"??'',),
+    CorporateCustomersScreengGM(
+      staffId: "staffId" ?? '',
+      jobRole: "jobRole" ?? '',
+    ),
     CurrentStatusScreenGM(),
     BranchRouteScreenGM(),
     InventoryReportTabGen(),
@@ -406,7 +436,6 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
 
     Widget getMainContent() {
       switch (sidebarProvider.selectedIndex) {
-
         case 0:
           if (sidebarProvider.showPhoneOrder == true)
             return PhoneOrderScreenCRMGM();
@@ -414,10 +443,8 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
             return TicketsRaisedScreenCRMGM();
           if (sidebarProvider.showProductWiseSalesReport == true)
             return const ProductWiseSalesReportGM();
-          if (sidebarProvider.showNewCustomer == true)
-            return NewCustomersGM();
-          if (sidebarProvider.showRouteDetail == true)
-            return RouteScreenGM();
+          if (sidebarProvider.showNewCustomer == true) return NewCustomersGM();
+          if (sidebarProvider.showRouteDetail == true) return RouteScreenGM();
           if (sidebarProvider.showServiceAgreement == true)
             return ServiceAgreementForGM();
           if (sidebarProvider.showMissingAdjustment == true)
@@ -427,8 +454,7 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
         case 2:
           if (sidebarProvider.showProductWiseSalesReport == true)
             return const ProductWiseSalesReportGM();
-          if (sidebarProvider.showNewCustomer == true)
-            return NewCustomersGM();
+          if (sidebarProvider.showNewCustomer == true) return NewCustomersGM();
           if (sidebarProvider.showServiceAgreement == true)
             return ServiceAgreementForGM();
           if (sidebarProvider.showMissingAdjustment == true)
@@ -481,12 +507,10 @@ class _DashboardScreenForGMState extends State<DashboardScreenForGM> {
             return PhoneOrderScreenCRMGM();
           if (sidebarProvider.showLocationShifted == true)
             return LocationShiftedScreenCRMGM();
-          if (sidebarProvider.showPendingTask == true)
-            return pensingTaskGM();
+          if (sidebarProvider.showPendingTask == true) return pensingTaskGM();
           if (sidebarProvider.showNewCustomerCMR == true)
             return NewCustomerScreenCRMGM();
-          if (sidebarProvider.showOtherCall == true)
-            return othercallGM();
+          if (sidebarProvider.showOtherCall == true) return othercallGM();
           if (sidebarProvider.showCustomerOnvacation == true)
             return CustomerOnVacationScreenCRMGM();
           if (sidebarProvider.showExistingCustomer == true)

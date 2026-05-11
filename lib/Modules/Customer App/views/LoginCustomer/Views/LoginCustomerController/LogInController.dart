@@ -596,7 +596,8 @@ class LoginProvider extends ChangeNotifier {
     regionController.text = c.region != '_' ? c.region : '';
     isSameAsMobileCA = c.isSameAsMobile ?? false;
     referralCodeController.text = c.referralCode != '_' ? c.referralCode : '';
-    referralCodeController.text = c.referralCode != '_' ? c.referralCode : '';
+    enquiryCustomerDeliveryDayCt.text = c.serviceDay != '_' ? c.serviceDay : '';
+    setSelectedDeliveryDays();
     notifyListeners();
   }
 
@@ -657,6 +658,7 @@ class LoginProvider extends ChangeNotifier {
         "STREET_NAME": streetNameController.text.trim(),
         "LANDMARK": landmarkController.text.trim(),
         "REFERRAL_CODE": referralCodeController.text.trim(),
+        "DELIVERY_DAY": selectedDeliveryDays,
       };
 
       final docRef = FirebaseFirestore.instance

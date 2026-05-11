@@ -10,6 +10,8 @@ import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -107,6 +109,7 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.refresh(context);
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
+                adminProvider.fetchStaffForPhoneOrderFilter();
               },
             ),
             SidebarItemForAdmin(
@@ -328,7 +331,8 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.fetchAllRegions();
                 adminProvider.fetchBulkChangeReport('All');
               },
-            ),  SidebarItemForAdmin(
+            ),
+            SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/currentsupplier.png",
               label: 'Compositions',
               selected: sidebarProvider.selectedIndex == 23,
@@ -605,6 +609,12 @@ class IconSidebarForAdmin extends StatelessWidget {
 }
 
 class ReportSidebarForAdmin extends StatelessWidget {
+  final String userRole;
+  const ReportSidebarForAdmin({
+    Key? key,
+    required this.userRole,
+  }) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
@@ -843,6 +853,44 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 // sidebarProvider.setSelectedIndex(3);
               },
             ),
+            if (userRole == 'Branch Manager') ...[
+              ReportSidebarItemForAdmin(
+                label: 'Price Request Report',
+                selected: sidebarProvider.selectedReportIndex == 17,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(17);
+                  context
+                      .read<BranchManagerProvider>()
+                      .fetchPriceRequestReport();
+                },
+              ),
+              ReportSidebarItemForAdmin(
+                label: 'FOC Request Report',
+                selected: sidebarProvider.selectedReportIndex == 18,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(18);
+                  context.read<BranchManagerProvider>().fetchFOCReport();
+                },
+              ),
+            ] else if (userRole == 'General Manager') ...[
+              ReportSidebarItemForAdmin(
+                label: 'Price Request Report',
+                selected: sidebarProvider.selectedReportIndex == 17,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(17);
+                  context.read<GeneralProvider>().fetchGMPriceRequestReport();
+                },
+              ),
+              ReportSidebarItemForAdmin(
+                label: 'FOC Request Report',
+                selected: sidebarProvider.selectedReportIndex == 18,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(18);
+                  context.read<GeneralProvider>().fetchGMFOCReport();
+                },
+              ),
+            ],
+
             // ReportSidebarItemForAdmin(
             //   label: 'Customer Details Changes Report',
             //   selected: sidebarProvider.selectedReportIndex == 17,
