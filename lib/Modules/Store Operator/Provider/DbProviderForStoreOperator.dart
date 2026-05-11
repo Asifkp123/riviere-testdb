@@ -925,6 +925,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreOperator() async {
@@ -935,6 +936,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
 
     try {
+      DateTime getLocalTime() {
+        final now = DateTime.now();
+        // timezone offset minus ചെയ്യുക
+        return now.subtract(now.timeZoneOffset);
+      }
       isLoadingStock = true;
       notifyListeners();
 
@@ -1167,7 +1173,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef =
             db.collection("STOCK_TRANSFER").doc(LdocumentId);
+        final now = DateTime.now();
+        String timeString =
+            "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} "
+            "${now.hour.toString().padLeft(2,'0')}:${now.minute.toString().padLeft(2,'0')}:${now.second.toString().padLeft(2,'0')}";
 
+// String → DateTime → Timestamp
+        DateTime parsedDate = DateTime.parse(timeString);
+        Timestamp finalTimestamp = Timestamp.fromDate(parsedDate);
         var loadedData = {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
           "ROUTE_ID": currentStaffDetails?.staffRouteId,
@@ -1201,6 +1214,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
         };
+        print(finalTimestamp);
+        print("timeString111");
 
         if (staffType == 'Sales Executive') {
           loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;

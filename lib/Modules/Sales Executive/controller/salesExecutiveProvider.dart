@@ -1082,6 +1082,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     fiveGallonTotalPrize = 0;
     notifyListeners();
   }
+
+  void clearAllWaterQuantities() {
+    depositQuantity = 0;
+    depositCountCt.text = '0';
+    facilityQuantity = 0;
+    facilityCountCt.text = '0';
+    fiveGallonTotalPrize = 0;
+    notifyListeners();
+  }
   // Future<void> decreaseDepositQuantity(
   //     BuildContext context,
   //     String stockId,
@@ -4580,7 +4589,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               petBottleList.indexWhere((p) => p.productId == value.productId);
           if (petIndex != -1) {
             petBottleList[petIndex].isSelected = true;
-            petBottleList[petIndex].salesCount = value.quantity;
+            petBottleList[petIndex].salesCount = 0;
             petBottleList[petIndex].focCount = value.focCount;
             petBottleList[petIndex].focController.text =
                 value.focCount?.toString() ?? "";
@@ -4591,8 +4600,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             petBottleList[petIndex].focApprovalStatus = value.focApprovalStatus;
             petBottleList[petIndex].priceController.text =
                 value.price.toString();
-            petBottleList[petIndex].productSaleQuantity.text =
-                value.quantity.toString();
+            petBottleList[petIndex].productSaleQuantity.text = "0";
           }
 
           // Check Accessories
@@ -4633,7 +4641,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             "🟠 productName: ${value.productName}, petIndex: $petIndex, focCount: ${value.focCount}");
         if (petIndex != -1) {
           petBottleList[petIndex].isSelected = true;
-          petBottleList[petIndex].salesCount = value.quantity;
+          petBottleList[petIndex].salesCount = 0;
           petBottleList[petIndex].focCount = value.focCount;
           print("🟠 set focCount: ${value.focCount} to petIndex: $petIndex");
           petBottleList[petIndex].focController.text =
@@ -4652,8 +4660,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               value.approvalStatus == 'PENDING'
                   ? value.originalPrice.toStringAsFixed(2)
                   : value.price.toStringAsFixed(2);
-          petBottleList[petIndex].productSaleQuantity.text =
-              value.quantity.toString();
+          petBottleList[petIndex].productSaleQuantity.text = "0";
         }
 
         // Check Accessories
@@ -4661,13 +4668,12 @@ class SalesExecutiveProvider with ChangeNotifier {
             .indexWhere((a) => a.productName == value.productName);
         if (accIndex != -1) {
           accessoriesList[accIndex].isSelected = true;
-          accessoriesList[accIndex].salesCount = value.quantity;
+          accessoriesList[accIndex].salesCount = 0;
           accessoriesList[petIndex].focCount = value.focCount;
           accessoriesList[petIndex].focController.text =
               value.focCount?.toString() ?? "";
           accessoriesList[accIndex].plans = value.plans;
-          accessoriesList[accIndex].productSaleQuantity.text =
-              value.quantity.toString();
+          accessoriesList[accIndex].productSaleQuantity.text = "0";
         }
       }
     });
