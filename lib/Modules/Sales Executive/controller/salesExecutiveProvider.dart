@@ -5560,7 +5560,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "FLOOR": customerData.floor,
       "ADDED_DATE": FieldValue.serverTimestamp(),
       "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-      "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
