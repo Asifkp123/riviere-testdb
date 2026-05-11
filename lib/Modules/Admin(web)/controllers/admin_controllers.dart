@@ -26381,16 +26381,16 @@ class AdminProvider with ChangeNotifier {
   int enquiryCurrentPageIndex = 0;
 
   DocumentSnapshot? enquiryLastDocument;
-  List<List<DocumentSnapshot>> enquiryPages = [];
+  // List<List<DocumentSnapshot>> enquiryPages = [];
 
   List<CustomerModel> enquiryList = [];
   List<CustomerModel> filterEnquiryList = [];
-  String selectedSameCustomerStatus = 'REQUESTED';
+  String selectedSameCustomerStatus = 'ALL';
   void sameCusRefresh(AdminWebProvider adminController) {
     debugPrint("🔄 SAME CUSTOMER REFRESH START");
 
     /// 🔹 Filters
-    selectedSameCustomerStatus = 'REQUESTED';
+    selectedSameCustomerStatus = 'ALL';
     _selectedCity = '';
     _selectedRouteNoForReport = 'Route';
     adminController.selectedEnquiryBy = '';
@@ -26421,9 +26421,20 @@ class AdminProvider with ChangeNotifier {
     debugPrint("✅ SAME CUSTOMER FILTERS RESET");
   }
 
-  void selectSameCustomerStatus(String status) {
+  void selectSameCustomerStatus(String status,AdminWebProvider adminWebPro) {
     selectedSameCustomerStatus = status;
-
+   fetchSameCustomersPage(
+      isInitial:true,
+      regionQuery: selectedCity,
+      enquiryByQuery: adminWebPro.selectedEnquiryBy,
+      executiveQuery: adminWebPro.selectedExecutive,
+      toDate: adminWebPro.toEnquiryDate,
+      statusQuery: selectedSameCustomerStatus,
+      queryText:searchSameCustomerController.text,
+      routeQuery: selectedRouteNoForReport != "Route"
+          ? selectedRouteNoForReport
+          : null,
+    );
     notifyListeners();
   }
 
@@ -26470,8 +26481,9 @@ class AdminProvider with ChangeNotifier {
     // fromPage.value = from;
     notifyListeners();
   }
-
-  Future<void> fetchInitialSameCustomers({
+  Map<int, List<QueryDocumentSnapshot<Map<String, dynamic>>>> enquiryPages = {};
+  Map<int, QueryDocumentSnapshot<Map<String, dynamic>>> enquiryLastDocs = {};
+  Future<void> fetchSameCustomersPage({
     String? queryText,
     String? regionQuery,
     String? routeQuery,
@@ -26480,141 +26492,490 @@ class AdminProvider with ChangeNotifier {
     String? executiveQuery,
     DateTime? fromDate,
     DateTime? toDate,
+
+    /// ✅ PAGE NUMBER
+    int page = 1,
+
+    /// ✅ INITIAL LOAD
+    bool isInitial = false,
   }) async {
-    isLoadingEnquiries = true;
-    notifyListeners();
-
-    debugPrint("🚀 fetchInitialSameCustomers START");
-
     try {
+
+      /// ✅ PREVENT INVALID PAGE
+      if (page < 1) {
+        print("invalid");
+        page = 1;
+      }
+
+      isLoadingEnquiries = true;
+      notifyListeners();
+
+      debugPrint("🚀 FETCH PAGE → $page");
+
+      /// ✅ INITIAL LOAD
+      if (isInitial) {
+
+        debugPrint("♻️ CLEARING ALL PAGINATION CACHE");
+
+        enquiryPages.clear();
+        enquiryLastDocs.clear();
+
+        enquiryList.clear();
+        filterEnquiryList.clear();
+
+        /// ✅ RESET TO PAGE 1
+        enquiryCurrentPageIndex = 0;
+
+        enquiryDocCount = 0;
+
+        /// ✅ ALWAYS FIRST PAGE
+        page = 1;
+      }
+
+      /// ✅ LOAD FROM CACHE
+      if (enquiryPages.containsKey(page)) {
+
+        debugPrint("⚡ PAGE $page LOADED FROM CACHE");
+
+        enquiryCurrentPageIndex = page-1;
+
+        enquiryList.clear();
+        filterEnquiryList.clear();
+
+        _processFetchedEnquiries(
+          enquiryPages[page]!,
+        );
+
+        isLoadingEnquiries = false;
+        notifyListeners();
+
+        return;
+      }
+
+      /// 🔹 BASE QUERY
       Query<Map<String, dynamic>> baseQuery =
-          FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+      FirebaseFirestore.instance.collection(
+        "SAME_CUSTOMERS",
+      );
 
       Query<Map<String, dynamic>> countQuery =
-          FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+      FirebaseFirestore.instance.collection(
+        "SAME_CUSTOMERS",
+      );
 
       /// 🔹 STATUS
-      if (statusQuery != null && statusQuery.isNotEmpty) {
-        debugPrint("🔎 STATUS filter → $statusQuery");
+      if (statusQuery != null &&
+          statusQuery.isNotEmpty&&statusQuery!="ALL") {
 
-        baseQuery =
-            baseQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
-        countQuery =
-            countQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
+        baseQuery = baseQuery.where(
+          "SAME_CUSTOMER_STATUS",
+          isEqualTo: statusQuery,
+        );
+
+        countQuery = countQuery.where(
+          "SAME_CUSTOMER_STATUS",
+          isEqualTo: statusQuery,
+        );
       }
 
       /// 🔹 REGION
-      if (regionQuery != null && regionQuery.trim().isNotEmpty) {
-        final region = regionQuery.trim();
-        debugPrint("🌍 REGION filter → '$region'");
+      if (regionQuery != null &&
+          regionQuery.trim().isNotEmpty) {
 
-        baseQuery = baseQuery.where("REGION", isEqualTo: region);
-        countQuery = countQuery.where("REGION", isEqualTo: region);
-      } else {
-        debugPrint("⚠️ REGION filter skipped");
+        final region = regionQuery.trim();
+
+        baseQuery = baseQuery.where(
+          "REGION",
+          isEqualTo: region,
+        );
+
+        countQuery = countQuery.where(
+          "REGION",
+          isEqualTo: region,
+        );
       }
 
       /// 🔹 ROUTE
       if (routeQuery != null &&
           routeQuery.isNotEmpty &&
           routeQuery != 'Route') {
-        debugPrint("🛣️ ROUTE filter → $routeQuery");
 
-        baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
-        countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+        baseQuery = baseQuery.where(
+          "ROUTE_NUMBER",
+          isEqualTo: routeQuery,
+        );
+
+        countQuery = countQuery.where(
+          "ROUTE_NUMBER",
+          isEqualTo: routeQuery,
+        );
       }
 
       /// 🔹 ENQUIRY BY
-      if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
-        debugPrint("👤 ENQUIRY BY → $enquiryByQuery");
+      if (enquiryByQuery != null &&
+          enquiryByQuery.isNotEmpty) {
 
-        baseQuery = baseQuery.where("ADDED_ADMIN_TYPE",
-            isEqualTo: enquiryByQuery.toLowerCase().trim());
-        countQuery = countQuery.where("ADDED_ADMIN_TYPE",
-            isEqualTo: enquiryByQuery.toLowerCase().trim());
+        baseQuery = baseQuery.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo:
+          enquiryByQuery.toLowerCase().trim(),
+        );
+
+        countQuery = countQuery.where(
+          "ADDED_ADMIN_TYPE",
+          isEqualTo:
+          enquiryByQuery.toLowerCase().trim(),
+        );
       }
 
       /// 🔹 EXECUTIVE
-      if (executiveQuery != null && executiveQuery.isNotEmpty) {
-        debugPrint("🧑 EXECUTIVE → $executiveQuery");
+      if (executiveQuery != null &&
+          executiveQuery.isNotEmpty) {
 
-        baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
-        countQuery =
-            countQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
+        baseQuery = baseQuery.where(
+          "ADDED_BY_NAME",
+          isEqualTo: executiveQuery,
+        );
+
+        countQuery = countQuery.where(
+          "ADDED_BY_NAME",
+          isEqualTo: executiveQuery,
+        );
       }
 
-      /// 🔹 DATE RANGE
-      if (fromDate != null && toDate != null) {
-        debugPrint(
-          "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}",
+      /// 🔹 FROM DATE
+      if (fromDate != null) {
+
+        final start =
+        Timestamp.fromDate(fromDate);
+
+        baseQuery = baseQuery.where(
+          "ENQUIRY_DATE",
+          isGreaterThanOrEqualTo: start,
         );
 
-        final start = Timestamp.fromDate(fromDate);
+        countQuery = countQuery.where(
+          "ENQUIRY_DATE",
+          isGreaterThanOrEqualTo: start,
+        );
+      }
+
+      /// 🔹 TO DATE
+      if (toDate != null) {
+
         final end = Timestamp.fromDate(
-          DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
+          DateTime(
+            toDate.year,
+            toDate.month,
+            toDate.day,
+            23,
+            59,
+            59,
+          ),
         );
 
-        baseQuery = baseQuery
-            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+        baseQuery = baseQuery.where(
+          "ENQUIRY_DATE",
+          isLessThanOrEqualTo: end,
+        );
 
-        countQuery = countQuery
-            .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
-            .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+        countQuery = countQuery.where(
+          "ENQUIRY_DATE",
+          isLessThanOrEqualTo: end,
+        );
       }
 
       /// 🔹 SEARCH
-      if (queryText != null && queryText.trim().isNotEmpty) {
-        final text = queryText.trim().toLowerCase();
-        debugPrint("🔍 SEARCH → '$text'");
+      if (queryText != null &&
+          queryText.trim().isNotEmpty) {
 
-        baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
-        countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+        final text =
+        queryText.trim().toLowerCase();
+
+        baseQuery = baseQuery.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: text,
+        );
+
+        countQuery = countQuery.where(
+          "SEARCHABLE_FIELD",
+          arrayContains: text,
+        );
       }
 
       /// 🔹 ORDER
-      debugPrint("⬇️ ORDER BY → ENQUIRY_DATE desc");
-      baseQuery = baseQuery.orderBy("ENQUIRY_DATE", descending: true);
+      baseQuery = baseQuery.orderBy(
+        "ENQUIRY_DATE",
+        descending: true,
+      );
 
-      /// 🔹 COUNT
-      debugPrint("📊 COUNT QUERY START");
-      final countSnap =
-          await countQuery.count().get(source: AggregateSource.server);
+      /// 🔹 TOTAL COUNT
+      if (page == 1) {
 
-      enquiryDocCount = countSnap.count ?? 0;
-      debugPrint("📊 TOTAL COUNT → $enquiryDocCount");
+        final countSnap =
+        await countQuery.count().get(
+          source:
+          AggregateSource.server,
+        );
 
-      /// 🔹 FETCH FIRST PAGE
-      debugPrint("📥 FETCH FIRST PAGE → limit $enquiryPageSize");
+        enquiryDocCount =
+            countSnap.count ?? 0;
 
-      final snap = await baseQuery.limit(enquiryPageSize).get();
+        debugPrint(
+          "📊 TOTAL COUNT → $enquiryDocCount",
+        );
+      }
 
-      debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
+      /// ✅ FIRST PAGE
+      if (page == 1) {
 
-      enquiryPages.clear();
-      enquiryList.clear();
-      filterEnquiryList.clear();
+        debugPrint(
+          "📥 FETCH FIRST PAGE",
+        );
 
-      if (snap.docs.isNotEmpty) {
-        enquiryPages.add(snap.docs);
-        enquiryLastDocument = snap.docs.last;
-        enquiryCurrentPageIndex = 0;
+        final snap = await baseQuery
+            .limit(enquiryPageSize)
+            .get();
 
-        debugPrint("📄 LAST DOC ID → ${enquiryLastDocument!.id}");
+        enquiryPages[1] = snap.docs;
 
-        _processFetchedEnquiries(snap.docs);
-      } else {
-        debugPrint("⚠️ NO DOCUMENTS FOUND");
+        if (snap.docs.isNotEmpty) {
+          enquiryLastDocs[1] =
+              snap.docs.last;
+        }
+
+        /// ✅ IMPORTANT
+        enquiryCurrentPageIndex =0;
+
+        enquiryList.clear();
+        filterEnquiryList.clear();
+
+        _processFetchedEnquiries(
+          snap.docs,
+        );
+      }
+
+      /// ✅ OTHER PAGES
+      else {
+
+        for (
+        int i = 2;
+        i <= page;
+        i++) {
+
+          /// already fetched
+          if (enquiryPages.containsKey(i)) {
+            continue;
+          }
+
+          debugPrint(
+            "📥 FETCH PAGE → $i",
+          );
+
+          final prevLastDoc =
+          enquiryLastDocs[i - 1];
+
+          if (prevLastDoc == null) {
+
+            debugPrint(
+              "⚠️ PREVIOUS PAGE LAST DOC NULL",
+            );
+
+            break;
+          }
+
+          final snap = await baseQuery
+              .startAfterDocument(
+            prevLastDoc,
+          )
+              .limit(enquiryPageSize)
+              .get();
+
+          enquiryPages[i] = snap.docs;
+
+          if (snap.docs.isNotEmpty) {
+            enquiryLastDocs[i] =
+                snap.docs.last;
+          }
+
+          debugPrint(
+            "📦 PAGE $i DOCS → ${snap.docs.length}",
+          );
+        }
+
+        enquiryCurrentPageIndex = page-1;
+
+        enquiryList.clear();
+        filterEnquiryList.clear();
+
+        final docs =
+            enquiryPages[page] ?? [];
+
+        _processFetchedEnquiries(
+          docs,
+        );
       }
     } catch (e, s) {
+
       debugPrint("❌ ERROR → $e");
-      debugPrintStack(stackTrace: s);
+
+      debugPrintStack(
+        stackTrace: s,
+      );
+
     } finally {
+
       isLoadingEnquiries = false;
+
       notifyListeners();
-      debugPrint("✅ fetchInitialSameCustomers END");
+
+      debugPrint("✅ FETCH END");
     }
   }
+  // Future<void> fetchInitialSameCustomers({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? statusQuery,
+  //   String? enquiryByQuery,
+  //   String? executiveQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   isLoadingEnquiries = true;
+  //   notifyListeners();
+  //
+  //   debugPrint("🚀 fetchInitialSameCustomers START");
+  //
+  //   try {
+  //     Query<Map<String, dynamic>> baseQuery =
+  //         FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+  //
+  //     Query<Map<String, dynamic>> countQuery =
+  //         FirebaseFirestore.instance.collection("SAME_CUSTOMERS");
+  //
+  //     /// 🔹 STATUS
+  //     if (statusQuery != null && statusQuery.isNotEmpty) {
+  //       debugPrint("🔎 STATUS filter → $statusQuery");
+  //
+  //       baseQuery =
+  //           baseQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
+  //       countQuery =
+  //           countQuery.where("SAME_CUSTOMER_STATUS", isEqualTo: statusQuery);
+  //     }
+  //
+  //     /// 🔹 REGION
+  //     if (regionQuery != null && regionQuery.trim().isNotEmpty) {
+  //       final region = regionQuery.trim();
+  //       debugPrint("🌍 REGION filter → '$region'");
+  //
+  //       baseQuery = baseQuery.where("REGION", isEqualTo: region);
+  //       countQuery = countQuery.where("REGION", isEqualTo: region);
+  //     } else {
+  //       debugPrint("⚠️ REGION filter skipped");
+  //     }
+  //
+  //     /// 🔹 ROUTE
+  //     if (routeQuery != null &&
+  //         routeQuery.isNotEmpty &&
+  //         routeQuery != 'Route') {
+  //       debugPrint("🛣️ ROUTE filter → $routeQuery");
+  //
+  //       baseQuery = baseQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+  //       countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeQuery);
+  //     }
+  //
+  //     /// 🔹 ENQUIRY BY
+  //     if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
+  //       debugPrint("👤 ENQUIRY BY → $enquiryByQuery");
+  //
+  //       baseQuery = baseQuery.where("ADDED_ADMIN_TYPE",
+  //           isEqualTo: enquiryByQuery.toLowerCase().trim());
+  //       countQuery = countQuery.where("ADDED_ADMIN_TYPE",
+  //           isEqualTo: enquiryByQuery.toLowerCase().trim());
+  //     }
+  //
+  //     /// 🔹 EXECUTIVE
+  //     if (executiveQuery != null && executiveQuery.isNotEmpty) {
+  //       debugPrint("🧑 EXECUTIVE → $executiveQuery");
+  //
+  //       baseQuery = baseQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
+  //       countQuery =
+  //           countQuery.where("ADDED_BY_NAME", isEqualTo: executiveQuery);
+  //     }
+  //
+  //     /// 🔹 DATE RANGE
+  //     if (fromDate != null && toDate != null) {
+  //       debugPrint(
+  //         "📅 DATE RANGE → ${fromDate.toIso8601String()} to ${toDate.toIso8601String()}",
+  //       );
+  //
+  //       final start = Timestamp.fromDate(fromDate);
+  //       final end = Timestamp.fromDate(
+  //         DateTime(toDate.year, toDate.month, toDate.day, 23, 59, 59),
+  //       );
+  //
+  //       baseQuery = baseQuery
+  //           .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
+  //           .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+  //
+  //       countQuery = countQuery
+  //           .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: start)
+  //           .where("ENQUIRY_DATE", isLessThanOrEqualTo: end);
+  //     }
+  //
+  //     /// 🔹 SEARCH
+  //     if (queryText != null && queryText.trim().isNotEmpty) {
+  //       final text = queryText.trim().toLowerCase();
+  //       debugPrint("🔍 SEARCH → '$text'");
+  //
+  //       baseQuery = baseQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+  //       countQuery = countQuery.where("SEARCHABLE_FIELD", arrayContains: text);
+  //     }
+  //
+  //     /// 🔹 ORDER
+  //     debugPrint("⬇️ ORDER BY → ENQUIRY_DATE desc");
+  //     baseQuery = baseQuery.orderBy("ENQUIRY_DATE", descending: true);
+  //
+  //     /// 🔹 COUNT
+  //     debugPrint("📊 COUNT QUERY START");
+  //     final countSnap =
+  //         await countQuery.count().get(source: AggregateSource.server);
+  //
+  //     enquiryDocCount = countSnap.count ?? 0;
+  //     debugPrint("📊 TOTAL COUNT → $enquiryDocCount");
+  //
+  //     /// 🔹 FETCH FIRST PAGE
+  //     debugPrint("📥 FETCH FIRST PAGE → limit $enquiryPageSize");
+  //
+  //     final snap = await baseQuery.limit(enquiryPageSize).get();
+  //
+  //     debugPrint("📦 DOCS FETCHED → ${snap.docs.length}");
+  //
+  //     enquiryPages.clear();
+  //     enquiryList.clear();
+  //     filterEnquiryList.clear();
+  //
+  //     if (snap.docs.isNotEmpty) {
+  //       enquiryPages.add(snap.docs);
+  //       enquiryLastDocument = snap.docs.last;
+  //       enquiryCurrentPageIndex = 0;
+  //
+  //       debugPrint("📄 LAST DOC ID → ${enquiryLastDocument!.id}");
+  //
+  //       _processFetchedEnquiries(snap.docs);
+  //     } else {
+  //       debugPrint("⚠️ NO DOCUMENTS FOUND");
+  //     }
+  //   } catch (e, s) {
+  //     debugPrint("❌ ERROR → $e");
+  //     debugPrintStack(stackTrace: s);
+  //   } finally {
+  //     isLoadingEnquiries = false;
+  //     notifyListeners();
+  //     debugPrint("✅ fetchInitialSameCustomers END");
+  //   }
+  // }
 
   Future<CustomerDetailsModel?> getCustomerDetailsByRoomAndPhone({
     required String room,
@@ -26796,100 +27157,100 @@ class AdminProvider with ChangeNotifier {
     return query;
   }
 
-  Future<void> fetchNextEnquiries({
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    String? statusQuery,
-    String? enquiryByQuery,
-    String? executiveQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
-    if (enquiryLastDocument == null) return;
+  // Future<void> fetchNextEnquiries({
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? statusQuery,
+  //   String? enquiryByQuery,
+  //   String? executiveQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   if (enquiryLastDocument == null) return;
+  //
+  //   try {
+  //     Query query = FirebaseFirestore.instance
+  //         .collection("SAME_CUSTOMERS")
+  //         .orderBy("ENQUIRY_DATE", descending: true)
+  //         .startAfterDocument(enquiryLastDocument!)
+  //         .limit(enquiryPageSize);
+  //
+  //     query = _buildSameCustomerQuery(
+  //       query: query,
+  //       queryText: queryText,
+  //       regionQuery: regionQuery,
+  //       routeQuery: routeQuery,
+  //       statusQuery: statusQuery,
+  //       enquiryByQuery: enquiryByQuery,
+  //       executiveQuery: executiveQuery,
+  //       fromDate: fromDate,
+  //       toDate: toDate,
+  //     );
+  //
+  //     final snap = await query.get();
+  //
+  //     if (snap.docs.isNotEmpty) {
+  //       enquiryPages.add(snap.docs);
+  //       enquiryLastDocument = snap.docs.last;
+  //
+  //       if (enquiryCurrentPageIndex == enquiryPages.length - 1) {
+  //         _processFetchedEnquiries(snap.docs);
+  //       }
+  //     }
+  //   } catch (e) {
+  //     debugPrint("fetchNextEnquiries error: $e");
+  //   }
+  //
+  //   notifyListeners();
+  // }
 
-    try {
-      Query query = FirebaseFirestore.instance
-          .collection("SAME_CUSTOMERS")
-          .orderBy("ENQUIRY_DATE", descending: true)
-          .startAfterDocument(enquiryLastDocument!)
-          .limit(enquiryPageSize);
-
-      query = _buildSameCustomerQuery(
-        query: query,
-        queryText: queryText,
-        regionQuery: regionQuery,
-        routeQuery: routeQuery,
-        statusQuery: statusQuery,
-        enquiryByQuery: enquiryByQuery,
-        executiveQuery: executiveQuery,
-        fromDate: fromDate,
-        toDate: toDate,
-      );
-
-      final snap = await query.get();
-
-      if (snap.docs.isNotEmpty) {
-        enquiryPages.add(snap.docs);
-        enquiryLastDocument = snap.docs.last;
-
-        if (enquiryCurrentPageIndex == enquiryPages.length - 1) {
-          _processFetchedEnquiries(snap.docs);
-        }
-      }
-    } catch (e) {
-      debugPrint("fetchNextEnquiries error: $e");
-    }
-
-    notifyListeners();
-  }
-
-  Future<void> fetchEnquiriesAtPage(
-    int pageIndex, {
-    String? queryText,
-    String? regionQuery,
-    String? routeQuery,
-    String? statusQuery,
-    String? enquiryByQuery,
-    String? executiveQuery,
-    DateTime? fromDate,
-    DateTime? toDate,
-  }) async {
-    if (pageIndex < 0 ||
-        pageIndex >= (enquiryDocCount / enquiryPageSize).ceil()) return;
-
-    isLoadingEnquiries = true;
-    notifyListeners();
-
-    try {
-      if (pageIndex < enquiryPages.length) {
-        enquiryCurrentPageIndex = pageIndex;
-        _processFetchedEnquiries(enquiryPages[pageIndex]);
-        return;
-      }
-
-      for (int i = enquiryPages.length; i <= pageIndex; i++) {
-        await fetchNextEnquiries(
-          queryText: queryText,
-          regionQuery: regionQuery,
-          routeQuery: routeQuery,
-          statusQuery: statusQuery,
-          enquiryByQuery: enquiryByQuery,
-          executiveQuery: executiveQuery,
-          fromDate: fromDate,
-          toDate: toDate,
-        );
-      }
-
-      enquiryCurrentPageIndex = pageIndex;
-      _processFetchedEnquiries(enquiryPages[pageIndex]);
-    } catch (e) {
-      debugPrint("fetchEnquiriesAtPage error: $e");
-    } finally {
-      isLoadingEnquiries = false;
-      notifyListeners();
-    }
-  }
+  // Future<void> fetchEnquiriesAtPage(
+  //   int pageIndex, {
+  //   String? queryText,
+  //   String? regionQuery,
+  //   String? routeQuery,
+  //   String? statusQuery,
+  //   String? enquiryByQuery,
+  //   String? executiveQuery,
+  //   DateTime? fromDate,
+  //   DateTime? toDate,
+  // }) async {
+  //   if (pageIndex < 0 ||
+  //       pageIndex >= (enquiryDocCount / enquiryPageSize).ceil()) return;
+  //
+  //   isLoadingEnquiries = true;
+  //   notifyListeners();
+  //
+  //   try {
+  //     if (pageIndex < enquiryPages.length) {
+  //       enquiryCurrentPageIndex = pageIndex;
+  //       _processFetchedEnquiries(enquiryPages[pageIndex]);
+  //       return;
+  //     }
+  //
+  //     for (int i = enquiryPages.length; i <= pageIndex; i++) {
+  //       await fetchNextEnquiries(
+  //         queryText: queryText,
+  //         regionQuery: regionQuery,
+  //         routeQuery: routeQuery,
+  //         statusQuery: statusQuery,
+  //         enquiryByQuery: enquiryByQuery,
+  //         executiveQuery: executiveQuery,
+  //         fromDate: fromDate,
+  //         toDate: toDate,
+  //       );
+  //     }
+  //
+  //     enquiryCurrentPageIndex = pageIndex;
+  //     _processFetchedEnquiries(enquiryPages[pageIndex]);
+  //   } catch (e) {
+  //     debugPrint("fetchEnquiriesAtPage error: $e");
+  //   } finally {
+  //     isLoadingEnquiries = false;
+  //     notifyListeners();
+  //   }
+  // }
 
   void _processFetchedEnquiries(List<DocumentSnapshot> docs) {
     enquiryList.clear();
@@ -27045,7 +27406,8 @@ class AdminProvider with ChangeNotifier {
       );
 
       await batch.commit();
-      fetchInitialSameCustomers();
+      fetchSameCustomersPage();
+      // fetchInitialSameCustomers();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

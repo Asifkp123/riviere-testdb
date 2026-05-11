@@ -148,6 +148,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   Widget getMainContent(
     DashboardScreenProviderForAdmin sidebarProvider,
     AdminProvider adminProvider,
+    AdminWebProvider adminWebProvider,
   ) {
     switch (sidebarProvider.selectedIndex) {
       case 0:
@@ -181,6 +182,22 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             region: sidebarProvider.selectedRoute?.regionName ?? '',
           );
         }
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (adminProvider.enquiryPages.isNotEmpty) return;
+        adminProvider.fetchSameCustomersPage(
+          isInitial: true,
+          enquiryByQuery: adminWebProvider.selectedEnquiryBy,
+          executiveQuery: adminWebProvider.selectedExecutive,
+          toDate: adminWebProvider.toEnquiryDate,
+          statusQuery: adminProvider.selectedSameCustomerStatus,
+          queryText: adminProvider.searchSameCustomerController.text,
+          regionQuery: adminProvider.selectedCity,
+          fromDate: adminWebProvider.fromEnquiryDate,
+          routeQuery: adminProvider.selectedRouteNoForReport != "Route"
+              ? adminProvider.selectedRouteNoForReport
+              : null,
+        );
+        });
         return sections[2];
       case 3:
         return Builder(
@@ -255,8 +272,8 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: Consumer2<DashboardScreenProviderForAdmin, AdminProvider>(
-          builder: (context47, sidebarProvider, adminProvider, child) {
+      body: Consumer3<DashboardScreenProviderForAdmin, AdminProvider,AdminWebProvider>(
+          builder: (context47, sidebarProvider, adminProvider,adminWeb, child) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
           child: Row(
@@ -267,7 +284,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
                   : SidebarForAdmin(adminName: widget.addedByName),
               sizedBoxWT10,
               Expanded(
-                child: getMainContent(sidebarProvider, adminProvider),
+                child: getMainContent(sidebarProvider, adminProvider,adminWeb),
               ),
             ],
           ),
