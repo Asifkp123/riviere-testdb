@@ -782,7 +782,7 @@ class AdminWebProvider with ChangeNotifier {
           filteradminEnquiriesList[index].creditCustomer,
           filteradminEnquiriesList[index].paymentMode,
           filteradminEnquiriesList[index].paymentTerm,
-          filteradminEnquiriesList[index].creditLimit,
+          filteradminEnquiriesList[index].creditLimit,'PENDING'
         );
         notifyListeners();
       }
@@ -971,6 +971,7 @@ class AdminWebProvider with ChangeNotifier {
           _parseString(map["PAYMENT_MODE"]),
           _parseString(map["PAYMENT_TERM"]),
           _parseString(map["CREDIT_LIMIT"]),
+          _parseString(map["ORDER_STATUS"]),
         ));
       }
 
@@ -1553,6 +1554,7 @@ class AdminWebProvider with ChangeNotifier {
           map['PAYMENT_MODE'] ?? "",
           map['PAYMENT_TERM'] ?? "",
           map['CREDIT_LIMIT'] ?? "",
+          map['ORDER_STATUS'] ?? "",
         ));
       }
 
@@ -1730,6 +1732,7 @@ class AdminWebProvider with ChangeNotifier {
           map['PAYMENT_MODE'] ?? "",
           map['PAYMENT_TERM'] ?? "",
           map['CREDIT_LIMIT'] ?? "",
+          map['ORDER_STATUS'] ?? "",
         ));
       }
 

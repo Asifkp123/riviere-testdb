@@ -683,10 +683,11 @@ class AddStaffPage extends StatelessWidget {
 
                               // 9. Emirates ID
                               final emiratesIdField =
-                                  buildTextFieldAddStaffNoValidation(
+                              buildTextFieldAddStaffNoValidation(
                                 'Emirates ID',
                                 'Enter emirates id',
                                 staffValue.staffEmiratesIdController,
+                                isRequired: false,
                               );
 
                               // Build ordered list of fields based on role

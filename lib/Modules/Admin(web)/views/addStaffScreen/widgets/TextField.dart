@@ -132,9 +132,11 @@ Widget buildTextFieldAddStaffValidator(
 Widget buildTextFieldAddStaffNoValidation(
     String label,
     String hint,
-    TextEditingController controller,
-    {bool readOnly = false, bool isInteger = false}
-    ) {
+    TextEditingController controller, {
+      bool readOnly = false,
+      bool isInteger = false,
+      bool isRequired = true, // add this
+    }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
@@ -150,13 +152,14 @@ Widget buildTextFieldAddStaffNoValidation(
                   color: Colors.grey[600],
                 ),
               ),
-              TextSpan(
-                text: '*',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.red,
+              if (isRequired) // show * only if required
+                TextSpan(
+                  text: '*',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.red,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -171,20 +174,20 @@ Widget buildTextFieldAddStaffNoValidation(
         ),
         child: TextFormField(
           controller: controller,
+          readOnly: readOnly,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           decoration: InputDecoration(
             contentPadding: EdgeInsets.only(left: 0),
             hintText: hint,
-            border: OutlineInputBorder(borderSide: BorderSide.none),
+            border: OutlineInputBorder(
+              borderSide: BorderSide.none,
+            ),
           ),
-          readOnly: readOnly,
-          autovalidateMode: AutovalidateMode.onUserInteraction, // Validate while typing
           validator: (value) {
-            if (value == null || value.trim().isEmpty) {
+            if (isRequired &&
+                (value == null || value.trim().isEmpty)) {
               return 'Field is required';
             }
-
-
-
             return null;
           },
         ),
