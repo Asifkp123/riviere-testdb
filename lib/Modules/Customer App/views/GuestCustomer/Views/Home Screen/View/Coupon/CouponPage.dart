@@ -11,10 +11,8 @@ import '../../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../bestOfferScreen.dart';
 import 'Widget/CouponList Widget.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../../Login Screen/registrationScreen.dart';
-import '../Accessories/Accessories Page.dart';
-import '../smallBottle/smallBottleScreen.dart';
+
+
 
 
 class CouponPageGuestApp extends StatelessWidget {
@@ -50,7 +48,7 @@ class CouponPageGuestApp extends StatelessWidget {
               titleSpacing: 0,
               title: Text(
                 // 'Coupons',
-                'Products',
+                'Coupons & Products',
                 style: GoogleFonts.poppins(
                   color: Colors.black,
                   fontWeight: FontWeight.w600,
@@ -61,469 +59,419 @@ class CouponPageGuestApp extends StatelessWidget {
             Expanded(
               child: Consumer<CustomerProvider>(
                   builder: (context1, custPro, _) {
-                return custPro.productPetBottlesAndAccessoriesLoader
+                    final allCoupons = [
+                      ...custPro.couponsDataList,
+                      ...custPro.specialCouponsList.where((sc) => !custPro.couponsDataList.any((c) => c.couponId == sc.couponId)),
+                    ];
+
+                    bool isLoading = custPro.productPetBottlesAndAccessoriesLoader || custPro.couponListLoader;
+                    bool isEmpty = allCoupons.isEmpty && custPro.productPetBottlesAndAccessoriesList.isEmpty;
+
+                return isLoading
                     ? const Center(
                         child: SizedBox(
                             width: 35,
                             height: 35,
                             child: CircularProgressIndicator()))
-                    : custPro.productPetBottlesAndAccessoriesList.isEmpty
+                    : isEmpty
                         ? const Center(
                             child: Padding(
                             padding: EdgeInsets.only(top: 10.0),
                             child: Text("No Products Available"),
                           ))
-                        : GridView.builder(
-                            padding: const EdgeInsets.all(12),
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 8,
-                              crossAxisSpacing: 8,
-                              mainAxisExtent: 310,
-                            ),
-                            itemCount: custPro.productPetBottlesAndAccessoriesList.length,
-                            itemBuilder: (context12, index) {
-                              final item = custPro.productPetBottlesAndAccessoriesList[index];
-                              final isInCart = custPro.cartProductIds.contains(item.productId);
-                              return Container(
-                                margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.1),
-                                      spreadRadius: 1,
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
+                        : CustomScrollView(
+                            slivers: [
+                              // Coupons Section
+                              if (allCoupons.isNotEmpty)
+                                SliverPadding(
+                                  padding: const EdgeInsets.all(12),
+                                  sliver: SliverGrid(
+                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 16,
+                                      crossAxisSpacing: 16,
+                                      childAspectRatio: 0.90,
                                     ),
-                                  ],
+                                    delegate: SliverChildBuilderDelegate(
+                                      (context, index) {
+                                        final item = allCoupons[index];
+                                        double saveAmount = (item.couponPrice - item.couponOfferPrice).toDouble();
+                                        if (saveAmount < 0) saveAmount = 0;
+
+                                        return InkWell(
+                                          onTap: () {
+                                            if (custPro.similarCouponLoader) return;
+                                            custPro.fetchSimilarCoupons(item.couponId);
+                                            callNext(BestOfferScreenForCoupons(couponData: item), context);
+                                          },
+                                          highlightColor: Colors.transparent,
+                                          splashColor: Colors.transparent,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF1F9FF),
+                                              borderRadius: BorderRadius.circular(15),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black.withOpacity(0.04),
+                                                  blurRadius: 10,
+                                                  offset: const Offset(0, 4),
+                                                ),
+                                              ],
+                                            ),
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Expanded(
+                                                  flex: 4,
+                                                  child: Stack(
+                                                    children: [
+                                                      Container(
+                                                        width: double.infinity,
+                                                        decoration: BoxDecoration(
+                                                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                                                          image: DecorationImage(
+                                                            image: NetworkImage(item.couponImage),
+                                                            fit: BoxFit.fitHeight,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      Positioned(
+                                                        bottom: 10,
+                                                        left: 10,
+                                                        child: Container(
+                                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                          decoration: BoxDecoration(
+                                                            color: Colors.white.withOpacity(0.9),
+                                                            borderRadius: BorderRadius.circular(12),
+                                                          ),
+                                                          child: Text(
+                                                            "USE COUPON",
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: 8,
+                                                              fontWeight: FontWeight.w600,
+                                                              color: const Color(0xFF2C59A4),
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  flex: 4,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.all(12.0),
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      mainAxisAlignment: MainAxisAlignment.center,
+                                                      children: [
+                                                        Text(
+                                                          item.couponName,
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 14,
+                                                            fontWeight: FontWeight.w700,
+                                                            color: Colors.black,
+                                                          ),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
+                                                        Text(
+                                                          item.description,
+                                                          style: GoogleFonts.poppins(
+                                                            fontSize: 12,
+                                                            fontWeight: FontWeight.w500,
+                                                            color: Colors.black,
+                                                          ),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
+                                                        const SizedBox(height: 6),
+                                                        Row(
+                                                          children: [
+                                                            Image.asset(
+                                                              "assets/CustomerApp/dirhamIcon.png",
+                                                              width: 14,
+                                                              height: 14,
+                                                              color: const Color(0xFF2C59A4),
+                                                            ),
+                                                            const SizedBox(width: 4),
+                                                            Text(
+                                                              item.couponPrice.toStringAsFixed(2),
+                                                              style: GoogleFonts.poppins(
+                                                                fontSize: 15,
+                                                                fontWeight: FontWeight.w800,
+                                                                color: const Color(0xFF2C59A4),
+                                                              ),
+                                                            ),
+                                                            if((item.couponPrice - item.couponOfferPrice) < item.couponPrice) ...[
+                                                              const SizedBox(width: 8),
+                                                              const Text(
+                                                                "Save",
+                                                                style: TextStyle(
+                                                                  fontSize: 10,
+                                                                  color: Colors.grey,
+                                                                ),
+                                                              ),
+                                                              const SizedBox(width: 2),
+                                                              Image.asset(
+                                                                "assets/CustomerApp/dirhamIcon.png",
+                                                                width: 10,
+                                                                height: 10,
+                                                                color: Colors.grey,
+                                                              ),
+                                                              const SizedBox(width: 1),
+                                                              Text(
+                                                                saveAmount.toStringAsFixed(2),
+                                                                style: GoogleFonts.poppins(
+                                                                  fontSize: 10,
+                                                                  fontWeight: FontWeight.w500,
+                                                                  color: Colors.grey,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ],
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      childCount: allCoupons.length,
+                                    ),
+                                  ),
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Image section
-                                    Container(
-                                      height: isWeb?130:140,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        image: DecorationImage(
-                                          image: NetworkImage(item.productImage),
-                                          fit: BoxFit.contain,
-                                        ),
-                                        borderRadius: const BorderRadius.only(
-                                          topLeft: Radius.circular(12),
-                                          topRight: Radius.circular(12),
-                                        ),
-                                      ),
-                                      child: Align(
-                                        alignment: Alignment.topRight,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: GestureDetector(
-                                            onTap: () async {
-                                              if (custPro.addToCartLoader) return;
-                                              final added = await custPro.addToCart(
-                                                context: context,
-                                                productId: item.productId,
-                                                productName: item.productName,
-                                                productImage: item.productImage,
-                                                price: item.price,
-                                                offerPrice: item.offerPrice,
-                                                offerPercentage: item.offerPercentage,
-                                                productCategory: item.productCategory,
-                                                productPrice: item.productPrice,
-                                              );
-                                              if (added && context.mounted) {
-                                                showDialog(
-                                                  context: context,
-                                                  barrierDismissible: false,
-                                                  builder: (_) {
-                                                    return Center(
-                                                      child: Image.asset("assets/gif/cartLoading.gif"),
-                                                    );
-                                                  },
-                                                );
-                                                await Future.delayed(const Duration(seconds: 3));
-                                                if (context.mounted) Navigator.of(context).pop();
-                                              }
-                                            },
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: Colors.white,
-                                                boxShadow: [
-                                                  BoxShadow(
-                                                    color: Colors.black.withOpacity(0.10),
-                                                    spreadRadius: 2,
-                                                    blurRadius: 5,
-                                                    offset: const Offset(2, 2),
-                                                  ),
-                                                ],
-                                              ),
-                                              child: CircleAvatar(
-                                                radius: width / 19.45,
-                                                backgroundColor: Colors.transparent,
-                                                child: isInCart
-                                                    ? Image.asset(
-                                                        "assets/cartImageGreen.png",
-                                                        fit: BoxFit.contain,
-                                                        height: width / 16,
-                                                      )
-                                                    : Icon(
-                                                        Icons.shopping_cart_outlined,
-                                                        color: Colors.black,
-                                                        size: width / 18.45,
-                                                      ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
+
+                              // Products Section
+                              if (custPro.productPetBottlesAndAccessoriesList.isNotEmpty)
+                                SliverPadding(
+                                  padding: const EdgeInsets.all(12),
+                                  sliver: SliverGrid(
+                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 2,
+                                      mainAxisSpacing: 8,
+                                      crossAxisSpacing: 8,
+                                      mainAxisExtent: 310,
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            item.productName,
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
+                                    delegate: SliverChildBuilderDelegate(
+                                      (context12, index) {
+                                        final item = custPro.productPetBottlesAndAccessoriesList[index];
+                                        final isInCart = custPro.cartProductIds.contains(item.productId);
+                                        return Container(
+                                          margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
+                                          decoration: BoxDecoration(
+                                            color: Colors.white,
+                                            borderRadius: BorderRadius.circular(12),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.grey.withOpacity(0.1),
+                                                spreadRadius: 1,
+                                                blurRadius: 4,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
                                           ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            item.productDescription,
-                                            style: GoogleFonts.inter(
-                                              fontSize: width / 34.34,
-                                              fontWeight: wt400,
-                                              color: Colors.grey,
-                                            ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             children: [
-                                              Text(
-                                                "${item.offerPrice.toString()} AED",
-                                                style: GoogleFonts.inter(
-                                                  fontSize: 13,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: Colors.black,
-                                                ),
-                                              ),
-                                              Text(
-                                                "${item.price.toString()} AED",
-                                                style: GoogleFonts.inter(
-                                                  fontSize: width / 38,
-                                                  fontWeight: wt400,
-                                                  color: Colors.grey,
-                                                  decoration: TextDecoration.lineThrough,
-                                                ),
-                                              ),
-                                              Flexible(
-                                                child: Text(
-                                                  "#${item.offerPercentage}% off",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 9,
-                                                    fontWeight: wt600,
-                                                    color: Colors.red,
+                                              // Image section
+                                              Container(
+                                                height: isWeb?130:140,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  image: DecorationImage(
+                                                    image: NetworkImage(item.productImage),
+                                                    fit: BoxFit.contain,
                                                   ),
-                                                  overflow: TextOverflow.ellipsis,
+                                                  borderRadius: const BorderRadius.only(
+                                                    topLeft: Radius.circular(12),
+                                                    topRight: Radius.circular(12),
+                                                  ),
                                                 ),
-                                              ),
-                                            ]),
-                                          const SizedBox(height: 8),
-                                          SizedBox(
-                                            width: double.infinity,
-                                            child: OutlinedButton(
-                                              onPressed: () async {
-                                                // if(custPro.isEnquiryLoading){
-                                                //   return;
-                                                // }
-                                                // // callNext(PaymentpageGuestApp(), context);
-                                                // SharedPreferences prefs = await SharedPreferences.getInstance();
-                                                // String? custId =
-                                                // prefs.getString("customerId");
-                                                // String? registerType = prefs.getString("registerType");
-                                                // print("hello$registerType");
-                                                //
-                                                // if (custId == null || custId.isEmpty) {
-                                                //   custPro.getAllRegions();
-                                                //   callNext(RegistrationscreenForCA(), context);
-                                                // } else {
-                                                //     if (registerType == "TRUE") {
-                                                //       custPro.addEnquiry(
-                                                //         context,
-                                                //         fromWhere: 'specific',
-                                                //         productName:
-                                                //         item.productName,
-                                                //         offerPrice: double.parse(
-                                                //             item.offerPrice
-                                                //                 .toString()),
-                                                //         productCategory: item
-                                                //             .productCategory,
-                                                //         productId:
-                                                //         item.productId,
-                                                //         productPrice: double.parse(
-                                                //             item.price
-                                                //                 .toString()),
-                                                //         productImage: item.productImage,
-                                                //       );
-                                                //     }
-                                                //     else {
-                                                //       //
-                                                //       custPro.addCustomerPhoneOrder(
-                                                //         context,
-                                                //         productPrice: item.price,
-                                                //         productId: item.productId,
-                                                //         productCategory: item.productCategory,
-                                                //         offerPrice: item.offerPrice,
-                                                //         productName: item.productName,
-                                                //         fromWhere: 'specific',
-                                                //         productImage: item.productImage,
-                                                //       );
-                                                //   }
-                                                //   // else {
-                                                //   // callNext(
-                                                //   //     const PaymentpageGuestApp(), context);
-                                                //   // }
-                                                // }
-                                                if (item.productCategory == "Pet Bottles") {
-                                                  custPro.fetchSimilarPetBottles(item.productId);
-                                                  callNext(
-                                                      BestOfferScreenForPetBottles(
-                                                        petBottleData: item,
-                                                      ),
-                                                      context);
-                                                } else {
-                                                  custPro.fetchSimilarAccessories(item.productId);
-                                                  callNext(
-                                                      BestOfferScreenForAccessories(
-                                                        accessoryData: item,
-                                                      ),
-                                                      context);
-                                                }
-                                              },
-                                              style: OutlinedButton.styleFrom(
-                                                backgroundColor: Colors.white,
-                                                side: BorderSide(color: Colors.grey.withOpacity(0.20)),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(28),
-                                                )),
-                                              child: custPro.isCouponLoading(item.productId)
-                                                  ? const SizedBox(
-                                                      height: 20,
-                                                      width: 20,
-                                                      child: CircularProgressIndicator(
-                                                          strokeWidth: 2, color: blue3F9D))
-                                                  : Text(
-                                                      "Buy Now",
-                                                      style: GoogleFonts.poppins(
-                                                        fontSize: width / 30.45,
-                                                        fontWeight: wt600,
-                                                        color: blue3F9D,
+                                                child: Align(
+                                                  alignment: Alignment.topRight,
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.all(8.0),
+                                                    child: GestureDetector(
+                                                      onTap: () async {
+                                                        if (custPro.addToCartLoader) return;
+                                                        final added = await custPro.addToCart(
+                                                          context: context,
+                                                          productId: item.productId,
+                                                          productName: item.productName,
+                                                          productImage: item.productImage,
+                                                          price: item.price,
+                                                          offerPrice: item.offerPrice,
+                                                          offerPercentage: item.offerPercentage,
+                                                          productCategory: item.productCategory,
+                                                          productPrice: item.productPrice,
+                                                        );
+                                                        if (added && context.mounted) {
+                                                          showDialog(
+                                                            context: context,
+                                                            barrierDismissible: false,
+                                                            builder: (_) {
+                                                              return Center(
+                                                                child: Image.asset("assets/gif/cartLoading.gif"),
+                                                              );
+                                                            },
+                                                          );
+                                                          await Future.delayed(const Duration(seconds: 3));
+                                                          if (context.mounted) Navigator.of(context).pop();
+                                                        }
+                                                      },
+                                                      child: Container(
+                                                        decoration: BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                          color: Colors.white,
+                                                          boxShadow: [
+                                                            BoxShadow(
+                                                              color: Colors.black.withOpacity(0.10),
+                                                              spreadRadius: 2,
+                                                              blurRadius: 5,
+                                                              offset: const Offset(2, 2),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        child: CircleAvatar(
+                                                          radius: width / 19.45,
+                                                          backgroundColor: Colors.transparent,
+                                                          child: isInCart
+                                                              ? Image.asset(
+                                                                  "assets/cartImageGreen.png",
+                                                                  fit: BoxFit.contain,
+                                                                  height: width / 16,
+                                                                )
+                                                              : Icon(
+                                                                  Icons.shopping_cart_outlined,
+                                                                  color: Colors.black,
+                                                                  size: width / 18.45,
+                                                                ),
+                                                        ),
                                                       ),
                                                     ),
-                                            ),
+                                                  ),
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.all(8.0),
+                                                child: Column(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      item.productName,
+                                                      style: GoogleFonts.poppins(
+                                                        fontSize: 14,
+                                                        fontWeight: FontWeight.w400,
+                                                      ),
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Text(
+                                                      item.productDescription,
+                                                      style: GoogleFonts.inter(
+                                                        fontSize: width / 34.34,
+                                                        fontWeight: wt400,
+                                                        color: Colors.grey,
+                                                      ),
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.ellipsis,
+                                                    ),
+                                                    const SizedBox(height: 4),
+                                                    Row(
+                                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                      children: [
+                                                        Text(
+                                                          "${item.offerPrice.toString()} AED",
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: 13,
+                                                            fontWeight: FontWeight.w500,
+                                                            color: Colors.black,
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          "${item.price.toString()} AED",
+                                                          style: GoogleFonts.inter(
+                                                            fontSize: width / 38,
+                                                            fontWeight: wt400,
+                                                            color: Colors.grey,
+                                                            decoration: TextDecoration.lineThrough,
+                                                          ),
+                                                        ),
+                                                        Flexible(
+                                                          child: Text(
+                                                            "#${item.offerPercentage}% off",
+                                                            style: GoogleFonts.poppins(
+                                                              fontSize: 9,
+                                                              fontWeight: wt600,
+                                                              color: Colors.red,
+                                                            ),
+                                                            overflow: TextOverflow.ellipsis,
+                                                          ),
+                                                        ),
+                                                      ]),
+                                                    const SizedBox(height: 8),
+                                                    SizedBox(
+                                                      width: double.infinity,
+                                                      child: OutlinedButton(
+                                                        onPressed: () async {
+                                                          if (item.productCategory == "Pet Bottles") {
+                                                            custPro.fetchSimilarPetBottles(item.productId);
+                                                            callNext(
+                                                                BestOfferScreenForPetBottles(
+                                                                  petBottleData: item,
+                                                                ),
+                                                                context);
+                                                          } else {
+                                                            custPro.fetchSimilarAccessories(item.productId);
+                                                            callNext(
+                                                                BestOfferScreenForAccessories(
+                                                                  accessoryData: item,
+                                                                ),
+                                                                context);
+                                                          }
+                                                        },
+                                                        style: OutlinedButton.styleFrom(
+                                                          backgroundColor: Colors.white,
+                                                          side: BorderSide(color: Colors.grey.withOpacity(0.20)),
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius: BorderRadius.circular(28),
+                                                          )),
+                                                        child: custPro.isCouponLoading(item.productId)
+                                                            ? const SizedBox(
+                                                                height: 20,
+                                                                width: 20,
+                                                                child: CircularProgressIndicator(
+                                                                    strokeWidth: 2, color: blue3F9D))
+                                                            : Text(
+                                                                "Buy Now",
+                                                                style: GoogleFonts.poppins(
+                                                                  fontSize: width / 30.45,
+                                                                  fontWeight: wt600,
+                                                                  color: blue3F9D,
+                                                                ),
+                                                              ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
+                                        );
+                                      },
+                                      childCount: custPro.productPetBottlesAndAccessoriesList.length,
                                     ),
-                                  ],
+                                  ),
                                 ),
-                              );
-                            },
+                            ],
                           );
-              }),
+                  }),
             ),
-            // Expanded(
-            //   child: Consumer<CustomerProvider>(
-            //     builder: (context, custPro, _) {
-            //       if (custPro.couponListLoader) {
-            //         return const Center(child: CircularProgressIndicator());
-            //       }
-            //
-            //       // Combine both lists if intended, or just use couponsDataList as per unified design
-            //       final allCoupons = [
-            //         ...custPro.couponsDataList,
-            //         // If specialCouponsList contains unique items not in couponsDataList:
-            //         ...custPro.specialCouponsList.where((sc) => !custPro.couponsDataList.any((c) => c.couponId == sc.couponId)),
-            //       ];
-            //
-            //       if (allCoupons.isEmpty) {
-            //         return const Center(child: Text("No Coupons Available"));
-            //       }
-            //
-            //       return GridView.builder(
-            //         padding: const EdgeInsets.all(12),
-            //         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            //           crossAxisCount: 2,
-            //           mainAxisSpacing: 16,
-            //           crossAxisSpacing: 16,
-            //           childAspectRatio: 0.90, // Adjusted for card height
-            //         ),
-            //         itemCount: allCoupons.length,
-            //         itemBuilder: (context, index) {
-            //           final item = allCoupons[index];
-            //           double saveAmount = (item.couponPrice - item.couponOfferPrice).toDouble();
-            //           if (saveAmount < 0) saveAmount = 0;
-            //
-            //           return InkWell(
-            //             onTap: () {
-            //               if (custPro.similarCouponLoader) return;
-            //               custPro.fetchSimilarCoupons(item.couponId);
-            //               callNext(BestOfferScreenForCoupons(couponData: item), context);
-            //             },
-            //             highlightColor: Colors.transparent,
-            //             splashColor: Colors.transparent,
-            //             child: Container(
-            //               decoration: BoxDecoration(
-            //                 color: const Color(0xFFF1F9FF), // Light blue tint
-            //                 borderRadius: BorderRadius.circular(15),
-            //                 boxShadow: [
-            //                   BoxShadow(
-            //                     color: Colors.black.withOpacity(0.04),
-            //                     blurRadius: 10,
-            //                     offset: const Offset(0, 4),
-            //                   ),
-            //                 ],
-            //               ),
-            //               child: Column(
-            //                 crossAxisAlignment: CrossAxisAlignment.start,
-            //                 children: [
-            //                   // Top Image Section
-            //                   Expanded(
-            //                     flex: 4,
-            //                     child: Stack(
-            //                       children: [
-            //                         Container(
-            //                           width: double.infinity,
-            //                           decoration: BoxDecoration(
-            //                             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-            //                             image: DecorationImage(
-            //                               image: NetworkImage(item.couponImage),
-            //                               fit: BoxFit.fitHeight,
-            //                             ),
-            //                           ),
-            //                         ),
-            //                         // "USE COUPON" Overlay
-            //                         Positioned(
-            //                           bottom: 10,
-            //                           left: 10,
-            //                           child: Container(
-            //                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            //                             decoration: BoxDecoration(
-            //                               color: Colors.white.withOpacity(0.9),
-            //                               borderRadius: BorderRadius.circular(12),
-            //                             ),
-            //                             child: Text(
-            //                               "USE COUPON",
-            //                               style: GoogleFonts.poppins(
-            //                                 fontSize: 8,
-            //                                 fontWeight: FontWeight.w600,
-            //                                 color: const Color(0xFF2C59A4),
-            //                               ),
-            //                             ),
-            //                           ),
-            //                         ),
-            //                       ],
-            //                     ),
-            //                   ),
-            //                   // Bottom Info Section
-            //                   Expanded(
-            //                     flex: 4,
-            //                     child: Padding(
-            //                       padding: const EdgeInsets.all(12.0),
-            //                       child: Column(
-            //                         crossAxisAlignment: CrossAxisAlignment.start,
-            //                         mainAxisAlignment: MainAxisAlignment.center,
-            //                         children: [
-            //                           Text(
-            //                             item.couponName,
-            //                             style: GoogleFonts.poppins(
-            //                               fontSize: 14,
-            //                               fontWeight: FontWeight.w700,
-            //                               color: Colors.black,
-            //                             ),
-            //                             maxLines: 1,
-            //                             overflow: TextOverflow.ellipsis,
-            //                           ),
-            //                           Text(
-            //                             item.description,
-            //                             style: GoogleFonts.poppins(
-            //                               fontSize: 12,
-            //                               fontWeight: FontWeight.w500,
-            //                               color: Colors.black,
-            //                             ),
-            //                             maxLines: 1,
-            //                             overflow: TextOverflow.ellipsis,
-            //                           ),
-            //                           const SizedBox(height: 6),
-            //                           Row(
-            //                             children: [
-            //                               Image.asset(
-            //                                 "assets/CustomerApp/dirhamIcon.png",
-            //                                 width: 14,
-            //                                 height: 14,
-            //                                 color: const Color(0xFF2C59A4),
-            //                               ),
-            //                               const SizedBox(width: 4),
-            //                               Text(
-            //                                 item.couponPrice.toStringAsFixed(2),
-            //                                 style: GoogleFonts.poppins(
-            //                                   fontSize: 15,
-            //                                   fontWeight: FontWeight.w800,
-            //                                   color: const Color(0xFF2C59A4),
-            //                                 ),
-            //                               ),
-            //                               if((item.couponPrice - item.couponOfferPrice) <item.couponPrice) ...[
-            //                                 const SizedBox(width: 8),
-            //                                 const Text(
-            //                                   "Save",
-            //                                   style: TextStyle(
-            //                                     fontSize: 10,
-            //                                     color: Colors.grey,
-            //                                   ),
-            //                                 ),
-            //                                 const SizedBox(width: 2),
-            //                                 Image.asset(
-            //                                   "assets/CustomerApp/dirhamIcon.png",
-            //                                   width: 10,
-            //                                   height: 10,
-            //                                   color: Colors.grey,
-            //                                 ),
-            //                                 const SizedBox(width: 1),
-            //                                 Text(
-            //                                   saveAmount.toStringAsFixed(2),
-            //                                   style: GoogleFonts.poppins(
-            //                                     fontSize: 10,
-            //                                     fontWeight: FontWeight.w500,
-            //                                     color: Colors.grey,
-            //                                   ),
-            //                                 ),
-            //                               ],
-            //                             ],
-            //                           ),
-            //                         ],
-            //                       ),
-            //                     ),
-            //                   ),
-            //                 ],
-            //               ),
-            //             ),
-            //           );
-            //         },
-            //       );
-            //     },
-            //   ),
-            // ),
 
           ],
         ),

@@ -576,18 +576,18 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
-            // home:SplashScreenForBranchManager(),
+            // home: SplashScreenForBranchManager(),
             // home:SplashScreenForSalesMan(),
             // home:SplashScreenForCashier(),
             // home: SplashScreenForHeadCashier(),
             // home:SplashScreenForFinanceManager(),
-            // home:SplashScreenForGM(),
+            // home: SplashScreenForGM(),
             // home: LoginScreen(),
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
             // home: const StockClearPortal(),
-            // home: SplashScreenForAdmin(),
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),
@@ -596,14 +596,14 @@ class _MyAppState extends State<MyApp> {
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
             // home:  ResponsiveXListDetailApp(),
-            // home:  const PendingTasksDashboard(),
+            // home:const PendingTasksDashboard(),
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
             // home: HomeScreen_CustomerCare(),
             // home: LoginScreenForStoreManager(),
             // home:SplashScreenForFinanceManager(),
             // home:PendingTaskCallTypeDescription(),
-            home:SplashScreenForCustomerApp(),
+            // home:SplashScreenForCustomerApp(),
             // home:SplashScreenForCustomerCareManager(),
             // home:SplashScreenForServiceTechnician(),
             // home:StockTransferReportPage(),
@@ -619,7 +619,6 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
     return const ClampingScrollPhysics();
   }
 
-
   @override
   Widget buildViewportChrome(
       BuildContext context, Widget child, AxisDirection axisDirection) {
@@ -631,9 +630,6 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
     return const ClampingScrollPhysics();
-
-
-
   }
 
   @override

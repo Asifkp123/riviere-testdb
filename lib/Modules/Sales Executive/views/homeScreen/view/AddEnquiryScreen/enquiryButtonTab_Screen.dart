@@ -208,8 +208,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 3,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.fetchWaterPriceByRegion();
                                       value.clearAddEnquiryControllers();
+                                      value.fetchWaterPriceByRegion(
+                                          regionName: region);
                                       value
                                           .updateIndex(customerCategoryList[0]);
                                       value.setSelectedCategory(
@@ -241,8 +242,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.fetchWaterPriceByRegion();
                                       value.clearAddEnquiryControllers();
+                                      value.fetchWaterPriceByRegion(
+                                          regionName: region);
                                       value
                                           .updateIndex(customerCategoryList[1]);
                                       value.setSelectedCategory(
@@ -282,8 +284,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                       value.isCreditCustomer = false;
                                       print(
                                           "credit customer is ${value.isCreditCustomer}");
-                                      value.fetchWaterPriceByRegion();
                                       value.clearAddEnquiryControllers();
+                                      value.fetchWaterPriceByRegion(
+                                          regionName: region);
                                       value
                                           .updateIndex(customerCategoryList[2]);
                                       value.setSelectedCategory(
@@ -315,8 +318,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                                   flex: 2,
                                   child: GestureDetector(
                                     onTap: () {
-                                      value.fetchWaterPriceByRegion();
                                       value.clearAddEnquiryControllers();
+                                      value.fetchWaterPriceByRegion(
+                                          regionName: region);
                                       value
                                           .updateIndex(customerCategoryList[3]);
                                       value.setSelectedCategory(

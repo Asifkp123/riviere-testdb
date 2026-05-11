@@ -2739,6 +2739,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     phoneMap["CUSTOMER_NAME"] = customerData.customerName;
     phoneMap["CUSTOMER_PHONE"] = customerData.customerPhone;
     phoneMap["CUSTOMER_ID"] = customerData.customerId;
+    phoneMap["CUSTOMER_CODE"] = customerData.customerCode;
     phoneMap["CUSTOMER_PRICE"] = customerData.customerPrice;
     phoneMap["CUSTOMER_CATEGORY"] = customerData.classification;
     phoneMap["DSR_BOTTLE"] = customerData.requiredBottles;
