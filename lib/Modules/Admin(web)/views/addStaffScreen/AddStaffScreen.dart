@@ -1001,10 +1001,10 @@ class AddStaffPage extends StatelessWidget {
                                                   .staffEmployeeIdController
                                                   .text
                                                   .isEmpty ||
-                                              staffValue
-                                                  .staffEmiratesIdController
-                                                  .text
-                                                  .isEmpty ||
+                                              // staffValue
+                                              //     .staffEmiratesIdController
+                                              //     .text
+                                              //     .isEmpty ||
                                               staffValue.selectedJobRole ==
                                                   "Select JobRole" ||
                                               (isRouteRequired &&
