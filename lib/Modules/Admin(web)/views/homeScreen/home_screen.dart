@@ -34,6 +34,7 @@ import 'package:riviere/Modules/Admin(web)/views/subscriptionPrizeScreen/subscri
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/routeDetailScreenForBM.dart';
 import 'package:riviere/Modules/Sales%20Executive/widgets/InActiveCustomerDetails_Screen.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesManager/salesManagerMainProvider.dart';
 
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -215,7 +216,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             });
 
             if (sidebarProvider.showRouteDetail == true) {
-              return RouteDetailScreenForBM(
+              return RouteDetailScreenForAdmin(
                 routeNumber: sidebarProvider.selectedRoute?.routeNo ?? '',
                 regionName: sidebarProvider.selectedRoute?.regionName ?? '',
                 routeId: sidebarProvider.selectedRoute?.routID ?? '',
@@ -250,6 +251,28 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         }
         return sections[9];
 
+      case 4: // ✅ Routes
+        if (sidebarProvider.routeSubIndex == 1 &&
+            sidebarProvider.selectedRoute != null) {
+          return Builder(
+            builder: (ctx) {
+              // Clear date filters when route changes
+              final salesManagerProvider =
+                  Provider.of<SalesManagerMainProvider>(ctx, listen: false);
+              salesManagerProvider.setRouteSelectedFromDate(null);
+              salesManagerProvider.setRouteSelectedToDate(null);
+
+              return RouteDetailScreenForAdmin(
+                routeId: sidebarProvider.selectedRoute!.routID,
+                regionId: sidebarProvider.selectedRoute!.regionID,
+                region: sidebarProvider.selectedRoute!.regionName,
+                routeNumber: sidebarProvider.selectedRoute!.routeNo,
+                regionName: sidebarProvider.selectedRoute!.regionName,
+              );
+            },
+          );
+        }
+        return sections[4];
 
       case 21:
         return sections[21];

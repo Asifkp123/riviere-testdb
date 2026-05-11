@@ -3500,6 +3500,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       await db.collection("ENQUIRIES").doc(enquiryId).update({
         "ORDER_STATUS": "CANCEL",
+        "ENQUIRY_STATUS": "CANCELLED",
       });
 
       // Update local list
