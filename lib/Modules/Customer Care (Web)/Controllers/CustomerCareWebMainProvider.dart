@@ -181,6 +181,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Shift Delivery Days
+  List<String> selectedShiftDeliveryDays = [];
+  final List<String> weekDays = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday'
+  ];
+
+  void toggleShiftDeliveryDay(String day) {
+    if (selectedShiftDeliveryDays.contains(day)) {
+      selectedShiftDeliveryDays.remove(day);
+    } else {
+      selectedShiftDeliveryDays.add(day);
+    }
+    notifyListeners();
+  }
+
+  void setShiftDeliveryDays(List<String> days) {
+    selectedShiftDeliveryDays = List.from(days);
+    notifyListeners();
+  }
+
+  void clearShiftDeliveryDays() {
+    selectedShiftDeliveryDays.clear();
+    notifyListeners();
+  }
+
 // delivery date picker.....
   DateTime? _selectedDate;
 
@@ -18906,6 +18937,11 @@ print("region called");
         updatedData['image'] = Blob(compressedImage!);
       }
 
+      // Delivery Days
+      if (selectedShiftDeliveryDays.isNotEmpty) {
+        updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
+      }
+
       if (updatedData.isEmpty) {
         return TicketResult(success: false, message: 'Nothing to update');
       }
@@ -19261,6 +19297,7 @@ print("region called");
     // Reset date and payment type if applicable
     _shiftingDate = DateTime.now(); // Set current date as default shifting date
     _radioVal = ''; // Same here
+    clearShiftDeliveryDays();
     notifyListeners();
   }
 
