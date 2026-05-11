@@ -5834,7 +5834,8 @@ class AdminProvider with ChangeNotifier {
 
   List<StaffDetailsClass> addStaffDetailsList = [];
   List<StaffDetailsClass> filteredStaffList = [];
-  List<StaffDetailsClass> phoneOrderStaffList = []; // Separate list for phone orders
+  List<StaffDetailsClass> phoneOrderStaffList =
+      []; // Separate list for phone orders
 
   bool _isLoading = false;
 
@@ -28628,12 +28629,13 @@ class AdminProvider with ChangeNotifier {
   List<Map<String, dynamic>> selectedDsrListIndex = [];
   void addDsrSelectedIndex(String docId, String customerId) {
     final exists = selectedDsrListIndex.any(
-          (e) => e['docId'] == docId && e['customerId'] == customerId,
+      (e) => e['docId'] == docId && e['customerId'] == customerId,
     );
 
-    if (exists)  {
+    if (exists) {
       selectedDsrListIndex.removeWhere(
-            (e) => e['docId'] == docId && e['customerId'] == customerId,);
+        (e) => e['docId'] == docId && e['customerId'] == customerId,
+      );
     } else {
       selectedDsrListIndex.add({
         'docId': docId,
@@ -28643,14 +28645,14 @@ class AdminProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
   Set<String> _uniqueKeys = {};
 
   Future<void> selectAllIndex() async {
     selectedDsrListIndex.clear();
     _uniqueKeys.clear();
 
-    final int totalPages =
-    (dsrClearanceDocCount / dsrClearancePageSize).ceil();
+    final int totalPages = (dsrClearanceDocCount / dsrClearancePageSize).ceil();
 
     isLoadingDsrClearance = true;
     notifyListeners();
@@ -28662,11 +28664,11 @@ class AdminProvider with ChangeNotifier {
   //     (index) => index,
   //   );
 
-    // await _fetchAllPages(totalPages: totalPages);
+  //   await _fetchAllPages(totalPages: totalPages);
 
-    isLoadingDsrClearance = false;
-    notifyListeners();
-  }
+  //   isLoadingDsrClearance = false;
+  //   notifyListeners();
+  // }
   Future<void> _fetchAllPages({
     required int totalPages,
   }) async {
@@ -28674,9 +28676,8 @@ class AdminProvider with ChangeNotifier {
       await fetchDsrClearanceAtPage(
         page,
         queryText: dsrClearanceSearchQuery.text,
-        regionQuery: selectedRegionForDSR == "All"
-            ? null
-            : selectedRegionForDSR,
+        regionQuery:
+            selectedRegionForDSR == "All" ? null : selectedRegionForDSR,
         statusQuery: selectedDsrStatus,
         fromDate: fromDate,
         toDate: toDate,
@@ -28691,19 +28692,18 @@ class AdminProvider with ChangeNotifier {
     fetchDsrClearanceAtPage(
       0,
       queryText: dsrClearanceSearchQuery.text,
-      regionQuery: selectedRegionForDSR == "All"
-          ? null
-          : selectedRegionForDSR,
+      regionQuery: selectedRegionForDSR == "All" ? null : selectedRegionForDSR,
       statusQuery: selectedDsrStatus,
       fromDate: fromDate,
       toDate: toDate,
       // important
     );
   }
+
   void _addItemsToSelection(
-      List<dynamic> items,
-      Set<String> uniqueKeys,
-      ) {
+    List<dynamic> items,
+    Set<String> uniqueKeys,
+  ) {
     for (var item in items) {
       final key = _getKey(item.docId, item.customerId);
 
@@ -28715,9 +28715,11 @@ class AdminProvider with ChangeNotifier {
       }
     }
   }
+
   String _getKey(String docId, String customerId) {
     return "${docId}_$customerId";
   }
+
   void removeAllIndex() {
     selectedDsrListIndex.clear();
     notifyListeners();
@@ -28731,7 +28733,7 @@ class AdminProvider with ChangeNotifier {
         item['customerId'],
       );
     }
-    isEnableSelection=false;
+    isEnableSelection = false;
     selectedDsrListIndex.clear(); // optional
     notifyListeners();
   }
@@ -28783,4 +28785,4 @@ class AdminProvider with ChangeNotifier {
       log("🏁 fetchStaffForPhoneOrderFilter completed");
     }
   }
-
+}
