@@ -3962,7 +3962,6 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         }
       } catch (e) {
         print("Error fetching region price: $e");
-        print("Error fetching region price: $e");
 
       }
 
