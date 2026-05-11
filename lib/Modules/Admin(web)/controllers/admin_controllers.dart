@@ -12905,14 +12905,84 @@ class AdminProvider with ChangeNotifier {
   //     print("Error deleting route: $e");
   //   }
   // }
+  // Future<void> deleteRoute(String routeId, BuildContext context) async {
+  //   try {
+  //     isAddingRoute = true;
+  //     notifyListeners();
+
+  //     print("🗑️ Deleting Route: $routeId");
+
+  //     /// ================= DELETE PRODUCTS SUBCOLLECTION =================
+  //     final productsSnapshot = await db
+  //         .collection("STOCKS")
+  //         .doc(routeId)
+  //         .collection("PRODUCTS")
+  //         .get();
+
+  //     if (productsSnapshot.docs.isNotEmpty) {
+  //       WriteBatch batch = db.batch();
+
+  //       for (var doc in productsSnapshot.docs) {
+  //         batch.delete(doc.reference);
+  //       }
+
+  //       await batch.commit();
+  //     }
+
+  //     /// ================= DELETE STOCK DOCUMENT =================
+  //     await db.collection("STOCKS").doc(routeId).delete();
+
+  //     /// ================= DELETE ROUTE DOCUMENT =================
+  //     await db.collection("ROUTES").doc(routeId).delete();
+
+  //     /// ================= ✅ UPDATE BOTH LISTS =================
+  //     routeDetailsList.removeWhere((route) => route.routeId == routeId);
+
+  //     filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
+
+  //     notifyListeners();
+
+  //     /// ================= UI FEEDBACK =================
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Route deleted successfully!'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+
+  //     print("✅ Route deleted successfully");
+  //   } catch (e) {
+  //     print("❌ Error deleting route: $e");
+
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(
+  //         content: Text('Error deleting route'),
+  //         backgroundColor: Colors.red,
+  //       ),
+  //     );
+  //   } finally {
+  //     isAddingRoute = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> deleteRoute(String routeId, BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context,
+        rootNavigator: true); 
+
     try {
       isAddingRoute = true;
       notifyListeners();
 
-      print("🗑️ Deleting Route: $routeId");
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => const Center(
+          child: CircularProgressIndicator(),
+        ),
+      );
 
-      /// ================= DELETE PRODUCTS SUBCOLLECTION =================
       final productsSnapshot = await db
           .collection("STOCKS")
           .doc(routeId)
@@ -12921,40 +12991,32 @@ class AdminProvider with ChangeNotifier {
 
       if (productsSnapshot.docs.isNotEmpty) {
         WriteBatch batch = db.batch();
-
         for (var doc in productsSnapshot.docs) {
           batch.delete(doc.reference);
         }
-
         await batch.commit();
       }
 
-      /// ================= DELETE STOCK DOCUMENT =================
       await db.collection("STOCKS").doc(routeId).delete();
-
-      /// ================= DELETE ROUTE DOCUMENT =================
       await db.collection("ROUTES").doc(routeId).delete();
 
-      /// ================= ✅ UPDATE BOTH LISTS =================
       routeDetailsList.removeWhere((route) => route.routeId == routeId);
-
       filteradminViewRoutesList.removeWhere((route) => route.routID == routeId);
 
       notifyListeners();
 
-      /// ================= UI FEEDBACK =================
-      ScaffoldMessenger.of(context).showSnackBar(
+      navigator.pop();
+
+      messenger.showSnackBar(
         const SnackBar(
           content: Text('Route deleted successfully!'),
-          backgroundColor: Colors.red,
+          backgroundColor: Colors.green,
         ),
       );
-
-      print("✅ Route deleted successfully");
     } catch (e) {
-      print("❌ Error deleting route: $e");
+      navigator.pop();
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      messenger.showSnackBar(
         const SnackBar(
           content: Text('Error deleting route'),
           backgroundColor: Colors.red,
