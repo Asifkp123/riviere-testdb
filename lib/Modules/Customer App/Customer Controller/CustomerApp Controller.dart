@@ -4354,5 +4354,46 @@ class CustomerProvider extends ChangeNotifier {
       return (hasCancelled: false, reason: '');
     }
   }
+  DateTime? nextDate;
+  String nextDateString="-";
+  void calculateNextDay({required String days}) {
+    List<String> dayList =
+    days.split(',').map((e) => e.trim()).toList();
+    // Week order
+    List<String> weekDays = [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ];
 
+    DateTime today = DateTime.now();
+
+    int todayIndex =
+    weekDays.indexOf(DateFormat('EEEE').format(today));
+
+    int nearestDiff = 7;
+    String nextDay = "";
+
+
+    for (String day in dayList) {
+      int dayIndex = weekDays.indexOf(day);
+
+      int diff = (dayIndex - todayIndex + 7) % 7;
+
+      // Skip today
+      if (diff == 0) continue;
+
+      if (diff < nearestDiff) {
+        nearestDiff = diff;
+        nextDay = day;
+        nextDate = today.add(Duration(days: diff));
+      }
+    }
+    print("Next Day : $nextDay");
+    nextDateString=DateFormat('dd/MM/yyyy').format(nextDate!);
+  }
 }

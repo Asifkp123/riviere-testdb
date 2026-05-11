@@ -562,9 +562,11 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      height: 45,
+      height: isWeb?55:45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
@@ -579,7 +581,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
               onTap: () => selectCategory("New"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?37:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "New"
@@ -604,7 +606,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height:isWeb?30: 20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -635,7 +637,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
               onTap: () => selectCategory("Extra"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?37:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Extra"
@@ -661,7 +663,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height:isWeb?30: 20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -692,7 +694,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
               onTap: () => selectCategory("Return"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?37:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Return"
@@ -748,7 +750,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
               onTap: () => selectCategory("Lost"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?37:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Lost"
@@ -774,7 +776,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height: isWeb?30:20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -805,7 +807,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
               onTap: () => selectCategory("Cancel"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height:isWeb?37: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Cancel" ? blue3F9D : greyF3F3,
@@ -828,7 +830,7 @@ class _ServiceScreenTabbarCustomerState extends State<ServiceScreenTabbarCustome
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height:isWeb?30: 20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),

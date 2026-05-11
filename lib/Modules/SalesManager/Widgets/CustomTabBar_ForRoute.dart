@@ -21,6 +21,8 @@ class CustomToggleSwitchForRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Container(
 
       padding: const EdgeInsets.symmetric(vertical: 4,horizontal: 4),
@@ -76,7 +78,7 @@ class CustomToggleSwitchForRoute extends StatelessWidget {
                       category,
                       style: TextStyle(
                         color: isSelected ? whiteFFFF : grey5454,
-                        fontSize: 14,
+                        fontSize: isWeb?18:14,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -136,6 +138,8 @@ class CustomToggleSwitchWithCountForNew extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(categories.length, (index) {
+            var width = MediaQuery.of(context).size.width;
+            var isWeb=width>600;
             final String category = categories[index];
             final int count = counts.length > index ? counts[index] : 0;
             final bool isSelected = category == selectedCategory;
@@ -163,7 +167,7 @@ class CustomToggleSwitchWithCountForNew extends StatelessWidget {
                             category,
                             style: TextStyle(
                               color: isSelected ? whiteColor : greyText,
-                              fontSize: 14,
+                              fontSize: isWeb?16:14,
                               fontWeight: FontWeight.w400,
                             ),
                             overflow: TextOverflow.ellipsis,
