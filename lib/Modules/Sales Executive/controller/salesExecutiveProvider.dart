@@ -195,6 +195,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     petBottleFocRequestStatus = "";
     petBottleFocProducts = null;
     priceApprovalStatus = "";
+    rejectedCustomerPrice = 0.0;
+    revertedRegionPrice = 0.0;
     checkGrandAmountEqual = false;
     isContinueEnquiry = false;
     isExpanded = false;
@@ -2887,6 +2889,32 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         enquiryMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       // enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
       enquiryMap["TRN_NUMBER"] = enquiryTrnNumberController.text;
       enquiryMap["REGION"] = region;
@@ -2950,7 +2978,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryMap["ADDED_BY_NAME"] = loginUserName!;
         enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
         enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole!.toLowerCase();
-        enquiryMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+        enquiryMap["ADDED_BY_DATE"] = addedDate;
         enquiryMap["ADDED_BY_DATE_MILLIS"] =
             DateTime.now().millisecondsSinceEpoch;
         Map<String, dynamic> newFollowUp = {
@@ -2984,8 +3012,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                   data["ADDED_BY_CUSTOMER_NAME"] ?? "";
               enquiryMap["ADDED_BY_CUSTOMER_PHONE"] =
                   data["ADDED_BY_CUSTOMER_PHONE"] ?? "";
-              enquiryMap["ADDED_BY_DATE"] =
-                  data["ADDED_BY_DATE"] ?? FieldValue.serverTimestamp();
+              enquiryMap["ADDED_BY_DATE"] = data["ADDED_BY_DATE"] ?? addedDate;
               enquiryMap["ADDED_BY_DATE_MILLIS"] =
                   data["ADDED_BY_DATE_MILLIS"] ??
                       DateTime.now().millisecondsSinceEpoch;
@@ -5590,6 +5617,32 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       salesMap["COUPON_BOOK"] = "NO";
     }
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     // Final sales map entries
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
@@ -5632,7 +5685,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ROOM_NUMBER": customerData.roomNumber,
       "FLOOR": customerData.floor,
       "ADDED_DATE": FieldValue.serverTimestamp(),
-      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+      "ADDED_BY_DATE": addedDate,
 
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
@@ -6164,7 +6217,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
 
       final requestBody = {
         "loginUserId": loginUserId,
@@ -8798,7 +8851,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   /// Price Approval
   String priceApprovalStatus = "";
-  double priceApprovalValue = 0.0;
+  double rejectedCustomerPrice = 0.0;
+  double revertedRegionPrice = 0.0;
   StreamSubscription? priceApprovalSubscription;
 
   /// Pet Bottle FOC
@@ -8956,14 +9010,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {
-    print("adjhbvjhdf "+customerId);
+    print("customer id "+customerId);
     // Cancel previous subscription if exists
     priceApprovalSubscription?.cancel();
 
     priceApprovalSubscription = db
         .collection("WATER_PRICE_DISCOUNT_APPROVALS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        // .orderBy("ADDED_DATE", descending: true)
+        .orderBy("ADDED_DATE", descending: true)
         .snapshots()
         .listen((querySnapshot) {
       priceApprovalRequestsList =
@@ -8971,19 +9025,20 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         var map = querySnapshot.docs.first.data();
 
-        priceApprovalValue = (map["DISCOUNT_PRICE"] ?? 0.0).toDouble();
         priceApprovalStatus = map["APPROVAL_STATUS"] ?? "";
+        rejectedCustomerPrice = (map["REJECTED_CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
+        revertedRegionPrice = (map["CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
 
         print("Price Approval Status Updated: $priceApprovalStatus");
       } else {
-        priceApprovalValue = 0.0;
         priceApprovalStatus = "";
+        rejectedCustomerPrice = 0.0;
+        revertedRegionPrice = 0.0;
       }
       notifyListeners();
     }, onError: (e) {
       print("Error listening to Price Approval status: $e");
       priceApprovalRequestsList = [];
-      priceApprovalValue = 0.0;
       priceApprovalStatus = "";
       notifyListeners();
     });
@@ -9231,8 +9286,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               .orderBy("INACTIVE_DATE", descending: true)
               .get();
           break;
-
-        default:
+          default:
           querySnapshot = await db
               .collection("CUSTOMERS")
               .where("ADDED_BY_ID", isEqualTo: userId)

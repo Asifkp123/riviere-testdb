@@ -497,12 +497,13 @@ for(var element in filterSalesByCardList){
       notifyListeners();
       print(routeId);
       print("routeId");
-
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
       final fiveGallonQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
           .get();
       fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -511,16 +512,16 @@ for(var element in filterSalesByCardList){
 print(1111111111111);
       final focBottlesQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('FOC_BOTTLES'))
           .get();
       print(22222222222);
 
       final mfocBottlesQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('M_FOC_BOTTLES'))
           .get();
       print(3333333333333);

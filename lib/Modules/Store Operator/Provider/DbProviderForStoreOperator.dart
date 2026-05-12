@@ -6662,10 +6662,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       final db = FirebaseFirestore.instance;
       final now = DateTime.now();
-      final startOfDay =
-          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
-      final endOfDay =
-          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+      final startOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
       Timestamp getUAETimestamp() {
         final now = DateTime.now().toUtc();
         final uaeTime = DateTime(

@@ -8758,11 +8758,17 @@ selectedReportStaff = 'All';
       999,
     );
 
+    String startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+
+    String endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
     QuerySnapshot<Map<String, dynamic>> billsSnapshot = await db
         .collection('BILLS')
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
         .get();
 
     for (var doc in billsSnapshot.docs) {
@@ -9611,6 +9617,14 @@ selectedReportStaff = 'All';
         59,
         999);
 
+    // 🔽 Convert to String
+    String startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+
+    String endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+
     QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
 
     switch (fromWhere) {
@@ -9619,8 +9633,8 @@ selectedReportStaff = 'All';
             .collection('BILLS')
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .where("CASH", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
 
@@ -9629,8 +9643,8 @@ selectedReportStaff = 'All';
             .collection('BILLS')
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .where("CARD", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
 
@@ -9639,8 +9653,8 @@ selectedReportStaff = 'All';
             .collection('BILLS')
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
 
@@ -9649,16 +9663,16 @@ selectedReportStaff = 'All';
             .collection("SERVICE_AGREEMENTS")
             .where("ADDED_BY_ID", isEqualTo: staffId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
     }
     final serviceSnapshot = await db
         .collection('SERVICE_AGREEMENTS')
         .where("ADDED_BY_ID", isEqualTo: staffId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
         .get();
 
     if (billsSnapshot == null) return;
@@ -11033,19 +11047,27 @@ selectedReportStaff = 'All';
   )
   async {
     customersByCashReceivedList.clear();
+// Convert DateTime to String (YYYY-MM-DD HH:mm:ss)
+    String startDateStr =
+        "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
 
+    String endDateStr =
+        "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+    print("Start Date: $startDateStr");
+    print("End Date: $endDateStr");
     try {
       final billsSnapshot = await db
           .collection('BILLS')
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate).get();
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr).get();
 
       final serviceSnapshot = await db
           .collection('SERVICE_AGREEMENTS')
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .get();
 
       customersByCashReceivedList.clear();
