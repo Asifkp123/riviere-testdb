@@ -625,6 +625,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
     final provider =
         Provider.of<DashboardScreenProviderForStoreManager>(context);
     final authProvider = context.watch<AuthProviderForStoreManager>();
+    final tabProvider = context.watch<StoreManagerWebProvider>();
 
     print("🏗️ UI REBUILDING...");
     print("🔎 Current Loader State: ${authProvider.routeListLoader}");
@@ -634,6 +635,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
 
     return DefaultTabController(
       length: 2,
+      initialIndex: tabProvider.selectedTabIndexForTab,
       child: Scaffold(
         backgroundColor: whiteFFFF,
         body: Container(

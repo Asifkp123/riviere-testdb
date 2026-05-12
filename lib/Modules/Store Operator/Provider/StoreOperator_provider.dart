@@ -81,4 +81,10 @@ class StoreOperator_provider with ChangeNotifier {
 
   }
 
+  void resetNavigation() {
+    _selectedIndex = 0;
+    // We don't reset _selectedTabIndex here to maintain tab selection after navigation
+    clearSearchControllers();
+    notifyListeners();
+  }
 }
