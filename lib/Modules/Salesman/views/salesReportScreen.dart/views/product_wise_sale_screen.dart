@@ -135,6 +135,8 @@ class ProductWiseSaleScreen extends StatelessWidget {
                               const SizedBox(height: 13),
                               Consumer2<SalesManProvider, SaleReportScreenProvider>(
                                 builder: (context, provider, salesReportPro, child) {
+                                  print(provider.couponsDataList.length,);
+                                  print("dasdassssssssssssss");
                                   return ListView.builder(
                                     physics: const NeverScrollableScrollPhysics(),
                                     itemCount: provider.couponsDataList.length,

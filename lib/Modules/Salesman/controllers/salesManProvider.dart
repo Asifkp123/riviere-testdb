@@ -1773,8 +1773,11 @@ class SalesManProvider extends ChangeNotifier {
 
       // Sort by bill date (already sorted from database, but ensuring consistency)
       filteredCustomers.sort((a, b) {
-        final dateA = a['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
-        final dateB = b['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+        // final dateA = a['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+        // final dateB = b['BILL_DATE'] as Timestamp? ?? Timestamp(0, 0);
+        // return dateB.compareTo(dateA);
+        final dateA = a['BILL_DATE']?.toString() ?? '';
+        final dateB = b['BILL_DATE']?.toString() ?? '';
         return dateB.compareTo(dateA);
       });
 
