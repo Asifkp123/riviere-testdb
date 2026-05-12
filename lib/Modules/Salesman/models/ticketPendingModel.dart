@@ -72,6 +72,7 @@ class TicketModelSm {
   final String customerMessage;
   final String acknowledgmentStatus;
   String? rejectionRemark; 
+  List<dynamic>? shiftedDeliveryDay; 
 
   TicketModelSm({
     required this.docId,
@@ -145,7 +146,7 @@ class TicketModelSm {
     this.rejectionRemark,
     this.rescheduledDate,
     this.rescheduledRemark,
-
+    this.shiftedDeliveryDay,
   });
 
   factory TicketModelSm.fromMap(Map<String, dynamic> map, String docId) {
@@ -153,6 +154,8 @@ class TicketModelSm {
     if (map['RESCHEDULED_DATE'] != null && map['RESCHEDULED_DATE'] is Timestamp) {
       resDate = (map['RESCHEDULED_DATE'] as Timestamp).toDate();
     }
+    print("DEBUG: TicketModelSm.fromMap for docId: $docId");
+    print("DEBUG: map['DELIVERY_DAY'] raw value: ${map['DELIVERY_DAY']}");
     return TicketModelSm(
       docId:docId,
       assignedRoute: map['ASSIGNED_ROUTE'] ?? '',
@@ -252,6 +255,7 @@ class TicketModelSm {
         rejectionRemark: map['REJECTION_REMARK']?.toString(),
         rescheduledDate: resDate,
         rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
+        shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
     );
 
   }
@@ -319,6 +323,7 @@ class TicketModelSm {
       'REJECTION_REMARK': rejectionRemark,
       'RESCHEDULED_DATE': rescheduledDate != null ? Timestamp.fromDate(rescheduledDate!) : null,
       'RESCHEDULED_REMARK': rescheduledRemark,
+      'DELIVERY_DAY': shiftedDeliveryDay,
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)

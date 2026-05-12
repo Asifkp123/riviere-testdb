@@ -2883,12 +2883,38 @@ class SalesExecutiveProvider with ChangeNotifier {
         phoneNumbers.first,
         customerId.toLowerCase(),
       );
-
+      String bottlePriceApprovalStatus = '';
       if (isSameAsMobile) {
         enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
       } else {
         enquiryMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       // enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
       enquiryMap["TRN_NUMBER"] = enquiryTrnNumberController.text;
       enquiryMap["REGION"] = region;
@@ -2952,7 +2978,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryMap["ADDED_BY_NAME"] = loginUserName!;
         enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
         enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole!.toLowerCase();
-        enquiryMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+        enquiryMap["ADDED_BY_DATE"] = addedDate;
         enquiryMap["ADDED_BY_DATE_MILLIS"] =
             DateTime.now().millisecondsSinceEpoch;
         Map<String, dynamic> newFollowUp = {
@@ -2986,8 +3012,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                   data["ADDED_BY_CUSTOMER_NAME"] ?? "";
               enquiryMap["ADDED_BY_CUSTOMER_PHONE"] =
                   data["ADDED_BY_CUSTOMER_PHONE"] ?? "";
-              enquiryMap["ADDED_BY_DATE"] =
-                  data["ADDED_BY_DATE"] ?? FieldValue.serverTimestamp();
+              enquiryMap["ADDED_BY_DATE"] = data["ADDED_BY_DATE"] ?? addedDate;
               enquiryMap["ADDED_BY_DATE_MILLIS"] =
                   data["ADDED_BY_DATE_MILLIS"] ??
                       DateTime.now().millisecondsSinceEpoch;
@@ -3033,10 +3058,17 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
         }
 
+
+
         if (currentPrice == regionWaterPrice) {
           enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
+          bottlePriceApprovalStatus = "APPROVED";
           print(
               "✅ Price changed back to region price - Status set to APPROVED");
+        }
+        else if (currentPrice < regionWaterPrice){
+          enquiryMap["PRICE_CHANGE_STATUS"] = "PENDING";
+          bottlePriceApprovalStatus = "PENDING";
         }
         //// customer details
         // String newCode = docId.replaceFirst("EN", "");
@@ -3153,7 +3185,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
           ...enquiryMap,
           "DISCOUNT_PRICE": discountPrice,
-          "APPROVAL_STATUS": 'PENDING',
+          "APPROVAL_STATUS": bottlePriceApprovalStatus,
           "UPDATED_CUSTOMER_PRICE": discountPrice,
           "PREVIOUS_CUSTOMER_PRICE":
               double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
@@ -5573,6 +5605,32 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       salesMap["COUPON_BOOK"] = "NO";
     }
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     // Final sales map entries
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
@@ -5615,7 +5673,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ROOM_NUMBER": customerData.roomNumber,
       "FLOOR": customerData.floor,
       "ADDED_DATE": FieldValue.serverTimestamp(),
-      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+      "ADDED_BY_DATE": addedDate,
 
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
@@ -6147,7 +6205,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
 
       final requestBody = {
         "loginUserId": loginUserId,
