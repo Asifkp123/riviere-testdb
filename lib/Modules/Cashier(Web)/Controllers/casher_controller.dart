@@ -17503,9 +17503,18 @@ selectedReportStaff = 'All';
   }
 
   ///
-  void selectStaffType(String type) {
+  void selectStaffType(String type) async {
     selectedStaffType = type;
     selectedStaff = null;
+    notifyListeners();
+
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    await prefs.setString('selectedStaffType', type);
+  }
+
+  Future<void> loadSelectedStaffType() async {
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    selectedStaffType = prefs.getString('selectedStaffType') ?? 'Sales Man';
     notifyListeners();
   }
 
@@ -17515,6 +17524,7 @@ selectedReportStaff = 'All';
   }
 
   Future<void> fetchAllStaff(String regionId) async {
+    await loadSelectedStaffType();
     if (isFetchingStaff) return;
 
     try {
@@ -17932,7 +17942,7 @@ selectedReportStaff = 'All';
       for (var c in loadingCouponControllers.values) { c.clear(); }
       for (var c in unloadingCouponControllers.values) { c.clear(); }
       selectedStaff = null;
-      selectedStaffType = 'Sales Man';
+      // selectedStaffType = 'Sales Man';
 
       isSubmittingCouponTransfer = false;
       notifyListeners();
