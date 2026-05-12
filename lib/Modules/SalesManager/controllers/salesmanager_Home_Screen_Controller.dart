@@ -4027,6 +4027,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   approveDiscountPrice(
     String discountPrice,
     String itemId,
+    String customerId,
   ) async {
     discountPriceDataList.removeWhere((e) => e.enquiryId == itemId);
     SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -4048,31 +4049,71 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       "PRICE_CHANGE_STATUS": "APPROVED",
     }, SetOptions(merge: true));
 
+    if (customerId.isNotEmpty) {
+      db.collection("CUSTOMERS").doc(customerId).set(
+        {
+          "CUSTOMER_PRICE": price,
+        },
+        SetOptions(merge: true),
+      );
+    }
     notifyListeners();
   }
 
   rejectDiscountPrice(
     String discountPrice,
     String itemId,
+    String customerId,
   ) async {
     discountPriceDataList.removeWhere((e) => e.enquiryId == itemId);
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     String? userName = prefs.getString('userName');
     String? userPhone = prefs.getString('phoneNumber');
+
+    double regionWaterPrice = 0.0;
+    try {
+      String? regionName = prefs.getString('region');
+
+      if (regionName != null) {
+        DocumentSnapshot regionPriceDoc =
+            await db.collection("FIVE_GALLON_BOTTLE").doc(regionName).get();
+
+        if (regionPriceDoc.exists) {
+          Map? data = regionPriceDoc.data() as Map?;
+          regionWaterPrice = (data?["WATER_PRICE"] ?? 0).toDouble();
+        }
+      }
+    } catch (e) {
+      print("Error fetching region price: $e");
+    }
+
+    double rejectedPrice = double.tryParse(discountPrice) ?? 0.0;
+
     db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(itemId).set({
       "APPROVAL_STATUS": 'REJECTED',
       "REJECTED_BY": userName,
       "REJECTED_BY_PHONE": userPhone,
       "REJECTED_BY_ID": userId,
       "REJECTED_DATE": FieldValue.serverTimestamp(),
+      "REJECTED_CUSTOMER_PRICE": rejectedPrice,
+      "CUSTOMER_PRICE": regionWaterPrice,
     }, SetOptions(merge: true));
     db.collection("ENQUIRIES").doc(itemId).set(
       {
         "PRICE_CHANGE_STATUS": "REJECTED",
+        "CUSTOMER_PRICE": regionWaterPrice,
       },
       SetOptions(merge: true),
     );
+    if (customerId.isNotEmpty) {
+      db.collection("CUSTOMERS").doc(customerId).set(
+        {
+          "CUSTOMER_PRICE": regionWaterPrice,
+        },
+        SetOptions(merge: true),
+      );
+    }
     notifyListeners();
   }
 

@@ -382,6 +382,22 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                                 fontSize: font12,
                                 fontweight: wt500,
                               ),
+                              if (salesExPro.priceApprovalStatus == "REJECTED") ...[
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: "Rejected Customer Price: ${salesExPro.rejectedCustomerPrice} AED",
+                                  color: grey9B9B,
+                                  fontSize: font11,
+                                  fontweight: wt400,
+                                ),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: "Customer Price: ${salesExPro.revertedRegionPrice} AED",
+                                  color: grey9B9B,
+                                  fontSize: font11,
+                                  fontweight: wt400,
+                                ),
+                              ],
                               sizedBoxHT10,
                             ],
                           );
