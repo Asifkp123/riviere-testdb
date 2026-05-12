@@ -195,6 +195,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     petBottleFocRequestStatus = "";
     petBottleFocProducts = null;
     priceApprovalStatus = "";
+    rejectedCustomerPrice = 0.0;
+    revertedRegionPrice = 0.0;
     checkGrandAmountEqual = false;
     isContinueEnquiry = false;
     isExpanded = false;
@@ -8837,7 +8839,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   /// Price Approval
   String priceApprovalStatus = "";
-  double priceApprovalValue = 0.0;
+  double rejectedCustomerPrice = 0.0;
+  double revertedRegionPrice = 0.0;
   StreamSubscription? priceApprovalSubscription;
 
   /// Pet Bottle FOC
@@ -8995,14 +8998,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {
-    print("adjhbvjhdf "+customerId);
+    print("customer id "+customerId);
     // Cancel previous subscription if exists
     priceApprovalSubscription?.cancel();
 
     priceApprovalSubscription = db
         .collection("WATER_PRICE_DISCOUNT_APPROVALS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        // .orderBy("ADDED_DATE", descending: true)
+        .orderBy("ADDED_DATE", descending: true)
         .snapshots()
         .listen((querySnapshot) {
       priceApprovalRequestsList =
@@ -9010,19 +9013,20 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         var map = querySnapshot.docs.first.data();
 
-        priceApprovalValue = (map["DISCOUNT_PRICE"] ?? 0.0).toDouble();
         priceApprovalStatus = map["APPROVAL_STATUS"] ?? "";
+        rejectedCustomerPrice = (map["REJECTED_CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
+        revertedRegionPrice = (map["CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
 
         print("Price Approval Status Updated: $priceApprovalStatus");
       } else {
-        priceApprovalValue = 0.0;
         priceApprovalStatus = "";
+        rejectedCustomerPrice = 0.0;
+        revertedRegionPrice = 0.0;
       }
       notifyListeners();
     }, onError: (e) {
       print("Error listening to Price Approval status: $e");
       priceApprovalRequestsList = [];
-      priceApprovalValue = 0.0;
       priceApprovalStatus = "";
       notifyListeners();
     });
@@ -9270,8 +9274,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               .orderBy("INACTIVE_DATE", descending: true)
               .get();
           break;
-
-        default:
+          default:
           querySnapshot = await db
               .collection("CUSTOMERS")
               .where("ADDED_BY_ID", isEqualTo: userId)

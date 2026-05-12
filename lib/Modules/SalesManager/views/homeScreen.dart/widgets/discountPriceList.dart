@@ -709,6 +709,7 @@ class DetailCard extends StatelessWidget {
                           smHPro.rejectDiscountPrice(
                             customerType.discountController.text,
                             customerType.enquiryId,
+                            customerType.customerId,
                           );
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -778,6 +779,7 @@ class DetailCard extends StatelessWidget {
                             smHPro.approveDiscountPrice(
                               discountText,
                               customerType.enquiryId,
+                              customerType.customerId,
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
