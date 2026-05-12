@@ -4509,7 +4509,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryCustomerCurrentPrizeCt.text =
         customerDetails.currentPrice.toString();
     enquiryCustomerWaterPriceCt.text =
-        customerDetails.currentPrice.toString();
+        customerDetails.customerPrice.toString();
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
     enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
