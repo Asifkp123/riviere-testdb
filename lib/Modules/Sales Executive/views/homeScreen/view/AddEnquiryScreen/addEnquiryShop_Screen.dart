@@ -693,7 +693,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                           showMandatoryIcon: false,
                           title: "Room Number",
                           inputFormatters: [
-                            LengthLimitingTextInputFormatter(7),
+                            LengthLimitingTextInputFormatter(10),
                           ],
                           onChanged: (value) async {
                             value3.validateRoomAndPhones();

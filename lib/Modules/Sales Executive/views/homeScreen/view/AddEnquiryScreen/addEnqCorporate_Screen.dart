@@ -668,7 +668,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
                           textCapitalization: TextCapitalization.characters,
                           showMandatoryIcon: false,
                           inputFormatters: [
-                            LengthLimitingTextInputFormatter(7),
+                            LengthLimitingTextInputFormatter(10),
                           ],
                           title: "Room Number",
                           onChanged: (value) async {
