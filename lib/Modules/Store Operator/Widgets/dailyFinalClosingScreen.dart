@@ -120,8 +120,8 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                                 Navigator.of(context).pop();
                 
                                 Future.delayed(Duration(milliseconds: 500), () {
-                                  Provider.of<StoreOperator_provider>(context, listen: false).setSelectedIndex(0);
-                                  callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",regionName: staffRegion,), context);
+                                  Provider.of<StoreOperator_provider>(context, listen: false).resetNavigation();
+                                  callNextReplace(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",regionName: staffRegion,), context);
                                 });
                               } catch (e) {
                                 // Close loading dialog
