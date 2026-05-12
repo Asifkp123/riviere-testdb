@@ -4001,6 +4001,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0;
 
       Map<String, dynamic> approvalMap = {
+        ...customerMap,
         "DISCOUNT_PRICE": discountPrice,
         "APPROVAL_STATUS": 'PENDING',
         "UPDATED_CUSTOMER_PRICE": discountPrice,
