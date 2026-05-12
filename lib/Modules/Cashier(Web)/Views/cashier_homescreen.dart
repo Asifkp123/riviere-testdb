@@ -969,6 +969,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           cashierPro.selectCashierDate(day);
                                           // cashierPro.makeExpandableFalse();
                                           // Fetch coupon book sales using the selected salesman's ID
+                                          print("clicked here");
                                           cashierPro.fetchCouponBookSales(
                                             item.staffId,
                                             firstDate,
@@ -2056,8 +2057,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       .searchStaffId;
                                           print(targetId);
                                           print("targetId111111111111");
+                                          print("clicked here");
 
                                           await Future.wait([
+
                                             cashierProInner
                                                 .fetchCouponBookSales(
                                               targetId,
@@ -2473,6 +2476,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             .toString();
                                                       })()
                                                     : cashierPro.searchStaffId;
+                                            print("clicked here");
+
                                             await Future.wait([
                                               cashierPro.fetchCouponBookSales(
                                                 cashierPro.searchStaffId,
@@ -2660,6 +2665,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           } else if (index == 7) {
                                             print("DKEMKLMLRF");
                                             await Future.wait([
+                                              ///string changed
                                               cashierPro
                                                   .fetchCustomersByPaymentType(
                                                       cashierPro.searchStaffId,
@@ -2674,7 +2680,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 context);
                                           } else if (index == 8) {
                                             print("FLKMKLREMLF ");
+
                                             await Future.wait([
+                                              ///string changed
                                               cashierPro.fetchShortageOrExcess(
                                                   cashierPro.searchStaffId,
                                                   'Shortage'),
@@ -2690,6 +2698,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           } else if (index == 9) {
                                             print("N KFKJERFNERFN  ");
                                             await Future.wait([
+                                              ///string changed
                                               cashierPro.fetchDepositReturns(
                                                   cashierPro.searchStaffId, ''),
                                               Future.delayed(const Duration(
@@ -2722,7 +2731,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             .toString();
                                                       })()
                                                     : cashierPro.searchStaffId;
+                                            print("clicked here");
+
                                             await Future.wait([
+                                              ///string changed
                                               cashierPro.fetchCouponBookSales(
                                                 cashierPro.searchStaffId,
                                                 startDate,

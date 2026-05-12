@@ -686,7 +686,7 @@ class SalesByCashForCashier extends StatelessWidget {
                   center: true),
               _buildCell(
                   i == 0
-                      ? outputTimeFormat.format(row['time'] ?? DateTime.now())
+                      ? (row['time'] is DateTime ? outputTimeFormat.format(row['time']) : 'N/A')
                       : '',
                   flex: 1.2,
                   center: true),

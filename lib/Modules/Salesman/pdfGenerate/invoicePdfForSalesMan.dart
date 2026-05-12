@@ -6094,7 +6094,7 @@ class CombinedPdfExport {
         '0',
       ]);
     }
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    for (var item in salesmanPro.getSelectedExtraAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon'))) {
       if (item.plans == "Facility") {
         tableData.add([
           '${item.productName} ',
@@ -6138,7 +6138,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    for (var item in salesmanPro.getSelectedReturnAgreementItems()) {
+    for (var item in salesmanPro.getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon'))) {
       tableData.add([
         '${item.productName} ',
         'Facility',
@@ -6170,7 +6170,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    for (var item in salesmanPro.getSelectedLostAgreementItems()) {
+    for (var item in salesmanPro.getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon'))) {
       tableData.add([
         '${item.productName} ',
         item.plans,
@@ -6180,17 +6180,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    /// coupons
-    for (var item
-        in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
-      tableData.add([
-        item.couponName,
-        "Sale",
-        item.couponPrice.toStringAsFixed(2),
-        item.selectedQuantity.toString(),
-        (item.couponPrice * item.selectedQuantity).toStringAsFixed(2),
-      ]);
-    }
+
 
     if (salesmanPro.isCancelAgreement == "YES") {
       if (customerData.fiveGallonBottle.deposit != 0) {
