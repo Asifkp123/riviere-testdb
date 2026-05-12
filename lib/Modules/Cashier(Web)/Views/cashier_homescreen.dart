@@ -2234,8 +2234,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         );
 
                                         try {
-                                          DateTime day = cashierPro
-                                              .selectedCashierDateTime;
+                                          DateTime day = cashierPro.selectedCashierDateTime;
                                           DateTime startDate = DateTime(
                                               day.year, day.month, day.day);
                                           DateTime endDate = DateTime(
@@ -2529,6 +2528,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               cashierPro
                                                   .fetchTotalProductsFromTotalSales(
                                                       cashierPro.searchStaffId),
+                                              ///string changed
                                               // cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchStaffId,startDate,endDate),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
@@ -2541,11 +2541,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           } else if (index == 1) {
                                             print("khnvknvkjnvkj");
                                             await Future.wait([
+                                              ///string changed
+
                                               cashierPro
                                                   .fetchCustomersByCashReceived(
                                                       cashierPro.searchStaffId,
                                                       startDate,
                                                       endDate),
+
                                               cashierPro
                                                   .fetchCouponReceivedByStaff(
                                                       cashierPro.searchStaffId,
