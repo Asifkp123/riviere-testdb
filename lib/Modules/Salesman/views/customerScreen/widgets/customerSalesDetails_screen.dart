@@ -112,6 +112,7 @@ class _CustomerSalesDetailsScreenState
       salesExePro.fetchMarketingFocRequestStatus(widget.customerId);
       salesExePro.fetchFocRequestStatus(widget.customerId);
       salesExePro.fetchPetBottleFocStatus(widget.customerId);
+      salesExePro.clearAllWaterQuantities();
 
       if (!salesExePro.salesPaymentType.contains("Coupon")) {
         salesExePro.salesPaymentControllers['Coupon']?.clear();
