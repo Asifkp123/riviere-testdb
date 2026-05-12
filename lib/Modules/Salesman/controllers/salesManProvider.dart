@@ -678,7 +678,32 @@ class SalesManProvider extends ChangeNotifier {
         "SM_SECTION": smData["SM_section"] ?? "",
       });
     }
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
 
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     cancelMap["BILL_ID"] = "${customerData.route}_$key";
     cancelMap["ADDED_BY_ID"] = userData["userId"] ?? "";
     cancelMap["ADDED_BY_NAME"] = userData["userName"] ?? "";
@@ -735,7 +760,7 @@ class SalesManProvider extends ChangeNotifier {
     cancelMap["REGION_ID"] = customerData.regionId;
     cancelMap["FLOOR"] = customerData.floor;
     cancelMap["ROOM_NUMBER"] = customerData.roomNumber;
-    cancelMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+    cancelMap["ADDED_BY_DATE"] = addedDate;
     cancelMap["ADDED_BY_DATE_MILLIS"] = DateTime.now().microsecondsSinceEpoch;
 
     if (fromWhere == "PHONE_ORDER") {
@@ -1874,7 +1899,7 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
     String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
     String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
-
+print("asdddddddddddddddd");
     try {
       // Execute both queries in parallel instead of sequentially
       final results = await Future.wait([
@@ -1912,6 +1937,7 @@ class SalesManProvider extends ChangeNotifier {
       Set<String> cancelledCustomerIds = {};
 
       for (var doc in cancelledSnapshot.docs) {
+        print("Processing cancelled bill: ${doc.id}");
         final data = doc.data();
         data['id'] = doc.id;
         cancelledData.add(data);
@@ -3916,20 +3942,24 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<List<SummaryDetailsModel>> fetchBillsForCustomer({
     required String customerId,
-    required DateTime startDate,
-    required DateTime endDate,
+    required String startDate,
+    required String endDate,
   }) async {
     try {
+      print("customerIdadsdasdas $customerId");
+      print("startDate $startDate");  // ✅ Add
+      print("endDate $endDate");      // ✅ Add
+
       print("customerId $customerId");
       final snapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
           .where('STATUS', isEqualTo: "COMPLETED")
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where('ADDED_BY_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
           .get();
+      print("snapshot count: ${snapshot.docs.length}"); // ✅ Add
+      print("here reached");
       print("here reached");
       if (snapshot.docs.isEmpty) {
         print("here reached1111111111");
@@ -3987,15 +4017,16 @@ class SalesManProvider extends ChangeNotifier {
     required DateTime endDate,
   }) async {
     try {
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
       print("customerId $customerId");
       final snapshot = await db
           .collection("BILLS")
           .where('CUSTOMER_ID', isEqualTo: customerId)
           .where('STATUS', isEqualTo: "COMPLETED")
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where('ADDED_BY_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .get();
 
       if (snapshot.docs.isEmpty) {
@@ -4060,18 +4091,25 @@ class SalesManProvider extends ChangeNotifier {
       print("jhguyuf $customerId salesManHomeDateTime=$salesManHomeDateTime");
       invoiceLoader(false);
       agreementLoader(false);
-      DateTime firstDate = DateTime(salesManHomeDateTime.year,
-          salesManHomeDateTime.month, salesManHomeDateTime.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      DateTime firstDate = DateTime(salesManHomeDateTime.year, salesManHomeDateTime.month, salesManHomeDateTime.day);
+      DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      String startDateStr = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       final customerDetailsModel = await getCustomerDetails(customerId);
+      print("startDateStr: $startDateStr");
+      print("endDateStr: $endDateStr");
+      print("customerId: $customerId");
       if (customerDetailsModel == null) {
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Customer details not found')));
         return;
       }
+      // final completedDetails = await fetchBillsForCustomer(
+      //     customerId: customerId, startDate: firstDate, endDate: endDate);
       final completedDetails = await fetchBillsForCustomer(
-          customerId: customerId, startDate: firstDate, endDate: endDate);
+          customerId: customerId,
+          startDate: startDateStr,
+          endDate: endDateStr);
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? jobRole = prefs.getString('job_role');
 
@@ -4144,6 +4182,8 @@ class SalesManProvider extends ChangeNotifier {
           salesManHomeDateTime.month, salesManHomeDateTime.day);
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      String startDateStr = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       final customerDetailsModel = await getCustomerDetails(customerId);
       if (customerDetailsModel == null) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -4152,8 +4192,10 @@ class SalesManProvider extends ChangeNotifier {
       }
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? jobRole = prefs.getString('job_role');
+      // final cancelledDetails =
+      //     await getCancelledDetails(customerId, firstDate, endDate);
       final cancelledDetails =
-          await getCancelledDetails(customerId, firstDate, endDate);
+      await getCancelledDetails(customerId, startDateStr, endDateStr);
       if (cancelledDetails != null) {
         onBeforeNavigate?.call();
         callNext(
@@ -4686,6 +4728,8 @@ class SalesManProvider extends ChangeNotifier {
       DateTime firstDate = DateTime(day.year, day.month, day.day);
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      String startDateStr = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       final customerDetailsModel = await getCustomerDetails(
         customerId,
       );
@@ -4695,7 +4739,9 @@ class SalesManProvider extends ChangeNotifier {
         return;
       }
       final completedDetails = await fetchBillsForCustomer(
-          customerId: customerId, startDate: firstDate, endDate: endDate);
+          customerId: customerId,
+          startDate: startDateStr,
+          endDate: endDateStr);
       if (completedDetails.isNotEmpty) {
         toggleDismiss();
         clearLoadingStates();
