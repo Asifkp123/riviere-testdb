@@ -18517,6 +18517,7 @@ print("region called");
       'CALLED_STATUS': "Pending",
       'PRODUCTS': productsMap,
       'SELECTED_CHANNEL': selectedActionLabel,
+      'DELIVERY_DAY': selectedShiftDeliveryDays,
     };
 
     Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -18750,6 +18751,10 @@ print("region called");
         updatedData['image'] = Blob(compressedImage!);
       }
 
+      if (selectedShiftDeliveryDays.isNotEmpty) {
+        updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
+      }
+
       Map<String, Map<String, dynamic>> convertProductsToMap(
           List<SelectedProduct> products) {
         return {
@@ -18940,6 +18945,9 @@ print("region called");
       // Delivery Days
       if (selectedShiftDeliveryDays.isNotEmpty) {
         updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
+        debugPrint("DEBUG: Saving DELIVERY_DAY to Firestore: $selectedShiftDeliveryDays");
+      } else {
+        debugPrint("âš ï¸  No delivery days selected for shift");
       }
 
       if (updatedData.isEmpty) {
@@ -18948,6 +18956,13 @@ print("region called");
 
       final logsRef = db.collection("CUSTOMER_CARE_LOGS").doc(taskDocId);
       await logsRef.set(updatedData, SetOptions(merge: true));
+
+      // Also update PENDING_TASKS if it exists there, so salesman sees the updates
+      final pendingRef =
+          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskDocId);
+      await pendingRef.set(updatedData, SetOptions(merge: true));
+      
+      debugPrint("âœ… Successfully updated CUSTOMER_CARE_LOGS and PENDING_TASKS for ID: $taskDocId");
 
       return TicketResult(success: true, message: 'Updated successfully');
     } catch (e) {

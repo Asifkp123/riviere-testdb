@@ -6933,6 +6933,7 @@ class SalesManProvider extends ChangeNotifier {
 
   Future<bool> updateCustomerFromShiftedFields({
     required String customerId,
+    String? taskDocId,
     String? shiftedBuildingName,
     String? shiftedBuildingNumber,
     String? shiftedFloor,
@@ -6948,6 +6949,7 @@ class SalesManProvider extends ChangeNotifier {
     String? shiftedLocation,
     String? shiftedMainRoad,
     String? shiftedBuildingId,
+    List<dynamic>? shiftedDeliveryDay,
   }) async {
     try {
       final db = FirebaseFirestore.instance;
@@ -7037,6 +7039,30 @@ class SalesManProvider extends ChangeNotifier {
       if (shiftedBuildingId != null) {
         updateData['BUILDING_ID'] = shiftedBuildingId;
       }
+      
+      print("DEBUG: updateCustomerFromShiftedFields called for customerId: $customerId");
+      
+      // Fallback: If shiftedDeliveryDay is null, try to fetch it directly from the task document
+      if (shiftedDeliveryDay == null && taskDocId != null) {
+        print("DEBUG: shiftedDeliveryDay is null, fetching from log source: $taskDocId");
+        try {
+          DocumentSnapshot taskDoc = await db.collection('CUSTOMER_CARE_LOGS').doc(taskDocId).get();
+          if (taskDoc.exists) {
+            var taskData = taskDoc.data() as Map<String, dynamic>;
+            if (taskData['DELIVERY_DAY'] != null && taskData['DELIVERY_DAY'] is List) {
+              shiftedDeliveryDay = List<String>.from(taskData['DELIVERY_DAY']);
+              print("DEBUG: Successfully recovered delivery days from source: $shiftedDeliveryDay");
+            }
+          }
+        } catch (e) {
+          print("DEBUG: Error recovering delivery days: $e");
+        }
+      }
+
+      print("DEBUG: final shiftedDeliveryDay value: $shiftedDeliveryDay");
+      if (shiftedDeliveryDay != null && shiftedDeliveryDay.isNotEmpty) {
+        updateData['DELIVERY_DAY'] = shiftedDeliveryDay;
+      }
 
       // Update edited by fields
       updateData['EDITED_BY_NAME'] = prefs.getString('userName') ?? 'Unknown';
@@ -7078,8 +7104,11 @@ class SalesManProvider extends ChangeNotifier {
       soldMfocBottles = customerData.approvedMarketingFocBottles ?? 0;
       // Update customer collection with shifted data if fromShiftLocation is YES
       if (fromShiftLocation == 'YES' && ticketData != null) {
+        print("DEBUG: addDailySales fromShiftLocation: YES");
+        print("DEBUG: ticketData.shiftedDeliveryDay: ${ticketData.shiftedDeliveryDay}");
         await updateCustomerFromShiftedFields(
           customerId: customerData.customerId,
+          taskDocId: phoneOrderId,
           shiftedBuildingName: ticketData.shiftedBuildingName,
           shiftedBuildingNumber: ticketData.shiftedBuildingNumber,
           shiftedFloor: ticketData.shiftedFloor,
@@ -7095,6 +7124,7 @@ class SalesManProvider extends ChangeNotifier {
           shiftedLocation: ticketData.shiftedLocation,
           shiftedMainRoad: ticketData.shiftedMainRoad,
           shiftedBuildingId: ticketData.shiftedBuildingId,
+          shiftedDeliveryDay: ticketData.shiftedDeliveryDay,
         );
       }
 
@@ -13912,7 +13942,7 @@ class SalesManProvider extends ChangeNotifier {
     CustomerDetailsModel? customerData,
   ) async {
     try {
-      final url = Uri.parse("$backendUrl/api/decrement-in-stocks");
+      final url = Uri.parse("$backendUrl/api/decrement-in-stocks-test");
 
       final requestBody = {
         "routeId": routeId,
