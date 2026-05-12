@@ -9206,13 +9206,22 @@ selectedReportStaff = 'All';
         59,
         999);
 
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+// ✅ String values
+    String startDateStr = formatter.format(startDate);
+    String endDateStr = formatter.format(endDate);
+
+
+
+
     QuerySnapshot<Map<String, dynamic>> billsSnapshot = await db
         .collection('BILLS')
         .where("ROUTE_NUMBER", isEqualTo: routeId)
         .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
         .where("REGION_ID", isEqualTo: regionId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
         .get();
 
     for (var doc in billsSnapshot.docs) {
@@ -10297,6 +10306,11 @@ selectedReportStaff = 'All';
         59,
         999);
 
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+// ✅ Convert to String
+    String startDateStr = formatter.format(startDate);
+    String endDateStr = formatter.format(endDate);
     QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
 
     switch (fromWhere) {
@@ -10307,8 +10321,8 @@ selectedReportStaff = 'All';
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where("REGION_ID", isEqualTo: regionId)
             .where("CASH", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
 
@@ -10319,8 +10333,8 @@ selectedReportStaff = 'All';
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where("REGION_ID", isEqualTo: regionId)
             .where("CARD", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
 
@@ -10331,8 +10345,8 @@ selectedReportStaff = 'All';
             .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
             .where("REGION_ID", isEqualTo: regionId)
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
 
@@ -10343,8 +10357,8 @@ selectedReportStaff = 'All';
             .where("ROUTE_NUMBER", isEqualTo: routeId)
             .where('ADDED_ADMIN_TYPE', whereIn: ['SALESMAN', 'DRIVER'])
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get();
         break;
     }
@@ -10353,8 +10367,8 @@ selectedReportStaff = 'All';
         .where("ROUTE_NUMBER", isEqualTo: routeId)
         .where('ADDED_ADMIN_TYPE', whereIn: ['SALESMAN', 'DRIVER'])
         .where("REGION_ID", isEqualTo: regionId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
         .get();
 
     if (billsSnapshot == null) return;
@@ -11406,7 +11420,7 @@ selectedReportStaff = 'All';
               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
+              ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
               : DateTime.now(),
           'products': productsList,
         });
@@ -11986,6 +12000,13 @@ selectedReportStaff = 'All';
     DateTime endDate,
   )
   async {
+
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+    // ✅ Convert to String
+    String startDateStr = formatter.format(startDate);
+    String endDateStr = formatter.format(endDate);
+
     customersByCashReceivedList.clear();
     try {
       final billsSnapshot = await db
@@ -11993,16 +12014,16 @@ selectedReportStaff = 'All';
           .where("ROUTE_NUMBER", isEqualTo: routeId)
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .get();
 
       final serviceSnapshot = await db
           .collection('SERVICE_AGREEMENTS')
           .where("ROUTE_NUMBER", isEqualTo: routeId)
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .get();
 
       customersByCashReceivedList.clear();
@@ -15718,7 +15739,17 @@ selectedReportStaff = 'All';
   Future<void> fetchTodayBillsToGlobalMap(
       String staffID, DateTime startOfDay, DateTime endOfDay) async {
     print('$staffID staffff IDDDD');
+
+
     try {
+
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      // ✅ Convert to String
+      String startOfDayStr = formatter.format(startOfDay);
+      String endOfDayStr = formatter.format(endOfDay);
+
+
       loaderBool = true;
       todayBillsMap.clear();
       todayLostAdjustmentMap.clear();
@@ -15728,8 +15759,10 @@ selectedReportStaff = 'All';
           .collection('BILLS')
           .where('ADDED_BY_ID', isEqualTo: staffID)
           .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+              // isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              isGreaterThanOrEqualTo: startOfDayStr)
+          // .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isLessThan: endOfDayStr)
           .get();
 
       for (var doc in snapshot.docs) {
@@ -15742,8 +15775,10 @@ selectedReportStaff = 'All';
           .collection('CUSTOMER_CARE_LOGS')
           .where('ADDED_BY_ID', isEqualTo: staffID)
           .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          // isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          isGreaterThanOrEqualTo: startOfDayStr)
+      // .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isLessThan: endOfDayStr)
           .where('CALL_TYPE', isEqualTo: 'LostAdjustment')
           .where('CALLED_STATUS', isEqualTo: 'Completed')
           .get();
@@ -15756,9 +15791,14 @@ selectedReportStaff = 'All';
       final QuerySnapshot lostAgrSnapshot = await db
           .collection('CUSTOMER_CARE_LOGS')
           .where('ADDED_BY_ID', isEqualTo: staffID)
+          // .where('ADDED_BY_DATE',
+          //     isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          // .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
           .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          // isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          isGreaterThanOrEqualTo: startOfDayStr)
+      // .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isLessThan: endOfDayStr)
           .where('CALLED_STATUS', isEqualTo: 'Completed')
           .where('CALL_TYPE', isEqualTo: 'LostAgreement')
           .get();
@@ -15773,9 +15813,14 @@ selectedReportStaff = 'All';
       final QuerySnapshot lostAgrServiceSnapshot = await db
           .collection('SERVICE_AGREEMENTS')
           .where('ADDED_BY_ID', isEqualTo: staffID)
+          // .where('ADDED_BY_DATE',
+          //     isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          // .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
           .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          // isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+          isGreaterThanOrEqualTo: startOfDayStr)
+      // .where('ADDED_BY_DATE', isLessThan: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isLessThan: endOfDayStr)
           .where('AGREEMENT_TYPE', isEqualTo: 'LOST')
           .get();
 
@@ -16185,6 +16230,15 @@ selectedReportStaff = 'All';
       totalCouponPrice = 0.0;
       totalUniqueCustomers = 0;
 
+
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+// ✅ Convert to String
+      String startDateStr = formatter.format(startOfDay);
+      String endDateStr = formatter.format(endOfDay);
+
+
+
       Set<String> uniqueCustomerPhones = {};
 
       QuerySnapshot snap = await FirebaseFirestore.instance
@@ -16193,8 +16247,8 @@ selectedReportStaff = 'All';
           .where("REGION_ID", isEqualTo: regionId)
           .where("COUPON_COUNT", isGreaterThan: 0)
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThan: endOfDay)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThan: endDateStr)
           .get();
 
       for (var doc in snap.docs) {
@@ -16292,6 +16346,12 @@ selectedReportStaff = 'All';
     DateTime endOfDay,
     bool? routeSelected,
   ) async {
+
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+    // ✅ Convert to String
+    String startOfDayStr = formatter.format(startOfDay);
+    String endOfDayStr = formatter.format(endOfDay);
     try {
       couponLeafWiseReportMap.clear();
       totalCouponQuantity = 0;
@@ -16304,8 +16364,8 @@ selectedReportStaff = 'All';
           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("REGION_ID", isEqualTo: regionId)
           .where("COUPON_COUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThan: endOfDay)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+          .where("ADDED_BY_DATE", isLessThan: endOfDayStr)
           .get();
 
       for (var doc in snap.docs) {
@@ -16407,6 +16467,13 @@ selectedReportStaff = 'All';
       DateTime startOfDay, DateTime endOfDay, String regionID, String from,
       {String? staffId}) async {
     try {
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      // ✅ Convert to String
+      String startOfDayStr = formatter.format(startOfDay);
+      String endOfDayStr = formatter.format(endOfDay);
+
+
       print("fome$from");
       print("regionId............$regionID");
       couponLeafWiseReportMap.clear();
@@ -16424,8 +16491,8 @@ selectedReportStaff = 'All';
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+            .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
         if (staffId != null && staffId.isNotEmpty) {
           q = q.where("ADDED_BY_ID", isEqualTo: staffId);
         }
@@ -16435,8 +16502,8 @@ selectedReportStaff = 'All';
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+            .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
         if (staffId != null && staffId.isNotEmpty) {
           q = q.where("ADDED_BY_ID", isEqualTo: staffId);
         }
@@ -16446,8 +16513,8 @@ selectedReportStaff = 'All';
             .collection("BILLS")
             .where("SETTLED_BY", isEqualTo: regionID)
             .where("COUPON_COUNT", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+            .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
         if (staffId != null && staffId.isNotEmpty) {
           q = q.where("ADDED_BY_ID", isEqualTo: staffId);
         }
@@ -16456,8 +16523,8 @@ selectedReportStaff = 'All';
         Query q = FirebaseFirestore.instance
             .collection("BILLS")
             .where("COUPON_COUNT", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-            .where("ADDED_BY_DATE", isLessThan: endOfDay);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+            .where("ADDED_BY_DATE", isLessThan: endOfDayStr);
         if (staffId != null && staffId.isNotEmpty) {
           q = q.where("ADDED_BY_ID", isEqualTo: staffId);
         }
@@ -20590,6 +20657,15 @@ selectedReportStaff = 'All';
   })
   async {
     try {
+
+
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      // ✅ Convert to String
+      String startOfDayStr = formatter.format(startOfDay);
+      String endOfDayStr = formatter.format(endOfDay);
+
+
       print("routeNumsdsdssdsdsber.........." + routeNumber);
       couponReceivedEditDone.clear();
       couponReceivedQuantity.clear();
@@ -20600,8 +20676,8 @@ selectedReportStaff = 'All';
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ADDED_BY_DATE', isLessThan: endOfDay)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThan: endOfDayStr)
           .get();
 
       for (var doc in snap.docs) {
@@ -20677,6 +20753,12 @@ selectedReportStaff = 'All';
     DateTime startDate,
     DateTime endDate,
   ) async {
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+    // ✅ Convert to String
+    String startDateStr = formatter.format(startDate);
+    String endDateStr = formatter.format(endDate);
+
     try {
       couponReceivedList.clear();
 
@@ -20685,8 +20767,8 @@ selectedReportStaff = 'All';
           .where('TYPE', isEqualTo: 'COUPON_RECEIVED')
           .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThan: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_BY_DATE', isLessThan: endDateStr)
           .get();
 
       for (var doc in snap.docs) {
@@ -20707,7 +20789,9 @@ selectedReportStaff = 'All';
           'by card': 0.0,
           'by coupon': 0.0,
           'totalAmount': (data['CASH'] ?? 0).toDouble(),
-          'time': (data['ADDED_BY_DATE'] as Timestamp).toDate(),
+          'time': data['ADDED_BY_DATE'] != null
+              ? DateTime.tryParse(data['ADDED_BY_DATE']) ?? DateTime.now()
+              : DateTime.now(),
           'WATER_PRICE': (data['WATER_PRICE'] ?? 0).toDouble(),
           'MISSING_QUANTITY': (data['MISSING_QUANTITY'] ?? 0),
           'CASH': (data['CASH'] ?? 0).toDouble(),
