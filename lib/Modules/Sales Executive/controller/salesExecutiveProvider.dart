@@ -2881,7 +2881,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         phoneNumbers.first,
         customerId.toLowerCase(),
       );
-
+      String bottlePriceApprovalStatus = '';
       if (isSameAsMobile) {
         enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
       } else {
@@ -3056,10 +3056,17 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
         }
 
+
+
         if (currentPrice == regionWaterPrice) {
           enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
+          bottlePriceApprovalStatus = "APPROVED";
           print(
               "✅ Price changed back to region price - Status set to APPROVED");
+        }
+        else if (currentPrice < regionWaterPrice){
+          enquiryMap["PRICE_CHANGE_STATUS"] = "PENDING";
+          bottlePriceApprovalStatus = "PENDING";
         }
         //// customer details
         // String newCode = docId.replaceFirst("EN", "");
@@ -3176,7 +3183,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
           ...enquiryMap,
           "DISCOUNT_PRICE": discountPrice,
-          "APPROVAL_STATUS": 'PENDING',
+          "APPROVAL_STATUS": bottlePriceApprovalStatus,
           "UPDATED_CUSTOMER_PRICE": discountPrice,
           "PREVIOUS_CUSTOMER_PRICE":
               double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,

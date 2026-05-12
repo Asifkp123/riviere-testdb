@@ -462,22 +462,22 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           children: [
                                             const RouteSelectorSalesManager(),
                                             Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
-                                                  text: "Previous Route : ",
+                                                  text: "Previous Route : ${widget.taskData.routeNumber}",
                                                   fontSize: font11 + 2,
                                                   fontweight: wt500,
                                                   color: grey9B9B,
                                                 ),
                                                 Text_Widget(
-                                                  text: widget.taskData.routeNumber,
-                                                  fontSize: font12 + 2,
-                                                  fontweight: wt600,
-                                                  color: Colors.black54,
+                                                  text: "Previous Building : ${widget.taskData.buildingName}",
+                                                  fontSize: font11 + 2,
+                                                  fontweight: wt500,
+                                                  color: grey9B9B,
                                                 ),
                                               ],
                                             ),
-
                                           ],
                                         ),
                                         sizedBoxHT10,
@@ -847,14 +847,16 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: TextFormField(
+                                            controller: provider.buildingNameShiftCustomerController,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
                                             validator: (value) {
                                               if (value == null || value.isEmpty) {
                                                 return 'This cannot be empty';
                                               }
                                               return null;
                                             },
-                                        ),
-
+                                          ),
                                         ),
                                         sizedBoxHT10,
                                         Text_Widget(
@@ -917,16 +919,16 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                 children: [
                                                   const RouteSelectorSalesManager(),
                                                   Text_Widget(
-                                                    text: "Previous Route : ",
-                                                fontSize: font11 + 2,
+                                                    text: "Previous Route : ${widget.taskData.routeNumber}",
+                                                    fontSize: font11 + 2,
                                                     fontweight: wt500,
                                                     color: grey9B9B,
                                                   ),
                                                   Text_Widget(
-                                                    text: widget.taskData.routeNumber,
-                                                fontSize: font12 + 2,
-                                                    fontweight: wt600,
-                                                    color: Colors.black54,
+                                                    text: "Previous Building : ${widget.taskData.buildingName}",
+                                                    fontSize: font11 + 2,
+                                                    fontweight: wt500,
+                                                    color: grey9B9B,
                                                   ),
                                                 ],
                                               ),
