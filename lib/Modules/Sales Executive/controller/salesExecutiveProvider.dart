@@ -4010,6 +4010,9 @@ class SalesExecutiveProvider with ChangeNotifier {
         "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
         "ENQUIRY_DETAILS": customerMap,
         "ENQUIRY_ID": enquiryId,
+        "CUSTOMER_ID": customerId,
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
       };
 
       await db
@@ -8934,13 +8937,14 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {
+    print("adjhbvjhdf "+customerId);
     // Cancel previous subscription if exists
     priceApprovalSubscription?.cancel();
 
     priceApprovalSubscription = db
         .collection("WATER_PRICE_DISCOUNT_APPROVALS")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        .orderBy("ADDED_DATE", descending: true)
+        // .orderBy("ADDED_DATE", descending: true)
         .snapshots()
         .listen((querySnapshot) {
       priceApprovalRequestsList =
