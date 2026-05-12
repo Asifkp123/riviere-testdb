@@ -37,7 +37,7 @@ import 'in_hand_product_for_salesman.dart';
 import 'phoneOrdersScreen_ForSalesman.dart';
 import 'update_foc_price_screen.dart';
 
-class CustomerDetailsScreenForSalesman extends StatelessWidget {
+class CustomerDetailsScreenForSalesman extends StatefulWidget {
   final CustomerDetailsModel customerData;
   String addedById;
   String addedByName;
@@ -52,8 +52,31 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
       required this.addedByPhone,
       required this.fromWhere});
   final bool? showEditButton;
+
+  @override
+  State<CustomerDetailsScreenForSalesman> createState() => _CustomerDetailsScreenForSalesmanState();
+}
+
+class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreenForSalesman> {
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      salesExPro.fetchPriceApprovalStatus(
+          widget.customerData.customerId, widget.customerData.enquiryId);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    var customerData = widget.customerData;
+    var addedById = widget.addedById;
+    var addedByName = widget.addedByName;
+    var addedByPhone = widget.addedByPhone;
+    var fromWhere = widget.fromWhere;
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     var container = WillPopScope(
@@ -331,6 +354,40 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT10,
+                      Consumer<SalesExecutiveProvider>(
+                        builder: (context, salesExPro, child) {
+                          String statusText = "Price Approval: N/A";
+                          Color statusColor = grey9B9B;
+
+                          if (salesExPro.priceApprovalStatus == "PENDING") {
+                            statusText = "Price Approval: Pending";
+                            statusColor = Colors.orange;
+                          } else if (salesExPro.priceApprovalStatus == "APPROVED") {
+                            statusText = "Price Approval: Approved";
+                            statusColor = green00A82A;
+                          } else if (salesExPro.priceApprovalStatus == "REJECTED") {
+                            statusText = "Price Approval: Rejected";
+                            statusColor = Colors.red;
+                          } else {
+                            // If no status is found in provider, don't show anything or show N/A
+                            return const SizedBox();
+                          }
+
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: statusText,
+                                color: statusColor,
+                                fontSize: font12,
+                                fontweight: wt500,
+                              ),
+                              sizedBoxHT10,
+                            ],
+                          );
+                        },
+                      ),
+
                       // Text_Widget(
                       //     text: customerData.appro,
                       //     color: grey9B9B,

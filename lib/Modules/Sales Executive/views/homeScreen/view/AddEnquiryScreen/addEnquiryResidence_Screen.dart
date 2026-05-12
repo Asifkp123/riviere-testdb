@@ -539,7 +539,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                           showMandatoryIcon: !value3.isOneTimeCustomer,
                           title: "Room Number",
                           inputFormatters: [
-                            LengthLimitingTextInputFormatter(4),
+                            LengthLimitingTextInputFormatter(7),
                           ],
                           onChanged: (value) async {
                             value3.validateRoomAndPhones();

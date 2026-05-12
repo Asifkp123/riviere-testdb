@@ -557,7 +557,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                       textCapitalization: TextCapitalization.characters,
                       showMandatoryIcon: false,
                       inputFormatters: [
-                        LengthLimitingTextInputFormatter(4),
+                        LengthLimitingTextInputFormatter(7),
                       ],
                       title: "Room Number",
                       onChanged: (value) async {

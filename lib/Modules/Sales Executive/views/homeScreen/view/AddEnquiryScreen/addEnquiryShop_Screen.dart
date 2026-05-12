@@ -688,11 +688,12 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       children: [
                         TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
+
                           textCapitalization: TextCapitalization.characters,
                           showMandatoryIcon: false,
                           title: "Room Number",
                           inputFormatters: [
-                            LengthLimitingTextInputFormatter(4),
+                            LengthLimitingTextInputFormatter(7),
                           ],
                           onChanged: (value) async {
                             value3.validateRoomAndPhones();
