@@ -3698,8 +3698,101 @@ print("asdddddddddddddddd");
         .toList();
   }
 
+  List<String> setAvailableSlots() {
+    final now = DateTime.now();
+    final currentMinutes = now.hour * 60 + now.minute;
+
+    // Slot start times in minutes from midnight
+    final Map<String, int> slotStartTimes = {
+      '9:00 AM - 11:00 AM': 9 * 60,    // 540
+      '11:00 AM - 1:00 PM': 11 * 60,   // 660
+      '2:00 PM - 4:00 PM': 14 * 60,    // 840
+      '4:00 PM - 6:00 PM': 16 * 60,    // 960
+    };
+
+    return timeOptions.where((slot) {
+      final startTime = slotStartTimes[slot] ?? 0;
+      return startTime > currentMinutes;
+    }).toList();
+  }
+
+  void selectNearestTimeSlot() {
+    final availableSlots = getAvailableSlots();
+
+    if (availableSlots.isEmpty) {
+      selectedDeliveryTime = '';
+      notifyListeners();
+      return;
+    }
+
+    final now = DateTime.now();
+
+    final slotTimes = <Map<String, dynamic>>[
+      {
+        'label': '9:00 AM - 11:00 AM',
+        'start': DateTime(now.year, now.month, now.day, 9, 0),
+        'end': DateTime(now.year, now.month, now.day, 11, 0),
+      },
+      {
+        'label': '11:00 AM - 1:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 11, 0),
+        'end': DateTime(now.year, now.month, now.day, 13, 0),
+      },
+      {
+        'label': '2:00 PM - 6:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 14, 0),
+        'end': DateTime(now.year, now.month, now.day, 18, 0),
+      },
+      {
+        'label': '6:00 PM - 10:00 PM',
+        'start': DateTime(now.year, now.month, now.day, 18, 0),
+        'end': DateTime(now.year, now.month, now.day, 22, 0),
+      },
+      {
+        'label': '10:00 PM - 12:00 AM',
+        'start': DateTime(now.year, now.month, now.day, 22, 0),
+        'end': DateTime(now.year, now.month, now.day, 24, 0),
+      },
+    ];
+
+    // Find the slot where now falls within (current active slot)
+    final currentSlot = slotTimes.firstWhere(
+          (slot) =>
+      now.isAfter(slot['start'] as DateTime) &&
+          now.isBefore(slot['end'] as DateTime),
+      orElse: () => {},
+    );
+
+    if (currentSlot.isNotEmpty && availableSlots.contains(currentSlot['label'])) {
+      // We're currently inside a slot — select it
+      selectedDeliveryTime = currentSlot['label'] as String;
+    } else {
+      // No active slot — pick the next upcoming one
+      final nextSlot = slotTimes.firstWhere(
+            (slot) =>
+        (slot['start'] as DateTime).isAfter(now) &&
+            availableSlots.contains(slot['label']),
+        orElse: () => {},
+      );
+
+      selectedDeliveryTime = nextSlot.isNotEmpty
+          ? nextSlot['label'] as String
+          : availableSlots.first; // fallback to first available
+    }
+
+    notifyListeners();
+  }
+
   String phoneOrderSelectDate = "";
   DateTime? phoneOrderSelectDatetime;
+
+  void setTodayDate() {
+    final today = DateTime.now();
+    phoneOrderSelectDatetime = today;
+    phoneOrderSelectDate = DateFormat('dd-MM-yyyy').format(today);
+    notifyListeners();
+  }
+
   TextEditingController phoneOrderRemarkCt = TextEditingController();
   bool isExpandedCustomerDetails = false;
   void toggle() {
