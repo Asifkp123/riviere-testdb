@@ -2883,7 +2883,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         phoneNumbers.first,
         customerId.toLowerCase(),
       );
-      String bottlePriceApprovalStatus = '';
+
       if (isSameAsMobile) {
         enquiryMap["WHATSAPP_NUMBER"] = phoneNumbers.first;
       } else {
@@ -3058,17 +3058,13 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole.toLowerCase();
         }
 
-
-
         if (currentPrice == regionWaterPrice) {
           enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
-          bottlePriceApprovalStatus = "APPROVED";
           print(
               "✅ Price changed back to region price - Status set to APPROVED");
         }
         else if (currentPrice < regionWaterPrice){
           enquiryMap["PRICE_CHANGE_STATUS"] = "PENDING";
-          bottlePriceApprovalStatus = "PENDING";
         }
         //// customer details
         // String newCode = docId.replaceFirst("EN", "");
@@ -3179,13 +3175,21 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       bool changed = checkWaterPriceChange();
       if (changed) {
+        print(enquiryId);
         print("Water price has been changed — update in data");
         double discountPrice =
             double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
         await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
           ...enquiryMap,
+          "ADDED_DATE" : now,
+          "ADDED_BY_ID" : loginUserId,
+          "ADDED_BY_NAME" : loginUserName,
+          "ADDED_BY_PHONE" : loginPhoneNumber,
+          "ADDED_ADMIN_TYPE" : loginJobRole.toLowerCase(),
+          "ADDED_BY_DATE" : FieldValue.serverTimestamp(),
+          "ADDED_BY_DATE_MILLIS" :DateTime.now().millisecondsSinceEpoch,
           "DISCOUNT_PRICE": discountPrice,
-          "APPROVAL_STATUS": bottlePriceApprovalStatus,
+          "APPROVAL_STATUS": 'PENDING',
           "UPDATED_CUSTOMER_PRICE": discountPrice,
           "PREVIOUS_CUSTOMER_PRICE":
               double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
@@ -3194,6 +3198,14 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ENQUIRY_ID": enquiryId,
         }, SetOptions(merge: true));
         print("Water price has been changed — update in data");
+      }
+      else if (!changed) {
+        final docRef = db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId);
+        final docSnapshot = await docRef.get();
+
+        if (docSnapshot.exists && docSnapshot.get("APPROVAL_STATUS") != 'REJECTED') {
+          await docRef.delete();
+        }
       }
 
       if (addedType == "Continue") {
