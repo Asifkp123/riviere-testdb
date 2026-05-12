@@ -1407,7 +1407,8 @@ class SalesManProvider extends ChangeNotifier {
     String routeNumber,
     String regionId,
     String section,
-  ) async {
+  )
+  async {
     print(routeNumber);
     print(regionId);
     print(section);
@@ -1420,9 +1421,9 @@ class SalesManProvider extends ChangeNotifier {
     print(today);
     print("aaaaaaaaaaaaaaaaaaa111111111");
     DateTime currentDate = DateTime.now();
-    DateTime todayDate =
-        DateTime(currentDate.year, currentDate.month, currentDate.day);
-
+    DateTime todayDate = DateTime(currentDate.year, currentDate.month, currentDate.day);
+    String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
     try {
       await _updateRouteVacationStatus(
           regionId, routeNumber, today, section, todayDate);
@@ -1448,8 +1449,8 @@ class SalesManProvider extends ChangeNotifier {
             .collection("STOCKS")
             .doc(routeId)
             .collection("STOCK_TRANSFER")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .get(),
@@ -1547,7 +1548,8 @@ class SalesManProvider extends ChangeNotifier {
   } // ✅ Updated version - removes problematic Firestore filter
 
   Future<void> _updateRouteVacationStatus(String regionId, String routeNumber,
-      String today, String section, DateTime currentDate) async {
+      String today, String section, DateTime currentDate)
+  async {
     try {
       // Get ALL customers in this route (no vacation filter to avoid index issues)
       final snapshot = await db
@@ -1679,13 +1681,23 @@ class SalesManProvider extends ChangeNotifier {
       String routeId,
       String routeNumber,
       String regionId,
-      String section) async {
+      String section)
+  async {
     isBuildingLoad = true;
     filterSalesBuildingsData = null;
     salesBuildingsData = null;
     notifyListeners();
 
+
     String today = DateFormat('EEEE').format(startDate);
+
+    // ✅ String format
+    String startDateStr = startDate is DateTime
+        ? "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00"
+        : startDate.toString();
+    String endDateStr = endDate is DateTime
+        ? "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59"
+        : endDate.toString();
 
     try {
       // Execute all three queries in parallel for maximum speed
@@ -1704,8 +1716,8 @@ class SalesManProvider extends ChangeNotifier {
             .collection("STOCKS")
             .doc(routeId)
             .collection("STOCK_TRANSFER")
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDateStr)
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("ADDED_TYPE", isEqualTo: "DSR")
@@ -1718,8 +1730,8 @@ class SalesManProvider extends ChangeNotifier {
             .collection("DRIVER_SALES")
             .where("REGION_ID", isEqualTo: regionId)
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDateStr)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr)
             .get(),
       ]);
 
@@ -1739,13 +1751,15 @@ class SalesManProvider extends ChangeNotifier {
       }
 
       // Build optimized customer-bill mapping with dates
-      Map<String, Timestamp> customerBillDates = {};
+      Map<String, String> customerBillDates = {};
       for (var doc in billQuerySnapshot.docs) {
         String customerId = (doc.data()["CUSTOMER_ID"] ?? "").toString();
         if (customerId.isNotEmpty && customerMap.containsKey(customerId)) {
           // Only store if we haven't seen this customer yet (since bills are already sorted)
+          // customerBillDates.putIfAbsent(
+          //     customerId, () => doc.data()["ADDED_BY_DATE"] as Timestamp);
           customerBillDates.putIfAbsent(
-              customerId, () => doc.data()["ADDED_BY_DATE"] as Timestamp);
+              customerId, () => doc.data()["ADDED_BY_DATE"].toString());
         }
       }
 
@@ -1855,6 +1869,8 @@ class SalesManProvider extends ChangeNotifier {
     filterSalesBuildingsData = null;
     salesBuildingsData = null;
     notifyListeners();
+    String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
     try {
       // Execute both queries in parallel instead of sequentially
@@ -1866,8 +1882,8 @@ class SalesManProvider extends ChangeNotifier {
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("SECTION", isEqualTo: section)
             .where("STATUS", isEqualTo: "CANCELLED")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .orderBy("ADDED_BY_DATE", descending: true)
             .get(),
 
@@ -1880,8 +1896,8 @@ class SalesManProvider extends ChangeNotifier {
             .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("SECTION", isEqualTo: section)
             .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .get(),
       ]);
 
