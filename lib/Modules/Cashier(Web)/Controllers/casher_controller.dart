@@ -11070,7 +11070,7 @@ selectedReportStaff = 'All';
     String endDateStr =
         "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
-    print("Start Date: $startDateStr");
+    print("Start Date:eeee $startDateStr");
     print("End Date: $endDateStr");
     try {
       final billsSnapshot = await db
@@ -13352,14 +13352,21 @@ selectedReportStaff = 'All';
     totalSalesByCreditAmount = 0;
     totalCreditCount = 0;
 
+
+
+    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+    // ✅ Convert to String
+    String startOfDayStr = formatter.format(startDate);
+    String endOfDayStr = formatter.format(endDate);
     try {
       var query = db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDayStr);
 
       if (routeNumber != null && routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -15893,6 +15900,13 @@ selectedReportStaff = 'All';
   )
   async {
     try {
+      final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+
+      // ✅ Convert to String
+      String startOfDayStr = formatter.format(startOfDay);
+      String endOfDayStr = formatter.format(endOfDay);
+
+
       final prefs = await SharedPreferences.getInstance();
       final cashierId = prefs.getString('userId') ?? "Unknown";
       couponLeafWiseReportMap.clear();
@@ -15912,8 +15926,8 @@ selectedReportStaff = 'All';
           // .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("ADDED_BY_ID", isEqualTo: staffID)
           .where("COUPON_COUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThan: endOfDay)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+          .where("ADDED_BY_DATE", isLessThan: endOfDayStr)
           .get();
 
       for (var doc in snap.docs) {
@@ -15931,8 +15945,10 @@ selectedReportStaff = 'All';
         final String customerPhone =
             (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
         final String customerName = data["CUSTOMER_NAME"] ?? "Unknown";
-        final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
-
+        // final saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
+        final saleDate = data["ADDED_BY_DATE"] != null
+            ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
+            : DateTime.now();
         // ✅ Add to unique customers set
         if (customerPhone.isNotEmpty) {
           uniqueCustomerPhones.add(customerPhone);

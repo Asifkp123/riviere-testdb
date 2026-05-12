@@ -969,6 +969,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           cashierPro.selectCashierDate(day);
                                           // cashierPro.makeExpandableFalse();
                                           // Fetch coupon book sales using the selected salesman's ID
+                                          print("clicked here");
                                           cashierPro.fetchCouponBookSales(
                                             item.staffId,
                                             firstDate,
@@ -2056,8 +2057,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       .searchStaffId;
                                           print(targetId);
                                           print("targetId111111111111");
+                                          print("clicked here");
 
                                           await Future.wait([
+
                                             cashierProInner
                                                 .fetchCouponBookSales(
                                               targetId,
@@ -2473,6 +2476,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             .toString();
                                                       })()
                                                     : cashierPro.searchStaffId;
+                                            print("clicked here");
+
                                             await Future.wait([
                                               cashierPro.fetchCouponBookSales(
                                                 cashierPro.searchStaffId,
@@ -2726,6 +2731,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             .toString();
                                                       })()
                                                     : cashierPro.searchStaffId;
+                                            print("clicked here");
+
                                             await Future.wait([
                                               ///string changed
                                               cashierPro.fetchCouponBookSales(
