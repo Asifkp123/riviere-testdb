@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:multi_select_flutter/chip_display/multi_select_chip_display.dart';
+import 'package:multi_select_flutter/dialog/mult_select_dialog.dart';
 import 'package:multi_select_flutter/dialog/multi_select_dialog_field.dart';
 import 'package:multi_select_flutter/util/multi_select_item.dart';
 import 'package:provider/provider.dart';
@@ -423,60 +424,139 @@ class AddStaffPage extends StatelessWidget {
                                                               .selectedJobRole
                                                               .toLowerCase() ==
                                                           "sales executive"
-                                                      ? MultiSelectDialogField(
-                                                          items: filteredRoutes
-                                                              .map((routeNo) =>
-                                                                  MultiSelectItem<
-                                                                          String>(
-                                                                      routeNo,
-                                                                      routeNo))
-                                                              .toList(),
-                                                          initialValue: provider
-                                                              .selectedRoutes,
-                                                          title: const Text(
-                                                              "Select Routes"),
-                                                          buttonText: Text(
-                                                            provider.selectedRoutes
-                                                                    .isNotEmpty
-                                                                ? provider
-                                                                    .selectedRoutes
-                                                                    .join(", ")
-                                                                : "Select Routes",
-                                                            style:
-                                                                const TextStyle(
-                                                                    color: Colors
-                                                                        .black),
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                          ),
-                                                          onConfirm: (values) {
-                                                            provider.updateRoutes(
-                                                                values.cast<
-                                                                    String>());
+                                                      ? InkWell(
+                                                          onTap: () async {
+                                                            await showDialog(
+                                                              context: context,
+                                                              builder: (ctx) {
+                                                                List<String>
+                                                                    tempSelectedRoutes =
+                                                                    List.from(
+                                                                        provider
+                                                                            .selectedRoutes);
+                                                                return StatefulBuilder(
+                                                                  builder: (context,
+                                                                      setDialogState) {
+                                                                    return KeyedSubtree(
+                                                                      key: ValueKey(
+                                                                          tempSelectedRoutes
+                                                                              .toString()),
+                                                                      child:
+                                                                          MultiSelectDialog(
+                                                                      items: filteredRoutes
+                                                                          .map((routeNo) =>
+                                                                              MultiSelectItem<
+                                                                                      String>(
+                                                                                  routeNo,
+                                                                                  routeNo))
+                                                                          .toList(),
+                                                                      initialValue:
+                                                                          tempSelectedRoutes,
+                                                                      title: Row(
+                                                                        mainAxisAlignment:
+                                                                            MainAxisAlignment
+                                                                                .spaceBetween,
+                                                                        children: [
+                                                                          const Text(
+                                                                              "Select Routes"),
+                                                                          Row(
+                                                                            children: [
+                                                                              TextButton(
+                                                                                onPressed:
+                                                                                    () {
+                                                                                  setDialogState(
+                                                                                      () {
+                                                                                    tempSelectedRoutes =
+                                                                                        List.from(filteredRoutes);
+                                                                                  });
+                                                                                },
+                                                                                child:
+                                                                                Text("Select All",
+                                                                                  style: GoogleFonts.poppins(
+                                                                                    fontSize: 14,
+                                                                                    fontWeight: FontWeight.w500,
+                                                                                    color: greenA500,
+                                                                                  ),
+                                                                                    ),
+                                                                              ),
+                                                                              TextButton(
+                                                                                onPressed:
+                                                                                    () {
+                                                                                  setDialogState(
+                                                                                      () {
+                                                                                    tempSelectedRoutes =
+                                                                                        [];
+                                                                                  });
+                                                                                },
+                                                                                child:
+                                                                                Text("Clear All",
+                                                                                style: GoogleFonts.poppins(
+                                                                                  fontSize: 14,
+                                                                                  fontWeight: FontWeight.w500,
+                                                                                  color: red40000,
+                                                                                ),),
+
+                                                                              ),
+                                                                            ],
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                      onConfirm:
+                                                                          (values) {
+                                                                        provider
+                                                                            .updateRoutes(
+                                                                                values.cast<String>());
+                                                                      },
+                                                                      ),
+                                                                    );
+                                                                  },
+                                                                );
+                                                              },
+                                                            );
                                                           },
-                                                          chipDisplay:
-                                                              MultiSelectChipDisplay
-                                                                  .none(),
-                                                          decoration:
-                                                              const BoxDecoration(),
-                                                          buttonIcon: const Icon(
-                                                              Icons
-                                                                  .keyboard_arrow_down_outlined,
-                                                              color:
-                                                                  Colors.black),
-                                                          dialogWidth:
-                                                              MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .width *
-                                                                  0.7,
-                                                          dialogHeight:
-                                                              MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .height *
-                                                                  0.4,
+                                                          child: Container(
+                                                            alignment: Alignment
+                                                                .centerLeft,
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .symmetric(
+                                                                    horizontal:
+                                                                        10),
+                                                            child: Row(
+                                                              mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .spaceBetween,
+                                                              children: [
+                                                                Expanded(
+                                                                  child: Text(
+                                                                    provider.selectedRoutes
+                                                                            .isNotEmpty
+                                                                        ? provider
+                                                                            .selectedRoutes
+                                                                            .join(
+                                                                                ", ")
+                                                                        : "Select Routes",
+                                                                    style:
+                                                                        const TextStyle(
+                                                                      color: Colors
+                                                                          .black,
+                                                                      fontSize:
+                                                                          14,
+                                                                    ),
+                                                                    overflow:
+                                                                        TextOverflow
+                                                                            .ellipsis,
+                                                                  ),
+                                                                ),
+                                                                const Icon(
+                                                                  Icons
+                                                                      .keyboard_arrow_down_outlined,
+                                                                  color: Colors
+                                                                      .black,
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
                                                         )
                                                       : DropdownButtonFormField<
                                                           String>(

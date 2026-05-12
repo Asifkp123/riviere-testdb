@@ -20,7 +20,9 @@ class CancelledModel {
     return CancelledModel(
       cancelReason: data['REASON'] ?? 'Unknown',
       cancelType: data['CANCELLATION_TYPE'] ?? 'Unknown',
-      cancelDate: (data['ADDED_BY_DATE'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      cancelDate: data['ADDED_BY_DATE'] is String
+          ? DateTime.parse(data['ADDED_BY_DATE'])
+          : data['ADDED_BY_DATE']?.toDate() ?? DateTime.now(),
       status: data['STATUS'] ?? 'Pending',
     );
   }
@@ -169,7 +171,9 @@ class SummaryDetailsModel {
       fiveGallonBottle: fiveGallonBottle,
       products: products,
       addedDate: (map['ADDED_BY_DATE'] != null)
-          ? map['ADDED_BY_DATE'].toDate()
+          ? map['ADDED_BY_DATE'] is String
+          ? DateTime.parse(map['ADDED_BY_DATE'])
+          : map['ADDED_BY_DATE'].toDate()
           : DateTime.now(),
       paymentsTypes: List<String>.from(map['PAYMENT_TYPE'] ?? []),
       filledfivegallonbottle: safeInt(map['FILLED_FIVE_GALLON_BOTTLE']),
