@@ -434,7 +434,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerRoute,
       String salesmanName,
       String key,
-      CustomerDetailsModel customerModel) async {
+      CustomerDetailsModel customerModel)
+  async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 

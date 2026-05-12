@@ -7133,7 +7133,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_DATE_MILLI": DateTime.now().microsecondsSinceEpoch,
           "COMPLETED_BY_ID": userData["userId"] ?? "",
           "COMPLETED_BY_NAME": userData["userName"] ?? "",
-          "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
+        "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
           "PAYMENT_TYPE": selectedPaymentTypes.isEmpty
@@ -8213,7 +8213,33 @@ class SalesManProvider extends ChangeNotifier {
     safeAdd("FLOOR", customerData.floor);
     safeAdd("CREDIT_CUSTOMER", customerData.isCreditCustomer);
     safeAdd("APPROVED_CREDIT_CUSTOMER", customerData.approvedCreditCustomer);
-    safeAdd("ADDED_BY_DATE", FieldValue.serverTimestamp());
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
+    safeAdd("ADDED_BY_DATE", addedDate);
     safeAdd("ADDED_BY_DATE_MILLIS", DateTime.now().millisecondsSinceEpoch);
     safeAdd("GRAND_TOTAL", grandTotalAmount);
     safeAdd("TOTAL_BILL_AMOUNT", salesDetailsGrandTotal);
@@ -8557,7 +8583,32 @@ class SalesManProvider extends ChangeNotifier {
           customerData.fiveGallonBottle.depositPrice,
       "TOTAL_COUNT": cancelledDepositFiveGallon + cancelledFacilityFiveGallon,
     };
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
 
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     double finalReturnAmount =
         (salesMap['RETURN_AMOUNT'] ?? cancelAgreementDepositReturnAmount)
             .toDouble();
@@ -8592,7 +8643,7 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+      "ADDED_BY_DATE": addedDate,
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "TOTAL_PRICE": cancelAgreementTotalAmount,
@@ -8691,7 +8742,32 @@ class SalesManProvider extends ChangeNotifier {
         "M_FOC_BOTTLES": soldMfocBottles,
         "CANCELLED_REMARKS": cancelRemarkController.text,
       });
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
 
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       cancelAgreementMap.addAll({
         "PRODUCTS": activeProductsMap,
         "PRODUCT_IDS": activeProductsMap['PRODUCT_ID'],
@@ -8719,7 +8795,7 @@ class SalesManProvider extends ChangeNotifier {
         "ADDED_BY_ID": userData["userId"] ?? "",
         "ADDED_BY_NAME": userData["userName"] ?? "",
         "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+        "ADDED_BY_DATE":addedDate,
         "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
         "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
         "TOTAL_PRICE": cancelAgreementTotalAmount,
@@ -9551,7 +9627,32 @@ class SalesManProvider extends ChangeNotifier {
       "REGION_ID": regionId,
       if (extraFields != null) ...extraFields,
     });
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
 
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     agreementMap.addAll({
       "BILL_ID": "${customerData.route}_$key",
       "PRODUCTS": productsMap,
@@ -9589,7 +9690,7 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+      "ADDED_BY_DATE": addedDate,
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       'SEARCHABLE_FIELD': [
@@ -9658,7 +9759,32 @@ class SalesManProvider extends ChangeNotifier {
 
     salesMap["AGREEMENTS"] = ["CANCELLED", "LOST"];
     salesMap["AGREEMENTS_ID"] = ["Cl$key", "Lt$key"];
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
 
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     lostAgreementMap.addAll({
       "BILL_ID": "${customerData.route}_$key",
       "PRODUCTS": lostProductsMap,
@@ -9692,7 +9818,7 @@ class SalesManProvider extends ChangeNotifier {
       "ADDED_BY_ID": userData["userId"] ?? "",
       "ADDED_BY_NAME": userData["userName"] ?? "",
       "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+      "ADDED_BY_DATE": addedDate,
       "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       'SEARCHABLE_FIELD': [
@@ -14397,10 +14523,12 @@ class SalesManProvider extends ChangeNotifier {
   String dailyClosingStatus = "";
   fetchDailyClosingStatus(String regionId, String routeNumber) async {
     dailyClosingStatus = "";
-    DateTime now = DateTime.now();
-    DateTime firstDate = DateTime(now.year, now.month, now.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final now = DateTime.now();
+    final firstDate =
+        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+    final endDate =
+        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+
     final query = await db
         .collection("DAILY_CLOSING")
         .where("APPROVED_BY_REGION_ID", isEqualTo: regionId)
@@ -14425,6 +14553,8 @@ class SalesManProvider extends ChangeNotifier {
     final DateTime now = DateTime.now();
     final DateTime startOfToday = DateTime(now.year, now.month, now.day);
     final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    String startDate = "${startOfToday.year}-${startOfToday.month.toString().padLeft(2,'0')}-${startOfToday.day.toString().padLeft(2,'0')} 00:00:00";
+    String endDate = "${startOfTomorrow.year}-${startOfTomorrow.month.toString().padLeft(2,'0')}-${startOfTomorrow.day.toString().padLeft(2,'0')} 00:00:00";
 
     try {
       final futures = await Future.wait([
@@ -14434,10 +14564,8 @@ class SalesManProvider extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_ID', isEqualTo: staffId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThan: endDate)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -14447,10 +14575,8 @@ class SalesManProvider extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_ID', isEqualTo: staffId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThan: endDate)
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
 
@@ -14460,10 +14586,8 @@ class SalesManProvider extends ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('ROUTE_NUMBER', isEqualTo: routeNumber)
             .where('ADDED_BY_ID', isEqualTo: staffId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_BY_DATE', isLessThan: endDate)
             .aggregate(sum('M_FOC_BOTTLES'))
             .get(),
       ]);
@@ -18278,6 +18402,32 @@ class SalesManProvider extends ChangeNotifier {
           finalCallType = "LostAgreement";
         }
       }
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       Map<String, dynamic> cancelAgreementMap = {
         "FOC_CANCELLED": cancelledFocBottles,
         "CALL_TYPE": finalCallType,
@@ -18313,7 +18463,7 @@ class SalesManProvider extends ChangeNotifier {
         "ADDED_BY_ID": userData["userId"] ?? "",
         "ADDED_BY_NAME": userData["userName"] ?? "",
         "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+        "ADDED_BY_DATE": addedDate,
         "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
         "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
         "SEARCHABLE_FIELD": [
@@ -18514,7 +18664,32 @@ class SalesManProvider extends ChangeNotifier {
             };
           }
         });
+        Timestamp getUAETimestamp() {
+          final now = DateTime.now().toUtc();
+          final uaeTime = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            now.hour + 4,
+            now.minute,
+            now.second,
+            0,
+            0,
+          );
+          return Timestamp.fromMillisecondsSinceEpoch(
+            uaeTime.millisecondsSinceEpoch,
+          );
+        }
+        Timestamp ts = getUAETimestamp();
+        DateTime uaeDate = ts.toDate();
 
+        String addedDate =
+            "${uaeDate.year}-"
+            "${uaeDate.month.toString().padLeft(2,'0')}-"
+            "${uaeDate.day.toString().padLeft(2,'0')} "
+            "${uaeDate.hour.toString().padLeft(2,'0')}:"
+            "${uaeDate.minute.toString().padLeft(2,'0')}:"
+            "${uaeDate.second.toString().padLeft(2,'0')}";
         Map<String, dynamic> lostAgreementMap = {
           "FOC_CANCELLED": cancelledFocBottles,
           "CALL_TYPE": finalCallType,
@@ -18551,7 +18726,7 @@ class SalesManProvider extends ChangeNotifier {
           "ADDED_BY_ID": userData["userId"] ?? "",
           "ADDED_BY_NAME": userData["userName"] ?? "",
           "ADDED_BY_PHONE": userData["phoneNumber"] ?? "",
-          "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+          "ADDED_BY_DATE": addedDate,
           "ADDED_ADMIN_TYPE": (userData["job_role"] ?? "").toUpperCase(),
           "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
           "SEARCHABLE_FIELD": [

@@ -129,17 +129,18 @@ for(var element in filterSalesByCardList){
       creditAmount = 0;
       totalCouponBookSaleAmount = 0;
       totalCouponBookSaleCount = 0;
-
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       /// 🔎 BASE QUERY
       final billsBaseQuery = db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
 
       final serviceAgreementsBaseQuery = db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
 
       /// 🚀 PARALLEL AGGREGATIONS
       final results = await Future.wait([
@@ -369,13 +370,14 @@ for(var element in filterSalesByCardList){
 
     filterSalesReportListForSalesman.clear();
     salesReportListForSalesman.clear();
-
+    String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
     db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("STATUS", isEqualTo: 'COMPLETED')
         .orderBy("ADDED_BY_DATE", descending: true)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
         .get()
         .then((value) {
       loadSalesReport(false);
