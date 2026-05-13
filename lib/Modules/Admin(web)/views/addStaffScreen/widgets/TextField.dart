@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 Widget buildTextFieldAddStaff(
-    String label, String hint, TextEditingController controller, {bool readOnly = false}) {
+    String label, String hint, TextEditingController controller,  {bool readOnly = false, bool isRequired = true,}) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Padding(
+ Padding(
         padding: const EdgeInsets.only(left: 8.0),
         child: RichText(
           text: TextSpan(
@@ -17,7 +17,7 @@ Widget buildTextFieldAddStaff(
                   color: Colors.grey[600],
                 ),
               ),
-              TextSpan(
+              if (isRequired)      TextSpan(
                 text: '*',
                 style: TextStyle(
                   fontSize: 12,
