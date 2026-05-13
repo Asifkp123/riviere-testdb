@@ -4776,14 +4776,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             builder: (context33, salesManPro, child) {
                           return salesManPro
                                   .getSelectedExtraAgreementItems()
-                                  .where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))
+                                  .where((item) => !item.productName.toLowerCase().contains('coupon'))
                                   .isNotEmpty
                               ? Padding(
                                   padding: const EdgeInsets.only(top: 5),
                                   child: ListView.builder(
                                       itemCount: salesManPro
                                           .getSelectedExtraAgreementItems()
-                                          .where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))
+                                          .where((item) => !item.productName.toLowerCase().contains('coupon'))
                                           .length,
                                       physics:
                                           const NeverScrollableScrollPhysics(),
@@ -4791,7 +4791,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       itemBuilder:
                                           (BuildContext context5, int index) {
                                         var item = salesManPro
-                                                .getSelectedExtraAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')).toList()[
+                                                .getSelectedExtraAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon')).toList()[
                                             index];
                                         return Row(
                                           mainAxisAlignment:
@@ -4824,7 +4824,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   salesmanPro.fiveGallonReturnFoc != 0 ||
                                   salesmanPro
                                       .getSelectedReturnAgreementItems()
-                                      .any((e) => e.salesCount != 0 && (!e.productName.toLowerCase().contains('coupon') || e.productName.toLowerCase().contains('cooler') || e.productName.toLowerCase().contains('dispenser')))
+                                      .any((e) => e.salesCount != 0 && !e.productName.toLowerCase().contains('coupon'))
                               ? Padding(
                                   padding: const EdgeInsets.only(
                                       bottom: 8.0, top: 8),
@@ -4931,7 +4931,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             builder: (context33, salesExPro, child) {
                           return salesExPro
                                   .getSelectedReturnAgreementItems()
-                                  .where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))
+                                  .where((item) => !item.productName.toLowerCase().contains('coupon'))
                                   .isNotEmpty
                               ? Padding(
                                   padding: const EdgeInsets.only(
@@ -4940,7 +4940,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   child: ListView.builder(
                                       itemCount: salesExPro
                                           .getSelectedReturnAgreementItems()
-                                          .where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))
+                                          .where((item) => !item.productName.toLowerCase().contains('coupon'))
                                           .length,
                                       physics:
                                           const NeverScrollableScrollPhysics(),
@@ -4948,7 +4948,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       itemBuilder:
                                           (BuildContext context5, int index) {
                                         var item = salesExPro
-                                                .getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')).toList()[
+                                                .getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon')).toList()[
                                             index];
                                         return Padding(
                                           padding:
@@ -5094,14 +5094,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                             builder: (context33, salesExPro, child) {
                           return salesExPro
                                   .getSelectedLostAgreementItems()
-                                  .where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))
+                                  .where((item) => !item.productName.toLowerCase().contains('coupon'))
                                   .isNotEmpty
                               ? Padding(
                                   padding: const EdgeInsets.only(top: 5),
                                   child: ListView.builder(
                                       itemCount: salesExPro
                                           .getSelectedLostAgreementItems()
-                                          .where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))
+                                          .where((item) => !item.productName.toLowerCase().contains('coupon'))
                                           .length,
                                       physics:
                                           const NeverScrollableScrollPhysics(),
@@ -5109,7 +5109,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                       itemBuilder:
                                           (BuildContext context5, int index) {
                                         var item = salesExPro
-                                                .getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')).toList()[
+                                                .getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon')).toList()[
                                             index];
                                         return Padding(
                                           padding:

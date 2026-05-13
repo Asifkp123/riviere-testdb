@@ -5078,6 +5078,28 @@ class SalesExecutiveProvider with ChangeNotifier {
         'RETURN_PRODUCT_ID': accessories.returnProductId,
       };
     }
+
+    // Add products associated with coupons to the main products map
+    for (var coupon in salesmanPro.getSelectedCouponItems()) {
+      if (coupon.couponProducts.isNotEmpty) {
+        coupon.couponProducts.forEach((productId, productData) {
+          final pd = productData as Map<String, dynamic>;
+          final String productName = pd['NAME'] ?? "Coupon Product";
+          
+          productsMap[productName] = {
+            'PRODUCT_ID': pd['PRODUCT_ID'] ?? '',
+            'NAME': productName,
+            'PRICE': (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+            'QUANTITY': (pd['QUANTITY'] as num?)?.toInt() ?? 1,
+            'PLAN': "Sale",
+            'CATEGORY': pd['CATEGORY'] ?? '',
+            'RETURN_PRODUCT_ID': pd['RETURN_PRODUCT_ID'] ?? '',
+            'PRODUCT_STATUS': "COUPON_PRODUCT",
+            'COUPON_ID': coupon.couponId,
+          };
+        });
+      }
+    }
     //coupon map
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponId] = {
@@ -5420,6 +5442,36 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     SalesManProvider salesManProvider =
         Provider.of<SalesManProvider>(context, listen: false);
+
+    // Add coupon-associated products to the main products map for new bills
+    for (var coupon in salesManProvider.getSelectedCouponItems()) {
+      if (coupon.couponProducts.isNotEmpty) {
+        coupon.couponProducts.forEach((productId, productData) {
+          final pd = productData as Map<String, dynamic>;
+          final String productName = pd['NAME'] ?? "Coupon Product";
+          final int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
+          final double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+
+          productsMap[productName] = {
+            'AGREEMENT_TYPE': "NEW",
+            'PRODUCT_ID': pd['PRODUCT_ID'] ?? '',
+            'NAME': productName,
+            'IMAGE_URL': '',
+            'PRICE': itemPrice,
+            'QUANTITY': itemQty,
+            'PLAN': "Sale",
+            'CATEGORY': pd['CATEGORY'] ?? '',
+            'RETURN_PRODUCT_ID': pd['RETURN_PRODUCT_ID'] ?? '',
+            'PRODUCT_STATUS': "COUPON_PRODUCT",
+            'COUPON_ID': coupon.couponId,
+            'PRODUCT_VAT_AMOUNT_TOTAL':
+                customerData.customerTaxCategory == "INCLUDING"
+                    ? itemPrice * itemQty
+                    : itemPrice * itemQty * 1.05,
+          };
+        });
+      }
+    }
     // Add manual coupons
     for (var coupon in salesManProvider.getSelectedCouponItems()) {
       final int qty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
@@ -10353,6 +10405,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             (product['productVatTotal'] ?? 0) is double
                 ? product['productVatTotal'] ?? 0.0
                 : (product['productVatTotal'] ?? 0).toDouble();
+        final double fiveGallonVatTotal = (product['totalVatAmount'] ?? 0) is double
+            ? product['totalVatAmount'] ?? 0.0
+            : (product['totalVatAmount'] ?? 0).toDouble();
 
         // Skip facility accessories
         if (category == "Accessories" && plan == "Facility") continue;
@@ -10366,7 +10421,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         double lineAmount = (category.toLowerCase() == "facility" ||
                 plan.toLowerCase() == "facility")
             ? 0
-            : (name == "Water" ? qty * price : productVatTotal);
+            : (name == "Water" ? fiveGallonVatTotal : productVatTotal);
 
         if (!productMap.containsKey(name)) {
           productMap[name] = {
