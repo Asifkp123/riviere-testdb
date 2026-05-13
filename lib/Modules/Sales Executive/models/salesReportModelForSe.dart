@@ -128,6 +128,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         totalCount: 0,
         depositPrice: 0,
         facilityPrice: 0,
+        totalVatAmount: 0,
       );
       if (map['FIVE_GALLON_BOTTLE'] != null) {
         try {
@@ -154,6 +155,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
             'productId': '',
             'returnProductId': '',
             'imageUrl': '',
+            'totalVatAmount': map['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 6.5,
             // 'productVatTotal': value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? "",
 
           });
