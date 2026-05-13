@@ -10353,6 +10353,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             (product['productVatTotal'] ?? 0) is double
                 ? product['productVatTotal'] ?? 0.0
                 : (product['productVatTotal'] ?? 0).toDouble();
+        final double fiveGallonVatTotal = (product['totalVatAmount'] ?? 0) is double
+            ? product['totalVatAmount'] ?? 0.0
+            : (product['totalVatAmount'] ?? 0).toDouble();
 
         // Skip facility accessories
         if (category == "Accessories" && plan == "Facility") continue;
@@ -10366,7 +10369,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         double lineAmount = (category.toLowerCase() == "facility" ||
                 plan.toLowerCase() == "facility")
             ? 0
-            : (name == "Water" ? qty * price : productVatTotal);
+            : (name == "Water" ? fiveGallonVatTotal : productVatTotal);
 
         if (!productMap.containsKey(name)) {
           productMap[name] = {
