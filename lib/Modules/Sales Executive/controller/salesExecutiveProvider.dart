@@ -825,11 +825,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  selectAccessories(String product, List<ProductModel> productList) {
+  selectAccessories(String product, List<ProductModel> productList, {bool isStandby = false}) {
     int index =
         productList.indexWhere((element) => element.productName == product);
     productList[index].isSelected = true;
-    productList[index].salesCount = 0;
+    productList[index].salesCount = isStandby ? 1 : 0;
     productList[index].plans = "Sale";
     notifyListeners();
   }
@@ -10889,7 +10889,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       stockTransferSubscription?.cancel();
       stockTransferSubscription2?.cancel();
 
-      // Temporary lists for each listener
       List<StockTransferModel> executiveTransfers = [];
       List<StockTransferModel> routeTransfers = [];
 
@@ -10900,7 +10899,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
       String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
-      // Function to combine both lists
       void combineLists() {
         stockTransferList.clear();
         stockTransferList.addAll(executiveTransfers);
@@ -10925,15 +10923,25 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (querySnapshot.docs.isNotEmpty) {
           for (var element in querySnapshot.docs) {
             Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+
             DateTime addedDate = DateTime.now();
-            if (map['ADDED_DATE'] != null && map['ADDED_DATE'] is String) {
-              addedDate = DateTime.tryParse(map['ADDED_DATE']) ?? DateTime.now();
+            if (map['ADDED_DATE'] != null) {
+              if (map['ADDED_DATE'] is String) {
+                addedDate = DateTime.tryParse(map['ADDED_DATE']) ?? DateTime.now();
+              } else if (map['ADDED_DATE'] is Timestamp) {
+                addedDate = (map['ADDED_DATE'] as Timestamp).toDate();
+              }
             }
+
             DateTime approvedDate = DateTime.now();
             if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-              Timestamp timestamp = map['APPROVED_DATE'];
-              approvedDate = timestamp.toDate();
+              if (map['APPROVED_DATE'] is String) {
+                approvedDate = DateTime.tryParse(map['APPROVED_DATE']) ?? DateTime.now();
+              } else if (map['APPROVED_DATE'] is Timestamp) {
+                approvedDate = (map['APPROVED_DATE'] as Timestamp).toDate();
+              }
             }
+
             List<OtherProductModel> loadedProducts = [];
             if (map.containsKey('OTHER_PRODUCTS')) {
               List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
@@ -10948,6 +10956,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 ));
               }
             }
+
             List<dynamic> routeNumbers = [];
             if (map["ROUTE_NUMBER"] != null) {
               if (map["ROUTE_NUMBER"] is List) {
@@ -10956,6 +10965,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 routeNumbers = [map["ROUTE_NUMBER"].toString()];
               }
             }
+
             List<dynamic> routeId = [];
             if (map["ROUTE_ID"] != null) {
               if (map["ROUTE_ID"] is List) {
@@ -10964,6 +10974,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 routeId = [map["ROUTE_ID"].toString()];
               }
             }
+
             executiveTransfers.add(StockTransferModel(
               element.id,
               map["ADDED_BY"] ?? "",
@@ -11002,88 +11013,97 @@ class SalesExecutiveProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
-          // .where('TRANSFER_TO', isEqualTo: "Route")
           .where('ADDED_BY', isEqualTo: userId)
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
-            routeTransfers.clear();
+        routeTransfers.clear();
 
-            if (querySnapshot.docs.isNotEmpty) {
-              for (var element in querySnapshot.docs) {
-                Map<dynamic, dynamic> map =
-                    element.data() as Map<dynamic, dynamic>;
-                DateTime addedDate = DateTime.now();
-                if (map['ADDED_DATE'] != null) {
-                  Timestamp timestamp = map['ADDED_DATE'];
-                  addedDate = timestamp.toDate();
-                }
-                DateTime approvedDate = DateTime.now();
-                if (map['APPROVED_DATE'] != "" &&
-                    map['APPROVED_DATE'] != null) {
-                  Timestamp timestamp = map['APPROVED_DATE'];
-                  approvedDate = timestamp.toDate();
-                }
-                List<OtherProductModel> loadedProducts = [];
-                if (map.containsKey('OTHER_PRODUCTS')) {
-                  List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-                  for (var product in otherProducts) {
-                    loadedProducts.add(OtherProductModel(
-                      product['productId'] ?? "",
-                      product['productName'] ?? "",
-                      product['productCategory'] ?? "",
-                      product['quantity'] ?? 0,
-                      product['transferId'] ?? "",
-                      product['transferType'] ?? "",
-                    ));
-                  }
-                }
-                List<dynamic> routeNumbers = [];
-                if (map["ROUTE_NUMBER"] != null) {
-                  if (map["ROUTE_NUMBER"] is List) {
-                    routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
-                  } else {
-                    routeNumbers = [map["ROUTE_NUMBER"].toString()];
-                  }
-                }
-                List<dynamic> routeId = [];
-                if (map["ROUTE_ID"] != null) {
-                  if (map["ROUTE_ID"] is List) {
-                    routeId = List<String>.from(map["ROUTE_ID"]);
-                  } else {
-                    routeId = [map["ROUTE_ID"].toString()];
-                  }
-                }
-                routeTransfers.add(StockTransferModel(
-                  element.id,
-                  map["ADDED_BY"] ?? "",
-                  map["ADDED_BY_NAME"] ?? "",
-                  map["TRANSFER_ID"] ?? "",
-                  map["UNIT_NAME"] ?? "",
-                  map["ADDED_BY_TYPE"] ?? "",
-                  map["REGION_NAME"] ?? "",
-                  map["REGION_ID"] ?? "",
-                  map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-                  routeNumbers,
-                  routeId,
-                  map["TRANSFER_STATUS"] ?? "",
-                  map["TRANSFER_TYPE"] ?? "",
-                  map["TRANSFER_TO"] ?? "",
-                  map["SALES_EXECUTIVE_NAME"] ?? "",
-                  map["TRANSFER_TO_EXECUTIVE_ID"] ?? "",
-                  map["TRANSFER_TO_ROUTE_ID"] ?? "",
-                  map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-                  map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-                  map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-                  addedDate,
-                  approvedDate,
-                  loadedProducts,
+        if (querySnapshot.docs.isNotEmpty) {
+          for (var element in querySnapshot.docs) {
+            Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+
+            DateTime addedDate = DateTime.now();
+            if (map['ADDED_DATE'] != null) {
+              if (map['ADDED_DATE'] is String) {
+                addedDate = DateTime.tryParse(map['ADDED_DATE']) ?? DateTime.now();
+              } else if (map['ADDED_DATE'] is Timestamp) {
+                addedDate = (map['ADDED_DATE'] as Timestamp).toDate();
+              }
+            }
+
+            DateTime approvedDate = DateTime.now();
+            if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+              if (map['APPROVED_DATE'] is String) {
+                approvedDate = DateTime.tryParse(map['APPROVED_DATE']) ?? DateTime.now();
+              } else if (map['APPROVED_DATE'] is Timestamp) {
+                approvedDate = (map['APPROVED_DATE'] as Timestamp).toDate();
+              }
+            }
+
+            List<OtherProductModel> loadedProducts = [];
+            if (map.containsKey('OTHER_PRODUCTS')) {
+              List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+              for (var product in otherProducts) {
+                loadedProducts.add(OtherProductModel(
+                  product['productId'] ?? "",
+                  product['productName'] ?? "",
+                  product['productCategory'] ?? "",
+                  product['quantity'] ?? 0,
+                  product['transferId'] ?? "",
+                  product['transferType'] ?? "",
                 ));
               }
             }
 
-            combineLists();
-          });
+            List<dynamic> routeNumbers = [];
+            if (map["ROUTE_NUMBER"] != null) {
+              if (map["ROUTE_NUMBER"] is List) {
+                routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+              } else {
+                routeNumbers = [map["ROUTE_NUMBER"].toString()];
+              }
+            }
+
+            List<dynamic> routeId = [];
+            if (map["ROUTE_ID"] != null) {
+              if (map["ROUTE_ID"] is List) {
+                routeId = List<String>.from(map["ROUTE_ID"]);
+              } else {
+                routeId = [map["ROUTE_ID"].toString()];
+              }
+            }
+
+            routeTransfers.add(StockTransferModel(
+              element.id,
+              map["ADDED_BY"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              map["TRANSFER_ID"] ?? "",
+              map["UNIT_NAME"] ?? "",
+              map["ADDED_BY_TYPE"] ?? "",
+              map["REGION_NAME"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+              routeNumbers,
+              routeId,
+              map["TRANSFER_STATUS"] ?? "",
+              map["TRANSFER_TYPE"] ?? "",
+              map["TRANSFER_TO"] ?? "",
+              map["SALES_EXECUTIVE_NAME"] ?? "",
+              map["TRANSFER_TO_EXECUTIVE_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+              map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+              map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+              addedDate,
+              approvedDate,
+              loadedProducts,
+            ));
+          }
+        }
+
+        combineLists();
+      });
     } catch (e, stackTrace) {
       print("Error in fetchStockTransfer: $e");
       print("Stack trace: $stackTrace");
@@ -22201,9 +22221,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     try {
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')

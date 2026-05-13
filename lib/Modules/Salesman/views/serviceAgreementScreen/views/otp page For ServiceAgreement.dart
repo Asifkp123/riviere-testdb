@@ -888,6 +888,7 @@ class ShowStandbyProductDialoge extends StatelessWidget {
                                     salesExPro.selectAccessories(
                                       item.productName,
                                       salesExPro.extraAgreementAccessoriesList,
+                                      isStandby: true,
                                     );
 
                                     bool hasQRProducts =
