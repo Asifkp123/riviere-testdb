@@ -7309,9 +7309,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   couponName: selectedCoupon!.couponName,
                                   leafCount: selectedCoupon!.leafCount,
                                   // leafPrice: selectedCoupon!.price / selectedCoupon!.leafCount,
-                                  leafPrice:
-                                      salesManProvider.calculateLeafPrice(
-                                          selectedCoupon!, customerTaxCategory),
+                                  leafPrice: salesManProvider.calculateLeafPrice(selectedCoupon!, customerTaxCategory),
                                   redeemedCount: qty,
                                   isCustomerCoupon:
                                       selectedCoupon!.isCustomerCoupon,
