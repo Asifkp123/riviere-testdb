@@ -6980,10 +6980,11 @@ print("asdddddddddddddddd");
 
   Future<int> todayBalanceDsrBottles(String routeId, String customerId) async {
     final now = DateTime.now();
-    final firstDate = DateTime(now.year, now.month, now.day);
-    final endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-    print('$routeId Route IDDD ');
+    final String firstDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+    print('$routeId Route IDDsedfdfdfdfD ');
     // --- STOCK_TRANSFER ---
     final stockSnapshot = await db
         .collection("STOCKS")
@@ -7028,10 +7029,12 @@ print("asdddddddddddddddd");
 
   Future<int> todayBalanceFocBottles(String routeId, String customerId) async {
     final now = DateTime.now();
-    final firstDate = DateTime(now.year, now.month, now.day);
-    final endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
 
+
+    final String firstDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
     // STOCK_TRANSFER → same path as DSR bottles
     final stockSnapshot = await db
         .collection("STOCKS")

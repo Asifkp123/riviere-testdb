@@ -99,15 +99,25 @@ class VehicleDamageModel {
           .map((item) => DamageItemModel.fromJson(item))
           .toList();
     }
+    DateTime parsedDate;
+    var rawDate = json['ADDED_DATE'];
+
+    if (rawDate is String) {
+
+      parsedDate = DateTime.tryParse(rawDate) ?? DateTime.now();
+    } else if (rawDate is Timestamp) {
+
+      parsedDate = rawDate.toDate();
+    } else {
+      parsedDate = DateTime.now();
+    }
 
     return VehicleDamageModel(
       id: json['ID'] ?? '',
       addedBy: json['ADDED_BY'] ?? '',
       addedByType: json['ADDED_BY_TYPE'] ?? '',
       addedByName: json['ADDED_BY_NAME'],
-      addedDate: json['ADDED_DATE'] != null
-          ? (json['ADDED_DATE'] as Timestamp).toDate()
-          : DateTime.now(),
+      addedDate: parsedDate,
       damageItems: items,
       emptyFiveGallonBottle: json['EMPTY_FIVE_GALLON_BOTTLE'] ?? 0,
       filledFiveGallonBottle: json['FILLED_FIVE_GALLON_BOTTLE'] ?? 0,

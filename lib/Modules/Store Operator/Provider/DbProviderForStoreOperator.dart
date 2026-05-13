@@ -8847,6 +8847,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final now = DateTime.now();
     damageStartDate ??= DateTime(now.year, now.month, now.day);
     damageEndDate ??= DateTime(now.year, now.month, now.day);
+    String startDateStr = "${damageStartDate!.year}-${damageStartDate!.month.toString().padLeft(2, '0')}-${damageStartDate!.day.toString().padLeft(2, '0')} 00:00:00";
+    String endDateStr = "${damageEndDate!.year}-${damageEndDate!.month.toString().padLeft(2, '0')}-${damageEndDate!.day.toString().padLeft(2, '0')} 23:59:59";
+
+    print("Start Date Stringsdssdssdsddsd: $startDateStr");
+    print("End Date String: $endDateStr");
     await Future.wait([fetchDamageRoutes(), fetchDamageStaff()]);
     await fetchDamageData();
   }
