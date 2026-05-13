@@ -7201,6 +7201,8 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<String> salesExecutiveNames = [];
   String selectedExecutiveId = '';
   List<String> salesExecutiveIds = [];
+  List<String> staffRoutes = [];
+  Map<String, List<String>> executiveRoutesMap = {};
   bool _isLoading = false;
 
   bool get isLoading => _isLoading;
@@ -7219,6 +7221,8 @@ class StoreManagerWebProvider with ChangeNotifier {
       _isLoading = true;
       salesExecutiveNames.clear();
       salesExecutiveIds.clear();
+      staffRoutes.clear();
+      executiveRoutesMap.clear();
       notifyListeners();
 
       var snapshot = await FirebaseFirestore.instance
@@ -7240,6 +7244,13 @@ class StoreManagerWebProvider with ChangeNotifier {
               salesExecutiveNames.add(staffName);
               salesExecutiveIds.add(staffId);
               // print("Added executive: $staffName");
+            }
+            if (data["STAFF_ROUTE"] is List) {
+              List<String> routes = List<String>.from(
+                (data["STAFF_ROUTE"] as List).map((e) => e.toString()),
+              );
+              staffRoutes.addAll(routes);
+              executiveRoutesMap[staffId] = routes;
             }
           }
         }

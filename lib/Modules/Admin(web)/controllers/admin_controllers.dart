@@ -21914,6 +21914,7 @@ class AdminProvider with ChangeNotifier {
             entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
         CustomerModel firstCustomer = entry.value.first;
         return CustomerModel(
+        sameCustomerStatus: firstCustomer.sameCustomerStatus,
             addedAdminType: firstCustomer.addedAdminType,
             customerPhoneNumbers: firstCustomer.customerPhoneNumbers,
             addedByDate: firstCustomer.addedByDate,
@@ -26452,6 +26453,8 @@ class AdminProvider with ChangeNotifier {
     debugPrint("🔄 SAME CUSTOMER REFRESH START");
 
     /// 🔹 Filters
+     routeNumberController.clear();
+
     selectedSameCustomerStatus = 'ALL';
     _selectedCity = '';
     _selectedRouteNoForReport = 'Route';
@@ -27041,6 +27044,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<CustomerDetailsModel?> getCustomerDetailsByRoomAndPhone({
     required String room,
+    required String custId,
     required String location,
     required String route,
     required String building,
@@ -27063,11 +27067,12 @@ class AdminProvider with ChangeNotifier {
         .where('BUILDING_NAME', isEqualTo: building)
         .where('FLOOR', isEqualTo: floor)
         .where('ROOM_NUMBER', isEqualTo: room)
+        .where('CUSTOMER_ID', isNotEqualTo: custId)
         .limit(1)
         .get();
 
     if (roomQuery.docs.isNotEmpty) {
-      final doc = roomQuery.docs.first;
+      final doc = roomQuery.docs.last;
       print("✅ ROOM MATCHED → customerId: ${doc.id}");
 
       return CustomerDetailsModel.fromMap(
@@ -27081,6 +27086,7 @@ class AdminProvider with ChangeNotifier {
       final phoneQuery = await FirebaseFirestore.instance
           .collection('CUSTOMERS')
           .where('CUSTOMER_PHONE_NUMBERS', arrayContains: phone)
+          .where('CUSTOMER_ID', isNotEqualTo: custId)
           .limit(1)
           .get();
 
@@ -27356,15 +27362,15 @@ class AdminProvider with ChangeNotifier {
     final List<Object> headers = [
       'Sl',
       'Date',
-      'Customer Name',
-      'Phone',
-      'Region',
-      'Route',
+      'New Customer Name',
+      'New Phone',
+      'New Region',
+      'New Route',
+      'New Building Name',
+      'New Building No',
+      'New Floor',
+      'New Room',
       'Added By',
-      'Building Name',
-      'Building No',
-      'Floor',
-      'Room',
       'Status',
     ];
 
@@ -27389,11 +27395,11 @@ class AdminProvider with ChangeNotifier {
         customer.customerPhone,
         customer.region,
         customer.routeNumber,
-        customer.addedByName,
         customer.buildingName,
         customer.buildingNumber,
         customer.floor,
         customer.roomNumber,
+        customer.addedByName,
         customer.enquiryStatus,
       ];
 
