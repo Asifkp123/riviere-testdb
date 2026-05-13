@@ -40,7 +40,7 @@ class StoreManagerWebProvider with ChangeNotifier {
   StoreManagerWebProvider() {
     // fetchCurrentStockStatus();
     Future.wait([
-      // getAllProductsForCurrentReport(),
+      getAllProductsForCurrentReport(),
       getAllProducts(),
       getProductsForInventory(),
       // getRegion(),
@@ -307,8 +307,15 @@ class StoreManagerWebProvider with ChangeNotifier {
   /// get routes ...
   Future<void> getRoutes(String regionId) async {
     try {
-      // print("Clicked getRoutes()");
-      // print("REGION ID USED: $regionId");
+      if (regionId.isEmpty) {
+        await loadCurrentStaffDetails();
+        regionId = currentStaffDetails?.staffRegionId ?? "";
+      }
+
+      if (regionId.isEmpty) {
+        print("Error: regionId is still empty after attempting to load staff details");
+        return;
+      }
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection('ROUTES')
@@ -1329,6 +1336,15 @@ class StoreManagerWebProvider with ChangeNotifier {
       accessoriesList.clear();
       petBottlesList.clear();
       fiveGallonList.clear();
+      loadingList.clear();
+      unloadedList.clear();
+      warehouseAccessoriesList.clear();
+      warehousePetBottlesList.clear();
+      warehouseFiveGallonList.clear();
+      fiveGallonDamageList.clear();
+      warehouseLoadedList.clear();
+      warehouseUnloadedList.clear();
+      sparePartsList.clear();
 
       var productData = await _fetchProductsOnce();
 
@@ -1997,6 +2013,10 @@ class StoreManagerWebProvider with ChangeNotifier {
   List<TransferModel> loadedOnlyPendingList = [];
   List<TransferModel> unloadedOnlyPendingList = [];
   List<TransferModel> loadedAndUnloadedList = [];
+
+  List<TransferModel> loadedOnlyApprovedList = [];
+  List<TransferModel> unloadedOnlyApprovedList = [];
+  List<TransferModel> loadedAndUnloadedApprovedList = [];
   bool isLoadingForPending = false;
   bool isLoadingForApproved = false;
 
@@ -2112,14 +2132,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       print("Fetching transfer data...");
 
       try {
-        loadedOnlyPendingList.clear();
-        unloadedOnlyPendingList.clear();
-        loadedAndUnloadedList.clear();
+        loadedOnlyApprovedList.clear();
+        unloadedOnlyApprovedList.clear();
+        loadedAndUnloadedApprovedList.clear();
       } catch (e) {
         print("Error clearing previous data: $e");
-        loadedOnlyPendingList = [];
-        unloadedOnlyPendingList = [];
-        loadedAndUnloadedList = [];
+        loadedOnlyApprovedList = [];
+        unloadedOnlyApprovedList = [];
+        loadedAndUnloadedApprovedList = [];
       }
 
       // Temporary maps to help identify pairs
@@ -2156,8 +2176,8 @@ class StoreManagerWebProvider with ChangeNotifier {
               if (unloadedItems.containsKey(transfer.transferId)) {
                 print(
                     "Found matching UNLOADED item for ${transfer.transferId}");
-                loadedAndUnloadedList.add(transfer);
-                loadedAndUnloadedList.add(unloadedItems[transfer.transferId]!);
+                loadedAndUnloadedApprovedList.add(transfer);
+                loadedAndUnloadedApprovedList.add(unloadedItems[transfer.transferId]!);
                 unloadedItems.remove(transfer.transferId);
               } else {
                 print("Adding to loadedItems: ${transfer.transferId}");
@@ -2166,8 +2186,8 @@ class StoreManagerWebProvider with ChangeNotifier {
             } else if (transfer.transferType == "UNLOADED") {
               if (loadedItems.containsKey(transfer.transferId)) {
                 print("Found matching LOADED item for ${transfer.transferId}");
-                loadedAndUnloadedList.add(loadedItems[transfer.transferId]!);
-                loadedAndUnloadedList.add(transfer);
+                loadedAndUnloadedApprovedList.add(loadedItems[transfer.transferId]!);
+                loadedAndUnloadedApprovedList.add(transfer);
                 loadedItems.remove(transfer.transferId);
               } else {
                 print("Adding to unloadedItems: ${transfer.transferId}");
@@ -2208,14 +2228,14 @@ class StoreManagerWebProvider with ChangeNotifier {
       }
 
       try {
-        loadedOnlyPendingList.addAll(loadedItems.values);
-        print("loadedOnlyPendingList count: ${loadedOnlyPendingList.length}");
+        loadedOnlyApprovedList.addAll(loadedItems.values);
+        print("loadedOnlyApprovedList count: ${loadedOnlyApprovedList.length}");
 
-        unloadedOnlyPendingList.addAll(unloadedItems.values);
+        unloadedOnlyApprovedList.addAll(unloadedItems.values);
         print(
-            "unloadedOnlyPendingList count: ${unloadedOnlyPendingList.length}");
+            "unloadedOnlyApprovedList count: ${unloadedOnlyApprovedList.length}");
 
-        print("loadedAndUnloadedList count: ${loadedAndUnloadedList.length}");
+        print("loadedAndUnloadedApprovedList count: ${loadedAndUnloadedApprovedList.length}");
       } catch (e, stackTrace) {
         print("Error adding items to lists: $e");
         print("Stack trace: $stackTrace");
@@ -7188,18 +7208,19 @@ class StoreManagerWebProvider with ChangeNotifier {
 
   Future<void> fetchSalesExecutives() async {
     try {
-      _isLoading = true;
-      salesExecutiveNames.clear();
-      salesExecutiveIds.clear();
-      notifyListeners();
+      if (currentStaffDetails?.staffRegionId == null) {
+        await loadCurrentStaffDetails();
+      }
 
-      print("Current staff region ID: ${currentStaffDetails?.staffRegionId}");
-
-      // Make sure currentStaffDetails is not null before proceeding
       if (currentStaffDetails?.staffRegionId == null) {
         print("Error: staffRegionId is null");
         return;
       }
+
+      _isLoading = true;
+      salesExecutiveNames.clear();
+      salesExecutiveIds.clear();
+      notifyListeners();
 
       var snapshot = await FirebaseFirestore.instance
           .collection("STAFF_DETAILS")

@@ -551,18 +551,15 @@ class _MyAppState extends State<MyApp> {
               colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
               useMaterial3: true,
             ),
-            //storeoperator
-            //salesexecutive
-            //salesmanl;
-            //salesmanager
-            //servicetechnician
+            //store operator
+            //sales-executive
+            //salesman;
+            //salesman
+            //service technician
             //Driver
             //Riviere
-
-
-
-            // home:SplashScreenForStoreOperator(),
-            // home: SplashScreenForStoreManager(),
+            //home:SplashScreenForStoreOperator(),
+            home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
             // home: const SplashScreenForSE(),
             // home:DashboardScreenForBM(),
@@ -570,7 +567,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            home: const SplashScreenForRiviere(),
+            // home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: const SplashScreen(),
@@ -596,7 +593,7 @@ class _MyAppState extends State<MyApp> {
             // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
             // home: LoginScreenForCashier(),
             // home: LoginScreenForHC(),
-            // home:  ResponsiveXListDetailApp(),
+            // home:ResponsiveXListDetailApp(),
             // home:const PendingTasksDashboard(),
             // home: const HomePageForCustomerCareManager(),
             // home: AdvancedSearch(),
