@@ -6094,7 +6094,7 @@ class CombinedPdfExport {
         '0',
       ]);
     }
-    for (var item in salesmanPro.getSelectedExtraAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon'))) {
+    for (var item in salesmanPro.getSelectedExtraAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       if (item.plans == "Facility") {
         tableData.add([
           '${item.productName} ',
@@ -6138,7 +6138,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    for (var item in salesmanPro.getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon'))) {
+    for (var item in salesmanPro.getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         '${item.productName} ',
         'Facility',
@@ -6170,7 +6170,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    for (var item in salesmanPro.getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon'))) {
+    for (var item in salesmanPro.getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         '${item.productName} ',
         item.plans,

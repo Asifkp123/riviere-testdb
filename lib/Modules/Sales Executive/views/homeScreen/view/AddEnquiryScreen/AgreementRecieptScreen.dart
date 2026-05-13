@@ -2851,10 +2851,10 @@ class ServiceAgreementContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     final filteredItems = items
-        .where((item) => !(item['name'] ?? '')
-            .toString()
-            .toLowerCase()
-            .contains('coupon'))
+        .where((item) =>
+            !item['name'].toString().toLowerCase().contains('coupon') ||
+            item['name'].toString().toLowerCase().contains('cooler') ||
+            item['name'].toString().toLowerCase().contains('dispenser'))
         .toList();
 
     return AspectRatio(
