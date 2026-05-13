@@ -8350,6 +8350,7 @@ class SalesManagerMainProvider with ChangeNotifier {
         );
 
         return CustomerModel(
+          sameCustomerStatus: first.sameCustomerStatus,
           addedAdminType: first.addedAdminType,
           customerPhoneNumbers: first.customerPhoneNumbers,
           addedByDate: first.addedByDate,

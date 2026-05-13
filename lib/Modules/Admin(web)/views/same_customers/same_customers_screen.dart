@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../SalesManager/modelsScreen/percentage_Model.dart';
@@ -269,7 +270,7 @@ class SameCustomersScreen extends StatelessWidget {
                           adminController.setSelectedExecutive(val),
                       items: adminController.executiveList.isEmpty
                           ? ['No staff found']
-                          : adminController.executiveList,
+                          : adminController.executiveList.toSet().toList(),
                       showShadow: true,
                     ),
                   ),
@@ -676,6 +677,7 @@ class SameCustomersScreen extends StatelessWidget {
                           Colors.black,
                           onPressed: () async {
                             mainPro.toggleDismiss();
+                            mainPro.changeCustomerTabStatus(true);
                             salesExPro.clearPickUpControllers();
                             salesExPro.toggleFOCEdit(false);
 
@@ -684,6 +686,7 @@ class SameCustomersScreen extends StatelessWidget {
 
                             final customerDetails =
                                 await ad.getCustomerDetailsByRoomAndPhone(
+                                  custId: customer.customerId,
                               room: customer.roomNumber,
                               location: customer.location,
                               route: customer.routeNumber,
@@ -696,6 +699,10 @@ class SameCustomersScreen extends StatelessWidget {
                               final customDetailPro =
                                   Provider.of<CustomerDetailsProvider>(context,
                                       listen: false);
+                              final customPro =
+                                  Provider.of<CustomerProvider>(context,
+                                      listen: false);
+                              customPro.calculateNextDay(days: customerDetails.serviceDay.join(','));
 
                               // await customDetailPro.weeklyAverageConsumption(
                               //   customerDetails.customerId,
@@ -708,6 +715,7 @@ class SameCustomersScreen extends StatelessWidget {
 
                               callNext(
                                 ViewExisitingCustomerDetails(
+                                  exData: customer,
                                   data: customerDetails,
                                   addedById: customerDetails.addedById ?? '',
                                   addedByName:
@@ -752,7 +760,7 @@ class SameCustomersScreen extends StatelessWidget {
                       height: 16,
                     ),
                     Consumer<AdminProvider>(builder: (ctx, v, child) {
-                      return v.selectedSameCustomerStatus == 'REQUESTED'
+                      return customer.sameCustomerStatus == 'REQUESTED'
                           ? Row(
                               children: [
                                 _actionButton(
