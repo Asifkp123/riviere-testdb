@@ -938,7 +938,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     try {
       DateTime getLocalTime() {
         final now = DateTime.now();
-        // timezone offset minus ചെയ്യുക
         return now.subtract(now.timeZoneOffset);
       }
       isLoadingStock = true;
@@ -3865,6 +3864,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedAndUnloadedApprovedList = [];
   bool isLoadingApproved = false;
   Future<void> getApprovedData() async {
+    print("Fetching approved data...");
     isLoadingApproved = true;
     notifyListeners();
     loadedOnlyApprovedList.clear();
@@ -3889,6 +3889,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .get();
 
     for (var doc in snapshot.docs) {
+      print("Processing document: ${doc.id}");
       TransferModel transfer =
           TransferModel.fromJson(doc.data() as Map<String, dynamic>);
 
@@ -5164,6 +5165,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    final String startOfDayStr =
+        "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endOfDayStr =
+        "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
     int empty = 0;
     int emptybottle = 0;
     int damaged = 0;
@@ -5201,9 +5207,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
         .where("FROM", isEqualTo: "SALESMAN_REPLACE")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
     customerDamage =
@@ -5215,9 +5220,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     final customerSnapshot = await FirebaseFirestore.instance
@@ -5302,10 +5306,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
         .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in salesSnapshot.docs) {
@@ -5323,10 +5325,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER", "SALESMAN"])
         .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in agreementSnapshot.docs) {
@@ -5403,6 +5403,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    final String startOfDayStr =
+        "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endOfDayStr =
+        "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
     int loaded = 0;
     int empty = 0;
     int emptybottle = 0;
@@ -5439,9 +5444,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executiveId)
         .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
     customerDamage =
@@ -5451,9 +5455,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executiveId)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     final customerSnapshot = await FirebaseFirestore.instance
@@ -5536,10 +5539,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_BY_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in salesSnapshot.docs) {
@@ -5553,10 +5554,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('SERVICE_AGREEMENTS')
         .where('ADDED_BY_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in agreementSnapshot.docs) {
@@ -5634,8 +5633,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
     dailyProductSummaryList.clear();
 
     final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final String startOfDayStr =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endOfDayStr =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
     Map<String, int> productLoadedCountMap = {};
     Map<String, int> productUnloadedCountMap = {};
@@ -5651,10 +5652,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     query = query
         .where('REGION_ID', isEqualTo: regionId)
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr);
     final snapshot = await query.get();
 
     for (var doc in snapshot.docs) {
@@ -5726,17 +5725,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? operatorRegionId = prefs.getString('operatorRegionId');
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final String startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       Query baseQuery = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: operatorRegionId)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
 
       if (executiveId != null) {
         baseQuery =
@@ -5772,10 +5771,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .collection('STOCK_TRANSFER')
             .where('ADDED_BY', isEqualTo: executiveId)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
             .get();
 
         for (var doc in extraSnapshot.docs) {
@@ -5797,10 +5794,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: operatorRegionId)
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
             .get();
 
         for (var doc in extraSnapshot.docs) {
@@ -5931,8 +5926,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? operatorRegionId = prefs.getString('operatorRegionId');
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final String startOfDayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endOfDayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       Query query = FirebaseFirestore.instance.collection('BILLS');
       if (executiveId != null) {
@@ -5947,10 +5944,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr);
 
       final snapshot = await query.get();
 
@@ -7704,9 +7699,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final regionId = prefs.getString('operatorRegionId');
 
     final DateTime now = DateTime.now();
-    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-    final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
+    final String startOfToday =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String startOfTomorrow =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
     try {
       final futures = await Future.wait([
         // 1️ Loaded bottles
@@ -7715,10 +7713,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7728,10 +7724,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7747,10 +7741,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7760,10 +7752,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // 6 Damaged bottles empty
@@ -7777,10 +7767,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
         db
@@ -7825,8 +7813,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // final regionId = prefs.getString('operatorRegionId');
 
     final DateTime now = DateTime.now();
-    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-    final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    final String startOfToday =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String startOfTomorrow =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
     try {
       final futures = await Future.wait([
@@ -7836,10 +7827,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7849,10 +7838,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7860,10 +7847,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7871,10 +7856,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -7884,30 +7867,24 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // 6 Damaged bottles empty
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // foc
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
       ]);
@@ -8074,9 +8051,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       routeStatsList.clear();
 
       final DateTime now = DateTime.now();
-      final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      final DateTime startOfTomorrow =
-          startOfToday.add(const Duration(days: 1));
+      final String startOfToday =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String startOfTomorrow =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       for (var routeDoc in routesSnapshot.docs) {
         final routeData = routeDoc.data();
@@ -8091,10 +8070,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8105,10 +8082,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8117,10 +8092,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8131,10 +8104,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
           // 5️ Empty damaged bottles
@@ -8142,10 +8113,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
         ]);
@@ -8199,9 +8168,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       routeStatsList.clear();
 
       final DateTime now = DateTime.now();
-      final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      final DateTime startOfTomorrow =
-          startOfToday.add(const Duration(days: 1));
+      final String startOfToday =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String startOfTomorrow =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       for (var routeDoc in routesSnapshot.docs) {
         final routeData = routeDoc.data();
@@ -8216,10 +8187,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8230,10 +8199,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8242,10 +8209,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8256,10 +8221,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
           // 5️ Empty damaged bottles
@@ -8267,10 +8230,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
         ]);

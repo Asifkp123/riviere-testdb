@@ -937,57 +937,57 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                   width: 320,
                   child: isManual
                       ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox(height: 20),
-                            TextField(
-                              controller: startController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: "From Date (DD/MM/YYYY)",
-                                hintText: "01/01/2025",
-                                errorText: startError,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onChanged: (value) {
-                                autoFormat(startController, value);
-                                setDialogState(() => startError = null);
-                              },
-                            ),
-                            const SizedBox(height: 20),
-                            TextField(
-                              controller: endController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: "To Date (DD/MM/YYYY)",
-                                hintText: "30/01/2025",
-                                errorText: endError,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onChanged: (value) {
-                                autoFormat(endController, value);
-                                setDialogState(() => endError = null);
-                              },
-                            ),
-                          ],
-                        )
-                      : SfDateRangePicker(
-                          selectionMode: DateRangePickerSelectionMode.range,
-                          initialSelectedRange: dateProvider.fromDateDelivery != null && dateProvider.toDateDelivery != null
-                              ? PickerDateRange(dateProvider.fromDateDelivery!, dateProvider.toDateDelivery!)
-                              : null,
-                          minDate: DateTime(2020),
-                          maxDate: DateTime.now(),
-                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                            setDialogState(() {
-                              pickedRange = args.value;
-                            });
-                          },
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: startController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "From Date (DD/MM/YYYY)",
+                          hintText: "01/01/2025",
+                          errorText: startError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
+                        onChanged: (value) {
+                          autoFormat(startController, value);
+                          setDialogState(() => startError = null);
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: endController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "To Date (DD/MM/YYYY)",
+                          hintText: "30/01/2025",
+                          errorText: endError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onChanged: (value) {
+                          autoFormat(endController, value);
+                          setDialogState(() => endError = null);
+                        },
+                      ),
+                    ],
+                  )
+                      : SfDateRangePicker(
+                    selectionMode: DateRangePickerSelectionMode.range,
+                    initialSelectedRange: dateProvider.fromDateDelivery != null && dateProvider.toDateDelivery != null
+                        ? PickerDateRange(dateProvider.fromDateDelivery!, dateProvider.toDateDelivery!)
+                        : null,
+                    minDate: DateTime(2020),
+                    maxDate: DateTime.now(),
+                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                      setDialogState(() {
+                        pickedRange = args.value;
+                      });
+                    },
+                  ),
                 ),
                 actions: [
                   TextButton(
@@ -1208,57 +1208,57 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                   width: 320,
                   child: isManual
                       ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const SizedBox(height: 20),
-                            TextField(
-                              controller: startController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: "From Date (DD/MM/YYYY)",
-                                hintText: "01/01/2025",
-                                errorText: startError,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onChanged: (value) {
-                                autoFormat(startController, value);
-                                setDialogState(() => startError = null);
-                              },
-                            ),
-                            const SizedBox(height: 20),
-                            TextField(
-                              controller: endController,
-                              keyboardType: TextInputType.number,
-                              decoration: InputDecoration(
-                                labelText: "To Date (DD/MM/YYYY)",
-                                hintText: "30/01/2025",
-                                errorText: endError,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onChanged: (value) {
-                                autoFormat(endController, value);
-                                setDialogState(() => endError = null);
-                              },
-                            ),
-                          ],
-                        )
-                      : SfDateRangePicker(
-                          selectionMode: DateRangePickerSelectionMode.range,
-                          initialSelectedRange: dateProvider.fromDateProducts != null && dateProvider.toDateProducts != null
-                              ? PickerDateRange(dateProvider.fromDateProducts!, dateProvider.toDateProducts!)
-                              : null,
-                          minDate: DateTime(2020),
-                          maxDate: DateTime.now(),
-                          onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                            setDialogState(() {
-                              pickedRange = args.value;
-                            });
-                          },
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: startController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "From Date (DD/MM/YYYY)",
+                          hintText: "01/01/2025",
+                          errorText: startError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
+                        onChanged: (value) {
+                          autoFormat(startController, value);
+                          setDialogState(() => startError = null);
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: endController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "To Date (DD/MM/YYYY)",
+                          hintText: "30/01/2025",
+                          errorText: endError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onChanged: (value) {
+                          autoFormat(endController, value);
+                          setDialogState(() => endError = null);
+                        },
+                      ),
+                    ],
+                  )
+                      : SfDateRangePicker(
+                    selectionMode: DateRangePickerSelectionMode.range,
+                    initialSelectedRange: dateProvider.fromDateProducts != null && dateProvider.toDateProducts != null
+                        ? PickerDateRange(dateProvider.fromDateProducts!, dateProvider.toDateProducts!)
+                        : null,
+                    minDate: DateTime(2020),
+                    maxDate: DateTime.now(),
+                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
+                      setDialogState(() {
+                        pickedRange = args.value;
+                      });
+                    },
+                  ),
                 ),
                 actions: [
                   TextButton(
@@ -1385,8 +1385,7 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
       },
     ),
   );
-}
-class ProductsReportScreen extends StatelessWidget {
+}class ProductsReportScreen extends StatelessWidget {
   const ProductsReportScreen({super.key});
 
   Widget _buildDataTable(List<Map<String, dynamic>> productDataList, Map<String, dynamic>? totalRow, BuildContext context,) {

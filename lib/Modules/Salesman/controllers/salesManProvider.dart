@@ -16202,7 +16202,7 @@ print("asdddddddddddddddd");
       'PRODUCT_ID': extraProduct.productId ?? "1774590579153",
       'NAME': extraProduct.productName ?? "Hot & Cool Dispenser",
       'PRICE': 0,
-      'QUANTITY': extraProduct.salesCount ?? 1,
+      'QUANTITY': (extraProduct.salesCount == null || extraProduct.salesCount == 0) ? 1 : extraProduct.salesCount,
       'PLAN': extraProduct.plans ?? "Facility",
       'CATEGORY': "Accessories",
       'RETURN_PRODUCT_ID': extraProduct.returnProductId ?? "1774590579153",
