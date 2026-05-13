@@ -9856,35 +9856,37 @@ class SalesExecutiveProvider with ChangeNotifier {
       bottleLossAmount = 0;
       bottleLostCount = 0;
       // Use Future.wait to run queries in parallel
+      String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       final billsBaseQuery = db
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr);
 
       final results = await Future.wait([
         // Get total sales amount
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
         // Get total sales by card
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('CARD'))
             .get(),
 
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("CARD", isGreaterThan: 0)
             .count()
             .get(),
@@ -9893,8 +9895,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('CASH'))
             .get(),
 
@@ -9902,8 +9904,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("CASH", isGreaterThan: 0)
             .count()
             .get(),
@@ -9913,32 +9915,32 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
             .count()
             .get(),
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('COUPON'))
             .get(),
 
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("COUPON", isGreaterThan: 0)
             .count()
             .get(),
@@ -9948,8 +9950,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .count()
             .get(),
@@ -9957,16 +9959,16 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('CREDIT'))
             .get(),
         db
             .collection("SERVICE_AGREEMENTS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
@@ -9974,8 +9976,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("SERVICE_AGREEMENTS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .count()
             .get(),
@@ -10081,11 +10083,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
     print("userId..................$userId");
+    String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get()
         .then((value) {
@@ -10153,12 +10157,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     creditCustomerList.clear();
 
     try {
+      String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       // Get count of credit customers
       final queryCount = await db
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .count()
           .get();
@@ -10168,8 +10174,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       final queryAmount = await db
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .aggregate(sum('CREDIT'))
           .get();
@@ -10180,8 +10186,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -10234,13 +10240,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
-
+    String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     final QuerySnapshot snapshot;
     final salesAmount = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .aggregate(sum(fromWhere))
         .get();
 
@@ -10249,8 +10256,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     final salesCount = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .where(fromWhere, isGreaterThan: 0)
         .count()
         .get();
@@ -10260,8 +10267,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     snapshot = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .where(fromWhere, isGreaterThan: 0)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get();
@@ -10681,13 +10688,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     filterSalesCouponReportListForSe.clear();
-
+    String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     final QuerySnapshot snapshot;
     final salesAmount = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .aggregate(sum("COUPON"))
         .get();
 
@@ -10696,8 +10704,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     final salesCount = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .where("COUPON", isGreaterThan: 0)
         .count()
         .get();
@@ -10707,8 +10715,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     snapshot = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .where("COUPON", isGreaterThan: 0)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get();
@@ -10889,9 +10897,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       filterStockTransferList.clear();
 
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       // Function to combine both lists
       void combineLists() {
@@ -10919,9 +10926,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           for (var element in querySnapshot.docs) {
             Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
             DateTime addedDate = DateTime.now();
-            if (map['ADDED_DATE'] != null) {
-              Timestamp timestamp = map['ADDED_DATE'];
-              addedDate = timestamp.toDate();
+            if (map['ADDED_DATE'] != null && map['ADDED_DATE'] is String) {
+              addedDate = DateTime.tryParse(map['ADDED_DATE']) ?? DateTime.now();
             }
             DateTime approvedDate = DateTime.now();
             if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
@@ -11097,7 +11103,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<StockTransferModel> approveStockTransferList = [];
   List<StockTransferModel> approveFilterStockTransferList = [];
   Future<void> fetchApproveStockTransfer(
-      String inputUserId, DateTime startDate, DateTime endDate) async {
+      String inputUserId, DateTime startDate, DateTime endDate)
+  async {
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     String? regionId = prefs.getString('regionId');
@@ -11110,10 +11117,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     approveStockTransferList.clear();
     approveFilterStockTransferList.clear();
 
-    Timestamp startTimestamp = Timestamp.fromDate(startDate);
-    DateTime adjustedEndDate =
-        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
-    Timestamp endTimestamp = Timestamp.fromDate(adjustedEndDate);
+    DateTime day = DateTime.now();
+
+
+    String startTimestamp = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+    String endTimestamp = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
     // Fetch approved by user
     final approvedBySnapshot = await db
@@ -11267,10 +11275,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     rejectedStockTransferList.clear();
     rejectedFilterStockTransferList.clear();
 
-    Timestamp startTimestamp = Timestamp.fromDate(startDate);
-    DateTime adjustedEndDate =
-        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
-    Timestamp endTimestamp = Timestamp.fromDate(adjustedEndDate);
+    DateTime day = DateTime.now();
+
+
+    String startTimestamp = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+    String endTimestamp = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
     // Fetch rejected by user
     final rejectedBySnapshot = await db
@@ -11959,7 +11968,32 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       WriteBatch batch = db.batch();
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
 
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef =
             db.collection("STOCK_TRANSFER").doc(LdocumentId);
@@ -11987,7 +12021,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
           "ADDED_BY_TYPE": userJobRole,
-          "ADDED_DATE": DateTime.now(),
+          "ADDED_DATE": addedDate,
           "TRANSFER_TO": staffType,
           "TRANSFER_STATUS": "Pending",
           "APPROVED_DATE": '',
@@ -12285,14 +12319,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     required DateTime endOfDay,
   }) async {
     try {
+      String startStr =
+          "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+      String endStr =
+          "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
       Query query = db
           .collection('DAILY_CLOSING')
           // .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
           .where('ADDED_EXECUTIVE_ID', isEqualTo: id)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
 
       final querySnapshot = await query.get();
 
@@ -15591,9 +15627,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       print(" User ID: $userId");
 
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
-      final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final String startDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: userId)
@@ -16530,9 +16567,10 @@ class SalesExecutiveProvider with ChangeNotifier {
           "decrementSenderStock called with routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
 
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
-      final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final String startDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: routeId)
@@ -18057,83 +18095,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// stock transfer report
   List<StockTransferClass> transfersReportList = [];
   List<StockTransferClass> filterTransfersReportList = [];
-  //
-  // fetchStockTransferReport(String regionId, String userId, DateTime startDate, DateTime endDate) async {
-  //   transfersReportList.clear();
-  //   filterTransfersReportList.clear();
-  //
-  //   // First Query - Transfers to the user
-  //   final query1 = await db
-  //       .collection('STOCK_TRANSFER')
-  //       .where('REGION_ID', isEqualTo: regionId)
-  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //       .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
-  //       .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Driver", "Store Operator"])
-  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-  //       .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //       .get();
-  //
-  //   // Second Query - Transfers made by the user
-  //   final query2 = await db
-  //       .collection('STOCK_TRANSFER')
-  //       .where('REGION_ID', isEqualTo: regionId)
-  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //       .where('ADDED_BY', isEqualTo: userId)
-  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-  //       .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //       .get();
-  //
-  //   final allDocs = [...query1.docs, ...query2.docs];
-  //
-  //   // Use a set to avoid duplicates (if any document appears in both queries)
-  //   final seenIds = <String>{};
-  //
-  //   for (var doc in allDocs) {
-  //     if (!seenIds.contains(doc.id)) {
-  //       seenIds.add(doc.id);
-  //       final data = doc.data() as Map<String, dynamic>;
-  //       StockTransferClass transfer = createStockTransferFromData(data);
-  //       transfersReportList.add(transfer);
-  //     }
-  //   }
-  //   transfersReportList.sort((a, b) => DateTime.parse(b.addedDate!).compareTo(DateTime.parse(a.addedDate!)));
-  //
-  //   filterTransfersReportList = [...transfersReportList];
-  //   notifyListeners();
-  // }
-  //
-  // StockTransferClass createStockTransferFromData(Map<String, dynamic> data) {
-  //   return StockTransferClass(
-  //     transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
-  //     executiveName: data['SALES_EXECUTIVE_NAME'],
-  //     routeNumber: data['ROUTE_NUMBER'] != null ?
-  //     (data['ROUTE_NUMBER'] is List ?
-  //     (data['ROUTE_NUMBER'] as List).join(', ') :
-  //     data['ROUTE_NUMBER'].toString()) : '',
-  //     regionName: data['REGION_NAME'],
-  //     regionId: data['REGION_ID'],
-  //     transferType: data['TRANSFER_TYPE'],
-  //     transferId: data['TRANSFER_ID'],
-  //     id: data['ID'],
-  //     fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'],
-  //     emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
-  //     otherProducts: data['OTHER_PRODUCTS'] is List
-  //         ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']}
-  //         : data['OTHER_PRODUCTS'],
-  //     addedBy: data['ADDED_BY'],
-  //     addedByType: data['ADDED_BY_TYPE'],
-  //     addedDate: data['ADDED_DATE'] is Timestamp
-  //         ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
-  //         : data['ADDED_DATE'],
-  //     transferTo: data['TRANSFER_TO'],
-  //     transferStatus: data['TRANSFER_STATUS'],
-  //     approvedDate: data['APPROVED_DATE'] is Timestamp
-  //         ? (data['APPROVED_DATE'] as Timestamp).toDate().toString()
-  //         : data['APPROVED_DATE'],
-  //     approvedBy: data['APPROVED_BY'],
-  //     approvedUserType: data['APPROVED_USER_TYPE'],
-  //   );
-  // }
+
 
   void setStockTransferFromDate(DateTime date) {
     stockTransferFromDate = DateFormat('dd/MM/yyyy').format(date);
@@ -18483,9 +18445,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       for (var element in querySnapShot.docs) {
         Map<dynamic, dynamic> map = element.data();
         DateTime addedDate = DateTime.now();
-        if (map['ADDED_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_DATE'];
-          addedDate = timestamp.toDate();
+        if (map['ADDED_DATE'] != null && map['ADDED_DATE'] is String) {
+          addedDate = DateTime.tryParse(map['ADDED_DATE']) ?? DateTime.now();
         }
         List<DistributionProductModel> providedProductList = [];
         List<DistributionProductModel> returnedProductList = [];
@@ -19381,13 +19342,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
       print("Calculating stock for executive: $userId");
-
       DateTime now = DateTime.now();
-      DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
-
-      Timestamp startDate = Timestamp.fromDate(startOfToday);
-      Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
+      String startDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       print("Fetching damage, loaded, unloaded, sent and sales data...");
 
@@ -19565,11 +19522,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       // print("Calculating stock for executive: $userId");
 
       DateTime now = DateTime.now();
-      DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
-
-      Timestamp startDate = Timestamp.fromDate(startOfToday);
-      Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
+      String startDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       print("Fetching damage, loaded, unloaded, sent and sales data...");
 
@@ -19742,16 +19696,17 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   Future<DamageModel?> fetchTodayDamage() async {
     final now = DateTime.now();
-    final startOfToday = DateTime(now.year, now.month, now.day);
-    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    final String startDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     final snapshot = await db
         .collection("MARK_DAMAGE")
         .where('ADDED_BY', isEqualTo: userId)
-        .where("ADDED_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-        .where("ADDED_DATE", isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
     if (snapshot.docs.isNotEmpty) {
@@ -19922,9 +19877,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalEmptyDamage = 0;
 
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       final prefs = await SharedPreferences.getInstance();
       final String? staffId = prefs.getString('userId');
@@ -20171,9 +20125,34 @@ class SalesExecutiveProvider with ChangeNotifier {
     final String? staffRegionId = prefs.getString('regionId');
 
     DateTime now = DateTime.now();
-    DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-    DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    String startOfDay = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    String endOfDay = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
 
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     try {
       if (totalFilledCount > 0) {
         List<Map<String, dynamic>> filledItems = [];
@@ -20207,7 +20186,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_BY": staffId,
           "ADDED_BY_NAME": staffName,
           "ADDED_BY_TYPE": staffJob,
-          "ADDED_DATE": Timestamp.fromDate(now),
+          "ADDED_DATE": addedDate,
           "UNLOADED": "NO",
           "FILLED_FIVE_GALLON_BOTTLE": totalFilledCount,
           "EMPTY_FIVE_GALLON_BOTTLE": 0,
@@ -20265,7 +20244,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_BY_NAME": staffName,
           "ADDED_BY_TYPE": staffJob,
           "UNLOADED": "NO",
-          "ADDED_DATE": Timestamp.fromDate(now),
+          "ADDED_DATE": addedDate,
           "FILLED_FIVE_GALLON_BOTTLE": 0,
           "EMPTY_FIVE_GALLON_BOTTLE": totalEmptyCount,
           "FILLED_FIVE_GALLON_BOTTLE_ID":
