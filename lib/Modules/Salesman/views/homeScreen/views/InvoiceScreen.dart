@@ -91,13 +91,11 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
           }
         }
 
-        // Standardized check for coupon-associated physical hardware (coolers/dispensers)
+        // Standardized check for coupon-associated physical hardware (coolers/dispensers/etc)
         if (!hasNonCouponAgreementItems) {
-          bool hasCoolerCoupon = salesmanPro.couponsDataList.any((c) =>
-              c.isSelected &&
-              (c.couponName.toLowerCase().contains('cooler') ||
-               c.couponName.toLowerCase().contains('dispenser')));
-          if (hasCoolerCoupon) {
+          bool hasCouponProducts = salesmanPro.couponsDataList.any((c) =>
+              c.isSelected && c.couponProducts.isNotEmpty);
+          if (hasCouponProducts) {
             hasNonCouponAgreementItems = true;
           }
         }
@@ -5086,20 +5084,13 @@ class ServiceAgreementContainer extends StatelessWidget {
                   }
                 }
 
-                // Add coupon-associated physical hardware (coolers/dispensers) to agreement table
-                for (var coupon in salesManPro.couponsDataList.where((c) => c.isSelected)) {
-                  final nameLower = coupon.couponName.toLowerCase();
-                  if (nameLower.contains('cooler') || nameLower.contains('dispenser')) {
-                    String itemName = "Coupon cooler";
-                    double itemPrice = coupon.couponPrice.toDouble();
-                    int itemQty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
-
-                    if (coupon.couponProducts.isNotEmpty) {
-                      final firstProduct = coupon.couponProducts.values.first as Map<String, dynamic>;
-                      itemName = firstProduct['NAME'] ?? itemName;
-                      itemPrice = (firstProduct['PRICE'] as num?)?.toDouble() ?? itemPrice;
-                      itemQty = (firstProduct['QUANTITY'] as num?)?.toInt() ?? itemQty;
-                    }
+                // Add coupon-associated physical hardware to agreement table
+                for (var coupon in salesManPro.couponsDataList.where((c) => c.isSelected && c.couponProducts.isNotEmpty)) {
+                  coupon.couponProducts.forEach((productId, productData) {
+                    final pd = productData as Map<String, dynamic>;
+                    String itemName = pd['NAME'] ?? "Coupon Product";
+                    double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+                    int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
 
                     tableItems.add(
                       SalesTableItem(
@@ -5110,7 +5101,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                         amount: itemPrice * itemQty,
                       ),
                     );
-                  }
+                  });
                 }
                 if (salesManPro.fiveGallonReturnDeposit != 0) {
                   tableItems.add(

@@ -2855,10 +2855,12 @@ class ServiceAgreementContainer extends StatelessWidget {
       final quantity = (item['quantity'] ?? item['QUANTITY'] ?? 0);
       final qty = (quantity is num) ? quantity.toDouble() : (double.tryParse(quantity.toString()) ?? 0);
 
+      final status = (item['PRODUCT_STATUS'] ?? '').toString();
       return qty > 0 && (
           !name.contains('coupon') ||
           name.contains('cooler') ||
-          name.contains('dispenser')
+          name.contains('dispenser') ||
+          status == "COUPON_PRODUCT"
       );
     }).toList();
 

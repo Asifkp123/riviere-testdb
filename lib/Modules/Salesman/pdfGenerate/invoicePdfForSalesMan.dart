@@ -6116,20 +6116,13 @@ class CombinedPdfExport {
       }
     }
 
-    // Add coupon-associated physical hardware (coolers/dispensers) to agreement PDF table
-    for (var coupon in salesmanPro.couponsDataList.where((c) => c.isSelected)) {
-      final nameLower = coupon.couponName.toLowerCase();
-      if (nameLower.contains('cooler') || nameLower.contains('dispenser')) {
-        String itemName = "Coupon cooler";
-        double itemPrice = coupon.couponPrice.toDouble();
-        int itemQty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
-
-        if (coupon.couponProducts.isNotEmpty) {
-          final firstProduct = coupon.couponProducts.values.first as Map<String, dynamic>;
-          itemName = firstProduct['NAME'] ?? itemName;
-          itemPrice = (firstProduct['PRICE'] as num?)?.toDouble() ?? itemPrice;
-          itemQty = (firstProduct['QUANTITY'] as num?)?.toInt() ?? itemQty;
-        }
+    // Add coupon-associated physical hardware to agreement PDF table
+    for (var coupon in salesmanPro.couponsDataList.where((c) => c.isSelected && c.couponProducts.isNotEmpty)) {
+      coupon.couponProducts.forEach((productId, productData) {
+        final pd = productData as Map<String, dynamic>;
+        String itemName = pd['NAME'] ?? "Coupon Product";
+        double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+        int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
 
         tableData.add([
           itemName,
@@ -6138,7 +6131,7 @@ class CombinedPdfExport {
           itemQty.toString(),
           (itemPrice * itemQty).toStringAsFixed(2),
         ]);
-      }
+      });
     }
 
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
