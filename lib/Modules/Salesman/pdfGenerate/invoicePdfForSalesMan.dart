@@ -6116,6 +6116,31 @@ class CombinedPdfExport {
       }
     }
 
+    // Add coupon-associated physical hardware (coolers/dispensers) to agreement PDF table
+    for (var coupon in salesmanPro.couponsDataList.where((c) => c.isSelected)) {
+      final nameLower = coupon.couponName.toLowerCase();
+      if (nameLower.contains('cooler') || nameLower.contains('dispenser')) {
+        String itemName = "Coupon cooler";
+        double itemPrice = coupon.couponPrice.toDouble();
+        int itemQty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
+
+        if (coupon.couponProducts.isNotEmpty) {
+          final firstProduct = coupon.couponProducts.values.first as Map<String, dynamic>;
+          itemName = firstProduct['NAME'] ?? itemName;
+          itemPrice = (firstProduct['PRICE'] as num?)?.toDouble() ?? itemPrice;
+          itemQty = (firstProduct['QUANTITY'] as num?)?.toInt() ?? itemQty;
+        }
+
+        tableData.add([
+          itemName,
+          "Sale",
+          itemPrice.toStringAsFixed(2),
+          itemQty.toString(),
+          (itemPrice * itemQty).toStringAsFixed(2),
+        ]);
+      }
+    }
+
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
       tableData.add([
         'Five Gallon ',
