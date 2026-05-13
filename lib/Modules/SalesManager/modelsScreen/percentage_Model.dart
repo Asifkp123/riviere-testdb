@@ -188,6 +188,7 @@ class CustomerModel {
   final String streetName;
   final double totalAmount;
   final String whatsappNumber;
+  final String sameCustomerStatus;
    String section;
 
   CustomerModel({
@@ -253,6 +254,7 @@ class CustomerModel {
     required this.totalAmount,
     required this.whatsappNumber,
     required this.section,
+    required this.sameCustomerStatus,
   });
 
 
@@ -292,6 +294,7 @@ class CustomerModel {
       customerPhone: json['CUSTOMER_PHONE'] ?? '',
       customerPrice: getDoubleValue(json['CUSTOMER_PRICE'], 0.0),
       customerStatus: json['CUSTOMER_STATUS'] ?? '',
+      sameCustomerStatus: json['SAME_CUSTOMER_STATUS'] ?? '',
       deliveryDay: json['DELIVERY_DAY'] is List ? json['DELIVERY_DAY'] : (json['DELIVERY_DAY'] is String ? json['DELIVERY_DAY'].toString().split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : []),
       dndStatus: json['DND_STATUS'] ?? '',
       dsrBottles: json['DSR_BOTTLES'] != null ? json['DSR_BOTTLES'].toInt() : 0,

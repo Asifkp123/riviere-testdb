@@ -84,10 +84,19 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
         if (!hasNonCouponAgreementItems) {
           for (var item in salesmanPro.getSelectedExtraAgreementItems(isForInvoice: false)) {
-            if (!item.productName.toLowerCase().contains('coupon')) {
+            if (!item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
               hasNonCouponAgreementItems = true;
               break;
             }
+          }
+        }
+
+        // Standardized check for coupon-associated physical hardware (coolers/dispensers/etc)
+        if (!hasNonCouponAgreementItems) {
+          bool hasCouponProducts = salesmanPro.couponsDataList.any((c) =>
+              c.isSelected && c.couponProducts.isNotEmpty);
+          if (hasCouponProducts) {
+            hasNonCouponAgreementItems = true;
           }
         }
 
@@ -100,7 +109,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
         if (!hasNonCouponAgreementItems) {
           for (var item in salesmanPro.getSelectedReturnAgreementItems()) {
-            if (!item.productName.toLowerCase().contains('coupon')) {
+            if (!item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
               hasNonCouponAgreementItems = true;
               break;
             }
@@ -116,7 +125,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
         if (!hasNonCouponAgreementItems) {
           for (var item in salesmanPro.getSelectedLostAgreementItems()) {
-            if (!item.productName.toLowerCase().contains('coupon')) {
+            if (!item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
               hasNonCouponAgreementItems = true;
               break;
             }
@@ -5073,6 +5082,26 @@ class ServiceAgreementContainer extends StatelessWidget {
                       );
                     }
                   }
+                }
+
+                // Add coupon-associated physical hardware to agreement table
+                for (var coupon in salesManPro.couponsDataList.where((c) => c.isSelected && c.couponProducts.isNotEmpty)) {
+                  coupon.couponProducts.forEach((productId, productData) {
+                    final pd = productData as Map<String, dynamic>;
+                    String itemName = pd['NAME'] ?? "Coupon Product";
+                    double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+                    int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
+
+                    tableItems.add(
+                      SalesTableItem(
+                        itemName: itemName,
+                        saleType: "Sale",
+                        price: itemPrice,
+                        quantity: itemQty,
+                        amount: itemPrice * itemQty,
+                      ),
+                    );
+                  });
                 }
                 if (salesManPro.fiveGallonReturnDeposit != 0) {
                   tableItems.add(

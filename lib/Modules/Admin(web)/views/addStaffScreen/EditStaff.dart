@@ -478,6 +478,7 @@ class StaffEditPage extends StatelessWidget {
                             SizedBox(width: 16),
                             Expanded(
                               child: buildTextFieldAddStaff(
+                                isRequired: false,
                                 'Emirates ID',
                                 'Enter emirates id',
                                 staffValue.staffEmiratesIdController,
@@ -844,7 +845,7 @@ class StaffEditPage extends StatelessWidget {
 
                                   final isAnyFieldEmpty =
                                       staffValue.staffEmployeeIdController.text.isEmpty ||
-                                          staffValue.staffEmiratesIdController.text.isEmpty ||
+                                          // staffValue.staffEmiratesIdController.text.isEmpty ||
                                           staffValue.selectedJobRole == "Select JobRole" ||
                                           staffValue.staffNameController.text.isEmpty ||
                                           staffValue.staffPhoneNumberController.text.isEmpty ||

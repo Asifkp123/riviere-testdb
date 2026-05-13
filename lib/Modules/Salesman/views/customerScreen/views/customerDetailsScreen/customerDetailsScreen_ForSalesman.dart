@@ -1524,11 +1524,11 @@ class _CustomerDetailsScreenForSalesmanState extends State<CustomerDetailsScreen
                         // print(" inHandData or products is NULL!");
                       }
 
-                      if (!hasRequiredProduct) {
-                        showToast(
-                            'You do not have the Fresh Hot & Cool Dispenser product.');
-                        return;
-                      }
+                      // if (!hasRequiredProduct) {
+                      //   showToast(
+                      //       'You do not have the Fresh Hot & Cool Dispenser product.');
+                      //   return;
+                      // }
 
                       pro.setSubmittingRequest(false);
                       showServiceRequestForSMDialog(

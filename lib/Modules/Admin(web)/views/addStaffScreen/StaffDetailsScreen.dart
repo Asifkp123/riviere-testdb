@@ -417,6 +417,7 @@ class StaffDetailsPage extends StatelessWidget {
                             Expanded(
                               child: buildTextFieldAddStaff(
                                 readOnly: true,
+                                isRequired: false,
                                 'Emirates ID',
                                 'Enter emirates id',
                                 staffValue.staffEmiratesIdController,

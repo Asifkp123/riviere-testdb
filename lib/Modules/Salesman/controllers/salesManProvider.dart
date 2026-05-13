@@ -8465,41 +8465,39 @@ print("asdddddddddddddddd");
 
     bool hasCoolerCoupon = couponsDataList
         .where((coupon) => coupon.isSelected)
-        .any((coupon) =>
-            coupon.couponName.toLowerCase().contains('cooler') ||
-            coupon.couponName.toLowerCase().contains('dispenser'));
+        .any((coupon) => coupon.couponProducts.isNotEmpty);
     print("DEBUG: hasCoolerCoupon identified = $hasCoolerCoupon");
 
     if (hasCoolerCoupon) {
-      final selectedCoolerCoupon = couponsDataList
-          .where((c) => c.isSelected)
-          .firstWhere((c) =>
-              c.couponName.toLowerCase().contains('cooler') ||
-              c.couponName.toLowerCase().contains('dispenser'));
+      final selectedCouponsWithProducts = couponsDataList
+          .where((c) => c.isSelected && c.couponProducts.isNotEmpty)
+          .toList();
 
-      final couponProducts = selectedCoolerCoupon.couponProducts;
+      for (var coupon in selectedCouponsWithProducts) {
+        final couponProducts = coupon.couponProducts;
 
-      couponProducts.forEach((productId, productData) {
-        final pd = productData as Map<String, dynamic>;
-        final productKey = "${baseTime}_cp_$cpIndex";
+        couponProducts.forEach((productId, productData) {
+          final pd = productData as Map<String, dynamic>;
+          final productKey = "${baseTime}_cp_$cpIndex";
 
-        extraProductsMap[productKey] = {
-          "AGREEMENT_TYPE": "EXTRA",
-          "BILL_ID": "${customerData.route}_$key",
-          "CATEGORY": pd['CATEGORY'] ?? '',
-          "IMAGE_URL": '',
-          "NAME": pd['NAME'] ?? '',
-          "PLAN": "Sale",
-          "PRICE": (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
-          "PRODUCT_ID": pd['PRODUCT_ID'] ?? '',
-          "PRODUCT_VAT_AMOUNT_TOTAL": (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
-          "QUANTITY": pd['QUANTITY'] ?? 1,
-          "RETURN_PRODUCT_ID": pd['RETURN_PRODUCT_ID'] ?? '',
-          "PRODUCT_STATUS": "COUPON_PRODUCT",
-          "COUPON_ID": selectedCoolerCoupon.couponId,
-        };
-        cpIndex++;
-      });
+          extraProductsMap[productKey] = {
+            "AGREEMENT_TYPE": "EXTRA",
+            "BILL_ID": "${customerData.route}_$key",
+            "CATEGORY": pd['CATEGORY'] ?? '',
+            "IMAGE_URL": '',
+            "NAME": pd['NAME'] ?? '',
+            "PLAN": "Sale",
+            "PRICE": (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+            "PRODUCT_ID": pd['PRODUCT_ID'] ?? '',
+            "PRODUCT_VAT_AMOUNT_TOTAL": (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+            "QUANTITY": pd['QUANTITY'] ?? 1,
+            "RETURN_PRODUCT_ID": pd['RETURN_PRODUCT_ID'] ?? '',
+            "PRODUCT_STATUS": "COUPON_PRODUCT",
+            "COUPON_ID": coupon.couponId,
+          };
+          cpIndex++;
+        });
+      }
 
       this.isCoolerAdded = true;
       extraGrandTotal();
