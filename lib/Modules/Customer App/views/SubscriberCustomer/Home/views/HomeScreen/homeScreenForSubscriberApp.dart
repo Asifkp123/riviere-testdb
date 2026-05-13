@@ -1763,7 +1763,7 @@ class ServiceInfoCard extends StatelessWidget {
                       child: _buildInfoTile(
                         icon: "assets/CustomerApp/img.png",
                         label: 'Next Service',
-                        value: customerPro.customer.nextServiceDate,
+                        value: customerPro.nextDateString,
                       ),
                     ),
                   ),
