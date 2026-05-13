@@ -17116,13 +17116,8 @@ selectedReportStaff = 'All';
     try {
       DateTime day = startCouponsDate??DateTime.now();
       DateTime end = endCouponsDate??DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = DateTime(
-        end.year,
-        end.month,
-        end.day,
-        23, 59, 59, 999,
-      );
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
 
       final results = await Future.wait([
         FirebaseFirestore.instance
@@ -17166,13 +17161,8 @@ selectedReportStaff = 'All';
     try {
       DateTime day = startCouponsDate??DateTime.now();
       DateTime end = endCouponsDate??DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = DateTime(
-        end.year,
-        end.month,
-        end.day,
-        23, 59, 59, 999,
-      );
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
       final results = await Future.wait([
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
@@ -17215,13 +17205,8 @@ selectedReportStaff = 'All';
     try {
       DateTime day = startCouponsDate??DateTime.now();
       DateTime end = endCouponsDate??DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = DateTime(
-        end.year,
-        end.month,
-        end.day,
-        23, 59, 59, 999,
-      );
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
 
       final results = await Future.wait([
         FirebaseFirestore.instance
@@ -18087,14 +18072,39 @@ selectedReportStaff = 'All';
       String? regionName = prefs.getString('region');
 
       String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
 
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       Map<String, dynamic> transferData = {
         'ID': transferId,
         'TRANSFER_TYPE': 'COUPON_TRANSFER',
         'TRANSFER_STATUS': 'Pending',
         'ADDED_BY': cashierId,
         'ADDED_BY_TYPE': 'Cashier',
-        'ADDED_DATE': DateTime.now(),
+        'ADDED_DATE': addedDate,
         'APPROVED_BY': '',
         'APPROVED_DATE': '',
         'REGION_ID': regionId,
