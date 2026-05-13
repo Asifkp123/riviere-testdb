@@ -80,19 +80,19 @@ class AddStaffPage extends StatelessWidget {
                               children: [
                                 staffValue.selectedStaffImage == null
                                     ? const Icon(
-                                        size: 55,
-                                        Icons.person,
-                                        color: greyEAED,
-                                      )
+                                  size: 55,
+                                  Icons.person,
+                                  color: greyEAED,
+                                )
                                     : ClipRRect(
-                                        borderRadius: BorderRadius.circular(30),
-                                        child: Image.memory(
-                                          staffValue.selectedStaffImage!,
-                                          width: 120,
-                                          height: 120,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
+                                  borderRadius: BorderRadius.circular(30),
+                                  child: Image.memory(
+                                    staffValue.selectedStaffImage!,
+                                    width: 120,
+                                    height: 120,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
                                 if (staffValue.isCompressingImage)
                                   Container(
                                     width: 120,
@@ -139,7 +139,7 @@ class AddStaffPage extends StatelessWidget {
                           Builder(
                             builder: (context) {
                               final role =
-                                  staffValue.selectedJobRole.toLowerCase();
+                              staffValue.selectedJobRole.toLowerCase();
                               final isRegionRequired = ![
                                 "admin",
                                 "customer care",
@@ -204,10 +204,10 @@ class AddStaffPage extends StatelessWidget {
                                             return DropdownButtonHideUnderline(
                                               child: DropdownButton<String>(
                                                 value: categoryProvider
-                                                        .selectedJobRole
-                                                        .isNotEmpty
+                                                    .selectedJobRole
+                                                    .isNotEmpty
                                                     ? categoryProvider
-                                                        .selectedJobRole
+                                                    .selectedJobRole
                                                     : null,
                                                 hint: const Text(
                                                     "Select JobRole",
@@ -227,16 +227,16 @@ class AddStaffPage extends StatelessWidget {
                                                         style: const TextStyle(
                                                             fontSize: 16,
                                                             color:
-                                                                Colors.black)),
+                                                            Colors.black)),
                                                   );
                                                 }).toList(),
                                                 onChanged: categoryProvider
-                                                        .jobRoleEditable
+                                                    .jobRoleEditable
                                                     ? (value) {
-                                                        categoryProvider
-                                                            .updateJobRole(
-                                                                value!);
-                                                      }
+                                                  categoryProvider
+                                                      .updateJobRole(
+                                                      value!);
+                                                }
                                                     : null,
                                                 icon: const Icon(
                                                     Icons
@@ -292,10 +292,11 @@ class AddStaffPage extends StatelessWidget {
                                           (context, categoryProvider, child) {
                                         return DropdownButtonHideUnderline(
                                           child: DropdownButton<String>(
+
                                             value: categoryProvider
-                                                    .selectedRegion.isNotEmpty
+                                                .selectedRegion.isNotEmpty
                                                 ? categoryProvider
-                                                    .selectedRegion
+                                                .selectedRegion
                                                 : null,
                                             hint: const Text("Select Region",
                                                 style: TextStyle(
@@ -312,12 +313,12 @@ class AddStaffPage extends StatelessWidget {
                                               );
                                             }).toList(),
                                             onChanged: categoryProvider
-                                                    .regionEditable
+                                                .regionEditable
                                                 ? (value) {
-                                                    categoryProvider
-                                                        .updateRegion(
-                                                            value!, context);
-                                                  }
+                                              categoryProvider
+                                                  .updateRegion(
+                                                  value!, context);
+                                            }
                                                 : null,
                                             icon: const Icon(
                                                 Icons
@@ -333,7 +334,7 @@ class AddStaffPage extends StatelessWidget {
 
                               // 3. Employee ID
                               final employeeIdField =
-                                  buildTextFieldAddStaffNoValidation(
+                              buildTextFieldAddStaffNoValidation(
                                 'Employee ID',
                                 'Enter employee id',
                                 staffValue.staffEmployeeIdController,
@@ -344,11 +345,11 @@ class AddStaffPage extends StatelessWidget {
                                 builder: (context, provider, child) {
                                   return Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     children: [
                                       Padding(
                                         padding:
-                                            const EdgeInsets.only(left: 8.0),
+                                        const EdgeInsets.only(left: 8.0),
                                         child: RichText(
                                           text: TextSpan(
                                             children: [
@@ -377,153 +378,419 @@ class AddStaffPage extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           color: Colors.white,
                                           borderRadius:
-                                              BorderRadius.circular(14),
+                                          BorderRadius.circular(14),
                                         ),
                                         child: provider.selectedRegion.isEmpty
                                             ? Container(
-                                                alignment: Alignment.centerLeft,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 10),
-                                                child: Text(
-                                                    "Please select a region",
-                                                    style: TextStyle(
-                                                        color: Colors.grey[600],
-                                                        fontSize: 14)),
-                                              )
+                                          alignment: Alignment.centerLeft,
+                                          padding:
+                                          const EdgeInsets.symmetric(
+                                              horizontal: 10),
+                                          child: Text(
+                                              "Please select a region",
+                                              style: TextStyle(
+                                                  color: Colors.grey[600],
+                                                  fontSize: 14)),
+                                        )
                                             : () {
-                                                List<String> filteredRoutes =
-                                                    provider.routeDetailsList
-                                                        .where((route) =>
-                                                            route.region ==
-                                                            provider
-                                                                .selectedRegion)
-                                                        .map((route) =>
-                                                            route.routeNo)
-                                                        .toList();
+                                          List<String> filteredRoutes =
+                                          provider.routeDetailsList
+                                              .where((route) =>
+                                          route.region ==
+                                              provider
+                                                  .selectedRegion)
+                                              .map((route) =>
+                                          route.routeNo)
+                                              .toList();
 
-                                                if (filteredRoutes.isEmpty) {
-                                                  return Padding(
-                                                    padding:
-                                                        const EdgeInsets.all(
-                                                            8.0),
-                                                    child: Text(
-                                                        "No routes available for ${provider.selectedRegion}",
-                                                        style: TextStyle(
-                                                            color: Colors
-                                                                .grey[600],
-                                                            fontSize: 14)),
-                                                  );
-                                                }
+                                          if (filteredRoutes.isEmpty) {
+                                            return Padding(
+                                              padding:
+                                              const EdgeInsets.all(
+                                                  8.0),
+                                              child: Text(
+                                                  "No routes available for ${provider.selectedRegion}",
+                                                  style: TextStyle(
+                                                      color: Colors
+                                                          .grey[600],
+                                                      fontSize: 14)),
+                                            );
+                                          }
 
-                                                return Padding(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(vertical: 3),
-                                                  child: provider
-                                                              .selectedJobRole
-                                                              .toLowerCase() ==
-                                                          "sales executive"
-                                                      ? MultiSelectDialogField(
-                                                          items: filteredRoutes
-                                                              .map((routeNo) =>
-                                                                  MultiSelectItem<
-                                                                          String>(
-                                                                      routeNo,
-                                                                      routeNo))
-                                                              .toList(),
-                                                          initialValue: provider
-                                                              .selectedRoutes,
+                                          return Padding(
+                                            padding: const EdgeInsets
+                                                .symmetric(vertical: 3),
+                                            child: provider
+                                                .selectedJobRole
+                                                .toLowerCase() ==
+                                                "sales executive"
+                                                ? InkWell(
+                                              onTap: () async {
+                                                String searchQuery = '';
+                                                List<String> tempSelected =
+                                                List<String>.from(
+                                                    provider.selectedRoutes);
+                                                await showDialog(
+                                                  context: context,
+                                                  builder: (ctx) {
+                                                    return StatefulBuilder(
+                                                      builder:
+                                                          (ctx, setStateDialog) {
+                                                        final List<String>
+                                                        displayedRoutes =
+                                                        filteredRoutes
+                                                            .where((r) =>
+                                                            r
+                                                                .toLowerCase()
+                                                                .contains(
+                                                                searchQuery
+                                                                    .toLowerCase()))
+                                                            .toList();
+                                                        return AlertDialog(
+                                                          backgroundColor: Colors.white,
                                                           title: const Text(
-                                                              "Select Routes"),
-                                                          buttonText: Text(
-                                                            provider.selectedRoutes
-                                                                    .isNotEmpty
-                                                                ? provider
-                                                                    .selectedRoutes
-                                                                    .join(", ")
-                                                                : "Select Routes",
-                                                            style:
-                                                                const TextStyle(
-                                                                    color: Colors
-                                                                        .black),
-                                                            overflow:
-                                                                TextOverflow
-                                                                    .ellipsis,
-                                                          ),
-                                                          onConfirm: (values) {
-                                                            provider.updateRoutes(
-                                                                values.cast<
-                                                                    String>());
-                                                          },
-                                                          chipDisplay:
-                                                              MultiSelectChipDisplay
-                                                                  .none(),
-                                                          decoration:
-                                                              const BoxDecoration(),
-                                                          buttonIcon: const Icon(
-                                                              Icons
-                                                                  .keyboard_arrow_down_outlined,
-                                                              color:
-                                                                  Colors.black),
-                                                          dialogWidth:
-                                                              MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .width *
-                                                                  0.7,
-                                                          dialogHeight:
-                                                              MediaQuery.of(
-                                                                          context)
-                                                                      .size
-                                                                      .height *
-                                                                  0.4,
-                                                        )
-                                                      : DropdownButtonFormField<
-                                                          String>(
-                                                          value: provider
-                                                                  .selectedRoutes
-                                                                  .isNotEmpty
-                                                              ? provider
-                                                                  .selectedRoutes
-                                                                  .first
-                                                              : null,
-                                                          decoration:
-                                                              const InputDecoration(
-                                                            border: InputBorder
-                                                                .none,
-                                                            contentPadding:
-                                                                EdgeInsets
-                                                                    .symmetric(
+                                                              'Select Routes'),
+                                                          content: SizedBox(
+                                                            width: MediaQuery.of(
+                                                                context)
+                                                                .size
+                                                                .width *
+                                                                0.6,
+                                                            height: MediaQuery.of(
+                                                                context)
+                                                                .size
+                                                                .height *
+                                                                0.55,
+                                                            child: Column(
+                                                              children: [
+                                                                // Search bar
+                                                                TextField(
+                                                                  autofocus:
+                                                                  true,
+                                                                  decoration:
+                                                                  const InputDecoration(
+                                                                    hintText:
+                                                                    'Search route...',
+                                                                    prefixIcon:
+                                                                    Icon(Icons
+                                                                        .search),
+                                                                    border:
+                                                                    OutlineInputBorder(),
+                                                                    focusedBorder: OutlineInputBorder(
+                                                                      borderSide: BorderSide(color: Colors.grey),
+                                                                    ),
+                                                                    contentPadding:
+                                                                    EdgeInsets
+                                                                        .symmetric(
                                                                         horizontal:
-                                                                            10),
+                                                                        12,
+                                                                        vertical:
+                                                                        8),
+                                                                  ),
+                                                                  onChanged:
+                                                                      (val) {
+                                                                    setStateDialog(
+                                                                            () {
+                                                                          searchQuery =
+                                                                              val;
+                                                                        });
+                                                                  },
+                                                                ),
+                                                                const SizedBox(
+                                                                    height: 8),
+                                                                // Select All / Clear All buttons
+                                                                Row(
+                                                                  mainAxisAlignment:
+                                                                  MainAxisAlignment
+                                                                      .spaceBetween,
+                                                                  children: [
+                                                                    TextButton(
+                                                                      onPressed:
+                                                                          () {
+                                                                        setStateDialog(
+                                                                                () {
+                                                                              for (final r
+                                                                              in filteredRoutes) {
+                                                                                if (!tempSelected
+                                                                                    .contains(
+                                                                                    r)) {
+                                                                                  tempSelected
+                                                                                      .add(
+                                                                                      r);
+                                                                                }
+                                                                              }
+                                                                            });
+                                                                      },
+                                                                      child:
+                                                                      const Text(
+                                                                          'Select All'),
+                                                                    ),
+                                                                    TextButton(
+                                                                      onPressed:
+                                                                          () {
+                                                                        setStateDialog(
+                                                                                () {
+                                                                              tempSelected
+                                                                                  .clear();
+                                                                            });
+                                                                      },
+                                                                      child:
+                                                                      const Text(
+                                                                          'Clear All'),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                                const Divider(
+                                                                    height: 1),
+                                                                // Route list
+                                                                Expanded(
+                                                                  child: displayedRoutes
+                                                                      .isEmpty
+                                                                      ? const Center(
+                                                                    child:
+                                                                    Text(
+                                                                      'No routes found',
+                                                                      style: TextStyle(
+                                                                          color:
+                                                                          Colors.grey),
+                                                                    ),
+                                                                  )
+                                                                      : ListView
+                                                                      .builder(
+                                                                    itemCount:
+                                                                    displayedRoutes
+                                                                        .length,
+                                                                    itemBuilder:
+                                                                        (_,
+                                                                        index) {
+                                                                      final route =
+                                                                      displayedRoutes[
+                                                                      index];
+                                                                      return CheckboxListTile(
+                                                                        value: tempSelected
+                                                                            .contains(
+                                                                            route),
+                                                                        title:
+                                                                        Text(
+                                                                            route),
+                                                                        onChanged:
+                                                                            (checked) {
+                                                                          setStateDialog(
+                                                                                  () {
+                                                                                if (checked ==
+                                                                                    true) {
+                                                                                  if (!tempSelected
+                                                                                      .contains(
+                                                                                      route)) {
+                                                                                    tempSelected
+                                                                                        .add(
+                                                                                        route);
+                                                                                  }
+                                                                                } else {
+                                                                                  tempSelected
+                                                                                      .remove(
+                                                                                      route);
+                                                                                }
+                                                                              });
+                                                                        },
+                                                                      );
+                                                                    },
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
                                                           ),
-                                                          hint: const Text(
-                                                              "Select Route",
-                                                              style: TextStyle(
-                                                                  color: Colors
-                                                                      .black)),
-                                                          items: filteredRoutes
-                                                              .map((routeNo) {
-                                                            return DropdownMenuItem<
-                                                                String>(
-                                                              value: routeNo,
-                                                              child:
-                                                                  Text(routeNo),
-                                                            );
-                                                          }).toList(),
-                                                          onChanged:
-                                                              (selected) {
-                                                            if (selected !=
-                                                                null) {
-                                                              provider
-                                                                  .updateRoutes([
-                                                                selected
-                                                              ]);
-                                                            }
-                                                          },
-                                                        ),
+                                                          actions: [
+                                                            TextButton(
+                                                              onPressed: () =>
+                                                                  Navigator.pop(
+                                                                      ctx),
+                                                              child: const Text(
+                                                                  'Cancel'),
+                                                            ),
+                                                            ElevatedButton(
+                                                              onPressed: () {
+                                                                provider
+                                                                    .updateRoutes(
+                                                                    List<
+                                                                        String>.from(
+                                                                        tempSelected));
+                                                                Navigator.pop(
+                                                                    ctx);
+                                                              },
+                                                              child: const Text(
+                                                                  'Confirm'),
+                                                            ),
+                                                          ],
+                                                        );
+                                                      },
+                                                    );
+                                                  },
                                                 );
-                                              }(),
+                                              },
+                                              child: Container(
+                                                padding:
+                                                const EdgeInsets.symmetric(
+                                                    horizontal: 10),
+                                                alignment:
+                                                Alignment.centerLeft,
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        provider.selectedRoutes
+                                                            .isNotEmpty
+                                                            ? provider
+                                                            .selectedRoutes
+                                                            .join(', ')
+                                                            : 'Select Routes',
+                                                        style: const TextStyle(
+                                                          color: Colors.black,
+                                                          fontSize: 14,
+                                                        ),
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                      ),
+                                                    ),
+                                                    const Icon(
+                                                      Icons
+                                                          .keyboard_arrow_down_outlined,
+                                                      color: Colors.black,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            )
+                                                : InkWell(
+                                              onTap: () async {
+                                                String searchQuery = '';
+                                                String? selected =
+                                                provider.selectedRoutes.isNotEmpty
+                                                    ? provider.selectedRoutes.first
+                                                    : null;
+                                                await showDialog(
+                                                  context: context,
+                                                  builder: (ctx) {
+                                                    return StatefulBuilder(
+                                                      builder: (ctx, setState) {
+                                                        final List<String> displayedRoutes =
+                                                        filteredRoutes
+                                                            .where((r) =>
+                                                            r.toLowerCase().contains(
+                                                                searchQuery.toLowerCase()))
+                                                            .toList();
+                                                        return AlertDialog(
+                                                          backgroundColor: Colors.white,
+                                                          title: const Text('Select Route'),
+                                                          content: SizedBox(
+                                                            width: MediaQuery.of(context).size.width * 0.5,
+                                                            height: MediaQuery.of(context).size.height * 0.5,
+                                                            child: Column(
+                                                              children: [
+                                                                TextField(
+                                                                  autofocus: true,
+                                                                  decoration: const InputDecoration(
+                                                                    hintText: 'Search route...',
+                                                                    prefixIcon: Icon(Icons.search),
+                                                                    border: OutlineInputBorder(),
+                                                                    focusedBorder: OutlineInputBorder(
+                                                                      borderSide: BorderSide(color: Colors.grey),
+                                                                    ),
+                                                                    contentPadding: EdgeInsets.symmetric(
+                                                                        horizontal: 12, vertical: 8),
+                                                                  ),
+                                                                  onChanged: (val) {
+                                                                    setState(() {
+                                                                      searchQuery = val;
+                                                                    });
+                                                                  },
+                                                                ),
+                                                                const SizedBox(height: 8),
+                                                                Expanded(
+                                                                  child: displayedRoutes.isEmpty
+                                                                      ? const Center(
+                                                                    child: Text(
+                                                                      'No routes found',
+                                                                      style: TextStyle(color: Colors.grey),
+                                                                    ),
+                                                                  )
+                                                                      : ListView.builder(
+                                                                    itemCount: displayedRoutes.length,
+                                                                    itemBuilder: (_, index) {
+                                                                      final route = displayedRoutes[index];
+                                                                      return RadioListTile<String>(
+                                                                        value: route,
+                                                                        groupValue: selected,
+                                                                        title: Text(route),
+                                                                        onChanged: (val) {
+                                                                          setState(() {
+                                                                            selected = val;
+                                                                          });
+                                                                        },
+                                                                      );
+                                                                    },
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ),
+                                                          actions: [
+                                                            TextButton(
+                                                              onPressed: () =>
+                                                                  Navigator.pop(ctx),
+                                                              child: const Text('Cancel',),
+                                                            ),
+                                                            ElevatedButton(
+                                                              onPressed: () {
+                                                                if (selected != null) {
+                                                                  provider.updateRoutes([selected!]);
+                                                                }
+                                                                Navigator.pop(ctx);
+                                                              },
+                                                              child: const Text('OK'),
+                                                            ),
+                                                          ],
+                                                        );
+                                                      },
+                                                    );
+                                                  },
+                                                );
+                                              },
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(
+                                                    horizontal: 10),
+                                                alignment: Alignment.centerLeft,
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        provider.selectedRoutes.isNotEmpty
+                                                            ? provider.selectedRoutes.first
+                                                            : 'Select Route',
+                                                        style: TextStyle(
+                                                          color: provider.selectedRoutes.isNotEmpty
+                                                              ? Colors.black
+                                                              : Colors.black,
+                                                          fontSize: 14,
+                                                        ),
+                                                        overflow: TextOverflow.ellipsis,
+                                                      ),
+                                                    ),
+                                                    const Icon(
+                                                      Icons.keyboard_arrow_down_outlined,
+                                                      color: Colors.black,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          );
+                                        }(),
                                       ),
                                     ],
                                   );
@@ -532,7 +799,7 @@ class AddStaffPage extends StatelessWidget {
 
                               // 5. Staff Name
                               final staffNameField =
-                                  buildTextFieldAddStaffValidator(
+                              buildTextFieldAddStaffValidator(
                                 'Staff Name',
                                 'Enter staff name',
                                 staffValue.staffNameController,
@@ -541,7 +808,7 @@ class AddStaffPage extends StatelessWidget {
 
                               // 6. Staff Password
                               final passwordField =
-                                  buildTextFieldAddStaffValidator(
+                              buildTextFieldAddStaffValidator(
                                 'Staff Password',
                                 'Enter Password',
                                 staffValue.staffPasswordController,
@@ -586,12 +853,12 @@ class AddStaffPage extends StatelessWidget {
                                     child: DropdownButtonHideUnderline(
                                       child: DropdownButton<String>(
                                         value: staffValue
-                                                .selectedSection.isNotEmpty
+                                            .selectedSection.isNotEmpty
                                             ? staffValue.selectedSection
                                             : null,
                                         hint: const Text("Select Section",
                                             style:
-                                                TextStyle(color: Colors.black)),
+                                            TextStyle(color: Colors.black)),
                                         items: staffValue.sectionOptions
                                             .map((section) {
                                           return DropdownMenuItem<String>(
@@ -653,17 +920,17 @@ class AddStaffPage extends StatelessWidget {
                                         LengthLimitingTextInputFormatter(15)
                                       ],
                                       controller:
-                                          staffValue.staffPhoneNumberController,
+                                      staffValue.staffPhoneNumberController,
                                       keyboardType: TextInputType.number,
                                       decoration: const InputDecoration(
                                         contentPadding:
-                                            EdgeInsets.only(left: 0),
+                                        EdgeInsets.only(left: 0),
                                         hintText: "Enter phone number",
                                         border: OutlineInputBorder(
                                             borderSide: BorderSide.none),
                                       ),
                                       autovalidateMode:
-                                          AutovalidateMode.onUserInteraction,
+                                      AutovalidateMode.onUserInteraction,
                                       validator: (value) {
                                         if (value == null || value.isEmpty)
                                           return 'Please enter mobile number';
@@ -739,7 +1006,7 @@ class AddStaffPage extends StatelessWidget {
                                         value.toggleSameAsMobileTwo(value1!);
                                         if (value1) {
                                           staffValue.staffWhatsappController
-                                                  .text =
+                                              .text =
                                               staffValue
                                                   .staffPhoneNumberController
                                                   .text;
@@ -750,7 +1017,7 @@ class AddStaffPage extends StatelessWidget {
                                       },
                                       shape: RoundedRectangleBorder(
                                         borderRadius:
-                                            BorderRadius.circular(4.0),
+                                        BorderRadius.circular(4.0),
                                       ),
                                       activeColor: blue3F9D,
                                       checkColor: Colors.white,
@@ -811,17 +1078,17 @@ class AddStaffPage extends StatelessWidget {
                                           LengthLimitingTextInputFormatter(15)
                                         ],
                                         controller:
-                                            staffValue.staffWhatsappController,
+                                        staffValue.staffWhatsappController,
                                         keyboardType: TextInputType.number,
                                         decoration: const InputDecoration(
                                           contentPadding:
-                                              EdgeInsets.only(left: 0),
+                                          EdgeInsets.only(left: 0),
                                           hintText: "Enter whatsapp number",
                                           border: OutlineInputBorder(
                                               borderSide: BorderSide.none),
                                         ),
                                         autovalidateMode:
-                                            AutovalidateMode.onUserInteraction,
+                                        AutovalidateMode.onUserInteraction,
                                         validator: (value) {
                                           if (value == null || value.isEmpty)
                                             return 'Please enter mobile number';
@@ -979,126 +1246,126 @@ class AddStaffPage extends StatelessWidget {
                                   onPressed: staffValue.isStaffLoading
                                       ? null
                                       : () async {
-                                          final isRouteRequired = [
-                                            "driver",
-                                            "salesman",
-                                            "sales executive"
-                                          ].contains(staffValue.selectedJobRole
-                                              .toLowerCase());
+                                    final isRouteRequired = [
+                                      "driver",
+                                      "salesman",
+                                      "sales executive"
+                                    ].contains(staffValue.selectedJobRole
+                                        .toLowerCase());
 
-                                          final isRegionNotRequired = [
-                                            "admin",
-                                            "customer care",
-                                            "customer care manager",
-                                            "finance manager",
-                                            "general manager",
-                                            "admin",
-                                          ].contains(staffValue.selectedJobRole
-                                              .toLowerCase());
+                                    final isRegionNotRequired = [
+                                      "admin",
+                                      "customer care",
+                                      "customer care manager",
+                                      "finance manager",
+                                      "general manager",
+                                      "admin",
+                                    ].contains(staffValue.selectedJobRole
+                                        .toLowerCase());
 
-                                          // ✅ Removed photo mandatory check
-                                          final isAnyFieldEmpty = staffValue
-                                                  .staffEmployeeIdController
-                                                  .text
-                                                  .isEmpty ||
-                                              // staffValue
-                                              //     .staffEmiratesIdController
-                                              //     .text
-                                              //     .isEmpty ||
-                                              staffValue.selectedJobRole ==
-                                                  "Select JobRole" ||
-                                              (isRouteRequired &&
-                                                  staffValue.selectedRoutes
-                                                      .isEmpty) ||
-                                              staffValue.staffNameController
-                                                  .text.isEmpty ||
-                                              staffValue
-                                                  .staffPhoneNumberController
-                                                  .text
-                                                  .isEmpty ||
-                                              staffValue.staffWhatsappController
-                                                  .text.isEmpty ||
-                                              (!isRegionNotRequired &&
-                                                  staffValue.selectedRegion
-                                                      .isEmpty) ||
-                                              staffValue
-                                                  .selectedEmployeeType.isEmpty;
+                                    // ✅ Removed photo mandatory check
+                                    final isAnyFieldEmpty = staffValue
+                                        .staffEmployeeIdController
+                                        .text
+                                        .isEmpty ||
+                                        // staffValue
+                                        //     .staffEmiratesIdController
+                                        //     .text
+                                        //     .isEmpty ||
+                                        staffValue.selectedJobRole ==
+                                            "Select JobRole" ||
+                                        (isRouteRequired &&
+                                            staffValue.selectedRoutes
+                                                .isEmpty) ||
+                                        staffValue.staffNameController
+                                            .text.isEmpty ||
+                                        staffValue
+                                            .staffPhoneNumberController
+                                            .text
+                                            .isEmpty ||
+                                        staffValue.staffWhatsappController
+                                            .text.isEmpty ||
+                                        (!isRegionNotRequired &&
+                                            staffValue.selectedRegion
+                                                .isEmpty) ||
+                                        staffValue
+                                            .selectedEmployeeType.isEmpty;
 
-                                          if (isAnyFieldEmpty) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              const SnackBar(
-                                                content: Text(
-                                                    'Please fill all fields!'),
-                                                backgroundColor: Colors.red,
-                                              ),
-                                            );
-                                            return;
-                                          }
+                                    if (isAnyFieldEmpty) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                              'Please fill all fields!'),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                      return;
+                                    }
 
-                                          try {
-                                            staffValue.isStaffLoading = true;
-                                            staffValue.notifyListeners();
+                                    try {
+                                      staffValue.isStaffLoading = true;
+                                      staffValue.notifyListeners();
 
-                                            // Parallel check for EMP_ID and PHONE_NUMBER
-                                            final results = await Future.wait([
-                                              staffValue.checkEmpIdExists(
-                                                  staffValue
-                                                      .staffEmployeeIdController
-                                                      .text),
-                                              staffValue.checkPhoneExists(
-                                                  staffValue
-                                                      .staffPhoneNumberController
-                                                      .text),
-                                            ]);
+                                      // Parallel check for EMP_ID and PHONE_NUMBER
+                                      final results = await Future.wait([
+                                        staffValue.checkEmpIdExists(
+                                            staffValue
+                                                .staffEmployeeIdController
+                                                .text),
+                                        staffValue.checkPhoneExists(
+                                            staffValue
+                                                .staffPhoneNumberController
+                                                .text),
+                                      ]);
 
-                                            final empIdCheck = results[0];
-                                            final phoneCheck = results[1];
+                                      final empIdCheck = results[0];
+                                      final phoneCheck = results[1];
 
-                                            if (empIdCheck != null) {
-                                              ScaffoldMessenger.of(context)
-                                                  .showSnackBar(
-                                                SnackBar(
-                                                  content: Text(empIdCheck),
-                                                  backgroundColor: Colors.red,
-                                                ),
-                                              );
-                                              return;
-                                            }
+                                      if (empIdCheck != null) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(empIdCheck),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return;
+                                      }
 
-                                            if (phoneCheck != null) {
-                                              ScaffoldMessenger.of(context)
-                                                  .showSnackBar(
-                                                SnackBar(
-                                                  content: Text(phoneCheck),
-                                                  backgroundColor: Colors.red,
-                                                ),
-                                              );
-                                              return;
-                                            }
+                                      if (phoneCheck != null) {
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(phoneCheck),
+                                            backgroundColor: Colors.red,
+                                          ),
+                                        );
+                                        return;
+                                      }
 
-                                            // ✅ Allow adding even if image is not selected
-                                            await staffValue.addStaffDetails(
-                                                context, "Admin");
+                                      // ✅ Allow adding even if image is not selected
+                                      await staffValue.addStaffDetails(
+                                          context, "Admin");
 
-                                            // ✅ Clear all fields (photo optional)
-                                            staffValue.clearStaffField();
-                                            staffValue.selectedStaffImage =
-                                                null;
-                                            staffValue.notifyListeners();
-                                          } catch (e) {
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                content: Text('Error: $e'),
-                                                backgroundColor: Colors.red,
-                                              ),
-                                            );
-                                          } finally {
-                                            staffValue.isStaffLoading = false;
-                                            staffValue.notifyListeners();
-                                          }
-                                        },
+                                      // ✅ Clear all fields (photo optional)
+                                      staffValue.clearStaffField();
+                                      staffValue.selectedStaffImage =
+                                      null;
+                                      staffValue.notifyListeners();
+                                    } catch (e) {
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text('Error: $e'),
+                                          backgroundColor: Colors.red,
+                                        ),
+                                      );
+                                    } finally {
+                                      staffValue.isStaffLoading = false;
+                                      staffValue.notifyListeners();
+                                    }
+                                  },
                                   style: ElevatedButton.styleFrom(
                                     elevation: 0,
                                     backgroundColor: blue3F9D,
@@ -1108,23 +1375,23 @@ class AddStaffPage extends StatelessWidget {
                                   ),
                                   child: staffValue.isStaffLoading
                                       ? const SizedBox(
-                                          width: 20,
-                                          height: 20,
-                                          child: CircularProgressIndicator(
-                                            color: Colors.white,
-                                            strokeWidth: 2.5,
-                                          ),
-                                        )
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.white,
+                                      strokeWidth: 2.5,
+                                    ),
+                                  )
                                       : Text(
-                                          "Add",
-                                          style: GoogleFonts.poppins(
-                                            textStyle: TextStyle(
-                                              color: whiteFFFF,
-                                              fontWeight: wt600,
-                                              fontSize: 14,
-                                            ),
-                                          ),
-                                        ),
+                                    "Add",
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                        color: whiteFFFF,
+                                        fontWeight: wt600,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               ),
 
