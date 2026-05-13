@@ -78,9 +78,9 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                     ),
                   )
                 else if (!value.isLoadingTransferData &&
-                    value.loadedOnlyPendingList.isEmpty &&
-                    value.loadedAndUnloadedPendingList.isEmpty &&
-                    value.unloadedOnlyPendingList.isEmpty)
+                    value.filteredLoadedOnlyPendingList.isEmpty &&
+                    value.filteredLoadedAndUnloadedPendingList.isEmpty &&
+                    value.filteredUnloadedOnlyPendingList.isEmpty)
                   Container(
                     height: MediaQuery.of(context).size.height * 0.6,
                     child: Center(
@@ -110,13 +110,13 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (value.loadedOnlyPendingList.isNotEmpty)
+                if (value.filteredLoadedOnlyPendingList.isNotEmpty)
                 ListView.builder(
-                  itemCount: value.loadedOnlyPendingList.length,
+                  itemCount: value.filteredLoadedOnlyPendingList.length,
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
-                    final transfer = value.loadedOnlyPendingList[index];
+                    final transfer = value.filteredLoadedOnlyPendingList[index];
                     return Container(
 
                       margin: EdgeInsets.symmetric(vertical: 12),
@@ -220,19 +220,19 @@ class StockTransferPending_storeOperator extends StatelessWidget {
 
 
                 // loaded and unloaded list..........
-                if (value.loadedAndUnloadedPendingList.isNotEmpty)
+                if (value.filteredLoadedAndUnloadedPendingList.isNotEmpty)
                 sizedBoxHT15,
                 ListView.builder(
                   shrinkWrap: true,
-                  itemCount: value.loadedAndUnloadedPendingList.length ~/ 2,
+                  itemCount: value.filteredLoadedAndUnloadedPendingList.length ~/ 2,
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     // Find the loaded and unloaded transfers with the same ID
-                    final loadedTransfer = value.loadedAndUnloadedPendingList.firstWhere(
-                            (t) => t.transferId == value.loadedAndUnloadedPendingList[index * 2].transferId && t.transferType == "LOADED"
+                    final loadedTransfer = value.filteredLoadedAndUnloadedPendingList.firstWhere(
+                            (t) => t.transferId == value.filteredLoadedAndUnloadedPendingList[index * 2].transferId && t.transferType == "LOADED"
                     );
-                    final unloadedTransfer = value.loadedAndUnloadedPendingList.firstWhere(
-                            (t) => t.transferId == value.loadedAndUnloadedPendingList[index * 2].transferId && t.transferType == "UNLOADED"
+                    final unloadedTransfer = value.filteredLoadedAndUnloadedPendingList.firstWhere(
+                            (t) => t.transferId == value.filteredLoadedAndUnloadedPendingList[index * 2].transferId && t.transferType == "UNLOADED"
                     );
 
                     return Container(
@@ -416,14 +416,14 @@ class StockTransferPending_storeOperator extends StatelessWidget {
 
 
                 // unlode section.......
-                if (value.loadedAndUnloadedPendingList.isNotEmpty)
+                if (value.filteredUnloadedOnlyPendingList.isNotEmpty)
                 sizedBoxHT15,
                 ListView.builder(
-                  itemCount: value.unloadedOnlyPendingList.length,
+                  itemCount: value.filteredUnloadedOnlyPendingList.length,
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
-                    final transfer = value.unloadedOnlyPendingList[index];
+                    final transfer = value.filteredUnloadedOnlyPendingList[index];
                     return Container(
                       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                       decoration: BoxDecoration(
