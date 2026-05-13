@@ -7187,6 +7187,7 @@ class StoreManagerWebProvider with ChangeNotifier {
     selectedSalesExecutiveIds = ids;
     notifyListeners();
     from == "products"
+
         ? getProductsReport(fromDateProducts!, toDateProducts!)
         : getDeliveryOrder(fromDateDelivery!, toDateDelivery!);
   }

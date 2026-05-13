@@ -5045,7 +5045,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                 }
 
                 for (var item in salesManPro.getSelectedExtraAgreementItems(
-                    isForInvoice: false).where((item) => !item.productName.toLowerCase().contains('coupon'))) {
+                    isForInvoice: false).where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
                   if (agreementPro.serviceAgreementCategory == "Extra") {
                     tableItems.add(
                       SalesTableItem(
@@ -5101,7 +5101,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                 }
 
                 for (var item
-                    in salesManPro.getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon'))) {
+                    in salesManPro.getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
                   tableItems.add(
                     SalesTableItem(
                       itemName: item.productName,
@@ -5142,7 +5142,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     ),
                   );
                 }
-                for (var item in salesManPro.getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon'))) {
+                for (var item in salesManPro.getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
                   tableItems.add(
                     SalesTableItem(
                       itemName: item.productName,
