@@ -20134,10 +20134,8 @@ print("asdddddddddddddddd");
 
     try {
       DateTime targetDate = salesmanSelectedReportDate ?? DateTime.now();
-      DateTime startDate =
-          DateTime(targetDate.year, targetDate.month, targetDate.day);
-      DateTime endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      String startDate = "${targetDate.year}-${targetDate.month.toString().padLeft(2, '0')}-${targetDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${targetDate.year}-${targetDate.month.toString().padLeft(2, '0')}-${targetDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -20155,15 +20153,18 @@ print("asdddddddddddddddd");
       for (var doc in snapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         List coupons = data['COUPONS'] ?? [];
-
+        DateTime displayDate = DateTime.now();
+        if (data['ADDED_DATE'] is String) {
+          displayDate = DateTime.tryParse(data['ADDED_DATE']) ?? DateTime.now();
+        } else if (data['ADDED_DATE'] is Timestamp) {
+          displayDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        }
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
 
           salesmanAllReportData.add({
-            'date': DateFormat('dd/MM/yyyy')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
-            'time': DateFormat('hh:mm a')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'date': DateFormat('dd/MM/yyyy').format(displayDate),
+            'time': DateFormat('hh:mm a').format(displayDate),
             'from': data['ADDED_BY_NAME'] ?? 'Cashier',
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],

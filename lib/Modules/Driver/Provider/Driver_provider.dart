@@ -5512,10 +5512,8 @@ class DriverProvider with ChangeNotifier {
 
       String routeNumber = currentStaffDetails!.staffRoute[0].trim();
       DateTime selectedDay = filterDate ?? DateTime.now();
-      DateTime firstDate =
-          DateTime(selectedDay.year, selectedDay.month, selectedDay.day);
-      DateTime endDate = DateTime(
-          selectedDay.year, selectedDay.month, selectedDay.day, 23, 59, 59);
+      String firstDate = "${selectedDay.year}-${selectedDay.month.toString().padLeft(2, '0')}-${selectedDay.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${selectedDay.year}-${selectedDay.month.toString().padLeft(2, '0')}-${selectedDay.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot allApprovedSnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -5561,12 +5559,16 @@ class DriverProvider with ChangeNotifier {
         DateTime? dateA;
         DateTime? dateB;
         try {
-          if ((a['ADDED_DATE']) is Timestamp) {
+          if (a['ADDED_DATE'] is String) {
+            dateA = DateTime.tryParse(a['ADDED_DATE']);
+          } else if (a['ADDED_DATE'] is Timestamp) {
             dateA = (a['ADDED_DATE'] as Timestamp).toDate();
           }
         } catch (_) {}
         try {
-          if ((b['ADDED_DATE']) is Timestamp) {
+          if (b['ADDED_DATE'] is String) {
+            dateB = DateTime.tryParse(b['ADDED_DATE']);
+          } else if (b['ADDED_DATE'] is Timestamp) {
             dateB = (b['ADDED_DATE'] as Timestamp).toDate();
           }
         } catch (_) {}
@@ -5583,7 +5585,9 @@ class DriverProvider with ChangeNotifier {
 
         DateTime? actualAddedDate;
         try {
-          if (data['ADDED_DATE'] is Timestamp) {
+          if (data['ADDED_DATE'] is String) {
+            actualAddedDate = DateTime.tryParse(data['ADDED_DATE']);
+          } else if (data['ADDED_DATE'] is Timestamp) {
             actualAddedDate = (data['ADDED_DATE'] as Timestamp).toDate();
           } else if (data['ADDED_DATE'] is DateTime) {
             actualAddedDate = data['ADDED_DATE'];
@@ -5744,12 +5748,16 @@ class DriverProvider with ChangeNotifier {
         DateTime? dateA;
         DateTime? dateB;
         try {
-          if ((a['ADDED_DATE']) is Timestamp) {
+          if (a['ADDED_DATE'] is String) {
+            dateA = DateTime.tryParse(a['ADDED_DATE']);
+          } else if (a['ADDED_DATE'] is Timestamp) {
             dateA = (a['ADDED_DATE'] as Timestamp).toDate();
           }
         } catch (_) {}
         try {
-          if ((b['ADDED_DATE']) is Timestamp) {
+          if (b['ADDED_DATE'] is String) {
+            dateB = DateTime.tryParse(b['ADDED_DATE']);
+          } else if (b['ADDED_DATE'] is Timestamp) {
             dateB = (b['ADDED_DATE'] as Timestamp).toDate();
           }
         } catch (_) {}
@@ -5767,7 +5775,9 @@ class DriverProvider with ChangeNotifier {
 
         DateTime? actualAddedDate;
         try {
-          if (data['ADDED_DATE'] is Timestamp) {
+          if (data['ADDED_DATE'] is String) {
+            actualAddedDate = DateTime.tryParse(data['ADDED_DATE']);
+          } else if (data['ADDED_DATE'] is Timestamp) {
             actualAddedDate = (data['ADDED_DATE'] as Timestamp).toDate();
           } else if (data['ADDED_DATE'] is DateTime) {
             actualAddedDate = data['ADDED_DATE'];
@@ -11008,10 +11018,8 @@ class DriverProvider with ChangeNotifier {
 
     try {
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where("TRANSFER_TYPE", isEqualTo: "COUPON_TRANSFER")
@@ -11043,9 +11051,8 @@ class DriverProvider with ChangeNotifier {
 
     try {
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -11502,10 +11509,8 @@ class DriverProvider with ChangeNotifier {
 
     try {
       DateTime targetDate = driverSelectedReportDate ?? DateTime.now();
-      DateTime startDate =
-          DateTime(targetDate.year, targetDate.month, targetDate.day);
-      DateTime endDate =
-          startDate.add(Duration(hours: 23, minutes: 59, seconds: 59));
+      String startDate = "${targetDate.year}-${targetDate.month.toString().padLeft(2, '0')}-${targetDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${targetDate.year}-${targetDate.month.toString().padLeft(2, '0')}-${targetDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -11524,15 +11529,18 @@ class DriverProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         List coupons = data['COUPONS'] ?? [];
-
+        DateTime displayDate = DateTime.now();
+        if (data['ADDED_DATE'] is String) {
+          displayDate = DateTime.tryParse(data['ADDED_DATE']) ?? DateTime.now();
+        } else if (data['ADDED_DATE'] is Timestamp) {
+          displayDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        }
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
 
           driverAllReportData.add({
-            'date': DateFormat('dd/MM/yyyy')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
-            'time': DateFormat('hh:mm a')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'date': DateFormat('dd/MM/yyyy').format(displayDate),
+            'time': DateFormat('hh:mm a').format(displayDate),
             'from': data['ADDED_BY_NAME'] ?? 'Cashier',
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
