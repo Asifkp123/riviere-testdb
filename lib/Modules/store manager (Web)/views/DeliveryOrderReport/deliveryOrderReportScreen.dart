@@ -299,38 +299,38 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                                             );
                                           }
                                         ),
-                                        sizedBoxWT10,
-                                        Consumer<StoreManagerWebProvider>(
-                                        builder: (context,storeManagerPro,_) {
-                                            return InkWell(
-                                              onTap: () async {
-                                                await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
-
-                                                await storeManagerPro.generateDeliveryReportPdf();
-                                              },
-                                              child: Container(
-                                                height: 40,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  color: whiteFFFF,
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: const Color(0xFF000000).withOpacity(0.2),
-                                                      offset: const Offset(0, 4),
-                                                      blurRadius: 4,
-                                                      spreadRadius: -1,
-                                                    ),
-                                                  ],
-                                                ),
-                                                child: Image.asset(
-                                                  "assets/icons/pdf.png",
-                                                  scale: 5,
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                        ),
+                                        // sizedBoxWT10,
+                                        // Consumer<StoreManagerWebProvider>(
+                                        // builder: (context,storeManagerPro,_) {
+                                        //     return InkWell(
+                                        //       onTap: () async {
+                                        //         await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
+                                        //
+                                        //         await storeManagerPro.generateDeliveryReportPdf();
+                                        //       },
+                                        //       child: Container(
+                                        //         height: 40,
+                                        //         width: 40,
+                                        //         decoration: BoxDecoration(
+                                        //           borderRadius: BorderRadius.circular(8),
+                                        //           color: whiteFFFF,
+                                        //           boxShadow: [
+                                        //             BoxShadow(
+                                        //               color: const Color(0xFF000000).withOpacity(0.2),
+                                        //               offset: const Offset(0, 4),
+                                        //               blurRadius: 4,
+                                        //               spreadRadius: -1,
+                                        //             ),
+                                        //           ],
+                                        //         ),
+                                        //         child: Image.asset(
+                                        //           "assets/icons/pdf.png",
+                                        //           scale: 5,
+                                        //         ),
+                                        //       ),
+                                        //     );
+                                        //   }
+                                        // ),
                                         sizedBoxWT10,
                                         ElevatedButton(
                                           style: ElevatedButton.styleFrom(
@@ -856,14 +856,126 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
         barrierDismissible: false,
         context: context,
         builder: (dialogContext) {
+          bool isManual = false;
+
+          final startController = TextEditingController(
+            text: dateProvider.fromDateDelivery != null
+                ? "${dateProvider.fromDateDelivery!.day.toString().padLeft(2, '0')}/${dateProvider.fromDateDelivery!.month.toString().padLeft(2, '0')}/${dateProvider.fromDateDelivery!.year}"
+                : "",
+          );
+          final endController = TextEditingController(
+            text: dateProvider.toDateDelivery != null
+                ? "${dateProvider.toDateDelivery!.day.toString().padLeft(2, '0')}/${dateProvider.toDateDelivery!.month.toString().padLeft(2, '0')}/${dateProvider.toDateDelivery!.year}"
+                : "",
+          );
+
+          String? startError;
+          String? endError;
+
           return StatefulBuilder(
             builder: (context, setDialogState) {
+              void autoFormat(TextEditingController controller, String value) {
+                String digits = value.replaceAll('/', '');
+                if (digits.length > 8) digits = digits.substring(0, 8);
+
+                String formatted = '';
+                for (int i = 0; i < digits.length; i++) {
+                  if (i == 2 || i == 4) formatted += '/';
+                  formatted += digits[i];
+                }
+
+                if (formatted != controller.text) {
+                  controller.value = TextEditingValue(
+                    text: formatted,
+                    selection: TextSelection.collapsed(offset: formatted.length),
+                  );
+                }
+              }
+
+              DateTime? parseDate(String text) {
+                try {
+                  final parts = text.trim().split('/');
+                  if (parts.length != 3) return null;
+                  final day = int.parse(parts[0]);
+                  final month = int.parse(parts[1]);
+                  final year = int.parse(parts[2]);
+                  if (month < 1 || month > 12) return null;
+                  if (day < 1 || day > 31) return null;
+                  if (year < 2000 || year > 2100) return null;
+                  return DateTime(year, month, day);
+                } catch (_) {
+                  return null;
+                }
+              }
+
               return AlertDialog(
-                title: const Text("Select Date Range"),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                title: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      isManual ? "Enter Dates" : "Select Date Range",
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        isManual ? Icons.calendar_month : Icons.edit,
+                        color: Colors.blue,
+                      ),
+                      onPressed: () {
+                        setDialogState(() {
+                          isManual = !isManual;
+                          startError = null;
+                          endError = null;
+                        });
+                      },
+                    ),
+                  ],
+                ),
                 content: SizedBox(
-                  width: 300,
-                  height: 350,
-                  child: SfDateRangePicker(
+                  height: 300,
+                  width: 320,
+                  child: isManual
+                      ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: startController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "From Date (DD/MM/YYYY)",
+                          hintText: "01/01/2025",
+                          errorText: startError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onChanged: (value) {
+                          autoFormat(startController, value);
+                          setDialogState(() => startError = null);
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: endController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "To Date (DD/MM/YYYY)",
+                          hintText: "30/01/2025",
+                          errorText: endError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onChanged: (value) {
+                          autoFormat(endController, value);
+                          setDialogState(() => endError = null);
+                        },
+                      ),
+                    ],
+                  )
+                      : SfDateRangePicker(
                     selectionMode: DateRangePickerSelectionMode.range,
                     initialSelectedRange: dateProvider.fromDateDelivery != null && dateProvider.toDateDelivery != null
                         ? PickerDateRange(dateProvider.fromDateDelivery!, dateProvider.toDateDelivery!)
@@ -883,20 +995,54 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                     child: const Text("Cancel"),
                   ),
                   ElevatedButton(
-                    onPressed: (pickedRange != null && pickedRange!.startDate != null)
-                        ? () {
-                      final selectedStart = pickedRange!.startDate!;
-                      final selectedEnd = pickedRange!.endDate ?? selectedStart;
+                    onPressed: () {
+                      if (isManual) {
+                        final start = parseDate(startController.text);
+                        final end = parseDate(endController.text);
 
-                      Navigator.pop(dialogContext);
+                        bool hasError = false;
 
-                      dateProvider.fromDateDelivery = selectedStart;
-                      dateProvider.toDateDelivery = selectedEnd;
-                      dateProvider.notifyListeners();
+                        if (start == null) {
+                          setDialogState(() => startError = "Invalid date (DD/MM/YYYY)");
+                          hasError = true;
+                        }
+                        if (end == null) {
+                          setDialogState(() => endError = "Invalid date (DD/MM/YYYY)");
+                          hasError = true;
+                        }
+                        if (!hasError && end!.isBefore(start!)) {
+                          setDialogState(() => endError = "End date must be after start date");
+                          hasError = true;
+                        }
+                        if (!hasError && start!.isAfter(DateTime.now())) {
+                          setDialogState(() => startError = "Start date cannot be future date");
+                          hasError = true;
+                        }
 
-                      dateProvider.getDeliveryOrder(selectedStart, selectedEnd);
-                    }
-                        : null,
+                        if (hasError) return;
+
+                        Navigator.pop(dialogContext);
+
+                        dateProvider.fromDateDelivery = start;
+                        dateProvider.toDateDelivery = end;
+                        dateProvider.notifyListeners();
+
+                        dateProvider.getDeliveryOrder(start!, end!);
+                      } else {
+                        if (pickedRange != null && pickedRange!.startDate != null) {
+                          final selectedStart = pickedRange!.startDate!;
+                          final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                          Navigator.pop(dialogContext);
+
+                          dateProvider.fromDateDelivery = selectedStart;
+                          dateProvider.toDateDelivery = selectedEnd;
+                          dateProvider.notifyListeners();
+
+                          dateProvider.getDeliveryOrder(selectedStart, selectedEnd);
+                        }
+                      }
+                    },
                     child: const Text("OK"),
                   ),
                 ],
@@ -981,14 +1127,126 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
         barrierDismissible: false,
         context: context,
         builder: (dialogContext) {
+          bool isManual = false;
+
+          final startController = TextEditingController(
+            text: dateProvider.fromDateProducts != null
+                ? "${dateProvider.fromDateProducts!.day.toString().padLeft(2, '0')}/${dateProvider.fromDateProducts!.month.toString().padLeft(2, '0')}/${dateProvider.fromDateProducts!.year}"
+                : "",
+          );
+          final endController = TextEditingController(
+            text: dateProvider.toDateProducts != null
+                ? "${dateProvider.toDateProducts!.day.toString().padLeft(2, '0')}/${dateProvider.toDateProducts!.month.toString().padLeft(2, '0')}/${dateProvider.toDateProducts!.year}"
+                : "",
+          );
+
+          String? startError;
+          String? endError;
+
           return StatefulBuilder(
             builder: (context, setDialogState) {
+              void autoFormat(TextEditingController controller, String value) {
+                String digits = value.replaceAll('/', '');
+                if (digits.length > 8) digits = digits.substring(0, 8);
+
+                String formatted = '';
+                for (int i = 0; i < digits.length; i++) {
+                  if (i == 2 || i == 4) formatted += '/';
+                  formatted += digits[i];
+                }
+
+                if (formatted != controller.text) {
+                  controller.value = TextEditingValue(
+                    text: formatted,
+                    selection: TextSelection.collapsed(offset: formatted.length),
+                  );
+                }
+              }
+
+              DateTime? parseDate(String text) {
+                try {
+                  final parts = text.trim().split('/');
+                  if (parts.length != 3) return null;
+                  final day = int.parse(parts[0]);
+                  final month = int.parse(parts[1]);
+                  final year = int.parse(parts[2]);
+                  if (month < 1 || month > 12) return null;
+                  if (day < 1 || day > 31) return null;
+                  if (year < 2000 || year > 2100) return null;
+                  return DateTime(year, month, day);
+                } catch (_) {
+                  return null;
+                }
+              }
+
               return AlertDialog(
-                title: const Text("Select Date Range"),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                title: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      isManual ? "Enter Dates" : "Select Date Range",
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                    IconButton(
+                      icon: Icon(
+                        isManual ? Icons.calendar_month : Icons.edit,
+                        color: Colors.blue,
+                      ),
+                      onPressed: () {
+                        setDialogState(() {
+                          isManual = !isManual;
+                          startError = null;
+                          endError = null;
+                        });
+                      },
+                    ),
+                  ],
+                ),
                 content: SizedBox(
-                  width: 300,
-                  height: 350,
-                  child: SfDateRangePicker(
+                  height: 300,
+                  width: 320,
+                  child: isManual
+                      ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: startController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "From Date (DD/MM/YYYY)",
+                          hintText: "01/01/2025",
+                          errorText: startError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onChanged: (value) {
+                          autoFormat(startController, value);
+                          setDialogState(() => startError = null);
+                        },
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: endController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: "To Date (DD/MM/YYYY)",
+                          hintText: "30/01/2025",
+                          errorText: endError,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onChanged: (value) {
+                          autoFormat(endController, value);
+                          setDialogState(() => endError = null);
+                        },
+                      ),
+                    ],
+                  )
+                      : SfDateRangePicker(
                     selectionMode: DateRangePickerSelectionMode.range,
                     initialSelectedRange: dateProvider.fromDateProducts != null && dateProvider.toDateProducts != null
                         ? PickerDateRange(dateProvider.fromDateProducts!, dateProvider.toDateProducts!)
@@ -1008,20 +1266,54 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                     child: const Text("Cancel"),
                   ),
                   ElevatedButton(
-                    onPressed: (pickedRange != null && pickedRange!.startDate != null)
-                        ? () {
-                      final selectedStart = pickedRange!.startDate!;
-                      final selectedEnd = pickedRange!.endDate ?? selectedStart;
+                    onPressed: () {
+                      if (isManual) {
+                        final start = parseDate(startController.text);
+                        final end = parseDate(endController.text);
 
-                      Navigator.pop(dialogContext);
+                        bool hasError = false;
 
-                      dateProvider.fromDateProducts = selectedStart;
-                      dateProvider.toDateProducts = selectedEnd;
-                      dateProvider.notifyListeners();
+                        if (start == null) {
+                          setDialogState(() => startError = "Invalid date (DD/MM/YYYY)");
+                          hasError = true;
+                        }
+                        if (end == null) {
+                          setDialogState(() => endError = "Invalid date (DD/MM/YYYY)");
+                          hasError = true;
+                        }
+                        if (!hasError && end!.isBefore(start!)) {
+                          setDialogState(() => endError = "End date must be after start date");
+                          hasError = true;
+                        }
+                        if (!hasError && start!.isAfter(DateTime.now())) {
+                          setDialogState(() => startError = "Start date cannot be future date");
+                          hasError = true;
+                        }
 
-                      dateProvider.getProductsReport(selectedStart, selectedEnd);
-                    }
-                        : null,
+                        if (hasError) return;
+
+                        Navigator.pop(dialogContext);
+
+                        dateProvider.fromDateProducts = start;
+                        dateProvider.toDateProducts = end;
+                        dateProvider.notifyListeners();
+
+                        dateProvider.getProductsReport(start!, end!);
+                      } else {
+                        if (pickedRange != null && pickedRange!.startDate != null) {
+                          final selectedStart = pickedRange!.startDate!;
+                          final selectedEnd = pickedRange!.endDate ?? selectedStart;
+
+                          Navigator.pop(dialogContext);
+
+                          dateProvider.fromDateProducts = selectedStart;
+                          dateProvider.toDateProducts = selectedEnd;
+                          dateProvider.notifyListeners();
+
+                          dateProvider.getProductsReport(selectedStart, selectedEnd);
+                        }
+                      }
+                    },
                     child: const Text("OK"),
                   ),
                 ],
@@ -1093,8 +1385,7 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
       },
     ),
   );
-}
-class ProductsReportScreen extends StatelessWidget {
+}class ProductsReportScreen extends StatelessWidget {
   const ProductsReportScreen({super.key});
 
   Widget _buildDataTable(List<Map<String, dynamic>> productDataList, Map<String, dynamic>? totalRow, BuildContext context,) {
@@ -1360,37 +1651,37 @@ class ProductsReportScreen extends StatelessWidget {
                                             );
                                           }
                                       ),
-                                      sizedBoxWT10,
-                                      Consumer<StoreManagerWebProvider>(
-                                          builder: (context,storeManagerPro,_) {
-                                            return InkWell(
-                                              onTap: () async {
-                                                await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now(),);
-                                                await storeManagerPro.generateProductsReportPdf();
-                                              },
-                                              child: Container(
-                                                height: 40,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  color: whiteFFFF,
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: const Color(0xFF000000).withOpacity(0.2),
-                                                      offset: const Offset(0, 4),
-                                                      blurRadius: 4,
-                                                      spreadRadius: -1,
-                                                    ),
-                                                  ],
-                                                ),
-                                                child: Image.asset(
-                                                  "assets/icons/pdf.png",
-                                                  scale: 5,
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                      ),
+                                      // sizedBoxWT10,
+                                      // Consumer<StoreManagerWebProvider>(
+                                      //     builder: (context,storeManagerPro,_) {
+                                      //       return InkWell(
+                                      //         onTap: () async {
+                                      //           await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now(),);
+                                      //           await storeManagerPro.generateProductsReportPdf();
+                                      //         },
+                                      //         child: Container(
+                                      //           height: 40,
+                                      //           width: 40,
+                                      //           decoration: BoxDecoration(
+                                      //             borderRadius: BorderRadius.circular(8),
+                                      //             color: whiteFFFF,
+                                      //             boxShadow: [
+                                      //               BoxShadow(
+                                      //                 color: const Color(0xFF000000).withOpacity(0.2),
+                                      //                 offset: const Offset(0, 4),
+                                      //                 blurRadius: 4,
+                                      //                 spreadRadius: -1,
+                                      //               ),
+                                      //             ],
+                                      //           ),
+                                      //           child: Image.asset(
+                                      //             "assets/icons/pdf.png",
+                                      //             scale: 5,
+                                      //           ),
+                                      //         ),
+                                      //       );
+                                      //     }
+                                      // ),
 
                                     ],
                                   ),
@@ -1706,7 +1997,6 @@ void _showSalesExecutiveFilterDialog(
     String from,
     ) {
   List<String> tempSelected = List.from(provider.selectedSalesExecutiveIds);
-
   showDialog(
     context: context,
     builder: (ctx) {

@@ -181,6 +181,37 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // Shift Delivery Days
+  List<String> selectedShiftDeliveryDays = [];
+  final List<String> weekDays = [
+    'Sunday',
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday'
+  ];
+
+  void toggleShiftDeliveryDay(String day) {
+    if (selectedShiftDeliveryDays.contains(day)) {
+      selectedShiftDeliveryDays.remove(day);
+    } else {
+      selectedShiftDeliveryDays.add(day);
+    }
+    notifyListeners();
+  }
+
+  void setShiftDeliveryDays(List<String> days) {
+    selectedShiftDeliveryDays = List.from(days);
+    notifyListeners();
+  }
+
+  void clearShiftDeliveryDays() {
+    selectedShiftDeliveryDays.clear();
+    notifyListeners();
+  }
+
 // delivery date picker.....
   DateTime? _selectedDate;
 
@@ -18486,6 +18517,7 @@ print("region called");
       'CALLED_STATUS': "Pending",
       'PRODUCTS': productsMap,
       'SELECTED_CHANNEL': selectedActionLabel,
+      'DELIVERY_DAY': selectedShiftDeliveryDays,
     };
 
     Map<String, Map<String, dynamic>> convertProductsToMap(
@@ -18719,6 +18751,10 @@ print("region called");
         updatedData['image'] = Blob(compressedImage!);
       }
 
+      if (selectedShiftDeliveryDays.isNotEmpty) {
+        updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
+      }
+
       Map<String, Map<String, dynamic>> convertProductsToMap(
           List<SelectedProduct> products) {
         return {
@@ -18906,12 +18942,27 @@ print("region called");
         updatedData['image'] = Blob(compressedImage!);
       }
 
+      // Delivery Days
+      if (selectedShiftDeliveryDays.isNotEmpty) {
+        updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
+        debugPrint("DEBUG: Saving DELIVERY_DAY to Firestore: $selectedShiftDeliveryDays");
+      } else {
+        debugPrint("âš ï¸  No delivery days selected for shift");
+      }
+
       if (updatedData.isEmpty) {
         return TicketResult(success: false, message: 'Nothing to update');
       }
 
       final logsRef = db.collection("CUSTOMER_CARE_LOGS").doc(taskDocId);
       await logsRef.set(updatedData, SetOptions(merge: true));
+
+      // Also update PENDING_TASKS if it exists there, so salesman sees the updates
+      final pendingRef =
+          db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskDocId);
+      await pendingRef.set(updatedData, SetOptions(merge: true));
+      
+      debugPrint("âœ… Successfully updated CUSTOMER_CARE_LOGS and PENDING_TASKS for ID: $taskDocId");
 
       return TicketResult(success: true, message: 'Updated successfully');
     } catch (e) {
@@ -19261,6 +19312,7 @@ print("region called");
     // Reset date and payment type if applicable
     _shiftingDate = DateTime.now(); // Set current date as default shifting date
     _radioVal = ''; // Same here
+    clearShiftDeliveryDays();
     notifyListeners();
   }
 

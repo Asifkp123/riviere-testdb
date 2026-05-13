@@ -434,7 +434,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerRoute,
       String salesmanName,
       String key,
-      CustomerDetailsModel customerModel) async {
+      CustomerDetailsModel customerModel)
+  async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -2394,6 +2395,32 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final String servicedProductCategory = 'Accessories';
       final String productCategoryId = '1739006945144';
       final int quantity = 1;
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
 
       final transferId = DateTime.now().millisecondsSinceEpoch.toString();
       final billId = 'SR_$transferId';
@@ -2407,7 +2434,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'ADDED_BY_NAME': userName,
         'ADDED_BY_PHONE': userPhone,
         'ADDED_BY_DESIGNATION': 'SERVICE TECHNICIAN',
-        'ADDED_BY_DATE': FieldValue.serverTimestamp(),
+        'ADDED_BY_DATE': addedDate,
         'SERVICE_REQUEST_ID': requestId,
         'SERIAL_NUMBER': serialNo,
         'CUSTOMER_ID': customerId,

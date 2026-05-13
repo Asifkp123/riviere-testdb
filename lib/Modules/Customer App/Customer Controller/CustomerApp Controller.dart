@@ -56,6 +56,7 @@ import 'dart:convert';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../views/SubscriberCustomer/Profile/markVacationScreen.dart';
+import '../../Sales Executive/models/routessModel.dart';
 
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
@@ -4529,5 +4530,133 @@ class CustomerProvider extends ChangeNotifier {
     }
     print("Next Day : $nextDay");
     nextDateString=DateFormat('dd/MM/yyyy').format(nextDate!);
+  }
+
+  Stream<int> getUnreadNotificationsCountForCustomer(
+    String currentUserId,
+  ) async* {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
+    yield* db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
+        .snapshots()
+        .map((snapshot) {
+      int count = 0;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        final List<String> regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+        final List<String> routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+
+        if (!regions.contains(regionId)) continue;
+        if (!routes.contains(routeNo)) continue;
+
+        List<String> viewedBy = [];
+        if (data["VIEWED_BY"] is List) {
+          viewedBy = List<String>.from(data["VIEWED_BY"]);
+        } else if (data["VIEWED_BY"] != null) {
+          viewedBy = [data["VIEWED_BY"].toString()];
+        }
+
+        if (!viewedBy.contains(currentUserId)) {
+          count++;
+        }
+      }
+
+      return count;
+    });
+  }
+
+  Future<void> markNotificationsAsViewedForCustomer(String userId) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
+
+
+    final snapshot = await db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
+        .get();
+        
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+      final List<String> regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+      final List<String> routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+
+      if (!regions.contains(regionId)) continue;
+      if (!routes.contains(routeNo)) continue;
+
+      List<dynamic> viewedBy = data["VIEWED_BY"] ?? [];
+      if(!viewedBy.contains(userId)){
+        batch.update(doc.reference, {
+          "VIEWED_BY": FieldValue.arrayUnion([userId])
+        });
+      }
+    }
+    await batch.commit();
+  }
+
+  List<NotificationModelForSe> notificationsList = [];
+  bool isLoadingNotification = false;
+
+  void loadingNotification(bool value) {
+    isLoadingNotification = value;
+    notifyListeners();
+  }
+
+  Future<void> fetchNotificationForCustomer() async {
+    loadingNotification(true);
+    notificationsList.clear();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
+    try {
+      final snapshot = await db
+          .collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
+          .orderBy("NOTIFICATION_ADDED_TIME", descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final map = doc.data();
+
+          final List<String> regionIds =
+              List<String>.from(map["NOTIFICATION_REGION_ID"] ?? []);
+          final List<String> routes =
+              List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
+
+          if (!regionIds.contains(regionId)) continue;
+          if (!routes.contains(routeNo)) continue;
+
+          final List<String> regions =
+              List<String>.from(map["NOTIFICATION_REGION"] ?? []);
+          final List<String> viewedBy = List<String>.from(map["VIEWED_BY"] ?? []);
+
+          final Timestamp? timestamp = map['NOTIFICATION_ADDED_TIME'];
+          final DateTime addedDate = timestamp?.toDate() ?? DateTime.now();
+
+          notificationsList.add(NotificationModelForSe(
+            doc.id,
+            map["NOTIFICATION_TITLE"] ?? "",
+            map["NOTIFICATION_DESCRIPTION"] ?? "",
+            regions,
+            regionIds,
+            routes,
+            viewedBy,
+            map["NOTIFICATION_ADDED_BY"] ?? "",
+            addedDate,
+          ));
+        }
+      }
+    } catch (e) {
+      print("Error fetching notifications for customer: $e");
+    }
+
+    loadingNotification(false);
   }
 }

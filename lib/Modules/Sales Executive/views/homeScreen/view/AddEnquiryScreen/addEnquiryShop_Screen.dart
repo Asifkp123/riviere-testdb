@@ -688,11 +688,12 @@ class AddEnquiryShop_Screen extends StatelessWidget {
                       children: [
                         TextFormField2_Widget(
                           controller: value3.enquiryCustomerRoomNumberCt,
+
                           textCapitalization: TextCapitalization.characters,
                           showMandatoryIcon: false,
                           title: "Room Number",
                           inputFormatters: [
-                            LengthLimitingTextInputFormatter(4),
+                            LengthLimitingTextInputFormatter(10),
                           ],
                           onChanged: (value) async {
                             value3.validateRoomAndPhones();
@@ -2137,7 +2138,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
   }
 }
 
-void processSave(
+Future<void> processSave(
     String fromWhere,
     String loginUserType,
     String enquiryId,
@@ -2149,7 +2150,7 @@ void processSave(
     userId,
     userPhone,
     bool isFromTask,
-    BuildContext context) {
+    BuildContext context) async {
   String key;
   String customerId;
 
@@ -2166,7 +2167,7 @@ void processSave(
     if (value3.selectedCustomerCategory.isNotEmpty) {
       value3.isEnquiryLoaderOn();
       if (value3.isEnquiryLoading) {
-        value3.addEnquiryForExistingCustomer(
+       await value3.addEnquiryForExistingCustomer(
           context,
           value3.selectedRoute,
           region,
@@ -2190,7 +2191,7 @@ void processSave(
         mainPro.updateTabHome('Enquiries');
         value3.isEnquiryLoaderOn();
         if (value3.isEnquiryLoading) {
-          value3.addEnquiryForExistingCustomer(
+          await value3.addEnquiryForExistingCustomer(
             context,
             value3.selectedRoute,
             region,

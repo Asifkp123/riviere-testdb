@@ -254,6 +254,8 @@ class _AdvancedCreatePhoneOrderScreenState
                                 pro.clearPhoneOrderProductSelection();
                                 pro.getAllProductsForPhoneOrder(customerDetailsModel.region);
                                 pro.fetchCouponsByRegion( widget.addedById);
+                                pro.selectNearestTimeSlot();
+                                pro.setTodayDate();
                                 callNextReplacement(
                                     PhoneOrderScreen2(
                                       customerType: customerDetailsModel.customerId,

@@ -6094,7 +6094,7 @@ class CombinedPdfExport {
         '0',
       ]);
     }
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    for (var item in salesmanPro.getSelectedExtraAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       if (item.plans == "Facility") {
         tableData.add([
           '${item.productName} ',
@@ -6114,6 +6114,24 @@ class CombinedPdfExport {
               : '0',
         ]);
       }
+    }
+
+    // Add coupon-associated physical hardware to agreement PDF table
+    for (var coupon in salesmanPro.couponsDataList.where((c) => c.isSelected && c.couponProducts.isNotEmpty)) {
+      coupon.couponProducts.forEach((productId, productData) {
+        final pd = productData as Map<String, dynamic>;
+        String itemName = pd['NAME'] ?? "Coupon Product";
+        double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+        int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
+
+        tableData.add([
+          itemName,
+          "Sale",
+          itemPrice.toStringAsFixed(2),
+          itemQty.toString(),
+          (itemPrice * itemQty).toStringAsFixed(2),
+        ]);
+      });
     }
 
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
@@ -6138,7 +6156,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    for (var item in salesmanPro.getSelectedReturnAgreementItems()) {
+    for (var item in salesmanPro.getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         '${item.productName} ',
         'Facility',
@@ -6170,7 +6188,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    for (var item in salesmanPro.getSelectedLostAgreementItems()) {
+    for (var item in salesmanPro.getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         '${item.productName} ',
         item.plans,
@@ -6180,17 +6198,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    /// coupons
-    for (var item
-        in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
-      tableData.add([
-        item.couponName,
-        "Sale",
-        item.couponPrice.toStringAsFixed(2),
-        item.selectedQuantity.toString(),
-        (item.couponPrice * item.selectedQuantity).toStringAsFixed(2),
-      ]);
-    }
+
 
     if (salesmanPro.isCancelAgreement == "YES") {
       if (customerData.fiveGallonBottle.deposit != 0) {

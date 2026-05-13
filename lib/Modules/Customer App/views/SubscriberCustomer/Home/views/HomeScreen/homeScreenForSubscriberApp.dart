@@ -126,7 +126,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     //     );
                     //   }
                     // ),
-                    const NotificationBellWidgetSubApp(),
+                    NotificationBellWidgetSubApp(customerId: customerId,),
                   ],
                 ),
                 elevation: 0,

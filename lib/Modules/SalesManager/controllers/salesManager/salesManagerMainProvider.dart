@@ -11886,24 +11886,20 @@ class SalesManagerMainProvider with ChangeNotifier {
       String routeId, String staffId) async {
     List<StockTransferClass> stockTransfers = [];
     try {
+      print("jhfjhvhgfghfffffff");
       DateTime now = DateTime.now();
-      DateTime startDate = DateTime(
+      DateTime fromDate = DateTime(
           _fromDateForReport?.year ?? now.year,
           _fromDateForReport?.month ?? now.month,
-          _fromDateForReport?.day ?? now.day,
-          0,
-          0,
-          0);
-      DateTime endDate = DateTime(
+          _fromDateForReport?.day ?? now.day);
+      DateTime toDate = DateTime(
           _toDateForReport?.year ?? now.year,
           _toDateForReport?.month ?? now.month,
-          _toDateForReport?.day ?? now.day,
-          23,
-          59,
-          59);
-
-      Timestamp startTimestamp = Timestamp.fromDate(startDate);
-      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+          _toDateForReport?.day ?? now.day);
+      String startDate = "${fromDate.year}-${fromDate.month.toString().padLeft(2,'0')}-${fromDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDate = "${toDate.year}-${toDate.month.toString().padLeft(2,'0')}-${toDate.day.toString().padLeft(2,'0')} 23:59:59";
+      // Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      // Timestamp endTimestamp = Timestamp.fromDate(endDate);
 
       if (selectedFilter == 'Route' || selectedFilter == 'All') {
         // incoming
@@ -11913,8 +11909,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where('ADDED_BY_TYPE', isEqualTo: 'Driver')
             .where('TRANSFER_TO', isEqualTo: 'Route')
             .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get();
         // outgoing
         final sentQuery = await db
@@ -11923,8 +11919,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where('ADDED_BY_TYPE', isEqualTo: 'Driver')
             .where('TRANSFER_TO', isEqualTo: 'Route')
             .where('ADDED_BY', isEqualTo: staffId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get();
 
         final allDocs = [...receivedQuery.docs, ...sentQuery.docs];
@@ -11941,8 +11937,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where('ADDED_BY_TYPE',
                 whereIn: ["Store Operator", "Store Manager"])
             .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get();
 
         for (var doc in querySnapshot.docs) {
@@ -11958,8 +11954,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where('ADDED_BY_TYPE', isEqualTo: 'Sales Executive')
             .where('TRANSFER_TO', isEqualTo: 'Route')
             .where('TRANSFER_TO_ROUTE_ID', isEqualTo: routeId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get();
 
         // outgoing
@@ -11969,8 +11965,8 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where('ADDED_BY_TYPE', isEqualTo: 'Driver')
             .where('TRANSFER_TO', isEqualTo: 'Sales Executive')
             .where('ADDED_BY', isEqualTo: staffId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
             .get();
 
         final allDocs = [...receivedQuery.docs, ...sentQuery.docs];

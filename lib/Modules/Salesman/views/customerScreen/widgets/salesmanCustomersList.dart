@@ -201,9 +201,11 @@ class SalesmanCustomersList extends StatelessWidget {
                                 salesExPro.enquiryCustomerFOCBottleCt.text=customerDetailsModel.focBottlesCount.toString();
                                 salesExPro.notifyListeners();
                                 salesExPro.toggleFOCEdit(false);
+                                print("adjhbvjhdf "+customerDetailsModel.customerId);
 
                                 //close dialog context
                                 Navigator.of(context).pop();
+
 
                                 callNext(CustomerDetailsScreenForSalesman(customerData: customerDetailsModel,addedById: userId,addedByPhone: userPhone,addedByName: userName, fromWhere: fromWhere,), context);
 

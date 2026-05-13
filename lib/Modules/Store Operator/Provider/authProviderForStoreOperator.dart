@@ -654,7 +654,7 @@ class AuthProviderForStoreOperator with ChangeNotifier {
     operatorStoreName = "";
 
     // debugPrint("⏳ Authorizing store operator with phone: $phoneNumber at ${DateTime.now()}");
-    //
+
     DbProviderForStoreOperator storeOperatorProvider =
     Provider.of<DbProviderForStoreOperator>(context, listen: false);
 
