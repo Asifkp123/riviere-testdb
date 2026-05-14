@@ -658,14 +658,27 @@ class IssueCard extends StatelessWidget {
                               ConnectionState.waiting) {
                             return const SizedBox.shrink();
                           }
-                          if (snapshot.hasData && snapshot.data != null) {
-                            return Text(
-                              'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
-                              style: const TextStyle(
-                                  color: Colors.grey, fontSize: 11),
-                            );
-                          }
-                          return const SizedBox.shrink();
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (snapshot.hasData && snapshot.data != null)
+                                Text(
+                                  'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
+                                  style: const TextStyle(
+                                      color: Colors.grey, fontSize: 11),
+                                ),
+                              if (request.serviceAmount != null &&
+                                  request.serviceAmount!.isNotEmpty)
+                                Text(
+                                  'Amount : ${request.serviceAmount} AED',
+                                  style: const TextStyle(
+                                    color: Colors.green,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          );
                         },
                       ),
                       // Visibility(
@@ -951,6 +964,9 @@ class IssueCard extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            if (request.serviceAmount != null &&
+                                request.serviceAmount!.isNotEmpty)
+                              sizedBoxHT10,
                             // Row(
                             //   children: [
                             //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
@@ -1545,14 +1561,27 @@ class SalesIssueCard extends StatelessWidget {
                               ConnectionState.waiting) {
                             return const SizedBox.shrink();
                           }
-                          if (snapshot.hasData && snapshot.data != null) {
-                            return Text(
-                              'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
-                              style: const TextStyle(
-                                  color: Colors.grey, fontSize: 11),
-                            );
-                          }
-                          return const SizedBox.shrink();
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (snapshot.hasData && snapshot.data != null)
+                                Text(
+                                  'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
+                                  style: const TextStyle(
+                                      color: Colors.grey, fontSize: 11),
+                                ),
+                              if (request.serviceAmount != null &&
+                                  request.serviceAmount!.isNotEmpty)
+                                Text(
+                                  'Amount : ${request.serviceAmount} AED',
+                                  style: const TextStyle(
+                                    color: Colors.green,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          );
                         },
                       ),
                     ],
