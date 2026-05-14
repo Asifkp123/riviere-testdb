@@ -1303,6 +1303,12 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           request.serviceRequestId,
                           eta,
                           SerTechPro.selectedSpareParts,
+                          serviceAmount: serviceReqPro
+                              .serviceAmountController.text
+                              .trim(), // ✅
+                          amountDescription: serviceReqPro
+                              .serviceDescriptionController.text
+                              .trim(),
                         );
                         return;
                       }
@@ -1338,6 +1344,12 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                             request.serviceRequestId,
                             eta,
                             SerTechPro.selectedSpareParts,
+                            serviceAmount: serviceReqPro
+                                .serviceAmountController.text
+                                .trim(), // ✅
+                            amountDescription: serviceReqPro
+                                .serviceDescriptionController.text
+                                .trim(),
                           );
                           return;
                         }
@@ -1375,6 +1387,12 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           request.serviceRequestId,
                           eta,
                           SerTechPro.selectedSpareParts,
+                          serviceAmount: serviceReqPro
+                              .serviceAmountController.text
+                              .trim(), // ✅
+                          amountDescription: serviceReqPro
+                              .serviceDescriptionController.text
+                              .trim(),
                         );
                         return;
                       }

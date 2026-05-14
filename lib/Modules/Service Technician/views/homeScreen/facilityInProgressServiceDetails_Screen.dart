@@ -1735,6 +1735,12 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             request.serviceRequestId,
                             DateTime.now(),
                             serTechPro.selectedSpareParts,
+                            serviceAmount: serviceReqPro
+                                .serviceAmountController.text
+                                .trim(), // ✅
+                            amountDescription: serviceReqPro
+                                .serviceDescriptionController.text
+                                .trim(),
                           );
                           if (context.mounted) {
                             pushAndRemoveUntil(
@@ -1761,6 +1767,12 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             request.serviceRequestId,
                             DateTime.now(),
                             serTechPro.selectedSpareParts,
+                            serviceAmount: serviceReqPro
+                                .serviceAmountController.text
+                                .trim(), // ✅
+                            amountDescription: serviceReqPro
+                                .serviceDescriptionController.text
+                                .trim(),
                           );
                           if (context.mounted) {
                             pushAndRemoveUntil(

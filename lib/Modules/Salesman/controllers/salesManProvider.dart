@@ -8309,14 +8309,20 @@ print("asdddddddddddddddd");
       safeAdd("FILLED_FIVE_GALLON_BOTTLE", dsrSaleCount);
       String couponText = paymentControllers['Coupon']?.text ?? '';
       double parsedCoupon = double.tryParse(couponText.trim()) ?? 0.0;
+      int totalCouponUnits = selectedCoupons.fold(
+        0,
+            (sum, item) => sum + item.redeemedCount,
+      );
 
       safeAdd(
         'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL',
         customerData.customerTaxCategory == "INCLUDING"
-            ? (customerData.customerPrice) * (dsrSaleCount - parsedCoupon)
-            : ((customerData.customerPrice) * (dsrSaleCount - parsedCoupon)) *
+            ? (customerData.customerPrice) * (dsrSaleCount - totalCouponUnits)
+            : ((customerData.customerPrice) * (dsrSaleCount - totalCouponUnits)) *
                 1.05,
       );
+
+
 
       safeAdd("FOC_BOTTLES", soldFocBottles);
       safeAdd("M_FOC_BOTTLES", soldMfocBottles);

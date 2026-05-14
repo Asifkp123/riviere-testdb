@@ -15,12 +15,15 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/my_functions.dart';
 
 class AllEnquiriesPage extends StatelessWidget {
-
   final List<AdminEnquiryModel> enquiries;
+  final String? routeNumber;
+  final String? regionId;
 
   const AllEnquiriesPage({
     super.key,
     required this.enquiries,
+    this.routeNumber,
+    this.regionId,
   });
 
   @override
@@ -32,60 +35,72 @@ class AllEnquiriesPage extends StatelessWidget {
     print(paginatedData);
     print("paginatedData");
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(
-        title: Text(
-          "Enquiries -",
-          style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
-        ),
-        backgroundColor: blue8ED0,
-        centerTitle: true,
-      ),
-      body: adminPro.isenquiryListLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              // Header Row
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: whiteEBEB),
-                ),
-                child: Consumer<AdminProvider>(
-                  builder: (context, value, child) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children:
-                      _buildHeaderItems(MediaQuery.of(context).size.width),
-                    );
-                  },
-                ),
-              ),
-              sizedBoxHT10,
-
-              // List
-              // paginatedData.isEmpty
-              //     ? const Center(child: Text("No enquiries found for this region"))
-              //     :
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: enquiries.length,
-                itemBuilder: (context, index) {
-                  final enquiry = enquiries[index];
-                  return _buildEnquiryCard(
-                      context, enquiry, provider, adminPro);
-                },
-              ),
-            ],
+    return WillPopScope(
+      onWillPop: () async {
+        // Refresh enquiry count when popping back to RouteDetailScreenForAdmin
+        if (routeNumber != null && regionId != null) {
+          final adminProvider = Provider.of<DashboardScreenProviderForAdmin>(
+              context,
+              listen: false);
+          await adminProvider.getDashBoardCountAdmin(routeNumber!, regionId!);
+        }
+        return true;
+      },
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF5F5F5),
+        appBar: AppBar(
+          title: Text(
+            "Enquiries -",
+            style: GoogleFonts.poppins(fontWeight: FontWeight.w600),
           ),
+          backgroundColor: blue8ED0,
+          centerTitle: true,
         ),
+        body: adminPro.isenquiryListLoading
+            ? const Center(child: CircularProgressIndicator())
+            : Padding(
+                padding: const EdgeInsets.all(12.0),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      // Header Row
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: whiteEBEB),
+                        ),
+                        child: Consumer<AdminProvider>(
+                          builder: (context, value, child) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: _buildHeaderItems(
+                                  MediaQuery.of(context).size.width),
+                            );
+                          },
+                        ),
+                      ),
+                      sizedBoxHT10,
+
+                      // List
+                      // paginatedData.isEmpty
+                      //     ? const Center(child: Text("No enquiries found for this region"))
+                      //     :
+                      ListView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: enquiries.length,
+                        itemBuilder: (context, index) {
+                          final enquiry = enquiries[index];
+                          return _buildEnquiryCard(
+                              context, enquiry, provider, adminPro);
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
       ),
     );
   }
@@ -210,6 +225,7 @@ Widget _buildEnquiryCard(BuildContext context, AdminEnquiryModel enquiry,
     ),
   );
 }
+
 List<Widget> _buildHeaderItems(double width) {
   final List<Map<String, String>> items = [
     {'icon': 'assets/icons/personWithCircle.png', 'text': 'Customer'},
@@ -227,19 +243,19 @@ List<Widget> _buildHeaderItems(double width) {
 
   return items
       .expand((item) => [
-    Row(
-      children: [
-        Image.asset(item['icon']!, width: width / 67.36),
-        sizedBoxWT5,
-        Text(item['text']!,
-            style: GoogleFonts.poppins(
-                textStyle: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w400)))),
-        sizedBoxWT5,
-      ],
-    ),
-  ])
+            Row(
+              children: [
+                Image.asset(item['icon']!, width: width / 67.36),
+                sizedBoxWT5,
+                Text(item['text']!,
+                    style: GoogleFonts.poppins(
+                        textStyle: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w400)))),
+                sizedBoxWT5,
+              ],
+            ),
+          ])
       .toList();
 }
 
@@ -247,7 +263,9 @@ List<Widget> _buildDetailsRow(double width, AdminEnquiryModel enquiry) {
   final List<Map<String, dynamic>> details = [
     {
       'icon': 'assets/icons/call.png',
-      'text': enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone.join(', ') : 'N/A', // Join list into string
+      'text': enquiry.customerPhone.isNotEmpty
+          ? enquiry.customerPhone.join(', ')
+          : 'N/A', // Join list into string
       'isBlue': false,
     },
     {
@@ -279,23 +297,23 @@ List<Widget> _buildDetailsRow(double width, AdminEnquiryModel enquiry) {
 
   return details
       .expand((detail) => [
-    Image.asset(
-      detail['icon'],
-      width: width / 67.36,
-      color: detail['isBlue'] ? blue8ED0 : null,
-    ),
-    sizedBoxWT5,
-    Text(
-      detail['text'],
-      style: GoogleFonts.poppins(
-        textStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: detail['isBlue'] ? blue8ED0 : black1111,
-        ),
-      ),
-    ),
-    sizedBoxWT5,
-  ])
+            Image.asset(
+              detail['icon'],
+              width: width / 67.36,
+              color: detail['isBlue'] ? blue8ED0 : null,
+            ),
+            sizedBoxWT5,
+            Text(
+              detail['text'],
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: detail['isBlue'] ? blue8ED0 : black1111,
+                ),
+              ),
+            ),
+            sizedBoxWT5,
+          ])
       .toList();
 }
