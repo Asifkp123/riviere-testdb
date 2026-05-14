@@ -7825,6 +7825,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // foc
         db
             .collection('BILLS')
+
             .where('REGION_ID', isEqualTo: regionId)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
