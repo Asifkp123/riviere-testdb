@@ -2180,8 +2180,8 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
-          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          // .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          // .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
           .get();
       final serviceAgreementFuture = db
           .collection('SERVICE_AGREEMENTS')
@@ -2228,6 +2228,7 @@ print('GM DASHBOARD: $branchRouteHomeDashBordMap');
       // ✅ Assign to your dashboard map
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
+      print('getDashBoardCountAdmin: ENQUIRIES count = ${results[1].docs.length}');
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
       branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;

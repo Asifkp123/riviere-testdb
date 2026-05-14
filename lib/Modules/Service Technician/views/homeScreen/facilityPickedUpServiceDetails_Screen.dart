@@ -3439,9 +3439,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                 ),
                                 context);
                             serviceReqPro.requestForSpareParts(
-                                request.serviceRequestId,
-                                DateTime.now(),
-                                SerTechPro.selectedSpareParts);
+                              request.serviceRequestId,
+                              DateTime.now(),
+                              SerTechPro.selectedSpareParts,
+                              serviceAmount: serviceReqPro
+                                  .serviceAmountController.text
+                                  .trim(), // ✅
+                              amountDescription: serviceReqPro
+                                  .serviceDescriptionController.text
+                                  .trim(),
+                            );
                             return; // ✅
                           }
 
@@ -3475,9 +3482,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   ),
                                   context);
                               serviceReqPro.requestForSpareParts(
-                                  request.serviceRequestId,
-                                  DateTime.now(),
-                                  SerTechPro.selectedSpareParts);
+                                request.serviceRequestId,
+                                DateTime.now(),
+                                SerTechPro.selectedSpareParts,
+                                serviceAmount: serviceReqPro
+                                    .serviceAmountController.text
+                                    .trim(), // ✅
+                                amountDescription: serviceReqPro
+                                    .serviceDescriptionController.text
+                                    .trim(),
+                              );
                               return; // ✅
                             }
 
@@ -3603,9 +3617,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               ),
                               context);
                           await serviceReqPro.requestForSpareParts(
-                              request.serviceRequestId,
-                              eta,
-                              SerTechPro.selectedSpareParts);
+                            request.serviceRequestId,
+                            eta,
+                            SerTechPro.selectedSpareParts,
+                            serviceAmount: serviceReqPro
+                                .serviceAmountController.text
+                                .trim(), // ✅
+                            amountDescription: serviceReqPro
+                                .serviceDescriptionController.text
+                                .trim(),
+                          );
                           return; // ✅
                         }
 
@@ -3631,9 +3652,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                 ),
                                 context);
                             await serviceReqPro.requestForSpareParts(
-                                request.serviceRequestId,
-                                eta,
-                                SerTechPro.selectedSpareParts);
+                              request.serviceRequestId,
+                              eta,
+                              SerTechPro.selectedSpareParts,
+                              serviceAmount: serviceReqPro
+                                  .serviceAmountController.text
+                                  .trim(), // ✅
+                              amountDescription: serviceReqPro
+                                  .serviceDescriptionController.text
+                                  .trim(),
+                            );
                             return; // ✅
                           }
 
@@ -3659,9 +3687,16 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               ),
                               context);
                           await serviceReqPro.requestForSpareParts(
-                              request.serviceRequestId,
-                              eta,
-                              SerTechPro.selectedSpareParts);
+                            request.serviceRequestId,
+                            eta,
+                            SerTechPro.selectedSpareParts,
+                            serviceAmount: serviceReqPro
+                                .serviceAmountController.text
+                                .trim(), // ✅
+                            amountDescription: serviceReqPro
+                                .serviceDescriptionController.text
+                                .trim(),
+                          );
                           return; // ✅
                         }
 

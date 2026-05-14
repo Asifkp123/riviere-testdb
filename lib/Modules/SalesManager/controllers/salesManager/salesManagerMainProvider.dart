@@ -76,7 +76,7 @@ class SalesManagerMainProvider with ChangeNotifier {
   DateTime routeSelectedDate =
       DateTime.now(); // Define this in your State class
   DateTime routeCurrentMonth = DateTime.now();
-  
+
   DateTime? routeSelectedFromDate;
   DateTime? routeSelectedToDate;
 
@@ -4012,6 +4012,7 @@ class SalesManagerMainProvider with ChangeNotifier {
     required String regionName,
     required DateTime startDate,
     required DateTime endDate,
+    String routeNumber = '',
   }) async {
     try {
       // Store region context for filter re-triggers
@@ -4157,17 +4158,25 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       // Apply route or executive filter
 
-      if (selectedNewEnquiryRouteForProductWiseSalesReport.isNotEmpty) {
+      // if (selectedNewEnquiryRouteForProductWiseSalesReport.isNotEmpty) {
+      //   billQuery = billQuery
+      //       .where("ROUTE_NUMBER",
+      //           isEqualTo: selectedNewEnquiryRouteForProductWiseSalesReport)
+      //       .where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
+      // } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
+      //     .isNotEmpty) {
+      //   billQuery = billQuery.where("ADDED_BY_ID",
+      //       isEqualTo: selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
+      // }
+      if (routeNumber.isNotEmpty) {
         billQuery = billQuery
-            .where("ROUTE_NUMBER",
-                isEqualTo: selectedNewEnquiryRouteForProductWiseSalesReport)
+            .where("ROUTE_NUMBER", isEqualTo: routeNumber)
             .where("ADDED_BY_DESIGNATION", whereIn: ["SALESMAN", "DRIVER"]);
       } else if (selectedNewEnquiryExecutiveIdForProductWiseSalesReport
           .isNotEmpty) {
         billQuery = billQuery.where("ADDED_BY_ID",
             isEqualTo: selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
       }
-
       final billSnapshot =
           await billQuery.orderBy("ADDED_BY_DATE", descending: true).get();
 

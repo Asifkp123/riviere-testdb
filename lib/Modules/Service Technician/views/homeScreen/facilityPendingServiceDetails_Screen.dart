@@ -1200,6 +1200,11 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                       request.serviceRequestId,
                       eta,
                       SerTechPro.selectedSpareParts,
+                      serviceAmount: serviceReqPro.serviceAmountController.text
+                          .trim(), // ✅
+                      amountDescription: serviceReqPro
+                          .serviceDescriptionController.text
+                          .trim(),
                     );
                     return;
                   }

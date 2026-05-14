@@ -1700,6 +1700,12 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     request.serviceRequestId,
                                     DateTime.now(),
                                     serTech.selectedSpareParts,
+                                    serviceAmount: serviceReqPro
+                                        .serviceAmountController.text
+                                        .trim(), // ✅
+                                    amountDescription: serviceReqPro
+                                        .serviceDescriptionController.text
+                                        .trim(),
                                   );
 
                                   callNextReplacement(
@@ -1733,6 +1739,12 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                       request.serviceRequestId,
                                       DateTime.now(),
                                       serTech.selectedSpareParts,
+                                      serviceAmount: serviceReqPro
+                                          .serviceAmountController.text
+                                          .trim(), // ✅
+                                      amountDescription: serviceReqPro
+                                          .serviceDescriptionController.text
+                                          .trim(),
                                     );
                                     callNextReplacement(
                                       ServiceTechnicianHomeScreen(
@@ -1767,6 +1779,12 @@ class SalesInProgressServiceDetailsScreen extends StatelessWidget {
                                     request.serviceRequestId,
                                     DateTime.now(),
                                     serTech.selectedSpareParts,
+                                    serviceAmount: serviceReqPro
+                                        .serviceAmountController.text
+                                        .trim(), // ✅
+                                    amountDescription: serviceReqPro
+                                        .serviceDescriptionController.text
+                                        .trim(),
                                   );
                                   callNextReplacement(
                                     ServiceTechnicianHomeScreen(
