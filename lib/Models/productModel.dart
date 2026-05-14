@@ -90,6 +90,7 @@ class ProductModel {
   String focApprovalStatus;
   double? vatAmount;
   int focCount = 0;
+  String productStatus;
   TextEditingController focController;
   TextEditingController salesCountController;
   Timer? removalDebounce;
@@ -114,6 +115,7 @@ class ProductModel {
     this.vatAmount, {
     this.salesQty = 0,
     this.facilityQty = 0,
+    this.productStatus = "Stand By",
   })  : editedPrice = price,
         priceController = TextEditingController(text: price.toString()),
         focController = TextEditingController(text: '0'),
@@ -140,6 +142,7 @@ class ProductModel {
     String? returnProductId,
     String? approvalStatus,
     String? focApprovalStatus,
+    String? productStatus,
   }) {
     return ProductModel(
       productId ?? this.productId,
@@ -162,6 +165,7 @@ class ProductModel {
       vatAmount ?? this.vatAmount,
       salesQty: salesQty ?? this.salesQty,
       facilityQty: facilityQty ?? this.facilityQty,
+      productStatus: productStatus ?? this.productStatus,
     )..priceController = priceController ?? this.priceController;
   }
 }

@@ -10814,13 +10814,7 @@ class SalesManProvider extends ChangeNotifier {
     return salesExecutiveProvider.extraAgreementAccessoriesList
         .where((e) =>
             (e.isSelected || e.salesCount != 0) &&
-            (!isForInvoice ||
-                (e.productId != "1774249286458" &&
-                    !(e.productName.toLowerCase().trim().contains("cooler") &&
-                        e.productName
-                            .toLowerCase()
-                            .trim()
-                            .contains("coupon")))))
+            (!isForInvoice || e.productStatus != "COUPON_PRODUCT"))
         .toList();
   }
 
@@ -12219,7 +12213,8 @@ class SalesManProvider extends ChangeNotifier {
     if (extraFiveGallonDepositQty != 0 ||
         extraFiveGallonFacilityQty != 0 ||
         getSelectedExtraAgreementItems()
-            .any((e) => e.isSelected && e.salesCount != 0)) {
+            .any((e) => e.isSelected && e.salesCount != 0) ||
+        couponsDataList.any((c) => c.isSelected && c.couponProducts.isNotEmpty)) {
       types.add("Extra");
     }
 
