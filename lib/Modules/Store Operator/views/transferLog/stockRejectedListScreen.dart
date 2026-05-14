@@ -32,13 +32,13 @@ class Stockrejectedlistscreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
               child: Column(
                 children: [
-                  if (value.loadedOnlyRejectedList.isNotEmpty)
+                  if (value.filteredLoadedOnlyRejectedList.isNotEmpty)
                     ListView.builder(
-                      itemCount: value.loadedOnlyRejectedList.length,
+                      itemCount: value.filteredLoadedOnlyRejectedList.length,
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
-                        final transfer = value.loadedOnlyRejectedList[index];
+                        final transfer = value.filteredLoadedOnlyRejectedList[index];
                         return Container(
 
                           margin: EdgeInsets.symmetric(vertical: 12),
@@ -140,19 +140,19 @@ class Stockrejectedlistscreen extends StatelessWidget {
                       },
                     ),
 
-                  if (value.loadedAndUnloadedRejectedList.isNotEmpty)
+                  if (value.filteredLoadedAndUnloadedRejectedList.isNotEmpty)
                     sizedBoxHT15,
                   ListView.builder(
                     shrinkWrap: true,
-                    itemCount: value.loadedAndUnloadedRejectedList.length ~/ 2,
+                    itemCount: value.filteredLoadedAndUnloadedRejectedList.length ~/ 2,
                     physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
                       // Find the loaded and unloaded transfers with the same ID
-                      final loadedTransfer = value.loadedAndUnloadedRejectedList.firstWhere(
-                              (t) => t.transferId == value.loadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "LOADED"
+                      final loadedTransfer = value.filteredLoadedAndUnloadedRejectedList.firstWhere(
+                              (t) => t.transferId == value.filteredLoadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "LOADED"
                       );
-                      final unloadedTransfer = value.loadedAndUnloadedRejectedList.firstWhere(
-                              (t) => t.transferId == value.loadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "UNLOADED"
+                      final unloadedTransfer = value.filteredLoadedAndUnloadedRejectedList.firstWhere(
+                              (t) => t.transferId == value.filteredLoadedAndUnloadedRejectedList[index * 2].transferId && t.transferType == "UNLOADED"
                       );
 
                       return Container(
@@ -335,14 +335,14 @@ class Stockrejectedlistscreen extends StatelessWidget {
                   ),
 
                   // unlode section.......
-                  if (value.loadedAndUnloadedApprovedList.isNotEmpty)
+                  if (value.filteredUnloadedOnlyRejectedList.isNotEmpty)
                     sizedBoxHT15,
                   ListView.builder(
-                    itemCount: value.unloadedOnlyRejectedList.length,
+                    itemCount: value.filteredUnloadedOnlyRejectedList.length,
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
-                      final transfer = value.unloadedOnlyRejectedList[index];
+                      final transfer = value.filteredUnloadedOnlyRejectedList[index];
                       return Container(
                         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                         decoration: BoxDecoration(

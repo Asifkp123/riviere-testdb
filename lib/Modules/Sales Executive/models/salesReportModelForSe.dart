@@ -148,7 +148,9 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       Map<String, ProductsModel> products = {};
       List<Map<String, dynamic>> productsList = [];
       if (map['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-        int fiveGallon = map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        int totalFiveGallon = map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        int couponCount = map['NUMBER_OF_COUPONS'] ?? 0;
+        int fiveGallon = totalFiveGallon - couponCount;
         if (fiveGallon > 0) {
           productsList.add({
             'productName': 'Water',

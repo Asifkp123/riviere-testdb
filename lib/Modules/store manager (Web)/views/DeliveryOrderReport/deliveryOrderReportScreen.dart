@@ -53,10 +53,36 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
         }).toList();
 
       }
+      bool isExecutiveFilterActive = provider.selectedSalesExecutiveIds.isNotEmpty;
+
+      if (isExecutiveFilterActive) {
+        filteredRouteData = filteredRouteData.where((route) {
+          String routeName = route['routeName']?.toString() ?? '';
+          return provider.selectedSalesExecutiveIds.any((id) =>
+              provider.executiveRoutesMap[id]?.contains(routeName) ?? false);
+        }).toList();
+      }
 
       List<List<String>> rows = filteredRouteData.map((route) {
-        return [
-          route['routeName']?.toString() ?? '',
+        String routeName = route['routeName']?.toString() ?? '';
+        List<String> row = [
+          routeName,
+        ];
+
+        if (isExecutiveFilterActive) {
+          List<String> matchedNames = [];
+          for (String id in provider.selectedSalesExecutiveIds) {
+            if (provider.executiveRoutesMap[id]?.contains(routeName) ?? false) {
+              int idx = provider.salesExecutiveIds.indexOf(id);
+              if (idx != -1 && idx < provider.salesExecutiveNames.length) {
+                matchedNames.add(provider.salesExecutiveNames[idx]);
+              }
+            }
+          }
+          row.add(matchedNames.join(', '));
+        }
+
+        row.addAll([
           route['totalLoad']?.toString() ?? '0',
           route['balance']?.toString() ?? '0',
           route['damage']?.toString() ?? '0',
@@ -75,7 +101,8 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
           route['lostAgreements']?.toString() ?? '0',
           route['missing']?.toString() ?? '0',
           route['excess']?.toString() ?? '0',
-        ];
+        ]);
+        return row;
       }).toList();
 
       if (filteredRouteData.isNotEmpty) {
@@ -101,8 +128,15 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
           'excess': filteredRouteData.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
         };
 
-        rows.add([
+        List<String> totalRowList = [
           'Total',
+        ];
+
+        if (isExecutiveFilterActive) {
+          totalRowList.add('');
+        }
+
+        totalRowList.addAll([
           calculatedTotal['totalLoad']?.toString() ?? '0',
           calculatedTotal['balance']?.toString() ?? '0',
           calculatedTotal['damage']?.toString() ?? '0',
@@ -122,6 +156,8 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
           calculatedTotal['missing']?.toString() ?? '0',
           calculatedTotal['excess']?.toString() ?? '0',
         ]);
+
+        rows.add(totalRowList);
       }
 
       if (rows.isEmpty) {
@@ -178,7 +214,13 @@ import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
                       ),
                     ),
                   ),
-                  ...allColumns.map((column) => DataColumn(
+                  ...(() {
+                    List<String> cols = List.from(allColumns);
+                    if (isExecutiveFilterActive) {
+                      cols.insert(1, 'Executive');
+                    }
+                    return cols;
+                  }()).map((column) => DataColumn(
                     label: Text(
                       column,
                       style: const TextStyle(
@@ -2010,18 +2052,31 @@ void _showSalesExecutiveFilterDialog(
                   'Select Executive',
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                 ),
-                TextButton(
-                  onPressed: () {
-                    setStateDialog(() {
-                      tempSelected.clear();
-                      provider.clearSalesExecutiveFilter(from);
-                      Navigator.pop(ctx);
-                    });
-                  },
-                  child: const Text(
-                    'Clear All',
-                    style: TextStyle(color: Colors.redAccent, fontSize: 13),
-                  ),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        setStateDialog(() {
+                          tempSelected = List.from(ids);
+                        });
+                      },
+                      child: const Text(
+                        'Select All',
+                        style: TextStyle(color: Color(0xFF1565C0), fontSize: 13),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () {
+                        setStateDialog(() {
+                          tempSelected.clear();
+                        });
+                      },
+                      child: const Text(
+                        'Clear All',
+                        style: TextStyle(color: Colors.redAccent, fontSize: 13),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

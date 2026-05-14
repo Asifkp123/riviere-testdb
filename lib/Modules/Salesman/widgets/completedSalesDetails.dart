@@ -1041,7 +1041,7 @@ class _CompletedSalesDetailsScreenState
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text: 'Order Summarys',
+                                      text: 'Order Summary',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),
@@ -1190,15 +1190,13 @@ class _CompletedSalesDetailsScreenState
 
 
                                 // Pet Bottles Section
-                                summary.products.values
-                                            .where((e) =>
-                                                e.productCategory ==
-                                                "Pet Bottles")
-                                            .toList()
-                                            .isNotEmpty ||
                                         summary.couponDataList.values
                                             .toList()
-                                            .isNotEmpty
+                                            .isNotEmpty || 
+                                        summary.products.values
+                                            .any((e) =>
+                                                e.productCategory == "Pet Bottles" &&
+                                                e.productStatus != "COUPON_PRODUCT")
                                     ? Padding(
                                         padding: const EdgeInsets.only(top: 5),
                                         child: Row(
@@ -1225,7 +1223,8 @@ class _CompletedSalesDetailsScreenState
 
                                 summary.products.values
                                         .where((e) =>
-                                            e.productCategory == "Pet Bottles")
+                                            e.productCategory == "Pet Bottles" &&
+                                            e.productStatus != "COUPON_PRODUCT")
                                         .toList()
                                         .isNotEmpty
                                     ? Padding(
@@ -1234,7 +1233,8 @@ class _CompletedSalesDetailsScreenState
                                             itemCount: summary.products.values
                                                 .where((e) =>
                                                     e.productCategory ==
-                                                    "Pet Bottles")
+                                                    "Pet Bottles" &&
+                                                    e.productStatus != "COUPON_PRODUCT")
                                                 .length,
                                             physics:
                                                 const NeverScrollableScrollPhysics(),
@@ -1244,7 +1244,8 @@ class _CompletedSalesDetailsScreenState
                                               var item = summary.products.values
                                                   .where((e) =>
                                                       e.productCategory ==
-                                                      "Pet Bottles")
+                                                      "Pet Bottles" &&
+                                                      e.productStatus != "COUPON_PRODUCT")
                                                   .toSet()
                                                   .toList()[index];
                                               return Row(
@@ -1309,7 +1310,12 @@ class _CompletedSalesDetailsScreenState
                                     : const SizedBox.shrink(),
 
                                 // Agreement Type Section
-                                summary.agreementType.isNotEmpty
+                                summary.agreementType.isNotEmpty &&
+                                        (summary.fiveGallonBottle.deposit != 0 ||
+                                            summary.fiveGallonBottle.facility != 0 ||
+                                            summary.products.values.any((e) =>
+                                                e.productCategory == "Accessories" &&
+                                                e.productStatus != "COUPON_PRODUCT"))
                                     ? Padding(
                                         padding: const EdgeInsets.only(top: 8),
                                         child: Row(
@@ -1402,14 +1408,16 @@ class _CompletedSalesDetailsScreenState
                                     return summary.products.values
                                             .where((e) =>
                                                 e.productCategory ==
-                                                "Accessories")
+                                                "Accessories" &&
+                                                e.productStatus != "COUPON_PRODUCT")
                                             .toList()
                                             .isNotEmpty
                                         ? ListView.builder(
                                             itemCount: summary.products.values
                                                 .where((e) =>
                                                     e.productCategory ==
-                                                    "Accessories")
+                                                    "Accessories" &&
+                                                    e.productStatus != "COUPON_PRODUCT")
                                                 .length,
                                             physics:
                                                 const NeverScrollableScrollPhysics(),
@@ -1419,7 +1427,8 @@ class _CompletedSalesDetailsScreenState
                                               var item = summary.products.values
                                                   .where((e) =>
                                                       e.productCategory ==
-                                                      "Accessories")
+                                                      "Accessories" &&
+                                                      e.productStatus != "COUPON_PRODUCT")
                                                   .toSet()
                                                   .toList()[index];
 
@@ -1477,28 +1486,28 @@ class _CompletedSalesDetailsScreenState
 
                                 // Others Category Section (includes tissue)
                                 summary.products.values
-                                        .where((e) =>
-                                            e.productCategory == "Others" ||
+                                        .any((e) =>
+                                            (e.productCategory == "Others" ||
                                             (e.productCategory !=
                                                     "Accessories" &&
                                                 e.productCategory !=
                                                     "Pet Bottles" &&
                                                 e.productName
                                                     .toLowerCase()
-                                                    .contains("tissue")))
-                                        .toList()
-                                        .isNotEmpty
-                                    ? ListView.builder(
+                                                    .contains("tissue"))) &&
+                                            e.productStatus != "COUPON_PRODUCT")
+                                        ? ListView.builder(
                                         itemCount: summary.products.values
                                             .where((e) =>
-                                                e.productCategory == "Others" ||
+                                                (e.productCategory == "Others" ||
                                                 (e.productCategory !=
                                                         "Accessories" &&
                                                     e.productCategory !=
                                                         "Pet Bottles" &&
                                                     e.productName
                                                         .toLowerCase()
-                                                        .contains("tissue")))
+                                                        .contains("tissue"))) &&
+                                                e.productStatus != "COUPON_PRODUCT")
                                             .length,
                                         physics:
                                             const NeverScrollableScrollPhysics(),
@@ -1507,8 +1516,7 @@ class _CompletedSalesDetailsScreenState
                                             (BuildContext context5, int index) {
                                           var item = summary.products.values
                                               .where((e) =>
-                                                  e
-                                                          .productCategory ==
+                                                  (e.productCategory ==
                                                       "Others" ||
                                                   (e.productCategory !=
                                                           "Accessories" &&
@@ -1516,7 +1524,8 @@ class _CompletedSalesDetailsScreenState
                                                           "Pet Bottles" &&
                                                       e.productName
                                                           .toLowerCase()
-                                                          .contains("tissue")))
+                                                          .contains("tissue"))) &&
+                                                  e.productStatus != "COUPON_PRODUCT")
                                               .toSet()
                                               .toList()[index];
 

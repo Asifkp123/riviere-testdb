@@ -622,17 +622,17 @@ class CashierProvider with ChangeNotifier {
       return;
     }
 
-    DateTime firstDate = DateTime(start.year, start.month, start.day);
-
-    DateTime endDate = DateTime(
-      end.year,
-      end.month,
-      end.day,
-      23,
-      59,
-      59,
-      999,
-    );
+    // DateTime firstDate = DateTime(start.year, start.month, start.day);
+    //
+    // DateTime endDate = DateTime(
+    //   end.year,
+    //   end.month,
+    //   end.day,
+    //   23,
+    //   59,
+    //   59,
+    //   999,
+    // );
 
     // QuerySnapshot<Map<String, dynamic>> billsSnapshot = await db
     //     .collection('BILLS')
@@ -642,14 +642,17 @@ class CashierProvider with ChangeNotifier {
     //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
     //     .get();
 
-    print("date selected " + firstDate.toString());
-    print("date selected " + endDate.toString());
+    final startOfDay =
+        "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
 
     var query = db
         .collection('BILLS')
         .where("SETTLED_BY", isEqualTo: cashierId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
       query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -2692,13 +2695,20 @@ class CashierProvider with ChangeNotifier {
       999,
     );
 
+
+    final startOfDay =
+        "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
     try {
       var billQuery = db
           .collection('BILLS')
           .where("SETTLED_BY", isEqualTo: cashierId)
           // .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
@@ -2711,8 +2721,8 @@ class CashierProvider with ChangeNotifier {
           .collection('SERVICE_AGREEMENTS')
           .where("SETTLED_BY", isEqualTo: cashierId)
           // .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         serviceQuery =
@@ -2993,8 +3003,13 @@ class CashierProvider with ChangeNotifier {
           'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          // 'time': data["ADDED_BY_DATE"] != null
+          //     ? data["ADDED_BY_DATE"].toDate()
+          //     : DateTime.now(),
           'time': data["ADDED_BY_DATE"] != null
+              ? (data["ADDED_BY_DATE"] is Timestamp
               ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.parse(data["ADDED_BY_DATE"]))
               : DateTime.now(),
           'products': productsList,
         });
@@ -8112,6 +8127,11 @@ selectedReportStaff = 'All';
       DateTime firstDate = DateTime(settlementDateTime.year, settlementDateTime.month, settlementDateTime.day);
       DateTime endDate = DateTime(settlementDateTime.year, settlementDateTime.month, settlementDateTime.day, 23, 59, 59, 999);
 
+
+      final startOfDay = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+
       final currentDate = DateFormat('dd/MM/yyyy').format(settlementDateTime);
       final currentTime = DateFormat('hh:mm a').format(settlementDateTime);
       final millisEpoch = settlementDateTime.millisecondsSinceEpoch.toString();
@@ -8256,6 +8276,24 @@ selectedReportStaff = 'All';
         23, 59, 59, 999,
       );
 
+      DateTime firstDate1 = DateTime(
+        settlementDate.year,
+        settlementDate.month,
+        settlementDate.day,
+      );
+      DateTime endDate1 = DateTime(
+        settlementDate.year,
+        settlementDate.month,
+        settlementDate.day,
+        23, 59, 59, 999,
+      );
+
+
+
+      final startOfDay = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+
       final settlementData = {
         'SETTLED_BY': cashierId,
         'SETTLED_BY_NAME': cashierName,
@@ -8281,20 +8319,20 @@ selectedReportStaff = 'All';
         db
             .collection('BILLS')
             .where('ADDED_BY_ID', isEqualTo: staffId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
         db
             .collection('SERVICE_AGREEMENTS')
             .where('ADDED_BY_ID', isEqualTo: staffId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
         db
             .collection('SHORTAGE_OR_EXCESS')
             .where('ADDED_BY', isEqualTo: staffId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate1)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate1)
             .get(),
       ]);
 
@@ -9931,6 +9969,8 @@ selectedReportStaff = 'All';
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
+            final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+            if (productStatus == 'COUPON_PRODUCT') return;
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
@@ -10075,7 +10115,8 @@ selectedReportStaff = 'All';
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
-
+            final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+            if (productStatus == 'COUPON_PRODUCT') return;
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -10240,7 +10281,8 @@ selectedReportStaff = 'All';
               (agreementType == "NEW" || agreementType == "EXTRA")) {
             return;
           }
-
+          final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+          if (productStatus == 'COUPON_PRODUCT') return;
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
@@ -10605,6 +10647,8 @@ selectedReportStaff = 'All';
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
+            final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+            if (productStatus == 'COUPON_PRODUCT') return;
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
               final int focCount = (product["FOC"] ?? 0) as int;
@@ -10687,12 +10731,13 @@ selectedReportStaff = 'All';
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
-        'time': data["ADDED_BY_DATE"] != null
-            ? (data["ADDED_BY_DATE"] is Timestamp
-            ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-            : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now())
-            : DateTime.now(),
+        // 'time': data["ADDED_BY_DATE"] != null
+        //     ? data["ADDED_BY_DATE"].toDate()
+        //     : DateTime.now(),
         'products': productsList,
+        'time': data["ADDED_BY_DATE"] != null
+            ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
+            : DateTime.now(),
       });
     }
     // cancelled with lost and cancel
@@ -10748,7 +10793,8 @@ selectedReportStaff = 'All';
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
-
+            final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+            if (productStatus == 'COUPON_PRODUCT') return;
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -10771,9 +10817,7 @@ selectedReportStaff = 'All';
           'by card': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
-              ? (data["ADDED_BY_DATE"] is Timestamp
-                  ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-                  : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now())
+              ? data["ADDED_BY_DATE"].toDate()
               : DateTime.now(),
           'products': productsList,
         });
@@ -10915,7 +10959,8 @@ selectedReportStaff = 'All';
               (agreementType == "NEW" || agreementType == "EXTRA")) {
             return;
           }
-
+          final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+          if (productStatus == 'COUPON_PRODUCT') return;
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
@@ -11334,6 +11379,8 @@ selectedReportStaff = 'All';
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
+            final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+            if (productStatus == 'COUPON_PRODUCT') return;
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
@@ -12043,6 +12090,7 @@ selectedReportStaff = 'All';
 
       customersByCashReceivedList.clear();
 
+
       for (var doc in billsSnapshot.docs) {
         final data = doc.data();
         if (data["CREDIT_CUSTOMER"] == "YES") {
@@ -12073,9 +12121,9 @@ selectedReportStaff = 'All';
         }
 
         final Map<String, dynamic> productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         List<Map<String, dynamic>> productsList = [];
 
@@ -12259,16 +12307,18 @@ selectedReportStaff = 'All';
             if (category == "Accessories" && plan == "Facility") {
               return;
             }
+            final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+            if (productStatus == 'COUPON_PRODUCT') return;
             productsList.add({
               'productName': product["NAME"] ?? "",
               'category': product["CATEGORY"] ?? "",
               'price': data["AGREEMENT_TYPE"] == "LOST"
                   ? (product["PLAN"] == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble())
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble())
                   : (product["PLAN"] == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble()),
               'qty': (product["QUANTITY"] ?? 0).toDouble(),
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -12359,9 +12409,7 @@ selectedReportStaff = 'All';
               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
-              ? (data["ADDED_BY_DATE"] is Timestamp
-                  ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-                  : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now())
+              ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
               : DateTime.now(),
           'products': productsList,
         });
@@ -12388,7 +12436,7 @@ selectedReportStaff = 'All';
           Map<String, dynamic>? existingCustomer;
           try {
             existingCustomer = customersByCashReceivedList.firstWhere(
-              (item) => item['customer id'] == customerId,
+                  (item) => item['customer id'] == customerId,
             );
           } catch (e) {
             existingCustomer = null;
@@ -12396,7 +12444,7 @@ selectedReportStaff = 'All';
 
           if (existingCustomer != null) {
             List<Map<String, dynamic>> existingProducts =
-                existingCustomer['products'];
+            existingCustomer['products'];
 
             if (data.containsKey("FIVE_GALLON_BOTTLE")) {
               final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
@@ -12434,9 +12482,9 @@ selectedReportStaff = 'All';
             }
 
             final productsMap =
-                (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                    ? Map<String, dynamic>.from(data["PRODUCTS"])
-                    : {};
+            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+                ? Map<String, dynamic>.from(data["PRODUCTS"])
+                : {};
 
             productsMap.forEach((key, value) {
               if (value is Map) {
@@ -12494,9 +12542,9 @@ selectedReportStaff = 'All';
           }
 
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -12535,7 +12583,7 @@ selectedReportStaff = 'All';
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
-                ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
+                ? data["ADDED_BY_DATE"].toDate()
                 : DateTime.now(),
             'products': productsList,
           });
@@ -12576,9 +12624,9 @@ selectedReportStaff = 'All';
           }
 
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -12616,7 +12664,7 @@ selectedReportStaff = 'All';
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
             'time': data["ADDED_BY_DATE"] != null
-                ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
+                ? data["ADDED_BY_DATE"].toDate()
                 : DateTime.now(),
             'products': productsList,
           });
@@ -12657,9 +12705,9 @@ selectedReportStaff = 'All';
           }
 
           final productsMap =
-              (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                  ? Map<String, dynamic>.from(data["PRODUCTS"])
-                  : {};
+          (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+              ? Map<String, dynamic>.from(data["PRODUCTS"])
+              : {};
 
           productsMap.forEach((key, value) {
             if (value is Map) {
@@ -12701,7 +12749,7 @@ selectedReportStaff = 'All';
                 (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
             'totalAmount': totalPrice,
             'time': data["ADDED_BY_DATE"] != null
-                ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
+                ? data["ADDED_BY_DATE"].toDate()
                 : DateTime.now(),
             'products': productsList,
           });
@@ -12818,9 +12866,9 @@ selectedReportStaff = 'All';
         }
 
         final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
@@ -12837,8 +12885,8 @@ selectedReportStaff = 'All';
             final displayName = agreementType == "CANCEL"
                 ? "$productName(cancel)"
                 : agreementType == "LOST"
-                    ? "$productName(Lost)"
-                    : productName;
+                ? "$productName(Lost)"
+                : productName;
 
             final qty = (product["QUANTITY"] ?? 0).toDouble();
             if (agreementType == "CANCEL" && qty <= 0) return;
@@ -12848,11 +12896,11 @@ selectedReportStaff = 'All';
               'category': product["CATEGORY"] ?? "",
               'price': agreementType == "LOST"
                   ? (plan == "Deposit"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble())
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble())
                   : (plan == "Facility"
-                      ? 0.0
-                      : (product["PRICE"] ?? 0).toDouble()),
+                  ? 0.0
+                  : (product["PRICE"] ?? 0).toDouble()),
               'qty': qty,
               'agreementType': product["AGREEMENT_TYPE"] ?? "",
               'plan': plan,
@@ -12869,7 +12917,7 @@ selectedReportStaff = 'All';
 
         if (data["COUPON_DETAILS"] != null && data["COUPON_DETAILS"] is List) {
           final List<dynamic> couponList =
-              List<dynamic>.from(data["COUPON_DETAILS"]);
+          List<dynamic>.from(data["COUPON_DETAILS"]);
 
           for (var entry in couponList) {
             if (entry is! Map) continue;
@@ -12877,7 +12925,7 @@ selectedReportStaff = 'All';
             final coupon = Map<String, dynamic>.from(entry);
 
             final String couponName =
-                (coupon["coupon_name"] ?? "").toString().trim();
+            (coupon["coupon_name"] ?? "").toString().trim();
 
             final int redeemedCount = (coupon["redeemed_count"] ?? 0) as int;
 
@@ -12921,7 +12969,7 @@ selectedReportStaff = 'All';
               ? 0.0
               : (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
-              ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
+              ? data["ADDED_BY_DATE"].toDate()
               : DateTime.now(),
           'products': productsList,
         });
@@ -16920,7 +16968,7 @@ selectedReportStaff = 'All';
 
   /// for region..........
 
-  Future<void> fetchSettlementDetailsForRegion(
+  Future<void>  fetchSettlementDetailsForRegion(
       String staffId, DateTime date)
   async {
     try {
@@ -17116,13 +17164,8 @@ selectedReportStaff = 'All';
     try {
       DateTime day = startCouponsDate??DateTime.now();
       DateTime end = endCouponsDate??DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = DateTime(
-        end.year,
-        end.month,
-        end.day,
-        23, 59, 59, 999,
-      );
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
 
       final results = await Future.wait([
         FirebaseFirestore.instance
@@ -17166,13 +17209,8 @@ selectedReportStaff = 'All';
     try {
       DateTime day = startCouponsDate??DateTime.now();
       DateTime end = endCouponsDate??DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = DateTime(
-        end.year,
-        end.month,
-        end.day,
-        23, 59, 59, 999,
-      );
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
       final results = await Future.wait([
         FirebaseFirestore.instance
             .collection('STOCK_TRANSFER')
@@ -17215,13 +17253,8 @@ selectedReportStaff = 'All';
     try {
       DateTime day = startCouponsDate??DateTime.now();
       DateTime end = endCouponsDate??DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = DateTime(
-        end.year,
-        end.month,
-        end.day,
-        23, 59, 59, 999,
-      );
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
 
       final results = await Future.wait([
         FirebaseFirestore.instance
@@ -18087,14 +18120,39 @@ selectedReportStaff = 'All';
       String? regionName = prefs.getString('region');
 
       String transferId = DateTime.now().millisecondsSinceEpoch.toString();
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
 
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       Map<String, dynamic> transferData = {
         'ID': transferId,
         'TRANSFER_TYPE': 'COUPON_TRANSFER',
         'TRANSFER_STATUS': 'Pending',
         'ADDED_BY': cashierId,
         'ADDED_BY_TYPE': 'Cashier',
-        'ADDED_DATE': DateTime.now(),
+        'ADDED_DATE': addedDate,
         'APPROVED_BY': '',
         'APPROVED_DATE': '',
         'REGION_ID': regionId,

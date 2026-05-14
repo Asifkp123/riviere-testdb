@@ -3792,6 +3792,52 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedOnlyPendingList = [];
   List<TransferModel> unloadedOnlyPendingList = [];
   List<TransferModel> loadedAndUnloadedPendingList = [];
+
+  String _searchQueryTransferLog = '';
+  DateTime? transferLogStartDate;
+  DateTime? transferLogEndDate;
+
+  String get searchQueryTransferLog => _searchQueryTransferLog;
+
+  void setSearchQueryTransferLog(String query) {
+    _searchQueryTransferLog = query;
+    notifyListeners();
+  }
+
+  void setTransferLogDateRange(DateTime start, DateTime end) {
+    transferLogStartDate = start;
+    transferLogEndDate = end;
+    notifyListeners();
+    getPendingData();
+    getApprovedData();
+    getRejectedData();
+  }
+
+  void clearTransferLogDateRange() {
+    transferLogStartDate = null;
+    transferLogEndDate = null;
+    notifyListeners();
+    getPendingData();
+    getApprovedData();
+    getRejectedData();
+  }
+
+  bool _matchesTransferLogSearch(TransferModel transfer) {
+    if (_searchQueryTransferLog.isEmpty) return true;
+    final query = _searchQueryTransferLog.toLowerCase();
+    final staffName = transfer.transferToStaffName?.toLowerCase() ?? '';
+    final execName = transfer.executiveName?.toLowerCase() ?? '';
+    final route = transfer.routeNumber?.toLowerCase() ?? '';
+    final transferRoute = transfer.transferToRoute?.toLowerCase() ?? '';
+    final addedBy = transfer.addedBy?.toLowerCase() ?? '';
+    return staffName.contains(query) || execName.contains(query) || route.contains(query) || transferRoute.contains(query) || addedBy.contains(query);
+  }
+
+  List<TransferModel> get filteredLoadedOnlyPendingList => loadedOnlyPendingList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyPendingList => unloadedOnlyPendingList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedPendingList => loadedAndUnloadedPendingList.where(_matchesTransferLogSearch).toList();
+
+
   bool _isLoadingTransferData = false;
 
   bool get isLoadingTransferData => _isLoadingTransferData;
@@ -3809,11 +3855,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-    final now = DateTime.now();
+    final start = transferLogStartDate ?? DateTime.now();
     final firstDate =
-        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+        "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+    final end = transferLogEndDate ?? DateTime.now();
     final endDate =
-        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+        "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
@@ -3862,6 +3909,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedOnlyApprovedList = [];
   List<TransferModel> unloadedOnlyApprovedList = [];
   List<TransferModel> loadedAndUnloadedApprovedList = [];
+
+  List<TransferModel> get filteredLoadedOnlyApprovedList => loadedOnlyApprovedList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyApprovedList => unloadedOnlyApprovedList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedApprovedList => loadedAndUnloadedApprovedList.where(_matchesTransferLogSearch).toList();
   bool isLoadingApproved = false;
   Future<void> getApprovedData() async {
     print("Fetching approved data...");
@@ -3873,11 +3924,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-    final now = DateTime.now();
+    final start = transferLogStartDate ?? DateTime.now();
     final firstDate =
-        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+        "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+    final end = transferLogEndDate ?? DateTime.now();
     final endDate =
-        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+        "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
@@ -3926,6 +3978,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedOnlyRejectedList = [];
   List<TransferModel> unloadedOnlyRejectedList = [];
   List<TransferModel> loadedAndUnloadedRejectedList = [];
+
+  List<TransferModel> get filteredLoadedOnlyRejectedList => loadedOnlyRejectedList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyRejectedList => unloadedOnlyRejectedList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedRejectedList => loadedAndUnloadedRejectedList.where(_matchesTransferLogSearch).toList();
   bool isLoadingRejected = false;
 
   Future<void> getRejectedData() async {
@@ -3939,11 +3995,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-    final now = DateTime.now();
+    final start = transferLogStartDate ?? DateTime.now();
     final firstDate =
-        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+        "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+    final end = transferLogEndDate ?? DateTime.now();
     final endDate =
-        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+        "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
     try {
       QuerySnapshot snapshot = await FirebaseFirestore.instance
@@ -5944,8 +6001,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr);
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr);
 
       final snapshot = await query.get();
 
@@ -6166,8 +6223,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     dailyProductSummaryList.clear();
 
     final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final String startOfDay =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String endOfDay =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
     Map<String, int> productLoadedCountMap = {};
     Map<String, int> productUnloadedCountMap = {};
@@ -6176,9 +6236,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: regionId)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
         .get();
 
     for (var doc in snapshot.docs) {
@@ -7766,6 +7825,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // foc
         db
             .collection('BILLS')
+
             .where('REGION_ID', isEqualTo: regionId)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
