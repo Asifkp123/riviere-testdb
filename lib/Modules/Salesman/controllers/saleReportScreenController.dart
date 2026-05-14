@@ -1210,19 +1210,19 @@ print(1111111111111);
             'details': [],
           };
         }
-        final double redeemedCount = name == "Water"
-            ? sale.couponDetails.fold(0.0, (sum, c) => sum + (c['redeemedCount'] ?? 0).toDouble())
-            : 0.0;
-
-        final double actualQty = qty - redeemedCount;
+        // final double redeemedCount = name == "Water"
+        //     ? sale.couponDetails.fold(0.0, (sum, c) => sum + (c['redeemedCount'] ?? 0).toDouble())
+        //     : 0.0;
+        //
+        // final double actualQty = qty - redeemedCount;
         // final double actualAmount = actualQty * price;
 
-         double actualAmount =  name == "Water" ? fiveGallonVatTotal : productVatTotal > 0 ? productVatTotal :(actualQty * price);
+         double actualAmount =  name == "Water" ? fiveGallonVatTotal : productVatTotal > 0 ? productVatTotal :(qty * price);
 
-        productMap[name]!['count'] += actualQty;
+        productMap[name]!['count'] += qty;
         productMap[name]!['totalAmount'] += actualAmount;
         productMap[name]!['details'].add({
-          'quantity': actualQty,
+          'quantity': qty,
           'unitPrice': price,
           'amount': actualAmount,
         });
