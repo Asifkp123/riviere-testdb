@@ -11752,6 +11752,7 @@ class ServiceAgreementsPdfExportInDb {
     bool showDeliveryNote = false,
   }) async {
     print(summaryData);
+    print(billId);
     print("summary121212");
     final pdf = pw.Document();
     final logoImage = await _loadLogoImage();
