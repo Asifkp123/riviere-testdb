@@ -2079,6 +2079,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         map["APPROVAL_STATUS"] ?? "",
         map["FOC_APPROVAL_STATUS"] ?? "",
         map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+        productStatus: map["PRODUCT_STATUS"] ?? "Stand By",
       );
 
       productsList.add(product);
