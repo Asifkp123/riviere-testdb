@@ -46,7 +46,8 @@ class DiscountPriceModel {
   double discountPrice;
   double approvedPrice;
   double rejectedCustomerPrice;
-
+  String docId;
+  String requestType;
   /// ✅ Add a controller for discountPrice
   late TextEditingController discountController;
 
@@ -95,6 +96,8 @@ class DiscountPriceModel {
       this.discountPrice,
       this.approvedPrice,
       this.rejectedCustomerPrice,
+      this.docId,
+      this.requestType,
       ) {
     // ✅ Initialize controller with model value
     discountController = TextEditingController(text: discountPrice.toString());
@@ -123,9 +126,9 @@ class DiscountPriceModel {
         _parseInt(map["REQUIRED_BOTTLES"]),
         _parseInt(map["DSR_BOTTLES"]),
         _parseDouble(map["CUSTOMER_PRICE"]),
-        (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["APPROVED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
-        (map["REJECTED_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+        _parseTimestamp(map["ENQUIRY_DATE"]),
+        _parseTimestamp(map["APPROVED_DATE"]),
+        _parseTimestamp(map["REJECTED_DATE"]),
         _parseString(map["WHATSAPP_NUMBER"]),
         _parseList(map["DELIVERY_DAY"]),
         _parseString(map["EMAIL_ID"]),
@@ -147,6 +150,8 @@ class DiscountPriceModel {
         _parseDouble(map["DISCOUNT_PRICE"]),
         _parseDouble(map["APPROVED_PRICE"]),
         _parseDouble(map["REJECTED_CUSTOMER_PRICE"]),
+        _parseString(map["DOC_ID"]),
+        _parseString(map["REQUEST_TYPE"]),
       );
 
       // ✅ Initialize controller after creation
@@ -155,11 +160,14 @@ class DiscountPriceModel {
 
       return model;
     } catch (e, st) {
+      debugPrint('❌ DiscountPriceModel.fromMap error: $e');
+      debugPrint('❌ StackTrace: $st');
+      debugPrint('❌ MAP DATA: $map');
       debugPrint('EnquiryModel.fromMap error: $e\n$st');
       final fallback = DiscountPriceModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, DateTime.now(),DateTime.now(),DateTime.now(), "", [], "", "", "", "", 0.0, 0.0, "", "",
-          "", "", "", "", "", "", "", "", 0, 0, 0.0);
+          "", "", "", "", "", "", "", "", 0, 0, 0.0,'','');
       fallback.discountController = TextEditingController(text: "0.0");
       return fallback;
     }
@@ -195,6 +203,11 @@ class DiscountPriceModel {
     if (value is String) return double.tryParse(value) ?? 0.0;
     return 0.0;
   }
+  static DateTime _parseTimestamp(dynamic value) {
+    if (value == null) return DateTime.now();
+    if (value is Timestamp) return value.toDate();
+    return DateTime.now();
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -224,6 +237,8 @@ class DiscountPriceModel {
       "PAYMENT_TERM": paymentTerm,
       "DISCOUNT_PRICE": discountPrice,
       "REJECTED_CUSTOMER_PRICE": rejectedCustomerPrice,
+      "DOC_ID": docId,
+      "REQUEST_TYPE": requestType,
     };
   }
 }

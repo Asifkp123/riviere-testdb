@@ -136,6 +136,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
             .get();
 
         for (var doc in snapshot.docs) {
+          print("Processing water price doc: ${doc.id} with data: ${doc.data()}");
           final data = doc.data();
           final String status =
               (data['APPROVAL_STATUS'] as String? ?? 'PENDING').toUpperCase();
@@ -3941,8 +3942,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
   StreamSubscription? _discountPriceSubscription;
 
   Future<void> fetchDiscountPrice(
-      String status, DateTime startDate, DateTime endDate) async {
+      String status, DateTime startDate, DateTime endDate)
+  async {
     try {
+      print("fetchDiscountPrice called with status: $status, startDate: $startDate, endDate: $endDate");
       discountPriceDataList.clear();
       final prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
@@ -3985,14 +3988,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       print("Total docs fetched BEFORE filter: ${discountQuery.docs.length}");
       for (var doc in discountQuery.docs) {
         print(
-            "DOC ID: ${doc.id} | customerPrice: ${doc.data()['CUSTOMER_PRICE']} | regionWaterPrice: $regionWaterPrice");
+            "DOssssssssssssssssC ID: ${doc.id} | customerPrice: ${doc.data()['CUSTOMER_PRICE']} | regionWaterPrice: $regionWaterPrice");
       }
 
       discountPriceDataList = discountQuery.docs
           .map((doc) => DiscountPriceModel.fromMap(doc.data()))
           .where((item) {
-        double itemPrice = item.customerPrice ?? 0.0;
-        return itemPrice < regionWaterPrice;
+        return item.discountPrice < regionWaterPrice;
       }).toList();
 
       print("discountPriceDataList ${discountPriceDataList.length}");
@@ -4009,8 +4011,7 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
         discountPriceDataList = querySnapshot.docs
             .map((doc) => DiscountPriceModel.fromMap(doc.data()))
             .where((item) {
-          double itemPrice = item.customerPrice ?? 0.0;
-          return itemPrice < regionWaterPrice;
+          return item.discountPrice < regionWaterPrice;
         }).toList();
         notifyListeners();
       });
@@ -4028,8 +4029,11 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String discountPrice,
     String itemId,
     String customerId,
+      String requestType,
   ) async {
-    discountPriceDataList.removeWhere((e) => e.enquiryId == itemId);
+    // discountPriceDataList.removeWhere((e) => e.enquiryId == itemId);
+    discountPriceDataList.removeWhere((e) => e.enquiryId == itemId || e.docId == itemId);
+    print(itemId);
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     String? userName = prefs.getString('userName');
@@ -4043,11 +4047,13 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       "APPROVED_BY_ID": userId,
       "APPROVED_DATE": FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
-    db.collection("ENQUIRIES").doc(itemId).set({
-      "CUSTOMER_PRICE": price,
-      "APPROVED_PRICE": price,
-      "PRICE_CHANGE_STATUS": "APPROVED",
-    }, SetOptions(merge: true));
+    if (requestType != "NORMAL") {
+      db.collection("ENQUIRIES").doc(itemId).set({
+        "CUSTOMER_PRICE": price,
+        "APPROVED_PRICE": price,
+        "PRICE_CHANGE_STATUS": "APPROVED",
+      }, SetOptions(merge: true));
+    }
 
     if (customerId.isNotEmpty) {
       db.collection("CUSTOMERS").doc(customerId).set(
@@ -4064,8 +4070,10 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     String discountPrice,
     String itemId,
     String customerId,
-  ) async {
-    discountPriceDataList.removeWhere((e) => e.enquiryId == itemId);
+      String requestType,
+      ) async {
+    discountPriceDataList.removeWhere((e) => e.enquiryId == itemId || e.docId == itemId);
+
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     String? userName = prefs.getString('userName');
@@ -4099,13 +4107,14 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       "REJECTED_CUSTOMER_PRICE": rejectedPrice,
       "CUSTOMER_PRICE": regionWaterPrice,
     }, SetOptions(merge: true));
+    if (requestType != "NORMAL") {
     db.collection("ENQUIRIES").doc(itemId).set(
       {
         "PRICE_CHANGE_STATUS": "REJECTED",
         "CUSTOMER_PRICE": regionWaterPrice,
       },
       SetOptions(merge: true),
-    );
+    );}
     if (customerId.isNotEmpty) {
       db.collection("CUSTOMERS").doc(customerId).set(
         {

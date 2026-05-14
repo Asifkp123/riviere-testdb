@@ -708,8 +708,11 @@ class DetailCard extends StatelessWidget {
                           if (shouldProceed != true) return;
                           smHPro.rejectDiscountPrice(
                             customerType.discountController.text,
-                            customerType.enquiryId,
+                            customerType.enquiryId.isNotEmpty
+                                ? customerType.enquiryId
+                                : customerType.docId,
                             customerType.customerId,
+                            customerType.requestType,
                           );
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -778,8 +781,11 @@ class DetailCard extends StatelessWidget {
                             if (shouldProceed != true) return;
                             smHPro.approveDiscountPrice(
                               discountText,
-                              customerType.enquiryId,
+                              customerType.enquiryId.isNotEmpty
+                                  ? customerType.enquiryId
+                                  : customerType.docId,
                               customerType.customerId,
+                              customerType.requestType,
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
