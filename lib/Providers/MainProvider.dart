@@ -4072,4 +4072,10 @@ class MainProvider with ChangeNotifier {
     _selectedShortageSubTab = "Pending";
     notifyListeners();
   }
+  bool isExistingCustomerTab=true;
+  void changeCustomerTabStatus(bool status){
+    isExistingCustomerTab=status;
+    notifyListeners();
+  }
+
 }

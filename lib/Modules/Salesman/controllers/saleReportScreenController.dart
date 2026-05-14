@@ -129,17 +129,18 @@ for(var element in filterSalesByCardList){
       creditAmount = 0;
       totalCouponBookSaleAmount = 0;
       totalCouponBookSaleCount = 0;
-
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       /// 🔎 BASE QUERY
       final billsBaseQuery = db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
 
       final serviceAgreementsBaseQuery = db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr);
 
       /// 🚀 PARALLEL AGGREGATIONS
       final results = await Future.wait([
@@ -369,13 +370,14 @@ for(var element in filterSalesByCardList){
 
     filterSalesReportListForSalesman.clear();
     salesReportListForSalesman.clear();
-
+    String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
     db.collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
         .where("STATUS", isEqualTo: 'COMPLETED')
         .orderBy("ADDED_BY_DATE", descending: true)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
         .get()
         .then((value) {
       loadSalesReport(false);
@@ -495,12 +497,13 @@ for(var element in filterSalesByCardList){
       notifyListeners();
       print(routeId);
       print("routeId");
-
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
       final fiveGallonQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
           .get();
       fiveGallonBottleCount = fiveGallonQuery.getSum('FILLED_FIVE_GALLON_BOTTLE')?.toInt() ?? 0;
@@ -509,16 +512,16 @@ for(var element in filterSalesByCardList){
 print(1111111111111);
       final focBottlesQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('FOC_BOTTLES'))
           .get();
       print(22222222222);
 
       final mfocBottlesQuery = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('M_FOC_BOTTLES'))
           .get();
       print(3333333333333);
@@ -581,8 +584,8 @@ print(1111111111111);
       // Fetch bills
       QuerySnapshot billSnapshot = await db.collection("STOCKS").doc(routeId).collection("STOCK_TRANSFER")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
@@ -1090,12 +1093,14 @@ print(1111111111111);
       salesByCashList.clear();
       totalCashPayments = 0;
       totalCashPaymentsCount = 0;
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
       // Get total card payment amount
       final salesAmount = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('CASH'))
           .get();
 
@@ -1104,8 +1109,8 @@ print(1111111111111);
       // Get total card payment count
       final salesCount = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("CASH", isGreaterThan: 0)
           .count()
           .get();
@@ -1116,8 +1121,8 @@ print(1111111111111);
       // Get detailed card payment data
       final snapshot = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("CASH", isGreaterThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
@@ -1182,6 +1187,9 @@ print(1111111111111);
         final double productVatTotal = (product['productVatTotal'] ?? 0) is double
             ? product['productVatTotal'] ?? 0.0
             : (product['productVatTotal'] ?? 0).toDouble();
+        final double fiveGallonVatTotal = (product['totalVatAmount'] ?? 0) is double
+            ? product['totalVatAmount'] ?? 0.0
+            : (product['totalVatAmount'] ?? 0).toDouble();
 
         // Skip facility accessories
         if (category == "Accessories" && plan == "Facility") continue;
@@ -1207,7 +1215,9 @@ print(1111111111111);
             : 0.0;
 
         final double actualQty = qty - redeemedCount;
-        final double actualAmount = actualQty * price;
+        // final double actualAmount = actualQty * price;
+
+         double actualAmount =  name == "Water" ? fiveGallonVatTotal : productVatTotal > 0 ? productVatTotal :(actualQty * price);
 
         productMap[name]!['count'] += actualQty;
         productMap[name]!['totalAmount'] += actualAmount;
@@ -1466,10 +1476,12 @@ int totalCardPaymentsCount=0;
       totalCardPayments = 0;
       totalCardPaymentsCount = 0;
       // Get total card payment amount
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       final salesAmount = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('CARD'))
           .get();
 
@@ -1478,8 +1490,8 @@ int totalCardPaymentsCount=0;
       // Get total card payment count
       final salesCount = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("CARD", isGreaterThan: 0)
           .count()
           .get();
@@ -1490,8 +1502,8 @@ int totalCardPaymentsCount=0;
       // Get detailed card payment data
       final snapshot = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("CARD", isGreaterThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
@@ -1533,6 +1545,10 @@ int totalCardPaymentsCount=0;
             ? product['productVatTotal'] ?? 0.0
             : (product['productVatTotal'] ?? 0).toDouble();
 
+        final double fiveGallonVatTotal = (product['totalVatAmount'] ?? 0) is double
+            ? product['totalVatAmount'] ?? 0.0
+            : (product['totalVatAmount'] ?? 0).toDouble();
+
         // Skip facility accessories
         if (category == "Accessories" && plan == "Facility") continue;
         // For non-water products, apply agreement filter
@@ -1541,7 +1557,7 @@ int totalCardPaymentsCount=0;
 
         double lineAmount = (category.toLowerCase() == "facility" || plan.toLowerCase() == "facility")
             ? 0
-            : (name == "Water" ? qty * price : productVatTotal);
+            : (name == "Water" ? fiveGallonVatTotal : productVatTotal);
 
         if (!productMap.containsKey(name)) {
           productMap[name] = {
@@ -1735,13 +1751,14 @@ int totalCardPaymentsCount=0;
       penaltyReportList.clear();
       totalPenaltyPayments = 0;
       totalTotalPaymentsCount = 0;
-
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       // Get total card payment amount
       final salesAmount = await  db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("AGREEMENT_TYPE",isEqualTo:"LOST")
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('TOTAL_PRICE'))
           .get();
       totalPenaltyPayments = salesAmount.getSum('TOTAL_PRICE') ?? 0;
@@ -1750,8 +1767,8 @@ int totalCardPaymentsCount=0;
       final salesCount = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("AGREEMENT_TYPE",isEqualTo:"LOST")
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .count()
           .get();
 
@@ -1762,8 +1779,8 @@ int totalCardPaymentsCount=0;
       final snapshot = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("AGREEMENT_TYPE",isEqualTo:"LOST")
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -1830,7 +1847,8 @@ for(var item in filterCorporateReportList){
     try {
       // Start loading state
       notifyCorporatePaymentsLoader(true);
-
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       // Clear lists at beginning of function
       filterCorporateReportList.clear();
       corporateReportList.clear();
@@ -1840,8 +1858,8 @@ for(var item in filterCorporateReportList){
       // Get total card payment amount
       final salesAmount = await  db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
           .aggregate(sum('GRAND_TOTAL'))
           .get();
@@ -1851,8 +1869,8 @@ for(var item in filterCorporateReportList){
       final salesCount = await db.collection("BILLS")
           .where("GRAND_TOTAL", isNotEqualTo: 0)
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
           .count()
           .get();
@@ -1864,8 +1882,8 @@ for(var item in filterCorporateReportList){
       final snapshot = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -1924,20 +1942,22 @@ for(var item in filterCorporateReportList){
     aggregatedCouponsList.clear();
     notifyListeners();
     try {
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       final results = await Future.wait([
       db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON",isGreaterThan:0)
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .count()
           .get(),
       db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "COMPLETED")
-          .where("ADDED_BY_DATE",isGreaterThanOrEqualTo:startDate)
-          .where("ADDED_BY_DATE",isLessThanOrEqualTo:endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .aggregate(sum('COUPON'))
           .get()
       ]);
@@ -1953,8 +1973,8 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .get();
 
       couponReportList.clear(); // clear old data
@@ -2152,13 +2172,15 @@ for(var item in filterCorporateReportList){
     depositReturned = 0;
     filterDepositReturnedList.clear();
     depositReturnedList.clear();
+    String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
     try {
       // Get count of credit customers
       final queryCount = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .count()
@@ -2168,8 +2190,8 @@ for(var item in filterCorporateReportList){
       // Get total credit amount
       final queryAmount = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .aggregate(sum('RETURN_AMOUNT'))
@@ -2180,8 +2202,8 @@ for(var item in filterCorporateReportList){
       // Fetch report details
       final snapshot = await db.collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("AGREEMENT_TYPE", whereIn:["RETURN","CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .orderBy('ADDED_BY_DATE', descending: true)
@@ -2233,11 +2255,13 @@ for(var item in filterCorporateReportList){
     creditCustomerList.clear();
 
     try {
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       // Get count of credit customers
       final queryCount = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .count()
           .get();
@@ -2246,8 +2270,8 @@ for(var item in filterCorporateReportList){
       // Get total credit amount
       final queryAmount = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .aggregate(sum('CREDIT'))
           .get();
@@ -2258,8 +2282,8 @@ for(var item in filterCorporateReportList){
       final snapshot = await db.collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -2335,22 +2359,24 @@ for(var item in filterCorporateReportList){
       String userId, DateTime startDate, DateTime endDate)
   async {
     try {
+      String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       final results = await Future.wait([
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("COUPON_AMOUNT", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .count()
             .get(),
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
             .aggregate(sum('COUPON_AMOUNT'))
             .get(),
       ]);
@@ -2363,8 +2389,8 @@ for(var item in filterCorporateReportList){
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
           .get();
 
       couponBookSaleReportList.clear();

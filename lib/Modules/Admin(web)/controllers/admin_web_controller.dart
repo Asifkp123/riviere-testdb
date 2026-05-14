@@ -669,6 +669,7 @@ class AdminWebProvider with ChangeNotifier {
         Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final providerweb = Provider.of<AdminWebProvider>(context, listen: false);
     final docID = enquiry.enquiryId;
+    print("docId"+docID);
 
     final List<String> customerPhones = [];
     if (phoneNumber1Controller.text.trim().isNotEmpty)
@@ -782,7 +783,7 @@ class AdminWebProvider with ChangeNotifier {
           filteradminEnquiriesList[index].creditCustomer,
           filteradminEnquiriesList[index].paymentMode,
           filteradminEnquiriesList[index].paymentTerm,
-          filteradminEnquiriesList[index].creditLimit,
+          filteradminEnquiriesList[index].creditLimit,'PENDING'
         );
         notifyListeners();
       }
@@ -972,6 +973,7 @@ class AdminWebProvider with ChangeNotifier {
           _parseString(map["PAYMENT_MODE"]),
           _parseString(map["PAYMENT_TERM"]),
           _parseString(map["CREDIT_LIMIT"]),
+          _parseString(map["ORDER_STATUS"]),
         ));
       }
 
@@ -1554,6 +1556,7 @@ class AdminWebProvider with ChangeNotifier {
           map['PAYMENT_MODE'] ?? "",
           map['PAYMENT_TERM'] ?? "",
           map['CREDIT_LIMIT'] ?? "",
+          map['ORDER_STATUS'] ?? "",
         ));
       }
 
@@ -1731,6 +1734,7 @@ class AdminWebProvider with ChangeNotifier {
           map['PAYMENT_MODE'] ?? "",
           map['PAYMENT_TERM'] ?? "",
           map['CREDIT_LIMIT'] ?? "",
+          map['ORDER_STATUS'] ?? "",
         ));
       }
 

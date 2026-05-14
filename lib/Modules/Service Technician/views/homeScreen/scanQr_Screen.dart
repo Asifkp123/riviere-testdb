@@ -270,7 +270,7 @@ class _ScanQrScreenState extends State<ScanQrScreen> {
                                   widget.routeId,
                                   widget.userRegionId,
                                   widget.userRouteNumber,
-                                  '',
+                                  '232323232',
                                   widget.userId,
                                   null);
 

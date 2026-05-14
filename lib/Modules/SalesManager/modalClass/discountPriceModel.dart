@@ -45,6 +45,7 @@ class DiscountPriceModel {
   String approvalStatus;
   double discountPrice;
   double approvedPrice;
+  double rejectedCustomerPrice;
 
   /// ✅ Add a controller for discountPrice
   late TextEditingController discountController;
@@ -93,6 +94,7 @@ class DiscountPriceModel {
       this.approvalStatus,
       this.discountPrice,
       this.approvedPrice,
+      this.rejectedCustomerPrice,
       ) {
     // ✅ Initialize controller with model value
     discountController = TextEditingController(text: discountPrice.toString());
@@ -144,6 +146,7 @@ class DiscountPriceModel {
         _parseString(map["APPROVAL_STATUS"]),
         _parseDouble(map["DISCOUNT_PRICE"]),
         _parseDouble(map["APPROVED_PRICE"]),
+        _parseDouble(map["REJECTED_CUSTOMER_PRICE"]),
       );
 
       // ✅ Initialize controller after creation
@@ -156,7 +159,7 @@ class DiscountPriceModel {
       final fallback = DiscountPriceModel(
           "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "", "",
           0, 0, 0.0, DateTime.now(),DateTime.now(),DateTime.now(), "", [], "", "", "", "", 0.0, 0.0, "", "",
-          "", "", "", "", "", "", "", "", 0,0);
+          "", "", "", "", "", "", "", "", 0, 0, 0.0);
       fallback.discountController = TextEditingController(text: "0.0");
       return fallback;
     }
@@ -220,6 +223,7 @@ class DiscountPriceModel {
       "PAYMENT_MODE": paymentMode,
       "PAYMENT_TERM": paymentTerm,
       "DISCOUNT_PRICE": discountPrice,
+      "REJECTED_CUSTOMER_PRICE": rejectedCustomerPrice,
     };
   }
 }

@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Providers/MainProvider.dart';
+import '../../../Customer App/Customer Controller/CustomerApp Controller.dart';
 import '../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../Sales Executive/controller/salesExecutiveProvider.dart';
 import '../../../SalesManager/modelsScreen/percentage_Model.dart';
@@ -269,7 +270,7 @@ class SameCustomersScreen extends StatelessWidget {
                           adminController.setSelectedExecutive(val),
                       items: adminController.executiveList.isEmpty
                           ? ['No staff found']
-                          : adminController.executiveList,
+                          : adminController.executiveList.toSet().toList(),
                       showShadow: true,
                     ),
                   ),
@@ -396,7 +397,7 @@ class SameCustomersScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              buildStatusTabs(dbProvider),
+              buildStatusTabs(dbProvider,adminController),
             ],
           ),
         );
@@ -432,7 +433,8 @@ class SameCustomersScreen extends StatelessWidget {
                 hintText: 'Search here'),
             const SizedBox(width: 15),
             SearchButton(onTap: () {
-              adminPro.fetchInitialSameCustomers(
+              adminPro.fetchSameCustomersPage(
+                isInitial:true,
                 enquiryByQuery: adminController.selectedEnquiryBy,
                 executiveQuery: adminController.selectedExecutive,
                 toDate: adminController.toEnquiryDate,
@@ -521,6 +523,7 @@ class SameCustomersScreen extends StatelessWidget {
       itemCount: dbProvider.filterEnquiryList.length,
       itemBuilder: (context, index) {
         final customer = dbProvider.filterEnquiryList[index];
+        String formattedDate = DateFormat("d/M/yyyy hh:mm a").format(customer.addedDate.toDate());
         return Padding(
           padding: const EdgeInsets.all(16),
           child: Container(
@@ -655,6 +658,11 @@ class SameCustomersScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+
+                      Text(formattedDate,style: GoogleFonts.poppins(
+                        fontSize: 13,
+                        color: grey5454,
+                      ),),
                     ],
                   ),
                 ),
@@ -669,6 +677,7 @@ class SameCustomersScreen extends StatelessWidget {
                           Colors.black,
                           onPressed: () async {
                             mainPro.toggleDismiss();
+                            mainPro.changeCustomerTabStatus(true);
                             salesExPro.clearPickUpControllers();
                             salesExPro.toggleFOCEdit(false);
 
@@ -677,6 +686,7 @@ class SameCustomersScreen extends StatelessWidget {
 
                             final customerDetails =
                                 await ad.getCustomerDetailsByRoomAndPhone(
+                                  custId: customer.customerId,
                               room: customer.roomNumber,
                               location: customer.location,
                               route: customer.routeNumber,
@@ -689,6 +699,10 @@ class SameCustomersScreen extends StatelessWidget {
                               final customDetailPro =
                                   Provider.of<CustomerDetailsProvider>(context,
                                       listen: false);
+                              final customPro =
+                                  Provider.of<CustomerProvider>(context,
+                                      listen: false);
+                              customPro.calculateNextDay(days: customerDetails.serviceDay.join(','));
 
                               // await customDetailPro.weeklyAverageConsumption(
                               //   customerDetails.customerId,
@@ -701,6 +715,7 @@ class SameCustomersScreen extends StatelessWidget {
 
                               callNext(
                                 ViewExisitingCustomerDetails(
+                                  exData: customer,
                                   data: customerDetails,
                                   addedById: customerDetails.addedById ?? '',
                                   addedByName:
@@ -745,7 +760,7 @@ class SameCustomersScreen extends StatelessWidget {
                       height: 16,
                     ),
                     Consumer<AdminProvider>(builder: (ctx, v, child) {
-                      return v.selectedSameCustomerStatus == 'REQUESTED'
+                      return customer.sameCustomerStatus == 'REQUESTED'
                           ? Row(
                               children: [
                                 _actionButton(
@@ -849,24 +864,29 @@ Future<void> showConfirmationDialog({
   );
 }
 
-Widget buildStatusTabs(AdminProvider p) {
+Widget buildStatusTabs(AdminProvider p,AdminWebProvider wp) {
   return Row(
     children: [
+      _statusChip("All", p.pendingCount,
+        p.selectedSameCustomerStatus == 'ALL', () {
+          p.selectSameCustomerStatus('ALL',wp);
+        }),
       _statusChip("Pending", p.pendingCount,
           p.selectedSameCustomerStatus == 'REQUESTED', () {
-        p.selectSameCustomerStatus('REQUESTED');
+        p.selectSameCustomerStatus('REQUESTED',wp);
       }),
+
       _statusChip(
         "Approved",
         p.approvedCount,
         p.selectedSameCustomerStatus == 'APPROVED',
-        () => p.selectSameCustomerStatus('APPROVED'),
+        () => p.selectSameCustomerStatus('APPROVED',wp),
       ),
       _statusChip(
         "Rejected",
         p.rejectedCount,
         p.selectedSameCustomerStatus == 'REJECTED',
-        () => p.selectSameCustomerStatus('REJECTED'),
+        () => p.selectSameCustomerStatus('REJECTED',wp),
       ),
     ],
   );
@@ -973,8 +993,8 @@ class PaginationSameCustomerDetailsWidget extends StatelessWidget {
           isLoading: provider.isLoadingEnquiries,
           callType: '',
           onPageSelected: (pageIndex, callType) {
-            provider.fetchEnquiriesAtPage(
-              pageIndex,
+            provider.fetchSameCustomersPage(
+              page: pageIndex+1,
               regionQuery: provider.selectedCity,
               enquiryByQuery: adminController.selectedEnquiryBy,
               executiveQuery: adminController.selectedExecutive,
@@ -987,8 +1007,8 @@ class PaginationSameCustomerDetailsWidget extends StatelessWidget {
             );
           },
           onPreviousPage: () {
-            provider.fetchEnquiriesAtPage(
-              provider.customersCurrentPageIndex - 1,
+            provider.fetchSameCustomersPage(
+              page:provider.enquiryCurrentPageIndex,
               regionQuery: provider.selectedCity,
               enquiryByQuery: adminController.selectedEnquiryBy,
               executiveQuery: adminController.selectedExecutive,
@@ -1001,8 +1021,8 @@ class PaginationSameCustomerDetailsWidget extends StatelessWidget {
             );
           },
           onNextPage: (callType) {
-            provider.fetchEnquiriesAtPage(
-              provider.customersCurrentPageIndex + 1,
+            provider.fetchSameCustomersPage(
+              page:provider.enquiryCurrentPageIndex + 2,
               regionQuery: provider.selectedCity,
               enquiryByQuery: adminController.selectedEnquiryBy,
               executiveQuery: adminController.selectedExecutive,

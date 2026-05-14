@@ -230,11 +230,21 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
         } else if (widget.taskData.photo != null) {
           provider.selectedShiftLocationImage = widget.taskData.photo;
         }
+
+        // Set delivery days
+        if (data['DELIVERY_DAY'] != null) {
+          if (data['DELIVERY_DAY'] is List) {
+            provider.setShiftDeliveryDays(List<String>.from(data['DELIVERY_DAY']));
+            print("✅ Restored delivery days: ${provider.selectedShiftDeliveryDays}");
+          }
+        }
       }
     } catch (e) {
       print("Error fetching data: $e");
       showSnackbar(context, "Error loading data: $e");
     } finally {
+      // Clear delivery days if it's a new task, but here it's always editing existing
+      // so we don't clear here. Clearing should happen in clearShiftCustomer.
       setState(() {
         isLoading = false;
       });
@@ -452,22 +462,22 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                           children: [
                                             const RouteSelectorSalesManager(),
                                             Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
-                                                  text: "Previous Route : ",
+                                                  text: "Previous Route : ${widget.taskData.routeNumber}",
                                                   fontSize: font11 + 2,
                                                   fontweight: wt500,
                                                   color: grey9B9B,
                                                 ),
                                                 Text_Widget(
-                                                  text: widget.taskData.routeNumber,
-                                                  fontSize: font12 + 2,
-                                                  fontweight: wt600,
-                                                  color: Colors.black54,
+                                                  text: "Previous Building : ${widget.taskData.buildingName}",
+                                                  fontSize: font11 + 2,
+                                                  fontweight: wt500,
+                                                  color: grey9B9B,
                                                 ),
                                               ],
                                             ),
-
                                           ],
                                         ),
                                         sizedBoxHT10,
@@ -837,15 +847,60 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                             borderRadius: BorderRadius.circular(12),
                                           ),
                                           child: TextFormField(
+                                            controller: provider.buildingNameShiftCustomerController,
+                                            decoration: textFieldDecoration,
+                                            style: textFieldStyle,
                                             validator: (value) {
                                               if (value == null || value.isEmpty) {
                                                 return 'This cannot be empty';
                                               }
                                               return null;
                                             },
-                                            controller: provider.buildingNameShiftCustomerController,
-                                            decoration: textFieldDecoration,
-                                            style: textFieldStyle,
+                                          ),
+                                        ),
+                                        sizedBoxHT10,
+                                        Text_Widget(
+                                          text: "Delivery Days",
+                                          fontSize: font10 + 2,
+                                          fontweight: wt400,
+                                          color: grey9B9B,
+                                        ),
+                                        sizedBoxHT10,
+                                        SizedBox(
+                                          height: 40,
+                                          child: ListView.separated(
+                                            scrollDirection: Axis.horizontal,
+                                            itemCount: provider.weekDays.length,
+                                            separatorBuilder: (_, __) => const SizedBox(width: 8),
+                                            itemBuilder: (context, index) {
+                                              final day = provider.weekDays[index];
+                                              final isSelected = provider.selectedShiftDeliveryDays.contains(day);
+                                              return GestureDetector(
+                                                onTap: () {
+                                                  provider.toggleShiftDeliveryDay(day);
+                                                },
+                                                child: Container(
+                                                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                                                  decoration: BoxDecoration(
+                                                    color: isSelected ? blue8ED0 : whiteFFFF,
+                                                    borderRadius: BorderRadius.circular(20),
+                                                    border: Border.all(
+                                                      color: isSelected ? Colors.transparent : Colors.black12,
+                                                    ),
+                                                  ),
+                                                  child: Center(
+                                                    child: Text(
+                                                      day,
+                                                      style: TextStyle(
+                                                        fontSize: font10,
+                                                        color: isSelected ? whiteFFFF : black1111,
+                                                        fontWeight: isSelected ? wt600 : wt400,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
                                           ),
                                         ),
                                       ],
@@ -864,16 +919,16 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                 children: [
                                                   const RouteSelectorSalesManager(),
                                                   Text_Widget(
-                                                    text: "Previous Route : ",
-                                                fontSize: font11 + 2,
+                                                    text: "Previous Route : ${widget.taskData.routeNumber}",
+                                                    fontSize: font11 + 2,
                                                     fontweight: wt500,
                                                     color: grey9B9B,
                                                   ),
                                                   Text_Widget(
-                                                    text: widget.taskData.routeNumber,
-                                                fontSize: font12 + 2,
-                                                    fontweight: wt600,
-                                                    color: Colors.black54,
+                                                    text: "Previous Building : ${widget.taskData.buildingName}",
+                                                    fontSize: font11 + 2,
+                                                    fontweight: wt500,
+                                                    color: grey9B9B,
                                                   ),
                                                 ],
                                               ),
@@ -1282,6 +1337,51 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   style: textFieldStyle,
                                                 ),
                                               ),
+                                              sizedBoxHT10,
+                                              Text_Widget(
+                                                text: "Delivery Days",
+                                                fontSize: font10 + 2,
+                                                fontweight: wt400,
+                                                color: grey9B9B,
+                                              ),
+                                              sizedBoxHT10,
+                                              SizedBox(
+                                                height: 40,
+                                                child: ListView.separated(
+                                                  scrollDirection: Axis.horizontal,
+                                                  itemCount: provider.weekDays.length,
+                                                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                                                  itemBuilder: (context, index) {
+                                                    final day = provider.weekDays[index];
+                                                    final isSelected = provider.selectedShiftDeliveryDays.contains(day);
+                                                    return GestureDetector(
+                                                      onTap: () {
+                                                        provider.toggleShiftDeliveryDay(day);
+                                                      },
+                                                      child: Container(
+                                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                                        decoration: BoxDecoration(
+                                                          color: isSelected ? blue8ED0 : whiteFFFF,
+                                                          borderRadius: BorderRadius.circular(20),
+                                                          border: Border.all(
+                                                            color: isSelected ? Colors.transparent : Colors.black12,
+                                                          ),
+                                                        ),
+                                                        child: Center(
+                                                          child: Text(
+                                                            day,
+                                                            style: TextStyle(
+                                                              fontSize: font10,
+                                                              color: isSelected ? whiteFFFF : black1111,
+                                                              fontWeight: isSelected ? wt600 : wt400,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                              ),
                                             ],
                                           ),
                                         ),
@@ -1466,6 +1566,16 @@ class _EditShiftLocationScreenState extends State<EditShiftLocationScreen> {
                                                   ScaffoldMessenger.of(context).showSnackBar(
                                                     const SnackBar(
                                                       content: Text("Please select a region"),
+                                                      backgroundColor: Colors.red,
+                                                    ),
+                                                  );
+                                                  return;
+                                                }
+
+                                                if (value10.selectedShiftDeliveryDays.isEmpty) {
+                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                    const SnackBar(
+                                                      content: Text("Please select at least one delivery day"),
                                                       backgroundColor: Colors.red,
                                                     ),
                                                   );

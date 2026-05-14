@@ -1009,11 +1009,11 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<DbProviderForStoreOperator>(context);
+    final storePro = Provider.of<StoreOperator_provider>(context);
     var width = MediaQuery.of(context).size.width;
-    return ChangeNotifierProvider(
-      create: (_) => StoreOperator_provider(),
-      child: DefaultTabController(
+    return DefaultTabController(
         length: 2,
+        initialIndex: storePro.selectedTabIndex,
         child: Scaffold(
           backgroundColor: whiteF7F7,
           appBar: PreferredSize(
@@ -1027,7 +1027,7 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
                     onTap: (index) {
                       tabProvider.updateTabIndex(index);
 
-                    },
+                      },
                     indicatorColor: blue8ED0,
                     indicatorWeight: 4.0,
                     indicatorSize: TabBarIndicatorSize.tab,
@@ -1084,8 +1084,8 @@ class _routeHomeScreen_storeOperatorState extends State<routeHomeScreen_storeOpe
             ],
           ),
         ),
-      ),
-    );
+        );
+
   }
 }
 
@@ -1899,6 +1899,7 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                                 child: InkWell(
                                   onTap: () {
                                     print("select executive ........."+executive.staffName);
+                                    print("select executive ........."+executive.staffId);
                                     _navigateToScreen(context, status, executive.staffName, executive.staffId, executive.staffRegionId);
                                   },
                                   child: Container(

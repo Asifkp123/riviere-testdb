@@ -42,9 +42,9 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
               child: Column(
                 children: [
                   sizedBoxHT10,
-                  if (value.loadedOnlyApprovedList.isEmpty &&
-                      value.loadedAndUnloadedApprovedList.isEmpty &&
-                      value.unloadedOnlyApprovedList.isEmpty)
+                  if (value.filteredLoadedOnlyApprovedList.isEmpty &&
+                      value.filteredLoadedAndUnloadedApprovedList.isEmpty &&
+                      value.filteredUnloadedOnlyApprovedList.isEmpty)
                     Center(
                       child: Text_Widget(
                         text: "No Approved",
@@ -53,13 +53,13 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
                         color: grey5454,
                       ),
                     ),
-                  if (value.loadedOnlyApprovedList.isNotEmpty)
+                  if (value.filteredLoadedOnlyApprovedList.isNotEmpty)
                     ListView.builder(
-                      itemCount: value.loadedOnlyApprovedList.length,
+                      itemCount: value.filteredLoadedOnlyApprovedList.length,
                       shrinkWrap: true,
                       physics: NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
-                        final transfer = value.loadedOnlyApprovedList[index];
+                        final transfer = value.filteredLoadedOnlyApprovedList[index];
                         return Container(
 
                           margin: EdgeInsets.symmetric(vertical: 12),
@@ -163,19 +163,19 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
 
 
                   // loaded and unloaded list..........
-                  if (value.loadedAndUnloadedApprovedList.isNotEmpty)
+                  if (value.filteredLoadedAndUnloadedApprovedList.isNotEmpty)
                     sizedBoxHT15,
                   ListView.builder(
                     shrinkWrap: true,
-                    itemCount: value.loadedAndUnloadedApprovedList.length ~/ 2,
+                    itemCount: value.filteredLoadedAndUnloadedApprovedList.length ~/ 2,
                     physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
                       // Find the loaded and unloaded transfers with the same ID
-                      final loadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
-                              (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "LOADED"
+                      final loadedTransfer = value.filteredLoadedAndUnloadedApprovedList.firstWhere(
+                              (t) => t.transferId == value.filteredLoadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "LOADED"
                       );
-                      final unloadedTransfer = value.loadedAndUnloadedApprovedList.firstWhere(
-                              (t) => t.transferId == value.loadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "UNLOADED"
+                      final unloadedTransfer = value.filteredLoadedAndUnloadedApprovedList.firstWhere(
+                              (t) => t.transferId == value.filteredLoadedAndUnloadedApprovedList[index * 2].transferId && t.transferType == "UNLOADED"
                       );
 
                       return Container(
@@ -359,14 +359,14 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
 
 
                   // unlode section.......
-                  if (value.loadedAndUnloadedApprovedList.isNotEmpty)
+                  if (value.filteredUnloadedOnlyApprovedList.isNotEmpty)
                     sizedBoxHT15,
                   ListView.builder(
-                    itemCount: value.unloadedOnlyApprovedList.length,
+                    itemCount: value.filteredUnloadedOnlyApprovedList.length,
                     shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
                     itemBuilder: (context, index) {
-                      final transfer = value.unloadedOnlyApprovedList[index];
+                      final transfer = value.filteredUnloadedOnlyApprovedList[index];
                       return Container(
                         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                         decoration: BoxDecoration(

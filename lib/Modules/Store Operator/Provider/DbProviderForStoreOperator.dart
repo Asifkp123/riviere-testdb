@@ -326,10 +326,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       return Stream.value({});
     }
 
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+    final now = DateTime.now();
+    final firstDate =
+        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+    final endDate =
+        "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
     return FirebaseFirestore.instance
         .collection("STOCK_TRANSFER")
@@ -351,67 +352,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
         });
   }
 
-  // Stream<String> getRouteStatus(String nameOrRoute, {bool isExecutive = false}) {
-  //   try {
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-  //
-  //     Stream<QuerySnapshot> querySnapshotStream;
-  //
-  //     if (isExecutive) {
-  //       querySnapshotStream = FirebaseFirestore.instance
-  //           .collection("STOCK_TRANSFER")
-  //           .where("SALES_EXECUTIVE_NAME", isEqualTo: nameOrRoute)
-  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //           .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
-  //           .orderBy('ADDED_DATE', descending: true)
-  //           .snapshots();
-  //     } else {
-  //       querySnapshotStream = FirebaseFirestore.instance
-  //           .collection("STOCK_TRANSFER")
-  //           .where("ROUTE_NUMBER", isEqualTo: nameOrRoute)
-  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //           .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
-  //           .orderBy('ADDED_DATE', descending: true)
-  //           .snapshots();
-  //     }
-  //
-  //     return querySnapshotStream.asyncMap((querySnapshot) async {
-  //       if (querySnapshot.docs.isNotEmpty) {
-  //         String dailyClosingStatus = querySnapshot.docs.first.get("DAILY_CLOSING_STATUS") ?? "";
-  //         return dailyClosingStatus;
-  //       }
-  //
-  //       if (!isExecutive) {
-  //
-  //         QuerySnapshot arraySnapshot = await FirebaseFirestore.instance
-  //             .collection("STOCK_TRANSFER")
-  //             .where("ROUTE_NUMBER", arrayContains: nameOrRoute)
-  //             .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //             .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //             .where("ADDED_BY_TYPE", whereIn: ['Store Operator', "Store Manager"])
-  //             .orderBy('ADDED_DATE', descending: true)
-  //             .get();
-  //
-  //         if (arraySnapshot.docs.isNotEmpty) {
-  //           String dailyClosingStatus = arraySnapshot.docs.first.get("DAILY_CLOSING_STATUS") ?? "";
-  //           return dailyClosingStatus;
-  //         }
-  //       }
-  //
-  //       return "";
-  //     }).handleError((e) {
-  //       print("Error getting route status: $e");
-  //       return "";
-  //     });
-  //   } catch (e) {
-  //     print("Error setting up route status stream: $e");
-  //     return Stream.value("");
-  //   }
-  // }
 
   Stream<String> getRouteStatus(String nameOrRoute,
       {bool isExecutive = false}) {
@@ -932,11 +872,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       QuerySnapshot querySnapshot;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
       if (isExecutive) {
         querySnapshot = await FirebaseFirestore.instance
             .collection("STOCK_TRANSFER")
@@ -985,6 +925,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
+
   // Add StockTransfer................
   bool isLoadingStock = false;
   Future<void> addStockTranferStoreOperator() async {
@@ -995,6 +936,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
 
     try {
+      DateTime getLocalTime() {
+        final now = DateTime.now();
+        return now.subtract(now.timeZoneOffset);
+      }
       isLoadingStock = true;
       notifyListeners();
 
@@ -1026,7 +971,41 @@ class DbProviderForStoreOperator with ChangeNotifier {
           : selectedRouteId;
       List<Map<String, dynamic>> loadedProducts = [];
       List<Map<String, dynamic>> unloadedProducts = [];
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
 
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
+
+      print("Saving: $addedDate");
+
+
+      DateTime fromMs = DateTime.fromMillisecondsSinceEpoch(
+          ts.millisecondsSinceEpoch,
+          isUtc: true
+      );
+      print("UTC time: $fromMs");
       if (stockTransferData?.otherProducts != null) {
         Map<String, dynamic> otherProducts =
             stockTransferData!.otherProducts as Map<String, dynamic>;
@@ -1193,7 +1172,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef =
             db.collection("STOCK_TRANSFER").doc(LdocumentId);
+        final now = DateTime.now();
+        String timeString =
+            "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} "
+            "${now.hour.toString().padLeft(2,'0')}:${now.minute.toString().padLeft(2,'0')}:${now.second.toString().padLeft(2,'0')}";
 
+// String → DateTime → Timestamp
+        DateTime parsedDate = DateTime.parse(timeString);
+        Timestamp finalTimestamp = Timestamp.fromDate(parsedDate);
         var loadedData = {
           "ROUTE_NUMBER": currentStaffDetails?.staffRoute,
           "ROUTE_ID": currentStaffDetails?.staffRouteId,
@@ -1216,7 +1202,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_NAME": currentStaffDetails?.staffName,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          "ADDED_DATE": FieldValue.serverTimestamp(),
+          // "ADDED_DATE": FieldValue.serverTimestamp(),
+          "ADDED_DATE": addedDate,
           "TRANSFER_TO": staffType,
           "TRANSFER_STATUS": "Pending",
           "DAILY_CLOSING_STATUS": "Pending",
@@ -1226,6 +1213,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "APPROVED_BY": '',
           "APPROVED_USER_TYPE": '',
         };
+        print(finalTimestamp);
+        print("timeString111");
 
         if (staffType == 'Sales Executive') {
           loadedData["SALES_EXECUTIVE_NAME"] = selectedExecutive;
@@ -1289,7 +1278,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
           "OTHER_PRODUCTS": unloadedProducts,
           "ADDED_BY": currentStaffDetails?.staffId,
           "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-          "ADDED_DATE": DateTime.now(),
+          "ADDED_DATE": addedDate,
           "TRANSFER_TO": staffType,
           "TRANSFER_STATUS": "Pending",
           "DAILY_CLOSING_STATUS": "Pending",
@@ -1390,10 +1379,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       print("TRANSFER_TO: $transferTo");
 
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
+      final startDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
       final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
       Query damageQuery = FirebaseFirestore.instance
           .collection('MARK_DAMAGE')
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
@@ -1598,10 +1587,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       accessoriesBalanceListUI.clear();
       notifyListeners();
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       var querySnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -1973,59 +1963,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
     notifyListeners();
   }
 
-  // update status ...........
-  // Future<void> updateRouteStatus(String routeNumber) async {
-  //   try {
-  //     SharedPreferences prefs = await SharedPreferences.getInstance();
-  //     String? operatorRegionId = prefs.getString('operatorRegionId');
-  //     print("Starting update for route: $routeNumber, region: $operatorRegionId");
-  //     WriteBatch batch = FirebaseFirestore.instance.batch();
-  //     int documentsFound = 0;
-  //
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
-  //
-  //     QuerySnapshot querySnapshot = await FirebaseFirestore.instance
-  //         .collection("STOCK_TRANSFER")
-  //         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
-  //         .where("REGION_ID", isEqualTo: operatorRegionId)
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //         .get();
-  //
-  //     print("Found ${querySnapshot.docs.length} documents for route: $routeNumber, region: $operatorRegionId");
-  //
-  //     if (querySnapshot.docs.isNotEmpty) {
-  //       for (DocumentSnapshot doc in querySnapshot.docs) {
-  //         print("Updating document with TRANSFER_ID: ${doc['TRANSFER_ID']}");
-  //         batch.update(
-  //           doc.reference,
-  //           {
-  //             "DAILY_CLOSING_STATUS": "Approval Pending",
-  //             "DAILY_CLOSING_UPDATED_BY_DATE": Timestamp.now(),
-  //             "DAILY_CLOSING_UPDATED_BY_TYPE": currentStaffDetails?.staffJobRole ?? '',
-  //           },
-  //         );
-  //         documentsFound++;
-  //       }
-  //     } else {
-  //       print("No documents found for route: $routeNumber, region: $operatorRegionId");
-  //     }
-  //
-  //     if (documentsFound > 0) {
-  //       await batch.commit();
-  //       print("Batch update completed successfully for $documentsFound documents");
-  //     } else {
-  //       print("ℹNo documents to update, skipping batch commit");
-  //     }
-  //
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print("Error updating executive status: $e");
-  //     throw e;
-  //   }
-  // }
+
   Future<void> updateRouteStatus(String routeNumber) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -2035,10 +1973,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -2102,10 +2041,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       WriteBatch batch = FirebaseFirestore.instance.batch();
       int documentsFound = 0;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot querySnapshot = await FirebaseFirestore.instance
           .collection("STOCK_TRANSFER")
@@ -3852,6 +3792,52 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedOnlyPendingList = [];
   List<TransferModel> unloadedOnlyPendingList = [];
   List<TransferModel> loadedAndUnloadedPendingList = [];
+
+  String _searchQueryTransferLog = '';
+  DateTime? transferLogStartDate;
+  DateTime? transferLogEndDate;
+
+  String get searchQueryTransferLog => _searchQueryTransferLog;
+
+  void setSearchQueryTransferLog(String query) {
+    _searchQueryTransferLog = query;
+    notifyListeners();
+  }
+
+  void setTransferLogDateRange(DateTime start, DateTime end) {
+    transferLogStartDate = start;
+    transferLogEndDate = end;
+    notifyListeners();
+    getPendingData();
+    getApprovedData();
+    getRejectedData();
+  }
+
+  void clearTransferLogDateRange() {
+    transferLogStartDate = null;
+    transferLogEndDate = null;
+    notifyListeners();
+    getPendingData();
+    getApprovedData();
+    getRejectedData();
+  }
+
+  bool _matchesTransferLogSearch(TransferModel transfer) {
+    if (_searchQueryTransferLog.isEmpty) return true;
+    final query = _searchQueryTransferLog.toLowerCase();
+    final staffName = transfer.transferToStaffName?.toLowerCase() ?? '';
+    final execName = transfer.executiveName?.toLowerCase() ?? '';
+    final route = transfer.routeNumber?.toLowerCase() ?? '';
+    final transferRoute = transfer.transferToRoute?.toLowerCase() ?? '';
+    final addedBy = transfer.addedBy?.toLowerCase() ?? '';
+    return staffName.contains(query) || execName.contains(query) || route.contains(query) || transferRoute.contains(query) || addedBy.contains(query);
+  }
+
+  List<TransferModel> get filteredLoadedOnlyPendingList => loadedOnlyPendingList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyPendingList => unloadedOnlyPendingList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedPendingList => loadedAndUnloadedPendingList.where(_matchesTransferLogSearch).toList();
+
+
   bool _isLoadingTransferData = false;
 
   bool get isLoadingTransferData => _isLoadingTransferData;
@@ -3869,10 +3855,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+    final start = transferLogStartDate ?? DateTime.now();
+    final firstDate =
+        "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+    final end = transferLogEndDate ?? DateTime.now();
+    final endDate =
+        "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
@@ -3921,8 +3909,13 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedOnlyApprovedList = [];
   List<TransferModel> unloadedOnlyApprovedList = [];
   List<TransferModel> loadedAndUnloadedApprovedList = [];
+
+  List<TransferModel> get filteredLoadedOnlyApprovedList => loadedOnlyApprovedList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyApprovedList => unloadedOnlyApprovedList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedApprovedList => loadedAndUnloadedApprovedList.where(_matchesTransferLogSearch).toList();
   bool isLoadingApproved = false;
   Future<void> getApprovedData() async {
+    print("Fetching approved data...");
     isLoadingApproved = true;
     notifyListeners();
     loadedOnlyApprovedList.clear();
@@ -3931,10 +3924,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    final start = transferLogStartDate ?? DateTime.now();
+    final firstDate =
+        "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+    final end = transferLogEndDate ?? DateTime.now();
+    final endDate =
+        "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
     QuerySnapshot snapshot = await FirebaseFirestore.instance
         .collection('STOCK_TRANSFER')
@@ -3946,6 +3941,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .get();
 
     for (var doc in snapshot.docs) {
+      print("Processing document: ${doc.id}");
       TransferModel transfer =
           TransferModel.fromJson(doc.data() as Map<String, dynamic>);
 
@@ -3982,6 +3978,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<TransferModel> loadedOnlyRejectedList = [];
   List<TransferModel> unloadedOnlyRejectedList = [];
   List<TransferModel> loadedAndUnloadedRejectedList = [];
+
+  List<TransferModel> get filteredLoadedOnlyRejectedList => loadedOnlyRejectedList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredUnloadedOnlyRejectedList => unloadedOnlyRejectedList.where(_matchesTransferLogSearch).toList();
+  List<TransferModel> get filteredLoadedAndUnloadedRejectedList => loadedAndUnloadedRejectedList.where(_matchesTransferLogSearch).toList();
   bool isLoadingRejected = false;
 
   Future<void> getRejectedData() async {
@@ -3995,10 +3995,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     Map<String, TransferModel> loadedItems = {};
     Map<String, TransferModel> unloadedItems = {};
 
-    DateTime day = DateTime.now();
-    DateTime firstDate = DateTime(day.year, day.month, day.day);
-    DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    final start = transferLogStartDate ?? DateTime.now();
+    final firstDate =
+        "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+    final end = transferLogEndDate ?? DateTime.now();
+    final endDate =
+        "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
     try {
       QuerySnapshot snapshot = await FirebaseFirestore.instance
@@ -4270,68 +4272,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   List<SpecialOrderModelClass> specialOrderList = [];
   bool isLoadingSpecialOrders = false;
 
-  // Future<void> getOperatorSpecialOrders(String routeNo) async {
-  //   try {
-  //     isLoadingSpecialOrders = true;
-  //     notifyListeners();
-  //
-  //     specialOrderItems = [];
-  //     specialOrderList = [];
-  //
-  //
-  //     final db = FirebaseFirestore.instance;
-  //
-  //     // DateTime now = DateTime.now();
-  //     // DateTime today = DateTime(now.year, now.month, now.day);
-  //     // DateTime tomorrow = today.add(Duration(days: 1));
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
-  //
-  //     QuerySnapshot querySnapshot = await db
-  //         .collection("SPECIAL_ORDER_REQUEST")
-  //         // .where('VIEW_DATE', isGreaterThanOrEqualTo: today)
-  //         // .where('VIEW_DATE', isLessThan: tomorrow)
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //         .where("ROUTE_NUMBER", arrayContains: routeNo)
-  //         .get();
-  //
-  //
-  //     for (var doc in querySnapshot.docs) {
-  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-  //
-  //       SpecialOrderModelClass orderModel = SpecialOrderModelClass
-  //           .fromFirestore(doc.id, data);
-  //       specialOrderList.add(orderModel);
-  //
-  //       int filledBottles = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-  //       if (filledBottles > 0) {
-  //         specialOrderItems.add({
-  //           'label': '5 Gallon Bottle',
-  //           'count': filledBottles,
-  //           'icons': 'assets/manual pump.png'
-  //         });
-  //       }
-  //
-  //       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-  //       for (var product in otherProducts) {
-  //         specialOrderItems.add({
-  //           'label': product['productName'],
-  //           'count': product['quantity'],
-  //           'icons': 'assets/manual pump.png'
-  //         });
-  //       }
-  //     }
-  //
-  //     isLoadingSpecialOrders = false;
-  //     notifyListeners();
-  //   } catch (e) {
-  //     isLoadingSpecialOrders = false;
-  //     notifyListeners();
-  //     print("Error fetching special orders: $e");
-  //   }
-  // }
+
   Future<void> getOperatorSpecialOrders(String routeNo) async {
     try {
       isLoadingSpecialOrders = true;
@@ -4343,9 +4284,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       final db = FirebaseFirestore.instance;
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
       final endOfDay =
-          startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       final querySnapshot = await db
           .collection("SPECIAL_ORDER_REQUEST")
@@ -4406,10 +4348,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
@@ -4458,10 +4401,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     try {
       _stockTransferDamageSum = 0;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
@@ -4519,10 +4463,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     try {
       _stockTransferDamageSum = 0;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot querySnapshot = await db
           .collection("STOCK_TRANSFER")
@@ -4627,9 +4572,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       excessItems = [];
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
       final endOfDay =
-          startOfDay.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       final db = FirebaseFirestore.instance;
       final querySnapshot = await db
@@ -4667,57 +4613,6 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  // Future<void> getExcessShortageData(String route) async {
-  //   try {
-  //
-  //     print("route........"+route);
-  //     isLoadingExcessShortage = true;
-  //     notifyListeners();
-  //
-  //     shortageItems = [];
-  //     excessItems = [];
-  //
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(
-  //         const Duration(hours: 23, minutes: 59, seconds: 59));
-  //
-  //     final db = FirebaseFirestore.instance;
-  //     QuerySnapshot querySnapshot = await db
-  //         .collection("SHORTAGE_OR_EXCESS")
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //         .where("ROUTE_NUMBER", arrayContains: route)
-  //         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-  //         .get();
-  //
-  //     for (var doc in querySnapshot.docs) {
-  //       Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-  //       String type = data['TYPE'] ?? "Excess";
-  //
-  //       List<dynamic> otherProducts = data['OTHER_PRODUCTS'] ?? [];
-  //       for (var product in otherProducts) {
-  //         Map<String, dynamic> item = {
-  //           'name': product['productName'],
-  //           'count': product['quantity']
-  //         };
-  //
-  //         if (type == "Shortage") {
-  //           shortageItems.add(item);
-  //         } else {
-  //           excessItems.add(item);
-  //         }
-  //       }
-  //     }
-  //     shortageItems.addAll(excessItems);
-  //     isLoadingExcessShortage = false;
-  //     notifyListeners();
-  //   } catch (error) {
-  //     print("Error fetching excess/shortage data: $error");
-  //     isLoadingExcessShortage = false;
-  //     notifyListeners();
-  //   }
-  // }
 
   Future<void> getExcessShortageDataExe(String executiveId) async {
     try {
@@ -4728,10 +4623,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       shortageItems = [];
       excessItems = [];
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       final db = FirebaseFirestore.instance;
       QuerySnapshot querySnapshot = await db
@@ -4826,14 +4722,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
   Future<List<StockTransferClass>> getTransferReport() async {
     List<StockTransferClass> stockTransfers = [];
     try {
-      DateTime startDate = DateTime(_fromDateForReport.year,
-          _fromDateForReport.month, _fromDateForReport.day, 0, 0, 0);
+      String startDate = "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2,'0')}-${_fromDateForReport.day.toString().padLeft(2,'0')} 00:00:00";
 
-      DateTime endDate = DateTime(_toDateForReport.year, _toDateForReport.month,
-          _toDateForReport.day, 23, 59, 59);
+      String endDate = "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2,'0')}-${_toDateForReport.day.toString().padLeft(2,'0')} 23:59:59";
 
-      Timestamp startTimestamp = Timestamp.fromDate(startDate);
-      Timestamp endTimestamp = Timestamp.fromDate(endDate);
+      // Timestamp startTimestamp = Timestamp.fromDate(startDate);
+      // Timestamp endTimestamp = Timestamp.fromDate(endDate);
 
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -4845,8 +4739,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "Sales Executive"
       ]);
       query = query
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_STATUS', isLessThanOrEqualTo: 'Approved');
 
       final QuerySnapshot querySnapshot = await query.get();
@@ -5328,6 +5222,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    final String startOfDayStr =
+        "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endOfDayStr =
+        "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
     int empty = 0;
     int emptybottle = 0;
     int damaged = 0;
@@ -5365,9 +5264,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
         .where("FROM", isEqualTo: "SALESMAN_REPLACE")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
     customerDamage =
@@ -5379,9 +5277,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     final customerSnapshot = await FirebaseFirestore.instance
@@ -5466,10 +5363,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
         .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in salesSnapshot.docs) {
@@ -5487,10 +5382,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER", "SALESMAN"])
         .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in agreementSnapshot.docs) {
@@ -5567,6 +5460,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    final String startOfDayStr =
+        "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endOfDayStr =
+        "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
     int loaded = 0;
     int empty = 0;
     int emptybottle = 0;
@@ -5603,9 +5501,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executiveId)
         .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
     customerDamage =
@@ -5615,9 +5512,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executiveId)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     final customerSnapshot = await FirebaseFirestore.instance
@@ -5700,10 +5596,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_BY_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in salesSnapshot.docs) {
@@ -5717,10 +5611,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('SERVICE_AGREEMENTS')
         .where('ADDED_BY_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: operatorRegionId)
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in agreementSnapshot.docs) {
@@ -5798,8 +5690,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
     dailyProductSummaryList.clear();
 
     final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final String startOfDayStr =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endOfDayStr =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
     Map<String, int> productLoadedCountMap = {};
     Map<String, int> productUnloadedCountMap = {};
@@ -5815,10 +5709,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     query = query
         .where('REGION_ID', isEqualTo: regionId)
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr);
     final snapshot = await query.get();
 
     for (var doc in snapshot.docs) {
@@ -5875,113 +5767,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   bool _isLoadingStockTransfer = false;
   bool get isLoadingStockTransfer => _isLoadingStockTransfer;
 
-  // Future<void> fetchAllStockTransferData({String? routeNumber, String? executiveId}) async {
-  //   _isLoadingStockTransfer = true;
-  //   notifyListeners();
-  //   try {
-  //     allTransferDocuments.clear();
-  //     loadedTransfers.clear();
-  //     unloadedTransfers.clear();
-  //
-  //     SharedPreferences prefs = await SharedPreferences.getInstance();
-  //     String? operatorRegionId = prefs.getString('operatorRegionId');
-  //
-  //     final now = DateTime.now();
-  //     final startOfDay = DateTime(now.year, now.month, now.day);
-  //     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-  //
-  //     Query query = FirebaseFirestore.instance.collection('STOCK_TRANSFER');
-  //     final extraUnloadedSnapshot = await FirebaseFirestore.instance
-  //         .collection('STOCK_TRANSFER')
-  //         .where('ADDED_BY', isEqualTo: executiveId)
-  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //         .where('ADDED_DATE',
-  //         isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-  //         .where('ADDED_DATE',
-  //         isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-  //         .get();
-  //     final extraUnloadedSnapshotForExe = await FirebaseFirestore.instance
-  //         .collection('STOCK_TRANSFER')
-  //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
-  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //         .where('REGION_ID', isEqualTo: operatorRegionId)
-  //         .where('ADDED_DATE',
-  //         isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-  //         .where('ADDED_DATE',
-  //         isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
-  //         .get();
-  //
-  //     if (executiveId != null) {
-  //       query = query.where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId);
-  //
-  //     } else if (routeNumber != null) {
-  //       query = query.where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber);
-  //     }
-  //
-  //     query = query
-  //         .where('REGION_ID', isEqualTo: operatorRegionId)
-  //         .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-  //         .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-  //
-  //     final snapshot = await query.get();
-  //
-  //     for (var doc in snapshot.docs) {
-  //       final data = doc.data() as Map<String, dynamic>;
-  //       final transferModel = StockTransferClassForReport.fromMap(data);
-  //
-  //       allTransferDocuments.add(transferModel);
-  //       if (transferModel.transferType?.toUpperCase() == 'LOADED') {
-  //         loadedTransfers.add(transferModel);
-  //       } else if (transferModel.transferType?.toUpperCase() == 'UNLOADED') {
-  //         unloadedTransfers.add(transferModel);
-  //       }
-  //     }
-  //     for (var doc in extraUnloadedSnapshot.docs) {
-  //       // ✅ Prevent duplicate documents
-  //       if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
-  //
-  //       final data = doc.data() as Map<String, dynamic>;
-  //       final model = StockTransferClassForReport.fromMap(data);
-  //
-  //       // ❌ No transferType check
-  //       unloadedTransfers.add(model);
-  //       allTransferDocuments.add(model);
-  //     }
-  //     for (var doc in extraUnloadedSnapshotForExe.docs) {
-  //       // ✅ Prevent duplicate documents
-  //       if (allTransferDocuments.any((e) => e.id == doc.id)) continue;
-  //
-  //       final data = doc.data() as Map<String, dynamic>;
-  //       final model = StockTransferClassForReport.fromMap(data);
-  //
-  //       // ❌ No transferType check
-  //       unloadedTransfers.add(model);
-  //       allTransferDocuments.add(model);
-  //     }
-  //     unloadedTransfers.sort((a, b) =>
-  //         a.addedDate!.compareTo(b.addedDate!));
-  //
-  //     loadedTransfers.sort((a, b) =>
-  //         a.addedDate!.compareTo(b.addedDate!));
-  //
-  //     allTransferDocuments.sort((a, b) =>
-  //         a.addedDate!.compareTo(b.addedDate!));
-  //     _calculateAllCounts();
-  //     if (executiveId != null) {
-  //       await fetchDailyFinalProductsDetails(executiveId: executiveId, regionId: operatorRegionId!);
-  //       await fetchSalesData(executiveId: executiveId);
-  //     } else if (routeNumber != null) {
-  //       await fetchDailyFinalProductsDetails(routeNumber: routeNumber, regionId: operatorRegionId!);
-  //       await fetchSalesData(routeNumber: routeNumber);
-  //     }
-  //
-  //     _isLoadingStockTransfer = false;
-  //     notifyListeners();
-  //   } catch (e) {
-  //     print("Error fetching stock transfer data: $e");
-  //   }
-  // }
+
   Future<void> fetchAllStockTransferData(
       {String? routeNumber, String? executiveId}) async {
     _isLoadingStockTransfer = true;
@@ -5996,17 +5782,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? operatorRegionId = prefs.getString('operatorRegionId');
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final String startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       Query baseQuery = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: operatorRegionId)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
 
       if (executiveId != null) {
         baseQuery =
@@ -6042,10 +5828,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .collection('STOCK_TRANSFER')
             .where('ADDED_BY', isEqualTo: executiveId)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
             .get();
 
         for (var doc in extraSnapshot.docs) {
@@ -6067,10 +5851,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('ROUTE_NUMBER', arrayContains: routeNumber)
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: operatorRegionId)
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where('ADDED_DATE',
-                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
             .get();
 
         for (var doc in extraSnapshot.docs) {
@@ -6201,8 +5983,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? operatorRegionId = prefs.getString('operatorRegionId');
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final String startOfDayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endOfDayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       Query query = FirebaseFirestore.instance.collection('BILLS');
       if (executiveId != null) {
@@ -6217,10 +6001,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr);
 
       final snapshot = await query.get();
 
@@ -6884,19 +6666,17 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       final db = FirebaseFirestore.instance;
 
-      // Today's date range
-      DateTime now = DateTime.now();
-      DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay =
-          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      final now = DateTime.now();
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_ROUTE_ID", isEqualTo: routeId)
-          .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
           .where("STATUS", isEqualTo: "Pending")
           .get();
 
@@ -6933,19 +6713,40 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? operatorPhone = prefs.getString('operatorPhoneNumber');
 
       final db = FirebaseFirestore.instance;
+      final now = DateTime.now();
+      final startOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
 
-      DateTime now = DateTime.now();
-      DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay =
-          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_ROUTE_ID", isEqualTo: routeId)
-          .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
           .get();
 
       if (existingEntries.docs.isNotEmpty) {
@@ -6963,7 +6764,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "ADDED_BY_ID": operatorId,
         "ADDED_NAME": operatorName,
         "ADDED_BY_PHONE": operatorPhone,
-        "ADDED_DATE": Timestamp.now(),
+        "ADDED_DATE": addedDate,
         "STATUS": "Pending",
         "ADDED_ROUTE_ID": routeId,
         "ADDED_ROUTE_NUMBER": route,
@@ -6985,18 +6786,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
       String? operatorPhone = prefs.getString('operatorPhoneNumber');
 
       final db = FirebaseFirestore.instance;
-      DateTime now = DateTime.now();
-      DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay =
-          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
-
+      final now = DateTime.now();
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
-          .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
           .where("STATUS", isEqualTo: "Pending")
           .get();
 
@@ -7034,18 +6833,42 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
       String id = DateTime.now().millisecondsSinceEpoch.toString();
 
-      DateTime now = DateTime.now();
-      DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay =
-          DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      final now = DateTime.now();
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
 
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       QuerySnapshot existingEntries = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_EXECUTIVE_ID", isEqualTo: exeId)
-          .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where("ADDED_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
           .get();
 
       if (existingEntries.docs.isNotEmpty) {
@@ -7061,7 +6884,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         "ADDED_BY_ID": operadtorId,
         "ADDED_BY_PHONE": operatorPhone,
         "ADDED_BY_NAME": operatorName,
-        "ADDED_DATE": Timestamp.now(),
+        "ADDED_DATE": addedDate,
         "ADDED_EXECUTIVE_ID": exeId,
         "STATUS": "Pending",
         "ADDED_EXECUTIVE_NAME": exeName,
@@ -7414,10 +7237,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
   Future<void> fetchAndApplyDamageData(
       String typeId, String typeName, String staffType) async {
     try {
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
@@ -7480,67 +7304,15 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
   }
 
-  // Future<void> fetchSalesmanReplaceDamage(String typeId, String typeName, String staffType) async {
-  //   try {
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
-  //
-  //     SharedPreferences prefs = await SharedPreferences.getInstance();
-  //     String? regionId = prefs.getString('operatorRegionId');
-  //
-  //     Query query = db.collection("MARK_DAMAGE")
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //         .where("REGION_ID", isEqualTo: regionId)
-  //         .where("FROM", isEqualTo: "SALESMAN_REPLACE");
-  //
-  //     if (staffType == "Route") {
-  //       query = query.where("ROUTE_NUMBER", arrayContains: typeName);
-  //     } else if (staffType == "Sales Executive") {
-  //       query = query.where("ADDED_BY", isEqualTo: typeId);
-  //     }
-  //
-  //     QuerySnapshot querySnapshot = await query.get();
-  //
-  //
-  //     int totalBottleLeakCount = querySnapshot.docs.fold<int>(
-  //         0,
-  //             (sum, doc) => sum + ((doc.data() as Map<String, dynamic>)['FILLED_FIVE_GALLON_BOTTLE'] ?? 0) as int
-  //     );
-  //
-  //     print("Salesman Replace Bottle Leak count: $totalBottleLeakCount");
-  //
-  //     for (var item in unloadedList) {
-  //       if (item.productCategory == "Five Gallon Filled Damage Bottle" &&
-  //           item.productName == "Bottle Leak") {
-  //
-  //         int currentValue = int.tryParse(item.controller.text) ?? 0;
-  //
-  //         int newTotal = currentValue + totalBottleLeakCount;
-  //
-  //         item.controller.text = newTotal.toString();
-  //         item.quantity = newTotal;
-  //
-  //         // print("Bottle Leak - Previous: $currentValue, Added: $totalBottleLeakCount, Total: $newTotal");
-  //         break;
-  //       }
-  //     }
-  //
-  //     notifyListeners();
-  //
-  //   } catch (e, stackTrace) {
-  //     print("Error fetching salesman replace damage: $e");
-  //     print("StackTrace: $stackTrace");
-  //   }
-  // }
+
   Future<void> fetchSalesmanReplaceDamage(
       String typeId, String typeName, String staffType) async {
     try {
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('operatorRegionId');
@@ -7724,10 +7496,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<bool> isExecutiveClosedToday(String executiveId) async {
     try {
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot result = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
@@ -7800,20 +7573,18 @@ class DbProviderForStoreOperator with ChangeNotifier {
       DateTime now = DateTime.now();
 
       /// 🔹 Start & End of today
-      DateTime startOfDay = DateTime(now.year, now.month, now.day);
-      DateTime endOfDay = startOfDay
-          .add(const Duration(days: 1))
-          .subtract(const Duration(seconds: 1));
+      String startDate = "${_fromDateForReport.year}-${_fromDateForReport.month.toString().padLeft(2,'0')}-${_fromDateForReport.day.toString().padLeft(2,'0')} 00:00:00";
 
-      Timestamp startTimestamp = Timestamp.fromDate(startOfDay);
-      Timestamp endTimestamp = Timestamp.fromDate(endOfDay);
+      String endDate = "${_toDateForReport.year}-${_toDateForReport.month.toString().padLeft(2,'0')}-${_toDateForReport.day.toString().padLeft(2,'0')} 23:59:59";
+
+
 
       /// 🔥 FIRESTORE QUERY
       final snapshot = await FirebaseFirestore.instance
           .collection('DAILY_CLOSING')
           .where('ADDED_BY_REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startTimestamp)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endTimestamp)
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .get();
 
       /// 🔄 RESET COUNTS
@@ -7985,9 +7756,12 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final regionId = prefs.getString('operatorRegionId');
 
     final DateTime now = DateTime.now();
-    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-    final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
 
+    final String startOfToday =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String startOfTomorrow =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
     try {
       final futures = await Future.wait([
         // 1️ Loaded bottles
@@ -7996,10 +7770,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -8009,10 +7781,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -8028,10 +7798,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -8041,10 +7809,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // 6 Damaged bottles empty
@@ -8058,10 +7824,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
         db
@@ -8106,8 +7870,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     // final regionId = prefs.getString('operatorRegionId');
 
     final DateTime now = DateTime.now();
-    final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-    final DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    final String startOfToday =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String startOfTomorrow =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
     try {
       final futures = await Future.wait([
@@ -8117,10 +7884,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -8130,10 +7895,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -8141,10 +7904,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -8152,10 +7913,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
             .get(),
 
@@ -8165,30 +7924,24 @@ class DbProviderForStoreOperator with ChangeNotifier {
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // 6 Damaged bottles empty
         db
             .collection('MARK_DAMAGE')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
             .get(),
         // foc
         db
             .collection('BILLS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('ADDED_BY_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_BY_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)
             .aggregate(sum('FOC_BOTTLES'))
             .get(),
       ]);
@@ -8355,9 +8108,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       routeStatsList.clear();
 
       final DateTime now = DateTime.now();
-      final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      final DateTime startOfTomorrow =
-          startOfToday.add(const Duration(days: 1));
+      final String startOfToday =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String startOfTomorrow =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       for (var routeDoc in routesSnapshot.docs) {
         final routeData = routeDoc.data();
@@ -8372,10 +8127,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8386,10 +8139,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8398,10 +8149,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8412,10 +8161,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
           // 5️ Empty damaged bottles
@@ -8423,10 +8170,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
         ]);
@@ -8480,9 +8225,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
       routeStatsList.clear();
 
       final DateTime now = DateTime.now();
-      final DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      final DateTime startOfTomorrow =
-          startOfToday.add(const Duration(days: 1));
+      final String startOfToday =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String startOfTomorrow =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       for (var routeDoc in routesSnapshot.docs) {
         final routeData = routeDoc.data();
@@ -8497,10 +8244,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8511,10 +8256,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8523,10 +8266,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
               .get(),
 
@@ -8537,10 +8278,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .where('REGION_ID', isEqualTo: regionId)
               .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
               .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
           // 5️ Empty damaged bottles
@@ -8548,10 +8287,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
               .collection('MARK_DAMAGE')
               .where('ROUTE_NUMBER', arrayContains: routeNumber)
               .where('REGION_ID', isEqualTo: regionId)
-              .where('ADDED_DATE',
-                  isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-              .where('ADDED_DATE',
-                  isLessThan: Timestamp.fromDate(startOfTomorrow))
+              .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfToday)
+              .where('ADDED_DATE', isLessThanOrEqualTo: startOfTomorrow)
               .aggregate(sum('EMPTY_FIVE_GALLON_BOTTLE'))
               .get(),
         ]);
@@ -8904,10 +8641,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       DateTime today = DateTime.now();
       DateTime yesterday = today.subtract(Duration(days: 1));
 
-      DateTime yesterdayStart =
-          DateTime(yesterday.year, yesterday.month, yesterday.day, 0, 0, 0);
-      DateTime yesterdayEnd =
-          DateTime(yesterday.year, yesterday.month, yesterday.day, 23, 59, 59);
+      String yesterdayStart =
+          "${yesterday.year}-${yesterday.month.toString().padLeft(2,'0')}-${yesterday.day.toString().padLeft(2,'0')} 00:00:00";
+      String yesterdayEnd =
+          "${yesterday.year}-${yesterday.month.toString().padLeft(2,'0')}-${yesterday.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot? querySnapshot;
 
@@ -9007,10 +8744,10 @@ class DbProviderForStoreOperator with ChangeNotifier {
       DateTime today = DateTime.now();
       DateTime yesterday = today.subtract(Duration(days: 1));
 
-      DateTime yesterdayStart =
-          DateTime(yesterday.year, yesterday.month, yesterday.day, 0, 0, 0);
-      DateTime yesterdayEnd =
-          DateTime(yesterday.year, yesterday.month, yesterday.day, 23, 59, 59);
+      String yesterdayStart =
+          "${yesterday.year}-${yesterday.month.toString().padLeft(2,'0')}-${yesterday.day.toString().padLeft(2,'0')} 00:00:00";
+      String yesterdayEnd =
+          "${yesterday.year}-${yesterday.month.toString().padLeft(2,'0')}-${yesterday.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot? querySnapshot;
 
@@ -9128,6 +8865,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     final now = DateTime.now();
     damageStartDate ??= DateTime(now.year, now.month, now.day);
     damageEndDate ??= DateTime(now.year, now.month, now.day);
+    String startDateStr = "${damageStartDate!.year}-${damageStartDate!.month.toString().padLeft(2, '0')}-${damageStartDate!.day.toString().padLeft(2, '0')} 00:00:00";
+    String endDateStr = "${damageEndDate!.year}-${damageEndDate!.month.toString().padLeft(2, '0')}-${damageEndDate!.day.toString().padLeft(2, '0')} 23:59:59";
+
+    print("Start Date Stringsdssdssdsddsd: $startDateStr");
+    print("End Date String: $endDateStr");
     await Future.wait([fetchDamageRoutes(), fetchDamageStaff()]);
     await fetchDamageData();
   }
@@ -9204,10 +8946,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
 
     if (damageStartDate != null && damageEndDate != null) {
-      final start = DateTime(
-          damageStartDate!.year, damageStartDate!.month, damageStartDate!.day);
-      final end = DateTime(damageEndDate!.year, damageEndDate!.month,
-          damageEndDate!.day, 23, 59, 59, 999);
+      final start = "${damageStartDate!.year}-${damageStartDate!.month.toString().padLeft(2,'0')}-${damageStartDate!.day.toString().padLeft(2,'0')} 00:00:00";
+      final end = "${damageEndDate!.year}-${damageEndDate!.month.toString().padLeft(2,'0')}-${damageEndDate!.day.toString().padLeft(2,'0')} 23:59:59";
       query = query
           .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
           .where('ADDED_DATE', isLessThanOrEqualTo: end);
@@ -9246,10 +8986,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
     }
 
     if (damageStartDate != null && damageEndDate != null) {
-      final start = DateTime(
-          damageStartDate!.year, damageStartDate!.month, damageStartDate!.day);
-      final end = DateTime(damageEndDate!.year, damageEndDate!.month,
-          damageEndDate!.day, 23, 59, 59, 999);
+      final start = "${damageStartDate!.year}-${damageStartDate!.month.toString().padLeft(2,'0')}-${damageStartDate!.day.toString().padLeft(2,'0')} 00:00:00";
+      final end = "${damageEndDate!.year}-${damageEndDate!.month.toString().padLeft(2,'0')}-${damageEndDate!.day.toString().padLeft(2,'0')} 23:59:59";
       query = query
           .where('ADDED_DATE', isGreaterThanOrEqualTo: start)
           .where('ADDED_DATE', isLessThanOrEqualTo: end);

@@ -102,8 +102,13 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     factory SalesReportModelForSe.fromMap(Map<String, dynamic> map) {
       // Handle saleDate
       DateTime saleDate = DateTime.now();
-      if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
-        saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+      if (map['ADDED_BY_DATE'] != null) {
+        var dateVal = map['ADDED_BY_DATE'];
+        if (dateVal is String) {
+          saleDate = DateTime.tryParse(dateVal) ?? DateTime.now();
+        } else if (dateVal is Timestamp) {
+          saleDate = dateVal.toDate();
+        }
       }
 
       // Handle coupons list
@@ -128,6 +133,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         totalCount: 0,
         depositPrice: 0,
         facilityPrice: 0,
+        totalVatAmount: 0,
       );
       if (map['FIVE_GALLON_BOTTLE'] != null) {
         try {
@@ -154,6 +160,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
             'productId': '',
             'returnProductId': '',
             'imageUrl': '',
+            'totalVatAmount': map['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 6.5,
             // 'productVatTotal': value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? "",
 
           });

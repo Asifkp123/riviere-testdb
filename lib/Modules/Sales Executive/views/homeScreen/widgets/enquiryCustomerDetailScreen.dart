@@ -2002,6 +2002,19 @@ class _EnquiryCustomerDetailsScreenState
                             child: Row(
                               children: [
                                 Expanded(
+                                  child: SecondaryButton_Widget(
+                                      text: 'Cancel',
+                                      textColor: whiteFFFF,
+                                      backgroundColor: Colors.red,
+                                      borderColor: Colors.red,
+                                      width: double.infinity,
+                                      onPressed: () {
+                                        _showCancelConfirmationDialog(
+                                            context, provider);
+                                      }),
+                                ),
+                                sizedBoxWT10,
+                                Expanded(
                                   child: PrimaryButton_Widget(
                                       text: 'Continue',
                                       width: double.infinity,
@@ -2017,7 +2030,7 @@ class _EnquiryCustomerDetailsScreenState
                                         );
                                         salesManPro.getCustomerCoupons(widget.region,
                                             customerId:
-                                                widget.customerData.customerId);
+                                            widget.customerData.customerId);
                                         provider.clearAddEnquiryControllers();
                                         provider.setCustomerWaterPrice(
                                             widget.customerData.customerPrice);
@@ -2025,27 +2038,27 @@ class _EnquiryCustomerDetailsScreenState
                                         provider.updateIndex(
                                             widget.customerData.classification);
                                         for (var element
-                                            in salesManPro.couponsDataList) {
+                                        in salesManPro.couponsDataList) {
                                           element.isSelected = false;
                                         }
                                         // provider.fetchPetBottlesAndAccessories(widget.region);
                                         if (provider.petBottleList.isEmpty) {
                                           await provider
                                               .fetchPetBottlesAndAccessories(
-                                                  widget.region);
+                                              widget.region);
                                         }
                                         await provider.fetchPetBottleFocStatus(
                                             widget.customerData.customerId);
                                         await provider
                                             .fetchPetBottleDiscountByCustomerId(
-                                                widget.customerData.customerId);
+                                            widget.customerData.customerId);
 
                                         print(
                                             "🔴 products length: ${widget.customerData.products.length}");
                                         if (widget.customerData.products.isNotEmpty) {
                                           await provider
                                               .preloadProductsSelectionsWithOriginalPrice(
-                                                  widget.customerData.products);
+                                              widget.customerData.products);
                                         }
                                         provider.isPetBottleCustomer =
                                             widget.customerData.isPetBottleCustomer.toString().toUpperCase() == 'YES';
@@ -2064,29 +2077,16 @@ class _EnquiryCustomerDetailsScreenState
                                               fromWhere: 'NEW',
                                               loginUserType: 'Sales Executive',
                                               customerId:
-                                                  widget.customerData.customerId,
+                                              widget.customerData.customerId,
                                               fromAddedEnquiry: '',
                                               customerCategory:
-                                                  widget.customerData.classification,
+                                              widget.customerData.classification,
                                               customerData: widget.customerData,
                                               taskId: widget.taskId,
                                             ),
                                             context);
 
                                         // }
-                                      }),
-                                ),
-                                sizedBoxWT10,
-                                Expanded(
-                                  child: SecondaryButton_Widget(
-                                      text: 'Cancel',
-                                      textColor: whiteFFFF,
-                                      backgroundColor: Colors.red,
-                                      borderColor: Colors.red,
-                                      width: double.infinity,
-                                      onPressed: () {
-                                        _showCancelConfirmationDialog(
-                                            context, provider);
                                       }),
                                 ),
                               ],
