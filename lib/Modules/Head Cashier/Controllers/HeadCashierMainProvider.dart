@@ -4765,6 +4765,13 @@ class HeadCashierMainProvider with ChangeNotifier {
     String? routeNumber, {
     String? staffId,
   }) async {
+
+
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     selectedSalesReportExecutiveId = staffId;
 
     if (isFetchingSalesReport) return;
@@ -4809,8 +4816,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         Query<Map<String, dynamic>> q = db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -4827,8 +4834,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         Query<Map<String, dynamic>> q = db
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -5487,13 +5494,19 @@ class HeadCashierMainProvider with ChangeNotifier {
       // QUERY BUILDERS
       // -------------------------
 
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
       Query<Map<String, dynamic>> billsQuery() {
         Query<Map<String, dynamic>> q = db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -5509,8 +5522,8 @@ class HeadCashierMainProvider with ChangeNotifier {
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -5894,6 +5907,12 @@ class HeadCashierMainProvider with ChangeNotifier {
   Future<void> fetchCouponSalesForHeadCashier(String regionId,
       DateTime startDate, DateTime endDate, String? routeNumber,
       {String? staffId}) async {
+
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -5909,8 +5928,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);

@@ -622,17 +622,17 @@ class CashierProvider with ChangeNotifier {
       return;
     }
 
-    DateTime firstDate = DateTime(start.year, start.month, start.day);
-
-    DateTime endDate = DateTime(
-      end.year,
-      end.month,
-      end.day,
-      23,
-      59,
-      59,
-      999,
-    );
+    // DateTime firstDate = DateTime(start.year, start.month, start.day);
+    //
+    // DateTime endDate = DateTime(
+    //   end.year,
+    //   end.month,
+    //   end.day,
+    //   23,
+    //   59,
+    //   59,
+    //   999,
+    // );
 
     // QuerySnapshot<Map<String, dynamic>> billsSnapshot = await db
     //     .collection('BILLS')
@@ -642,14 +642,17 @@ class CashierProvider with ChangeNotifier {
     //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
     //     .get();
 
-    print("date selected " + firstDate.toString());
-    print("date selected " + endDate.toString());
+    final startOfDay =
+        "${start.year}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
 
     var query = db
         .collection('BILLS')
         .where("SETTLED_BY", isEqualTo: cashierId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
       query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -2692,13 +2695,20 @@ class CashierProvider with ChangeNotifier {
       999,
     );
 
+
+    final startOfDay =
+        "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
     try {
       var billQuery = db
           .collection('BILLS')
           .where("SETTLED_BY", isEqualTo: cashierId)
           // .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
@@ -2711,8 +2721,8 @@ class CashierProvider with ChangeNotifier {
           .collection('SERVICE_AGREEMENTS')
           .where("SETTLED_BY", isEqualTo: cashierId)
           // .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         serviceQuery =
@@ -2993,8 +3003,13 @@ class CashierProvider with ChangeNotifier {
           'by m-foc': ((data["M_FOC_BOTTLES"] ?? 0).toDouble() *
               (data["CUSTOMER_PRICE"] ?? 0).toDouble()),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
+          // 'time': data["ADDED_BY_DATE"] != null
+          //     ? data["ADDED_BY_DATE"].toDate()
+          //     : DateTime.now(),
           'time': data["ADDED_BY_DATE"] != null
+              ? (data["ADDED_BY_DATE"] is Timestamp
               ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.parse(data["ADDED_BY_DATE"]))
               : DateTime.now(),
           'products': productsList,
         });
@@ -8112,6 +8127,11 @@ selectedReportStaff = 'All';
       DateTime firstDate = DateTime(settlementDateTime.year, settlementDateTime.month, settlementDateTime.day);
       DateTime endDate = DateTime(settlementDateTime.year, settlementDateTime.month, settlementDateTime.day, 23, 59, 59, 999);
 
+
+      final startOfDay = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+
       final currentDate = DateFormat('dd/MM/yyyy').format(settlementDateTime);
       final currentTime = DateFormat('hh:mm a').format(settlementDateTime);
       final millisEpoch = settlementDateTime.millisecondsSinceEpoch.toString();
@@ -8256,6 +8276,24 @@ selectedReportStaff = 'All';
         23, 59, 59, 999,
       );
 
+      DateTime firstDate1 = DateTime(
+        settlementDate.year,
+        settlementDate.month,
+        settlementDate.day,
+      );
+      DateTime endDate1 = DateTime(
+        settlementDate.year,
+        settlementDate.month,
+        settlementDate.day,
+        23, 59, 59, 999,
+      );
+
+
+
+      final startOfDay = "${firstDate.year}-${firstDate.month.toString().padLeft(2,'0')}-${firstDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+
       final settlementData = {
         'SETTLED_BY': cashierId,
         'SETTLED_BY_NAME': cashierName,
@@ -8281,20 +8319,20 @@ selectedReportStaff = 'All';
         db
             .collection('BILLS')
             .where('ADDED_BY_ID', isEqualTo: staffId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
         db
             .collection('SERVICE_AGREEMENTS')
             .where('ADDED_BY_ID', isEqualTo: staffId)
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+            .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
             .get(),
         db
             .collection('SHORTAGE_OR_EXCESS')
             .where('ADDED_BY', isEqualTo: staffId)
-            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-            .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
+            .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate1)
+            .where('ADDED_DATE', isLessThanOrEqualTo: endDate1)
             .get(),
       ]);
 
@@ -16930,7 +16968,7 @@ selectedReportStaff = 'All';
 
   /// for region..........
 
-  Future<void> fetchSettlementDetailsForRegion(
+  Future<void>  fetchSettlementDetailsForRegion(
       String staffId, DateTime date)
   async {
     try {
