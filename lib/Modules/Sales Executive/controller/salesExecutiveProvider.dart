@@ -5696,13 +5696,18 @@ class SalesExecutiveProvider with ChangeNotifier {
         "${uaeDate.minute.toString().padLeft(2,'0')}:"
         "${uaeDate.second.toString().padLeft(2,'0')}";
     // Final sales map entries
+    int totalCoupons =
+    selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
           customerData.customerTaxCategory == "INCLUDING"
               ? (customerData.customerPrice) *
-                  ((depositQuantity + facilityQuantity) - (couponCount))
+                  ((depositQuantity + facilityQuantity) - (totalCoupons))
               : (customerData.customerPrice) *
-                  ((depositQuantity + facilityQuantity) - (couponCount)) *
+                  ((depositQuantity + facilityQuantity) - (totalCoupons)) *
                   1.05,
       "ADDED_TYPE": "NIL",
       "ADDED_BY_ID": loginUserId!,
