@@ -5267,11 +5267,14 @@ class StoreManagerWebProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final firstDate = DateTime(fromDateProducts!.year,
-          fromDateProducts!.month, fromDateProducts!.day, 0, 0, 0);
+      // final firstDate = DateTime(fromDateProducts!.year,
+      //     fromDateProducts!.month, fromDateProducts!.day, 0, 0, 0);
+      //
+      // final endDate = DateTime(toDateProducts!.year, toDateProducts!.month,
+      //     toDateProducts!.day, 23, 59, 59);
+      final String firstDate = "${fromDateProducts!.year}-${fromDateProducts!.month.toString().padLeft(2, '0')}-${fromDateProducts!.day.toString().padLeft(2, '0')} 00:00:00";
 
-      final endDate = DateTime(toDateProducts!.year, toDateProducts!.month,
-          toDateProducts!.day, 23, 59, 59);
+      final String endDate = "${toDateProducts!.year}-${toDateProducts!.month.toString().padLeft(2, '0')}-${toDateProducts!.day.toString().padLeft(2, '0')} 23:59:59";
       final regionId = currentStaffDetails!.staffRegionId;
 
       Query moreRoutesQuery = FirebaseFirestore.instance
@@ -8422,7 +8425,14 @@ class StoreManagerWebProvider with ChangeNotifier {
         docIndex++;
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
-        DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        DateTime addedDate = DateTime.now();
+        if (data['ADDED_DATE'] != null) {
+          if (data['ADDED_DATE'] is String) {
+            addedDate = DateTime.tryParse(data['ADDED_DATE']) ?? DateTime.now();
+          } else if (data['ADDED_DATE'] is Timestamp) {
+            addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+          }
+        }
         String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
         String formattedTime = DateFormat('hh:mm a').format(addedDate);
         String executiveName = data['SALES_EXECUTIVE_NAME'] ?? '';
