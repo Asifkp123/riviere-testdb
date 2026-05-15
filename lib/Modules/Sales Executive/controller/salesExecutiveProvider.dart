@@ -9905,6 +9905,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   int totalCreditCustomerCount = 0;
   double bottleLossAmount = 0;
   int bottleLostCount = 0;
+  double totalPetBottleAmount = 0;
+  int totalPetBottleCount = 0;
 
   Future<void> fetchSalesReportForSalesExecutive(
       String userId, var startDate, var endDate) async {
@@ -9930,6 +9932,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       totalCreditCustomerCount = 0;
       bottleLossAmount = 0;
       bottleLostCount = 0;
+      totalPetBottleAmount = 0;
+      totalPetBottleCount = 0;
       // Use Future.wait to run queries in parallel
       String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
       String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
@@ -10059,6 +10063,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
         billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+        billsBaseQuery.aggregate(sum('PETBOTTLE_TOTAL_AMOUNT')).get(),
+        billsBaseQuery.where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0).count().get(),
       ]);
 
       // Process results
@@ -10078,6 +10084,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       totalCouponBookSaleAmount = results[13].getSum('COUPON_AMOUNT') ?? 0;
       totalCouponBookSaleCount = results[14].count ?? 0;
+
+      totalPetBottleAmount = (results[15].getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
+      totalPetBottleCount = results[16].count ?? 0;
 
       double saleByCouponAmount = 0;
 

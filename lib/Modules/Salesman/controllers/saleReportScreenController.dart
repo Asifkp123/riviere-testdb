@@ -1165,6 +1165,8 @@ print(1111111111111);
   Future<void> fetchPetBottleSalesForSalesman(
       String userId, DateTime startDate, DateTime endDate) async {
     try {
+      print(userId);
+      print("userIduserId");
       isLoadingPetBottleSales = true;
       notifyListeners();
 
@@ -1275,8 +1277,16 @@ print(1111111111111);
           }
 
           final double qty = (product['qty'] ?? 0).toDouble();
-          final double unitPrice = (product['unitPrice'] ?? 0).toDouble();
-          final double amount = (product['amount'] ?? 0).toDouble();
+          final double unitPrice = (product['price'] ?? 0).toDouble();
+          var vatTotal = product['productVatTotal'];
+          double amount = 0;
+          if (vatTotal != null && vatTotal != "" && vatTotal != 0) {
+            amount = (vatTotal is String)
+                ? (double.tryParse(vatTotal) ?? 0)
+                : (vatTotal is num ? vatTotal.toDouble() : 0);
+          } else {
+            amount = qty * unitPrice;
+          }
 
           productMap[name]!['count'] += qty;
           productMap[name]!['totalAmount'] += amount;
@@ -1308,7 +1318,8 @@ print(1111111111111);
 
               final double qty = (value['QUANTITY'] ?? 0).toDouble();
               final double unitPrice = (value['PRICE'] ?? 0).toDouble();
-              final double amount = (value['TOTAL_AMOUNT'] ?? 0).toDouble();
+              final double couponVat = (value['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              final double amount = couponVat > 0 ? couponVat : qty * unitPrice;
 
               productMap[name]!['count'] += qty;
               productMap[name]!['totalAmount'] += amount;
@@ -1342,7 +1353,7 @@ print(1111111111111);
       return (a['name'] ?? '').compareTo(b['name'] ?? '');
     });
 
-    // Add Grand Total row
+    // Add Total row
     if (aggregatedPetBottleProductsList.isNotEmpty) {
       double grandTotalAmount = aggregatedPetBottleProductsList.fold(
           0.0, (sum, item) => sum + (item['totalAmount'] ?? 0.0));
