@@ -7374,7 +7374,6 @@ class AdminProvider with ChangeNotifier {
     selectedRegionNameForDSR = "All";
     _toDate = null;
     _fromDate = null;
-
     notifyListeners();
   }
 

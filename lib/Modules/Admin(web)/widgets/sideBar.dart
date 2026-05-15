@@ -336,6 +336,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 20,
               onTap: () {
                 sidebarProvider.setSelectedIndex(20);
+                adminProvider.selectedDsrStatus="REQUESTED";
                 adminProvider.clearDsrClearanceFilters();
                 adminProvider.fetchAllRegions();
                 adminProvider.fetchInitialDsrClearance(
