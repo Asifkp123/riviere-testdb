@@ -878,7 +878,9 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
   int productWiseSalesReportCount = 0;
   int focRequestCount = 0;
   int NewEnquiryCount = 0;
+  int NewServiceAgreementCount = 0;
   int dSRClearenceRequestCount = 0;
+  double totalProductSales = 0.0;
   Future<void> fetchAllTabsCount(
     // String addedByRegion,String agreementType
     String regionId,
@@ -975,7 +977,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
       final query3 = db
           .collection("SERVICE_AGREEMENTS")
-          .where("REGION", isEqualTo: regionId)
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
           .where("AGREEMENT_TYPE", isEqualTo: 'NEW')
           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
@@ -1005,4 +1008,165 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
     _routeSubIndex = index;
     notifyListeners();
   }
+
+  // New admin-specific function for route-wise enquiry count
+  Future<void> fetchAdminRouteWiseEnquiryCount(
+    String regionId,
+    String routeNumber,
+  ) async {
+    try {
+      print('Admin Route Wise: regionId: $regionId, routeNumber: $routeNumber');
+
+      final aggregateQueryEnquiry = await db
+          .collection("ENQUIRIES")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .count()
+          .get();
+
+      NewEnquiryCount = aggregateQueryEnquiry.count!;
+      print("Admin route wise enquiry count: $NewEnquiryCount");
+      // print("Admin query params: REGION_ID=$regionID, ROUTE_NUMBER=$routeNo, ENQUIRY_STATUS=SAVED");
+
+      notifyListeners();
+    } catch (e, st) {
+      print('Error fetching admin route wise enquiry count: $e\n$st');
+    }
+  }
+
+  Map<String, dynamic> branchRouteHomeDashBordMap = {
+    'NEW CUSTOMER': 0,
+    'ENQUIRIES': 0,
+    'SERVICE AGREEMENTS': 0,
+    'SHORTAGE_OR_EXCESS': 0,
+    'TOTAL SALES AMOUNT': 0.0,
+  };
+
+  Future<void> getDashBoardCountAdmin(String routeNo, String regionID) async {
+    try {
+      print('ADMIN REGION ID: $regionID');
+      print('ADMIN ROUTE NO: $routeNo');
+      // final prefs = await SharedPreferences.getInstance();
+      // final regionID = prefs.getString('regionId') ?? '';
+
+      if (regionID.isEmpty) {
+        print('⚠regionId not found in SharedPreferences');
+        return;
+      }
+
+      final db = FirebaseFirestore.instance;
+
+      final now = DateTime.now();
+      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      print('Date range for admin query: $startOfDay to $endOfDay');
+
+      final newCustomerFuture = db
+          .collection('CUSTOMERS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('RECENTLY_ADDED', isEqualTo: 'YES')
+          .get();
+
+      print('ENQUIRY Query - REGION_ID: $regionID, ROUTE_NUMBER: $routeNo');
+      print('ENQUIRY Query - Date range: $startOfDay to $endOfDay');
+      
+      // Test query completely without date filtering to see if documents exist
+      final testEnquiryFuture = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .get();
+      
+      final testResult = await testEnquiryFuture;
+      print('TEST ENQUIRY Query (no date filter) - Total documents: ${testResult.docs.length}');
+      if (testResult.docs.isNotEmpty) {
+        print('First TEST ENQUIRY document data: ${testResult.docs.first.data()}');
+      }
+      
+      // Fix: Use DateTime objects for ENQUIRY_DATE timestamp field
+      final enquiryFuture = db
+          .collection('ENQUIRIES')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: DateTime(now.year, now.month, now.day, 0, 0, 0))
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: DateTime(now.year, now.month, now.day, 23, 59, 59))
+          .get();
+      final serviceAgreementFuture = db
+          .collection('SERVICE_AGREEMENTS')
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .get();
+
+      final shortageExcessFuture = db
+          .collection('SHORTAGE_OR_EXCESS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
+
+      final billsBaseQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionID)
+          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+      ]);
+      final totalSalesAmount =
+          billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLostAmount = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDepositAmount =
+          billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+
+      final finalTotalSales =
+          totalSalesAmount - totalLostAmount - totalDepositAmount;
+
+      final results = await Future.wait([
+        newCustomerFuture,
+        enquiryFuture,
+        serviceAgreementFuture,
+        shortageExcessFuture,
+      ]);
+
+      // ✅ Assign to your dashboard map
+      branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
+      print('getDashBoardCountAdmin: NEW CUSTOMER count = ${results[0].docs.length}');
+      
+      branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
+      NewEnquiryCount = results[1].docs.length; // Update NewEnquiryCount for UI
+      print('getDashBoardCountAdmin: ENQUIRIES count = ${results[1].docs.length}');
+      print('ENQUIRY Query Results - Total documents found: ${results[1].docs.length}');
+      if (results[1].docs.isNotEmpty) {
+        print('First ENQUIRY document data: ${results[1].docs.first.data()}');
+      }
+      
+      branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
+
+      NewServiceAgreementCount = results[2].docs.length;
+      print('getDashBoardCountAdmin: SERVICE AGREEMENTS count = ${results[2].docs.length}');
+      
+      branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
+      print('getDashBoardCountAdmin: SHORTAGE_OR_EXCESS count = ${results[3].docs.length}');
+      
+      branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
+      totalProductSales = finalTotalSales;
+      print('getDashBoardCountAdmin: TOTAL SALES AMOUNT = ${finalTotalSales} AED');
+
+      notifyListeners();
+    } catch (e) {
+      print(' Error in getDashBoardCount: $e');
+    }
+  }
+
+
 }

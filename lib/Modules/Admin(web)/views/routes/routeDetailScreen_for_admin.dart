@@ -2897,6 +2897,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/routeEnquiriesScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
@@ -2918,7 +2919,7 @@ import '../../../Branch Manager (web)/views/HomeScreen/Product_wise_sales_Report
 import '../../../Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import '../../../Branch Manager (web)/views/sales/New Customers/newCustomerScreen.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
-import '../../../Branch Manager (web)/views/sales/Route/branch_new_enquiries.dart';
+
 import '../../../Branch Manager (web)/views/sales/Sales Executives/models/BranchExecutiveModel.dart';
 import '../../../Branch Manager (web)/views/sales/Sales Men/models/BranchSalesManModel.dart';
 import '../../../Branch Manager (web)/views/serviceAgreement_tabBar.dart';
@@ -2964,6 +2965,11 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
         final provider = Provider.of<DashboardScreenProviderForBM>(context);
         final value = Provider.of<DashboardScreenProviderForAdmin>(context);
         final generalValue = Provider.of<BranchProvider>(context);
+
+        // Fetch dashboard counts for route
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          value.getDashBoardCountAdmin(routeNumber ?? '', regionId ?? '');
+        });
         var width = constraints.maxWidth;
         var height = constraints.maxHeight;
         return Container(
@@ -3060,6 +3066,23 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
     SalesManProvider salesmanPro =
         Provider.of<SalesManProvider>(context, listen: true);
     final ScrollController scrollController = ScrollController();
+
+// Call admin route-wise enquiry count on page load
+    // First set to 0, then fetch the correct count
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final adminProvider =
+          Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+
+      // Reset enquiry count to 0 first to show fresh state when entering page
+      adminProvider.NewEnquiryCount = 0;
+
+      // Then fetch fresh count
+      await adminProvider.getDashBoardCountAdmin(routeNumber, regionId ?? '');
+
+      print(
+          'RouteDetailScreenForAdmin: Enquiry count updated to ${adminProvider.NewEnquiryCount}');
+    });
+
     List<String> listItems = [
       "assets/images/user-group.png",
       "assets/images/waterbottle.png",
@@ -3102,253 +3125,259 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       ],
                     ),
                     child: GestureDetector(
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              bool isManual = false;
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (context) {
+                            bool isManual = false;
 
-                              final startController = TextEditingController(
-                                text: managerPro.routeSelectedFromDate != null
-                                    ? "${managerPro.routeSelectedFromDate!.day.toString().padLeft(2, '0')}/${managerPro.routeSelectedFromDate!.month.toString().padLeft(2, '0')}/${managerPro.routeSelectedFromDate!.year}"
-                                    : "",
-                              );
-                              final endController = TextEditingController(
-                                text: managerPro.routeSelectedToDate != null
-                                    ? "${managerPro.routeSelectedToDate!.day.toString().padLeft(2, '0')}/${managerPro.routeSelectedToDate!.month.toString().padLeft(2, '0')}/${managerPro.routeSelectedToDate!.year}"
-                                    : "",
-                              );
+                            final startController = TextEditingController(
+                              text: managerPro.routeSelectedFromDate != null
+                                  ? "${managerPro.routeSelectedFromDate!.day.toString().padLeft(2, '0')}/${managerPro.routeSelectedFromDate!.month.toString().padLeft(2, '0')}/${managerPro.routeSelectedFromDate!.year}"
+                                  : "",
+                            );
+                            final endController = TextEditingController(
+                              text: managerPro.routeSelectedToDate != null
+                                  ? "${managerPro.routeSelectedToDate!.day.toString().padLeft(2, '0')}/${managerPro.routeSelectedToDate!.month.toString().padLeft(2, '0')}/${managerPro.routeSelectedToDate!.year}"
+                                  : "",
+                            );
 
-                              return StatefulBuilder(
-                                builder: (context, setState) {
-                                  return AlertDialog(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    title: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          isManual
-                                              ? "Enter Dates"
-                                              : "Select Date Range",
-                                          style: const TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                        IconButton(
-                                          icon: Icon(
-                                            isManual
-                                                ? Icons.calendar_today
-                                                : Icons.edit,
-                                            color: Colors.blue,
-                                          ),
-                                          onPressed: () => setState(
-                                              () => isManual = !isManual),
-                                        ),
-                                      ],
-                                    ),
-                                    content: SizedBox(
-                                      height: 300,
-                                      width: 300,
-                                      child: isManual
-                                          ? Column(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: [
-                                                const SizedBox(height: 20),
-                                                TextField(
-                                                  controller: startController,
-                                                  keyboardType:
-                                                      TextInputType.datetime,
-                                                  inputFormatters: [
-                                                    FilteringTextInputFormatter
-                                                        .digitsOnly, // Only allow numbers
-                                                    LengthLimitingTextInputFormatter(
-                                                        10), // Max DD/MM/YYYY = 10 chars
-                                                    DateInputFormatter(), // Auto-insert slashes
-                                                  ],
-                                                  decoration: InputDecoration(
-                                                    labelText:
-                                                        "From Date (DD/MM/YYYY)",
-                                                    hintText: "DD/MM/YYYY",
-                                                    border: OutlineInputBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12),
-                                                    ),
-                                                  ),
-                                                ),
-                                                const SizedBox(height: 20),
-                                                TextField(
-                                                  controller: endController,
-                                                  keyboardType:
-                                                      TextInputType.datetime,
-                                                  inputFormatters: [
-                                                    FilteringTextInputFormatter
-                                                        .digitsOnly,
-                                                    LengthLimitingTextInputFormatter(
-                                                        10),
-                                                    DateInputFormatter(),
-                                                  ],
-                                                  decoration: InputDecoration(
-                                                    labelText:
-                                                        "To Date (DD/MM/YYYY)",
-                                                    hintText: "DD/MM/YYYY",
-                                                    border: OutlineInputBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                              12),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            )
-                                          : SfDateRangePicker(
-                                              selectionMode:
-                                                  DateRangePickerSelectionMode
-                                                      .range,
-                                              onSelectionChanged:
-                                                  (DateRangePickerSelectionChangedArgs
-                                                      args) {
-                                                if (args.value
-                                                    is PickerDateRange) {
-                                                  _setRouteDateRange(
-                                                      managerPro, args);
-                                                }
-                                              },
-                                              initialSelectedRange:
-                                                  PickerDateRange(
-                                                managerPro.routeSelectedFromDate,
-                                                managerPro.routeSelectedToDate,
-                                              ),
-                                              maxDate: DateTime.now(),
-                                            ),
-                                    ),
-                                    actions: [
-                                      TextButton(
-                                        onPressed: () {
-                                          _clearRouteDateRange(managerPro);
-                                          Navigator.pop(context);
-                                        },
-                                        child: const Text(
-                                          "Clear",
-                                          style: TextStyle(color: Colors.grey),
+                            return StatefulBuilder(
+                              builder: (context, setState) {
+                                return AlertDialog(
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  title: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        isManual
+                                            ? "Enter Dates"
+                                            : "Select Date Range",
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
                                         ),
                                       ),
-                                      TextButton(
-                                        onPressed: () async {
-                                          if (isManual) {
-                                            try {
-                                              List<String> d1 = startController
-                                                  .text
-                                                  .split('/');
-                                              List<String> d2 =
-                                                  endController.text.split('/');
-
-                                              DateTime start = DateTime(
-                                                int.parse(d1[2]),
-                                                int.parse(d1[1]),
-                                                int.parse(d1[0]),
-                                              );
-                                              DateTime end = DateTime(
-                                                int.parse(d2[2]),
-                                                int.parse(d2[1]),
-                                                int.parse(d2[0]),
-                                              );
-
-                                              _setRouteDateRange(
-                                                managerPro,
-                                                DateRangePickerSelectionChangedArgs(
-                                                  PickerDateRange(start, end),
-                                                ),
-                                              );
-                                            } catch (e) {
-                                              debugPrint(
-                                                  "Invalid date format entered");
-                                              ScaffoldMessenger.of(context)
-                                                  .showSnackBar(
-                                                const SnackBar(
-                                                  content: Text(
-                                                      "Invalid date format! Use DD/MM/YYYY"),
-                                                  backgroundColor: Colors.red,
-                                                ),
-                                              );
-                                              return; // Dialog close aakathe irikkanam
-                                            }
-                                          }
-                                          
-                                          // Fetch data with new date range
-                                          if (managerPro.routeSelectedFromDate != null && 
-                                              managerPro.routeSelectedToDate != null) {
-                                            showDialog(
-                                              context: context,
-                                              barrierDismissible: false,
-                                              builder: (_) => Center(
-                                                child: CircularProgressIndicator(),
-                                              ),
-                                            );
-
-                                            try {
-                                              await managerPro.fetchTodayDeliveriesCount(
-                                                regionId ?? "", 
-                                                routeNumber ?? "", 
-                                                managerPro.routeSelectedFromDate!, 
-                                                managerPro.routeSelectedToDate!
-                                              );
-                                            } catch (e, stackTrace) {
-                                              print('Error in fetching: $e');
-                                              print(stackTrace);
-                                            }
-
-                                            if (context.mounted) Navigator.of(context).pop();
-                                          }
-                                          
-                                          Navigator.pop(context);
-                                        },
-                                        child: const Text(
-                                          "OK",
-                                          style: TextStyle(
-                                              fontWeight: FontWeight.bold),
+                                      IconButton(
+                                        icon: Icon(
+                                          isManual
+                                              ? Icons.calendar_today
+                                              : Icons.edit,
+                                          color: Colors.blue,
                                         ),
+                                        onPressed: () => setState(
+                                            () => isManual = !isManual),
                                       ),
                                     ],
-                                  );
-                                },
-                              );
-                            },
-                          );
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                              border: Border.all(color: grey),
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(30)),
-                          height: 40,
-                          child: Row(
-                            children: [
-                              const Icon(Icons.calendar_today,
-                                  size: 16, color: Colors.grey),
-                              const SizedBox(width: 5),
-                              Text(
-                                managerPro.routeSelectedFromDate != null &&
+                                  ),
+                                  content: SizedBox(
+                                    height: 300,
+                                    width: 300,
+                                    child: isManual
+                                        ? Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              const SizedBox(height: 20),
+                                              TextField(
+                                                controller: startController,
+                                                keyboardType:
+                                                    TextInputType.datetime,
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter
+                                                      .digitsOnly, // Only allow numbers
+                                                  LengthLimitingTextInputFormatter(
+                                                      10), // Max DD/MM/YYYY = 10 chars
+                                                  DateInputFormatter(), // Auto-insert slashes
+                                                ],
+                                                decoration: InputDecoration(
+                                                  labelText:
+                                                      "From Date (DD/MM/YYYY)",
+                                                  hintText: "DD/MM/YYYY",
+                                                  border: OutlineInputBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                  ),
+                                                ),
+                                              ),
+                                              const SizedBox(height: 20),
+                                              TextField(
+                                                controller: endController,
+                                                keyboardType:
+                                                    TextInputType.datetime,
+                                                inputFormatters: [
+                                                  FilteringTextInputFormatter
+                                                      .digitsOnly,
+                                                  LengthLimitingTextInputFormatter(
+                                                      10),
+                                                  DateInputFormatter(),
+                                                ],
+                                                decoration: InputDecoration(
+                                                  labelText:
+                                                      "To Date (DD/MM/YYYY)",
+                                                  hintText: "DD/MM/YYYY",
+                                                  border: OutlineInputBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          )
+                                        : SfDateRangePicker(
+                                            selectionMode:
+                                                DateRangePickerSelectionMode
+                                                    .range,
+                                            onSelectionChanged:
+                                                (DateRangePickerSelectionChangedArgs
+                                                    args) {
+                                              if (args.value
+                                                  is PickerDateRange) {
+                                                _setRouteDateRange(
+                                                    managerPro, args);
+                                              }
+                                            },
+                                            initialSelectedRange:
+                                                PickerDateRange(
+                                              managerPro.routeSelectedFromDate,
+                                              managerPro.routeSelectedToDate,
+                                            ),
+                                            maxDate: DateTime.now(),
+                                          ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () {
+                                        _clearRouteDateRange(managerPro);
+                                        Navigator.pop(context);
+                                      },
+                                      child: const Text(
+                                        "Clear",
+                                        style: TextStyle(color: Colors.grey),
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: () async {
+                                        if (isManual) {
+                                          try {
+                                            List<String> d1 =
+                                                startController.text.split('/');
+                                            List<String> d2 =
+                                                endController.text.split('/');
+
+                                            DateTime start = DateTime(
+                                              int.parse(d1[2]),
+                                              int.parse(d1[1]),
+                                              int.parse(d1[0]),
+                                            );
+                                            DateTime end = DateTime(
+                                              int.parse(d2[2]),
+                                              int.parse(d2[1]),
+                                              int.parse(d2[0]),
+                                            );
+
+                                            _setRouteDateRange(
+                                              managerPro,
+                                              DateRangePickerSelectionChangedArgs(
+                                                PickerDateRange(start, end),
+                                              ),
+                                            );
+                                          } catch (e) {
+                                            debugPrint(
+                                                "Invalid date format entered");
+                                            ScaffoldMessenger.of(context)
+                                                .showSnackBar(
+                                              const SnackBar(
+                                                content: Text(
+                                                    "Invalid date format! Use DD/MM/YYYY"),
+                                                backgroundColor: Colors.red,
+                                              ),
+                                            );
+                                            return; // Dialog close aakathe irikkanam
+                                          }
+                                        }
+
+                                        // Fetch data with new date range
+                                        if (managerPro.routeSelectedFromDate !=
+                                                null &&
+                                            managerPro.routeSelectedToDate !=
+                                                null) {
+                                          showDialog(
+                                            context: context,
+                                            barrierDismissible: false,
+                                            builder: (_) => Center(
+                                              child:
+                                                  CircularProgressIndicator(),
+                                            ),
+                                          );
+
+                                          try {
+                                            await managerPro
+                                                .fetchTodayDeliveriesCount(
+                                                    regionId ?? "",
+                                                    routeNumber ?? "",
+                                                    managerPro
+                                                        .routeSelectedFromDate!,
+                                                    managerPro
+                                                        .routeSelectedToDate!);
+                                          } catch (e, stackTrace) {
+                                            print('Error in fetching: $e');
+                                            print(stackTrace);
+                                          }
+
+                                          if (context.mounted)
+                                            Navigator.of(context).pop();
+                                        }
+
+                                        Navigator.pop(context);
+                                      },
+                                      child: const Text(
+                                        "OK",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            );
+                          },
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                            border: Border.all(color: grey),
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(30)),
+                        height: 40,
+                        child: Row(
+                          children: [
+                            const Icon(Icons.calendar_today,
+                                size: 16, color: Colors.grey),
+                            const SizedBox(width: 5),
+                            Text(
+                              managerPro.routeSelectedFromDate != null &&
+                                      managerPro.routeSelectedToDate != null
+                                  ? "${managerPro.routeSelectedFromDate!.day}/${managerPro.routeSelectedFromDate!.month}/${managerPro.routeSelectedFromDate!.year} - ${managerPro.routeSelectedToDate!.day}/${managerPro.routeSelectedToDate!.month}/${managerPro.routeSelectedToDate!.year}"
+                                  : "Select Date Range",
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: managerPro.routeSelectedFromDate !=
+                                            null &&
                                         managerPro.routeSelectedToDate != null
-                                    ? "${managerPro.routeSelectedFromDate!.day}/${managerPro.routeSelectedFromDate!.month}/${managerPro.routeSelectedFromDate!.year} - ${managerPro.routeSelectedToDate!.day}/${managerPro.routeSelectedToDate!.month}/${managerPro.routeSelectedToDate!.year}"
-                                    : "Select Date Range",
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: managerPro.routeSelectedFromDate != null &&
-                                          managerPro.routeSelectedToDate != null
-                                      ? Colors.black
-                                      : grey9B9B,
-                                ),
+                                    ? Colors.black
+                                    : grey9B9B,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
-                      ));
+                      ),
+                    ));
               }),
 
               _buildOptimizedSection(
@@ -4892,6 +4921,8 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
       BoxConstraints constraints, BuildContext context, String regionId) {
     BranchManagerSalesProvider bmSalesProvider =
         Provider.of<BranchManagerSalesProvider>(context, listen: false);
+    DashboardScreenProviderForAdmin adminProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context, listen: true);
     AdminWebProvider adwebprovider =
         Provider.of<AdminWebProvider>(context, listen: false);
     AdminProvider adprovider =
@@ -4899,10 +4930,14 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      child: Consumer4<BranchManagerProvider, MainProvider,
-              BranchManagerSalesProvider, AdminWebProvider>(
+      child: Consumer5<
+              BranchManagerProvider,
+              MainProvider,
+              BranchManagerSalesProvider,
+              AdminWebProvider,
+              DashboardScreenProviderForAdmin>(
           builder: (context1, salesManagerPro, value, bmSalesPro, adminWebpro,
-              child) {
+              adminProvider, child) {
         return GridView(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(),
@@ -4939,48 +4974,55 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       ),
                     ),
                   )
-                : _buildGridButton(
-                    bmSalesPro.branchRouteHomeDashBordMap['ENQUIRIES']
-                            .toString() ??
-                        "",
-                    "Enquiries",
-                    "assets/icons/person3.png", () async {
+                : _buildGridButton(adminProvider.NewEnquiryCount.toString(),
+                    "Enquiries", "assets/icons/person3.png", () async {
+                    print(
+                        'UI displaying adminProvider.NewEnquiryCount: ${adminProvider.NewEnquiryCount}');
+                    print('Admin provider instance: ${adminProvider.hashCode}');
+                    print(
+                        'Admin provider NewEnquiryCount value: ${adminProvider.NewEnquiryCount}');
                     SharedPreferences prefs =
                         await SharedPreferences.getInstance();
                     String regionID = prefs.getString('regionId') ?? '';
                     adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
 
-                    bmSalesProvider
-                        .getDashBoardCount(bmSalesPro.routeNoSelected);
+                    adminProvider.getDashBoardCountAdmin(
+                        bmSalesPro.routeNoSelected, adminWebpro.setRegionId);
                     adwebprovider.setBranchRouteDetails(
                         regionName, bmSalesPro.routeNoSelected);
                     // First time call with default pagination (page 0, 10 items per page)
                     // First load
+                    // Use same string timestamp format as getDashBoardCountAdmin
+                    final now = DateTime.now();
+                    final startOfDay =
+                        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+                    final endOfDay =
+                        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+
+                    // Convert string timestamps back to DateTime for function call
+                    final startOfDayDt =
+                        DateTime(now.year, now.month, now.day, 0, 0, 0);
+                    final endOfDayDt =
+                        DateTime(now.year, now.month, now.day, 23, 59, 59);
+
                     await adwebprovider.fetchSavedEnquiriesForRegionAndRoute(
                       adminWebpro.setRegionId,
                       bmSalesPro.routeNoSelected,
-                      DateTime.now().subtract(Duration(
-                          hours: DateTime.now().hour,
-                          minutes: DateTime.now().minute,
-                          seconds: DateTime.now().second)),
-                      DateTime.now(),
+                      startOfDayDt, // Use DateTime object
+                      endOfDayDt, // Use DateTime object
                       pageIndex: 0,
                       isNewQuery: true, // Important: marks this as a new query
                     );
                     callNext(
-                        BranchNewEnquiries(
-                          routeNo: bmSalesPro.routeNoSelected,
-                          regionID: regionId,
-                          regionName: regionName,
+                        AllEnquiriesPage(
+                          enquiries: adwebprovider.filteradminEnquiriesList,
+                          routeNumber: routeNumber,
+                          regionId: regionId,
                         ),
                         context);
                   }),
-            _buildGridButton(
-                bmSalesPro.branchRouteHomeDashBordMap['SERVICE AGREEMENTS']
-                        .toString() ??
-                    "",
-                "Service Agreement",
-                "assets/images/notePad.png", () {
+            _buildGridButton(adminProvider.NewServiceAgreementCount.toString(),
+                "Service Agreement", "assets/images/notePad.png", () async {
               print("routeNumber" + routeNumber);
               final dateProvider =
                   Provider.of<ServiceAgreementProviderForSalesMan>(context,
@@ -4997,9 +5039,9 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
               smPro.fetchSalesManagerRoutes(
                 regionId ?? '',
               );
-              mainpro.fetchServiceAgreementsForSalesManagerBMRoute(
+              // Fetch service agreements using MainProvider like SalesManagerHomeScreen
+              mainpro.fetchServiceAgreementsForSalesManager(
                 regionId ?? '',
-                routeNumber ?? '',
                 "NEW",
                 firstDate,
                 endDate,
@@ -5016,9 +5058,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                   context);
             }),
             _buildGridButton(
-              bmSalesPro.branchRouteHomeDashBordMap["SHORTAGE_OR_EXCESS"]
-                      .toString() ??
-                  "",
+              adminProvider.MissingExcessCount.toString(),
               "Missing Adjustment",
               "assets/images/playlist_add_check.png",
               () {
@@ -5054,11 +5094,21 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                   "${bmSalesPro.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT']} AED",
                   "Product Sales Report",
                   "assets/icons/Product Sale.png", () async {
-                // SharedPreferences prefs = await SharedPreferences.getInstance();
-                // String regionName = prefs.getString('region') ?? '';
                 print("regionname." + regionName);
                 print("regionId passsed ." + regionId!);
-                // provider.showProductWiseSalesReportScreen(regionId??'',regionName??'',routeId??'',"route",routeNumber);
+                // Clear filters and fetch data like SalesManagerHomeScreen
+                smMainPro.clearProductWiseSalesReportFilters();
+                DateTime day = DateTime.now();
+                DateTime firstDate = DateTime(day.year, day.month, day.day);
+                DateTime endDate = firstDate
+                    .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                smMainPro.setSalesReportFromDate(day);
+                smMainPro.setSalesReportToDate(day);
+                smMainPro.fetchProductSalesReportForSm(
+                    regionId: regionId ?? '',
+                    startDate: firstDate,
+                    endDate: endDate,
+                    regionName: regionName,routeNumber: routeNumber ?? '',);
                 callNext(
                     ProductWiseSalesReport(
                       regionId: regionId ?? '',
@@ -5068,18 +5118,6 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       from: 'admin',
                     ),
                     context);
-                DateTime day = DateTime.now();
-                DateTime firstDate = DateTime(day.year, day.month, day.day);
-                DateTime endDate = firstDate
-                    .add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                smMainPro.setSalesReportFromDate(day);
-                smMainPro.setSalesReportToDate(day);
-                smMainPro.fetchProductSalesReportForBMRoute(
-                    regionId: regionId ?? '',
-                    routeNumber: routeNumber,
-                    startDate: firstDate,
-                    endDate: endDate,
-                    regionName: regionName ?? '');
               });
             })
           ],
@@ -5666,7 +5704,8 @@ Widget _buildStatusItem(Color color, String label) {
   );
 }
 
-void _setRouteDateRange(SalesManagerMainProvider managerPro, DateRangePickerSelectionChangedArgs args) {
+void _setRouteDateRange(SalesManagerMainProvider managerPro,
+    DateRangePickerSelectionChangedArgs args) {
   if (args.value is PickerDateRange) {
     final PickerDateRange? range = args.value as PickerDateRange?;
     if (range != null) {

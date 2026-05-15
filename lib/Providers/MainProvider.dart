@@ -3331,6 +3331,140 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+  /// Fetch all service agreement types together without clearing data between calls
+  // Future<void> fetchAllServiceAgreementTypesForAdmin(
+  //   String addedByRegionId,
+  //   String routeNumber,
+  //   DateTime startDate,
+  //   DateTime endDate,
+  // ) async {
+  //   print("Fetching all service agreement types for admin route: $routeNumber");
+  //   try {
+  //     // Clear previous data only once at the beginning
+  //     isLoadingService = true;
+  //     notifyListeners();
+  //     serviceAgreementsBySalesManager.clear();
+  //     filterserviceAgreementsBySalesManager.clear();
+
+  //     List<String> agreementTypes = ["NEW", "EXTRA", "RETURN", "LOST", "CANCEL"];
+      
+  //     // Fetch all types in parallel
+  //     List<Future<QuerySnapshot>> futures = [];
+  //     for (String type in agreementTypes) {
+  //       final future = FirebaseFirestore.instance
+  //           .collection("SERVICE_AGREEMENTS")
+  //           .where("REGION_ID", isEqualTo: addedByRegionId)
+  //           .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+  //           .where("AGREEMENT_TYPE", isEqualTo: type)
+  //           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+  //           .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+  //           .orderBy('ADDED_BY_DATE', descending: true)
+  //           .get();
+  //       futures.add(future);
+  //     }
+
+  //     // Wait for all queries to complete
+  //     List<QuerySnapshot> results = await Future.wait(futures);
+
+  //     // Process all results
+  //     for (int i = 0; i < results.length; i++) {
+  //       final QuerySnapshot billQuerySnapshot = results[i];
+  //       final String agreementType = agreementTypes[i];
+
+  //       if (billQuerySnapshot.docs.isNotEmpty) {
+  //         for (var doc in billQuerySnapshot.docs) {
+  //           final map = doc.data();
+
+  //           // Parse products (only 'Accessories' category)
+  //           final Map<String, ProductsModel> products = {};
+  //           if (map['PRODUCTS'] != null &&
+  //               map['PRODUCTS'] is Map<String, dynamic>) {
+  //             final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+  //             for (var entry in productsMap.entries) {
+  //               final value = entry.value;
+  //               if (value is Map<String, dynamic> &&
+  //                   value["CATEGORY"] == 'Accessories') {
+  //                 products[entry.key] = ProductsModel.fromMap(value);
+  //               }
+  //             }
+  //           }
+
+  //           // Parse five gallon bottle info
+  //           FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+  //             deposit: 0,
+  //             facility: 0,
+  //             totalPrice: 0,
+  //             totalCount: 0,
+  //             depositPrice: 0,
+  //             facilityPrice: 0,
+  //           );
+  //           if (map['FIVE_GALLON_BOTTLE'] != null &&
+  //               map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
+  //             try {
+  //               fiveGallonBottle =
+  //                   FiveGallonBottleModel.fromMap(map['FIVE_GALLON_BOTTLE']);
+  //             } catch (e) {
+  //               print('Error parsing FIVE_GALLON_BOTTLE: $e');
+  //             }
+  //           }
+
+  //           // Create and add service agreement
+  //           serviceAgreementsBySalesManager
+  //               .add(ServiceAgreementModelForSalesmanager(
+  //             agreementId: map["AGREEMENT_ID"] ?? '',
+  //             billId: map["BILL_ID"] ?? '',
+  //             customerId: map["CUSTOMER_ID"] ?? '',
+  //             customerName: map["CUSTOMER_NAME"] ?? '',
+  //             customerPhone: map["CUSTOMER_PHONE"] ?? '',
+  //             agreementType: map["AGREEMENT_TYPE"] ?? '',
+  //             buildingName: map["BUILDING_NAME"] ?? '',
+  //             buildingNumber: map["BUILDING_NUMBER"] ?? '',
+  //             buildingId: map["BUILDING_ID"] ?? '',
+  //             region: map["REGION"] ?? '',
+  //             landMark: map["LANDMARK"] ?? "",
+  //             roomNumber: map["ROOM_NUMBER"] ?? '',
+  //             route: map["ROUTE_NUMBER"] ?? '',
+  //             floor: map["FLOOR"] ?? '',
+  //             addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
+  //             fiveGallonBottle: fiveGallonBottle,
+  //             products: products,
+  //             isExpanded: false,
+  //             totalPrice: map["TOTAL_PRICE"] ?? 0,
+  //             serviceDay: map["DELIVERY_DAY"] is List ? List<dynamic>.from(map["DELIVERY_DAY"]) : (map["DELIVERY_DAY"] != null ? [map["DELIVERY_DAY"].toString()] : []),
+  //             email: map["EMAIL_ID"] ?? '',
+  //             addedByName: map['ADDED_BY_NAME'] ?? '',
+  //             addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
+  //             regionId: map["REGION_ID"] ?? '',
+  //             trn: map['TRN_NUMBER'] ?? '',
+  //             focBottles: map["FOC_BOTTLES"] ?? 0,
+  //             addedById: map['ADDED_BY_ID'] ?? '',
+  //           ));
+  //         }
+  //       } else {
+  //         print("No service agreements found for region: $routeNumber : $agreementType");
+  //       }
+  //     }
+
+  //     // Copy all accumulated data to filtered list
+  //     filterserviceAgreementsBySalesManager = [
+  //       ...serviceAgreementsBySalesManager
+  //     ];
+      
+  //     // Update count variables for each agreement type
+  //     _updateCountsFromFilteredList();
+      
+  //     print("Total service agreements fetched: ${serviceAgreementsBySalesManager.length}");
+      
+  //   } catch (e) {
+  //     print("Error fetching all service agreements: $e");
+  //     regionRoutes = ['Error Fetching Routes'];
+  //     selectedRoute = null;
+  //   } finally {
+  //     isLoadingService = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   void _updateCountsFromFilteredList() {
     countNewSA = filterserviceAgreementsBySalesManager
         .where((e) => e.agreementType == "NEW")

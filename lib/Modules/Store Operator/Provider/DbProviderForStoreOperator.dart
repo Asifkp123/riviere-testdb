@@ -6001,8 +6001,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
-          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr);
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr);
 
       final snapshot = await query.get();
 
@@ -6223,8 +6223,11 @@ class DbProviderForStoreOperator with ChangeNotifier {
     dailyProductSummaryList.clear();
 
     final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final String startOfDay =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String endOfDay =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
     Map<String, int> productLoadedCountMap = {};
     Map<String, int> productUnloadedCountMap = {};
@@ -6233,9 +6236,8 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .collection('STOCK_TRANSFER')
         .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
         .where('REGION_ID', isEqualTo: regionId)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
         .get();
 
     for (var doc in snapshot.docs) {
@@ -7823,6 +7825,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
         // foc
         db
             .collection('BILLS')
+
             .where('REGION_ID', isEqualTo: regionId)
             .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
             .where('ADDED_BY_DATE', isLessThanOrEqualTo: startOfTomorrow)

@@ -389,8 +389,9 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
         widget.onSelected(selection);
       },
       fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
+        _controller = controller;
         return TextField(
-          controller: controller, // ← use the real controller
+          controller: _controller, // ← use the real controller
           focusNode: focusNode,
           onChanged: widget.onChanged,
           style: widget.textStyle ??

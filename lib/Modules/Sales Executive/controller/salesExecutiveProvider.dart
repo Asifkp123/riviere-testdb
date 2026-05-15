@@ -2079,6 +2079,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         map["APPROVAL_STATUS"] ?? "",
         map["FOC_APPROVAL_STATUS"] ?? "",
         map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+        productStatus: map["PRODUCT_STATUS"] ?? "Stand By",
       );
 
       productsList.add(product);
@@ -5696,13 +5697,18 @@ class SalesExecutiveProvider with ChangeNotifier {
         "${uaeDate.minute.toString().padLeft(2,'0')}:"
         "${uaeDate.second.toString().padLeft(2,'0')}";
     // Final sales map entries
+    int totalCoupons =
+    selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
           customerData.customerTaxCategory == "INCLUDING"
               ? (customerData.customerPrice) *
-                  ((depositQuantity + facilityQuantity) - (couponCount))
+                  ((depositQuantity + facilityQuantity) - (totalCoupons))
               : (customerData.customerPrice) *
-                  ((depositQuantity + facilityQuantity) - (couponCount)) *
+                  ((depositQuantity + facilityQuantity) - (totalCoupons)) *
                   1.05,
       "ADDED_TYPE": "NIL",
       "ADDED_BY_ID": loginUserId!,
@@ -6350,8 +6356,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext? context,
   }) async {
     final now = DateTime.now();
-    final startOfToday = DateTime(now.year, now.month, now.day);
-    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    final String startOfToday =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String startOfTomorrow =
+        "${now.add(const Duration(days: 1)).year}-${now.add(const Duration(days: 1)).month.toString().padLeft(2, '0')}-${now.add(const Duration(days: 1)).day.toString().padLeft(2, '0')} 00:00:00";
 
     // Get preferences once
     final prefs = await SharedPreferences.getInstance();
@@ -6401,10 +6410,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where(billField, isEqualTo: billValue)
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_BY_DATE',
-              isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       // Ensure we filter by the correct designations found in your docs
       if (isSalesman) {
@@ -6416,9 +6423,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       var damageFilledQuery = db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       if (!isSalesman) {
         damageFilledQuery =
@@ -6431,9 +6437,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       var damageEmptyQuery = db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       if (!isSalesman) {
         damageEmptyQuery =
@@ -6452,10 +6457,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         db
             .collection('STOCK_TRANSFER') // 2: Unloaded
@@ -6463,10 +6466,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         db
             .collection('STOCK_TRANSFER') // 3: Sent
@@ -6474,10 +6475,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         baseBillQuery.get(), // 4
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(), // 5
@@ -9063,6 +9062,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {
     print("customer id "+customerId);
+    print("customeaaaaaaaaaaaaaaaaaaaaaaaaaar id "+customerId);
     // Cancel previous subscription if exists
     priceApprovalSubscription?.cancel();
 
@@ -16193,9 +16193,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("decrementSenderStock called with sender Exe: $executiveId");
 
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
-      final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final String startDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String endDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: executiveId)
@@ -22108,7 +22110,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     int? initialFoc,
     int? initialMfoc,
     double? initialPrice,
-  }) async {
+  })
+  async {
     if (customerId.isEmpty) {
       print("Error: customerId is empty");
       return;
@@ -22117,7 +22120,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       isSavingFOC = true;
       notifyListeners();
-
+print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
       int newFoc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
       int newMfoc = int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
       double newPrice =
@@ -22229,10 +22232,69 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ENQUIRY_ID": enquiryId,
           "DISCOUNT_PRICE": newPrice,
           "APPROVAL_STATUS": "PENDING",
+          "REGION_ID": c["REGION_ID"] ?? "",
           "ADDED_DATE": DateTime.now(),
+          "ADDED_BY_DATE": DateTime.now(),
           "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
+          "DOC_ID": key,
+          "REQUEST_TYPE": "NORMAL",
+          "CUSTOMER_NAME": c["CUSTOMER_NAME"] ?? "",
+          "CUSTOMER_PHONE": c["CUSTOMER_PHONE"] ?? "",
+          "CUSTOMER_PHONE_NUMBERS": c["CUSTOMER_PHONE_NUMBERS"] ?? [],
+          "CUSTOMER_CATEGORY": c["CUSTOMER_CATEGORY"] ?? "",
+          "CUSTOMER_PRICE": c["CUSTOMER_PRICE"] ?? 0,
+          "CUSTOMER_TAX_CATEGORY": c["CUSTOMER_TAX_CATEGORY"] ?? "",
+          "CUSTOMER_WHATSAP": c["CUSTOMER_WHATSAP"] ?? "",
+          "CUSTOMER_WHATSAPP_NUMBERS": c["CUSTOMER_WHATSAPP_NUMBERS"] ?? [],
+          "CUSTOMER_STATUS": c["CUSTOMER_STATUS"] ?? "",
+          "CUSTOMER_BACHELOR": c["CUSTOMER_BACHELOR"] ?? "",
+          "CUSTOMER_EXISTING_CUSTOMER": c["CUSTOMER_EXISTING_CUSTOMER"] ?? "",
+
+          "REGION": c["REGION"] ?? "",
+
+          "ROUTE_NUMBER": c["ROUTE_NUMBER"] ?? "",
+          "ROUTE_ID": c["ROUTE_ID"] ?? "",
+          "DELIVERY_DAY": c["DELIVERY_DAY"] ?? "",
+
+          "BUILDING_ID": c["BUILDING_ID"] ?? "",
+          "BUILDING_NAME": c["BUILDING_NAME"] ?? "",
+          "BUILDING_NAME_SEARCH": c["BUILDING_NAME_SEARCH"] ?? "",
+          "BUILDING_NUMBER": c["BUILDING_NUMBER"] ?? "",
+          "BUILDING_LOCATION": c["BUILDING_LOCATION"] ?? "",
+          "BUILDING_LOCATION_LOWERCASE": c["BUILDING_LOCATION_LOWERCASE"] ?? "",
+
+          "ROOM_NUMBER": c["ROOM_NUMBER"] ?? "",
+          "FLOOR": c["FLOOR"] ?? "",
+          "LAND_MARK": c["LAND_MARK"] ?? "",
+          "MAIN_ROAD": c["MAIN_ROAD"] ?? "",
+          "LOCATION": c["LOCATION"] ?? "",
+          "LOCATION_LOWERCASE": c["LOCATION_LOWERCASE"] ?? "",
+          "LATITUDE": c["LATITUDE"] ?? 0,
+          "LONGITUDE": c["LONGITUDE"] ?? 0,
+          "STREET_NAME": c["STREET_NAME"] ?? "",
+
+          "CREDIT_CUSTOMER": c["CREDIT_CUSTOMER"] ?? "",
+          "APPROVED_CREDIT_CUSTOMER": c["APPROVED_CREDIT_CUSTOMER"] ?? "",
+          "CURRENT_PRICE": c["CURRENT_PRICE"] ?? 0,
+          "CURRENT_SUPPLIER": c["CURRENT_SUPPLIER"] ?? "",
+          "CURRENT_SUPPLIER_ID": c["CURRENT_SUPPLIER_ID"] ?? "",
+          "CURRENT_WEEKLY_CONSUMPTION": c["CURRENT_WEEKLY_CONSUMPTION"] ?? 0,
+          "WEEKLY_CONSUMPTION": c["WEEKLY_CONSUMPTION"] ?? "",
+
+          "DND_STATUS": c["DND_STATUS"] ?? "",
+          "SAME_AS_MOBILE": c["SAME_AS_MOBILE"] ?? false,
+          "VACATION_STATUS": c["VACATION_STATUS"] ?? "",
+          "URGENT_ORDER": c["URGENT_ORDER"] ?? false,
+
+          "ENQUIRY_STATUS": c["ENQUIRY_STATUS"] ?? "",
+          "ENQUIRY_DATE": c["ENQUIRY_DATE"] ?? "",
+          "FOLLOW_UP_DATE": c["FOLLOW_UP_DATE"] ?? "",
+          "FOLLOW_UP_DATE_MILLIS": c["FOLLOW_UP_DATE_MILLIS"] ?? "",
+          "SALE_DATE": c["SALE_DATE"] ?? "",
+          "SALE_DATE_MILLI": c["SALE_DATE_MILLI"] ?? 0,
+          "WHATSAPP_NUMBER": c["WHATSAPP_NUMBER"] ?? '',
         }, SetOptions(merge: true));
         print("✅ Price discount request sent");
       }

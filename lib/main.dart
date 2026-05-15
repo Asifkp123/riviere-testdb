@@ -434,84 +434,83 @@ class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
     return ScreenUtilInit(
-      designSize: const Size(360, 690),
-      builder: (context, child) {
-        return MaterialApp(
-          navigatorKey: navigatorKey,
-          scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
-          debugShowCheckedModeBanner: false,
-          builder: (context, child) {
-            return MediaQuery(
-              data: MediaQuery.of(
-                context,
-              ).copyWith(textScaler: const TextScaler.linear(1.0)),
-              child: child!,
-            );
-          },
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-            useMaterial3: true,
-          ),
-          //storeoperator
-          //salesexecutive
-          //salesmanl;
-          //salesmanager
-          //servicetechnician
-          //Driver
-          //Riviere
+        designSize: const Size(360, 690),
+        builder: (context, child) {
+          return MaterialApp(
+            navigatorKey: navigatorKey,
+            scrollBehavior: kIsWeb ? PreventHistoryScrollingBehavior() : null,
+            debugShowCheckedModeBanner: false,
+            builder: (context, child) {
+              return MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(textScaler: const TextScaler.linear(1.0)),
+                child: child!,
+              );
+            },
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+              useMaterial3: true,
+            ),
+            //storeoperator
+            //salesexecutive
+            //salesmanl;
+            //salesmanager
+            //servicetechnician
+            //Driver
+            //Riviere
 
-          // home:SplashScreenForStoreOperator(),
-          // home: SplashScreenForStoreManager(),
-          // home: StockClearPortal(),
-          // home: const SplashScreenForSE(),
-          // home:DashboardScreenForBM(),
-          // home:SplashScreenForSalesManager(),
-          // home: const SplashScreenForDriver(),
-          // home: SplashScreenForSalesMan(),
-          // home: SplashScreenForSalesMan(),
-          // home: const SplashScreenForRiviere(),
-          // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
-          // home: const SplashScreenForSE(),
-          // home: const SplashScreen(),
-          // home: const SplashScreenForSalesMan(),
-          // home: SplashScreenForServiceTechnician(),
-          // home:SplashScreenForCashier(),
-          // home: SplashScreenForBranchManager(),
+            // home:SplashScreenForStoreOperator(),
+            // home: SplashScreenForStoreManager(),
+            // home: StockClearPortal(),
+            // home: const SplashScreenForSE(),
+            // home:DashboardScreenForBM(),
+            // home:SplashScreenForSalesManager(),
+            // home: const SplashScreenForDriver(),
+            // home: SplashScreenForSalesMan(),
+            // home: SplashScreenForSalesMan(),
+            // home: const SplashScreenForRiviere(),
+            // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
+            // home: const SplashScreenForSE(),
+            // home: const SplashScreen(),
+            // home: const SplashScreenForSalesMan(),
+            // home: SplashScreenForServiceTechnician(),
+            // home:SplashScreenForCashier(),
+            // home: SplashScreenForBranchManager(),
 
-          // home:SplashScreenForSalesMan(),
-          // home:SplashScreenForCashier(),
-          // home: SplashScreenForHeadCashier(),
-          // home:SplashScreenForFinanceManager(),
-          // home: SplashScreenForGM(),
-          // home: LoginScreen(),
-          // home: LoopScreen(),
-          // home: LoginScreenForDriver(addedById:'',),
-          // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-          // home: const StockClearPortal(),
-          home: SplashScreenForAdmin(),
-          // home:  const LoopScreen(),
-          // home:  const LoginScreenForCustomerCareManager(),
-          // home: LoginScreenForCustomerCare(),
-          // home: SplashScreenForAdmin(),
-          // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
-          // home: LoginScreenForCashier(),
-          // home: LoginScreenForHC(),
-          // home:  ResponsiveXListDetailApp(),
-          // home:const PendingTasksDashboard(),
-          // home: const HomePageForCustomerCareManager(),
-          // home: AdvancedSearch(),
-          // home: HomeScreen_CustomerCare(),
-          // home: LoginScreenForStoreManager(),
-          // home:SplashScreenForFinanceManager(),
-          // home:PendingTaskCallTypeDescription(),
-          // home:SplashScreenForCustomerApp(),
-          // home:SplashScreenForCustomerCareManager(),
-          // home:SplashScreenForServiceTechnician(),
-          // home:StockTransferReportPage(),
-          // home:StockTransferReportPage(),
-        );
-      },
-    );
+            // home:SplashScreenForSalesMan(),
+            // home:SplashScreenForCashier(),
+            // home: SplashScreenForHeadCashier(),
+            // home:SplashScreenForFinanceManager(),
+            // home: SplashScreenForGM(),
+            // home: LoginScreen(),
+            // home: LoopScreen(),
+            // home: LoginScreenForDriver(addedById:'',),
+            // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
+            // home: const StockClearPortal(),
+            home: SplashScreenForAdmin(),
+            // home:  const LoopScreen(),
+            // home:  const LoginScreenForCustomerCareManager(),
+            // home: LoginScreenForCustomerCare(),
+            // home: SplashScreenForAdmin(),
+            // home: HomeScreenForAdmin(addedById: '',addedByName: '',addedByPhone: '',),
+            // home: LoginScreenForCashier(),
+            // home: LoginScreenForHC(),
+            // home:  ResponsiveXListDetailApp(),
+            // home:const PendingTasksDashboard(),
+            // home: const HomePageForCustomerCareManager(),
+            // home: AdvancedSearch(),
+            // home: HomeScreen_CustomerCare(),
+            // home: LoginScreenForStoreManager(),
+            // home:SplashScreenForFinanceManager(),
+            // home:PendingTaskCallTypeDescription(),
+            // home:SplashScreenForCustomerApp(),
+            // home:SplashScreenForCustomerCareManager(),
+            // home:SplashScreenForServiceTechnician(),
+            // home:StockTransferReportPage(),
+            // home:StockTransferReportPage(),
+          );
+        });
   }
 }
 

@@ -28,6 +28,7 @@ import '../../../Models/productModel.dart' as pm;
 import '../../Sales Executive/models/EnquiryModel.dart' hide CustomerTypeModel;
 import '../../SalesManager/modalClass/MissingAndExcessModel.dart';
 import '../../SalesManager/modelsScreen/percentage_Model.dart';
+import '../../SalesManager/modalClass/serviceAgreementModelForSalesManager.dart';
 import '../../Salesman/models/salesDetailsModel.dart';
 import '../models/RoutesModel.dart';
 import '../models/adminModels.dart';
@@ -12968,8 +12969,7 @@ class AdminProvider with ChangeNotifier {
 
   Future<void> deleteRoute(String routeId, BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context,
-        rootNavigator: true); 
+    final navigator = Navigator.of(context, rootNavigator: true);
 
     try {
       isAddingRoute = true;
@@ -17940,8 +17940,8 @@ class AdminProvider with ChangeNotifier {
       });
 
       /// ✅ FOC FILTER
-      if (foc != null && foc != "FOC") {
-        if (foc == "All") {
+      if (foc != null && foc != "All") {
+        if (foc == "FOC") {
           filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
         } else {
           filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
@@ -17949,8 +17949,8 @@ class AdminProvider with ChangeNotifier {
       }
 
       // /// ✅ MFOC FILTER
-      if (mFoc != null && mFoc != "MFOC") {
-        if (mFoc == "All") {
+      if (mFoc != null && mFoc != "All") {
+        if (mFoc == "MFOC") {
           filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
         } else {
           filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
@@ -17966,10 +17966,10 @@ class AdminProvider with ChangeNotifier {
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
+      // if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+      //   print("⚠️ No filters and no queryText — skipping Algolia request.");
+      //   return [];
+      // }
 
       print("📌 Final Filters sent to Algolia: $filters");
 
@@ -19643,14 +19643,14 @@ class AdminProvider with ChangeNotifier {
         status: status,
       );
 
-      if (!hasFilters) {
-        isUsingAlgolia = false;
-        customersReportList.clear();
-        filterCustomersReportList.clear();
-        customersCurrentPageIndex = 0;
-        customersTotalPages = 0;
-        customersDocCount = 0;
-      } else {
+      // if (!hasFilters) {
+      //   isUsingAlgolia = false;
+      //   customersReportList.clear();
+      //   filterCustomersReportList.clear();
+      //   customersCurrentPageIndex = 0;
+      //   customersTotalPages = 0;
+      //   customersDocCount = 0;
+      // } else {
         isUsingAlgolia = true;
         customersCurrentPageIndex = 0;
 
@@ -19670,7 +19670,7 @@ class AdminProvider with ChangeNotifier {
         assignSerialNumbers(results,
             start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
-      }
+      // }
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
     } finally {
@@ -20189,10 +20189,10 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> focListForReport = ['FOC', 'All'];
-  String selectedFocForReport = 'FOC';
+  String selectedFocForReport = 'All';
 
   List<String> mFocListForReport = ['MFOC', 'All'];
-  String selectedMFocForReport = 'MFOC';
+  String selectedMFocForReport = 'All';
   List<String> productFilterList = ['Product', 'All'];
   String selectedProductFilter = 'Product';
   List<String> productNamesList = [];
@@ -20351,7 +20351,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String selectedCustomerTypeForReport = 'Customer Type';
+  String selectedCustomerTypeForReport = '';
 
   void setSelecteedCustomerTypeForCustomerReport(String type) {
     selectedCustomerTypeForReport = type;
@@ -20848,13 +20848,14 @@ class AdminProvider with ChangeNotifier {
     isPetBottleFilterClicked = false;
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
-    selectedFocForReport = 'FOC';
-    selectedMFocForReport = 'MFOC';
+    selectedFocForReport = 'All';
+    selectedMFocForReport = 'All';
     _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
     selectedValueforreport = '';
     selectedExecutive = '';
+    selectedCustomerTypeForReport = '';
     selectedServiceDayForReport = '';
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
@@ -20867,6 +20868,8 @@ class AdminProvider with ChangeNotifier {
     customersTotalPages = 0;
     customersDocCount = 0;
     isUsingAlgolia = false;
+    isEnableMFoc=false;
+    isEnableFoc=false;
     notifyListeners();
   }
 
@@ -29214,5 +29217,182 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
       log("🏁 fetchStaffForPhoneOrderFilter completed");
     }
+  }
+
+  /// Fetch all service agreements for admin dashboard navigation
+  Future<List<ServiceAgreementModelForSalesmanager>>
+      fetchAllServiceAgreementsForAdmin(
+    String regionId,
+    String routeNumber,
+    DateTime startDate,
+    DateTime endDate,
+  ) async {
+    print("Fetching all service agreements for admin route: $routeNumber");
+    try {
+      final billQuerySnapshot = await FirebaseFirestore.instance
+          .collection("SERVICE_AGREEMENTS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      List<ServiceAgreementModelForSalesmanager> serviceAgreements = [];
+
+      if (billQuerySnapshot.docs.isNotEmpty) {
+        for (var doc in billQuerySnapshot.docs) {
+          final map = doc.data();
+
+          // Parse products (only 'Accessories' category)
+          final Map<String, ProductsModel> products = {};
+          if (map['PRODUCTS'] != null &&
+              map['PRODUCTS'] is Map<String, dynamic>) {
+            final productsMap = map['PRODUCTS'] as Map<String, dynamic>;
+            for (var entry in productsMap.entries) {
+              final value = entry.value;
+              if (value is Map<String, dynamic> &&
+                  value["CATEGORY"] == 'Accessories') {
+                products[entry.key] = ProductsModel.fromMap(value);
+              }
+            }
+          }
+
+          // Parse five gallon bottle info
+          FiveGallonBottleModel fiveGallonBottle = FiveGallonBottleModel(
+            deposit: 0,
+            facility: 0,
+            totalPrice: 0,
+            totalCount: 0,
+            depositPrice: 0,
+            facilityPrice: 0,
+          );
+
+          if (map['FIVE_GALLON_BOTTLE'] != null &&
+              map['FIVE_GALLON_BOTTLE'] is Map<String, dynamic>) {
+            final fiveGallonMap =
+                map['FIVE_GALLON_BOTTLE'] as Map<String, dynamic>;
+            fiveGallonBottle = FiveGallonBottleModel.fromMap(fiveGallonMap);
+          }
+
+          serviceAgreements.add(ServiceAgreementModelForSalesmanager(
+            billId: doc.id,
+            agreementId: doc.id,
+            customerId: map["CUSTOMER_ID"] ?? '',
+            customerName: map["CUSTOMER_NAME"] ?? '',
+            customerPhone: map["CUSTOMER_PHONE"] ?? '',
+            agreementType: map["AGREEMENT_TYPE"] ?? '',
+            buildingName: map["BUILDING_NAME"] ?? '',
+            buildingNumber: map["BUILDING_NUMBER"] ?? '',
+            buildingId: map["BUILDING_ID"] ?? '',
+            region: map["REGION"] ?? '',
+            landMark: map["LANDMARK"] ?? "",
+            roomNumber: map["ROOM_NUMBER"] ?? '',
+            route: map["ROUTE_NUMBER"] ?? '',
+            floor: map["FLOOR"] ?? '',
+            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
+            fiveGallonBottle: fiveGallonBottle,
+            products: products,
+            isExpanded: false,
+            totalPrice: map["TOTAL_PRICE"] ?? 0,
+            serviceDay: map["DELIVERY_DAY"] is List
+                ? List<dynamic>.from(map["DELIVERY_DAY"])
+                : (map["DELIVERY_DAY"] != null
+                    ? [map["DELIVERY_DAY"].toString()]
+                    : []),
+            email: map["EMAIL_ID"] ?? '',
+            addedByName: map['ADDED_BY_NAME'] ?? '',
+            addedBy: map['ADDED_ADMIN_TYPE'] ?? '',
+            regionId: map["REGION_ID"] ?? '',
+            trn: map['TRN_NUMBER'] ?? '',
+            focBottles: map["FOC_BOTTLES"] ?? 0,
+            addedById: map['ADDED_BY_ID'] ?? '',
+          ));
+        }
+
+        print(
+            "Total service agreements fetched for admin: ${serviceAgreements.length}");
+      } else {
+        print(
+            "No service agreements found for region: $regionId, route: $routeNumber");
+      }
+
+      return serviceAgreements;
+    } catch (e) {
+      print("Error fetching all service agreements for admin: $e");
+      return [];
+    }
+  }
+
+  String? editingAmountRequestId;
+  final Map<String, TextEditingController> _amountControllers = {};
+
+  TextEditingController getAmountController(
+      String requestId, String currentAmount) {
+    if (!_amountControllers.containsKey(requestId)) {
+      _amountControllers[requestId] =
+          TextEditingController(text: currentAmount);
+    }
+    return _amountControllers[requestId]!;
+  }
+
+  void startEditAmount(String requestId) {
+    editingAmountRequestId = requestId;
+    notifyListeners();
+  }
+
+  void cancelEditAmount() {
+    editingAmountRequestId = null;
+    notifyListeners();
+  }
+
+bool isUpdatingAmount = false;
+
+Future<void> updateServiceAmount({
+  required BuildContext context,
+  required String serviceRequestId,
+  required String newAmount,
+}) async {
+  if (newAmount.isEmpty) {
+    showToast('Please enter a valid amount');
+    return;
+  }
+  try {
+    isUpdatingAmount = true;
+    notifyListeners();
+
+    await FirebaseFirestore.instance
+        .collection('SERVICE_REQUEST')
+        .doc(serviceRequestId)
+        .update({'SERVICE_AMOUNT': newAmount});
+
+    final index = filterServiceRequestReportList
+        .indexWhere((e) => e.serviceRequestId == serviceRequestId);
+    if (index != -1) {
+      filterServiceRequestReportList[index] =
+          filterServiceRequestReportList[index].copyWith(serviceAmount: newAmount);
+    }
+
+    editingAmountRequestId = null;
+    _amountControllers.remove(serviceRequestId);
+    showToast('Amount updated successfully');
+  } catch (e) {
+    showToast('Failed to update amount');
+  } finally {
+    isUpdatingAmount = false;
+    notifyListeners();
+  }
+}
+  bool isEnableFoc=false;
+  bool isEnableMFoc=false;
+  void toggleFocButton(){
+    isEnableFoc=!isEnableFoc;
+    selectedFocForReport=isEnableFoc?"FOC":"All";
+    notifyListeners();
+  }
+  void toggleMFocButton(){
+    isEnableMFoc=! isEnableMFoc;
+    selectedMFocForReport=isEnableMFoc?"MFOC":"All";
+    notifyListeners();
   }
 }

@@ -1083,8 +1083,7 @@ class ServiceRequestScreen extends StatelessWidget {
                       selectedColor: const Color(0xff2C3F9D),
                       backgroundColor: clFFFFFF,
                       elevation: 4,
-                      shadowColor:
-                          const Color(0xff0C0C0D).withOpacity(0.15),
+                      shadowColor: const Color(0xff0C0C0D).withOpacity(0.15),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                         side: BorderSide(
@@ -1426,6 +1425,33 @@ class ServiceRequestScreen extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (customer.spareRequestDate != null)
+                            Row(
+                              children: [
+                                const Icon(Icons.calendar_today,
+                                    size: 16, color: Colors.grey),
+                                const SizedBox(width: 4),
+                                Text(
+                                  DateFormat('dd MMM yyyy, hh:mm a')
+                                      .format(customer.spareRequestDate!),
+                                  style: GoogleFonts.poppins(
+                                      fontSize: 13, color: black1111),
+                                ),
+                              ],
+                            ),
+                          if (customer.spareRequestedBy.isNotEmpty)
+                            Row(
+                              children: [
+                                const Icon(Icons.person_outline,
+                                    size: 16, color: Colors.grey),
+                                const SizedBox(width: 4),
+                                Text(
+                                  customer.spareRequestedBy,
+                                  style: GoogleFonts.poppins(
+                                      fontSize: 13, color: black1111),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -1453,8 +1479,245 @@ class ServiceRequestScreen extends StatelessWidget {
                               iconPath: 'assets/icons/routeIcon.png',
                               text: customer.routeNumber,
                               iconWidth: 25),
+                          // Spare Request Date
                         ],
                       ),
+                      const SizedBox(height: 10),
+                      if (customer.sparePartsList.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Spare Parts:',
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: black1111,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            ...customer.sparePartsList.map((part) {
+                              final name = part['PRODUCT_NAME'] ?? '';
+                              final qty = part['REQUESTED_QUANTITY'] ?? 0;
+                              final status = part['SPARE_STATUS'] ?? '';
+
+                              Color statusColor = Colors.orange;
+                              if (status == 'Approved')
+                                statusColor = Colors.green;
+                              if (status == 'Used') statusColor = Colors.blue;
+                              if (status == 'Rejected')
+                                statusColor = Colors.red;
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Row(
+                                  children: [
+                                    // const Icon(Icons.build_outlined,
+                                    //     size: 14, color: Colors.grey),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '$name x$qty',
+                                      style: GoogleFonts.poppins(
+                                          fontSize: 12, color: black1111),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: statusColor.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        status,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 10,
+                                          color: statusColor,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ],
+                      if (customer.serviceAmount.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Consumer<AdminProvider>(
+                          builder: (ctx, v, _) {
+                            final isEditing = v.editingAmountRequestId ==
+                                customer.serviceRequestId;
+                            final controller = v.getAmountController(
+                                customer.serviceRequestId,
+                                customer.serviceAmount);
+
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.green.withOpacity(0.07),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: Colors.green.withOpacity(0.25)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.payments_outlined,
+                                      size: 15, color: Colors.green),
+                                  const SizedBox(width: 5),
+                                  isEditing
+                                      ? SizedBox(
+                                          width: 90,
+                                          height: 28,
+                                          child: TextField(
+                                            controller: controller,
+                                            keyboardType: TextInputType.number,
+                                            autofocus: true,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.green,
+                                            ),
+                                            decoration: InputDecoration(
+                                              contentPadding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 6,
+                                                      vertical: 2),
+                                              border: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                                borderSide: const BorderSide(
+                                                    color: Colors.green),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                                borderSide: const BorderSide(
+                                                    color: Colors.green),
+                                              ),
+                                              isDense: true,
+                                              suffixText: 'AED',
+                                              suffixStyle: GoogleFonts.poppins(
+                                                  fontSize: 11,
+                                                  color: Colors.green),
+                                            ),
+                                          ),
+                                        )
+                                      : Text(
+                                          '${customer.serviceAmount} AED',
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.green,
+                                          ),
+                                        ),
+                                  const SizedBox(width: 8),
+                                  isEditing
+                                      ? Row(
+                                          children: [
+                                            // Save
+                                            GestureDetector(
+                                              onTap: () async {
+                                                await v.updateServiceAmount(
+                                                  context: ctx,
+                                                  serviceRequestId:
+                                                      customer.serviceRequestId,
+                                                  newAmount:
+                                                      controller.text.trim(),
+                                                );
+                                              },
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.green,
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                                child: v.isUpdatingAmount
+                                                    ? const SizedBox(
+                                                        height: 14,
+                                                        width: 14,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                          strokeWidth: 2,
+                                                          color: Colors.white,
+                                                        ),
+                                                      )
+                                                    : Text(
+                                                        'Save',
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          fontSize: 11,
+                                                          color: Colors.white,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            // Cancel
+                                            GestureDetector(
+                                              onTap: () => v.cancelEditAmount(),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.red
+                                                      .withOpacity(0.1),
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                  border: Border.all(
+                                                      color: Colors.red
+                                                          .withOpacity(0.4)),
+                                                ),
+                                                child: Text(
+                                                  'Cancel',
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 11,
+                                                    color: Colors.red,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : customer.spareStatus == 'Pending'
+                                          ? GestureDetector(
+                                              onTap: () => v.startEditAmount(
+                                                  customer.serviceRequestId),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.all(4),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.green
+                                                      .withOpacity(0.1),
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                                child: const Icon(Icons.edit,
+                                                    size: 13,
+                                                    color: Colors.green),
+                                              ),
+                                            )
+                                          : const SizedBox(),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -1485,18 +1748,23 @@ class ServiceRequestScreen extends StatelessWidget {
                                           "Are you sure you want to reject this request?",
                                       confirmText: "Reject",
                                       confirmColor: const Color(0xffFF3B30),
-                                     onConfirm: () async {
-  await v.rejectSpareRequest(
-    context: context,
-    serviceRequestId: customer.serviceRequestId,
-  );
-  await Future.delayed(const Duration(milliseconds: 500));
-  v.fetchInitialServiceRequestReport(
-    statusQuery: v.selectedServiceRequestStatus,
-    regionQuery: v.selectedServiceRequestRegion,
-    routeQuery: v.selectedServiceRequestRoute,
-  );
-},
+                                      onConfirm: () async {
+                                        await v.rejectSpareRequest(
+                                          context: context,
+                                          serviceRequestId:
+                                              customer.serviceRequestId,
+                                        );
+                                        await Future.delayed(
+                                            const Duration(milliseconds: 500));
+                                        v.fetchInitialServiceRequestReport(
+                                          statusQuery:
+                                              v.selectedServiceRequestStatus,
+                                          regionQuery:
+                                              v.selectedServiceRequestRegion,
+                                          routeQuery:
+                                              v.selectedServiceRequestRoute,
+                                        );
+                                      },
                                     );
                                   },
                                 ),
@@ -1512,18 +1780,23 @@ class ServiceRequestScreen extends StatelessWidget {
                                           "Are you sure you want to approve this request?",
                                       confirmText: "Approve",
                                       confirmColor: const Color(0xff34C759),
-                                     onConfirm: () async {
-  await v.approveSpareRequest(
-    context: context,
-    serviceRequestId: customer.serviceRequestId,
-  );
-  await Future.delayed(const Duration(milliseconds: 800));
-  v.fetchInitialServiceRequestReport(
-    statusQuery: v.selectedServiceRequestStatus,
-    regionQuery: v.selectedServiceRequestRegion,
-    routeQuery: v.selectedServiceRequestRoute,
-  );
-},
+                                      onConfirm: () async {
+                                        await v.approveSpareRequest(
+                                          context: context,
+                                          serviceRequestId:
+                                              customer.serviceRequestId,
+                                        );
+                                        await Future.delayed(
+                                            const Duration(milliseconds: 800));
+                                        v.fetchInitialServiceRequestReport(
+                                          statusQuery:
+                                              v.selectedServiceRequestStatus,
+                                          regionQuery:
+                                              v.selectedServiceRequestRegion,
+                                          routeQuery:
+                                              v.selectedServiceRequestRoute,
+                                        );
+                                      },
                                     );
                                   },
                                 ),

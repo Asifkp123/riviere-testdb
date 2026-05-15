@@ -265,7 +265,7 @@ class TransferModel {
   String? executiveName;
   String? addedBy;
   String? addedByType;
-  Timestamp? addedDate;
+  String? addedDate;
   String? approvedBy;
   String? approvedDate;
   String? approvedUserType;
@@ -340,7 +340,9 @@ class TransferModel {
         executiveName: safeGet(data['SALES_EXECUTIVE_NAME']),
         addedBy: safeGet(data['ADDED_BY']),
         addedByType: safeGet(data['ADDED_BY_TYPE']),
-        addedDate: data['ADDED_DATE'] is Timestamp ? data['ADDED_DATE'] : null,
+        addedDate: data['ADDED_DATE'] is Timestamp
+            ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
+            : data['ADDED_DATE']?.toString(),
         approvedBy: safeGet(data['APPROVED_BY']),
         approvedDate: safeGet(data['APPROVED_DATE']),
         approvedUserType: safeGet(data['APPROVED_USER_TYPE']),
@@ -416,10 +418,10 @@ class TransferModel2 {
   String? executiveName;
   String? addedBy;
   String? addedByType;
-  DateTime? addedDate;
+  String? addedDate;
   String? approvedBy;
   String? approvedByName;
-  DateTime? approvedDate;
+  String? approvedDate;
   String? approvedUserType;
   String? regionId;
   String? transferToRegionId;
@@ -468,10 +470,11 @@ class TransferModel2 {
       return 0;
     }
 
-    DateTime? extractDate(dynamic field) {
+    String? extractDate(dynamic field) {
       if (field == null) return null;
-      if (field is Timestamp) return field.toDate();
-      if (field is String) return DateTime.tryParse(field);
+      if (field is String) return field;
+      if (field is Timestamp) return field.toDate().toString();
+      if (field is DateTime) return field.toString();
       return null;
     }
 

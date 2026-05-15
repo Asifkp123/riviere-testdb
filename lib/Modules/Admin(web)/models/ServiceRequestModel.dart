@@ -20,11 +20,11 @@ class SpareServiceRequestModel {
   final String complaintDetails;
   final String mainIssue;
   final String requestStatus;
-  final String spareStatus; 
+  final String spareStatus;
   final String spareRequestedBy;
   final String spareRequestedById;
   final String saleType;
-  final String serialNumber; 
+  final String serialNumber;
   final String servicePhoto;
   final String serviceRequestId;
   final String image;
@@ -32,10 +32,11 @@ class SpareServiceRequestModel {
   final DateTime? createdDate;
   final DateTime? spareRequestDate;
   final int createdDateMillis;
-  
+
   // New Fields Added
   final String serviceAmount;
   final String amountDescription;
+  final List<Map<String, dynamic>> sparePartsList;
 
   SpareServiceRequestModel({
     required this.enquiryId,
@@ -69,8 +70,9 @@ class SpareServiceRequestModel {
     required this.createdDate,
     required this.spareRequestDate,
     required this.createdDateMillis,
-    required this.serviceAmount,      // Added
-    required this.amountDescription,  // Added
+    required this.serviceAmount, // Added
+    required this.amountDescription,
+    required this.sparePartsList,
   });
 
   SpareServiceRequestModel copyWith({
@@ -114,10 +116,12 @@ class SpareServiceRequestModel {
       createdDateMillis: createdDateMillis,
       serviceAmount: serviceAmount ?? this.serviceAmount,
       amountDescription: amountDescription ?? this.amountDescription,
+      sparePartsList: sparePartsList ?? this.sparePartsList,
     );
   }
 
-  factory SpareServiceRequestModel.fromMap(Map<String, dynamic> map, String docId) {
+  factory SpareServiceRequestModel.fromMap(
+      Map<String, dynamic> map, String docId) {
     String toStr(dynamic val) => (val == null) ? '' : val.toString();
 
     DateTime? toDate(dynamic val) {
@@ -164,8 +168,11 @@ class SpareServiceRequestModel {
       createdDate: toDate(map['CREATED_DATE']),
       spareRequestDate: toDate(map['SPARE_REQUEST_DATE']),
       createdDateMillis: map['CREATED_DATE_MILLIS'] ?? 0,
-      serviceAmount: toStr(map['SERVICE_AMOUNT']),      // Mapping Added
+      serviceAmount: toStr(map['SERVICE_AMOUNT']), // Mapping Added
       amountDescription: toStr(map['AMOUNT_DESCRIPTION']), // Mapping Added
+      sparePartsList: (map['SPARE_PARTS_LIST'] as List<dynamic>? ?? []) // ✅ ADD
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList(),
     );
   }
 }
