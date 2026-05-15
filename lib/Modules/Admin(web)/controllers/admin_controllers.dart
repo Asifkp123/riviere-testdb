@@ -17940,8 +17940,8 @@ class AdminProvider with ChangeNotifier {
       });
 
       /// ✅ FOC FILTER
-      if (foc != null && foc != "FOC") {
-        if (foc == "All") {
+      if (foc != null && foc != "All") {
+        if (foc == "FOC") {
           filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
         } else {
           filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
@@ -17949,8 +17949,8 @@ class AdminProvider with ChangeNotifier {
       }
 
       // /// ✅ MFOC FILTER
-      if (mFoc != null && mFoc != "MFOC") {
-        if (mFoc == "All") {
+      if (mFoc != null && mFoc != "All") {
+        if (mFoc == "MFOC") {
           filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
         } else {
           filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
@@ -17966,10 +17966,10 @@ class AdminProvider with ChangeNotifier {
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
-        print("⚠️ No filters and no queryText — skipping Algolia request.");
-        return [];
-      }
+      // if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+      //   print("⚠️ No filters and no queryText — skipping Algolia request.");
+      //   return [];
+      // }
 
       print("📌 Final Filters sent to Algolia: $filters");
 
@@ -19643,14 +19643,14 @@ class AdminProvider with ChangeNotifier {
         status: status,
       );
 
-      if (!hasFilters) {
-        isUsingAlgolia = false;
-        customersReportList.clear();
-        filterCustomersReportList.clear();
-        customersCurrentPageIndex = 0;
-        customersTotalPages = 0;
-        customersDocCount = 0;
-      } else {
+      // if (!hasFilters) {
+      //   isUsingAlgolia = false;
+      //   customersReportList.clear();
+      //   filterCustomersReportList.clear();
+      //   customersCurrentPageIndex = 0;
+      //   customersTotalPages = 0;
+      //   customersDocCount = 0;
+      // } else {
         isUsingAlgolia = true;
         customersCurrentPageIndex = 0;
 
@@ -19670,7 +19670,7 @@ class AdminProvider with ChangeNotifier {
         assignSerialNumbers(results,
             start: customersCurrentPageIndex * customersPageSize + 1);
         _processFetchedDataForCustomers(results);
-      }
+      // }
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
     } finally {
@@ -20189,10 +20189,10 @@ class AdminProvider with ChangeNotifier {
   }
 
   List<String> focListForReport = ['FOC', 'All'];
-  String selectedFocForReport = 'FOC';
+  String selectedFocForReport = 'All';
 
   List<String> mFocListForReport = ['MFOC', 'All'];
-  String selectedMFocForReport = 'MFOC';
+  String selectedMFocForReport = 'All';
   List<String> productFilterList = ['Product', 'All'];
   String selectedProductFilter = 'Product';
   List<String> productNamesList = [];
@@ -20351,7 +20351,7 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String selectedCustomerTypeForReport = 'Customer Type';
+  String selectedCustomerTypeForReport = '';
 
   void setSelecteedCustomerTypeForCustomerReport(String type) {
     selectedCustomerTypeForReport = type;
@@ -20848,13 +20848,14 @@ class AdminProvider with ChangeNotifier {
     isPetBottleFilterClicked = false;
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
-    selectedFocForReport = 'FOC';
-    selectedMFocForReport = 'MFOC';
+    selectedFocForReport = 'All';
+    selectedMFocForReport = 'All';
     _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
     selectedValueforreport = '';
     selectedExecutive = '';
+    selectedCustomerTypeForReport = '';
     selectedServiceDayForReport = '';
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
@@ -20867,6 +20868,8 @@ class AdminProvider with ChangeNotifier {
     customersTotalPages = 0;
     customersDocCount = 0;
     isUsingAlgolia = false;
+    isEnableMFoc=false;
+    isEnableFoc=false;
     notifyListeners();
   }
 
@@ -29355,7 +29358,7 @@ Future<void> updateServiceAmount({
     return;
   }
   try {
-    isUpdatingAmount = true; 
+    isUpdatingAmount = true;
     notifyListeners();
 
     await FirebaseFirestore.instance
@@ -29376,7 +29379,7 @@ Future<void> updateServiceAmount({
   } catch (e) {
     showToast('Failed to update amount');
   } finally {
-    isUpdatingAmount = false; 
+    isUpdatingAmount = false;
     notifyListeners();
   }
 }
@@ -29389,7 +29392,7 @@ bool isMFocFilterClicked = false;
 
 void toggleFocFilter() {
   isFocFilterClicked = !isFocFilterClicked;
-  
+
   selectedFocForReport = isFocFilterClicked ? 'All' : 'FOC';
   notifyListeners();
 }
@@ -29397,9 +29400,21 @@ void toggleFocFilter() {
 
 void toggleMFocFilter() {
   isMFocFilterClicked = !isMFocFilterClicked;
-  
+
   selectedMFocForReport = isMFocFilterClicked ? 'All' : 'MFOC';
   notifyListeners();
 }
 
+  bool isEnableFoc=false;
+  bool isEnableMFoc=false;
+  void toggleFocButton(){
+    isEnableFoc=!isEnableFoc;
+    selectedFocForReport=isEnableFoc?"FOC":"All";
+    notifyListeners();
+  }
+  void toggleMFocButton(){
+    isEnableMFoc=! isEnableMFoc;
+    selectedMFocForReport=isEnableMFoc?"MFOC":"All";
+    notifyListeners();
+  }
 }

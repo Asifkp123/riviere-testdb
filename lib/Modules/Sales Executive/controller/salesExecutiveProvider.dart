@@ -2079,6 +2079,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         map["APPROVAL_STATUS"] ?? "",
         map["FOC_APPROVAL_STATUS"] ?? "",
         map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+        productStatus: map["PRODUCT_STATUS"] ?? "Stand By",
       );
 
       productsList.add(product);
@@ -6355,8 +6356,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext? context,
   }) async {
     final now = DateTime.now();
-    final startOfToday = DateTime(now.year, now.month, now.day);
-    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    final String startOfToday =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String startOfTomorrow =
+        "${now.add(const Duration(days: 1)).year}-${now.add(const Duration(days: 1)).month.toString().padLeft(2, '0')}-${now.add(const Duration(days: 1)).day.toString().padLeft(2, '0')} 00:00:00";
 
     // Get preferences once
     final prefs = await SharedPreferences.getInstance();
@@ -6406,10 +6410,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where(billField, isEqualTo: billValue)
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_BY_DATE',
-              isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       // Ensure we filter by the correct designations found in your docs
       if (isSalesman) {
@@ -6421,9 +6423,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       var damageFilledQuery = db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       if (!isSalesman) {
         damageFilledQuery =
@@ -6436,9 +6437,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       var damageEmptyQuery = db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       if (!isSalesman) {
         damageEmptyQuery =
@@ -6457,10 +6457,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         db
             .collection('STOCK_TRANSFER') // 2: Unloaded
@@ -6468,10 +6466,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         db
             .collection('STOCK_TRANSFER') // 3: Sent
@@ -6479,10 +6475,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         baseBillQuery.get(), // 4
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(), // 5
@@ -16199,9 +16193,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("decrementSenderStock called with sender Exe: $executiveId");
 
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
-      final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final String startDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String endDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: executiveId)
