@@ -93,6 +93,7 @@ import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 
+
 import 'Modules/DataCheking/dataCheking.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
@@ -514,6 +515,7 @@ void main() async {
     ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
     ChangeNotifierProvider(create: (context) => StockClearProvider()),
     ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
+
   ], child: const MyApp()));
 }
 
@@ -570,10 +572,10 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            home: const SplashScreenForRiviere(),
+            // home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
-            // home: const SplashScreen(),
+            home: const SplashScreen(),
             // home: const SplashScreenForSalesMan(),
             // home: SplashScreenForServiceTechnician(),
             // home:SplashScreenForCashier(),
