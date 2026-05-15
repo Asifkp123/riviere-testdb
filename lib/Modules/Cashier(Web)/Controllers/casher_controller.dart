@@ -2686,20 +2686,13 @@ class CashierProvider with ChangeNotifier {
 
     String endDate = "${end.year}-${end.month.toString().padLeft(2, '0')}-${end.day.toString().padLeft(2, '0')} 23:59:59";
 
-
-    final startOfDay =
-        "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
-
-    final endOfDay =
-        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
-
     try {
       var billQuery = db
           .collection('BILLS')
           .where("SETTLED_BY", isEqualTo: cashierId)
           // .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
@@ -2712,8 +2705,8 @@ class CashierProvider with ChangeNotifier {
           .collection('SERVICE_AGREEMENTS')
           .where("SETTLED_BY", isEqualTo: cashierId)
           // .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         serviceQuery =
