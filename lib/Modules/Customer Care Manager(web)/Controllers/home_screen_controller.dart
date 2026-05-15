@@ -62,12 +62,16 @@ class HomeScreenProvider with ChangeNotifier {
     String? initialValue,
   })  : options =
             options ?? ['Option 1', 'Option 2', 'Option 3'], // Default options
-        selectedValue = initialValue ?? 'Option 1'; // Default initia
+        selectedValue =
+            (initialValue != null && (options?.contains(initialValue) ?? false))
+                ? initialValue
+                : (options?.first ?? 'Option 1'); // Default initia
 
-  // Method to update the selected value
   void updateSelectedValue(String value) {
-    selectedValue = value;
-    notifyListeners(); // Notify listeners about the change
+    if (options.contains(value)) {
+      selectedValue = value;
+      notifyListeners();
+    }
   }
 
   DateTime? _followUpDate;
@@ -310,10 +314,10 @@ class HomeScreenProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        
+
         // Decode image if available
         Uint8List? imageBytes;
-        if (data["STAFF_IMAGE_BASE64"] != null && 
+        if (data["STAFF_IMAGE_BASE64"] != null &&
             data["STAFF_IMAGE_BASE64"].toString().isNotEmpty) {
           try {
             imageBytes = base64Decode(data["STAFF_IMAGE_BASE64"].toString());
@@ -325,13 +329,13 @@ class HomeScreenProvider with ChangeNotifier {
         // Determine support type based on job role or section
         String supportType = "Call";
         String section = data["SECTION"]?.toString() ?? "";
-        if (section.toLowerCase().contains("whatsapp") && 
+        if (section.toLowerCase().contains("whatsapp") &&
             section.toLowerCase().contains("telephone")) {
           supportType = "Call or Whatsapp";
         } else if (section.toLowerCase().contains("whatsapp")) {
           supportType = "Whatsapp";
-        } else if (section.toLowerCase().contains("telephone") || 
-                   section.toLowerCase().contains("call")) {
+        } else if (section.toLowerCase().contains("telephone") ||
+            section.toLowerCase().contains("call")) {
           supportType = "Call";
         }
 
@@ -375,7 +379,7 @@ class HomeScreenProvider with ChangeNotifier {
       // Sort by name
       staffList.sort((a, b) => a.name.compareTo(b.name));
       filteredStaffList = List.from(staffList);
-      
+
       isLoadingStaff = false;
       notifyListeners();
     } catch (e) {
@@ -393,12 +397,12 @@ class HomeScreenProvider with ChangeNotifier {
       Query totalQuery = db
           .collection("CUSTOMER_LOGS")
           .where("ADDED_BY_ID", isEqualTo: staffId);
-      
+
       Query resolvedQuery = db
           .collection("CUSTOMER_LOGS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED");
-      
+
       Query pendingQuery = db
           .collection("CUSTOMER_LOGS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
@@ -420,12 +424,12 @@ class HomeScreenProvider with ChangeNotifier {
           final nameTotalQuery = db
               .collection("CUSTOMER_LOGS")
               .where("ADDED_BY_NAME", isEqualTo: staffName);
-          
+
           final nameResolvedQuery = db
               .collection("CUSTOMER_LOGS")
               .where("ADDED_BY_NAME", isEqualTo: staffName)
               .where("CALL_TYPE_STATUS", isEqualTo: "COMPLETED");
-          
+
           final namePendingQuery = db
               .collection("CUSTOMER_LOGS")
               .where("ADDED_BY_NAME", isEqualTo: staffName)
@@ -474,21 +478,21 @@ class HomeScreenProvider with ChangeNotifier {
       }
 
       // Job role filter
-      if (selectedJobRoleFilter != null && 
+      if (selectedJobRoleFilter != null &&
           selectedJobRoleFilter != "Job Roll" &&
           selectedJobRoleFilter != "Both") {
-        if (selectedJobRoleFilter == "Telephone" && 
+        if (selectedJobRoleFilter == "Telephone" &&
             !staff.supportType.contains("Call")) {
           return false;
         }
-        if (selectedJobRoleFilter == "Watti" && 
+        if (selectedJobRoleFilter == "Watti" &&
             !staff.supportType.contains("Whatsapp")) {
           return false;
         }
       }
 
       // Location filter
-      if (selectedLocationFilter != null && 
+      if (selectedLocationFilter != null &&
           selectedLocationFilter != "Location") {
         if (staff.location != selectedLocationFilter) {
           return false;
@@ -496,8 +500,7 @@ class HomeScreenProvider with ChangeNotifier {
       }
 
       // Status filter
-      if (selectedStatusFilter != null && 
-          selectedStatusFilter != "Status") {
+      if (selectedStatusFilter != null && selectedStatusFilter != "Status") {
         if (staff.status != selectedStatusFilter) {
           return false;
         }

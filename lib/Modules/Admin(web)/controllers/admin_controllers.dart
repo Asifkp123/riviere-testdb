@@ -9658,6 +9658,8 @@ class AdminProvider with ChangeNotifier {
           othersList.add(product);
         }
       }
+
+      _buildExistingCustomersProductDropdownList();
     } catch (e) {
       print('Error fetching products: $e');
       // print('Total products: ${querySnapshot.docs.length}');
@@ -14914,6 +14916,19 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Resolves a staff document id to [ADDED_BY_NAME] for Algolia customer search.
+  String? staffNameForCustomerReportFilter(String? staffIdOrName) {
+    if (staffIdOrName == null || staffIdOrName.trim().isEmpty) return null;
+    final trimmed = staffIdOrName.trim();
+    for (final staff in phoneOrderStaffList) {
+      if (staff.staffId == trimmed) return staff.staffName;
+    }
+    for (final staff in phoneOrderStaffList) {
+      if (staff.staffName == trimmed) return trimmed;
+    }
+    return trimmed;
+  }
+
   ///fetch phone orders functions
   Future<void> fetchInitialPhoneOrders({
     String? queryText,
@@ -17442,6 +17457,8 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? fromPetFoc,
     String? fromPetBottle,
+    String? fromWhere,
+    String? productQuery,
   }) {
     return [
       queryText,
@@ -17458,7 +17475,20 @@ class AdminProvider with ChangeNotifier {
       mFoc,
       fromPetFoc,
       fromPetBottle,
+      fromWhere,
+      productNameForCustomerReportFilter(productQuery),
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
+  }
+
+  /// Maps UI product filter values to Algolia [PRODUCT_NAMES] facet values.
+  String? productNameForCustomerReportFilter(String? productFilter) {
+    if (productFilter == null || productFilter.trim().isEmpty) return null;
+    final value = productFilter.trim();
+    if (value == 'Product' || value == 'All') return null;
+    if (value == 'FILLED_FIVE_GALLON_BOTTLE') {
+      return 'Filled Five Gallon Bottle';
+    }
+    return value;
   }
 
   void _processFetchedDataForCustomers(List<CustomerReportModel> results) {
@@ -17692,6 +17722,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? staffId,
+    String? productQuery,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -17700,7 +17732,7 @@ class AdminProvider with ChangeNotifier {
       final hasFilters = hasActiveFilters(
         queryText: queryText,
         regionQuery: regionQuery,
-        salesExecutiveQuery: salesExecutiveQuery,
+        salesExecutiveQuery: salesExecutiveQuery ?? staffId,
         customerTypeQuery: customerTypeQuery,
         serviceDayQuery: serviceDayQuery,
         statusQuery: statusQuery,
@@ -17712,6 +17744,8 @@ class AdminProvider with ChangeNotifier {
         foc: foc,
         fromPetFoc: fromPetBottleFoc,
         fromPetBottle: fromPetBottle,
+        fromWhere: fromWhere,
+        productQuery: productQuery,
       );
 
       if (!hasFilters) {
@@ -17741,6 +17775,8 @@ class AdminProvider with ChangeNotifier {
           toDate: toDate,
           mFoc: mFoc,
           foc: foc,
+          staffId: staffId,
+          productQuery: productQuery,
           page: 0,
         );
         assignSerialNumbers(results,
@@ -17772,6 +17808,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? staffId,
+    String? productQuery,
   }) async {
     if (!isUsingAlgolia) return;
     if (pageIndex < 0 || pageIndex >= customersTotalPages) return;
@@ -17810,11 +17848,14 @@ class AdminProvider with ChangeNotifier {
         customerTypeQuery: customerTypeQuery,
         serviceDayQuery: serviceDayQuery,
         statusQuery: statusQuery,
-        dsrBottlesQuery: dsrBottlesQuery!,
+        dsrBottlesQuery:
+            (dsrBottlesQuery?.trim().isEmpty ?? true) ? null : dsrBottlesQuery,
         fromDate: fromDate,
         toDate: toDate,
         mFoc: mFoc,
         foc: foc,
+        staffId: staffId,
+        productQuery: productQuery,
       );
       assignSerialNumbers(
         results,
@@ -17867,6 +17908,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? toDate,
     String? foc,
     String? mFoc,
+    String? staffId,
+    String? productQuery,
     int page = 0,
   }) async {
     try {
@@ -17874,45 +17917,50 @@ class AdminProvider with ChangeNotifier {
       print("queryText");
       // Step 1: Build filters
       final filterableFields = {
-        'ROUTE_NUMBER': (routeNumber == null || routeNumber == "Route")
+        'ROUTE_NUMBER': (routeNumber == null ||
+                routeNumber == "Route" ||
+                routeNumber.trim().isEmpty)
             ? null
             : routeNumber,
-        'REGION': (regionQuery == null || regionQuery == "Region")
+        'REGION': (regionQuery == null ||
+                regionQuery == "Region" ||
+                regionQuery.trim().isEmpty)
             ? null
             : regionQuery,
-
-        // Sales Executive or Sales Man merged logic
         'ADDED_BY_NAME': (() {
-          if (salesExecutiveQuery != null &&
+          if (staffId != null && staffId.trim().isNotEmpty) {
+            return staffNameForCustomerReportFilter(staffId);
+          } else if (salesExecutiveQuery != null &&
               salesExecutiveQuery != "Sales Executive" &&
               salesExecutiveQuery.trim().isNotEmpty) {
-            return salesExecutiveQuery;
+            return staffNameForCustomerReportFilter(salesExecutiveQuery);
           } else if (salesManQuery != null &&
               salesManQuery != "Sales Man" &&
               salesManQuery.trim().isNotEmpty) {
-            return salesManQuery;
+            return staffNameForCustomerReportFilter(salesManQuery);
           }
           return null;
         })(),
-
-        'CUSTOMER_CATEGORY':
-            (customerTypeQuery == null || customerTypeQuery == "Customer Type")
-                ? null
-                : customerTypeQuery,
-
-        'DELIVERY_DAY':
-            (serviceDayQuery == null || serviceDayQuery == "Service Day")
-                ? null
-                : serviceDayQuery,
-
-        'CUSTOMER_STATUS': (statusQuery == null || statusQuery == "Status")
+        'CUSTOMER_CATEGORY': (customerTypeQuery == null ||
+                customerTypeQuery == "Customer Type" ||
+                customerTypeQuery.trim().isEmpty)
+            ? null
+            : customerTypeQuery,
+        'DELIVERY_DAY': (serviceDayQuery == null ||
+                serviceDayQuery == "Service Day" ||
+                serviceDayQuery.trim().isEmpty)
+            ? null
+            : serviceDayQuery,
+        'CUSTOMER_STATUS': (statusQuery == null ||
+                statusQuery == "Status" ||
+                statusQuery.trim().isEmpty)
             ? null
             : statusQuery,
-
         'DSR_BOTTLES':
-            (dsrBottlesQuery?.isEmpty ?? true) ? null : dsrBottlesQuery,
+            (dsrBottlesQuery == null || dsrBottlesQuery.trim().isEmpty)
+                ? null
+                : dsrBottlesQuery,
       };
-
       List<String> filtersList = [];
 
       // Step 2: Extra filter for "Existing"
@@ -17928,6 +17976,12 @@ class AdminProvider with ChangeNotifier {
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
       }
+
+      final productName = productNameForCustomerReportFilter(productQuery);
+      if (productName != null && productName.isNotEmpty) {
+        filtersList.add('PRODUCT_NAMES:"$productName"');
+      }
+
       // Step 3: Generate filters
       filterableFields.forEach((key, value) {
         if (value != null && value.toString().trim().isNotEmpty) {
@@ -17940,27 +17994,71 @@ class AdminProvider with ChangeNotifier {
       });
 
       /// ✅ FOC FILTER
-      if (foc != null && foc != "All") {
-        if (foc == "FOC") {
-          filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
-        } else {
-          filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
-        }
+      // FOC
+
+      /// ✅ COMBINED FOC & MFOC FILTER (OR LOGIC)
+      List<String> subFilters = [];
+
+      if (foc == "FOC") {
+        subFilters.add('EXTRA_APPROVED_FOC_COUNT > 0');
       }
 
-      // /// ✅ MFOC FILTER
-      if (mFoc != null && mFoc != "All") {
-        if (mFoc == "MFOC") {
-          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+      if (mFoc == "MFOC") {
+        subFilters.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+      }
+
+      if (subFilters.isNotEmpty) {
+        if (subFilters.length > 1) {
+          filtersList.add('(${subFilters.join(' OR ')})');
         } else {
-          filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+          filtersList.add(subFilters.first);
         }
       }
+      print("============================================");
+
+      /// ✅ FOC FILTER
+      // if (foc != null && foc != "FOC" && foc.trim().isNotEmpty) {
+      //   if (foc == "All") {
+      //     filtersList.add('EXTRA_APPROVED_FOC_COUNT > 0');
+      //   } else {
+      //     filtersList.add('EXTRA_APPROVED_FOC_COUNT:"$foc"');
+      //   }
+      // }
+
+      // /// ✅ MFOC FILTER
+      // if (mFoc != null && mFoc != "MFOC" && mFoc.trim().isNotEmpty) {
+      //   if (mFoc == "All") {
+      //     filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES > 0');
+      //   } else {
+      //     filtersList.add('NUMBER_OF_MARKETING_FOC_BOTTLES:"$mFoc"');
+      //   }
+      // }
       // Step 4: Add date filter
       if (fromDate != null && toDate != null) {
+        /// start of day
+        final fromMillis = DateTime(
+          fromDate.year,
+          fromDate.month,
+          fromDate.day,
+          0,
+          0,
+          0,
+        ).millisecondsSinceEpoch;
+
+        /// end of day
+        final toMillis = DateTime(
+          toDate.year,
+          toDate.month,
+          toDate.day,
+          23,
+          59,
+          59,
+          999,
+        ).millisecondsSinceEpoch;
+
         filtersList.add(
-          'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND '
-          'ADDED_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_DATE_MILLIS >= $fromMillis AND '
+          'ADDED_DATE_MILLIS <= $toMillis',
         );
       }
 
@@ -17976,11 +18074,19 @@ class AdminProvider with ChangeNotifier {
       // Step 5: Build request
       final searchParams = SearchForHits(
         indexName: 'customer care advanced search',
-        query: queryText?.trim() ?? "",
+        query: (queryText != null && queryText.trim().isNotEmpty)
+            ? queryText.trim()
+            : "",
         hitsPerPage: customersPageSize,
         page: page,
         filters: filters,
       );
+
+      // Skip request if no filters and no query text
+      if (filters == null && (queryText == null || queryText.trim().isEmpty)) {
+        print("⚠️ No filters and no queryText — skipping Algolia request.");
+        return [];
+      }
       print(searchParams);
       print("searchParams");
       final response = await _client.search(
@@ -19651,25 +19757,25 @@ class AdminProvider with ChangeNotifier {
       //   customersTotalPages = 0;
       //   customersDocCount = 0;
       // } else {
-        isUsingAlgolia = true;
-        customersCurrentPageIndex = 0;
+      isUsingAlgolia = true;
+      customersCurrentPageIndex = 0;
 
-        final results = await searchAllCustomers(
-          fromPetBottle: fromPetBottle,
-          regionQuery: regionQuery,
-          routeNumber: routeNumber,
-          customerTypeQuery: customerTypeQuery,
-          queryText: queryText,
-          mFoc: mFoc,
-          foc: foc,
-          statusQuery: status,
-          page: 0,
-        );
-        print(results);
-        print("results");
-        assignSerialNumbers(results,
-            start: customersCurrentPageIndex * customersPageSize + 1);
-        _processFetchedDataForCustomers(results);
+      final results = await searchAllCustomers(
+        fromPetBottle: fromPetBottle,
+        regionQuery: regionQuery,
+        routeNumber: routeNumber,
+        customerTypeQuery: customerTypeQuery,
+        queryText: queryText,
+        mFoc: mFoc,
+        foc: foc,
+        statusQuery: status,
+        page: 0,
+      );
+      print(results);
+      print("results");
+      assignSerialNumbers(results,
+          start: customersCurrentPageIndex * customersPageSize + 1);
+      _processFetchedDataForCustomers(results);
       // }
     } catch (e, st) {
       print("Error in fetchInitialCustomersReport: $e\n$st");
@@ -20196,6 +20302,33 @@ class AdminProvider with ChangeNotifier {
   List<String> productFilterList = ['Product', 'All'];
   String selectedProductFilter = 'Product';
   List<String> productNamesList = [];
+
+  /// Product names for Existing Customers report (from [getAllProducts]).
+  List<String> existingCustomersProductList = ['Product'];
+
+  void _buildExistingCustomersProductDropdownList() {
+    final names = <String>{};
+    for (final product in [
+      ...fiveGallonList,
+      ...petBottlesList,
+      ...accessoriesList,
+      ...spareList,
+      ...othersList,
+    ]) {
+      final name = product.productName.trim();
+      if (name.isNotEmpty) {
+        names.add(name);
+      }
+    }
+    final sorted = names.toList()..sort();
+    existingCustomersProductList = ['Product', ...sorted];
+  }
+
+  void setSelectedProductForExistingCustomerReport(String value) {
+    selectedProductFilter = value;
+    notifyListeners();
+  }
+
   Future<void> fetchFiltersFromBills() async {
     print("Fetching Filters from BILLS...");
 
@@ -20846,123 +20979,334 @@ class AdminProvider with ChangeNotifier {
 
   void refreshCustomerReport() {
     isPetBottleFilterClicked = false;
+    isPetBottleFocFilterClicked = false; // Ithu koodi add cheyyuka
+    isFocFilterClicked = false; // Button color reset aakkan
+    isMFocFilterClicked = false; // Button color reset aakkan
+
     _selectedRouteNoForReport = '';
     selectedRegionForCustomerReport = '';
-    selectedFocForReport = 'All';
-    selectedMFocForReport = 'All';
+
+    selectedFocForReport = '';
+    selectedMFocForReport = '';
+
     _selectedCity = '';
     selectedCustomerStatus = '';
     selectedCustomerTypeForReport = '';
     selectedValueforreport = '';
     selectedExecutive = '';
-    selectedCustomerTypeForReport = '';
     selectedServiceDayForReport = '';
+
     fromCustomerReportDate = null;
     toCustomerReportDate = null;
+
     searchControllerforCustomerReport.clear();
     searchCustomerController.clear();
     dsrbottlecontroller.clear();
+
+    clearStaffFilter();
+    selectedProductFilter = 'Product';
+
     filterCustomersReportList.clear();
     customersReportList.clear();
+
     customersCurrentPageIndex = 0;
     customersTotalPages = 0;
     customersDocCount = 0;
+
     isUsingAlgolia = false;
-    isEnableMFoc=false;
-    isEnableFoc=false;
+    isEnableMFoc = false;
+    isEnableFoc = false;
+
     notifyListeners();
   }
 
   Future<void> downloadFilteredCustomerReportAsExcel() async {
-    final csvBuffer = StringBuffer();
+    print("========== EXCEL DOWNLOAD STARTED ==========");
 
-    // ---- Title ----
-    csvBuffer.writeln('All Customers Report');
+    try {
+      // =====================================================
+      // CREATE EXCEL
+      // =====================================================
 
-    // ---- Date Range ----
-    final dateRange = fromCustomerReportDate != null
-        ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}'
-        : 'All Dates';
-    csvBuffer.writeln('Date Range: $dateRange');
-    csvBuffer.writeln();
+      print("Creating Excel object...");
+      var excel = Excel.createExcel();
 
-    // ---- HEADERS ----
-    final headers = [
-      'Sl',
-      'Date',
-      'Customer Name',
-      'Customer ID',
-      'Mobile Number',
-      'Region',
-      'Route',
-      'Enquiry Added By',
-      'Building Name',
-      'Building No',
-      'Floor No',
-      'Room No',
-      'Customer Type',
-      'Service Day',
-      'DSR Bottles',
-      'Address',
-      'Deposit Gallon Bottle',
-      'Facility Gallon Bottle',
-      'Facilty Hot & Cool Dispenser',
-    ];
+      print("Available Sheets => ${excel.tables.keys}");
 
-    csvBuffer.writeln(headers.join(','));
+      // =====================================================
+      // CREATE REPORT SHEET
+      // =====================================================
 
-    // ---- ROWS ----
-    for (var settlement in filterCustomersReportList) {
-      final row = [
-        settlement.serialNo.toString() ?? '',
-        settlement.followUpDate != null
-            ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
-            : '',
-        settlement.customerName ?? '',
-        settlement.customerId ?? '',
-        settlement.customerPhone ?? '',
-        settlement.region ?? '',
-        settlement.route ?? '',
-        settlement.addedBy ?? '',
-        settlement.buildingName ?? '',
-        settlement.buildingNumber ?? '',
-        settlement.floor ?? '',
-        settlement.roomNumber ?? '',
-        settlement.customerCategory ?? '',
-        settlement.serviceDay ?? '',
-        settlement.dsrBottles?.toString() ?? '',
-        settlement.location ?? '',
-        settlement.depositCount?.toString() ?? '',
-        settlement.facilityCount?.toString() ?? '',
-        settlement.hotAndCoolDispenserCount?.toString() ?? '',
+      print("Creating Customer Report sheet...");
+      Sheet sheetObject = excel['Customer Report'];
+
+      // =====================================================
+      // DELETE DEFAULT SHEET SAFELY
+      // =====================================================
+
+      if (excel.tables.keys.contains('Sheet1')) {
+        try {
+          print("Deleting default Sheet1...");
+          excel.delete('Sheet1');
+          print("Sheet1 deleted successfully.");
+        } catch (e) {
+          print("Error deleting Sheet1 => $e");
+        }
+      } else {
+        print("Sheet1 not found.");
+      }
+
+      print("Current Sheets => ${excel.tables.keys}");
+
+      // =====================================================
+      // DATE RANGE
+      // =====================================================
+
+      print("Preparing date range...");
+
+      final dateRange = fromCustomerReportDate != null &&
+              toCustomerReportDate != null
+          ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}'
+          : 'All Dates';
+
+      print("Date Range => $dateRange");
+
+      // =====================================================
+      // TITLE ROWS
+      // =====================================================
+
+      print("Adding title rows...");
+
+      sheetObject.appendRow(['All Customers Report']);
+
+      sheetObject.appendRow(['Date Range: $dateRange']);
+
+      sheetObject.appendRow([]);
+
+      // =====================================================
+      // HEADERS
+      // =====================================================
+
+      print("Preparing headers...");
+
+      final headers = [
+        'Sl',
+        'Date',
+        'Customer Name',
+        'Customer ID',
+        'Mobile Number',
+        'Customer Code',
+        'Region',
+        'Route',
+        'Enquiry Added By',
+        'Building Name',
+        'Building No',
+        'Floor No',
+        'Room No',
+        'Customer Type',
+        'Service Day',
+        'DSR Bottles',
+        'Location',
+        'Added_By',
+        'Deposit Gallon Bottle',
+        'Facility Gallon Bottle',
+        'Facility Hot & Cool Dispenser',
       ];
 
-      // Replace commas to avoid CSV breaking
-      csvBuffer
-          .writeln(row.map((e) => e.toString().replaceAll(',', ';')).join(','));
-    }
+      print("Headers Count => ${headers.length}");
 
-    // ---- DOWNLOAD CSV FOR WEB ----
-    try {
+      // =====================================================
+      // HEADER STYLE
+      // =====================================================
+
+      final CellStyle headerStyle = CellStyle(
+        bold: true,
+        fontFamily: getFontFamily(FontFamily.Calibri),
+        backgroundColorHex: '#E0E0E0',
+        horizontalAlign: HorizontalAlign.Center,
+      );
+
+      // =====================================================
+      // ADD HEADER ROW
+      // =====================================================
+
+      print("Adding header row...");
+
+      sheetObject.appendRow(headers);
+
+      // =====================================================
+      // APPLY HEADER STYLE
+      // =====================================================
+
+      print("Applying header styles...");
+
+      for (int i = 0; i < headers.length; i++) {
+        print("Styling Header => ${headers[i]}");
+
+        final cell = sheetObject.cell(
+          CellIndex.indexByColumnRow(
+            rowIndex: 3,
+            columnIndex: i,
+          ),
+        );
+
+        cell.cellStyle = headerStyle;
+      }
+
+      // =====================================================
+      // DATA ROWS
+      // =====================================================
+
+      print("Total Customers => ${filterCustomersReportList.length}");
+
+      int rowCount = 0;
+
+      for (var settlement in filterCustomersReportList) {
+        rowCount++;
+
+        print("------------------------------------");
+        print("Adding Row => $rowCount");
+        print("Customer => ${settlement.customerName}");
+        print("Customer ID => ${settlement.customerId}");
+
+        final serviceDayText = settlement.serviceDay
+            .map((e) => e.toString())
+            .where((e) => e.isNotEmpty)
+            .join(', ');
+
+        sheetObject.appendRow([
+          settlement.serialNo ?? 0,
+          settlement.followUpDate != null
+              ? DateFormat('dd/MM/yyyy').format(settlement.followUpDate!)
+              : '',
+          settlement.customerName,
+          settlement.customerId,
+          settlement.customerPhone,
+          settlement.customerCode,
+          settlement.region,
+          settlement.route,
+          settlement.salesexecutive.isNotEmpty
+              ? settlement.salesexecutive
+              : settlement.addedBy,
+          settlement.buildingName,
+          settlement.buildingNumber,
+          settlement.floor,
+          settlement.roomNumber,
+          settlement.customerCategory,
+          serviceDayText,
+          settlement.dsrBottles,
+          settlement.location,
+          settlement.addedBy,
+          settlement.depositCount,
+          settlement.facilityCount,
+          settlement.hotAndCoolDispenserCount,
+        ]);
+      }
+
+      print("All customer rows added successfully.");
+
+      // =====================================================
+      // AUTO FIT COLUMN WIDTH
+      // =====================================================
+
+      print("Setting column widths...");
+
+      for (int i = 0; i < headers.length; i++) {
+        sheetObject.setColWidth(i, 25);
+      }
+
+      // =====================================================
+      // SAVE FILE
+      // =====================================================
+
+      print("Checking platform...");
+
       if (kIsWeb) {
-        final fileName = "allcustomers_report.csv";
+        print("Platform => WEB");
 
-        // UTF-8 BOM for Excel compatibility
-        final bom = [0xEF, 0xBB, 0xBF];
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+        // Generate Excel Bytes
+        print("Generating Excel bytes...");
 
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
+        final fileBytes = excel.save();
+
+        if (fileBytes == null) {
+          print("ERROR => Excel bytes are NULL");
+          return;
+        }
+
+        print("Excel bytes generated successfully.");
+        print("File Size => ${fileBytes.length} bytes");
+
+        // =====================================================
+        // FILE NAME
+        // =====================================================
+
+        final fileName =
+            "all_customers_report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
+
+        print("File Name => $fileName");
+
+        // =====================================================
+        // CREATE BLOB
+        // =====================================================
+
+        print("Creating Blob...");
+
+        final blob = html.Blob(
+          [Uint8List.fromList(fileBytes)],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
+
+        print("Blob Created Successfully.");
+
+        // =====================================================
+        // CREATE URL
+        // =====================================================
+
+        print("Creating Download URL...");
+
         final url = html.Url.createObjectUrlFromBlob(blob);
 
+        print("Download URL => $url");
+
+        // =====================================================
+        // CREATE DOWNLOAD LINK
+        // =====================================================
+
+        print("Creating Anchor Element...");
+
         final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
-          ..click();
+          ..style.display = 'none'
+          ..download = fileName;
+
+        html.document.body?.children.add(anchor);
+
+        print("Triggering Download...");
+
+        anchor.click();
+
+        print("Download Triggered Successfully.");
+
+        // =====================================================
+        // CLEANUP
+        // =====================================================
+
+        print("Cleaning up resources...");
+
+        anchor.remove();
 
         html.Url.revokeObjectUrl(url);
+
+        print("URL Revoked Successfully.");
+      } else {
+        print("Platform is NOT WEB.");
       }
-    } catch (e) {
-      print('Error generating CSV: $e');
+
+      print("========== EXCEL DOWNLOAD COMPLETED ==========");
+    } catch (e, stackTrace) {
+      print("========== EXCEL DOWNLOAD ERROR ==========");
+      print("Error => $e");
+      print("StackTrace => $stackTrace");
     }
   }
 
@@ -21917,7 +22261,7 @@ class AdminProvider with ChangeNotifier {
             entry.value.fold(0, (sum, customer) => sum + customer.dsrBottles);
         CustomerModel firstCustomer = entry.value.first;
         return CustomerModel(
-        sameCustomerStatus: firstCustomer.sameCustomerStatus,
+            sameCustomerStatus: firstCustomer.sameCustomerStatus,
             addedAdminType: firstCustomer.addedAdminType,
             customerPhoneNumbers: firstCustomer.customerPhoneNumbers,
             addedByDate: firstCustomer.addedByDate,
@@ -26456,7 +26800,7 @@ class AdminProvider with ChangeNotifier {
     debugPrint("🔄 SAME CUSTOMER REFRESH START");
 
     /// 🔹 Filters
-     routeNumberController.clear();
+    routeNumberController.clear();
 
     selectedSameCustomerStatus = 'ALL';
     _selectedCity = '';
@@ -26489,19 +26833,18 @@ class AdminProvider with ChangeNotifier {
     debugPrint("✅ SAME CUSTOMER FILTERS RESET");
   }
 
-  void selectSameCustomerStatus(String status,AdminWebProvider adminWebPro) {
+  void selectSameCustomerStatus(String status, AdminWebProvider adminWebPro) {
     selectedSameCustomerStatus = status;
-   fetchSameCustomersPage(
-      isInitial:true,
+    fetchSameCustomersPage(
+      isInitial: true,
       regionQuery: selectedCity,
       enquiryByQuery: adminWebPro.selectedEnquiryBy,
       executiveQuery: adminWebPro.selectedExecutive,
       toDate: adminWebPro.toEnquiryDate,
       statusQuery: selectedSameCustomerStatus,
-      queryText:searchSameCustomerController.text,
-      routeQuery: selectedRouteNoForReport != "Route"
-          ? selectedRouteNoForReport
-          : null,
+      queryText: searchSameCustomerController.text,
+      routeQuery:
+          selectedRouteNoForReport != "Route" ? selectedRouteNoForReport : null,
     );
     notifyListeners();
   }
@@ -26549,6 +26892,7 @@ class AdminProvider with ChangeNotifier {
     // fromPage.value = from;
     notifyListeners();
   }
+
   Map<int, List<QueryDocumentSnapshot<Map<String, dynamic>>>> enquiryPages = {};
   Map<int, QueryDocumentSnapshot<Map<String, dynamic>>> enquiryLastDocs = {};
   Future<void> fetchSameCustomersPage({
@@ -26568,7 +26912,6 @@ class AdminProvider with ChangeNotifier {
     bool isInitial = false,
   }) async {
     try {
-
       /// ✅ PREVENT INVALID PAGE
       if (page < 1) {
         print("invalid");
@@ -26582,7 +26925,6 @@ class AdminProvider with ChangeNotifier {
 
       /// ✅ INITIAL LOAD
       if (isInitial) {
-
         debugPrint("♻️ CLEARING ALL PAGINATION CACHE");
 
         enquiryPages.clear();
@@ -26602,10 +26944,9 @@ class AdminProvider with ChangeNotifier {
 
       /// ✅ LOAD FROM CACHE
       if (enquiryPages.containsKey(page)) {
-
         debugPrint("⚡ PAGE $page LOADED FROM CACHE");
 
-        enquiryCurrentPageIndex = page-1;
+        enquiryCurrentPageIndex = page - 1;
 
         enquiryList.clear();
         filterEnquiryList.clear();
@@ -26622,19 +26963,19 @@ class AdminProvider with ChangeNotifier {
 
       /// 🔹 BASE QUERY
       Query<Map<String, dynamic>> baseQuery =
-      FirebaseFirestore.instance.collection(
+          FirebaseFirestore.instance.collection(
         "SAME_CUSTOMERS",
       );
 
       Query<Map<String, dynamic>> countQuery =
-      FirebaseFirestore.instance.collection(
+          FirebaseFirestore.instance.collection(
         "SAME_CUSTOMERS",
       );
 
       /// 🔹 STATUS
       if (statusQuery != null &&
-          statusQuery.isNotEmpty&&statusQuery!="ALL") {
-
+          statusQuery.isNotEmpty &&
+          statusQuery != "ALL") {
         baseQuery = baseQuery.where(
           "SAME_CUSTOMER_STATUS",
           isEqualTo: statusQuery,
@@ -26647,9 +26988,7 @@ class AdminProvider with ChangeNotifier {
       }
 
       /// 🔹 REGION
-      if (regionQuery != null &&
-          regionQuery.trim().isNotEmpty) {
-
+      if (regionQuery != null && regionQuery.trim().isNotEmpty) {
         final region = regionQuery.trim();
 
         baseQuery = baseQuery.where(
@@ -26667,7 +27006,6 @@ class AdminProvider with ChangeNotifier {
       if (routeQuery != null &&
           routeQuery.isNotEmpty &&
           routeQuery != 'Route') {
-
         baseQuery = baseQuery.where(
           "ROUTE_NUMBER",
           isEqualTo: routeQuery,
@@ -26680,26 +27018,20 @@ class AdminProvider with ChangeNotifier {
       }
 
       /// 🔹 ENQUIRY BY
-      if (enquiryByQuery != null &&
-          enquiryByQuery.isNotEmpty) {
-
+      if (enquiryByQuery != null && enquiryByQuery.isNotEmpty) {
         baseQuery = baseQuery.where(
           "ADDED_ADMIN_TYPE",
-          isEqualTo:
-          enquiryByQuery.toLowerCase().trim(),
+          isEqualTo: enquiryByQuery.toLowerCase().trim(),
         );
 
         countQuery = countQuery.where(
           "ADDED_ADMIN_TYPE",
-          isEqualTo:
-          enquiryByQuery.toLowerCase().trim(),
+          isEqualTo: enquiryByQuery.toLowerCase().trim(),
         );
       }
 
       /// 🔹 EXECUTIVE
-      if (executiveQuery != null &&
-          executiveQuery.isNotEmpty) {
-
+      if (executiveQuery != null && executiveQuery.isNotEmpty) {
         baseQuery = baseQuery.where(
           "ADDED_BY_NAME",
           isEqualTo: executiveQuery,
@@ -26713,9 +27045,7 @@ class AdminProvider with ChangeNotifier {
 
       /// 🔹 FROM DATE
       if (fromDate != null) {
-
-        final start =
-        Timestamp.fromDate(fromDate);
+        final start = Timestamp.fromDate(fromDate);
 
         baseQuery = baseQuery.where(
           "ENQUIRY_DATE",
@@ -26730,7 +27060,6 @@ class AdminProvider with ChangeNotifier {
 
       /// 🔹 TO DATE
       if (toDate != null) {
-
         final end = Timestamp.fromDate(
           DateTime(
             toDate.year,
@@ -26754,11 +27083,8 @@ class AdminProvider with ChangeNotifier {
       }
 
       /// 🔹 SEARCH
-      if (queryText != null &&
-          queryText.trim().isNotEmpty) {
-
-        final text =
-        queryText.trim().toLowerCase();
+      if (queryText != null && queryText.trim().isNotEmpty) {
+        final text = queryText.trim().toLowerCase();
 
         baseQuery = baseQuery.where(
           "SEARCHABLE_FIELD",
@@ -26779,15 +27105,11 @@ class AdminProvider with ChangeNotifier {
 
       /// 🔹 TOTAL COUNT
       if (page == 1) {
+        final countSnap = await countQuery.count().get(
+              source: AggregateSource.server,
+            );
 
-        final countSnap =
-        await countQuery.count().get(
-          source:
-          AggregateSource.server,
-        );
-
-        enquiryDocCount =
-            countSnap.count ?? 0;
+        enquiryDocCount = countSnap.count ?? 0;
 
         debugPrint(
           "📊 TOTAL COUNT → $enquiryDocCount",
@@ -26796,24 +27118,20 @@ class AdminProvider with ChangeNotifier {
 
       /// ✅ FIRST PAGE
       if (page == 1) {
-
         debugPrint(
           "📥 FETCH FIRST PAGE",
         );
 
-        final snap = await baseQuery
-            .limit(enquiryPageSize)
-            .get();
+        final snap = await baseQuery.limit(enquiryPageSize).get();
 
         enquiryPages[1] = snap.docs;
 
         if (snap.docs.isNotEmpty) {
-          enquiryLastDocs[1] =
-              snap.docs.last;
+          enquiryLastDocs[1] = snap.docs.last;
         }
 
         /// ✅ IMPORTANT
-        enquiryCurrentPageIndex =0;
+        enquiryCurrentPageIndex = 0;
 
         enquiryList.clear();
         filterEnquiryList.clear();
@@ -26825,12 +27143,7 @@ class AdminProvider with ChangeNotifier {
 
       /// ✅ OTHER PAGES
       else {
-
-        for (
-        int i = 2;
-        i <= page;
-        i++) {
-
+        for (int i = 2; i <= page; i++) {
           /// already fetched
           if (enquiryPages.containsKey(i)) {
             continue;
@@ -26840,11 +27153,9 @@ class AdminProvider with ChangeNotifier {
             "📥 FETCH PAGE → $i",
           );
 
-          final prevLastDoc =
-          enquiryLastDocs[i - 1];
+          final prevLastDoc = enquiryLastDocs[i - 1];
 
           if (prevLastDoc == null) {
-
             debugPrint(
               "⚠️ PREVIOUS PAGE LAST DOC NULL",
             );
@@ -26854,16 +27165,15 @@ class AdminProvider with ChangeNotifier {
 
           final snap = await baseQuery
               .startAfterDocument(
-            prevLastDoc,
-          )
+                prevLastDoc,
+              )
               .limit(enquiryPageSize)
               .get();
 
           enquiryPages[i] = snap.docs;
 
           if (snap.docs.isNotEmpty) {
-            enquiryLastDocs[i] =
-                snap.docs.last;
+            enquiryLastDocs[i] = snap.docs.last;
           }
 
           debugPrint(
@@ -26871,28 +27181,24 @@ class AdminProvider with ChangeNotifier {
           );
         }
 
-        enquiryCurrentPageIndex = page-1;
+        enquiryCurrentPageIndex = page - 1;
 
         enquiryList.clear();
         filterEnquiryList.clear();
 
-        final docs =
-            enquiryPages[page] ?? [];
+        final docs = enquiryPages[page] ?? [];
 
         _processFetchedEnquiries(
           docs,
         );
       }
     } catch (e, s) {
-
       debugPrint("❌ ERROR → $e");
 
       debugPrintStack(
         stackTrace: s,
       );
-
     } finally {
-
       isLoadingEnquiries = false;
 
       notifyListeners();
@@ -29346,75 +29652,83 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-bool isUpdatingAmount = false;
+  bool isUpdatingAmount = false;
 
-Future<void> updateServiceAmount({
-  required BuildContext context,
-  required String serviceRequestId,
-  required String newAmount,
-}) async {
-  if (newAmount.isEmpty) {
-    showToast('Please enter a valid amount');
-    return;
-  }
-  try {
-    isUpdatingAmount = true;
-    notifyListeners();
-
-    await FirebaseFirestore.instance
-        .collection('SERVICE_REQUEST')
-        .doc(serviceRequestId)
-        .update({'SERVICE_AMOUNT': newAmount});
-
-    final index = filterServiceRequestReportList
-        .indexWhere((e) => e.serviceRequestId == serviceRequestId);
-    if (index != -1) {
-      filterServiceRequestReportList[index] =
-          filterServiceRequestReportList[index].copyWith(serviceAmount: newAmount);
+  Future<void> updateServiceAmount({
+    required BuildContext context,
+    required String serviceRequestId,
+    required String newAmount,
+  }) async {
+    if (newAmount.isEmpty) {
+      showToast('Please enter a valid amount');
+      return;
     }
+    try {
+      isUpdatingAmount = true;
+      notifyListeners();
 
-    editingAmountRequestId = null;
-    _amountControllers.remove(serviceRequestId);
-    showToast('Amount updated successfully');
-  } catch (e) {
-    showToast('Failed to update amount');
-  } finally {
-    isUpdatingAmount = false;
+      await FirebaseFirestore.instance
+          .collection('SERVICE_REQUEST')
+          .doc(serviceRequestId)
+          .update({'SERVICE_AMOUNT': newAmount});
+
+      final index = filterServiceRequestReportList
+          .indexWhere((e) => e.serviceRequestId == serviceRequestId);
+      if (index != -1) {
+        filterServiceRequestReportList[index] =
+            filterServiceRequestReportList[index]
+                .copyWith(serviceAmount: newAmount);
+      }
+
+      editingAmountRequestId = null;
+      _amountControllers.remove(serviceRequestId);
+      showToast('Amount updated successfully');
+    } catch (e) {
+      showToast('Failed to update amount');
+    } finally {
+      isUpdatingAmount = false;
+      notifyListeners();
+    }
+  }
+
+  bool isFocFilterClicked = false;
+  bool isMFocFilterClicked = false;
+
+  void toggleFocFilter() {
+    isFocFilterClicked = !isFocFilterClicked;
+
+    selectedFocForReport = isFocFilterClicked ? 'FOC' : 'All';
     notifyListeners();
   }
-}
 
-
-
-bool isFocFilterClicked = false;
-bool isMFocFilterClicked = false;
-
-
-void toggleFocFilter() {
-  isFocFilterClicked = !isFocFilterClicked;
-
-  selectedFocForReport = isFocFilterClicked ? 'All' : 'FOC';
-  notifyListeners();
-}
-
-
-void toggleMFocFilter() {
-  isMFocFilterClicked = !isMFocFilterClicked;
-
-  selectedMFocForReport = isMFocFilterClicked ? 'All' : 'MFOC';
-  notifyListeners();
-}
-
-  bool isEnableFoc=false;
-  bool isEnableMFoc=false;
-  void toggleFocButton(){
-    isEnableFoc=!isEnableFoc;
-    selectedFocForReport=isEnableFoc?"FOC":"All";
+  void toggleMFocFilter() {
+    isMFocFilterClicked = !isMFocFilterClicked;
+    selectedMFocForReport = isMFocFilterClicked ? 'MFOC' : 'All';
     notifyListeners();
   }
-  void toggleMFocButton(){
-    isEnableMFoc=! isEnableMFoc;
-    selectedMFocForReport=isEnableMFoc?"MFOC":"All";
+
+  bool isEnableFoc = false;
+  bool isEnableMFoc = false;
+  void toggleFocButton() {
+    isEnableFoc = !isEnableFoc;
+    selectedFocForReport = isEnableFoc ? "FOC" : "All";
     notifyListeners();
+  }
+
+  void toggleMFocButton() {
+    isEnableMFoc = !isEnableMFoc;
+    selectedMFocForReport = isEnableMFoc ? "MFOC" : "All";
+    notifyListeners();
+  }
+
+  String? get selectedStaffNameForFilter {
+    if (selectedStaffForPhoneOrder == null) return null;
+    try {
+      return phoneOrderStaffList
+          .firstWhere((s) => s.staffId == selectedStaffForPhoneOrder)
+          .staffName;
+    } catch (_) {
+      return null;
+    }
   }
 }

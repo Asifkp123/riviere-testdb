@@ -7,8 +7,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_order_widgets.dart'
+    show StaffFilterDropdown;
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart'
+    show DateInputFormatter;
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import '../../../../Constants/report_section_widgets.dart';
 import '../../../Branch Manager (web)/views/CRM/views/agentScreen/widgets/DropDouwnButtonExapmle.dart';
 import '../../controllers/admin_controllers.dart';
@@ -131,32 +136,302 @@ class ExistingCustomersScreen extends StatelessWidget {
                                         hintText:
                                             'Search Name, ID, Building Name',
                                       ),
-                                      CustomFilterButton(
-                                        text: adminPro.fromCustomerReportDate !=
-                                                null
-                                            ? DateFormat('dd/MM/yyyy').format(
-                                                adminPro
-                                                    .fromCustomerReportDate!)
-                                            : "From Date",
-                                        onTap: () => adminPro
-                                            .selectFromDateCustomerReport(
-                                                context),
-                                        trailingIcon: Icons.calendar_month,
-                                        iconColor: const Color(0xff545454),
-                                        width: 140,
-                                      ),
-                                      CustomFilterButton(
-                                        text: adminPro.toCustomerReportDate !=
-                                                null
-                                            ? DateFormat('dd/MM/yyyy').format(
-                                                adminPro.toCustomerReportDate!)
-                                            : "To Date",
-                                        onTap: () =>
-                                            adminPro.selectToDateCustomerReport(
-                                                context),
-                                        trailingIcon: Icons.calendar_month,
-                                        iconColor: const Color(0xff545454),
-                                        width: 130,
+                                      // CustomFilterButton(
+                                      //   text: adminPro.fromCustomerReportDate !=
+                                      //           null
+                                      //       ? DateFormat('dd/MM/yyyy').format(
+                                      //           adminPro
+                                      //               .fromCustomerReportDate!)
+                                      //       : "From Date",
+                                      //   onTap: () => adminPro
+                                      //       .selectFromDateCustomerReport(
+                                      //           context),
+                                      //   trailingIcon: Icons.calendar_month,
+                                      //   iconColor: const Color(0xff545454),
+                                      //   width: 140,
+                                      // ),
+                                      // CustomFilterButton(
+                                      //   text: adminPro.toCustomerReportDate !=
+                                      //           null
+                                      //       ? DateFormat('dd/MM/yyyy').format(
+                                      //           adminPro.toCustomerReportDate!)
+                                      //       : "To Date",
+                                      //   onTap: () =>
+                                      //       adminPro.selectToDateCustomerReport(
+                                      //           context),
+                                      //   trailingIcon: Icons.calendar_month,
+                                      //   iconColor: const Color(0xff545454),
+                                      //   width: 130,
+                                      // ),
+                                      Consumer<AdminProvider>(
+                                        builder: (context, adminPro, _) {
+                                          return GestureDetector(
+                                            onTap: () {
+                                              showDialog(
+                                                context: context,
+                                                builder: (context) {
+                                                  bool isManual = false;
+                                                  // Initialize controllers with existing values from your adminPro
+                                                  final startController =
+                                                      TextEditingController(
+                                                    text: adminPro
+                                                                .fromCustomerReportDate !=
+                                                            null
+                                                        ? DateFormat(
+                                                                'dd/MM/yyyy')
+                                                            .format(adminPro
+                                                                .fromCustomerReportDate!)
+                                                        : "",
+                                                  );
+                                                  final endController =
+                                                      TextEditingController(
+                                                    text: adminPro
+                                                                .toCustomerReportDate !=
+                                                            null
+                                                        ? DateFormat(
+                                                                'dd/MM/yyyy')
+                                                            .format(adminPro
+                                                                .toCustomerReportDate!)
+                                                        : "",
+                                                  );
+
+                                                  return StatefulBuilder(
+                                                    builder:
+                                                        (context, setState) {
+                                                      return AlertDialog(
+                                                        shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        20)),
+                                                        title: Row(
+                                                          mainAxisAlignment:
+                                                              MainAxisAlignment
+                                                                  .spaceBetween,
+                                                          children: [
+                                                            Text(
+                                                                isManual
+                                                                    ? "Enter Dates"
+                                                                    : "Select Date Range",
+                                                                style: const TextStyle(
+                                                                    fontSize:
+                                                                        18,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold)),
+                                                            IconButton(
+                                                              icon: Icon(
+                                                                  isManual
+                                                                      ? Icons
+                                                                          .calendar_today
+                                                                      : Icons
+                                                                          .edit,
+                                                                  color: Colors
+                                                                      .blue),
+                                                              onPressed: () =>
+                                                                  setState(() =>
+                                                                      isManual =
+                                                                          !isManual),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                        content: SizedBox(
+                                                          height: 320,
+                                                          width: 300,
+                                                          child: isManual
+                                                              ? Column(
+                                                                  mainAxisSize:
+                                                                      MainAxisSize
+                                                                          .min,
+                                                                  children: [
+                                                                    const SizedBox(
+                                                                        height:
+                                                                            20),
+                                                                    TextField(
+                                                                      controller:
+                                                                          startController,
+                                                                      keyboardType:
+                                                                          TextInputType
+                                                                              .datetime,
+                                                                      inputFormatters: [
+                                                                        FilteringTextInputFormatter
+                                                                            .digitsOnly,
+                                                                        LengthLimitingTextInputFormatter(
+                                                                            10),
+                                                                        DateInputFormatter()
+                                                                      ],
+                                                                      decoration: InputDecoration(
+                                                                          labelText:
+                                                                              "From Date (DD/MM/YYYY)",
+                                                                          border:
+                                                                              OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                                                                    ),
+                                                                    const SizedBox(
+                                                                        height:
+                                                                            20),
+                                                                    TextField(
+                                                                      controller:
+                                                                          endController,
+                                                                      keyboardType:
+                                                                          TextInputType
+                                                                              .datetime,
+                                                                      inputFormatters: [
+                                                                        FilteringTextInputFormatter
+                                                                            .digitsOnly,
+                                                                        LengthLimitingTextInputFormatter(
+                                                                            10),
+                                                                        DateInputFormatter()
+                                                                      ],
+                                                                      decoration: InputDecoration(
+                                                                          labelText:
+                                                                              "To Date (DD/MM/YYYY)",
+                                                                          border:
+                                                                              OutlineInputBorder(borderRadius: BorderRadius.circular(12))),
+                                                                    ),
+                                                                  ],
+                                                                )
+                                                              : SfDateRangePicker(
+                                                                  selectionMode:
+                                                                      DateRangePickerSelectionMode
+                                                                          .range,
+                                                                  onSelectionChanged:
+                                                                      (DateRangePickerSelectionChangedArgs
+                                                                          args) {
+                                                                    if (args.value
+                                                                        is PickerDateRange) {
+                                                                      // Logic same aan: Update provider variables
+                                                                      adminPro.fromCustomerReportDate = args
+                                                                          .value
+                                                                          .startDate;
+                                                                      adminPro.toCustomerReportDate = args
+                                                                          .value
+                                                                          .endDate;
+                                                                    }
+                                                                  },
+                                                                  initialSelectedRange:
+                                                                      PickerDateRange(
+                                                                    adminPro
+                                                                        .fromCustomerReportDate,
+                                                                    adminPro
+                                                                        .toCustomerReportDate,
+                                                                  ),
+                                                                  maxDate:
+                                                                      DateTime
+                                                                          .now(),
+                                                                ),
+                                                        ),
+                                                        actions: [
+                                                          TextButton(
+                                                            onPressed: () {
+                                                              adminPro.fromCustomerReportDate =
+                                                                  null;
+                                                              adminPro.toCustomerReportDate =
+                                                                  null;
+                                                              adminPro
+                                                                  .notifyListeners(); // Manual notify if needed
+                                                              Navigator.pop(
+                                                                  context);
+                                                            },
+                                                            child: const Text(
+                                                                "Clear",
+                                                                style: TextStyle(
+                                                                    color: Colors
+                                                                        .grey)),
+                                                          ),
+                                                          TextButton(
+                                                            onPressed: () {
+                                                              if (isManual) {
+                                                                try {
+                                                                  adminPro
+                                                                      .fromCustomerReportDate = DateFormat(
+                                                                          'dd/MM/yyyy')
+                                                                      .parse(startController
+                                                                          .text);
+                                                                  adminPro
+                                                                      .toCustomerReportDate = DateFormat(
+                                                                          'dd/MM/yyyy')
+                                                                      .parse(endController
+                                                                          .text);
+                                                                } catch (e) {
+                                                                  ScaffoldMessenger.of(
+                                                                          context)
+                                                                      .showSnackBar(const SnackBar(
+                                                                          content:
+                                                                              Text("Invalid date format!")));
+                                                                  return;
+                                                                }
+                                                              }
+                                                              // UI Update and Refresh logic same aan
+                                                              adminPro
+                                                                  .notifyListeners();
+                                                              Navigator.pop(
+                                                                  context);
+                                                            },
+                                                            child: const Text(
+                                                                "OK",
+                                                                style: TextStyle(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold)),
+                                                          ),
+                                                        ],
+                                                      );
+                                                    },
+                                                  );
+                                                },
+                                              );
+                                            },
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 12),
+                                              decoration: BoxDecoration(
+                                                  color: whiteFFFF,
+                                                  borderRadius:
+                                                      BorderRadius.circular(30),
+                                                  border: Border.all(
+                                                      color: grey9B9B),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.grey
+                                                          .withOpacity(0.2),
+                                                      spreadRadius: 1,
+                                                      blurRadius: 2,
+                                                      offset:
+                                                          const Offset(0, 1),
+                                                    ),
+                                                  ]),
+                                              height: 45,
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  const Icon(
+                                                      Icons.calendar_month,
+                                                      size: 18,
+                                                      color: Color(0xff545454)),
+                                                  const SizedBox(width: 8),
+                                                  Text(
+                                                    adminPro.fromCustomerReportDate !=
+                                                                null &&
+                                                            adminPro.toCustomerReportDate !=
+                                                                null
+                                                        ? "${DateFormat('dd/MM/yy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd/MM/yy').format(adminPro.toCustomerReportDate!)}"
+                                                        : "Select Period",
+                                                    style: TextStyle(
+                                                      fontSize: 13,
+                                                      color:
+                                                          adminPro.fromCustomerReportDate !=
+                                                                  null
+                                                              ? Colors.black
+                                                              : const Color(
+                                                                  0xff545454),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
                                       ),
                                       CustomDropdownButton(
                                         options: adminPro.regionListForRepost,
@@ -245,11 +520,46 @@ class ExistingCustomersScreen extends StatelessWidget {
                                             adminPro.selectedCustomerStatus,
                                         hintText: 'Status',
                                       ),
+                                      adminPro.productLoading
+                                          ? const SizedBox(
+                                              width: 150,
+                                              height: 45,
+                                              child: Center(
+                                                child: SizedBox(
+                                                  width: 22,
+                                                  height: 22,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    strokeWidth: 2,
+                                                    color: blue0DED,
+                                                  ),
+                                                ),
+                                              ),
+                                            )
+                                          : CustomDropdownButton(
+                                              width: 150,
+                                              options: adminPro
+                                                  .existingCustomersProductList,
+                                              initialValue: adminPro
+                                                  .selectedProductFilter,
+                                              hintText: 'Product',
+                                              onSelected: (String selection) {
+                                                adminPro
+                                                    .setSelectedProductForExistingCustomerReport(
+                                                        selection);
+                                                _fetchExistingCustomersReport(
+                                                    adminPro);
+                                              },
+                                            ),
                                       SizedBox(
                                         width: 180,
-                                        child: CustomAutocompleteReportExample(
-                                            initialValue: adminPro
-                                                .selectedValueforreport),
+                                        child: StaffFilterDropdown(
+                                          adminCtrl: adminPro,
+                                          width: width,
+                                          onStaffChanged: () =>
+                                              _fetchExistingCustomersReport(
+                                                  adminPro),
+                                        ),
                                       ),
                                       Consumer<AdminProvider>(
                                         builder: (context, adminPro, _) {
@@ -259,9 +569,55 @@ class ExistingCustomersScreen extends StatelessWidget {
                                               // ✅ FOC BUTTON
                                               // =========================
                                               GestureDetector(
-                                                onTap: () {
+                                                onTap: () async {
+                                                  print("");
+                                                  print(
+                                                      "========= FOC BUTTON CLICKED =========");
+
+                                                  // Toggle FOC
                                                   adminPro.toggleFocFilter();
+
+                                                  // Current Status
+                                                  print(
+                                                    "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
+                                                  );
+
+                                                  print(
+                                                    "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
+                                                  );
+
+                                                  // Which data showing
+                                                  if (adminPro
+                                                      .isFocFilterClicked) {
+                                                    print(
+                                                        "NOW SHOWING : FOC DATA");
+                                                  } else {
+                                                    print(
+                                                        "FOC FILTER REMOVED / DATA CLEARED");
+                                                  }
+
+                                                  print("Refreshing report...");
+
+                                                  // Refresh data
                                                   _refreshReport(adminPro);
+
+                                                  // Total fetched count
+                                                  print(
+                                                    "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
+                                                  );
+
+                                                  // Optional: print customer names
+                                                  for (var item in adminPro
+                                                      .customersReportList) {
+                                                    print(
+                                                      "Customer : ${item.customerName} | "
+                                                      "FOC : ${item.foc}",
+                                                    );
+                                                  }
+
+                                                  print(
+                                                      "======================================");
+                                                  print("");
                                                 },
                                                 child: Container(
                                                   width: width / 8.7,
@@ -307,9 +663,55 @@ class ExistingCustomersScreen extends StatelessWidget {
                                               // ✅ MFOC BUTTON
                                               // =========================
                                               GestureDetector(
-                                                onTap: () {
+                                                onTap: () async {
+                                                  print("");
+                                                  print(
+                                                      "========= MFOC BUTTON CLICKED =========");
+
+                                                  // Toggle MFOC
                                                   adminPro.toggleMFocFilter();
+
+                                                  // Current Status
+                                                  print(
+                                                    "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
+                                                  );
+
+                                                  print(
+                                                    "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
+                                                  );
+
+                                                  // Which data showing
+                                                  if (adminPro
+                                                      .isMFocFilterClicked) {
+                                                    print(
+                                                        "NOW SHOWING : MFOC DATA");
+                                                  } else {
+                                                    print(
+                                                        "MFOC FILTER REMOVED / DATA CLEARED");
+                                                  }
+
+                                                  print("Refreshing report...");
+
+                                                  // Refresh data
                                                   _refreshReport(adminPro);
+
+                                                  // Total fetched count
+                                                  print(
+                                                    "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
+                                                  );
+
+                                                  // Optional: print customer names
+                                                  for (var item in adminPro
+                                                      .customersReportList) {
+                                                    print(
+                                                      "Customer : ${item.customerName} | "
+                                                      "MFOC : ${item.mFoc}",
+                                                    );
+                                                  }
+
+                                                  print(
+                                                      "======================================");
+                                                  print("");
                                                 },
                                                 child: Container(
                                                   width: width / 8.7,
@@ -454,6 +856,10 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                   adminPro.toCustomerReportDate,
                                               dsrBottlesQuery: adminPro
                                                   .dsrbottlecontroller.text,
+                                              staffId: adminPro
+                                                  .selectedStaffForPhoneOrder,
+                                              productQuery: adminPro
+                                                  .selectedProductFilter,
                                             );
                                           },
                                           child: Container(
@@ -530,6 +936,10 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                   adminPro.toCustomerReportDate,
                                               dsrBottlesQuery: adminPro
                                                   .dsrbottlecontroller.text,
+                                              staffId: adminPro
+                                                  .selectedStaffForPhoneOrder,
+                                              productQuery: adminPro
+                                                  .selectedProductFilter,
                                             );
                                           },
                                           child: Container(
@@ -608,6 +1018,10 @@ class ExistingCustomersScreen extends StatelessWidget {
                                         toDate: adminPro.toCustomerReportDate,
                                         dsrBottlesQuery:
                                             adminPro.dsrbottlecontroller.text,
+                                        staffId:
+                                            adminPro.selectedStaffForPhoneOrder,
+                                        productQuery:
+                                            adminPro.selectedProductFilter,
                                       ),
                                     ),
                                     sizedBoxWT12,
@@ -800,13 +1214,17 @@ class ExistingCustomersScreen extends StatelessWidget {
     );
   }
 
-  void _refreshReport(AdminProvider adminPro) {
+  void _fetchExistingCustomersReport(AdminProvider adminPro) {
     adminPro.fetchInitialCustomersReport(
-      fromPetBottle: adminPro.isPetBottleFilterClicked ? "Yes" : null,
+      fromPetBottle:
+          adminPro.isPetBottleFilterClicked ? "Yes" : null,
       fromWhere: "Existing",
-      fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked ? "All" : null,
-      foc: adminPro.selectedFocForReport,
-      mFoc: adminPro.selectedMFocForReport,
+      fromPetBottleFoc:
+          adminPro.isPetBottleFocFilterClicked ? "All" : null,
+      foc: adminPro.isFocFilterClicked ? "FOC" : adminPro.selectedFocForReport,
+      mFoc: adminPro.isMFocFilterClicked
+          ? "MFOC"
+          : adminPro.selectedMFocForReport,
       statusQuery: adminPro.selectedCustomerStatus,
       salesExecutiveQuery: adminPro.selectedValueforreport,
       routeNumber: adminPro.selectedRouteNoForReport,
@@ -817,6 +1235,34 @@ class ExistingCustomersScreen extends StatelessWidget {
       fromDate: adminPro.fromCustomerReportDate,
       toDate: adminPro.toCustomerReportDate,
       dsrBottlesQuery: adminPro.dsrbottlecontroller.text,
+      staffId: adminPro.selectedStaffForPhoneOrder,
+      productQuery: adminPro.selectedProductFilter,
+    );
+  }
+
+  void _refreshReport(AdminProvider adminPro) {
+    adminPro.fetchInitialCustomersReport(
+      // Toggle active aanenkil "FOC" enna keyword ayakkuka
+      foc: (adminPro.isFocFilterClicked) ? "FOC" : null,
+
+      // Toggle active aanenkil "MFOC" enna keyword ayakkuka
+      mFoc: (adminPro.isMFocFilterClicked) ? "MFOC" : null,
+
+      fromPetBottle: adminPro.isPetBottleFilterClicked ? "Yes" : null,
+      fromWhere: "Existing",
+      fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked ? "All" : null,
+      statusQuery: adminPro.selectedCustomerStatus,
+      salesExecutiveQuery: adminPro.selectedValueforreport,
+      routeNumber: adminPro.selectedRouteNoForReport,
+      customerTypeQuery: adminPro.selectedCustomerTypeForReport,
+      serviceDayQuery: adminPro.selectedServiceDayForReport,
+      regionQuery: adminPro.selectedRegionForCustomerReport,
+      queryText: adminPro.searchControllerforCustomerReport.text,
+      fromDate: adminPro.fromCustomerReportDate,
+      toDate: adminPro.toCustomerReportDate,
+      dsrBottlesQuery: adminPro.dsrbottlecontroller.text,
+      staffId: adminPro.selectedStaffForPhoneOrder,
+      productQuery: adminPro.selectedProductFilter,
     );
   }
 }
@@ -883,7 +1329,9 @@ class PaginationCustomerWidget extends StatelessWidget {
                 toDate: provider.toCustomerReportDate,
                 statusQuery: provider.selectedCustomerStatus,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport);
+                salesExecutiveQuery: provider.selectedValueforreport,
+                staffId: provider.selectedStaffForPhoneOrder,
+                productQuery: provider.selectedProductFilter);
           },
           onPreviousPage: () {
             provider.fetchCustomersReportAtPage(
@@ -903,7 +1351,9 @@ class PaginationCustomerWidget extends StatelessWidget {
                 toDate: provider.toCustomerReportDate,
                 statusQuery: provider.selectedCustomerStatus,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport);
+                salesExecutiveQuery: provider.selectedValueforreport,
+                staffId: provider.selectedStaffForPhoneOrder,
+                productQuery: provider.selectedProductFilter);
           },
           onNextPage: (callType) {
             provider.fetchCustomersReportAtPage(
@@ -923,7 +1373,9 @@ class PaginationCustomerWidget extends StatelessWidget {
                 toDate: provider.toCustomerReportDate,
                 statusQuery: provider.selectedCustomerStatus,
                 customerTypeQuery: provider.selectedCustomerTypeForReport,
-                salesExecutiveQuery: provider.selectedValueforreport);
+                salesExecutiveQuery: provider.selectedValueforreport,
+                staffId: provider.selectedStaffForPhoneOrder,
+                productQuery: provider.selectedProductFilter);
           },
           selectedColor: const Color(0xFF3F9DFF),
           unselectedColor: Colors.white,
