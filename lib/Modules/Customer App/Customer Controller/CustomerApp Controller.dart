@@ -4520,16 +4520,21 @@ class CustomerProvider extends ChangeNotifier {
       int diff = (dayIndex - todayIndex + 7) % 7;
 
       // Skip today
-      if (diff == 0) continue;
+      if (diff == 0) {
+        diff = 7;
+      }
 
-      if (diff < nearestDiff) {
+      if (diff <= nearestDiff) {
         nearestDiff = diff;
         nextDay = day;
         nextDate = today.add(Duration(days: diff));
       }
     }
     print("Next Day : $nextDay");
-    nextDateString=DateFormat('dd/MM/yyyy').format(nextDate!);
+    if (nextDate != null) {
+      nextDateString =
+          DateFormat('dd/MM/yyyy').format(nextDate!);
+    }
   }
 
   Stream<int> getUnreadNotificationsCountForCustomer(

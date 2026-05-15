@@ -922,14 +922,20 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     // final uniqueRouteNumbers = <dynamic>{};
 
     try {
+
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       print("jakakaiaiow");
       var query = db
           .collection("DAILY_CLOSING")
           .where("ADDED_BY_REGION_ID", isEqualTo: region)
           .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
+              isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+              isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         query = query.where("ADDED_ROUTE_NUMBER", isEqualTo: routeNumber);

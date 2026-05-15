@@ -511,15 +511,37 @@ class inventoryPending extends StatelessWidget {
         builder: (context1,value,child) {
 
 
-          String formatDate(DateTime? date) {
-            if (date == null) return 'No Date';
-            return DateFormat('dd/MM/yyyy').format(date);
+          String formatDate(dynamic date) {
+            if (date == null || date == "") return 'No Date';
+
+            DateTime? parsedDate;
+
+            if (date is String) {
+              parsedDate = DateTime.tryParse(date);
+            } else if (date is DateTime) {
+              parsedDate = date;
+            }
+
+            return parsedDate != null
+                ? DateFormat('dd/MM/yyyy').format(parsedDate)
+                : 'Invalid Date';
           }
 
-          // Format time
-          String formatTime(DateTime? date) {
-            if (date == null) return 'No Time';
-            return DateFormat('h:mm a').format(date);
+// Updated String-Safe Format Time
+          String formatTime(dynamic date) {
+            if (date == null || date == "") return 'No Time';
+
+            DateTime? parsedDate;
+
+            if (date is String) {
+              parsedDate = DateTime.tryParse(date);
+            } else if (date is DateTime) {
+              parsedDate = date;
+            }
+
+            return parsedDate != null
+                ? DateFormat('h:mm a').format(parsedDate)
+                : 'Invalid Time';
           }
 
           bool isEmpty = value.loadedOnlyPendingListForInventory.isEmpty &&
@@ -1178,15 +1200,37 @@ class inventoryApproved extends StatelessWidget {
     return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
 
-          String formatDate(DateTime? date) {
-            if (date == null) return 'No Date';
-            return DateFormat('dd/MM/yyyy').format(date);
+          String formatDate(dynamic date) {
+            if (date == null || date == "") return 'No Date';
+
+            DateTime? parsedDate;
+
+            if (date is String) {
+              parsedDate = DateTime.tryParse(date);
+            } else if (date is DateTime) {
+              parsedDate = date;
+            }
+
+            return parsedDate != null
+                ? DateFormat('dd/MM/yyyy').format(parsedDate)
+                : 'Invalid Date';
           }
 
-          // Format time
-          String formatTime(DateTime? date) {
-            if (date == null) return 'No Time';
-            return DateFormat('h:mm a').format(date);
+// Updated String-Safe Format Time
+          String formatTime(dynamic date) {
+            if (date == null || date == "") return 'No Time';
+
+            DateTime? parsedDate;
+
+            if (date is String) {
+              parsedDate = DateTime.tryParse(date);
+            } else if (date is DateTime) {
+              parsedDate = date;
+            }
+
+            return parsedDate != null
+                ? DateFormat('h:mm a').format(parsedDate)
+                : 'Invalid Time';
           }
           bool isEmpty = value.loadedOnlyApprovedListForInventory.isEmpty &&
               value.loadedAndUnloadedApprovedListForInventory.isEmpty &&
@@ -1629,16 +1673,37 @@ class inventoryRejected extends StatelessWidget {
     final provider = Provider.of<DashboardScreenProviderForStoreManager>(context);
     return Consumer<StoreManagerWebProvider>(
         builder: (context1,value,child) {
+          String formatDate(dynamic date) {
+            if (date == null || date == "") return 'No Date';
 
-          String formatDate(DateTime? date) {
-            if (date == null) return 'No Date';
-            return DateFormat('dd/MM/yyyy').format(date);
+            DateTime? parsedDate;
+
+            if (date is String) {
+              parsedDate = DateTime.tryParse(date);
+            } else if (date is DateTime) {
+              parsedDate = date;
+            }
+
+            return parsedDate != null
+                ? DateFormat('dd/MM/yyyy').format(parsedDate)
+                : 'Invalid Date';
           }
 
-          // Format time
-          String formatTime(DateTime? date) {
-            if (date == null) return 'No Time';
-            return DateFormat('h:mm a').format(date);
+
+          String formatTime(dynamic date) {
+            if (date == null || date == "") return 'No Time';
+
+            DateTime? parsedDate;
+
+            if (date is String) {
+              parsedDate = DateTime.tryParse(date);
+            } else if (date is DateTime) {
+              parsedDate = date;
+            }
+
+            return parsedDate != null
+                ? DateFormat('h:mm a').format(parsedDate)
+                : 'Invalid Time';
           }
           bool isEmpty = value.loadedOnlyRejectedListForInventory.isEmpty &&
               value.loadedAndUnloadedRejectedListForInventory.isEmpty &&

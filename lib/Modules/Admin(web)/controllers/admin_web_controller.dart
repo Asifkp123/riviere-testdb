@@ -827,6 +827,7 @@ class AdminWebProvider with ChangeNotifier {
     isFetchingEnquiries = true;
     print(
         'fetchSavedEnquiriesForRegionAndRoute called regionId: $regionId, routeNo: $routeNo, pageIndex: $pageIndex');
+    print('Date range for fetchSavedEnquiries: $startDate to $endDate');
 
     if (isNewQuery) {
       pageSnapshots.clear();

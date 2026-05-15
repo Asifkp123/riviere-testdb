@@ -1340,6 +1340,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
 
                                                         if (combinedProducts.isNotEmpty) {
                                                           combinedProducts.forEach((key, value) {
+                                                            if (value.productStatus == "COUPON_PRODUCT") {
+                                                              return;
+                                                            }
                                                             final planType = (value.plans == 'Sale' || value.plans == 'Facility')
                                                                 ? value.plans ?? ''
                                                                 : 'Sale';
@@ -1675,6 +1678,9 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
 
                                                     if (combinedProducts.isNotEmpty) {
                                                       combinedProducts.forEach((key, value) {
+                                                        if (value.productStatus == "COUPON_PRODUCT") {
+                                                          return;
+                                                        }
                                                         final planType = (value.plans == 'Sale' || value.plans == 'Facility')
                                                             ? value.plans ?? ''
                                                             : 'Sale';
@@ -2040,9 +2046,13 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                 sizedBoxHT5,
                                  Consumer<SalesExecutiveProvider>(
                                    builder: (context, salesExPro, child) {
-                                     return (widget.customerData.products.isNotEmpty ||
-                                             widget.customerData.petBottleProducts.isNotEmpty ||
-                                             (salesExPro.petBottleFocProducts != null && salesExPro.petBottleFocProducts!.isNotEmpty))
+                                     return (widget.customerData.products.values.any((e) => e.productStatus != "COUPON_PRODUCT") ||
+                                             widget.customerData.petBottleProducts.values.any((e) => e.productStatus != "COUPON_PRODUCT") ||
+                                             (salesExPro.petBottleFocProducts != null &&
+                                                 salesExPro.petBottleFocProducts!.values.any((v) {
+                                                   var liveFoc = ProductsModel.fromMap(v as Map<String, dynamic>);
+                                                   return liveFoc.productStatus != "COUPON_PRODUCT";
+                                                 })))
                                          ? Row(
                                              children: [
                                                Container(
@@ -2083,7 +2093,10 @@ class _SalesdetailsscreenforhomescreentabsalescustomersState
                                         }
                                       });
                                     }
-                                    var list = combined.values.toList();
+                                    var list = combined.values
+                                        .where((e) =>
+                                            e.productStatus != "COUPON_PRODUCT")
+                                        .toList();
 
                                     return ListView.builder(
                                         shrinkWrap: true,
@@ -2453,8 +2466,14 @@ int totalFacilityBottles=0;
         });
       }
 
-      // Accessories
+      // Accessories (Robust coupon filtering)
       widget.customerData.products.forEach((key, value) {
+        final name = value.productName.toLowerCase();
+        final status = value.productStatus;
+        if (name.contains('coupon') && !name.contains('cooler') && !name.contains('dispenser') && status != "COUPON_PRODUCT") {
+          return;
+        }
+
         if (widget.customerData.isExistingCustomer != "YES") {
           if (value.productCategory == "Accessories") {
             final planType = value.plans ?? 'Sale';
@@ -2490,65 +2509,7 @@ int totalFacilityBottles=0;
         }
       });
 
-      // --- Coupons processing (Added) ---
-      double dbCoolerPrice = 0.0;
-      bool foundCoolerPackage = widget.customerData.coupons.values.any((v) {
-        final nameLower = v.name.toLowerCase();
-        return v.couponId == "1774249286458" || 
-            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
-      });
-
-      if (foundCoolerPackage) {
-        try {
-          DocumentSnapshot coolerDoc = await FirebaseFirestore.instance.collection('PRODUCTS').doc('1774249286458').get();
-          if (coolerDoc.exists) {
-            Map<String, dynamic> data = coolerDoc.data() as Map<String, dynamic>;
-            Map<String, dynamic> regionPrices = data['PRODUCT_PRICE'] ?? {};
-            String regionName = widget.customerData.region;
-            
-            if (regionPrices.containsKey(regionName)) {
-              dbCoolerPrice = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
-            } else if (regionPrices.isNotEmpty) {
-              dbCoolerPrice = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
-            }
-          }
-        } catch (e) {
-          print("Error fetching live cooler price: $e");
-        }
-      }
-
-      widget.customerData.coupons.forEach((key, value) {
-        final nameLower = value.name.toLowerCase();
-        final isCoolerCoupon = value.couponId == "1774249286458" || 
-            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
-        
-        double qty = value.qty.toDouble();
-        if (isCoolerCoupon && qty == 0) qty = 1.0;
-        
-        final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : value.price.toDouble();
-        final double totalAmount = qty * rateValue;
-
-        if (isCoolerCoupon) {
-          if (rateValue > 0) {
-            items.add({
-              'name': "Coupon cooler",
-              'type': 'Sale',
-              'rate': rateValue.toString(),
-              'quantity': qty,
-              'amount': totalAmount.toString(),
-            });
-          }
-        } else {
-          items.add({
-            'name': value.name,
-            'type': 'Purchase',
-            'rate': rateValue.toString(),
-            'quantity': qty,
-            'amount': totalAmount.toString(),
-          });
-        }
-      });
-      // ----------------------------------
+      // --- Coupons processing (Removed as per request) ---
 
       // Calculate total amount
       double totalAmount =
@@ -2677,8 +2638,14 @@ int totalFacilityBottles=0;
           'amount': '0.0',
         });
       }
-      // Accessories
+      // Accessories (Robust coupon filtering)
       widget.customerData.products.forEach((key, value) {
+        final name = value.productName.toLowerCase();
+        final status = value.productStatus;
+        if (name.contains('coupon') && !name.contains('cooler') && !name.contains('dispenser') && status != "COUPON_PRODUCT") {
+          return;
+        }
+
         if (widget.customerData.isExistingCustomer != "YES") {
           if (value.productCategory == "Accessories") {
             final planType = value.plans ?? 'Sale';
@@ -2714,65 +2681,7 @@ int totalFacilityBottles=0;
         }
       });
 
-      // --- Coupons processing (Added) ---
-      double dbCoolerPriceView = 0.0;
-      bool foundCoolerPackageView = widget.customerData.coupons.values.any((v) {
-        final nameLower = v.name.toLowerCase();
-        return v.couponId == "1774249286458" || 
-            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
-      });
-
-      if (foundCoolerPackageView) {
-        try {
-          DocumentSnapshot coolerDoc = await FirebaseFirestore.instance.collection('PRODUCTS').doc('1774249286458').get();
-          if (coolerDoc.exists) {
-            Map<String, dynamic> data = coolerDoc.data() as Map<String, dynamic>;
-            Map<String, dynamic> regionPrices = data['PRODUCT_PRICE'] ?? {};
-            String regionName = widget.customerData.region;
-            
-            if (regionPrices.containsKey(regionName)) {
-              dbCoolerPriceView = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
-            } else if (regionPrices.isNotEmpty) {
-              dbCoolerPriceView = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
-            }
-          }
-        } catch (e) {
-          print("Error fetching live cooler price: $e");
-        }
-      }
-
-      widget.customerData.coupons.forEach((key, value) {
-        final nameLower = value.name.toLowerCase();
-        final isCoolerCoupon = value.couponId == "1774249286458" || 
-            (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
-        
-        double qty = value.qty.toDouble();
-        if (isCoolerCoupon && qty == 0) qty = 1.0;
-        
-        final double rateValue = (isCoolerCoupon && dbCoolerPriceView > 0) ? dbCoolerPriceView : value.price.toDouble();
-        final double totalAmount = qty * rateValue;
-
-        if (isCoolerCoupon) {
-          if (rateValue > 0) {
-            items.add({
-              'name': "Coupon cooler",
-              'type': 'Sale',
-              'rate': rateValue.toString(),
-              'quantity': qty,
-              'amount': totalAmount.toString(),
-            });
-          }
-        } else {
-          items.add({
-            'name': value.name,
-            'type': 'Purchase',
-            'rate': rateValue.toString(),
-            'quantity': qty,
-            'amount': totalAmount.toString(),
-          });
-        }
-      });
-      // ----------------------------------
+      // --- Coupons processing (Removed as per request) ---
 
       // Calculate total amount
       double totalAmount =

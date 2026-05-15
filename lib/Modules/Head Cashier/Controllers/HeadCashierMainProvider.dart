@@ -4765,6 +4765,13 @@ class HeadCashierMainProvider with ChangeNotifier {
     String? routeNumber, {
     String? staffId,
   }) async {
+
+
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     selectedSalesReportExecutiveId = staffId;
 
     if (isFetchingSalesReport) return;
@@ -4809,8 +4816,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         Query<Map<String, dynamic>> q = db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -4827,8 +4834,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         Query<Map<String, dynamic>> q = db
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -5487,13 +5494,19 @@ class HeadCashierMainProvider with ChangeNotifier {
       // QUERY BUILDERS
       // -------------------------
 
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
       Query<Map<String, dynamic>> billsQuery() {
         Query<Map<String, dynamic>> q = db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -5509,8 +5522,8 @@ class HeadCashierMainProvider with ChangeNotifier {
             .collection("SERVICE_AGREEMENTS")
             .where("REGION_ID", isEqualTo: regionId)
             .where("SETTLED_BY", isEqualTo: cashierId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         if (routeNumber != null && routeNumber.isNotEmpty) {
           q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -5894,6 +5907,12 @@ class HeadCashierMainProvider with ChangeNotifier {
   Future<void> fetchCouponSalesForHeadCashier(String regionId,
       DateTime startDate, DateTime endDate, String? routeNumber,
       {String? staffId}) async {
+
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     try {
@@ -5909,8 +5928,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.isNotEmpty) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -6798,6 +6817,10 @@ class HeadCashierMainProvider with ChangeNotifier {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
     // QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
+
     var billQuery;
     switch (fromWhere) {
       case "CASH":
@@ -6806,8 +6829,8 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("SETTLED_BY", isEqualTo: cashierId)
             // .where("REGION_ID", isEqualTo: regionId)
             .where("CASH", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
         break;
 
       case "CARD":
@@ -6816,8 +6839,8 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("SETTLED_BY", isEqualTo: cashierId)
             // .where("REGION_ID", isEqualTo: regionId)
             .where("CARD", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
         break;
 
       case "CREDIT":
@@ -6826,8 +6849,8 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("SETTLED_BY", isEqualTo: cashierId)
             // .where("REGION_ID", isEqualTo: regionId)
             .where("CUSTOMER_CATEGORY", isEqualTo: "Corporate Customer")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
         break;
 
       case "LOST":
@@ -6836,8 +6859,8 @@ class HeadCashierMainProvider with ChangeNotifier {
             .where("SETTLED_BY", isEqualTo: cashierId)
             // .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         break;
 
@@ -6854,7 +6877,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         .collection('SERVICE_AGREEMENTS')
         .where("SETTLED_BY", isEqualTo: cashierId)
         // .where("REGION_ID", isEqualTo: regionId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
         .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
     if (routeNumber != null && routeNumber.toString().isNotEmpty) {
@@ -6892,26 +6915,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         totalAmount = (data[fromWhere] ?? 0).toDouble();
       }
 
-      // ✅ Parse products
-      // List<Map<String, dynamic>> productsList = [];
-      // if (data['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-      //   int fiveGallon = data['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
-      //   if (fiveGallon > 0) {
-      //     productsList.add({
-      //       'productName': 'Water',
-      //       'category': 'Water',
-      //       'price': data['CUSTOMER_PRICE'] ?? 6.5,
-      //       'qty': fiveGallon.toDouble(),
-      //       'agreementType': '',
-      //       'plan': '',
-      //       'productId': '',
-      //       'returnProductId': '',
-      //       'imageUrl': '',
-      //     });
-      //   }
-      // }
       List<Map<String, dynamic>> productsList = [];
-
       if (data.containsKey("FOC_BOTTLES")) {
         final foc = (data["FOC_BOTTLES"] ?? 0).toDouble();
 
@@ -6921,6 +6925,23 @@ class HeadCashierMainProvider with ChangeNotifier {
             'category': "FOC Bottle",
             'price': 0.0,
             'qty': foc,
+            'agreementType': agreementType,
+            'plan': "",
+            'productId': "",
+            'returnProductId': "",
+            'imageUrl': "",
+          });
+        }
+      }
+// ---------------- M_FOC BOTTLES (Added) ----------------
+      if (data.containsKey("M_FOC_BOTTLES")) {
+        final mFoc = (data["M_FOC_BOTTLES"] ?? 0).toDouble();
+        if (mFoc > 0) {
+          productsList.add({
+            'productName': "M FOC Bottle",
+            'category': "FOC Bottle", // Grouping under same category
+            'price': 0.0,
+            'qty': mFoc,
             'agreementType': agreementType,
             'plan': "",
             'productId': "",
@@ -7000,7 +7021,7 @@ class HeadCashierMainProvider with ChangeNotifier {
         // ---------------- MAIN WATER PRODUCT ----------------
         if (mainQty > 0 && agreementType == "LOST") {
           final name =
-              agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
+          agreementType == "LOST" ? "Five Gallon Bottle(Lost)" : "Water";
 
           productsList.add({
             'productName': name,
@@ -7131,80 +7152,98 @@ class HeadCashierMainProvider with ChangeNotifier {
         });
       }
 
-      // if (data.containsKey("FIVE_GALLON_BOTTLE")) {
-      //   final fg = Map<String, dynamic>.from(data["FIVE_GALLON_BOTTLE"]);
-      //
-      //   final qty = (fg["TOTAL_COUNT"] ?? 0).toDouble();
-      //   final price =data["AGREEMENT_TYPE"]== "LOST"? (fg["DEPOSIT_PRICE"] ?? 0).toDouble(): (fg["FACILITY_PRICE"] ?? 0).toDouble();
-      //
-      //   if (qty > 0) {
-      //     productsList.add({
-      //       'productName': data["AGREEMENT_TYPE"]== "LOST"?"Five Gallon Bottle(Lost)":"Water",
-      //       'category':data["AGREEMENT_TYPE"]==  "LOST"?"Five Gallon Bottle(Lost)":"Water",
-      //       'price': price,
-      //       'qty': qty,
-      //       'agreementType': "",
-      //       'plan': "",
-      //       'returnProductId': "",
-      //       'imageUrl': "",
-      //     });
-      //   }
-      // }
-
       if (data.containsKey("PRODUCTS") && data["PRODUCTS"] is Map) {
         final Map<String, dynamic> productsMap =
-            Map<String, dynamic>.from(data["PRODUCTS"]);
+        Map<String, dynamic>.from(data["PRODUCTS"]);
 
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final plan = product["PLAN"] ?? "";
-            final category = (product["CATEGORY"] ?? "").toString();
+            final category = product["CATEGORY"] ?? "";
+            final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+            ///  SKIP CONDITIONS
             if ((category == "Accessories" && plan == "Facility") &&
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
+            final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+            if (productStatus == 'COUPON_PRODUCT') return;
             // 🔹 Use different parsing rules for LOST (SERVICE_AGREEMENTS)
             if (fromWhere == "LOST") {
-              productsList.add({
-                'productId': product["PRODUCT_ID"] ?? "",
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': data["AGREEMENT_TYPE"] == "LOST"
-                    ? ((product["PLAN"] == "Deposit"
-                        ? 0.0
-                        : (product["PRICE"] ?? 0).toDouble()))
-                    : (product["PLAN"] == "Facility"
-                        ? 0.0
-                        : (product["PRICE"] ?? 0).toDouble()),
-                'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': product["AGREEMENT_TYPE"] ?? "",
-                'plan': product["PLAN"] ?? "",
-                'billId': product["BILL_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
-            } else {
-              productsList.add({
-                'productName': product["NAME"] ?? "",
-                'category': product["CATEGORY"] ?? "",
-                'price': data["AGREEMENT_TYPE"] == "LOST"
-                    ? ((product["PLAN"] == "Deposit"
-                        ? 0.0
-                        : (product["PRICE"] ?? 0).toDouble()))
-                    : (product["PLAN"] == "Facility"
-                        ? 0.0
-                        : (product["PRICE"] ?? 0).toDouble()),
-                'qty': (product["QUANTITY"] ?? 0).toDouble(),
-                'agreementType': product["AGREEMENT_TYPE"] ?? "",
-                'plan': product["PLAN"] ?? "",
-                'productId': product["PRODUCT_ID"] ?? "",
-                'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
-                'imageUrl': product["IMAGE_URL"] ?? "",
-              });
+              final int focCount = (product["FOC"] ?? 0) as int;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
+              if (normalQty > 0) {
+                productsList.add({
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'productName': product["NAME"] ?? "",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': data["AGREEMENT_TYPE"] == "LOST"
+                      ? ((product["PLAN"] == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()))
+                      : (product["PLAN"] == "Facility"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
+                  'originalPrice': (product["ORIGINAL_PRICE"] ?? 0).toDouble(),
+                  'qty': normalQty,
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'billId': product["BILL_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });}
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
             }
-          }
+            else {
+              final int focCount = (product["FOC"] ?? 0) as int;
+              final double normalQty = (product["QUANTITY"] ?? 0).toDouble();
+              if (normalQty > 0) {
+                productsList.add({
+                  'productName': product["NAME"] ?? "",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': data["AGREEMENT_TYPE"] == "LOST"
+                      ? ((product["PLAN"] == "Deposit"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()))
+                      : (product["PLAN"] == "Facility"
+                      ? 0.0
+                      : (product["PRICE"] ?? 0).toDouble()),
+                  'qty': normalQty,
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });}
+
+              if (focCount > 0) {
+                productsList.add({
+                  'productName': "${product["NAME"] ?? ""}(FOC)",
+                  'category': product["CATEGORY"] ?? "",
+                  'price': 0.0,
+                  'qty': focCount.toDouble(),
+                  'agreementType': product["AGREEMENT_TYPE"] ?? "",
+                  'plan': product["PLAN"] ?? "",
+                  'productId': product["PRODUCT_ID"] ?? "",
+                  'returnProductId': product["RETURN_PRODUCT_ID"] ?? "",
+                  'imageUrl': product["IMAGE_URL"] ?? "",
+                });
+              }
+            }}
         });
       }
 
@@ -7213,10 +7252,15 @@ class HeadCashierMainProvider with ChangeNotifier {
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
-        'time': data["ADDED_BY_DATE"] != null
-            ? data["ADDED_BY_DATE"].toDate()
-            : DateTime.now(),
+        // 'time': data["ADDED_BY_DATE"] != null
+        //     ? data["ADDED_BY_DATE"].toDate()
+        //     : DateTime.now(),
         'products': productsList,
+        'time': data["ADDED_BY_DATE"] != null
+            ? (data["ADDED_BY_DATE"] is Timestamp
+            ? data["ADDED_BY_DATE"].toDate()
+            : DateTime.parse(data["ADDED_BY_DATE"]))
+            : DateTime.now(),
       });
     }
     // cancelled with lost and cancel
@@ -7255,20 +7299,25 @@ class HeadCashierMainProvider with ChangeNotifier {
         }
 
         final productsMap =
-            (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
-                ? Map<String, dynamic>.from(data["PRODUCTS"])
-                : {};
+        (data["PRODUCTS"] != null && data["PRODUCTS"] is Map)
+            ? Map<String, dynamic>.from(data["PRODUCTS"])
+            : {};
 
         productsMap.forEach((key, value) {
           if (value is Map) {
             final product = Map<String, dynamic>.from(value);
             final productName = product["NAME"] ?? "";
+            final category = product["CATEGORY"] ?? "";
             final plan = product["PLAN"] ?? "";
-            final category = (product["CATEGORY"] ?? "").toString();
+            final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+            ///  SKIP CONDITIONS
             if ((category == "Accessories" && plan == "Facility") &&
                 (agreementType == "NEW" || agreementType == "EXTRA")) {
               return;
             }
+            final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+            if (productStatus == 'COUPON_PRODUCT') return;
             productsList.add({
               'productName': "$productName(Lost)",
               'category': product["CATEGORY"] ?? "",
@@ -7291,7 +7340,9 @@ class HeadCashierMainProvider with ChangeNotifier {
           'by card': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
+              ? (data["ADDED_BY_DATE"] is Timestamp
               ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.parse(data["ADDED_BY_DATE"]))
               : DateTime.now(),
           'products': productsList,
         });
@@ -7368,6 +7419,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
         // CANCEL CASE
         if (agreementType == "CANCEL" && fromWhere != "LOST") {
+          print("wsdffffffffffffff");
           if (depositCount > 0) {
             productsList.add({
               'productName': "Five Gallon Deposit(cancel)",
@@ -7424,19 +7476,24 @@ class HeadCashierMainProvider with ChangeNotifier {
         if (value is Map) {
           final product = Map<String, dynamic>.from(value);
           final plan = product["PLAN"] ?? "";
-          final category = (product["CATEGORY"] ?? "").toString();
+          final category = product["CATEGORY"] ?? "";
+          final agreementType = product["AGREEMENT_TYPE"] ?? "";
+
+          ///  SKIP CONDITIONS
           if ((category == "Accessories" && plan == "Facility") &&
               (agreementType == "NEW" || agreementType == "EXTRA")) {
             return;
           }
+          final String productStatus = (product["PRODUCT_STATUS"] ?? '').toString();
+          if (productStatus == 'COUPON_PRODUCT') return;
           productsList.add({
             'productName': product["NAME"] ?? "",
             'category': product["CATEGORY"] ?? "",
             'price': agreementType == "LOST"
                 ? (plan == "Deposit" ? 0.0 : (product["PRICE"] ?? 0).toDouble())
                 : (plan == "Facility"
-                    ? 0.0
-                    : (product["PRICE"] ?? 0).toDouble()),
+                ? 0.0
+                : (product["PRICE"] ?? 0).toDouble()),
             'qty': (product["QUANTITY"] ?? 0).toDouble(),
             'agreementType': product["AGREEMENT_TYPE"] ?? "",
             'plan': plan,
@@ -7457,7 +7514,9 @@ class HeadCashierMainProvider with ChangeNotifier {
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
+              ? (data["ADDED_BY_DATE"] is Timestamp
               ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.parse(data["ADDED_BY_DATE"]))
               : DateTime.now(),
           'products': productsList,
         });
@@ -7472,7 +7531,9 @@ class HeadCashierMainProvider with ChangeNotifier {
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
           'time': data["ADDED_BY_DATE"] != null
+              ? (data["ADDED_BY_DATE"] is Timestamp
               ? data["ADDED_BY_DATE"].toDate()
+              : DateTime.parse(data["ADDED_BY_DATE"]))
               : DateTime.now(),
           'products': productsList,
         });

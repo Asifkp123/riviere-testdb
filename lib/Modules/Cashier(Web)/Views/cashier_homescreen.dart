@@ -4882,6 +4882,8 @@ Widget _buildItemsTable(
             }
           }
           if (qty <= 0) continue;
+          final String productStatus = (item['PRODUCT_STATUS'] ?? '').toString();
+          if (productStatus == 'COUPON_PRODUCT') continue;
           String productModeOfSale = 'UNKNOWN';
           for (var payment in paymentList) {
             String mode = payment.toString().toUpperCase();

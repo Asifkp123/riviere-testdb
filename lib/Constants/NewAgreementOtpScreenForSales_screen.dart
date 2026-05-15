@@ -432,6 +432,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   'quantity': value.quantity,
                                   'rate': rate,
                                   'amount': amount,
+                                  'productStatus': value.productStatus,
                                 };
 
                                 if (value.productCategory == "Accessories") {

@@ -84,7 +84,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
         if (!hasNonCouponAgreementItems) {
           for (var item in salesmanPro.getSelectedExtraAgreementItems(isForInvoice: false)) {
-            if (!item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
+            if (item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
               hasNonCouponAgreementItems = true;
               break;
             }
@@ -109,7 +109,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
         if (!hasNonCouponAgreementItems) {
           for (var item in salesmanPro.getSelectedReturnAgreementItems()) {
-            if (!item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
+            if (item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
               hasNonCouponAgreementItems = true;
               break;
             }
@@ -125,7 +125,7 @@ class _InvoiceScreenForSalesManState extends State<InvoiceScreenForSalesMan> {
 
         if (!hasNonCouponAgreementItems) {
           for (var item in salesmanPro.getSelectedLostAgreementItems()) {
-            if (!item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
+            if (item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser')) {
               hasNonCouponAgreementItems = true;
               break;
             }
@@ -5054,7 +5054,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                 }
 
                 for (var item in salesManPro.getSelectedExtraAgreementItems(
-                    isForInvoice: false).where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
+                    isForInvoice: false).where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
                   if (agreementPro.serviceAgreementCategory == "Extra") {
                     tableItems.add(
                       SalesTableItem(
@@ -5130,7 +5130,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                 }
 
                 for (var item
-                    in salesManPro.getSelectedReturnAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
+                    in salesManPro.getSelectedReturnAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
                   tableItems.add(
                     SalesTableItem(
                       itemName: item.productName,
@@ -5171,7 +5171,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                     ),
                   );
                 }
-                for (var item in salesManPro.getSelectedLostAgreementItems().where((item) => !item.productName.toLowerCase().contains('coupon') || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
+                for (var item in salesManPro.getSelectedLostAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
                   tableItems.add(
                     SalesTableItem(
                       itemName: item.productName,
