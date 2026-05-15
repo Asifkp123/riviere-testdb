@@ -138,38 +138,38 @@ void main() async {
   // });
   WidgetsFlutterBinding.ensureInitialized();
 
-  //   if (kIsWeb) {{
-  //       await Firebase.initializeApp(
-  //           options: const FirebaseOptions(
-  //
-  //               /// store manager
-  // //               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
-  // //               authDomain: "riviere-store-manger.firebaseapp.com",
-  // //               projectId: "riviere-store-manger",
-  // //               storageBucket: "riviere-store-manger.firebasestorage.app",
-  // //               messagingSenderId: "611686621927",
-  // //               appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
-  // //               measurementId: "G-4936NHLNK7"
-  //               //
-  //               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
-  //               authDomain: "riviere-a1ff4.firebaseapp.com",
-  //               projectId: "riviere-a1ff4",
-  //               storageBucket: "riviere-a1ff4.firebasestorage.app",
-  //               messagingSenderId: "286707382981",
-  //               appId: "1:286707382981:web:7298337c5f310494ffceac",
-  //               measurementId: "G-1QNGDN12YY",
-  //               databaseURL:
-  //                   "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
-  //
-  //
-  //
-  //     }
-  //   html.window.history.pushState(null, '', html.window.location.href);
-  //   html.window.onPopState.listen((event) {
-  //     html.window.history.pushState(null, '', html.window.location.href);
-  //   });
-  //
-  //   }
+//   if (kIsWeb) {{
+//       await Firebase.initializeApp(
+//           options: const FirebaseOptions(
+//
+//               /// store manager
+// //               apiKey: "AIzaSyCP0Ip8aeMqlVudRvwtepJJI95AUjj30tY",
+// //               authDomain: "riviere-store-manger.firebaseapp.com",
+// //               projectId: "riviere-store-manger",
+// //               storageBucket: "riviere-store-manger.firebasestorage.app",
+// //               messagingSenderId: "611686621927",
+// //               appId: "1:611686621927:web:ec3647f61dc6f0983eb842",
+// //               measurementId: "G-4936NHLNK7"
+//               //
+//               apiKey: "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0",
+//               authDomain: "riviere-a1ff4.firebaseapp.com",
+//               projectId: "riviere-a1ff4",
+//               storageBucket: "riviere-a1ff4.firebasestorage.app",
+//               messagingSenderId: "286707382981",
+//               appId: "1:286707382981:web:7298337c5f310494ffceac",
+//               measurementId: "G-1QNGDN12YY",
+//               databaseURL:
+//                   "https://riviere-a1ff4-default-rtdb.firebaseio.com"));
+//
+//
+//
+//     }
+//   html.window.history.pushState(null, '', html.window.location.href);
+//   html.window.onPopState.listen((event) {
+//     html.window.history.pushState(null, '', html.window.location.href);
+//   });
+//
+//   }
 
   if (kIsWeb) {
     await Firebase.initializeApp(
@@ -215,9 +215,8 @@ void main() async {
 
     // NotificationService notificationService = NotificationService();
     // await notificationService.initialize();
-    FirebaseFirestore.instance.settings = const Settings(
-      persistenceEnabled: true,
-    );
+    FirebaseFirestore.instance.settings =
+        const Settings(persistenceEnabled: true);
   }
 
   runApp(MultiProvider(providers: [
@@ -543,9 +542,8 @@ class _MyAppState extends State<MyApp> {
             debugShowCheckedModeBanner: false,
             builder: (context, child) {
               return MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: const TextScaler.linear(1.0)),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: const TextScaler.linear(1.0)),
                 child: child!,
               );
             },
@@ -561,6 +559,8 @@ class _MyAppState extends State<MyApp> {
             //Driver
             //Riviere
 
+
+
             // home:SplashScreenForStoreOperator(),
             // home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
@@ -570,7 +570,7 @@ class _MyAppState extends State<MyApp> {
             // home: const SplashScreenForDriver(),
             // home: SplashScreenForSalesMan(),
             // home: SplashScreenForSalesMan(),
-            // home: const SplashScreenForRiviere(),
+            home: const SplashScreenForRiviere(),
             // home: LoginScreenForStoreOperator(addedById: '', addedByName: '', addedByPhone: '',),
             // home: const SplashScreenForSE(),
             // home: const SplashScreen(),
@@ -623,10 +623,7 @@ class NoBouncingScrollBehavior extends ScrollBehavior {
 
   @override
   Widget buildViewportChrome(
-    BuildContext context,
-    Widget child,
-    AxisDirection axisDirection,
-  ) {
+      BuildContext context, Widget child, AxisDirection axisDirection) {
     return child;
   }
 }
@@ -648,10 +645,7 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   Widget buildOverscrollIndicator(
-    BuildContext context,
-    Widget child,
-    ScrollableDetails details,
-  ) {
+      BuildContext context, Widget child, ScrollableDetails details) {
     return child;
   }
 
@@ -662,9 +656,7 @@ class PreventHistoryScrollingBehavior extends MaterialScrollBehavior {
 
   @override
   bool platformNavigation(
-    PointerScrollEvent event,
-    HorizontalDragGestureRecognizer? drag,
-  ) {
+      PointerScrollEvent event, HorizontalDragGestureRecognizer? drag) {
     return false;
   }
 }

@@ -53,6 +53,17 @@ import '../widgets/completedSalesDetails.dart';
 enum AgreementType { extra, returnAgreement, lost }
 
 class SalesManProvider extends ChangeNotifier {
+
+
+   TextEditingController depositTextController = TextEditingController();
+   TextEditingController facilityTextController = TextEditingController();
+   TextEditingController lostTextController = TextEditingController();
+
+
+
+
+
+
   late SalesExecutiveProvider salesExecutiveProvider;
   SalesManProvider(this.salesExecutiveProvider);
 
@@ -6314,6 +6325,7 @@ class SalesManProvider extends ChangeNotifier {
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
+  double petBottleTotalAmount = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
     log("5.1.1: salesDetailsGrandTotalSum called");
     // RESET ALL VALUES
@@ -6332,6 +6344,7 @@ class SalesManProvider extends ChangeNotifier {
     taxableTotal = 0.0;
     log("5.1.8: taxableTotal reset to 0.0");
     positiveOnlyGrandTotal = 0.0;
+    petBottleTotalAmount = 0.0;
     log("5.1.9: positiveOnlyGrandTotal reset to 0.0");
 
     bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
@@ -6366,6 +6379,7 @@ class SalesManProvider extends ChangeNotifier {
         .where((e) => e.isSelected)
         .fold(0.0,
             (total, product) => total + (product.price * product.salesCount));
+    petBottleTotalAmount = isExcludingTax ? productTotal * 1.05 : productTotal;
     log("5.1.16: productTotal = $productTotal");
 
     double couponProductsTotal = 0.0;
@@ -7351,6 +7365,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
           "PAYMENT_TYPE": selectedPaymentTypes.isEmpty
               ? "CASH"
               : selectedPaymentTypes.join(', '),
@@ -7365,6 +7380,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
           "PAYMENT_TYPE": selectedPaymentTypes.isEmpty
               ? "CASH"
               : selectedPaymentTypes.join(', '),
@@ -7381,6 +7397,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
           "PAYMENT_TYPE": selectedPaymentTypes.isEmpty
               ? "CASH"
               : selectedPaymentTypes.join(', '),
@@ -7454,6 +7471,7 @@ class SalesManProvider extends ChangeNotifier {
           extraFiveGallonDepositQty -
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
+      salesMap["PETBOTTLE_TOTAL_AMOUNT"] = petBottleTotalAmount;
 
       int returnBottleCount = 0;
 
@@ -10174,19 +10192,7 @@ class SalesManProvider extends ChangeNotifier {
         saleCount: lostAccessoriesList[index].salesCount - 1,
       );
 
-      // if (agreementType == "Cancel") {
-      //   final List<ProductsModel> facilityAccessories = getFacilityAccessories(customerData);
-      //
-      //   for (var accessory in facilityAccessories) {
-      //     final matchingLostItems = lostAccessoriesList.where((item) => item.productId == accessory.productId);
-      //
-      //     if (matchingLostItems.isNotEmpty && accessory.productId == productId) {
-      //       accessory.quantity = (accessory.quantity + 1);
-      //     }
-      //   }
-      //
-      //   cancelledAccessoriesList = facilityAccessories.toSet().toList();
-      // }
+
     }
 
     notifyListeners();
@@ -10216,6 +10222,10 @@ class SalesManProvider extends ChangeNotifier {
     for (var element in lostAccessoriesList) {
       element.salesCount = 0;
     }
+    lostAccessoriesControllers.forEach((productId, controller) {
+      controller.text = '0';
+    });
+
     notifyListeners();
   }
 
@@ -10797,6 +10807,9 @@ class SalesManProvider extends ChangeNotifier {
     for (var element in returnAccessoriesList) {
       element.salesCount = 0;
     }
+    returnAccessoriesControllers.forEach((productId, controller) {
+      controller.text = '0';
+    });
     notifyListeners();
   }
 
@@ -10927,6 +10940,9 @@ class SalesManProvider extends ChangeNotifier {
       element.plans = 'Sale';
       element.salesCount = 0;
     }
+    extraAccessoriesControllers .forEach((productId, controller) {
+      controller.text = '0';
+    });
     paymentControllers = {};
     couponAmountTotal = 0;
     extraFiveGallonDepositQty = 0;
@@ -10934,6 +10950,9 @@ class SalesManProvider extends ChangeNotifier {
     extraFiveGallonFacilityQty = 0;
     extraFiveGallonTotalPrice = 0;
     extraAgreementGrandTotal = 0;
+    depositTextController .text = '0';
+    facilityTextController .text = '0';
+    lostTextController .text = '0';
     notifyListeners();
   }
 
@@ -20504,5 +20523,217 @@ class SalesManProvider extends ChangeNotifier {
     isViewMoreFiveSalesDetails = false;
     isViewMoreCouponSalesDetails = false;
     notifyListeners();
+  }
+
+/// manual entry typing sectoin ...............................
+  ///
+  Future<void> setDepositQtyDirectly(
+      BuildContext context, CustomerDetailsModel customerData, int typedQty) async {
+
+    if (typedQty == 0) {
+      extraFiveGallonDepositQty = 0;
+      calculateFiveGallonTotalPrice(customerData);
+      extraGrandTotal();
+      notifyListeners();
+      return;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+
+    if (staffRouteId == null || staffRouteId.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    if (fiveGallonProductId == '') {
+      showWarningSnackBar(context, '⚠️ No five gallon product found');
+      return;
+    }
+
+    final int stockCount = await getStockCount(
+      staffRouteId.first,
+      fiveGallonProductId!,
+    );
+
+    final int totalUsed = typedQty + extraFiveGallonFacilityQty;
+    if (totalUsed > stockCount) {
+      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      extraFiveGallonDepositQty = stockCount - extraFiveGallonFacilityQty;
+    } else {
+      extraFiveGallonDepositQty = typedQty;
+    }
+
+    calculateFiveGallonTotalPrice(customerData);
+    extraGrandTotal();
+    notifyListeners();
+  }
+  Future<void> setFacilityQtyDirectly(
+      BuildContext context, int typedQty) async {
+
+    if (typedQty == 0) {
+      extraFiveGallonFacilityQty = 0;
+      notifyListeners();
+      return;
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final staffRouteId = prefs.getStringList('routeId');
+
+    if (staffRouteId == null || staffRouteId.isEmpty) {
+      showWarningSnackBar(context, '⚠️ No route ID found');
+      return;
+    }
+
+    if (fiveGallonProductId == '') {
+      showWarningSnackBar(context, '⚠️ No five gallon product found');
+      return;
+    }
+
+    final int stockCount = await getStockCount(
+      staffRouteId.first,
+      fiveGallonProductId!,
+    );
+
+    final int totalUsed = extraFiveGallonDepositQty + typedQty;
+    if (totalUsed > stockCount) {
+      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      extraFiveGallonFacilityQty = stockCount - extraFiveGallonDepositQty;
+    } else {
+      extraFiveGallonFacilityQty = typedQty;
+    }
+
+    notifyListeners();
+  }
+
+  void setLostQtyDirectly(CustomerDetailsModel customerData, int typedQty) {
+    if (typedQty == 0) {
+
+      final int current = lostDepositQuantity;
+      for (int i = 0; i < current; i++) {
+        decrementLostAgreement(customerData);
+      }
+      lostGrandTotal();
+      return;
+    }
+
+    final int current = lostDepositQuantity;
+
+    if (typedQty > current) {
+      final int diff = typedQty - current;
+      for (int i = 0; i < diff; i++) {
+        incrementLostAgreement(
+          customerData.fiveGallonBottle!.deposit,
+          customerData.fiveGallonBottle!.facility,
+          customerData.approvedFocBottles,
+          customerData,
+        );
+      }
+    } else if (typedQty < current) {
+      final int diff = current - typedQty;
+      for (int i = 0; i < diff; i++) {
+        decrementLostAgreement(customerData);
+      }
+    }
+    lostGrandTotal();
+    notifyListeners();
+  }
+
+  final Map<String, TextEditingController> lostAccessoriesControllers = {};
+
+  TextEditingController getLostAccessoriesController(String productId) {
+    lostAccessoriesControllers[productId] ??= TextEditingController(text: '0');
+    return lostAccessoriesControllers[productId]!;
+  }
+
+  void setLostAccessoriesQtyDirectly(String productId, int typedQty) {
+    int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+    if (index == -1) return;
+
+    final item = lostAccessoriesList[index];
+    final int maxQty = item.quantity;
+
+    if (typedQty == 0) {
+      lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(saleCount: 0);
+      lostGrandTotal();
+      notifyListeners();
+      return;
+    }
+
+    if (typedQty > maxQty) {
+
+      lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(saleCount: maxQty);
+    } else {
+      lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(saleCount: typedQty);
+    }
+
+    lostGrandTotal();
+    notifyListeners();
+  }
+  final Map<String, TextEditingController> returnAccessoriesControllers = {};
+
+  TextEditingController getReturnAccessoriesController(String productId) {
+    returnAccessoriesControllers[productId] ??= TextEditingController(text: '0');
+    return returnAccessoriesControllers[productId]!;
+  }
+
+  void setReturnAccessoriesQtyDirectly(String productId, int typedQty) {
+    int index = returnAccessoriesList.indexWhere((item) => item.productId == productId);
+    if (index == -1) return;
+
+    final int maxQty = returnAccessoriesList[index].quantity;
+
+    if (typedQty == 0) {
+      returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(saleCount: 0);
+      notifyListeners();
+      return;
+    }
+
+    if (typedQty > maxQty) {
+      returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(saleCount: maxQty);
+    } else {
+      returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(saleCount: typedQty);
+    }
+
+    notifyListeners();
+  }
+  final Map<String, TextEditingController> extraAccessoriesControllers = {};
+
+  TextEditingController getExtraAccessoriesController(String productId) {
+    extraAccessoriesControllers[productId] ??= TextEditingController(text: '0');
+    return extraAccessoriesControllers[productId]!;
+  }
+  Future<void> setExtraAccessoriesQtyDirectly(
+      BuildContext context, ProductModel item, int typedQty, SalesExecutiveProvider salesExPro) async {
+
+    final stockId = await getUnifiedRouteId(context);
+    if (stockId == null) return;
+
+    final int stockCount = await getStockCount(stockId, item.productId);
+
+    if (typedQty == 0) {
+      item.salesCount = 0;
+      extraGrandTotal();
+      notifyListeners();
+      return;
+    }
+
+    if (typedQty > stockCount) {
+      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      item.salesCount = stockCount;
+    } else {
+      item.salesCount = typedQty;
+    }
+
+    item.isSelected = item.salesCount > 0;
+    extraGrandTotal();
+    notifyListeners();
+
+
+    final selectedProducts = getSelectedExtraAgreementItems();
+    salesExPro.startQRScanningProcess(selectedProducts);
+    if (salesExPro.isShowingQRDialog) {
+      await salesExPro.showQRDialog(context, selectedProducts);
+    }
   }
 }
