@@ -437,12 +437,14 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                 selectedValue:
                                 value.selectedRegionNameForDSR,
                                 onChanged: (val) async {
+                                  if (val == null) return;
+
                                   final selectedRegion = value.allRegionsList.firstWhere(
                                         (e) => e.regionName == val,
                                   );
 
                                   value.setSelectedRegionForDSR(selectedRegion.regionID);
-                                  value.setSelectedRegionNameForDSR(val!);
+                                  value.setSelectedRegionNameForDSR(val);
                                 },
                                 items:value.allRegionsList
                                     .map((e) => e.regionName ?? '')
