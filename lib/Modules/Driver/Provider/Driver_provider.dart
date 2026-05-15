@@ -4557,6 +4557,13 @@ class DriverProvider with ChangeNotifier {
       String? jobRole = prefs.getString('job_role');
       String? userId = prefs.getString('userId');
       String routeString = '';
+      print("--- PREFS DATA CHECK ---");
+      print("Staff Name: '$staffName'");
+      print("User ID: '$userId'");
+      print("Job Role: '$jobRole'");
+      print("Region ID: '$staffRegionId'");
+      print("Staff Route: '$staffRoute'");
+      print("------------------------");
 
       if (staffName == null || staffName.isEmpty) {
         isProcessing = false;
@@ -4608,7 +4615,7 @@ class DriverProvider with ChangeNotifier {
             List<QueryDocumentSnapshot> filteredDocs = [];
 
             for (var doc in allPendingSnapshot.docs) {
-              // print("doc............... $doc");
+              print("doc............... $doc");
               Map<String, dynamic>? data = doc.data() as Map<String, dynamic>?;
 
               if (data == null) continue;

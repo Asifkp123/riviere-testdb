@@ -140,16 +140,18 @@ class SubserviceAgreementExtra extends StatelessWidget {
                             ),
                           ),
                           SizedBox(
-                            width: width / 3.4,
+                            width: width / 2.4,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Consumer<SalesManProvider>(
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
-                                        onTap: (){
-                                          salesmanPro.decrementFiveGallonDeposit(context,customerData);
+                                        onTap: () async {
+                                          await salesmanPro.decrementFiveGallonDeposit(context, customerData);
                                           salesmanPro.extraGrandTotal();
+                                          salesmanPro.depositTextController.text =
+                                              salesmanPro.extraFiveGallonDepositQty.toString();
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -162,20 +164,63 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                         ),
                                       );
                                     }),
+                                // Consumer<SalesManProvider>(
+                                //     builder: (context16, salesmanPro, child) {
+                                //       return Text_Widget(
+                                //         text: salesmanPro.extraFiveGallonDepositQty.toString(),
+                                //         fontSize: font22,
+                                //         fontweight: wt500,
+                                //       );
+                                //     }),
+                                sizedBoxWT10,
                                 Consumer<SalesManProvider>(
                                     builder: (context16, salesmanPro, child) {
-                                      return Text_Widget(
-                                        text: salesmanPro.extraFiveGallonDepositQty.toString(),
-                                        fontSize: font22,
-                                        fontweight: wt500,
+                                      return Container(
+                                        width: 80,
+                                        height: 30,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: Colors.grey.shade300),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: TextFormField(
+                                          controller: salesmanPro.depositTextController,
+                                          textAlign: TextAlign.center,
+                                          keyboardType: TextInputType.number,
+                                          textInputAction: TextInputAction.done,
+                                          decoration: const InputDecoration(
+                                            border: InputBorder.none,
+                                            contentPadding: EdgeInsets.zero,
+                                            isDense: true,
+                                          ),
+                                          style: TextStyle(fontSize: font16, fontWeight: wt500),
+                                          onChanged: (value) async {
+
+                                              if (value.isEmpty) {
+                                                await salesmanPro.setDepositQtyDirectly(context, customerData, 0);
+                                                return;
+                                              }
+
+                                              final int? typed = int.tryParse(value);
+                                              if (typed == null || typed < 0) return;
+
+                                              await salesmanPro.setDepositQtyDirectly(context, customerData, typed);
+                                              salesmanPro.depositTextController.text =
+                                                  salesmanPro.extraFiveGallonDepositQty.toString();
+                                          },
+                                        ),
                                       );
                                     }),
+
+                                sizedBoxWT10,
                                 Consumer<SalesManProvider>(
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
-                                        onTap: () {
-                                          salesmanPro.incrementFiveGallonDeposit(context,customerData);
+                                        onTap: () async {
+                                          await salesmanPro.incrementFiveGallonDeposit(context, customerData);
                                           salesmanPro.extraGrandTotal();
+                                          salesmanPro.depositTextController.text =
+                                              salesmanPro.extraFiveGallonDepositQty.toString();
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
@@ -216,49 +261,80 @@ class SubserviceAgreementExtra extends StatelessWidget {
                             ),
                           ),
                           SizedBox(
-                            width: width / 3.4,
+                            width: width / 2.4,
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
+
                                 Consumer<SalesManProvider>(
                                     builder: (context76, salesmanPro, child) {
                                       return InkWell(
-                                        onTap: (){
-                                          salesmanPro.decrementFiveGallonFacility(context);
+                                        onTap: () async {
+                                          await salesmanPro.decrementFiveGallonFacility(context);
+                                          salesmanPro.facilityTextController.text =
+                                              salesmanPro.extraFiveGallonFacilityQty.toString();
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
                                           backgroundColor: blueF3FF,
-                                          child: Icon(
-                                            CupertinoIcons.minus,
-                                            color: blue3F9D,
-                                            size: 18,
-                                          ),
+                                          child: Icon(CupertinoIcons.minus, color: blue3F9D, size: 18),
                                         ),
                                       );
                                     }),
+
+
+                                sizedBoxWT10,
                                 Consumer<SalesManProvider>(
                                     builder: (context52, salesmanPro, child) {
-                                      return Text_Widget(
-                                        text: salesmanPro.extraFiveGallonFacilityQty.toString(),
-                                        fontSize: font22,
-                                        fontweight: wt500,
+                                      return Container(
+                                        width: 80,
+                                        height: 30,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          border: Border.all(color: Colors.grey.shade300),
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: TextFormField(
+                                          controller: salesmanPro.facilityTextController,
+                                          textAlign: TextAlign.center,
+                                          keyboardType: TextInputType.number,
+                                          textInputAction: TextInputAction.done,
+                                          decoration: const InputDecoration(
+                                            border: InputBorder.none,
+                                            contentPadding: EdgeInsets.zero,
+                                            isDense: true,
+                                          ),
+                                          style: TextStyle(fontSize: font16, fontWeight: wt500),
+                                          onChanged: (value) async {
+                                            if (value.isEmpty) {
+                                              await salesmanPro.setFacilityQtyDirectly(context, 0);
+                                              return;
+                                            }
+
+                                            final int? typed = int.tryParse(value);
+                                            if (typed == null || typed < 0) return;
+
+                                            await salesmanPro.setFacilityQtyDirectly(context, typed);
+                                            salesmanPro.facilityTextController.text =
+                                                salesmanPro.extraFiveGallonFacilityQty.toString();
+                                          },
+                                        ),
                                       );
                                     }),
+                                sizedBoxWT10,
+
                                 Consumer<SalesManProvider>(
                                     builder: (context56, salesmanPro, child) {
                                       return InkWell(
-                                        onTap: () {
-                                          salesmanPro.incrementFiveGallonFacility(context56);
+                                        onTap: () async {
+                                          await salesmanPro.incrementFiveGallonFacility(context56);
+                                          salesmanPro.facilityTextController.text =
+                                              salesmanPro.extraFiveGallonFacilityQty.toString();
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,
                                           backgroundColor: blueF3FF,
-                                          child: Icon(
-                                            CupertinoIcons.plus,
-                                            color: blue3F9D,
-                                            size: 18,
-                                          ),
+                                          child: Icon(CupertinoIcons.plus, color: blue3F9D, size: 18),
                                         ),
                                       );
                                     }),
@@ -403,10 +479,9 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                               }),
                                         ),
                                         SizedBox(
-                                          width: width / 3.4,
+                                          width: width / 2.4,
                                           child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+
                                             children: [
                                               Consumer2<SalesExecutiveProvider,SalesManProvider>(
                                                   builder: (context56, value,salesManPro, child) {
@@ -414,6 +489,8 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                       onTap: (){
                                                         // SalesExecutiveProvider salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
                                                         salesManPro.decrementExtraAccessoriesSale(context,item);
+                                                        salesManPro.getExtraAccessoriesController(item.productId).text =
+                                                            item.salesCount.toString();
                                                         // salesExPro.decrementProductQuantity(item);
                                                       },
                                                       child: const CircleAvatar(
@@ -427,11 +504,52 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                       ),
                                                     );
                                                   }),
-                                              Text_Widget(
-                                                text: item.salesCount.toString(),
-                                                fontSize: font22,
-                                                fontweight: wt500,
+                                              // Text_Widget(
+                                              //   text: item.salesCount.toString(),
+                                              //   fontSize: font22,
+                                              //   fontweight: wt500,
+                                              // ),
+                                              sizedBoxWT10,
+                                              Container(
+                                                width: 78,
+                                                height: 30,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  border: Border.all(color: Colors.grey.shade300),
+                                                  borderRadius: BorderRadius.circular(4),
+                                                ),
+                                                child: Consumer<SalesManProvider>(
+                                                    builder: (context, salesManPro, child) {
+                                                      return TextFormField(
+                                                        controller: salesManPro.getExtraAccessoriesController(item.productId),
+                                                        textAlign: TextAlign.center,
+                                                        keyboardType: TextInputType.number,
+                                                        textInputAction: TextInputAction.done,
+                                                        decoration: const InputDecoration(
+                                                          border: InputBorder.none,
+                                                          contentPadding: EdgeInsets.zero,
+                                                          isDense: true,
+                                                        ),
+                                                        style: TextStyle(fontSize: font16, fontWeight: wt500),
+                                                        onChanged: (value) async {
+                                                          if (value.isEmpty) {
+                                                            final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                            salesExPro.clearLocalSerialNumbersForProduct(item.productId);
+                                                            item.salesCount = 0;
+                                                            salesManPro.extraGrandTotal();
+                                                            salesManPro.notifyListeners();
+                                                          }
+
+                                                          final int? typed = int.tryParse(value);
+                                                          if (typed == null || typed < 0) return;
+                                                          if (typed == item.salesCount) return;
+                                                          final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+                                                          await salesManPro.setExtraAccessoriesQtyDirectly(context, item, typed, salesExPro);
+                                                        },
+                                                      );
+                                                    }),
                                               ),
+                                              sizedBoxWT10,
                                               Consumer2<SalesExecutiveProvider,SalesManProvider>(
                                                   builder: (context56, value,salesManPro, child) {
                                                     return InkWell(
@@ -451,7 +569,8 @@ class SubserviceAgreementExtra extends StatelessWidget {
                                                           item,
                                                           value,
                                                         );
-
+                                                        salesManPro.getExtraAccessoriesController(item.productId).text =
+                                                            item.salesCount.toString();
                                                       },
                                                       child: const CircleAvatar(
                                                         radius: 15,

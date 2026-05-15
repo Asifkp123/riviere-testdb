@@ -45,7 +45,7 @@ callNextReplace(var className, var context) {
   Navigator.pushAndRemoveUntil(
     context,
     MaterialPageRoute(builder: (context) => className),
-        (route) => route.isFirst,
+    (route) => route.isFirst,
   );
 }
 
@@ -898,7 +898,7 @@ void showRoomAlreadyEnquiredAlert(
               fontWeight: FontWeight.w500,
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
         ],
       ),
       actions: [
@@ -931,7 +931,7 @@ void showRoomAlreadyEnquiredAlert(
       ],
       backgroundColor: Colors.white,
       elevation: 8,
-      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     ),
   );
 }

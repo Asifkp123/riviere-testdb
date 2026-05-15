@@ -93,7 +93,6 @@ import 'Modules/Customer Care (Web)/Controllers/pendingTaskProviderNew.dart';
 import 'Modules/Customer Care (Web)/Controllers/pendingTasksProvider.dart';
 import 'Modules/Customer Care (Web)/Controllers/testPaginationProvider.dart';
 
-
 import 'Modules/DataCheking/dataCheking.dart';
 import 'Modules/Driver/views/splashScreen/splashScreenForDriver.dart';
 import 'Modules/Finance Manager(Web)/Controllers/financeManagerMainProvider.dart';
@@ -515,7 +514,6 @@ void main() async {
     ChangeNotifierProvider(create: (context) => BranchManagerSalesProvider()),
     ChangeNotifierProvider(create: (context) => StockClearProvider()),
     ChangeNotifierProvider(create: (context) => DatabaseFunctionProviders()),
-
   ], child: const MyApp()));
 }
 

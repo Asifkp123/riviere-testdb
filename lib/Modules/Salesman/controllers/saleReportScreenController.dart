@@ -84,9 +84,17 @@ for(var element in filterSalesByCardList){
   int totalSalesCouponCount=0;
   double totalReturnSalesAmount=0;
   double totalCancelledSalesAmount=0;
+  double totalPetBottleAmount = 0;
+  int totalPetBottleCount = 0;
   bool isFetchingSalesReport = false;
   int creditCustomerCountNew = 0;
   double creditAmount = 0;
+
+  List<SalesReportModelForSe> petBottleSalesList = [];
+  List<SalesReportModelForSe> filterPetBottleSalesList = [];
+  List<Map<String, dynamic>> aggregatedPetBottleProductsList = [];
+  bool isLoadingPetBottleSales = false;
+  bool showPetBottleProductsList = false;
 
   TextEditingController dashboardDateCt = TextEditingController(
     text: DateFormat('dd-MM-yyyy').format(DateTime.now()),);
@@ -129,6 +137,8 @@ for(var element in filterSalesByCardList){
       creditAmount = 0;
       totalCouponBookSaleAmount = 0;
       totalCouponBookSaleCount = 0;
+      totalPetBottleAmount = 0;
+      totalPetBottleCount = 0;
       String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
       String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
       /// 🔎 BASE QUERY
@@ -201,6 +211,8 @@ for(var element in filterSalesByCardList){
 
         billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
         billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+        billsBaseQuery.aggregate(sum('PETBOTTLE_TOTAL_AMOUNT')).get(),
+        billsBaseQuery.where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0).count().get(),
       ]);
 
       /// 🎟 COUPON REDEEM CALCULATION
@@ -275,6 +287,10 @@ for(var element in filterSalesByCardList){
           (results[18].getSum('COUPON_AMOUNT') ?? 0).toDouble();
 
       totalCouponBookSaleCount = results[19].count ?? 0;
+
+      totalPetBottleAmount =
+          (results[20].getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
+      totalPetBottleCount = results[21].count ?? 0;
 
       await getShortageExcessAmountsForCashPayable();
 
@@ -1139,12 +1155,223 @@ print(1111111111111);
         aggregateProductsFromSalesByCash();
       }
     } catch (e) {
-      print("Error fetching card sales: $e");
+      print("Error fetching cash sales: $e");
     } finally {
       notifyCashPaymentsLoader(false);
       notifyListeners();
     }
   }
+
+  Future<void> fetchPetBottleSalesForSalesman(
+      String userId, DateTime startDate, DateTime endDate) async {
+    try {
+      print(userId);
+      print("userIduserId");
+      isLoadingPetBottleSales = true;
+      notifyListeners();
+
+      filterPetBottleSalesList.clear();
+      petBottleSalesList.clear();
+      aggregatedPetBottleProductsList.clear();
+      totalPetBottleAmount = 0;
+      totalPetBottleCount = 0;
+
+      String startDateStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDateStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
+      final salesAmount = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .aggregate(sum('PETBOTTLE_TOTAL_AMOUNT'))
+          .get();
+
+      totalPetBottleAmount =
+          (salesAmount.getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
+
+      final salesCount = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0)
+          .count()
+          .get();
+
+      totalPetBottleCount = salesCount.count ?? 0;
+
+      final snapshot = await db
+          .collection("BILLS")
+          .where("ADDED_BY_ID", isEqualTo: userId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDateStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0)
+          .orderBy('ADDED_BY_DATE', descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var element in snapshot.docs) {
+          Map<String, dynamic> map = element.data();
+          petBottleSalesList.add(SalesReportModelForSe.fromMap(map));
+        }
+        filterPetBottleSalesList = List.from(petBottleSalesList);
+        aggregateProductsFromPetBottleSales();
+      }
+    } catch (e) {
+      print("Error fetching pet bottle sales report: $e");
+    } finally {
+      isLoadingPetBottleSales = false;
+      notifyListeners();
+    }
+  }
+
+  void searchPetBottleReport(String query) {
+    filterPetBottleSalesList = petBottleSalesList
+        .where((element) =>
+            element.buildingName.toLowerCase().contains(query.toLowerCase()) ||
+            element.customerType.toLowerCase().contains(query.toLowerCase()) ||
+            element.customerName.toLowerCase().contains(query.toLowerCase()) ||
+            element.phone.toString().contains(query.toString()) ||
+            element.roomNumber.toString().contains(query) ||
+            element.floorNumber.toString().contains(query))
+        .toList();
+    notifyListeners();
+  }
+
+  paymentByPetBottleListExpand(int index) {
+    filterPetBottleSalesList[index].isExpandedList =
+        !filterPetBottleSalesList[index].isExpandedList;
+    notifyListeners();
+  }
+
+  paymentByPetBottleListCollapse() {
+    for (var element in filterPetBottleSalesList) {
+      element.isExpandedList = false;
+    }
+    notifyListeners();
+  }
+
+  void aggregateProductsFromPetBottleSales() {
+    aggregatedPetBottleProductsList.clear();
+    Map<String, Map<String, dynamic>> productMap = {};
+
+    for (var sale in petBottleSalesList) {
+      // ---- REGULAR PRODUCTS ----
+      for (var product in sale.productsList) {
+        final name = product['productName'] ?? '';
+        final category = product['category'] ?? '';
+
+        // Only include Pet Bottles or Accessories that are part of the pet bottle total
+        if (category == 'Pet Bottles' || category == 'Accessories') {
+          if (!productMap.containsKey(name)) {
+            productMap[name] = {
+              'name': name,
+              'count': 0.0,
+              'totalAmount': 0.0,
+              'category': category,
+              'details': [],
+            };
+          }
+
+          final double qty = (product['qty'] ?? 0).toDouble();
+          final double unitPrice = (product['price'] ?? 0).toDouble();
+          var vatTotal = product['productVatTotal'];
+          double amount = 0;
+          if (vatTotal != null && vatTotal != "" && vatTotal != 0) {
+            amount = (vatTotal is String)
+                ? (double.tryParse(vatTotal) ?? 0)
+                : (vatTotal is num ? vatTotal.toDouble() : 0);
+          } else {
+            amount = qty * unitPrice;
+          }
+
+          productMap[name]!['count'] += qty;
+          productMap[name]!['totalAmount'] += amount;
+          productMap[name]!['details'].add({
+            'quantity': qty,
+            'unitPrice': unitPrice,
+            'amount': amount,
+          });
+        }
+      }
+
+      // ---- COUPON DATA ----
+      if (sale.couponData.isNotEmpty) {
+        sale.couponData.forEach((key, value) {
+          if (value is Map<String, dynamic>) {
+            final name = value['NAME'] ?? '';
+            final category = value['CATEGORY'] ?? '';
+
+            if (category == 'Pet Bottles' || category == 'Accessories') {
+              if (!productMap.containsKey(name)) {
+                productMap[name] = {
+                  'name': name,
+                  'count': 0.0,
+                  'totalAmount': 0.0,
+                  'category': category,
+                  'details': [],
+                };
+              }
+
+              final double qty = (value['QUANTITY'] ?? 0).toDouble();
+              final double unitPrice = (value['PRICE'] ?? 0).toDouble();
+              final double couponVat = (value['COUPON_VAT_AMOUNT_TOTAL'] ?? 0).toDouble();
+              final double amount = couponVat > 0 ? couponVat : qty * unitPrice;
+
+              productMap[name]!['count'] += qty;
+              productMap[name]!['totalAmount'] += amount;
+              productMap[name]!['details'].add({
+                'quantity': qty,
+                'unitPrice': unitPrice,
+                'amount': amount,
+              });
+            }
+          }
+        });
+      }
+    }
+
+    // Aggregate details by unit price
+    productMap.forEach((key, item) {
+      List details = item['details'] ?? [];
+      item['details'] = aggregateDetailsByUnitPrice(details);
+    });
+
+    aggregatedPetBottleProductsList = productMap.values.toList();
+
+    // Sort: Pet Bottles first, then Accessories
+    aggregatedPetBottleProductsList.sort((a, b) {
+      if (a['category'] == 'Pet Bottles' && b['category'] != 'Pet Bottles') {
+        return -1;
+      }
+      if (a['category'] != 'Pet Bottles' && b['category'] == 'Pet Bottles') {
+        return 1;
+      }
+      return (a['name'] ?? '').compareTo(b['name'] ?? '');
+    });
+
+    // Add Total row
+    if (aggregatedPetBottleProductsList.isNotEmpty) {
+      double grandTotalAmount = aggregatedPetBottleProductsList.fold(
+          0.0, (sum, item) => sum + (item['totalAmount'] ?? 0.0));
+      double grandTotalCount = aggregatedPetBottleProductsList.fold(
+          0.0, (sum, item) => sum + (item['count'] ?? 0.0));
+
+      aggregatedPetBottleProductsList.add({
+        'name': 'Total',
+        'count': grandTotalCount,
+        'totalAmount': grandTotalAmount,
+        'category': 'Total',
+        'details': [],
+      });
+    }
+
+    notifyListeners();
+  }
+
   final Set<int> expandedReportsItems = {};
 
   void toggleExpandedReports(int index) {

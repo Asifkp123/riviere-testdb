@@ -7125,6 +7125,7 @@ class AdminProvider with ChangeNotifier {
   String selectedDsrStatus = "REQUESTED";
 
   void setSelectedStatus(String status) {
+    dsrClearanceDocCount=0;
     selectedDsrStatus = status;
     notifyListeners();
   }
@@ -7322,9 +7323,13 @@ class AdminProvider with ChangeNotifier {
       }
 
       /// Date Filter
-      if (fromDate != null && toDate != null) {
+      if (fromDate != null && toDate != null&&selectedDsrStatus=="REQUESTED") {
         filtersList.add(
-            'ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+            'REQUEST_ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND REQUEST_ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
+      }
+      if (fromDate != null && toDate != null&&selectedDsrStatus=="DSR_CLEARED") {
+        filtersList.add(
+            'DSR_CLEAREDDATE >= ${fromDate.millisecondsSinceEpoch} AND DSR_CLEAREDDATE <= ${toDate.millisecondsSinceEpoch}');
       }
 
       final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
@@ -7369,8 +7374,6 @@ class AdminProvider with ChangeNotifier {
     selectedRegionNameForDSR = "All";
     _toDate = null;
     _fromDate = null;
-    selectedDsrStatus = "REQUESTED";
-
     notifyListeners();
   }
 
@@ -29391,9 +29394,15 @@ class AdminProvider with ChangeNotifier {
     selectedDsrListIndex.clear();
     _uniqueKeys.clear();
 
-    final int totalPages = (dsrClearanceDocCount / dsrClearancePageSize).ceil();
+    final int totalPages =
+    (dsrClearanceDocCount / dsrClearancePageSize).ceil();
 
     isLoadingDsrClearance = true;
+    notifyListeners();
+
+    await _fetchAllPages(totalPages: totalPages);
+
+    isLoadingDsrClearance = false;
     notifyListeners();
   }
 

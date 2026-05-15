@@ -115,7 +115,7 @@ class MobileNumberProvider extends ChangeNotifier {
       }
 
       // Recalculate bools
-      mobilenumer1 = _mobileNumbers.length >= 1;
+      mobilenumer1 = _mobileNumbers.isNotEmpty;
       mobilenumer2 = _mobileNumbers.length >= 2;
       mobilenumer3 = _mobileNumbers.length >= 3;
       mobilenumer4 = _mobileNumbers.length >= 4;

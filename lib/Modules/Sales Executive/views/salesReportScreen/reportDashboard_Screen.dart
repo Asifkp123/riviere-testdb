@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/saleBy
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/saleByOnlineCouponScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/salesByCardScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/salesByCashScreen%20copy.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/petBottleSalesScreen_ForSe.dart';
 
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -169,6 +170,8 @@ class ReportDashboard_Screen extends StatelessWidget {
                             startOfDay: firstDate,
                             endOfDay: endDate,
                           );
+                          Provider.of<SaleReportScreenProvider>(context, listen: false)
+                              .fetchPetBottleSalesForSalesman(userId, firstDate, endDate);
                         }
                       },
                     ),
@@ -546,6 +549,50 @@ class ReportDashboard_Screen extends StatelessWidget {
             }),
           );
         }),
+        Consumer<SalesExecutiveProvider>(
+            builder: (context22, saleExPro, child) {
+          return InkWell(
+            onTap: () {
+              DateTime day;
+              final homePro = Provider.of<SalesExecutiveHomeScreenProvider>(
+                  context,
+                  listen: false);
+              if (homePro.datePickerDashBoardController.text.isNotEmpty) {
+                try {
+                  day = DateFormat('dd-MM-yyyy')
+                      .parse(homePro.datePickerDashBoardController.text);
+                } catch (e) {
+                  day = DateTime.now();
+                }
+              } else {
+                day = DateTime.now();
+              }
+              DateTime firstDate = DateTime(day.year, day.month, day.day);
+              DateTime endDate = firstDate
+                  .add(const Duration(hours: 23, seconds: 59, minutes: 59));
+              
+              // Still trigger the detail fetch for the next screen
+              final reportPro = Provider.of<SaleReportScreenProvider>(context, listen: false);
+              reportPro.paymentByPetBottleListCollapse();
+              reportPro.fetchPetBottleSalesForSalesman(
+                  userId, firstDate, endDate);
+              
+              callNext(
+                  PetBottleSalesScreen_ForSe(
+                    userId: userId,
+                  ),
+                  context);
+            },
+            child: Container_Widget(
+                backgroundColor: const Color(0xffE0F2F1), // Light teal
+                title: 'Pet Bottle Sale',
+                paymentData:
+                    "${saleExPro.amountFormat(saleExPro.totalPetBottleAmount)}AED",
+                countData: saleExPro.totalPetBottleCount.toString(),
+                textColor: const Color(0xff004D40)), // Dark teal
+          );
+        }),
+
 
         Consumer<SaleReportScreenProvider>(
             builder: (context22, reportPro, child) {
