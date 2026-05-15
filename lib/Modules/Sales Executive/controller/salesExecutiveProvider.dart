@@ -5142,6 +5142,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["COUPON_COUNT"] = salesmanPro.getSelectedCouponItems().length;
     // enquiryMap["COUPONS"] = couponMap;
     enquiryMap["PRODUCTS"] = productsMap;
+    enquiryMap["PETBOTTLE_TOTAL_AMOUNT"] = petBottleTotalAmount;
     enquiryMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
@@ -5777,6 +5778,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "COUPON_TOTAL_UNITS": totalCouponUnitsNew, // NEW
       "COUPON_COUNT": totalCouponUnitsNew, // NEW
       "COUPON_TOTAL_AMOUNT": couponDiscount,
+      "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
     });
     Map<String, dynamic> serviceAgreementMap =
         Map<String, dynamic>.from(salesMap);
@@ -7657,6 +7659,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
+  double petBottleTotalAmount = 0.0;
   Timer? _calculationDebounce;
   void calculateOrderTotalDebounced(BuildContext context) {
     _calculationDebounce?.cancel();
@@ -7672,6 +7675,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositTotal = 0.0;
     taxableTotal = 0.0;
     positiveOnlyGrandTotal = 0.0;
+    petBottleTotalAmount = 0.0;
 
     // int totalCouponUnits =
     selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
@@ -7699,6 +7703,25 @@ class SalesExecutiveProvider with ChangeNotifier {
     double accessoriesTotal = accessoriesList
         .where((product) => product.isSelected && product.plans != 'Facility')
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    double petBottleTaxable = petBottleTotal +
+        accessoriesList
+            .where((product) =>
+                product.isSelected &&
+                product.plans != 'Facility' &&
+                product.plans != 'Deposit')
+            .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    double petBottleDeposit = accessoriesList
+        .where((item) => item.isSelected && item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    bool isExcluding =
+        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
+
+    petBottleTotalAmount = isExcluding
+        ? (petBottleTaxable * 1.05) + petBottleDeposit
+        : petBottleTaxable + petBottleDeposit;
 
     double couponsTotal = manualCouponList
         .where((c) => c.isSelected!)
@@ -7733,8 +7756,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     taxableTotal = saleGrandTotalAmount - depositTotal;
     if (taxableTotal < 0) taxableTotal = 0;
 
-    bool isExcluding =
-        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
+    // bool isExcluding =
+    //     _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
     if (isExcluding && taxableTotal > 0) {
       vatValue = taxableTotal * 0.05;
     } else {

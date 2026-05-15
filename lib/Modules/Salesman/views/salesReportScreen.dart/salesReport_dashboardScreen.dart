@@ -28,6 +28,7 @@ import 'corporateCustomersScreen.dart';
 import 'coupon_book_sale_screen.dart';
 import 'depositReturned_screen.dart';
 import 'maintenance_charge_screen.dart';
+import 'petBottleSalesScreen.dart';
 
 class salesReport_dashboardScreen extends StatelessWidget {
   String route,userId,fromWhere;
@@ -487,6 +488,25 @@ class salesReport_dashboardScreen extends StatelessWidget {
                 }
               ),
             );
+          }
+        ),
+        Consumer<SaleReportScreenProvider>(
+            builder: (context22,reportPro,child) {
+              return InkWell(
+                onTap:(){
+                  DateTime day = reportPro.selectedDashboardDate ?? DateTime.now();
+                  DateTime firstDate = DateTime(day.year, day.month, day.day);
+                  DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+                  reportPro.paymentByPetBottleListCollapse();
+                  reportPro.fetchPetBottleSalesForSalesman(userId,firstDate,endDate);
+                  callNext(PetBottleSalesScreen(userId: userId,), context);
+                },
+              child: Container_Widget(
+                  backgroundColor: const Color(0xffE0F2F1), // Light teal
+                  title: 'Pet Bottle Sale',
+                  paymentData:"${reportPro.amountFormat(reportPro.totalPetBottleAmount)}AED",
+                  countData: reportPro.totalPetBottleCount.toString(),
+                  textColor: const Color(0xff004D40))); // Dark teal
           }
         ),
         // InkWell(
