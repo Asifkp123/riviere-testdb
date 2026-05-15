@@ -29380,4 +29380,26 @@ Future<void> updateServiceAmount({
     notifyListeners();
   }
 }
+
+
+
+bool isFocFilterClicked = false;
+bool isMFocFilterClicked = false;
+
+
+void toggleFocFilter() {
+  isFocFilterClicked = !isFocFilterClicked;
+  
+  selectedFocForReport = isFocFilterClicked ? 'All' : 'FOC';
+  notifyListeners();
+}
+
+
+void toggleMFocFilter() {
+  isMFocFilterClicked = !isMFocFilterClicked;
+  
+  selectedMFocForReport = isMFocFilterClicked ? 'All' : 'MFOC';
+  notifyListeners();
+}
+
 }
