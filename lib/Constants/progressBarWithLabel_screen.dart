@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class MultiSegmentLinearIndicatorCustom extends StatefulWidget {
@@ -51,13 +50,11 @@ class _MultiSegmentLinearIndicatorCustomState
   List<SegmentLinearIndicatorCustom> get _normSegments {
     final total = widget.segments.fold<double>(
       0.0,
-          (sum, s) => sum + s.percent,
+      (sum, s) => sum + s.percent,
     );
 
     if (total == 0) {
-      return widget.segments
-          .map((s) => s.copyWith(percent: 0))
-          .toList();
+      return widget.segments.map((s) => s.copyWith(percent: 0)).toList();
     }
 
     return widget.segments
@@ -95,8 +92,13 @@ class _MultiSegmentLinearIndicatorCustomState
   List<Widget> _buildSegments(List<SegmentLinearIndicatorCustom> segs) {
     return List.generate(segs.length, (i) {
       final segment = segs[i];
-      double safeTarget = segment.percent.isNaN || segment.percent.isNegative ? 0.0 : segment.percent;
-      double safeAnimated = animatedPercents[i].isNaN || animatedPercents[i].isNegative ? 0.0 : animatedPercents[i];
+      double safeTarget = segment.percent.isNaN || segment.percent.isNegative
+          ? 0.0
+          : segment.percent;
+      double safeAnimated =
+          animatedPercents[i].isNaN || animatedPercents[i].isNegative
+              ? 0.0
+              : animatedPercents[i];
       final pct = safeAnimated.clamp(0.0, safeTarget);
 
       int flex = (pct * 1000).round();
@@ -112,7 +114,6 @@ class _MultiSegmentLinearIndicatorCustomState
     });
   }
 
-
   Widget _buildPercentageLabels(List<SegmentLinearIndicatorCustom> segs) {
     return Stack(
       alignment: Alignment.center,
@@ -120,7 +121,8 @@ class _MultiSegmentLinearIndicatorCustomState
     );
   }
 
-  List<Widget> _buildPercentagePositions(List<SegmentLinearIndicatorCustom> segs) {
+  List<Widget> _buildPercentagePositions(
+      List<SegmentLinearIndicatorCustom> segs) {
     List<Widget> labels = [];
     double left = 0;
 

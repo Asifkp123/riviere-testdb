@@ -13,495 +13,554 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../SalesManager/modalClass/deliveryOrdelModel.dart';
 
-  class DeliveryOrderReportScreen extends StatelessWidget {
-    DeliveryOrderReportScreen({super.key});
+class DeliveryOrderReportScreen extends StatefulWidget {
+  DeliveryOrderReportScreen({super.key});
 
-    List<String> allColumns = [
-      'Route',
-      'Total Load',
-      'Balance',
-      'Damage',
-      'Total Sales',
-      // 'Total Sales Amount',
-      // 'Empty',
-      'Empty Return',
-      'New Agreements',
-      'Extra Agreements',
-      'Deposit',
-      'Deposit Amount',
-      'Return Agreements',
-      'Deposit Return',
-      'Deposit Return Amount',
-      'Cancel Agreements',
-      'Lost Agreements',
-      'Missing',
-      'Excess',
-    ];
+  @override
+  State<DeliveryOrderReportScreen> createState() =>
+      _DeliveryOrderReportScreenState();
+}
 
-    Widget _buildDataTable(List<Map<String, dynamic>> routeData, Map<String, dynamic>? totalRow, BuildContext context) {
-      final double tableWidth = MediaQuery.of(context).size.width - 32;
+class _DeliveryOrderReportScreenState extends State<DeliveryOrderReportScreen> {
+  List<String> allColumns = [
+    'Route',
+    'Total Load',
+    'Balance',
+    'Damage',
+    'Total Sales',
+    // 'Total Sales Amount',
+    // 'Empty',
+    'Empty Return',
+    'New Agreements',
+    'Extra Agreements',
+    'Deposit',
+    'Deposit Amount',
+    'Return Agreements',
+    'Deposit Return',
+    'Deposit Return Amount',
+    'Cancel Agreements',
+    'Lost Agreements',
+    'Missing',
+    'Excess',
+  ];
 
-      List<Map<String, dynamic>> filteredRouteData = routeData;
-      final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
-      if (provider.selectedRouteForCurrentReport != null &&
-          provider.selectedRouteForCurrentReport!.isNotEmpty &&
-          provider.selectedRouteForCurrentReport != 'No assigned routes') {
+  Widget _buildDataTable(List<Map<String, dynamic>> routeData,
+      Map<String, dynamic>? totalRow, BuildContext context) {
+    final double tableWidth = MediaQuery.of(context).size.width - 32;
 
-        filteredRouteData = routeData.where((route) {
-          String routeName = route['routeName']?.toString() ?? '';
-          return routeName == provider.selectedRouteForCurrentReport;
-        }).toList();
+    List<Map<String, dynamic>> filteredRouteData = routeData;
+    final provider =
+        Provider.of<StoreManagerWebProvider>(context, listen: false);
+    if (provider.selectedRouteForCurrentReport != null &&
+        provider.selectedRouteForCurrentReport!.isNotEmpty &&
+        provider.selectedRouteForCurrentReport != 'No assigned routes') {
+      filteredRouteData = routeData.where((route) {
+        String routeName = route['routeName']?.toString() ?? '';
+        return routeName == provider.selectedRouteForCurrentReport;
+      }).toList();
+    }
+    bool isExecutiveFilterActive =
+        provider.selectedSalesExecutiveIds.isNotEmpty;
 
-      }
-      bool isExecutiveFilterActive = provider.selectedSalesExecutiveIds.isNotEmpty;
+    if (isExecutiveFilterActive) {
+      filteredRouteData = filteredRouteData.where((route) {
+        String routeName = route['routeName']?.toString() ?? '';
+        return provider.selectedSalesExecutiveIds.any((id) =>
+            provider.executiveRoutesMap[id]?.contains(routeName) ?? false);
+      }).toList();
+    }
+
+    List<List<String>> rows = filteredRouteData.map((route) {
+      String routeName = route['routeName']?.toString() ?? '';
+      List<String> row = [
+        routeName,
+      ];
 
       if (isExecutiveFilterActive) {
-        filteredRouteData = filteredRouteData.where((route) {
-          String routeName = route['routeName']?.toString() ?? '';
-          return provider.selectedSalesExecutiveIds.any((id) =>
-              provider.executiveRoutesMap[id]?.contains(routeName) ?? false);
-        }).toList();
-      }
-
-      List<List<String>> rows = filteredRouteData.map((route) {
-        String routeName = route['routeName']?.toString() ?? '';
-        List<String> row = [
-          routeName,
-        ];
-
-        if (isExecutiveFilterActive) {
-          List<String> matchedNames = [];
-          for (String id in provider.selectedSalesExecutiveIds) {
-            if (provider.executiveRoutesMap[id]?.contains(routeName) ?? false) {
-              int idx = provider.salesExecutiveIds.indexOf(id);
-              if (idx != -1 && idx < provider.salesExecutiveNames.length) {
-                matchedNames.add(provider.salesExecutiveNames[idx]);
-              }
+        List<String> matchedNames = [];
+        for (String id in provider.selectedSalesExecutiveIds) {
+          if (provider.executiveRoutesMap[id]?.contains(routeName) ?? false) {
+            int idx = provider.salesExecutiveIds.indexOf(id);
+            if (idx != -1 && idx < provider.salesExecutiveNames.length) {
+              matchedNames.add(provider.salesExecutiveNames[idx]);
             }
           }
-          row.add(matchedNames.join(', '));
         }
-
-        row.addAll([
-          route['totalLoad']?.toString() ?? '0',
-          route['balance']?.toString() ?? '0',
-          route['damage']?.toString() ?? '0',
-          route['totalSales']?.toString() ?? '0',
-          // (route['totalSalesAmount'] as double? ?? 0.0).toStringAsFixed(2),
-          // route['empty']?.toString() ?? '0',
-          route['emptyUnloaded']?.toString() ?? '0',
-          route['newAgreements']?.toString() ?? '0',
-          route['extraAgreements']?.toString() ?? '0',
-          route['depositCount']?.toString() ?? '0',
-          (route['depositAmount'] as double? ?? 0.0).toStringAsFixed(2),
-          route['returnAgreements']?.toString() ?? '0',
-          route['depositReturnCount']?.toString() ?? '0',
-          (route['depositReturnAmount'] as double? ?? 0.0).toStringAsFixed(2),
-          route['cancelAgreements']?.toString() ?? '0',
-          route['lostAgreements']?.toString() ?? '0',
-          route['missing']?.toString() ?? '0',
-          route['excess']?.toString() ?? '0',
-        ]);
-        return row;
-      }).toList();
-
-      if (filteredRouteData.isNotEmpty) {
-        Map<String, dynamic> calculatedTotal = {
-          'routeName': 'Total',
-          'totalLoad': filteredRouteData.fold(0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
-          'balance': filteredRouteData.fold(0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
-          'damage': filteredRouteData.fold(0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
-          'totalSales': filteredRouteData.fold(0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
-          // 'totalSalesAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
-          // 'empty': filteredRouteData.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
-          'emptyUnloaded': filteredRouteData.fold(0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
-          'newAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
-          'extraAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
-          'depositCount': filteredRouteData.fold(0, (sum, route) => sum + (route['depositCount'] as int? ?? 0)),
-          'depositAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
-          'returnAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
-          'depositReturnCount': filteredRouteData.fold(0, (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
-          'depositReturnAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['depositReturnAmount'] as double? ?? 0.0)),
-          'cancelAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
-          'lostAgreements': filteredRouteData.fold(0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
-          'missing': filteredRouteData.fold(0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
-          'excess': filteredRouteData.fold(0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
-        };
-
-        List<String> totalRowList = [
-          'Total',
-        ];
-
-        if (isExecutiveFilterActive) {
-          totalRowList.add('');
-        }
-
-        totalRowList.addAll([
-          calculatedTotal['totalLoad']?.toString() ?? '0',
-          calculatedTotal['balance']?.toString() ?? '0',
-          calculatedTotal['damage']?.toString() ?? '0',
-          calculatedTotal['totalSales']?.toString() ?? '0',
-          // calculatedTotal['totalSalesAmount']?.toStringAsFixed(2) ?? '0',
-          // calculatedTotal['empty']?.toString() ?? '0',
-          calculatedTotal['emptyUnloaded']?.toString() ?? '0',
-          calculatedTotal['newAgreements']?.toString() ?? '0',
-          calculatedTotal['extraAgreements']?.toString() ?? '0',
-          calculatedTotal['depositCount']?.toString() ?? '0',
-          calculatedTotal['depositAmount']?.toStringAsFixed(2) ?? '0',
-          calculatedTotal['returnAgreements']?.toString() ?? '0',
-          calculatedTotal['depositReturnCount']?.toString() ?? '0',
-          calculatedTotal['depositReturnAmount']?.toStringAsFixed(2) ?? '0',
-          calculatedTotal['cancelAgreements']?.toString() ?? '0',
-          calculatedTotal['lostAgreements']?.toString() ?? '0',
-          calculatedTotal['missing']?.toString() ?? '0',
-          calculatedTotal['excess']?.toString() ?? '0',
-        ]);
-
-        rows.add(totalRowList);
+        row.add(matchedNames.join(', '));
       }
 
-      if (rows.isEmpty) {
-        return Center(
-          child: Text(
-            'No data available for the selected filters.',
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        );
+      row.addAll([
+        route['totalLoad']?.toString() ?? '0',
+        route['balance']?.toString() ?? '0',
+        route['damage']?.toString() ?? '0',
+        route['totalSales']?.toString() ?? '0',
+        // (route['totalSalesAmount'] as double? ?? 0.0).toStringAsFixed(2),
+        // route['empty']?.toString() ?? '0',
+        route['emptyUnloaded']?.toString() ?? '0',
+        route['newAgreements']?.toString() ?? '0',
+        route['extraAgreements']?.toString() ?? '0',
+        route['depositCount']?.toString() ?? '0',
+        (route['depositAmount'] as double? ?? 0.0).toStringAsFixed(2),
+        route['returnAgreements']?.toString() ?? '0',
+        route['depositReturnCount']?.toString() ?? '0',
+        (route['depositReturnAmount'] as double? ?? 0.0).toStringAsFixed(2),
+        route['cancelAgreements']?.toString() ?? '0',
+        route['lostAgreements']?.toString() ?? '0',
+        route['missing']?.toString() ?? '0',
+        route['excess']?.toString() ?? '0',
+      ]);
+      return row;
+    }).toList();
+
+    if (filteredRouteData.isNotEmpty) {
+      Map<String, dynamic> calculatedTotal = {
+        'routeName': 'Total',
+        'totalLoad': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['totalLoad'] as int? ?? 0)),
+        'balance': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['balance'] as int? ?? 0)),
+        'damage': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['damage'] as int? ?? 0)),
+        'totalSales': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['totalSales'] as int? ?? 0)),
+        // 'totalSalesAmount': filteredRouteData.fold(0.0, (sum, route) => sum + (route['totalSalesAmount'] as double? ?? 0.0)),
+        // 'empty': filteredRouteData.fold(0, (sum, route) => sum + (route['empty'] as int? ?? 0)),
+        'emptyUnloaded': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['emptyUnloaded'] as int? ?? 0)),
+        'newAgreements': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['newAgreements'] as int? ?? 0)),
+        'extraAgreements': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['extraAgreements'] as int? ?? 0)),
+        'depositCount': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['depositCount'] as int? ?? 0)),
+        'depositAmount': filteredRouteData.fold(0.0,
+            (sum, route) => sum + (route['depositAmount'] as double? ?? 0.0)),
+        'returnAgreements': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['returnAgreements'] as int? ?? 0)),
+        'depositReturnCount': filteredRouteData.fold(0,
+            (sum, route) => sum + (route['depositReturnCount'] as int? ?? 0)),
+        'depositReturnAmount': filteredRouteData.fold(
+            0.0,
+            (sum, route) =>
+                sum + (route['depositReturnAmount'] as double? ?? 0.0)),
+        'cancelAgreements': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['cancelAgreements'] as int? ?? 0)),
+        'lostAgreements': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['lostAgreements'] as int? ?? 0)),
+        'missing': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['missing'] as int? ?? 0)),
+        'excess': filteredRouteData.fold(
+            0, (sum, route) => sum + (route['excess'] as int? ?? 0)),
+      };
+
+      List<String> totalRowList = [
+        'Total',
+      ];
+
+      if (isExecutiveFilterActive) {
+        totalRowList.add('');
       }
 
+      totalRowList.addAll([
+        calculatedTotal['totalLoad']?.toString() ?? '0',
+        calculatedTotal['balance']?.toString() ?? '0',
+        calculatedTotal['damage']?.toString() ?? '0',
+        calculatedTotal['totalSales']?.toString() ?? '0',
+        // calculatedTotal['totalSalesAmount']?.toStringAsFixed(2) ?? '0',
+        // calculatedTotal['empty']?.toString() ?? '0',
+        calculatedTotal['emptyUnloaded']?.toString() ?? '0',
+        calculatedTotal['newAgreements']?.toString() ?? '0',
+        calculatedTotal['extraAgreements']?.toString() ?? '0',
+        calculatedTotal['depositCount']?.toString() ?? '0',
+        calculatedTotal['depositAmount']?.toStringAsFixed(2) ?? '0',
+        calculatedTotal['returnAgreements']?.toString() ?? '0',
+        calculatedTotal['depositReturnCount']?.toString() ?? '0',
+        calculatedTotal['depositReturnAmount']?.toStringAsFixed(2) ?? '0',
+        calculatedTotal['cancelAgreements']?.toString() ?? '0',
+        calculatedTotal['lostAgreements']?.toString() ?? '0',
+        calculatedTotal['missing']?.toString() ?? '0',
+        calculatedTotal['excess']?.toString() ?? '0',
+      ]);
 
-      return SizedBox(
-        width: double.infinity,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minWidth: tableWidth),
-            child: Theme(
-              data: Theme.of(context).copyWith(
-                dataTableTheme: DataTableThemeData(
-                  headingTextStyle: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
-                  dataTextStyle: const TextStyle(fontSize: 14),
-                  horizontalMargin: 12,
-                  columnSpacing: 20,
-                  dividerThickness: 0.5,
-                  headingRowColor: MaterialStateProperty.all(const Color(0xFFE3F2FD)),
-                ),
-              ),
-              child: DataTable(
-                border: TableBorder.all(
-                  color: Colors.white,
-                  width: 1.5,
-                ),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                ),
-                columns: [
-                  const DataColumn(
-                    label: Text(
-                      'SL',
-                      style: TextStyle(
-                        color: Color(0xFF111111),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  ...(() {
-                    List<String> cols = List.from(allColumns);
-                    if (isExecutiveFilterActive) {
-                      cols.insert(1, 'Executive');
-                    }
-                    return cols;
-                  }()).map((column) => DataColumn(
-                    label: Text(
-                      column,
-                      style: const TextStyle(
-                        color: Color(0xFF111111),
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  )),
-                ],
-                rows: List.generate(
-                  rows.length,
-                      (index) => DataRow(
-                    color: MaterialStateProperty.all(
-                      rows[index][0] == 'Total'
-                          ? Colors.grey.shade200
-                          : (index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
-                    ),
-                    cells: [
-                      DataCell(Text(
-                        rows[index][0] == 'Total' ? '' : '${index + 1}',
-                        style: TextStyle(
-                          color: const Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
-                        ),
-                      )),
-                      ...rows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: TextStyle(
-                          color: const Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: rows[index][0] == 'Total' ? FontWeight.w700 : FontWeight.w600,
-                        ),
-                      ))),
-                    ],
-                  ),
-                ),
-              ),
-            ),
+      rows.add(totalRowList);
+    }
+
+    if (rows.isEmpty) {
+      return Center(
+        child: Text(
+          'No data available for the selected filters.',
+          style: TextStyle(
+            color: Colors.grey.shade600,
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
           ),
         ),
       );
     }
 
-    @override
-    Widget build(BuildContext context) {
-      return Consumer<StoreManagerWebProvider>(
-        builder: (context44,filterProvider, child) {
-          return Scaffold(
-            backgroundColor: const Color(0xFFF4F4F4),
-            body: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Container(
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(12),
-                          topRight: Radius.circular(12),
-                        ),
-                      ),
-                      child: Consumer<StoreManagerWebProvider>(
-                        builder: (context, filterProvider, child) {
-                          return Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        SizedBox(
-                                          width: 200,
-                                          child: _buildDateRangeFieldCurrentReport('Select Date Range', context),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        const SizedBox(
-                                          width: 300,
-                                          child: RouteSelection2Widget(width: 800),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        _buildSalesExecutiveDropdown(context,'totalSales'),
-
-                                        const Spacer(),
-                                        Consumer<StoreManagerWebProvider>(
-                                          builder: (context,storeManagerPro,_) {
-                                            return InkWell(
-                                              onTap: () async {
-                                                await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
-
-                                                await storeManagerPro.generateDeliveryReportExcel();
-                                              },
-                                              child: Container(
-                                                height: 40,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  color: whiteFFFF,
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: const Color(0xFF000000).withOpacity(0.2),
-                                                      offset: const Offset(0, 4),
-                                                      blurRadius: 4,
-                                                      spreadRadius: -1,
-                                                    ),
-                                                  ],
-                                                ),
-                                                child: Image.asset(
-                                                  "assets/icons/excel.png",
-                                                  scale: 5,
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                        ),
-                                        // sizedBoxWT10,
-                                        // Consumer<StoreManagerWebProvider>(
-                                        // builder: (context,storeManagerPro,_) {
-                                        //     return InkWell(
-                                        //       onTap: () async {
-                                        //         await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
-                                        //
-                                        //         await storeManagerPro.generateDeliveryReportPdf();
-                                        //       },
-                                        //       child: Container(
-                                        //         height: 40,
-                                        //         width: 40,
-                                        //         decoration: BoxDecoration(
-                                        //           borderRadius: BorderRadius.circular(8),
-                                        //           color: whiteFFFF,
-                                        //           boxShadow: [
-                                        //             BoxShadow(
-                                        //               color: const Color(0xFF000000).withOpacity(0.2),
-                                        //               offset: const Offset(0, 4),
-                                        //               blurRadius: 4,
-                                        //               spreadRadius: -1,
-                                        //             ),
-                                        //           ],
-                                        //         ),
-                                        //         child: Image.asset(
-                                        //           "assets/icons/pdf.png",
-                                        //           scale: 5,
-                                        //         ),
-                                        //       ),
-                                        //     );
-                                        //   }
-                                        // ),
-                                        sizedBoxWT10,
-                                        ElevatedButton(
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:blue3F9D,
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(8),
-                                            ),
-                                          ),
-                                          onPressed: () {
-
-                                            filterProvider.clearProductsFilters();
-                                            filterProvider.fetchSalesExecutives();
-
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) => const ProductsReportScreen(),
-                                              ),
-                                            );
-                                          },
-                                          child: Text(
-                                            "Products",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600,
-                                              color: Colors.white,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              // Padding(
-                              //   padding: const EdgeInsets.symmetric(horizontal: 16),
-                              //   child: _buildDataTable(
-                              //     filterProvider.routeDataList,
-                              //     filterProvider.totalRowData,
-                              //     context,
-                              //   ),
-                              // ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                child: _buildDataTable(
-                                  filterProvider.routeDataList,
-                                  filterProvider.totalRowData,
-                                  context,
-                                ),
-                              ),
-                              if (filterProvider.hasMoreRoutes && !filterProvider.isLoadingTable)
-                                Container(
-                                  padding: const EdgeInsets.all(16),
-                                  child: Center(
-                                    child: ElevatedButton(
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: blue3F9D,
-                                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                      ),
-                                      onPressed: filterProvider.isLoadingMore
-                                          ? null
-                                          : () {
-                                        filterProvider.loadMoreRoutesTable();
-                                      },
-                                      child: filterProvider.isLoadingMore
-                                          ? const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                            ),
-                                          ),
-                                          SizedBox(width: 8),
-                                          Text(
-                                            "Loading...",
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                          : const Text(
-                                        "Load More Routes",
-                                        style: TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-
-                              if (filterProvider.isLoadingTable)
-                                const Center(child: CircularProgressIndicator()),
-                            ],
-                          );
-                        },
-                      ),
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: tableWidth),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              dataTableTheme: DataTableThemeData(
+                headingTextStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                dataTextStyle: const TextStyle(fontSize: 14),
+                horizontalMargin: 12,
+                columnSpacing: 20,
+                dividerThickness: 0.5,
+                headingRowColor:
+                    MaterialStateProperty.all(const Color(0xFFE3F2FD)),
+              ),
+            ),
+            child: DataTable(
+              border: TableBorder.all(
+                color: Colors.white,
+                width: 1.5,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+              ),
+              columns: [
+                const DataColumn(
+                  label: Text(
+                    'SL',
+                    style: TextStyle(
+                      color: Color(0xFF111111),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(height: 35),
+                  ),
+                ),
+                ...(() {
+                  List<String> cols = List.from(allColumns);
+                  if (isExecutiveFilterActive) {
+                    cols.insert(1, 'Executive');
+                  }
+                  return cols;
+                }())
+                    .map((column) => DataColumn(
+                          label: Text(
+                            column,
+                            style: const TextStyle(
+                              color: Color(0xFF111111),
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        )),
+              ],
+              rows: List.generate(
+                rows.length,
+                (index) => DataRow(
+                  color: MaterialStateProperty.all(
+                    rows[index][0] == 'Total'
+                        ? Colors.grey.shade200
+                        : (index.isEven
+                            ? Colors.white
+                            : const Color(0xFFF5F5F5)),
+                  ),
+                  cells: [
+                    DataCell(Text(
+                      rows[index][0] == 'Total' ? '' : '${index + 1}',
+                      style: TextStyle(
+                        color: const Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: rows[index][0] == 'Total'
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                      ),
+                    )),
+                    ...rows[index].map((cell) => DataCell(Text(
+                          cell,
+                          style: TextStyle(
+                            color: const Color(0xFF545454),
+                            fontSize: 14,
+                            fontWeight: rows[index][0] == 'Total'
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                          ),
+                        ))),
                   ],
                 ),
               ),
             ),
-          );
-        }
-      );
-    }
+          ),
+        ),
+      ),
+    );
   }
+
+  @override
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<StoreManagerWebProvider>().clearProductsFilters();
+      context.read<StoreManagerWebProvider>().fetchSalesExecutives();
+    });
+  }
+
+  Widget build(BuildContext context) {
+    return Consumer<StoreManagerWebProvider>(
+        builder: (context44, filterProvider, child) {
+      return Scaffold(
+        backgroundColor: const Color(0xFFF4F4F4),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(12),
+                      topRight: Radius.circular(12),
+                    ),
+                  ),
+                  child: Consumer<StoreManagerWebProvider>(
+                    builder: (context, filterProvider, child) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 200,
+                                      child: _buildDateRangeFieldCurrentReport(
+                                          'Select Date Range', context),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    const SizedBox(
+                                      width: 300,
+                                      child: RouteSelection2Widget(width: 800),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    _buildSalesExecutiveDropdown(
+                                        context, 'totalSales'),
+
+                                    const Spacer(),
+                                    Consumer<StoreManagerWebProvider>(
+                                        builder: (context, storeManagerPro, _) {
+                                      return InkWell(
+                                        onTap: () async {
+                                          await storeManagerPro
+                                              .getDeliveryOrderForExport(
+                                                  storeManagerPro
+                                                          .fromDateDelivery ??
+                                                      DateTime.now(),
+                                                  storeManagerPro
+                                                          .toDateDelivery ??
+                                                      DateTime.now());
+
+                                          await storeManagerPro
+                                              .generateDeliveryReportExcel();
+                                        },
+                                        child: Container(
+                                          height: 40,
+                                          width: 40,
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            color: whiteFFFF,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: const Color(0xFF000000)
+                                                    .withOpacity(0.2),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1,
+                                              ),
+                                            ],
+                                          ),
+                                          child: Image.asset(
+                                            "assets/icons/excel.png",
+                                            scale: 5,
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                                    // sizedBoxWT10,
+                                    // Consumer<StoreManagerWebProvider>(
+                                    // builder: (context,storeManagerPro,_) {
+                                    //     return InkWell(
+                                    //       onTap: () async {
+                                    //         await storeManagerPro.getDeliveryOrderForExport( storeManagerPro.fromDateDelivery??DateTime.now(),storeManagerPro.toDateDelivery??DateTime.now());
+                                    //
+                                    //         await storeManagerPro.generateDeliveryReportPdf();
+                                    //       },
+                                    //       child: Container(
+                                    //         height: 40,
+                                    //         width: 40,
+                                    //         decoration: BoxDecoration(
+                                    //           borderRadius: BorderRadius.circular(8),
+                                    //           color: whiteFFFF,
+                                    //           boxShadow: [
+                                    //             BoxShadow(
+                                    //               color: const Color(0xFF000000).withOpacity(0.2),
+                                    //               offset: const Offset(0, 4),
+                                    //               blurRadius: 4,
+                                    //               spreadRadius: -1,
+                                    //             ),
+                                    //           ],
+                                    //         ),
+                                    //         child: Image.asset(
+                                    //           "assets/icons/pdf.png",
+                                    //           scale: 5,
+                                    //         ),
+                                    //       ),
+                                    //     );
+                                    //   }
+                                    // ),
+                                    sizedBoxWT10,
+                                    ElevatedButton(
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: blue3F9D,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 14),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        filterProvider.clearProductsFilters();
+                                        filterProvider.fetchSalesExecutives();
+
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                const ProductsReportScreen(),
+                                          ),
+                                        );
+                                      },
+                                      child: Text(
+                                        "Products",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Padding(
+                          //   padding: const EdgeInsets.symmetric(horizontal: 16),
+                          //   child: _buildDataTable(
+                          //     filterProvider.routeDataList,
+                          //     filterProvider.totalRowData,
+                          //     context,
+                          //   ),
+                          // ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: _buildDataTable(
+                              filterProvider.routeDataList,
+                              filterProvider.totalRowData,
+                              context,
+                            ),
+                          ),
+                          if (filterProvider.hasMoreRoutes &&
+                              !filterProvider.isLoadingTable)
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              child: Center(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: blue3F9D,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 32, vertical: 12),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  onPressed: filterProvider.isLoadingMore
+                                      ? null
+                                      : () {
+                                          filterProvider.loadMoreRoutesTable();
+                                        },
+                                  child: filterProvider.isLoadingMore
+                                      ? const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                        Color>(Colors.white),
+                                              ),
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              "Loading...",
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : const Text(
+                                          "Load More Routes",
+                                          style: TextStyle(
+                                            color: Colors.white,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                ),
+                              ),
+                            ),
+
+                          if (filterProvider.isLoadingTable)
+                            const Center(child: CircularProgressIndicator()),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 35),
+              ],
+            ),
+          ),
+        ),
+      );
+    });
+  }
+}
 
 class RouteSelection2Widget extends StatefulWidget {
   final double width;
 
-  const RouteSelection2Widget({Key? key, required this.width}) : super(key: key);
+  const RouteSelection2Widget({Key? key, required this.width})
+      : super(key: key);
 
   @override
   State<RouteSelection2Widget> createState() => _RouteSelection2WidgetState();
 }
+
 class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
   bool _routesLoaded = false;
 
@@ -511,7 +570,8 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
-        final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+        final provider =
+            Provider.of<StoreManagerWebProvider>(context, listen: false);
         String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
         if (userRegion.isNotEmpty) {
           provider.loadRoutesForRegion(userRegion);
@@ -542,26 +602,28 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                 return ['No assigned routes'];
               }
               return provider.assignedRoutes
-                  .map((route) => route.toString().replaceAll('[', '').replaceAll(']', ''))
+                  .map((route) =>
+                      route.toString().replaceAll('[', '').replaceAll(']', ''))
                   .toSet()
-                  .where((String route) =>
-                  route.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                  .where((String route) => route
+                      .toLowerCase()
+                      .contains(textEditingValue.text.toLowerCase()))
                   .toList();
-
             },
             displayStringForOption: (String option) => option,
             fieldViewBuilder: (BuildContext context,
                 TextEditingController fieldTextEditingController,
                 FocusNode fieldFocusNode,
                 VoidCallback onFieldSubmitted) {
-              final parentValue = Provider.of<StoreManagerWebProvider>(context, listen: false);
+              final parentValue =
+                  Provider.of<StoreManagerWebProvider>(context, listen: false);
               parentValue.routeController = fieldTextEditingController;
 
               return TextField(
                 textAlign: TextAlign.left,
                 focusNode: fieldFocusNode,
                 controller: fieldTextEditingController,
-                onChanged: (v){
+                onChanged: (v) {
                   if (v.isEmpty) {
                     provider.selectType('');
                     fieldTextEditingController.clear();
@@ -570,7 +632,9 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                     provider.routeDataList.clear();
                     provider.totalRowData = null;
 
-                    provider.getDeliveryOrder(provider.fromDateDelivery?? DateTime.now(), provider.toDateDelivery?? DateTime.now());
+                    provider.getDeliveryOrder(
+                        provider.fromDateDelivery ?? DateTime.now(),
+                        provider.toDateDelivery ?? DateTime.now());
                     fieldFocusNode.unfocus();
                   }
                 },
@@ -580,7 +644,8 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                   }
                 },
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
                     borderSide: BorderSide.none,
@@ -595,22 +660,27 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                   ),
                   suffixIcon: provider.selectedForStock.isEmpty
                       ? GestureDetector(
-                    onTap: () => fieldFocusNode.requestFocus(),
-                    child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
-                  )
+                          onTap: () => fieldFocusNode.requestFocus(),
+                          child: const Icon(Icons.keyboard_arrow_down,
+                              color: grey5454),
+                        )
                       : GestureDetector(
-                    onTap: () {
-                      provider.selectType('');
-                      fieldTextEditingController.clear();
-                      provider.lastRouteDocument = null;
-                      provider.hasMoreRoutes = true;
-                      provider.routeDataList.clear();
-                      provider.totalRowData = null;
+                          onTap: () {
+                            provider.selectType('');
+                            fieldTextEditingController.clear();
+                            provider.lastRouteDocument = null;
+                            provider.hasMoreRoutes = true;
+                            provider.routeDataList.clear();
+                            provider.totalRowData = null;
 
-                      provider.getDeliveryOrder(provider.fromDateDelivery?? DateTime.now(), provider.toDateDelivery?? DateTime.now());
-                      fieldFocusNode.unfocus();                    },
-                    child: const Icon(Icons.clear, size: 19, color: grey5454),
-                  ),
+                            provider.getDeliveryOrder(
+                                provider.fromDateDelivery ?? DateTime.now(),
+                                provider.toDateDelivery ?? DateTime.now());
+                            fieldFocusNode.unfocus();
+                          },
+                          child: const Icon(Icons.clear,
+                              size: 19, color: grey5454),
+                        ),
                 ),
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
@@ -666,7 +736,8 @@ class _RouteSelection2WidgetState extends State<RouteSelection2Widget> {
                               children: [
                                 Text(
                                   option,
-                                  style: TextStyle(fontWeight: wt500, color: grey5454),
+                                  style: TextStyle(
+                                      fontWeight: wt500, color: grey5454),
                                 ),
                                 const SizedBox(height: 10),
                               ],
@@ -694,6 +765,7 @@ class RouteSelectionWidget extends StatefulWidget {
   @override
   State<RouteSelectionWidget> createState() => _RouteSelectionWidgetState();
 }
+
 class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
   bool _routesLoaded = false;
 
@@ -703,7 +775,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_routesLoaded) {
-        final provider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+        final provider =
+            Provider.of<StoreManagerWebProvider>(context, listen: false);
         String userRegion = provider.currentStaffDetails?.staffRegion ?? "";
         if (userRegion.isNotEmpty) {
           provider.loadRoutesForRegion(userRegion);
@@ -734,26 +807,28 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                 return ['No assigned routes'];
               }
               return provider.assignedRoutes
-                  .map((route) => route.toString().replaceAll('[', '').replaceAll(']', ''))
+                  .map((route) =>
+                      route.toString().replaceAll('[', '').replaceAll(']', ''))
                   .toSet()
-                  .where((String route) =>
-                  route.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                  .where((String route) => route
+                      .toLowerCase()
+                      .contains(textEditingValue.text.toLowerCase()))
                   .toList();
-
             },
             displayStringForOption: (String option) => option,
             fieldViewBuilder: (BuildContext context,
                 TextEditingController fieldTextEditingController,
                 FocusNode fieldFocusNode,
                 VoidCallback onFieldSubmitted) {
-              final parentValue = Provider.of<StoreManagerWebProvider>(context, listen: false);
+              final parentValue =
+                  Provider.of<StoreManagerWebProvider>(context, listen: false);
               parentValue.routeController = fieldTextEditingController;
 
               return TextField(
                 textAlign: TextAlign.left,
                 focusNode: fieldFocusNode,
                 controller: fieldTextEditingController,
-                onChanged: (v){
+                onChanged: (v) {
                   if (v.isEmpty) {
                     provider.selectType('');
                     fieldTextEditingController.clear();
@@ -762,7 +837,9 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                     provider.productDataList.clear();
                     provider.productTotalRow = null;
 
-                    provider.getProductsReport(provider.fromDateProducts?? DateTime.now(), provider.toDateProducts?? DateTime.now());
+                    provider.getProductsReport(
+                        provider.fromDateProducts ?? DateTime.now(),
+                        provider.toDateProducts ?? DateTime.now());
                     fieldFocusNode.unfocus();
                   }
                 },
@@ -772,7 +849,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   }
                 },
                 decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
                     borderSide: BorderSide.none,
@@ -787,56 +865,60 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                   ),
                   suffixIcon: provider.selectedForStock.isEmpty
                       ? GestureDetector(
-                    onTap: () => fieldFocusNode.requestFocus(),
-                    child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
-                  )
+                          onTap: () => fieldFocusNode.requestFocus(),
+                          child: const Icon(Icons.keyboard_arrow_down,
+                              color: grey5454),
+                        )
                       : GestureDetector(
-                    onTap: () {
-                      provider.selectType('');
-                      fieldTextEditingController.clear();
-                      provider.lastRouteDocument = null;
-                      provider.hasMoreRoutes = true;
-                      provider.productDataList.clear();
-                      provider.productTotalRow = null;
-                      fieldFocusNode.unfocus();
+                          onTap: () {
+                            provider.selectType('');
+                            fieldTextEditingController.clear();
+                            provider.lastRouteDocument = null;
+                            provider.hasMoreRoutes = true;
+                            provider.productDataList.clear();
+                            provider.productTotalRow = null;
+                            fieldFocusNode.unfocus();
 
-                      provider.getProductsReport(provider.fromDateProducts?? DateTime.now(), provider.toDateProducts?? DateTime.now());
-                    },
-                    child: const Icon(Icons.clear, size: 19, color: grey5454),
-                  ),
+                            provider.getProductsReport(
+                                provider.fromDateProducts ?? DateTime.now(),
+                                provider.toDateProducts ?? DateTime.now());
+                          },
+                          child: const Icon(Icons.clear,
+                              size: 19, color: grey5454),
+                        ),
                 ),
                 style: TextStyle(fontWeight: wt400, fontSize: 14),
               );
             },
-              onSelected: (String selection) {
-                provider.selectType(selection);
+            onSelected: (String selection) {
+              provider.selectType(selection);
 
-                DateTime startDate;
-                DateTime endDate;
+              DateTime startDate;
+              DateTime endDate;
 
-                if (provider.fromDateProducts != null &&
-                    provider.toDateProducts != null) {
-                  startDate = provider.fromDateProducts!;
-                  endDate = provider.toDateProducts!;
-                } else {
-                  // 🔥 Default to TODAY if no date selected
-                  final today = DateTime.now();
-                  startDate = DateTime(today.year, today.month, today.day);
-                  endDate = startDate;
-                  provider.fromDateProducts = startDate;
-                  provider.toDateProducts = endDate;
-                }
+              if (provider.fromDateProducts != null &&
+                  provider.toDateProducts != null) {
+                startDate = provider.fromDateProducts!;
+                endDate = provider.toDateProducts!;
+              } else {
+                // 🔥 Default to TODAY if no date selected
+                final today = DateTime.now();
+                startDate = DateTime(today.year, today.month, today.day);
+                endDate = startDate;
+                provider.fromDateProducts = startDate;
+                provider.toDateProducts = endDate;
+              }
 
-                // 🔥 Reset pagination when filter changes
-                provider.lastRouteDocument = null;
-                provider.hasMoreRoutes = true;
-                provider.productDataList.clear();
-                provider.productTotalRow = null;
+              // 🔥 Reset pagination when filter changes
+              provider.lastRouteDocument = null;
+              provider.hasMoreRoutes = true;
+              provider.productDataList.clear();
+              provider.productTotalRow = null;
 
-                provider.getProductsReport(startDate, endDate);
+              provider.getProductsReport(startDate, endDate);
 
-                FocusScope.of(context).unfocus();
-              },
+              FocusScope.of(context).unfocus();
+            },
             optionsViewBuilder: (BuildContext context,
                 AutocompleteOnSelected<String> onSelected,
                 Iterable<String> options) {
@@ -868,7 +950,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
                               children: [
                                 Text(
                                   option,
-                                  style: TextStyle(fontWeight: wt500, color: grey5454),
+                                  style: TextStyle(
+                                      fontWeight: wt500, color: grey5454),
                                 ),
                                 const SizedBox(height: 10),
                               ],
@@ -891,7 +974,8 @@ class _RouteSelectionWidgetState extends State<RouteSelectionWidget> {
 Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
   return GestureDetector(
     onTap: () async {
-      final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+      final dateProvider =
+          Provider.of<StoreManagerWebProvider>(context, listen: false);
       PickerDateRange? pickedRange;
 
       await showDialog(
@@ -929,7 +1013,8 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                 if (formatted != controller.text) {
                   controller.value = TextEditingValue(
                     text: formatted,
-                    selection: TextSelection.collapsed(offset: formatted.length),
+                    selection:
+                        TextSelection.collapsed(offset: formatted.length),
                   );
                 }
               }
@@ -951,7 +1036,8 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
               }
 
               return AlertDialog(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
                 title: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -979,57 +1065,62 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                   width: 320,
                   child: isManual
                       ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 20),
-                      TextField(
-                        controller: startController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: "From Date (DD/MM/YYYY)",
-                          hintText: "01/01/2025",
-                          errorText: startError,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onChanged: (value) {
-                          autoFormat(startController, value);
-                          setDialogState(() => startError = null);
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                      TextField(
-                        controller: endController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: "To Date (DD/MM/YYYY)",
-                          hintText: "30/01/2025",
-                          errorText: endError,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onChanged: (value) {
-                          autoFormat(endController, value);
-                          setDialogState(() => endError = null);
-                        },
-                      ),
-                    ],
-                  )
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(height: 20),
+                            TextField(
+                              controller: startController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: "From Date (DD/MM/YYYY)",
+                                hintText: "01/01/2025",
+                                errorText: startError,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onChanged: (value) {
+                                autoFormat(startController, value);
+                                setDialogState(() => startError = null);
+                              },
+                            ),
+                            const SizedBox(height: 20),
+                            TextField(
+                              controller: endController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: "To Date (DD/MM/YYYY)",
+                                hintText: "30/01/2025",
+                                errorText: endError,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onChanged: (value) {
+                                autoFormat(endController, value);
+                                setDialogState(() => endError = null);
+                              },
+                            ),
+                          ],
+                        )
                       : SfDateRangePicker(
-                    selectionMode: DateRangePickerSelectionMode.range,
-                    initialSelectedRange: dateProvider.fromDateDelivery != null && dateProvider.toDateDelivery != null
-                        ? PickerDateRange(dateProvider.fromDateDelivery!, dateProvider.toDateDelivery!)
-                        : null,
-                    minDate: DateTime(2020),
-                    maxDate: DateTime.now(),
-                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                      setDialogState(() {
-                        pickedRange = args.value;
-                      });
-                    },
-                  ),
+                          selectionMode: DateRangePickerSelectionMode.range,
+                          initialSelectedRange:
+                              dateProvider.fromDateDelivery != null &&
+                                      dateProvider.toDateDelivery != null
+                                  ? PickerDateRange(
+                                      dateProvider.fromDateDelivery!,
+                                      dateProvider.toDateDelivery!)
+                                  : null,
+                          minDate: DateTime(2020),
+                          maxDate: DateTime.now(),
+                          onSelectionChanged:
+                              (DateRangePickerSelectionChangedArgs args) {
+                            setDialogState(() {
+                              pickedRange = args.value;
+                            });
+                          },
+                        ),
                 ),
                 actions: [
                   TextButton(
@@ -1045,19 +1136,23 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                         bool hasError = false;
 
                         if (start == null) {
-                          setDialogState(() => startError = "Invalid date (DD/MM/YYYY)");
+                          setDialogState(
+                              () => startError = "Invalid date (DD/MM/YYYY)");
                           hasError = true;
                         }
                         if (end == null) {
-                          setDialogState(() => endError = "Invalid date (DD/MM/YYYY)");
+                          setDialogState(
+                              () => endError = "Invalid date (DD/MM/YYYY)");
                           hasError = true;
                         }
                         if (!hasError && end!.isBefore(start!)) {
-                          setDialogState(() => endError = "End date must be after start date");
+                          setDialogState(() =>
+                              endError = "End date must be after start date");
                           hasError = true;
                         }
                         if (!hasError && start!.isAfter(DateTime.now())) {
-                          setDialogState(() => startError = "Start date cannot be future date");
+                          setDialogState(() =>
+                              startError = "Start date cannot be future date");
                           hasError = true;
                         }
 
@@ -1071,9 +1166,11 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
 
                         dateProvider.getDeliveryOrder(start!, end!);
                       } else {
-                        if (pickedRange != null && pickedRange!.startDate != null) {
+                        if (pickedRange != null &&
+                            pickedRange!.startDate != null) {
                           final selectedStart = pickedRange!.startDate!;
-                          final selectedEnd = pickedRange!.endDate ?? selectedStart;
+                          final selectedEnd =
+                              pickedRange!.endDate ?? selectedStart;
 
                           Navigator.pop(dialogContext);
 
@@ -1081,7 +1178,8 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                           dateProvider.toDateDelivery = selectedEnd;
                           dateProvider.notifyListeners();
 
-                          dateProvider.getDeliveryOrder(selectedStart, selectedEnd);
+                          dateProvider.getDeliveryOrder(
+                              selectedStart, selectedEnd);
                         }
                       }
                     },
@@ -1116,11 +1214,14 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
           child: Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(40, 12, 10, 12), // Padding ശരിയാക്കി
+                padding: const EdgeInsets.fromLTRB(
+                    40, 12, 10, 12), // Padding ശരിയാക്കി
                 child: Text(
                   displayText,
                   style: TextStyle(
-                    color: dateProvider.fromDateDelivery != null ? Colors.black : Colors.grey.shade600,
+                    color: dateProvider.fromDateDelivery != null
+                        ? Colors.black
+                        : Colors.grey.shade600,
                     fontSize: 13,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -1129,7 +1230,8 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
               const Positioned(
                 left: 12,
                 top: 12,
-                child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
+                child: Icon(Icons.calendar_month_outlined,
+                    size: 20, color: Colors.black),
               ),
               if (dateProvider.fromDateDelivery != null)
                 Positioned(
@@ -1137,18 +1239,20 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
                   top: 12,
                   child: GestureDetector(
                     onTap: () {
-                      dateProvider.fromDateDelivery =DateTime.now();
-                      dateProvider.toDateDelivery=DateTime.now();
+                      dateProvider.fromDateDelivery = DateTime.now();
+                      dateProvider.toDateDelivery = DateTime.now();
                       dateProvider.lastRouteDocument = null;
-                      dateProvider. hasMoreRoutes = true;
+                      dateProvider.hasMoreRoutes = true;
 
                       dateProvider.routeDataList.clear();
                       dateProvider.totalRowData = null;
 
-                      dateProvider.getDeliveryOrder( dateProvider.fromDateDelivery??DateTime.now(), dateProvider.toDateDelivery??DateTime.now());
-
+                      dateProvider.getDeliveryOrder(
+                          dateProvider.fromDateDelivery ?? DateTime.now(),
+                          dateProvider.toDateDelivery ?? DateTime.now());
                     },
-                    child: const Icon(Icons.clear, size: 20, color: Colors.grey),
+                    child:
+                        const Icon(Icons.clear, size: 20, color: Colors.grey),
                   ),
                 ),
             ],
@@ -1158,10 +1262,12 @@ Widget _buildDateRangeFieldCurrentReport(String label, BuildContext context) {
     ),
   );
 }
+
 Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
   return GestureDetector(
     onTap: () async {
-      final dateProvider = Provider.of<StoreManagerWebProvider>(context, listen: false);
+      final dateProvider =
+          Provider.of<StoreManagerWebProvider>(context, listen: false);
 
       PickerDateRange? pickedRange;
 
@@ -1200,7 +1306,8 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                 if (formatted != controller.text) {
                   controller.value = TextEditingValue(
                     text: formatted,
-                    selection: TextSelection.collapsed(offset: formatted.length),
+                    selection:
+                        TextSelection.collapsed(offset: formatted.length),
                   );
                 }
               }
@@ -1222,7 +1329,8 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
               }
 
               return AlertDialog(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20)),
                 title: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1250,57 +1358,62 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                   width: 320,
                   child: isManual
                       ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 20),
-                      TextField(
-                        controller: startController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: "From Date (DD/MM/YYYY)",
-                          hintText: "01/01/2025",
-                          errorText: startError,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onChanged: (value) {
-                          autoFormat(startController, value);
-                          setDialogState(() => startError = null);
-                        },
-                      ),
-                      const SizedBox(height: 20),
-                      TextField(
-                        controller: endController,
-                        keyboardType: TextInputType.number,
-                        decoration: InputDecoration(
-                          labelText: "To Date (DD/MM/YYYY)",
-                          hintText: "30/01/2025",
-                          errorText: endError,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onChanged: (value) {
-                          autoFormat(endController, value);
-                          setDialogState(() => endError = null);
-                        },
-                      ),
-                    ],
-                  )
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(height: 20),
+                            TextField(
+                              controller: startController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: "From Date (DD/MM/YYYY)",
+                                hintText: "01/01/2025",
+                                errorText: startError,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onChanged: (value) {
+                                autoFormat(startController, value);
+                                setDialogState(() => startError = null);
+                              },
+                            ),
+                            const SizedBox(height: 20),
+                            TextField(
+                              controller: endController,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                labelText: "To Date (DD/MM/YYYY)",
+                                hintText: "30/01/2025",
+                                errorText: endError,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onChanged: (value) {
+                                autoFormat(endController, value);
+                                setDialogState(() => endError = null);
+                              },
+                            ),
+                          ],
+                        )
                       : SfDateRangePicker(
-                    selectionMode: DateRangePickerSelectionMode.range,
-                    initialSelectedRange: dateProvider.fromDateProducts != null && dateProvider.toDateProducts != null
-                        ? PickerDateRange(dateProvider.fromDateProducts!, dateProvider.toDateProducts!)
-                        : null,
-                    minDate: DateTime(2020),
-                    maxDate: DateTime.now(),
-                    onSelectionChanged: (DateRangePickerSelectionChangedArgs args) {
-                      setDialogState(() {
-                        pickedRange = args.value;
-                      });
-                    },
-                  ),
+                          selectionMode: DateRangePickerSelectionMode.range,
+                          initialSelectedRange:
+                              dateProvider.fromDateProducts != null &&
+                                      dateProvider.toDateProducts != null
+                                  ? PickerDateRange(
+                                      dateProvider.fromDateProducts!,
+                                      dateProvider.toDateProducts!)
+                                  : null,
+                          minDate: DateTime(2020),
+                          maxDate: DateTime.now(),
+                          onSelectionChanged:
+                              (DateRangePickerSelectionChangedArgs args) {
+                            setDialogState(() {
+                              pickedRange = args.value;
+                            });
+                          },
+                        ),
                 ),
                 actions: [
                   TextButton(
@@ -1316,19 +1429,23 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                         bool hasError = false;
 
                         if (start == null) {
-                          setDialogState(() => startError = "Invalid date (DD/MM/YYYY)");
+                          setDialogState(
+                              () => startError = "Invalid date (DD/MM/YYYY)");
                           hasError = true;
                         }
                         if (end == null) {
-                          setDialogState(() => endError = "Invalid date (DD/MM/YYYY)");
+                          setDialogState(
+                              () => endError = "Invalid date (DD/MM/YYYY)");
                           hasError = true;
                         }
                         if (!hasError && end!.isBefore(start!)) {
-                          setDialogState(() => endError = "End date must be after start date");
+                          setDialogState(() =>
+                              endError = "End date must be after start date");
                           hasError = true;
                         }
                         if (!hasError && start!.isAfter(DateTime.now())) {
-                          setDialogState(() => startError = "Start date cannot be future date");
+                          setDialogState(() =>
+                              startError = "Start date cannot be future date");
                           hasError = true;
                         }
 
@@ -1342,9 +1459,11 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
 
                         dateProvider.getProductsReport(start!, end!);
                       } else {
-                        if (pickedRange != null && pickedRange!.startDate != null) {
+                        if (pickedRange != null &&
+                            pickedRange!.startDate != null) {
                           final selectedStart = pickedRange!.startDate!;
-                          final selectedEnd = pickedRange!.endDate ?? selectedStart;
+                          final selectedEnd =
+                              pickedRange!.endDate ?? selectedStart;
 
                           Navigator.pop(dialogContext);
 
@@ -1352,7 +1471,8 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                           dateProvider.toDateProducts = selectedEnd;
                           dateProvider.notifyListeners();
 
-                          dateProvider.getProductsReport(selectedStart, selectedEnd);
+                          dateProvider.getProductsReport(
+                              selectedStart, selectedEnd);
                         }
                       }
                     },
@@ -1391,7 +1511,9 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                 child: Text(
                   displayText,
                   style: TextStyle(
-                    color: dateProvider.fromDateProducts != null ? Colors.black : Colors.grey.shade600,
+                    color: dateProvider.fromDateProducts != null
+                        ? Colors.black
+                        : Colors.grey.shade600,
                     fontSize: 13,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -1400,7 +1522,8 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
               const Positioned(
                 left: 12,
                 top: 12,
-                child: Icon(Icons.calendar_month_outlined, size: 20, color: Colors.black),
+                child: Icon(Icons.calendar_month_outlined,
+                    size: 20, color: Colors.black),
               ),
               if (dateProvider.fromDateProducts != null)
                 Positioned(
@@ -1408,17 +1531,20 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                   top: 12,
                   child: GestureDetector(
                     onTap: () {
-                      dateProvider.fromDateProducts =DateTime.now();
-                      dateProvider.toDateProducts=DateTime.now();
+                      dateProvider.fromDateProducts = DateTime.now();
+                      dateProvider.toDateProducts = DateTime.now();
                       dateProvider.lastRouteDocument = null;
-                      dateProvider. hasMoreRoutes = true;
+                      dateProvider.hasMoreRoutes = true;
 
                       dateProvider.productDataList.clear();
                       dateProvider.productTotalRow = null;
 
-                      dateProvider.getProductsReport( dateProvider.fromDateProducts??DateTime.now(), dateProvider.toDateProducts??DateTime.now());
+                      dateProvider.getProductsReport(
+                          dateProvider.fromDateProducts ?? DateTime.now(),
+                          dateProvider.toDateProducts ?? DateTime.now());
                     },
-                    child: const Icon(Icons.clear, size: 20, color: Colors.grey),
+                    child:
+                        const Icon(Icons.clear, size: 20, color: Colors.grey),
                   ),
                 ),
             ],
@@ -1427,10 +1553,16 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
       },
     ),
   );
-}class ProductsReportScreen extends StatelessWidget {
+}
+
+class ProductsReportScreen extends StatelessWidget {
   const ProductsReportScreen({super.key});
 
-  Widget _buildDataTable(List<Map<String, dynamic>> productDataList, Map<String, dynamic>? totalRow, BuildContext context,) {
+  Widget _buildDataTable(
+    List<Map<String, dynamic>> productDataList,
+    Map<String, dynamic>? totalRow,
+    BuildContext context,
+  ) {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
     final provider = Provider.of<StoreManagerWebProvider>(context);
     List<String> productNames = provider.productNames ?? [];
@@ -1445,32 +1577,67 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
     if (provider.selectedRouteForCurrentReport != null &&
         provider.selectedRouteForCurrentReport!.isNotEmpty &&
         provider.selectedRouteForCurrentReport != 'No assigned routes') {
-
       filteredProductData = productDataList.where((product) {
         String routeName = product['routeName']?.toString() ?? '';
         return routeName == provider.selectedRouteForCurrentReport;
       }).toList();
+    }
 
+    bool isExecutiveFilterActive =
+        provider.selectedSalesExecutiveIds.isNotEmpty;
+
+    if (isExecutiveFilterActive) {
+      filteredProductData = filteredProductData.where((route) {
+        String routeName = route['routeName']?.toString() ?? '';
+        return provider.selectedSalesExecutiveIds.any((id) =>
+            provider.executiveRoutesMap[id]?.contains(routeName) ?? false);
+      }).toList();
     }
 
     List<String> columns = [
       'SL',
       'Route',
-      ...displayProducts.expand((product) => [product, 'Return','Sales','Facility','Amount']).toList(),
     ];
 
+    if (isExecutiveFilterActive) {
+      columns.add('Executive');
+    }
+
+    columns.addAll(displayProducts
+        .expand((product) => [product, 'Return', 'Sales', 'Facility', 'Amount'])
+        .toList());
+
     List<List<String>> rows = filteredProductData.map((routeData) {
-      return [
-        routeData['routeName']?.toString() ?? '',
-        routeData['routeName']?.toString() ?? '',
-        ...displayProducts.expand((product) => [
-          routeData['issued_$product']?.toString() ?? '0',
-          routeData['return_$product']?.toString() ?? '0',
-          routeData['sales_$product']?.toString()    ?? '0',
-          routeData['facility_$product']?.toString() ?? '0',
-          (routeData['amount_$product'] as num?)?.toStringAsFixed(2) ?? '0.00',
-        ]).toList(),
+      String routeName = routeData['routeName']?.toString() ?? '';
+      List<String> row = [
+        routeName,
       ];
+
+      if (isExecutiveFilterActive) {
+        List<String> matchedNames = [];
+        for (String id in provider.selectedSalesExecutiveIds) {
+          if (provider.executiveRoutesMap[id]?.contains(routeName) ?? false) {
+            int idx = provider.salesExecutiveIds.indexOf(id);
+            if (idx != -1 && idx < provider.salesExecutiveNames.length) {
+              matchedNames.add(provider.salesExecutiveNames[idx]);
+            }
+          }
+        }
+        row.add(matchedNames.join(', '));
+      }
+
+      row.addAll(displayProducts
+          .expand((product) => [
+                routeData['issued_$product']?.toString() ?? '0',
+                routeData['return_$product']?.toString() ?? '0',
+                routeData['sales_$product']?.toString() ?? '0',
+                routeData['facility_$product']?.toString() ?? '0',
+                (routeData['amount_$product'] as num?)?.toStringAsFixed(2) ??
+                    '0.00',
+              ])
+          .toList());
+
+      return row;
     }).toList();
 
     if (filteredProductData.isNotEmpty) {
@@ -1498,18 +1665,26 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
         calculatedTotalRow['amount_$product'] = amount;
       }
 
-
-      rows.add([
-        '',
+      List<String> totalRowList = [
         'Total',
-        ...displayProducts.expand((product) => [
-          calculatedTotalRow['issued_$product']?.toString() ?? '0',
-          calculatedTotalRow['return_$product']?.toString() ?? '0',
-          calculatedTotalRow['sales_$product']?.toString() ?? '0',
-          calculatedTotalRow['facility_$product']?.toString() ?? '0',
-          calculatedTotalRow['amount_$product']?.toStringAsFixed(2) ?? '0.00',
-        ]).toList(),
-      ]);
+      ];
+
+      if (isExecutiveFilterActive) {
+        totalRowList.add('');
+      }
+
+      totalRowList.addAll(
+        displayProducts.expand<String>((product) => [
+              (calculatedTotalRow['issued_$product'] ?? 0).toString(),
+              (calculatedTotalRow['return_$product'] ?? 0).toString(),
+              (calculatedTotalRow['sales_$product'] ?? 0).toString(),
+              (calculatedTotalRow['facility_$product'] ?? 0).toString(),
+              ((calculatedTotalRow['amount_$product'] ?? 0.0) as num)
+                  .toStringAsFixed(2),
+            ]),
+      );
+
+      rows.add(totalRowList);
     }
 
     if (rows.isEmpty) {
@@ -1543,7 +1718,8 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
                 horizontalMargin: 12,
                 columnSpacing: 20,
                 dividerThickness: 0.5,
-                headingRowColor: MaterialStateProperty.all(const Color(0xFFE3F2FD)),
+                headingRowColor:
+                    MaterialStateProperty.all(const Color(0xFFE3F2FD)),
               ),
             ),
             child: DataTable(
@@ -1554,49 +1730,49 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
               decoration: const BoxDecoration(
                 color: Colors.white,
               ),
-              columns: columns.map((column) => DataColumn(
-                label: Text(
-                  column,
-                  style: const TextStyle(
-                    color: Color(0xFF111111),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              )).toList(),
+              columns: columns
+                  .map((column) => DataColumn(
+                        label: Text(
+                          column,
+                          style: const TextStyle(
+                            color: Color(0xFF111111),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ))
+                  .toList(),
               rows: List.generate(
                 rows.length,
-                    (index) => DataRow(
+                (index) => DataRow(
                   color: MaterialStateProperty.all(
-                    rows[index][1] == 'Total'
+                    rows[index][0] == 'Total'
                         ? Colors.grey.shade200
-                        : (index.isEven ? Colors.white : const Color(0xFFF5F5F5)),
+                        : (index.isEven
+                            ? Colors.white
+                            : const Color(0xFFF5F5F5)),
                   ),
                   cells: [
-                    DataCell(
-                      Text(
-                        rows[index][1] == 'Total' ? '' : '${index + 1}',
-                        style: TextStyle(
-                          color: const Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: rows[index][1] == 'Total'
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    ...rows[index].sublist(1).map((cell) => DataCell(
-                      Text(
-                        cell,
-                        style: TextStyle(
-                          color: const Color(0xFF545454),
-                          fontSize: 14,
-                          fontWeight: rows[index][1] == 'Total'
-                              ? FontWeight.w700
-                              : FontWeight.w600,
-                        ),
+                    DataCell(Text(
+                      rows[index][0] == 'Total' ? '' : '${index + 1}',
+                      style: TextStyle(
+                        color: const Color(0xFF545454),
+                        fontSize: 14,
+                        fontWeight: rows[index][0] == 'Total'
+                            ? FontWeight.w700
+                            : FontWeight.w600,
                       ),
                     )),
+                    ...rows[index].map((cell) => DataCell(Text(
+                          cell,
+                          style: TextStyle(
+                            color: const Color(0xFF545454),
+                            fontSize: 14,
+                            fontWeight: rows[index][0] == 'Total'
+                                ? FontWeight.w700
+                                : FontWeight.w600,
+                          ),
+                        ))),
                   ],
                 ),
               ),
@@ -1610,203 +1786,215 @@ Widget _buildDateRangeFieldProductsReport(String label, BuildContext context) {
   @override
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebProvider>(
-      builder: (context11,value11,child) {
-        return Scaffold(
-          appBar: Appbar_Widget(
-            title: 'Products',
-            onBackPressed: () async {
+        builder: (context11, value11, child) {
+      return Scaffold(
+        appBar: Appbar_Widget(
+          title: 'Products',
+          onBackPressed: () async {
             back(context);
             value11.clearSelectedDateTable("route");
             value11.selectType('');
-            },
-          ),
-          backgroundColor: const Color(0xFFF4F4F4),
-          body: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(12),
-                        topRight: Radius.circular(12),
-                      ),
+          },
+        ),
+        backgroundColor: const Color(0xFFF4F4F4),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: SingleChildScrollView(
+            child: Column(
+              children: [
+                Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(12),
+                      topRight: Radius.circular(12),
                     ),
-                    child: Consumer<StoreManagerWebProvider>(
-                      builder: (context, provider, child) {
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              child: Column(
-                                children: [
-                                  Row(
-                                    children: [
-                                      SizedBox(
-                                        width: 200,
-                                        child: _buildDateRangeFieldProductsReport('Select Date Range', context),
-                                      ),
-                                      const SizedBox(width: 10),
-                                      const SizedBox(
-                                        width: 300,
-                                        child: RouteSelectionWidget(width: 800),
-                                      ),
-
-                                      const SizedBox(width: 10),
-                                      _buildProductMultiSelectDropdown(context),
-
-                                      const SizedBox(width: 10),
-                                      _buildSalesExecutiveDropdown(context,'products'),
-
-                                      Spacer(),
-                                      Consumer<StoreManagerWebProvider>(
-                                          builder: (context,storeManagerPro,_) {
-                                            return InkWell(
-                                              onTap: () async {
-
-                                                await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now());
-                                                await storeManagerPro.generateProductsReportExcel();
-                                              },
-                                              child: Container(
-                                                height: 40,
-                                                width: 40,
-                                                decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(8),
-                                                  color: whiteFFFF,
-                                                  boxShadow: [
-                                                    BoxShadow(
-                                                      color: const Color(0xFF000000).withOpacity(0.2),
-                                                      offset: const Offset(0, 4),
-                                                      blurRadius: 4,
-                                                      spreadRadius: -1,
-                                                    ),
-                                                  ],
-                                                ),
-                                                child: Image.asset(
-                                                  "assets/icons/excel.png",
-                                                  scale: 5,
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                      ),
-                                      // sizedBoxWT10,
-                                      // Consumer<StoreManagerWebProvider>(
-                                      //     builder: (context,storeManagerPro,_) {
-                                      //       return InkWell(
-                                      //         onTap: () async {
-                                      //           await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now(),);
-                                      //           await storeManagerPro.generateProductsReportPdf();
-                                      //         },
-                                      //         child: Container(
-                                      //           height: 40,
-                                      //           width: 40,
-                                      //           decoration: BoxDecoration(
-                                      //             borderRadius: BorderRadius.circular(8),
-                                      //             color: whiteFFFF,
-                                      //             boxShadow: [
-                                      //               BoxShadow(
-                                      //                 color: const Color(0xFF000000).withOpacity(0.2),
-                                      //                 offset: const Offset(0, 4),
-                                      //                 blurRadius: 4,
-                                      //                 spreadRadius: -1,
-                                      //               ),
-                                      //             ],
-                                      //           ),
-                                      //           child: Image.asset(
-                                      //             "assets/icons/pdf.png",
-                                      //             scale: 5,
-                                      //           ),
-                                      //         ),
-                                      //       );
-                                      //     }
-                                      // ),
-
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: _buildDataTable(
-                                provider.productDataList ?? [],
-                                provider.productTotalRow,
-                                context,
-                              ),
-                            ),
-                            if (provider.hasMoreRoutes && !provider.isLoadingTable)
-                              Container(
-                                padding: const EdgeInsets.all(16),
-                                child: Center(
-                                  child: ElevatedButton(
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: blue3F9D,
-                                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(8),
-                                      ),
+                  ),
+                  child: Consumer<StoreManagerWebProvider>(
+                    builder: (context, provider, child) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 10),
+                            child: Column(
+                              children: [
+                                Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 200,
+                                      child: _buildDateRangeFieldProductsReport(
+                                          'Select Date Range', context),
                                     ),
-                                    onPressed: provider.isLoadingMore
-                                        ? null
-                                        : () {
-                                      provider.loadMoreProductsRoutes();
-                                    },
-                                    child: provider.isLoadingMore
-                                        ? const Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        SizedBox(
-                                          width: 16,
-                                          height: 16,
-                                          child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                    const SizedBox(width: 10),
+                                    const SizedBox(
+                                      width: 300,
+                                      child: RouteSelectionWidget(width: 800),
+                                    ),
+
+                                    const SizedBox(width: 10),
+                                    _buildProductMultiSelectDropdown(context),
+
+                                    const SizedBox(width: 10),
+                                    _buildSalesExecutiveDropdown(
+                                        context, 'products'),
+
+                                    Spacer(),
+                                    Consumer<StoreManagerWebProvider>(
+                                        builder: (context, storeManagerPro, _) {
+                                      return InkWell(
+                                        onTap: () async {
+                                          await storeManagerPro
+                                              .getProductsReportForExport(
+                                                  storeManagerPro
+                                                          .fromDateProducts ??
+                                                      DateTime.now(),
+                                                  storeManagerPro
+                                                          .toDateProducts ??
+                                                      DateTime.now());
+                                          await storeManagerPro
+                                              .generateProductsReportExcel();
+                                        },
+                                        child: Container(
+                                          height: 40,
+                                          width: 40,
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(8),
+                                            color: whiteFFFF,
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: const Color(0xFF000000)
+                                                    .withOpacity(0.2),
+                                                offset: const Offset(0, 4),
+                                                blurRadius: 4,
+                                                spreadRadius: -1,
+                                              ),
+                                            ],
+                                          ),
+                                          child: Image.asset(
+                                            "assets/icons/excel.png",
+                                            scale: 5,
                                           ),
                                         ),
-                                        SizedBox(width: 8),
-                                        Text(
-                                          "Loading...",
+                                      );
+                                    }),
+                                    // sizedBoxWT10,
+                                    // Consumer<StoreManagerWebProvider>(
+                                    //     builder: (context,storeManagerPro,_) {
+                                    //       return InkWell(
+                                    //         onTap: () async {
+                                    //           await storeManagerPro.getProductsReportForExport( storeManagerPro.fromDateProducts??DateTime.now(),storeManagerPro.toDateProducts??DateTime.now(),);
+                                    //           await storeManagerPro.generateProductsReportPdf();
+                                    //         },
+                                    //         child: Container(
+                                    //           height: 40,
+                                    //           width: 40,
+                                    //           decoration: BoxDecoration(
+                                    //             borderRadius: BorderRadius.circular(8),
+                                    //             color: whiteFFFF,
+                                    //             boxShadow: [
+                                    //               BoxShadow(
+                                    //                 color: const Color(0xFF000000).withOpacity(0.2),
+                                    //                 offset: const Offset(0, 4),
+                                    //                 blurRadius: 4,
+                                    //                 spreadRadius: -1,
+                                    //               ),
+                                    //             ],
+                                    //           ),
+                                    //           child: Image.asset(
+                                    //             "assets/icons/pdf.png",
+                                    //             scale: 5,
+                                    //           ),
+                                    //         ),
+                                    //       );
+                                    //     }
+                                    // ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: _buildDataTable(
+                              provider.productDataList ?? [],
+                              provider.productTotalRow,
+                              context,
+                            ),
+                          ),
+                          if (provider.hasMoreRoutes &&
+                              !provider.isLoadingTable)
+                            Container(
+                              padding: const EdgeInsets.all(16),
+                              child: Center(
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: blue3F9D,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 32, vertical: 12),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                  ),
+                                  onPressed: provider.isLoadingMore
+                                      ? null
+                                      : () {
+                                          provider.loadMoreProductsRoutes();
+                                        },
+                                  child: provider.isLoadingMore
+                                      ? const Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            SizedBox(
+                                              width: 16,
+                                              height: 16,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                valueColor:
+                                                    AlwaysStoppedAnimation<
+                                                        Color>(Colors.white),
+                                              ),
+                                            ),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              "Loading...",
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : const Text(
+                                          "Load More Routes",
                                           style: TextStyle(
                                             color: Colors.white,
                                             fontSize: 14,
                                             fontWeight: FontWeight.w600,
                                           ),
                                         ),
-                                      ],
-                                    )
-                                        : const Text(
-                                      "Load More Routes",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ),
                                 ),
                               ),
-                            if (provider.isLoadingTable)
-                              const Center(child: CircularProgressIndicator()),
-                          ],
-                        );
-                      },
-                    ),
+                            ),
+                          if (provider.isLoadingTable)
+                            const Center(child: CircularProgressIndicator()),
+                        ],
+                      );
+                    },
                   ),
-                  const SizedBox(height: 35),
-                ],
-              ),
+                ),
+                const SizedBox(height: 35),
+              ],
             ),
           ),
-        );
-      }
-    );
+        ),
+      );
+    });
   }
 }
-
 
 Widget _buildProductMultiSelectDropdown(BuildContext context) {
   return Consumer<StoreManagerWebProvider>(
@@ -1841,16 +2029,17 @@ Widget _buildProductMultiSelectDropdown(BuildContext context) {
                     : '${selected.length} selected',
                 style: TextStyle(
                   fontSize: 15,
-                  color: selected.isEmpty
-                      ? Colors.grey.shade600
-                      : cl000000,
-                  fontWeight: selected.isEmpty
-                      ? FontWeight.w400
-                      : FontWeight.w600,
+                  color: selected.isEmpty ? Colors.grey.shade600 : cl000000,
+                  fontWeight:
+                      selected.isEmpty ? FontWeight.w400 : FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.arrow_drop_down, color: Colors.grey.shade600,size: 23,),
+              Icon(
+                Icons.arrow_drop_down,
+                color: Colors.grey.shade600,
+                size: 23,
+              ),
             ],
           ),
         ),
@@ -1860,10 +2049,10 @@ Widget _buildProductMultiSelectDropdown(BuildContext context) {
 }
 
 void _showProductFilterDialog(
-    BuildContext context,
-    StoreManagerWebProvider provider,
-    List<String> productNames,
-    ) {
+  BuildContext context,
+  StoreManagerWebProvider provider,
+  List<String> productNames,
+) {
   List<String> tempSelected = List.from(provider.selectedProductFilters);
 
   showDialog(
@@ -1881,7 +2070,7 @@ void _showProductFilterDialog(
                 ),
                 TextButton(
                   onPressed: () {
-                    setStateDialog((){
+                    setStateDialog(() {
                       tempSelected.clear();
                       provider.clearProductFilters();
                       finish(context);
@@ -1901,58 +2090,58 @@ void _showProductFilterDialog(
               width: 300,
               child: productNames.isEmpty
                   ? const Center(
-                child: Text(
-                  'No products available.\nPlease select a date range first.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey),
-                ),
-              )
+                      child: Text(
+                        'No products available.\nPlease select a date range first.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    )
                   : ListView.builder(
-                shrinkWrap: true,
-                itemCount: productNames.length,
-                itemBuilder: (_, index) {
-                  final product = productNames[index];
-                  final isSelected = tempSelected.contains(product);
-                  return InkWell(
-                    onTap: () {
-                      setStateDialog(() {
-                        if (isSelected) {
-                          tempSelected.remove(product);
-                        } else {
-                          tempSelected.add(product);
-                        }
-                      });
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 4, horizontal: 2),
-                      child: Row(
-                        children: [
-                          Checkbox(
-                            value: isSelected,
-                            activeColor: const Color(0xFF1565C0),
-                            onChanged: (val) {
-                              setStateDialog(() {
-                                if (val == true) {
-                                  tempSelected.add(product);
-                                } else {
-                                  tempSelected.remove(product);
-                                }
-                              });
-                            },
-                          ),
-                          Expanded(
-                            child: Text(
-                              product,
-                              style: const TextStyle(fontSize: 14),
+                      shrinkWrap: true,
+                      itemCount: productNames.length,
+                      itemBuilder: (_, index) {
+                        final product = productNames[index];
+                        final isSelected = tempSelected.contains(product);
+                        return InkWell(
+                          onTap: () {
+                            setStateDialog(() {
+                              if (isSelected) {
+                                tempSelected.remove(product);
+                              } else {
+                                tempSelected.add(product);
+                              }
+                            });
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 4, horizontal: 2),
+                            child: Row(
+                              children: [
+                                Checkbox(
+                                  value: isSelected,
+                                  activeColor: const Color(0xFF1565C0),
+                                  onChanged: (val) {
+                                    setStateDialog(() {
+                                      if (val == true) {
+                                        tempSelected.add(product);
+                                      } else {
+                                        tempSelected.remove(product);
+                                      }
+                                    });
+                                  },
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    product,
+                                    style: const TextStyle(fontSize: 14),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
             actions: [
               TextButton(
@@ -1983,7 +2172,7 @@ void _showProductFilterDialog(
   );
 }
 
-Widget _buildSalesExecutiveDropdown(BuildContext context,String from) {
+Widget _buildSalesExecutiveDropdown(BuildContext context, String from) {
   return Consumer<StoreManagerWebProvider>(
     builder: (context, provider, _) {
       final names = provider.salesExecutiveNames;
@@ -1991,7 +2180,8 @@ Widget _buildSalesExecutiveDropdown(BuildContext context,String from) {
       final selected = provider.selectedSalesExecutiveIds;
 
       return InkWell(
-        onTap: () => _showSalesExecutiveFilterDialog(context, provider, names, ids,from),
+        onTap: () => _showSalesExecutiveFilterDialog(
+            context, provider, names, ids, from),
         borderRadius: BorderRadius.circular(8),
         child: Container(
           height: 50,
@@ -2017,12 +2207,16 @@ Widget _buildSalesExecutiveDropdown(BuildContext context,String from) {
                     : '${selected.length} selected',
                 style: TextStyle(
                   fontSize: 15,
-                  color: selected.isEmpty ? Colors.grey.shade600 : const Color(0xFF111111),
-                  fontWeight: selected.isEmpty ? FontWeight.w400 : FontWeight.w600,
+                  color: selected.isEmpty
+                      ? Colors.grey.shade600
+                      : const Color(0xFF111111),
+                  fontWeight:
+                      selected.isEmpty ? FontWeight.w400 : FontWeight.w600,
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(Icons.arrow_drop_down, color: Colors.grey.shade600, size: 23),
+              Icon(Icons.arrow_drop_down,
+                  color: Colors.grey.shade600, size: 23),
             ],
           ),
         ),
@@ -2032,12 +2226,12 @@ Widget _buildSalesExecutiveDropdown(BuildContext context,String from) {
 }
 
 void _showSalesExecutiveFilterDialog(
-    BuildContext context,
-    StoreManagerWebProvider provider,
-    List<String> names,
-    List<String> ids,
-    String from,
-    ) {
+  BuildContext context,
+  StoreManagerWebProvider provider,
+  List<String> names,
+  List<String> ids,
+  String from,
+) {
   List<String> tempSelected = List.from(provider.selectedSalesExecutiveIds);
   showDialog(
     context: context,
@@ -2062,7 +2256,8 @@ void _showSalesExecutiveFilterDialog(
                       },
                       child: const Text(
                         'Select All',
-                        style: TextStyle(color: Color(0xFF1565C0), fontSize: 13),
+                        style:
+                            TextStyle(color: Color(0xFF1565C0), fontSize: 13),
                       ),
                     ),
                     TextButton(
@@ -2084,58 +2279,59 @@ void _showSalesExecutiveFilterDialog(
               width: 300,
               child: names.isEmpty
                   ? const Center(
-                child: Text(
-                  'No executives available.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.grey),
-                ),
-              )
+                      child: Text(
+                        'No executives available.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    )
                   : ListView.builder(
-                shrinkWrap: true,
-                itemCount: names.length,
-                itemBuilder: (_, index) {
-                  final id = ids[index];
-                  final name = names[index];
-                  final isSelected = tempSelected.contains(id);
-                  return InkWell(
-                    onTap: () {
-                      setStateDialog(() {
-                        if (isSelected) {
-                          tempSelected.remove(id);
-                        } else {
-                          tempSelected.add(id);
-                        }
-                      });
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-                      child: Row(
-                        children: [
-                          Checkbox(
-                            value: isSelected,
-                            activeColor: const Color(0xFF1565C0),
-                            onChanged: (val) {
-                              setStateDialog(() {
-                                if (val == true) {
-                                  tempSelected.add(id);
-                                } else {
-                                  tempSelected.remove(id);
-                                }
-                              });
-                            },
-                          ),
-                          Expanded(
-                            child: Text(
-                              name,
-                              style: const TextStyle(fontSize: 14),
+                      shrinkWrap: true,
+                      itemCount: names.length,
+                      itemBuilder: (_, index) {
+                        final id = ids[index];
+                        final name = names[index];
+                        final isSelected = tempSelected.contains(id);
+                        return InkWell(
+                          onTap: () {
+                            setStateDialog(() {
+                              if (isSelected) {
+                                tempSelected.remove(id);
+                              } else {
+                                tempSelected.add(id);
+                              }
+                            });
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 4, horizontal: 2),
+                            child: Row(
+                              children: [
+                                Checkbox(
+                                  value: isSelected,
+                                  activeColor: const Color(0xFF1565C0),
+                                  onChanged: (val) {
+                                    setStateDialog(() {
+                                      if (val == true) {
+                                        tempSelected.add(id);
+                                      } else {
+                                        tempSelected.remove(id);
+                                      }
+                                    });
+                                  },
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    name,
+                                    style: const TextStyle(fontSize: 14),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
+                        );
+                      },
                     ),
-                  );
-                },
-              ),
             ),
             actions: [
               TextButton(
@@ -2150,10 +2346,11 @@ void _showSalesExecutiveFilterDialog(
                   ),
                 ),
                 onPressed: () {
-                  provider.updateSelectedSalesExecutives(tempSelected,from);
+                  provider.updateSelectedSalesExecutives(tempSelected, from);
                   Navigator.pop(ctx);
                 },
-                child: const Text('Apply', style: TextStyle(color: Colors.white)),
+                child:
+                    const Text('Apply', style: TextStyle(color: Colors.white)),
               ),
             ],
           );

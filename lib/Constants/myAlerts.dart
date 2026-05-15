@@ -30,9 +30,9 @@ Future<bool?> showStockWarningDialog({
                   height: 1.4,
                 ),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Container(
-                padding: EdgeInsets.all(12),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: Colors.orange.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(8),
@@ -69,65 +69,65 @@ Future<bool?> showStockWarningDialog({
             borderRadius: BorderRadius.circular(16),
           ),
           actions: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pop(true);
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                  side: const BorderSide(color:blue3F9D),
-                  shape: RoundedRectangleBorder(
-
-                    borderRadius: BorderRadius.circular(25),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(true);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.white,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 18, vertical: 10),
+                    side: const BorderSide(color: blue3F9D),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    elevation: 2,
                   ),
-                  elevation: 2,
-                ),
-                child: const Text(
-                  "Cancel",
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontFamily: "Poppins",
-                    color: blue3F9D,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              ElevatedButton(
-                onPressed: () {
-                  Navigator.of(context).pop(true);
-                  if (onContinue != null) {
-                    onContinue!();
-                  }
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:blue3F9D,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(25),
-                  ),
-                  elevation: 2,
-                ),
-                child: const Text(
-                  "Continue Anyway",
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white,
-                    fontFamily: "Poppins",
-                    fontWeight: FontWeight.w600,
+                  child: const Text(
+                    "Cancel",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontFamily: "Poppins",
+                      color: blue3F9D,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-
-            ],
-          )
+                ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(context).pop(true);
+                    if (onContinue != null) {
+                      onContinue();
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: blue3F9D,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 15, vertical: 10),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(25),
+                    ),
+                    elevation: 2,
+                  ),
+                  child: const Text(
+                    "Continue Anyway",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.white,
+                      fontFamily: "Poppins",
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            )
           ],
-          actionsPadding: EdgeInsets.fromLTRB(16, 0, 16, 16),
+          actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
           actionsAlignment: MainAxisAlignment.end,
         ),
       );

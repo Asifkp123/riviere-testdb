@@ -14,7 +14,8 @@ class ConnectivityService {
   bool _isOffline = false;
 
   void listen() {
-    _connectivity.onConnectivityChanged.listen((List<ConnectivityResult> results) {
+    _connectivity.onConnectivityChanged
+        .listen((List<ConnectivityResult> results) {
       final bool isOfflineNow = results.every((result) {
         return result == ConnectivityResult.none;
       });
@@ -24,9 +25,10 @@ class ConnectivityService {
           _isOffline = true;
 
           HoverSnackbar.show(
-            "You’re offline","Please check your internet connection.",
+            "You’re offline",
+            "Please check your internet connection.",
             icon: Icons.wifi_off_rounded,
-            backgroundColor:clr818181,
+            backgroundColor: clr818181,
             duration: null,
           );
         }
@@ -35,7 +37,8 @@ class ConnectivityService {
           HoverSnackbar.hide();
 
           HoverSnackbar.show(
-            "Back online","Your internet connection has been restored.",
+            "Back online",
+            "Your internet connection has been restored.",
             icon: Icons.wifi_rounded,
             backgroundColor: Colors.green.shade600,
             duration: const Duration(seconds: 3),
@@ -44,7 +47,6 @@ class ConnectivityService {
 
         _isOffline = false;
       }
-
     });
   }
 }
@@ -53,12 +55,12 @@ class HoverSnackbar {
   static OverlayEntry? _overlayEntry;
 
   static void show(
-      String message,
-      String message2, {
-        required IconData icon,
-        required Color backgroundColor,
-        Duration? duration,
-      }) {
+    String message,
+    String message2, {
+    required IconData icon,
+    required Color backgroundColor,
+    Duration? duration,
+  }) {
     _overlayEntry?.remove();
     _overlayEntry = null;
 
@@ -131,9 +133,9 @@ class HoverSnackbar {
                   ),
 
                   // Close button
-                  InkWell(
+                  const InkWell(
                     onTap: hide,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(4),
                       child: Icon(
                         Icons.close,
@@ -162,5 +164,3 @@ class HoverSnackbar {
     _overlayEntry = null;
   }
 }
-
-
