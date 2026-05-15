@@ -13821,7 +13821,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             .length;
 
         int remainingToScan = purchasedQty - scannedQty;
-
+        print("🔍 productscanerrrrrrrrrrrrrrrrr: ${product.productName}");
+        print("🔢 purchasedQty: $purchasedQty");
+        print("✅ scannedQty: $scannedQty");
+        print("⏳ remainingToScan: $remainingToScan");
+        print("📋 localSerialNumbers count: ${_localSerialNumbers.length}");
         if (remainingToScan > 0) {
           for (int i = 0; i < remainingToScan; i++) {
             _selectedProductsForQR.add(product);
@@ -23096,6 +23100,10 @@ print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
       print("Stock check error: $e");
       return 0;
     }
+  }
+  void clearLocalSerialNumbersForProduct(String productId) {
+    _localSerialNumbers.removeWhere((serial) => serial.productId == productId);
+    notifyListeners();
   }
 }
 
