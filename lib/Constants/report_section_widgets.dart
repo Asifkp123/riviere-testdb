@@ -33,21 +33,21 @@ class ExcelDownloadButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: padding,
-        decoration: BoxDecoration(  boxShadow: [
-          BoxShadow(
-            color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
-            spreadRadius: -1,
-            blurRadius: 4,
-            offset: const Offset(0, 4),
-          ),
-          BoxShadow(
-            color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
-            spreadRadius: -1,
-            blurRadius: 4,
-            offset: const Offset(0, 4),
-          ),
-        ],
-
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xff0C0C0D).withValues(alpha: 0.05),
+              spreadRadius: -1,
+              blurRadius: 4,
+              offset: const Offset(0, 4),
+            ),
+            BoxShadow(
+              color: const Color(0xff0C0C0D).withValues(alpha: 0.10),
+              spreadRadius: -1,
+              blurRadius: 4,
+              offset: const Offset(0, 4),
+            ),
+          ],
           color: backgroundColor,
           borderRadius: BorderRadius.circular(borderRadius),
           border: Border.all(color: borderColor),
@@ -140,7 +140,6 @@ class SearchButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-
       borderRadius: BorderRadius.circular(100),
       onTap: onTap,
       child: Container(
@@ -173,6 +172,7 @@ class SearchButton extends StatelessWidget {
     );
   }
 }
+
 class CustomFilterButton extends StatelessWidget {
   final String text;
   final VoidCallback onTap;
@@ -254,8 +254,7 @@ class CustomDropdownButton extends StatelessWidget {
   final double height;
   void Function(String)? onChanged;
 
-
-   CustomDropdownButton({
+  CustomDropdownButton({
     super.key,
     required this.options,
     required this.onSelected,
@@ -264,7 +263,6 @@ class CustomDropdownButton extends StatelessWidget {
     this.width = 114,
     this.height = 50,
     this.onChanged,
-
   });
 
   @override
@@ -302,7 +300,6 @@ class CustomDropdownButton extends StatelessWidget {
         options: options,
         initialValue: initialValue,
         onSelected: onSelected,
-
         borderRadius: 25.79,
         borderColor: const Color(0xff9b9b9b),
         textStyle: GoogleFonts.poppins(
@@ -327,8 +324,7 @@ class CustomAutocompleteNew extends StatefulWidget {
   final String? initialValue;
   void Function(String)? onChanged;
 
-
-   CustomAutocompleteNew({
+  CustomAutocompleteNew({
     super.key,
     required this.options,
     required this.onSelected,
@@ -340,7 +336,6 @@ class CustomAutocompleteNew extends StatefulWidget {
     this.textStyle,
     this.initialValue,
     this.onChanged,
-
   });
 
   @override
@@ -395,7 +390,7 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
       },
       fieldViewBuilder: (context, controller, focusNode, onEditingComplete) {
         return TextField(
-          controller: controller,   // ← use the real controller
+          controller: controller, // ← use the real controller
           focusNode: focusNode,
           onChanged: widget.onChanged,
           style: widget.textStyle ??
@@ -411,14 +406,12 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
           decoration: InputDecoration(
             suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
             suffixIconConstraints:
-            const BoxConstraints(minWidth: 30, minHeight: 24),
+                const BoxConstraints(minWidth: 30, minHeight: 24),
             contentPadding:
-            const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             hintText: widget.hintText,
             hintStyle: GoogleFonts.poppins(
-                fontSize: 12.04,
-                fontWeight: FontWeight.w400,
-                color: black1111),
+                fontSize: 12.04, fontWeight: FontWeight.w400, color: black1111),
             filled: true,
             fillColor: Colors.white,
             enabledBorder: OutlineInputBorder(
@@ -432,7 +425,6 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
           ),
         );
       },
-
       optionsViewBuilder: (context, onSelected, options) => Align(
         alignment: Alignment.topLeft,
         child: Material(
@@ -476,19 +468,17 @@ class _CustomAutocompleteNewState extends State<CustomAutocompleteNew> {
   }
 }
 
-
 class CustomSearchField extends StatelessWidget {
   final TextEditingController controller;
   final String hintText;
   final double width;
   final double height;
-    CustomSearchField({
+  const CustomSearchField({
     super.key,
     required this.controller,
     required this.hintText,
-     this.width = 250,
-     this.height = 50,
-
+    this.width = 250,
+    this.height = 50,
   });
 
   @override
@@ -521,7 +511,6 @@ class CustomSearchField extends StatelessWidget {
         style: GoogleFonts.poppins(
             fontSize: 14, fontWeight: FontWeight.w400, color: black1111),
         decoration: InputDecoration(
-
           fillColor: Colors.white,
           filled: true,
           hintText: hintText,
@@ -555,6 +544,7 @@ class CustomSearchField extends StatelessWidget {
     );
   }
 }
+
 class CustomAutocompleteReportExample extends StatefulWidget {
   final String initialValue;
   final ValueChanged<String>? onChanged;
@@ -672,9 +662,9 @@ class _CustomAutocompleteReportExampleState
                 decoration: InputDecoration(
                   suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
                   suffixIconConstraints:
-                  const BoxConstraints(minWidth: 30, minHeight: 24),
+                      const BoxConstraints(minWidth: 30, minHeight: 24),
                   contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   hintText: 'Staff',
                   hintStyle: GoogleFonts.poppins(
                     fontSize: 12.04,
@@ -684,17 +674,14 @@ class _CustomAutocompleteReportExampleState
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(25.79),
-                   borderSide: BorderSide.none
-                  ),
+                      borderRadius: BorderRadius.circular(25.79),
+                      borderSide: BorderSide.none),
                   enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(25.79),
-                      borderSide: BorderSide.none
-                  ),
+                      borderSide: BorderSide.none),
                   focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(25.79),
-                      borderSide: BorderSide.none
-                  ),
+                      borderSide: BorderSide.none),
                 ),
               ),
             );
@@ -742,7 +729,6 @@ class _CustomAutocompleteReportExampleState
     );
   }
 }
-
 
 class CustomAutocompleteReportExampleBM extends StatefulWidget {
   final String initialValue;
@@ -861,9 +847,9 @@ class _CustomAutocompleteReportExampleBMState
                 decoration: InputDecoration(
                   suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
                   suffixIconConstraints:
-                  const BoxConstraints(minWidth: 30, minHeight: 24),
+                      const BoxConstraints(minWidth: 30, minHeight: 24),
                   contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   hintText: 'Staff',
                   hintStyle: GoogleFonts.poppins(
                     fontSize: 12.04,
@@ -874,16 +860,13 @@ class _CustomAutocompleteReportExampleBMState
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(25.79),
-                      borderSide: BorderSide.none
-                  ),
+                      borderSide: BorderSide.none),
                   enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(25.79),
-                      borderSide: BorderSide.none
-                  ),
+                      borderSide: BorderSide.none),
                   focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(25.79),
-                      borderSide: BorderSide.none
-                  ),
+                      borderSide: BorderSide.none),
                 ),
               ),
             );
@@ -934,10 +917,10 @@ class _CustomAutocompleteReportExampleBMState
 
 /// ✅ Helper function to keep behavior same as original Dropdown
 String _getValidDropdownValue(
-    List<String> options,
-    String selectedValue,
-    String initialValue,
-    ) {
+  List<String> options,
+  String selectedValue,
+  String initialValue,
+) {
   if (options.contains(selectedValue)) return selectedValue;
   if (options.contains(initialValue)) return initialValue;
   return options.isNotEmpty ? options.first : '';
@@ -981,7 +964,7 @@ class DropdownButtonReportExample extends StatelessWidget {
             ],
           ),
           padding: const EdgeInsets.symmetric(horizontal: 10),
-          child:DropdownButton<String>(
+          child: DropdownButton<String>(
             dropdownColor: whiteFFFF,
             value: _getValidDropdownValue(
               dropdownProvider.salesExecutiveNames,
@@ -1021,15 +1004,11 @@ class DropdownButtonReportExample extends StatelessWidget {
               );
             }).toList(),
           ),
-
-
-
         );
       },
     );
   }
 }
-
 
 class DropdownNewButtonExample extends StatefulWidget {
   final List<String> options;
@@ -1037,16 +1016,15 @@ class DropdownNewButtonExample extends StatefulWidget {
   final ValueChanged<String?> onChanged;
 
   const DropdownNewButtonExample({
-    Key? key,
+    super.key,
     required this.options,
     required this.initialValue,
     required this.onChanged,
-  }) : super(key: key);
+  });
 
   @override
   State<DropdownNewButtonExample> createState() =>
       _DropdownNewButtonExampleState();
-
 }
 
 class _DropdownNewButtonExampleState extends State<DropdownNewButtonExample> {

@@ -1,5 +1,4 @@
 // widgets/searchable_bottom_sheet.dart
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -9,13 +8,12 @@ class SearchableBottomSheet<T> extends StatefulWidget {
   final ValueChanged<T> onSelected;
   final String? title;
 
-
-  const SearchableBottomSheet({super.key,
+  const SearchableBottomSheet({
+    super.key,
     required this.items,
     required this.displayString,
     required this.onSelected,
     this.title,
-
   });
 
   static Future<void> show<T>({
@@ -64,7 +62,7 @@ class _SearchableBottomSheetState<T> extends State<SearchableBottomSheet<T>> {
     setState(() {
       _filtered = widget.items
           .where((e) =>
-          widget.displayString(e).toLowerCase().contains(q.toLowerCase()))
+              widget.displayString(e).toLowerCase().contains(q.toLowerCase()))
           .toList();
     });
   }
@@ -111,7 +109,7 @@ class _SearchableBottomSheetState<T> extends State<SearchableBottomSheet<T>> {
                 return ListTile(
                   title: Text(
                     widget.displayString(item),
-                    style:  GoogleFonts.poppins(
+                    style: GoogleFonts.poppins(
                       textStyle: const TextStyle(
                         fontWeight: FontWeight.w500,
                         fontSize: 15,
