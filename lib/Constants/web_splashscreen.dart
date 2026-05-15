@@ -40,22 +40,24 @@ class _SplashScreenState extends State<SplashScreen> {
     // Only proceed if screen width is >= 800 (web-like view)
     double screenWidth = MediaQuery.of(context).size.width;
     if (screenWidth >= 800) {
-      AuthProviderForCustomerCare log = Provider.of<AuthProviderForCustomerCare>(context, listen: false);
-      HomeScreenProviderForCC pro = Provider.of<HomeScreenProviderForCC>(context, listen: false);
+      AuthProviderForCustomerCare log =
+          Provider.of<AuthProviderForCustomerCare>(context, listen: false);
+      HomeScreenProviderForCC pro =
+          Provider.of<HomeScreenProviderForCC>(context, listen: false);
 
       Future.delayed(const Duration(seconds: 2), () async {
         var userName = prefs.getString("user_name");
         var password = prefs.getString("password");
         var designation = prefs.getString("Designation");
         log.isPasswordVisible = false;
-        print(designation.toString() + " asdasdasdasdadsasd");
+        print("$designation asdasdasdasdadsasd");
         if (userName != null && password != null) {
-          String result = await log.customerCareAuthorization(userName, password);
+          String result =
+              await log.customerCareAuthorization(userName, password);
           pro.fetchProfileDetails();
           if (result == "Login Success") {
-
             if (designation == "Customer Care") {
-              pushAndRemoveUntil( HomeScreen_CustomerCare(), context);
+              pushAndRemoveUntil(HomeScreen_CustomerCare(), context);
               log.usernameController.clear();
               log.passwordController.clear();
             }
@@ -80,24 +82,27 @@ class _SplashScreenState extends State<SplashScreen> {
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: !_isInitialized
-          ? const Center(child: CircularProgressIndicator()) // Show loading until initialized
+          ? const Center(
+              child:
+                  CircularProgressIndicator()) // Show loading until initialized
           : isWebView
-          ? Center(
-        child: Image.asset(
-          "assets/images/imagesplash.png",
-          scale: 5,
-        ),
-      )
-          : const Center(
-        child: Text(
-          "CustomerCare is only available on desktop web browsers. Please access it from a desktop web browser.",          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.red,
-          ),
-          textAlign: TextAlign.center,
-        ),
-      ),
+              ? Center(
+                  child: Image.asset(
+                    "assets/images/imagesplash.png",
+                    scale: 5,
+                  ),
+                )
+              : const Center(
+                  child: Text(
+                    "CustomerCare is only available on desktop web browsers. Please access it from a desktop web browser.",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.red,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
     );
   }
 }

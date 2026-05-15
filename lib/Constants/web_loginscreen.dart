@@ -12,59 +12,70 @@ class WebLoginscreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteFFFF,
-      body: Column(mainAxisAlignment: MainAxisAlignment.center,
+      body: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(
-                width: width/4.2,
-                height: height/4,
-                child: Image.asset("assets/images/imagesplash.png",scale: 5,),
+                width: width / 4.2,
+                height: height / 4,
+                child: Image.asset(
+                  "assets/images/imagesplash.png",
+                  scale: 5,
+                ),
               ),
-              SizedBox(width: width/8,),
-
+              SizedBox(
+                width: width / 8,
+              ),
               Container(
-                height: height/2,
-                width: width/3.3,
-                padding: EdgeInsets.only(top:width/35,bottom: width/60,left: width/35,right: width/35),
+                height: height / 2,
+                width: width / 3.3,
+                padding: EdgeInsets.only(
+                    top: width / 35,
+                    bottom: width / 60,
+                    left: width / 35,
+                    right: width / 35),
                 decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(15),
-                    boxShadow: [BoxShadow(
-                      color:black0000.withOpacity(0.1),
-                      offset: Offset(4, 2),
-                      spreadRadius: 0,
-                      blurRadius: 11.1,
-                    )]
-
-                ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: black0000.withOpacity(0.1),
+                        offset: const Offset(4, 2),
+                        spreadRadius: 0,
+                        blurRadius: 11.1,
+                      )
+                    ]),
                 child: Column(
                   children: [
-                    Text("Welcome !",
+                    Text(
+                      "Welcome !",
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w300,
-                        fontSize: width/45,
+                        fontSize: width / 45,
                         color: black2129,
                       ),
                     ),
-                    Text("LLog in with your Username and Password",
+                    Text(
+                      "LLog in with your Username and Password",
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w400,
-                        fontSize: width/125,
+                        fontSize: width / 125,
                         color: black2129,
                       ),
                     ),
-
-                    SizedBox(height: height/26,),
+                    SizedBox(
+                      height: height / 26,
+                    ),
                     Container(
-                      height: height/15,
-                      width: width/4.5,
+                      height: height / 15,
+                      width: width / 4.5,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: greyF4F4,
-
                       ),
                       child: TextFormField(
                         cursorColor: black2129,
@@ -73,9 +84,9 @@ class WebLoginscreen extends StatelessWidget {
                           fontWeight: FontWeight.w400,
                           fontSize: width / 115,
                         ),
-
                         decoration: InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(horizontal: width/150,vertical: width/100),
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: width / 150, vertical: width / 100),
                           enabledBorder: OutlineInputBorder(
                             borderSide: BorderSide.none,
                             borderRadius: BorderRadius.circular(10),
@@ -90,20 +101,22 @@ class WebLoginscreen extends StatelessWidget {
                           ),
                           labelText: "Username",
                           labelStyle: GoogleFonts.inter(
-                            color:grey5454,
+                            color: grey5454,
                             fontWeight: FontWeight.w400,
                             fontSize: width / 125,
                           ),
                         ),
-                      ),),
-                    SizedBox(height: height/45,),
+                      ),
+                    ),
+                    SizedBox(
+                      height: height / 45,
+                    ),
                     Container(
-                      height: height/15,
-                      width: width/4.5,
+                      height: height / 15,
+                      width: width / 4.5,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(10),
                         color: greyF4F4,
-
                       ),
                       child: TextFormField(
                         cursorColor: black2129,
@@ -112,9 +125,9 @@ class WebLoginscreen extends StatelessWidget {
                           fontWeight: FontWeight.w400,
                           fontSize: width / 115,
                         ),
-
                         decoration: InputDecoration(
-                          contentPadding: EdgeInsets.symmetric(horizontal: width/150,vertical: width/100),
+                          contentPadding: EdgeInsets.symmetric(
+                              horizontal: width / 150, vertical: width / 100),
                           enabledBorder: OutlineInputBorder(
                             borderSide: BorderSide.none,
                             borderRadius: BorderRadius.circular(10),
@@ -129,36 +142,37 @@ class WebLoginscreen extends StatelessWidget {
                           ),
                           labelText: "Password",
                           labelStyle: GoogleFonts.inter(
-                            color:grey5454,
+                            color: grey5454,
                             fontWeight: FontWeight.w400,
                             fontSize: width / 125,
                           ),
-                          suffixIcon: Image.asset("assets/icons/hidepass.png",scale: 5,),
+                          suffixIcon: Image.asset(
+                            "assets/icons/hidepass.png",
+                            scale: 5,
+                          ),
                         ),
-                      ),),
-
-
-                    SizedBox(height: height/19,),
-
-                    Container(
-                      height: height/17,
-                      width: width/4.5,
-                      decoration: BoxDecoration(
-                          color:blue2C3F,
-                          borderRadius: BorderRadius.circular(42)
                       ),
+                    ),
+                    SizedBox(
+                      height: height / 19,
+                    ),
+                    Container(
+                      height: height / 17,
+                      width: width / 4.5,
+                      decoration: BoxDecoration(
+                          color: blue2C3F,
+                          borderRadius: BorderRadius.circular(42)),
                       child: Center(
-                        child: Text("Login",
+                        child: Text(
+                          "Login",
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w500,
-                            fontSize: width/90,
+                            fontSize: width / 90,
                             color: whiteFFFF,
                           ),
                         ),
                       ),
                     ),
-
-
                   ],
                 ),
               ),
