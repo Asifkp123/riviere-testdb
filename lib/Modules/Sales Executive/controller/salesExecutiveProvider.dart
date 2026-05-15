@@ -15695,7 +15695,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String? routeId,
       String? driverId,
       String? routeNumber,
-      String? from}) async {
+      String? from})
+  async {
     try {
       isApprovingDriverToExecutive = true;
       notifyListeners();
@@ -16642,7 +16643,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> decrementSenderStockDriver(String routeId, String driverId,
-      String routeNumber, String regionId) async {
+      String routeNumber, String regionId)
+  async {
     try {
       print(
           "decrementSenderStock called with routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
@@ -17102,9 +17104,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       print("calculateRegionStock called with regionId: $regionId");
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
+      final startDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
       final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       // Stock Maps
       final Map<String, int> inventoryInStock = {};
@@ -20008,10 +20011,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       // final prefs = await SharedPreferences.getInstance();
       // final String? staffId     = prefs.getString('userId');
@@ -20054,9 +20058,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       _stockTransferDamageSum = 0;
 
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
@@ -20116,9 +20119,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (staffId == null) return null;
 
     try {
-      DateTime now = DateTime.now();
-      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final now = DateTime.now();
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot querySnapshot = await db
           .collection("MARK_DAMAGE")
