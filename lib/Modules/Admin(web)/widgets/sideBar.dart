@@ -122,7 +122,19 @@ class SidebarForAdmin extends StatelessWidget {
 
                 adminProvider.changeClasses("SameCustomer");
                 await adminProvider.fetchRegions();
-
+                adminProvider.fetchSameCustomersPage(
+                  isInitial: true,
+                  enquiryByQuery: adminWebProvider.selectedEnquiryBy,
+                  executiveQuery: adminWebProvider.selectedExecutive,
+                  toDate: adminWebProvider.toEnquiryDate,
+                  statusQuery: adminProvider.selectedSameCustomerStatus,
+                  queryText: adminProvider.searchSameCustomerController.text,
+                  regionQuery: adminProvider.selectedCity,
+                  fromDate: adminWebProvider.fromEnquiryDate,
+                  routeQuery: adminProvider.selectedRouteNoForReport != "Route"
+                      ? adminProvider.selectedRouteNoForReport
+                      : null,
+                );
                 // adminProvider.fetchInitialSameCustomers();
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
@@ -201,6 +213,31 @@ class SidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(9);
                   adminProvider.showAddCustomer = false;
                   adminProvider.refreshCustomerReport();
+                  adminProvider.fetchInitialCustomersDetailsReport(
+                    status: adminProvider.selectedCustomerStatus.isNotEmpty
+                        ? adminProvider.selectedCustomerStatus
+                        : null,
+                    fromPetBottle:
+                    adminProvider.isPetBottleFilterClicked
+                        ? "Yes"
+                        : null,
+                    foc: adminProvider.selectedFocForReport,
+                    mFoc: adminProvider.selectedMFocForReport,
+                    queryText:
+                    adminProvider.searchCustomerController.text,
+                    regionQuery:
+                    adminProvider.selectedCity != "All"
+                        ? adminProvider.selectedCity
+                        : null,
+                    routeNumber:
+                    adminProvider.selectedRouteNoForReport != "Route"
+                        ? adminProvider.selectedRouteNoForReport
+                        : null,
+                    customerTypeQuery:
+                    adminProvider.selectedCustomerTypeForReport != "Customer Type"
+                        ? adminProvider.selectedCustomerTypeForReport
+                        : null,
+                  );
                 }),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
@@ -300,6 +337,7 @@ class SidebarForAdmin extends StatelessWidget {
               onTap: () {
                 sidebarProvider.setSelectedIndex(20);
                 adminProvider.clearDsrClearanceFilters();
+                adminProvider.fetchAllRegions();
                 adminProvider.fetchInitialDsrClearance(
                   queryText: adminProvider.dsrClearanceSearchQuery.text,
                   regionQuery: adminProvider.selectedRegionForDSR == "All"

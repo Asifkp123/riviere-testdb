@@ -716,6 +716,8 @@ class DsrClearanceRequestsModelForAdmin {
   String customerName;
   String customerPhone;
   DateTime addedDate;
+  DateTime requestAddedDate;
+  DateTime dsrClearedDate;
   String whatsappNumber;
   List<dynamic> serviceDay;
   String email;
@@ -754,6 +756,8 @@ class DsrClearanceRequestsModelForAdmin {
     this.customerName,
     this.customerPhone,
     this.addedDate,
+    this.requestAddedDate,
+    this.dsrClearedDate,
     this.whatsappNumber,
     this.serviceDay,
     this.email,
@@ -800,7 +804,13 @@ class DsrClearanceRequestsModelForAdmin {
       map["CUSTOMER_PHONE"] ?? "",
 
       DateTime.fromMillisecondsSinceEpoch(
-        map["REQUEST_APPROVED_TIME"] ?? DateTime.now().millisecondsSinceEpoch,
+        map["ADDED_DATE"] ?? DateTime.now().millisecondsSinceEpoch,
+      ),
+      DateTime.fromMillisecondsSinceEpoch(
+        map["REQUEST_ADDED_DATE"] ?? DateTime.now().millisecondsSinceEpoch,
+      ),
+      DateTime.fromMillisecondsSinceEpoch(
+        map["DSR_CLEAREDDATE"] ?? DateTime.now().millisecondsSinceEpoch,
       ),
 
       map["WHATSAPP_NUMBER"] ?? "",
