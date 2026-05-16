@@ -9,7 +9,7 @@ import '../modal/modalClass.dart';
 
 class DashboardScreenProviderForStoreManager with ChangeNotifier {
   DashboardScreenProviderForStoreManager() {
-    fetchTransferData();
+    // fetchTransferData();
   }
 
   int _selectedIndex = 0;
@@ -405,7 +405,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
 // Initialize and fetch data
   void init() {
-    fetchTransferData();
+    // fetchTransferData();
   }
 
 // Fetch all data without filtering
