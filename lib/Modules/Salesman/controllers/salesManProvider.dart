@@ -6328,6 +6328,7 @@ class SalesManProvider extends ChangeNotifier {
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
+  double petBottleTotalAmount = 0.0;
   void salesDetailsGrandTotalSum(CustomerDetailsModel customerData) {
     log("5.1.1: salesDetailsGrandTotalSum called");
     // RESET ALL VALUES
@@ -6346,6 +6347,7 @@ class SalesManProvider extends ChangeNotifier {
     taxableTotal = 0.0;
     log("5.1.8: taxableTotal reset to 0.0");
     positiveOnlyGrandTotal = 0.0;
+    petBottleTotalAmount = 0.0;
     log("5.1.9: positiveOnlyGrandTotal reset to 0.0");
 
     bool isExcludingTax = (customerData.customerTaxCategory == "EXCLUDING" ||
@@ -6380,6 +6382,7 @@ class SalesManProvider extends ChangeNotifier {
         .where((e) => e.isSelected)
         .fold(0.0,
             (total, product) => total + (product.price * product.salesCount));
+    petBottleTotalAmount = isExcludingTax ? productTotal * 1.05 : productTotal;
     log("5.1.16: productTotal = $productTotal");
 
     double couponProductsTotal = 0.0;
@@ -7365,6 +7368,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
           "PAYMENT_TYPE": selectedPaymentTypes.isEmpty
               ? "CASH"
               : selectedPaymentTypes.join(', '),
@@ -7379,6 +7383,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
           "PAYMENT_TYPE": selectedPaymentTypes.isEmpty
               ? "CASH"
               : selectedPaymentTypes.join(', '),
@@ -7395,6 +7400,7 @@ class SalesManProvider extends ChangeNotifier {
           "COMPLETED_BY_PHONE": userData["phoneNumber"] ?? "",
           "GRAND_TOTAL": grandTotalAmount,
           "TOTAL_BILL_AMOUNT": salesDetailsGrandTotal,
+          "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
           "PAYMENT_TYPE": selectedPaymentTypes.isEmpty
               ? "CASH"
               : selectedPaymentTypes.join(', '),
@@ -7468,6 +7474,7 @@ class SalesManProvider extends ChangeNotifier {
           extraFiveGallonDepositQty -
           (totalReturnBottles + totalLostBottles);
       salesMap['DSR_BOTTLES'] = totalDsrBottles;
+      salesMap["PETBOTTLE_TOTAL_AMOUNT"] = petBottleTotalAmount;
 
       int returnBottleCount = 0;
 

@@ -216,7 +216,7 @@ Widget allPendingContentForDSRRequest(BuildContext context) {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             sizedBoxHT10,
-                            Text(order.addedDate.toUtc().toString(),
+                            Text(adpro.selectedDsrStatus=='REQUESTED'?order.requestAddedDate.toUtc().toString():order.dsrClearedDate.toUtc().toString(),
                                 style: GoogleFonts.poppins(
                                     textStyle: TextStyle(
                                         fontSize: width /100, color: black1111))),

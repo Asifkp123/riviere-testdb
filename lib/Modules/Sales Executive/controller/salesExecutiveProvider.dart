@@ -5142,6 +5142,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["COUPON_COUNT"] = salesmanPro.getSelectedCouponItems().length;
     // enquiryMap["COUPONS"] = couponMap;
     enquiryMap["PRODUCTS"] = productsMap;
+    enquiryMap["PETBOTTLE_TOTAL_AMOUNT"] = petBottleTotalAmount;
     enquiryMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
@@ -5777,6 +5778,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "COUPON_TOTAL_UNITS": totalCouponUnitsNew, // NEW
       "COUPON_COUNT": totalCouponUnitsNew, // NEW
       "COUPON_TOTAL_AMOUNT": couponDiscount,
+      "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
     });
     Map<String, dynamic> serviceAgreementMap =
         Map<String, dynamic>.from(salesMap);
@@ -7657,6 +7659,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
+  double petBottleTotalAmount = 0.0;
   Timer? _calculationDebounce;
   void calculateOrderTotalDebounced(BuildContext context) {
     _calculationDebounce?.cancel();
@@ -7672,6 +7675,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositTotal = 0.0;
     taxableTotal = 0.0;
     positiveOnlyGrandTotal = 0.0;
+    petBottleTotalAmount = 0.0;
 
     // int totalCouponUnits =
     selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
@@ -7699,6 +7703,25 @@ class SalesExecutiveProvider with ChangeNotifier {
     double accessoriesTotal = accessoriesList
         .where((product) => product.isSelected && product.plans != 'Facility')
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    double petBottleTaxable = petBottleTotal +
+        accessoriesList
+            .where((product) =>
+                product.isSelected &&
+                product.plans != 'Facility' &&
+                product.plans != 'Deposit')
+            .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    double petBottleDeposit = accessoriesList
+        .where((item) => item.isSelected && item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    bool isExcluding =
+        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
+
+    petBottleTotalAmount = isExcluding
+        ? (petBottleTaxable * 1.05) + petBottleDeposit
+        : petBottleTaxable + petBottleDeposit;
 
     double couponsTotal = manualCouponList
         .where((c) => c.isSelected!)
@@ -7733,8 +7756,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     taxableTotal = saleGrandTotalAmount - depositTotal;
     if (taxableTotal < 0) taxableTotal = 0;
 
-    bool isExcluding =
-        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
+    // bool isExcluding =
+    //     _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
     if (isExcluding && taxableTotal > 0) {
       vatValue = taxableTotal * 0.05;
     } else {
@@ -9882,6 +9905,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   int totalCreditCustomerCount = 0;
   double bottleLossAmount = 0;
   int bottleLostCount = 0;
+  double totalPetBottleAmount = 0;
+  int totalPetBottleCount = 0;
 
   Future<void> fetchSalesReportForSalesExecutive(
       String userId, var startDate, var endDate) async {
@@ -9907,6 +9932,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       totalCreditCustomerCount = 0;
       bottleLossAmount = 0;
       bottleLostCount = 0;
+      totalPetBottleAmount = 0;
+      totalPetBottleCount = 0;
       // Use Future.wait to run queries in parallel
       String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
       String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
@@ -10036,6 +10063,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
         billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+        billsBaseQuery.aggregate(sum('PETBOTTLE_TOTAL_AMOUNT')).get(),
+        billsBaseQuery.where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0).count().get(),
       ]);
 
       // Process results
@@ -10055,6 +10084,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       totalCouponBookSaleAmount = results[13].getSum('COUPON_AMOUNT') ?? 0;
       totalCouponBookSaleCount = results[14].count ?? 0;
+
+      totalPetBottleAmount = (results[15].getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
+      totalPetBottleCount = results[16].count ?? 0;
 
       double saleByCouponAmount = 0;
 

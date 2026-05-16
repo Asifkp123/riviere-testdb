@@ -184,22 +184,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
             region: sidebarProvider.selectedRoute?.regionName ?? '',
           );
         }
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (adminProvider.enquiryPages.isNotEmpty) return;
-        adminProvider.fetchSameCustomersPage(
-          isInitial: true,
-          enquiryByQuery: adminWebProvider.selectedEnquiryBy,
-          executiveQuery: adminWebProvider.selectedExecutive,
-          toDate: adminWebProvider.toEnquiryDate,
-          statusQuery: adminProvider.selectedSameCustomerStatus,
-          queryText: adminProvider.searchSameCustomerController.text,
-          regionQuery: adminProvider.selectedCity,
-          fromDate: adminWebProvider.fromEnquiryDate,
-          routeQuery: adminProvider.selectedRouteNoForReport != "Route"
-              ? adminProvider.selectedRouteNoForReport
-              : null,
-        );
-        });
         return sections[2];
       case 3:
         return Builder(
@@ -250,35 +234,6 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
         if (adminProvider.showAddCustomer == true) {
           return ComingSoonScreen();
         }
-        WidgetsBinding.instance.addPostFrameCallback((_)async {
-          if(adminProvider.filterCustomersReportList.isNotEmpty)return;
-          adminProvider.refreshCustomerReport;
-          adminProvider.fetchInitialCustomersDetailsReport(
-            status: adminProvider.selectedCustomerStatus.isNotEmpty
-                ? adminProvider.selectedCustomerStatus
-                : null,
-            fromPetBottle:
-            adminProvider.isPetBottleFilterClicked
-                ? "Yes"
-                : null,
-            foc: adminProvider.selectedFocForReport,
-            mFoc: adminProvider.selectedMFocForReport,
-            queryText:
-            adminProvider.searchCustomerController.text,
-            regionQuery:
-            adminProvider.selectedCity != "All"
-                ? adminProvider.selectedCity
-                : null,
-            routeNumber:
-            adminProvider.selectedRouteNoForReport != "Route"
-                ? adminProvider.selectedRouteNoForReport
-                : null,
-            customerTypeQuery:
-            adminProvider.selectedCustomerTypeForReport != "Customer Type"
-                ? adminProvider.selectedCustomerTypeForReport
-                : null,
-          );
-        });
         return sections[9];
 
       case 4: // ✅ Routes
