@@ -3852,6 +3852,9 @@ class SalesManProvider extends ChangeNotifier {
       item.price = item.editedPrice;
       item.priceController.text = item.editedPrice.toString();
     }
+    for (var entry in couponControllers.entries) {
+      entry.value.text = '0';
+    }
     notifyListeners();
   }
 
@@ -14849,6 +14852,7 @@ class SalesManProvider extends ChangeNotifier {
 
         // Add/remove from customerCouponList as customer coupon
         if (coupon.isSelected) {
+          couponControllers[couponId]?.text = '1';
           final alreadyExists = selectedCustomerCoupons.any(
             (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
           );
@@ -14874,6 +14878,7 @@ class SalesManProvider extends ChangeNotifier {
           selectedCustomerCoupons.removeWhere(
             (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
           );
+          couponControllers[coupon.couponId]?.text = '0';
         }
 
         break;
@@ -14884,6 +14889,7 @@ class SalesManProvider extends ChangeNotifier {
       paymentControllers["Coupon"]?.clear();
       numberOfCoupons = 0;
     }
+
     notifyListeners();
   }
 
@@ -20734,6 +20740,53 @@ class SalesManProvider extends ChangeNotifier {
     salesExPro.startQRScanningProcess(selectedProducts);
     if (salesExPro.isShowingQRDialog) {
       await salesExPro.showQRDialog(context, selectedProducts);
+    }
+  }
+  final Map<String, TextEditingController> couponControllers = {};
+
+  TextEditingController getCouponController(String couponId) {
+    couponControllers[couponId] ??= TextEditingController(text: '0');
+    return couponControllers[couponId]!;
+  }
+
+
+  void setCouponQtyDirectly(String couponId, int typedQty, CustomerDetailsModel? customerData,BuildContext context) {
+    for (var coupon in couponsDataList) {
+      if (coupon.couponId == couponId) {
+        if (!coupon.isSelected) return;
+
+        if (typedQty > coupon.stock) {
+          coupon.selectedQuantity = coupon.stock;
+        } else if (typedQty < 1) {
+        coupon.selectedQuantity = 1; // ✅ minimum 1
+      } else {
+        coupon.selectedQuantity = typedQty;
+      }
+
+        final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+        if (index != -1) {
+          final existing = selectedCustomerCoupons[index];
+          selectedCustomerCoupons[index] = CouponPurchaseModel(
+            id: existing.id,
+            couponId: existing.couponId,
+            couponName: existing.couponName,
+            price: existing.price,
+            leafCount: existing.leafCount,
+            leafCalculationPrice: existing.leafCalculationPrice,
+            usedLeafCount: existing.usedLeafCount,
+            isCustomerCoupon: existing.isCustomerCoupon,
+            totalLeaf: existing.totalLeaf,
+            currentStock: existing.currentStock,
+            selectedQuantity: coupon.selectedQuantity,
+          );
+        }
+
+        if (customerData != null) {
+          salesDetailsGrandTotalSum(customerData);
+        }
+        notifyListeners();
+        break;
+      }
     }
   }
 }

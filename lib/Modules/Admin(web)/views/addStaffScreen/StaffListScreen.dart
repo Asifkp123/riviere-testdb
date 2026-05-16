@@ -500,7 +500,7 @@ class StaffListPage extends StatelessWidget {
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
                   const SizedBox(height: 8),
-                  buildStaffRoleFilters(),
+                  buildStaffDesignationDropdown(),
                 ],
               ),
             ),
@@ -1309,41 +1309,41 @@ Widget buildTextField(
   );
 }
 
-Widget buildStaffRoleFilters() {
+Widget buildStaffDesignationDropdown() {
   return Consumer<AdminProvider>(
-    builder: (context, provider, child) {
-      final roles = provider.jobRoles;
+    builder: (context, provider, _) {
+      final roleTitles = provider.jobRoles
+          .where((r) => r.trim().isNotEmpty && r != 'All')
+          .toList();
+      final items = <String>['All', ...roleTitles];
 
-      print("🔴 jobRoles length: ${roles.length}");
-      print("🔴 jobRoles data: $roles");
+      final selected = items.contains(provider.selectedStaffRole)
+          ? provider.selectedStaffRole
+          : 'All';
 
-      return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            // "All" tab for staff roles
-            _buildFilterChip(
-              label: provider.selectedStaffRole == 'All'
-                  // ? 'All (${provider.getCurrentFilteredStaffCounts()})'
-                  ? 'All'
-                  : 'All',
-              isSelected: provider.selectedStaffRole == 'All',
-              onTap: () => provider.onFilterChanged(newStaffRole: 'All'),
-            ),
-            const SizedBox(width: 8),
-
-            ...roles.where((role) => role != 'All').map((role) => Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _buildFilterChip(
-                    label: provider.selectedStaffRole == role
-                        // ? '$role (${provider.getStaffRoleCount(role)})'
-                        ? '$role '
-                        : role,
-                    isSelected: provider.selectedStaffRole == role,
-                    onTap: () => provider.onFilterChanged(newStaffRole: role),
-                  ),
-                )),
-          ],
+      return SizedBox(
+        width: 320,
+        height: 44,
+        child: CustomDropdownWidget(
+          key: ValueKey(
+            'staff_designation_${items.length}_${provider.selectedStaffRole}',
+          ),
+          title: '',
+          showTitle: false,
+          label: 'Select designation',
+          height: 44,
+          borderColor: grey9B9B,
+          borderRadius: 30,
+          textColor: grey5454,
+          fontSize: 12,
+          fontWeight: wt400,
+          selectedValue: selected,
+          items: items,
+          showShadow: true,
+          onChanged: (String? val) {
+            if (val == null || val.isEmpty) return;
+            provider.onFilterChanged(newStaffRole: val);
+          },
         ),
       );
     },

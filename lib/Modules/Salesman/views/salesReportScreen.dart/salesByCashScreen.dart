@@ -545,7 +545,126 @@ class SalesByCashScreen extends StatelessWidget {
                                             ],
                                           ),
                                         ),
-        
+
+                                        item.productsList
+                                            .where((e) => (e['category'] == "Pet Bottles" || e['category'] == "Others"))
+                                            .toList()
+                                            .isNotEmpty|| item.couponDataList.values.toList()
+                                            .isNotEmpty
+                                            ? Padding(
+                                          padding: const EdgeInsets.only(top: 5),
+                                          child: Row(
+                                            children: [
+                                              Container(
+                                                padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                decoration: BoxDecoration(
+                                                    color: blueF3FF,
+                                                    borderRadius: BorderRadius.circular(26)),
+                                                child: Text_Widget(
+                                                  text: 'Other Items',
+                                                  fontSize: font10,
+                                                  color: blue3F9D,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                            : const SizedBox.shrink(),
+
+                                        item.productsList
+                                            .where((e) => (e['category'] == "Pet Bottles" || e['category'] == "Others"))
+                                            .toList()
+                                            .isNotEmpty
+                                            ? Padding(
+                                          padding: const EdgeInsets.only(top: 3),
+                                          child: ListView.builder(
+                                              itemCount: item.productsList
+                                                  .where((e) => (e['category'] == "Pet Bottles" || e['category'] == "Others"))
+                                                  .length,
+                                              physics: const NeverScrollableScrollPhysics(),
+                                              shrinkWrap: true,
+                                              itemBuilder: (BuildContext context5, int index) {
+                                                var productMap = item.productsList
+                                                    .where((e) => (e['category'] == "Pet Bottles" || e['category'] == "Others"))
+                                                    .toList()[index];
+                                                var productName = productMap['productName'] ?? "";
+                                                var qty = (productMap['qty'] ?? 0).toDouble();
+                                                var foc = (productMap['foc'] ?? 0).toInt();
+
+                                                var productVatTotal = productMap['productVatTotal'];
+                                                var amount = 0.0;
+                                                if (productVatTotal != null && productVatTotal != "" && productVatTotal != 0) {
+                                                  amount = (productVatTotal is String)
+                                                      ? (double.tryParse(productVatTotal) ?? 0.0)
+                                                      : (productVatTotal is num ? productVatTotal.toDouble() : 0.0);
+                                                } else {
+                                                  var price = (productMap['price'] ?? 0).toDouble();
+                                                  amount = price * qty;
+                                                }
+                                                return Padding(
+                                                  padding: const EdgeInsets.only(top: 3),
+                                                  child: Column(
+                                                    children: [
+                                                      Row(
+                                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                        children: [
+                                                          Text_Widget(
+                                                            text: '$productName(${qty.toInt()})',
+                                                            fontSize: font11,
+                                                          ),
+                                                          Text_Widget(
+                                                            text: '${amount.toStringAsFixed(2)} AED',
+                                                            fontSize: font13,
+                                                          )
+                                                        ],
+                                                      ),
+                                                      if (foc > 0)
+                                                        Row(
+                                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                          children: [
+                                                            Text_Widget(
+                                                              text: '$productName(foc ${foc.toInt()})',
+                                                              fontSize: font11,
+                                                            ),
+                                                            Text_Widget(
+                                                              text: '0.0 AED',
+                                                              fontSize: font13,
+                                                            )
+                                                          ],
+                                                        ),
+                                                    ],
+                                                  ),
+                                                );
+                                              }),
+                                        )
+                                            : const SizedBox.shrink(),
+
+                                        item.couponDataList.values.toList()
+                                            .isNotEmpty
+                                            ? ListView.builder(
+                                            itemCount: item.couponDataList.values.length,
+                                            physics: const NeverScrollableScrollPhysics(),
+                                            shrinkWrap: true,
+                                            itemBuilder: (BuildContext context5, int index) {
+                                              var items = item.couponDataList.values.toList()[index];
+                                              return Padding(
+                                                padding: const EdgeInsets.only(top: 5),
+                                                child: Row(
+                                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    Text_Widget(
+                                                      text: '${items.name}',
+                                                      fontSize: font11,
+                                                    ),
+                                                    Text_Widget(
+                                                      text: '${items.couponVatAmountTotal.toStringAsFixed(2)} AED',
+                                                      fontSize: font11,
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            })
+                                            : const SizedBox.shrink(),
         
                                       ],
                                     ),

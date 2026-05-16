@@ -14964,33 +14964,33 @@ selectedReportStaff = 'All';
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionId = prefs.getString('regionId');
       String? userId = prefs.getString('userId');
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate = firstDate.add(
-        const Duration(hours: 23, minutes: 59, seconds: 59),
-      );
 
+      // Match admin notifications for role; filter by region in memory (avoids
+      // strict same-day window that hid older notifications).
       Stream<QuerySnapshot> stream = FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
           .where('NOTIFICATION_JOB_ROLE', arrayContains: "Cashier")
-          .where('NOTIFICATION_ADDED_TIME', isGreaterThanOrEqualTo: firstDate)
-          .where('NOTIFICATION_ADDED_TIME', isLessThanOrEqualTo: endDate)
           .snapshots();
 
       _notificationSubscription = stream.listen((snapshot) {
         notificationList.clear();
         unreadCount = 0;
 
+        final trimmedRegion = regionId?.trim();
+
         for (var doc in snapshot.docs) {
           var data = doc.data() as Map<String, dynamic>;
 
-          // Filter by region in code
           List<String> regionIds =
               List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
-          if (!regionIds.contains(regionId)) continue;
+          if (trimmedRegion != null &&
+              trimmedRegion.isNotEmpty &&
+              !regionIds.any((r) => r.trim() == trimmedRegion)) {
+            continue;
+          }
 
           NotificationModel notification = NotificationModel(
-            data['NOTIFICATION_ID'] ?? '',
+            data['NOTIFICATION_ID'] ?? doc.id,
             data['NOTIFICATION_TITLE'] ?? '',
             data['NOTIFICATION_DESCRIPTION'] ?? '',
             (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
@@ -15001,10 +15001,16 @@ selectedReportStaff = 'All';
           notificationList.add(notification);
 
           List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
-          if (!viewedBy.contains(userId)) {
+          if (userId != null &&
+              userId.isNotEmpty &&
+              !viewedBy.contains(userId)) {
             unreadCount++;
           }
         }
+
+        notificationList.sort((a, b) => (b.time ?? DateTime.now())
+            .compareTo(a.time ?? DateTime.now()));
+
         notifyListeners();
       });
     } catch (e) {

@@ -24,8 +24,23 @@ import '../controllers/salesManager/salesManagerMainProvider.dart';
 
 
 
-  class NotificationScreen_SalesManager extends StatelessWidget {
-  NotificationScreen_SalesManager({super.key});
+class NotificationScreen_SalesManager extends StatefulWidget {
+  const NotificationScreen_SalesManager({super.key});
+
+  @override
+  State<NotificationScreen_SalesManager> createState() =>
+      _NotificationScreen_SalesManagerState();
+}
+
+class _NotificationScreen_SalesManagerState
+    extends State<NotificationScreen_SalesManager> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await context.read<SalesManagerMainProvider>().fetchNotificationsForSalesManager();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

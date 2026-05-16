@@ -3624,6 +3624,7 @@ class DbProviderForStoreOperator with ChangeNotifier {
   // Notification Fetch ...........
   List<NotificationModel> notificationList = [];
   int notificationCount = 0;
+  StreamSubscription<QuerySnapshot>? _notificationSubscription;
   // Future<void> getNotification() async {
   //   try {
   //     notificationList.clear();
@@ -3691,60 +3692,73 @@ class DbProviderForStoreOperator with ChangeNotifier {
 
   Future<void> getNotification() async {
     try {
+      await _notificationSubscription?.cancel();
       final prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('operatorId');
       String? regionId = prefs.getString('operatorRegionId');
-      if (userId == null) return;
+      if (userId == null || regionId == null || regionId.trim().isEmpty) {
+        return;
+      }
 
-      List<String> currentUserRoutes = [];
+      final String rid = regionId.trim();
 
       notificationList.clear();
+      notifyListeners();
 
-      db
+      _notificationSubscription = db
           .collection("NOTIFICATIONS")
           .where("NOTIFICATION_JOB_ROLE", whereIn: ["Store Operator", "All"])
-          .where("NOTIFICATION_REGION_ID", arrayContainsAny: [regionId])
+          .where("NOTIFICATION_REGION_ID", arrayContainsAny: [rid])
           .snapshots()
           .listen((snapshot) {
-            try {
-              List<NotificationModel> newList = [];
-              int unseenCount = 0;
+        try {
+          List<NotificationModel> newList = [];
+          int unseenCount = 0;
 
-              for (var doc in snapshot.docs) {
-                final data = doc.data();
+          for (var doc in snapshot.docs) {
+            final data = doc.data();
 
-                final regions =
-                    List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
-                if (!regions.contains(regionId)) continue;
+            final regions =
+                List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+            if (!regions.any((r) => r.trim() == rid)) continue;
 
-                final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
-                newList.add(
-                  NotificationModel(
-                    doc.id,
-                    data["NOTIFICATION_TITLE"] ?? "",
-                    data["NOTIFICATION_DESCRIPTION"] ?? "",
-                    (data["NOTIFICATION_TIME"] as Timestamp?)?.toDate() ??
-                        DateTime.now(),
-                    ['fg'],
-                  ),
-                );
-
-                if (!viewedBy.contains(userId)) {
-                  unseenCount++;
-                }
-              }
-
-              newList.sort((a, b) => b.time!.compareTo(a.time!));
-
-              notificationList = newList;
-              notificationCount = unseenCount;
-
-              notifyListeners();
-            } catch (e, st) {
-              print("Error processing notifications: $e");
-              print(st);
+            final dynamic tAdded = data["NOTIFICATION_ADDED_TIME"];
+            final dynamic tLegacy = data["NOTIFICATION_TIME"];
+            DateTime added = DateTime.now();
+            if (tAdded is Timestamp) {
+              added = tAdded.toDate();
+            } else if (tLegacy is Timestamp) {
+              added = tLegacy.toDate();
             }
-          });
+
+            final viewedBy = List<String>.from(data["VIEWED_BY"] ?? []);
+            newList.add(
+              NotificationModel(
+                doc.id,
+                data["NOTIFICATION_TITLE"] ?? "",
+                data["NOTIFICATION_DESCRIPTION"] ?? "",
+                added,
+                ['fg'],
+              ),
+            );
+
+            if (!viewedBy.contains(userId)) {
+              unseenCount++;
+            }
+          }
+
+          newList.sort((a, b) => (b.time ?? DateTime.now())
+              .compareTo(a.time ?? DateTime.now()));
+
+          notificationList = newList;
+          notificationCount = unseenCount;
+
+          notifyListeners();
+        } catch (e, st) {
+          print("Error processing notifications: $e");
+          print(st);
+        }
+      });
     } catch (e, st) {
       print("Error setting up notification listener: $e");
       print(st);

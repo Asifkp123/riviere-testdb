@@ -7711,7 +7711,20 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       for (var doc in docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
-        DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        // DateTime documentDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        DateTime documentDate;
+
+        final addedDate = data['ADDED_DATE'];
+
+        if (addedDate is Timestamp) {
+          documentDate = addedDate.toDate();
+        } else if (addedDate is String) {
+          documentDate = DateTime.parse(addedDate);
+        } else {
+          // fallback (optional)
+          documentDate = DateTime.now();
+        }
+
         bool passesDateFilter = true;
         if (fromDate != null) {
           DateTime fromDateStart =
@@ -7744,47 +7757,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         if (unitName == 'Purchase' && purchaseFrom.isNotEmpty) {
           particulars = 'Purchase - ($purchaseFrom)';
         }
-        //   String? originalProductId = productId;
-        //   int rowsAddedForThisDoc = 0;
-        //   if (emptyBottles > 0) {
-        //
-        //     if (selectedProductName == null || selectedProductType == 'EMPTY_BOTTLE') {
-        //       rows.add([dateStr, timeStr, unitName, 'Empty 5 Gallon Bottle', emptyBottles.toString(), '0', docIndex.toString()]);
-        //       hasAddedRowForDoc = true;
-        //     } else {
-        //       print('Skipped Empty Bottle - Filter Type: $selectedProductType');
-        //     }
-        //   }
-        //
-        //
-        //   if (filledBottles > 0) {
-        //     if (selectedProductName == null || selectedProductType == 'FILLED_BOTTLE') {
-        //       rows.add([dateStr, timeStr, unitName, 'Filled 5 Gallon Bottle', filledBottles.toString(), '0', docIndex.toString()]);
-        //       hasAddedRowForDoc = true;
-        //     } else {
-        //       print('Skipped Filled Bottle - Filter Type: $selectedProductType');
-        //     }
-        //   }
-        // if (data['OTHER_PRODUCTS'] != null) {
-        //   List<dynamic> products = data['OTHER_PRODUCTS'];
-        //   for (var product in products) {
-        //     String currentProductId = product['productId'] ?? '';
-        //     if (originalProductId == null || originalProductId == currentProductId) {
-        //       String productName = product['productName'] ?? 'Unknown Product';
-        //       rows.add([
-        //         dateStr,
-        //         timeStr,
-        //         unitName,
-        //         productName,
-        //         (product['quantity'] ?? 0).toString(),
-        //         '0',
-        //         docIndex.toString()
-        //       ]);
-        //       rowsAddedForThisDoc++;
-        //     } else {
-        //     }
-        //   }
-        // }
+
         String? originalProductId = productId;
         int rowsAddedForThisDoc = 0;
         if (emptyBottles > 0) {
@@ -8159,7 +8132,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       return rows;
     } catch (e) {
-      print('Error fetching route reports: $e');
+      print('Error fetching route reports3333: $e');
       return [];
     }
   }
@@ -8173,8 +8146,18 @@ class StoreManagerWebProvider with ChangeNotifier {
     int docIndex = 0;
 
     for (var data in docs) {
-      DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+      // DateTime addedDate = (data['ADDED_DATE'] as Timestamp).toDate();
+      DateTime addedDate;
 
+      final rawDate = data['ADDED_DATE'];
+
+      if (rawDate is String) {
+        addedDate = DateTime.parse(rawDate);
+      } else if (rawDate is Timestamp) {
+        addedDate = rawDate.toDate();
+      } else {
+        addedDate = DateTime.now(); // fallback
+      }
       docIndex++;
 
       String formattedDate = DateFormat('yyyy/MM/dd').format(addedDate);
@@ -8599,6 +8582,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         }
       }
     }
+    print("called this functuons");
 
     this.filteredExecutiveRows = filteredRows;
     notifyListeners();
@@ -13319,7 +13303,7 @@ class StoreManagerWebProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      print('Error fetching store transfers: $e');
+      print('Error fetching store transfers:sss $e');
     } finally {
       loaderBool = false;
     }
@@ -13838,7 +13822,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         print('No store transfer records found in the selected date range.');
       }
     } catch (error) {
-      print('Error fetching store transfers: $error');
+      print('Error fetching store transfers:ssss $error');
     }
   }
 
@@ -14006,7 +13990,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         print('No store transfer records found.');
       }
     }).catchError((error) {
-      print('Error fetching store transfers: $error');
+      print('Error fetching store transfers:ssss $error');
     });
   }
 
