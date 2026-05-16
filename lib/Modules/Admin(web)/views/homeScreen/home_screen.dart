@@ -64,6 +64,8 @@ import '../new enquiry/new_enquires_for_admin.dart';
 import '../routes/routeDetailScreen_for_admin.dart';
 import '../same_customers/same_customers_screen.dart';
 import '../service_request/service_request_screen.dart';
+import '../priceRequestsScreen/priceRequestsListScreen.dart';
+
 
 const int _adminCouponTabIndex = 6;
 
@@ -144,7 +146,10 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
       BulkChangeScreen(),
       SalesClearancePage(),
       CompositionPage(),
+      PriceRequestListScreen(),
     ];
+
+
   }
 
   Widget getMainContent(
