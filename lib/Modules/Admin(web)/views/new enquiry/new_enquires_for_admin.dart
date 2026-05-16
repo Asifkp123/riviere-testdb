@@ -498,14 +498,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       adWebPro.fetchInitialEnquiriesAlgolia(
                                         queryText:
                                             adWebPro.searchController.text,
-                                        fromDate: adWebPro.fromEnquiryDate ??
-                                            DateTime.now().subtract(Duration(
-                                                hours: DateTime.now().hour,
-                                                minutes: DateTime.now().minute,
-                                                seconds:
-                                                    DateTime.now().second)),
-                                        toDate: adWebPro.toEnquiryDate ??
-                                            DateTime.now(),
+                                        fromDate: adWebPro.fromEnquiryDate,
+                                        toDate: adWebPro.toEnquiryDate,
                                         regionQuery:
                                             adWebPro.selectedCityRegion,
                                         routeQuery: adWebPro.selectedRoute,
@@ -584,8 +578,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
 
                                 // Download Button
                                 InkWell(
-                                  onTap: () {
-                                    adminController
+                                  onTap: () async {
+                                  await  adminController
                                         .downloadFilteredEnquiriesAsExcel();
                                   },
                                   child: Container(
@@ -731,13 +725,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           adminController.fetchEnquiriesAtPageAlgolia(
                             currentPageIndex - 1,
                             queryText: adminController.searchController.text,
-                            fromDate: adminController.fromEnquiryDate ??
-                                DateTime.now().subtract(Duration(
-                                    hours: DateTime.now().hour,
-                                    minutes: DateTime.now().minute,
-                                    seconds: DateTime.now().second)),
-                            toDate:
-                                adminController.toEnquiryDate ?? DateTime.now(),
+                            fromDate: adminController.fromEnquiryDate,
+                            toDate: adminController.toEnquiryDate,
                             regionQuery: adminController.selectedCityRegion,
                             statusQuery: 'SAVED',
                             routeQuery: adminController.selectedRoute,
@@ -763,13 +752,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                         adminController.fetchEnquiriesAtPageAlgolia(
                           pageNumber - 1,
                           queryText: adminController.searchController.text,
-                          fromDate: adminController.fromEnquiryDate ??
-                              DateTime.now().subtract(Duration(
-                                  hours: DateTime.now().hour,
-                                  minutes: DateTime.now().minute,
-                                  seconds: DateTime.now().second)),
-                          toDate:
-                              adminController.toEnquiryDate ?? DateTime.now(),
+                          fromDate: adminController.fromEnquiryDate,
+                          toDate: adminController.toEnquiryDate,
                           regionQuery: adminController.selectedCityRegion,
                           statusQuery: 'SAVED',
                           routeQuery: adminController.selectedRoute,
@@ -787,13 +771,8 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           adminController.fetchEnquiriesAtPageAlgolia(
                             currentPageIndex + 1,
                             queryText: adminController.searchController.text,
-                            fromDate: adminController.fromEnquiryDate ??
-                                DateTime.now().subtract(Duration(
-                                    hours: DateTime.now().hour,
-                                    minutes: DateTime.now().minute,
-                                    seconds: DateTime.now().second)),
-                            toDate:
-                                adminController.toEnquiryDate ?? DateTime.now(),
+                            fromDate: adminController.fromEnquiryDate,
+                            toDate: adminController.toEnquiryDate,
                             regionQuery: adminController.selectedCityRegion,
                             statusQuery: 'SAVED',
                             routeQuery: adminController.selectedRoute,
