@@ -73,8 +73,27 @@ import 'package:provider/provider.dart';
 import '../../../../Constants/myColors.dart';
 import '../../Controllers/StoreManagerNotificationController.dart';
 
-class StoreManagerNotificationScreen extends StatelessWidget {
+class StoreManagerNotificationScreen extends StatefulWidget {
   const StoreManagerNotificationScreen({super.key});
+
+  @override
+  State<StoreManagerNotificationScreen> createState() =>
+      _StoreManagerNotificationScreenState();
+}
+
+class _StoreManagerNotificationScreenState
+    extends State<StoreManagerNotificationScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final p = context.read<StoreManagerNotificationProvider>();
+      await p.fetchNotifications();
+      await p.fetchAdminNotifications();
+    });
+  }
+
   String formatDateTime(dynamic timestamp) {
     try {
       DateTime dateTime;

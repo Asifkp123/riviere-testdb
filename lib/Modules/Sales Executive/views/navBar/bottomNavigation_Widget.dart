@@ -184,8 +184,12 @@ class BottomNavigation extends StatelessWidget {
                             int notViewedCount = snapshot.data ?? 0;
                           return IconButton(
                             onPressed: () {
-                             callNext(const NotificationforSalesExecutive(), context);
-                             provider.markNotificationsAsViewed(userId);
+                             callNext(NotificationforSalesExecutive(
+                               regionId: regionId,
+                               route: provider.homeSelectedRoute,
+                               userId: userId,
+                               forSalesman: false,
+                             ), context);
                             },
                             icon: Stack(
                               clipBehavior: Clip.none,

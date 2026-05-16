@@ -160,12 +160,12 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
             Consumer<Servicerequestcontrollers>(
               builder: (context24, serReq, child) => IconButton(
                 onPressed: () {
-                  serReq.markAllViewed(userId);
                   callNext(
                     NotificationscreenServiceTech(
                       serviceTechid: userId,
                       userRouteNumber: userRouteNumber,
                       userRegion: userRegion,
+                      userRegionId: userRegionId,
                     ),
                     context,
                   );

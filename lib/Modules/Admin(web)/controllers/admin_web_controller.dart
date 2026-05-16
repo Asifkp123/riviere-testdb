@@ -300,12 +300,8 @@ class AdminWebProvider with ChangeNotifier {
 
     fetchInitialEnquiriesAlgolia(
         queryText: searchController.text,
-        fromDate: fromEnquiryDate ??
-            DateTime.now().subtract(Duration(
-                hours: DateTime.now().hour,
-                minutes: DateTime.now().minute,
-                seconds: DateTime.now().second)),
-        toDate: toEnquiryDate ?? DateTime.now(),
+        fromDate: fromEnquiryDate,
+        toDate: toEnquiryDate,
         regionQuery: selectedCityRegion,
         addedByType: selectedEnquiryBy,
         salesExecutive: selectedExecutive,
@@ -370,11 +366,8 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
 
     await fetchInitialEnquiriesAlgolia(
-        fromDate: DateTime.now().subtract(Duration(
-            hours: DateTime.now().hour,
-            minutes: DateTime.now().minute,
-            seconds: DateTime.now().second)),
-        toDate: DateTime.now(),
+        fromDate: null,
+        toDate: null,
         statusQuery: 'SAVED');
 
     print('Refreshing with selectedCityRegion: $selectedCityRegion');
@@ -398,13 +391,10 @@ class AdminWebProvider with ChangeNotifier {
     selectedCityRegion = regionName;
     selectedRoute = routeNo;
     await fetchSavedEnquiriesForRegionAndRoute(
-        routeNo,
         regionID,
-        DateTime.now().subtract(Duration(
-            hours: DateTime.now().hour,
-            minutes: DateTime.now().minute,
-            seconds: DateTime.now().second)),
-        DateTime.now());
+        routeNo,
+        null,
+        null);
 
     print('Refreshing with selectedCityRegion: ROUTE $selectedCityRegion');
 
@@ -439,12 +429,8 @@ class AdminWebProvider with ChangeNotifier {
     await fetchSavedEnquiriesForRegionAndRoute(
       regionID,
       routeNo,
-      DateTime.now().subtract(Duration(
-        hours: DateTime.now().hour,
-        minutes: DateTime.now().minute,
-        seconds: DateTime.now().second,
-      )),
-      DateTime.now(),
+      null,
+      null,
       isNewQuery: true,
     );
 
@@ -523,34 +509,40 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   Future<void> downloadFilteredEnquiriesAsExcel() async {
-    final excel = Excel.createExcel(); // Create without default sheet
+    final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
-    print("filterEnquiriesList length: ${filteradminEnquiriesList.length}");
+
+    print(
+        "filteradminEnquiriesList length: ${filteradminEnquiriesList.length}");
 
     // Title row
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .value = 'Enquiry Details Report';
 
-    // Date filter row
+    // Date range row
     customSheet
-            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-            .value =
-        'Date Range: ${fromEnquiryDate != null ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryDate!)}' : 'All Dates'}';
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value =
+    'Date Range: ${fromEnquiryDate != null ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryDate!)}' : 'All Dates'}';
 
     // Header row
     final headers = [
-      'Date',
-      'Customer Name',
-      'Mobile Number',
-      'Region',
-      'Route',
-      'Enquiry Added By',
-      'Building Name',
-      'Building No',
-      'Floor No',
-      'Room No'
+      'DATE',
+      'NAME',
+      'CUS ID',
+      'CODE',
+      'PHONE NUMBER',
+      'CUSTOMER TYPE',
+      'REGION',
+      'BUILDING NAME',
+      'BUILDING NO',
+      'FLOOR NO',
+      'ROOM NO',
+      'ADDED BY',
+      'STATUS',
     ];
+
     for (var i = 0; i < headers.length; i++) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
@@ -558,61 +550,93 @@ class AdminWebProvider with ChangeNotifier {
     }
 
     // Data rows
-    var row = 4;
-    // for (var settlement in filterEnquiriesList) {
-    for (var settlement in filteradminEnquiriesList) {
+    int row = 4;
+
+    for (var enquiry in filteradminEnquiriesList) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = DateFormat('dd/MM/yyyy').format(settlement.enquiryDate);
+          .value = DateFormat('dd/MM/yyyy').format(enquiry.enquiryDate);
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = settlement.customerName;
+          .value = enquiry.customerName;
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = settlement.customerPhone;
+          .value = enquiry.customerId;
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = settlement.region;
+          .value = enquiry.customerCode;
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = settlement.route;
+          .value = enquiry.customerPhone;
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
-          .value = settlement.addedBy;
+          .value = enquiry.customerCategory;
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = settlement.buildingName;
+          .value = enquiry.region;
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
-          .value = settlement.buildingNumber;
+          .value = enquiry.buildingName;
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = settlement.floor;
+          .value = enquiry.buildingNumber;
+
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
-          .value = settlement.roomNumber;
+          .value = enquiry.floor;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = enquiry.roomNumber;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
+          .value = enquiry.addedBy;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = enquiry.enquiryStatus;
+
       row++;
     }
 
     try {
       final bytes = excel.save();
+
       if (kIsWeb && bytes != null) {
-        // final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        // Uncomment this for web download
+
+        // final blob = html.Blob(
+        //   [bytes],
+        //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        // );
+        //
         // final url = html.Url.createObjectUrlFromBlob(blob);
+        //
         // final anchor = html.AnchorElement(href: url)
         //   ..setAttribute("download", "enquiry_report.xlsx")
         //   ..click();
+        //
         // html.Url.revokeObjectUrl(url);
+
       } else if (bytes != null) {
-        // Handle non-web platforms (e.g., save to local storage or share)
-        // Example: await File('enquiry_report.xlsx').writeAsBytes(bytes);
+        // For mobile/Desktop
+        // Example:
+        // final file = File('/storage/emulated/0/Download/enquiry_report.xlsx');
+        // await file.writeAsBytes(bytes);
       }
     } catch (e) {
       print('Error generating Excel: $e');
-      // Optionally notify user of the error (e.g., via a snackbar or dialog)
     }
   }
-
   TextEditingController searchController = TextEditingController();
   // void searchEnquiries(String query) {
   //   print('Searching for: $query');
@@ -783,7 +807,9 @@ class AdminWebProvider with ChangeNotifier {
           filteradminEnquiriesList[index].creditCustomer,
           filteradminEnquiriesList[index].paymentMode,
           filteradminEnquiriesList[index].paymentTerm,
-          filteradminEnquiriesList[index].creditLimit,'PENDING'
+          filteradminEnquiriesList[index].creditLimit,
+            'PENDING',
+          filteradminEnquiriesList[index].customerCode,
         );
         notifyListeners();
       }
@@ -813,8 +839,8 @@ class AdminWebProvider with ChangeNotifier {
   Future<void> fetchSavedEnquiriesForRegionAndRoute(
     String regionId,
     String routeNo,
-    DateTime startDate,
-    DateTime endDate, {
+    DateTime? startDate,
+    DateTime? endDate, {
     int pageIndex = 0,
     int pageSize = 10,
     bool isNewQuery = false,
@@ -974,6 +1000,7 @@ class AdminWebProvider with ChangeNotifier {
           _parseString(map["PAYMENT_TERM"]),
           _parseString(map["CREDIT_LIMIT"]),
           _parseString(map["ORDER_STATUS"]),
+          _parseString(map["CUSTOMER_CODE"]),
         ));
       }
 
@@ -1557,9 +1584,11 @@ class AdminWebProvider with ChangeNotifier {
           map['PAYMENT_TERM'] ?? "",
           map['CREDIT_LIMIT'] ?? "",
           map['ORDER_STATUS'] ?? "",
+          map['CUSTOMER_CODE'] ?? "",
         ));
       }
 
+      tempList.sort((a, b) => b.enquiryDate.compareTo(a.enquiryDate));
       return tempList;
     } catch (e, st) {
       print("Algolia search error in enquiries: $e\n$st");
@@ -1735,9 +1764,11 @@ class AdminWebProvider with ChangeNotifier {
           map['PAYMENT_TERM'] ?? "",
           map['CREDIT_LIMIT'] ?? "",
           map['ORDER_STATUS'] ?? "",
+          map['CUSTOMER_CODE'] ?? "",
         ));
       }
 
+      tempList.sort((a, b) => b.enquiryDate.compareTo(a.enquiryDate));
       // print('Converted ${tempList.length} items to AdminEnquiryModel');
       return tempList;
     } catch (e, st) {
@@ -1792,12 +1823,8 @@ class AdminWebProvider with ChangeNotifier {
 
       fetchInitialEnquiriesAlgolia(
           queryText: searchController.text,
-          fromDate: fromEnquiryDate ??
-              DateTime.now().subtract(Duration(
-                  hours: DateTime.now().hour,
-                  minutes: DateTime.now().minute,
-                  seconds: DateTime.now().second)),
-          toDate: toEnquiryDate ?? DateTime.now(),
+          fromDate: fromEnquiryDate,
+          toDate: toEnquiryDate,
           regionQuery: selectedCityRegion,
           addedByType: selectedEnquiryBy,
           salesExecutive: selectedExecutive,
@@ -1830,12 +1857,8 @@ class AdminWebProvider with ChangeNotifier {
       notifyListeners();
       fetchInitialEnquiriesAlgolia(
           queryText: searchController.text,
-          fromDate: fromEnquiryDate ??
-              DateTime.now().subtract(Duration(
-                  hours: DateTime.now().hour,
-                  minutes: DateTime.now().minute,
-                  seconds: DateTime.now().second)),
-          toDate: toEnquiryDate ?? DateTime.now(),
+          fromDate: fromEnquiryDate,
+          toDate: toEnquiryDate,
           regionQuery: selectedCityRegion,
           addedByType: selectedEnquiryBy,
           salesExecutive: selectedExecutive,

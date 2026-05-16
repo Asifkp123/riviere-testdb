@@ -24763,17 +24763,29 @@ String salesmanName="-";
           .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer Care")
           .get();
 
+      final String trimmedRegion = _regionId.trim();
+
+      List<NotificationModelCustCare> list = [];
       if (query.docs.isNotEmpty) {
         for (var doc in query.docs) {
-          notificationModelList.add(NotificationModelCustCare(
+          final data = doc.data() as Map<String, dynamic>;
+          final regions =
+              List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+          if (trimmedRegion.isNotEmpty &&
+              !regions.any((r) => r.trim() == trimmedRegion)) {
+            continue;
+          }
+          list.add(NotificationModelCustCare(
               docId: doc.id,
-              title: doc["NOTIFICATION_TITLE"] ?? "",
-              description: doc["NOTIFICATION_DESCRIPTION"] ?? "",
+              title: data["NOTIFICATION_TITLE"] ?? "",
+              description: data["NOTIFICATION_DESCRIPTION"] ?? "",
               dateTime:
-                  (doc["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ??
+                  (data["NOTIFICATION_ADDED_TIME"] as Timestamp?)?.toDate() ??
                       DateTime.now()));
         }
       }
+      list.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+      notificationModelList = list;
     } catch (e) {
       print("failed to fetch notifications :$e");
     }

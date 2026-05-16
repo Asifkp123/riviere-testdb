@@ -11165,11 +11165,7 @@ class AdminProvider with ChangeNotifier {
       _selectedNotificationRoutes,
     );
 
-    // Update local lists
-    notificationList.insert(0, newNotification);
-    _filteredStaffListForNotification.insert(0, newNotification);
-
-    // Upload to Firestore
+    // Upload to Firestore (full list reload happens in getNotification)
     await db
         .collection("NOTIFICATIONS")
         .doc(notificationId)
@@ -11186,6 +11182,114 @@ class AdminProvider with ChangeNotifier {
   List<NotificationClass> notificationList = [];
   List<NotificationClass> _filteredStaffListForNotification = [];
 
+  /// Manage Notifications screen: text filter (title + description).
+  String _notificationListSearchQuery = '';
+
+  /// Manage Notifications screen: route filter ('' / All = no filter).
+  String _notificationListRouteFilter = '';
+
+  /// Job role tab selection cached for pagination ([getNotification] has no [BuildContext]).
+  String _cachedNotificationJobRoleFilter = 'All';
+
+  String get notificationListRouteFilterForDropdown =>
+      _notificationListRouteFilter.isEmpty ? 'All' : _notificationListRouteFilter;
+
+  bool _notificationPassesManageFilters(NotificationClass n) {
+    final region = _selectedNotificationRegion.trim();
+    if (region.isNotEmpty) {
+      final rl = region.toLowerCase();
+      if (!n.notificationRegionName
+          .any((x) => x.trim().toLowerCase() == rl)) {
+        return false;
+      }
+    }
+
+    final route = _notificationListRouteFilter.trim();
+    if (route.isNotEmpty && route != 'All') {
+      final tl = route.toLowerCase();
+      if (!n.notificationRouteName
+          .any((x) => x.trim().toLowerCase() == tl)) {
+        return false;
+      }
+    }
+
+    final role = _cachedNotificationJobRoleFilter.trim();
+    if (role.isNotEmpty && role != 'All') {
+      final jl = role.toLowerCase();
+      if (!n.notificationJobRole
+          .any((x) => x.trim().toLowerCase() == jl)) {
+        return false;
+      }
+    }
+
+    final q = _notificationListSearchQuery.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      final title = n.notificationTitle.toLowerCase();
+      final desc = n.notificationDescription.toLowerCase();
+      if (!title.contains(q) && !desc.contains(q)) return false;
+    }
+
+    return true;
+  }
+
+  /// Rebuild [_filteredStaffListForNotification] from [notificationList].
+  /// Pass [context] when job role should follow [DashboardScreenProviderForAdmin.selectedEmployee].
+  void applyNotificationFilters(BuildContext? context) {
+    if (context != null) {
+      try {
+        final dash = Provider.of<DashboardScreenProviderForAdmin>(
+            context,
+            listen: false);
+        _cachedNotificationJobRoleFilter = dash.selectedEmployee ?? 'All';
+      } catch (_) {}
+    }
+
+    _filteredStaffListForNotification = notificationList
+        .where(_notificationPassesManageFilters)
+        .toList();
+    notifyListeners();
+  }
+
+  void setNotificationListSearchQuery(String q, BuildContext context) {
+    _notificationListSearchQuery = q;
+    applyNotificationFilters(context);
+  }
+
+  void setNotificationListRouteFilter(String? route, BuildContext context) {
+    if (route == null || route.isEmpty || route == 'All') {
+      _notificationListRouteFilter = '';
+    } else {
+      _notificationListRouteFilter = route;
+    }
+    applyNotificationFilters(context);
+  }
+
+  /// True when search, region, route, or job-role tab filters are active.
+  bool get hasActiveManageNotificationFilters {
+    if (_notificationListSearchQuery.trim().isNotEmpty) return true;
+    if (_selectedNotificationRegion.trim().isNotEmpty) return true;
+    if (_notificationListRouteFilter.trim().isNotEmpty) return true;
+    if (_cachedNotificationJobRoleFilter.trim().isNotEmpty &&
+        _cachedNotificationJobRoleFilter != 'All') {
+      return true;
+    }
+    return false;
+  }
+
+  /// Clears search, region, route, and job-role tab on Manage Notifications.
+  void resetManageNotificationFilters(BuildContext context) {
+    _notificationListSearchQuery = '';
+    _notificationListRouteFilter = '';
+    _selectedNotificationRegion = '';
+    _showAllNotification = true;
+    _cachedNotificationJobRoleFilter = 'All';
+    try {
+      Provider.of<DashboardScreenProviderForAdmin>(context, listen: false)
+          .setSelectedEmployee('All');
+    } catch (_) {}
+    applyNotificationFilters(context);
+  }
+
   DocumentSnapshot? _lastDocument;
   bool _hasMore = true;
 
@@ -11195,6 +11299,16 @@ class AdminProvider with ChangeNotifier {
 
 // FIXED getNotification method with proper pagination
   Future<void> getNotification({bool isInitialLoad = false}) async {
+    // Reset pagination before checking [_hasMore]. Otherwise a prior fetch
+    // that returned fewer than [limit] docs leaves [_hasMore] false and blocks
+    // every later full refresh (e.g. after create — new item never appears).
+    if (isInitialLoad) {
+      notificationList.clear();
+      filteredStaffListForNotification.clear();
+      _lastDocument = null;
+      _hasMore = true;
+    }
+
     // Prevent duplicate calls
     if (_isLoading || !_hasMore) return;
 
@@ -11202,13 +11316,6 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      if (isInitialLoad) {
-        notificationList.clear();
-        filteredStaffListForNotification.clear();
-        _lastDocument = null;
-        _hasMore = true;
-      }
-
       Query query = db
           .collection("NOTIFICATIONS")
           .where("NOTIFICATION_ADDED_BY", isEqualTo: "ADMIN")
@@ -11225,6 +11332,7 @@ class AdminProvider with ChangeNotifier {
       if (datas.docs.isEmpty) {
         _hasMore = false;
         _isLoading = false;
+        applyNotificationFilters(null);
         notifyListeners();
         return;
       }
@@ -11272,11 +11380,10 @@ class AdminProvider with ChangeNotifier {
         ));
       }
 
-      // Add new notifications to list
+      // Add new notifications to master list
       notificationList.addAll(newNotifications);
 
-      // Only update filtered list if needed (apply your filters here)
-      _filteredStaffListForNotification.addAll(newNotifications);
+      applyNotificationFilters(null);
     } catch (e) {
       print("Error loading notifications: $e");
       _hasMore = false;
@@ -11303,76 +11410,40 @@ class AdminProvider with ChangeNotifier {
       _filteredStaffListForNotification;
 
   void filterForNotification(String? region, BuildContext context) {
-    if (region == null) return;
-    _showAllNotification = false;
-    _selectedNotificationRegion = '';
-    final dashProvider =
-        Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
-    final selectedRole = dashProvider.selectedEmployee;
+    // Reset route when region changes (routes are scoped to region).
+    _notificationListRouteFilter = '';
 
-    // Update region selection state
-    if (region == 'All') {
+    if (region == null || region == 'All') {
       _selectedNotificationRegion = '';
       _showAllNotification = true;
     } else {
       _selectedNotificationRegion = region;
       _showAllNotification = false;
     }
-
-    // Apply filters
-    if (region == 'All') {
-      if (selectedRole != null && selectedRole != 'All') {
-        // Only filter by job role
-        _filteredStaffListForNotification = notificationList
-            .where((staff) => staff.notificationJobRole == selectedRole)
-            .toList();
-      } else {
-        // No filters
-        _filteredStaffListForNotification = List.from(notificationList);
-      }
-    } else {
-      // Filter by region first
-      var regionFiltered = notificationList
-          .where((staff) => staff.notificationRegionName.contains(region))
-          .toList();
-
-      if (selectedRole != null && selectedRole != 'All') {
-        // Then apply job role filter
-        _filteredStaffListForNotification = regionFiltered
-            .where((staff) => staff.notificationJobRole == selectedRole)
-            .toList();
-      } else {
-        // Only region filter
-        _filteredStaffListForNotification = regionFiltered;
-      }
-    }
-
-    notifyListeners();
+    applyNotificationFilters(context);
   }
 
 // get Count for Jobrole tab......
   int getCountForJobroleNotificationFilter(String regionName, String? jobRole) {
-    if (regionName == 'All') {
-      if (jobRole == null || jobRole == "All") {
-        return notificationList.length;
-      } else {
-        return notificationList
-            .where((staff) => staff.notificationJobRole == jobRole)
-            .length;
+    bool matches(NotificationClass staff) {
+      if (regionName != 'All' && regionName.isNotEmpty) {
+        final rl = regionName.trim().toLowerCase();
+        if (!staff.notificationRegionName
+            .any((x) => x.trim().toLowerCase() == rl)) {
+          return false;
+        }
       }
-    } else {
-      // First get region filtered list
-      var regionFiltered = notificationList
-          .where((staff) => staff.notificationRegionName == regionName);
-
-      if (jobRole == null || jobRole == "All") {
-        return regionFiltered.length;
-      } else {
-        return regionFiltered
-            .where((staff) => staff.notificationJobRole == jobRole)
-            .length;
+      if (jobRole != null && jobRole.isNotEmpty && jobRole != 'All') {
+        final jl = jobRole.trim().toLowerCase();
+        if (!staff.notificationJobRole
+            .any((x) => x.trim().toLowerCase() == jl)) {
+          return false;
+        }
       }
+      return true;
     }
+
+    return notificationList.where(matches).length;
   }
 
   // get count for region tab..........
@@ -11380,27 +11451,7 @@ class AdminProvider with ChangeNotifier {
   int getCountForRegionForNotificationRegion(
       String regionName, String? jobRole) {
     try {
-      if (regionName == 'All') {
-        if (jobRole == null || jobRole == 'All') {
-          return notificationList.length;
-        } else {
-          return notificationList
-              .where((staff) => staff.notificationJobRole == jobRole)
-              .length;
-        }
-      } else {
-        var regionStaff = notificationList
-            .where((staff) => staff.notificationRegionName.contains(regionName))
-            .toList();
-
-        if (jobRole == null || jobRole == 'All') {
-          return regionStaff.length;
-        } else {
-          return regionStaff
-              .where((staff) => staff.notificationJobRole == jobRole)
-              .length;
-        }
-      }
+      return getCountForJobroleNotificationFilter(regionName, jobRole);
     } catch (e) {
       print("Error in getCountForRegionForNotificationRegion: $e");
       return 0;
@@ -11411,7 +11462,8 @@ class AdminProvider with ChangeNotifier {
   void clearRegionSelectionNotification() {
     _showAllNotification = true;
     _selectedNotificationRegion = '';
-    notifyListeners();
+    _notificationListRouteFilter = '';
+    applyNotificationFilters(null);
   }
 
   // pass the list page to edit page ............
@@ -11510,6 +11562,8 @@ class AdminProvider with ChangeNotifier {
     if (filteredIndex != -1) {
       _filteredStaffListForNotification[filteredIndex] = updatedNotification;
     }
+
+    applyNotificationFilters(null);
 
     notifyListeners();
 

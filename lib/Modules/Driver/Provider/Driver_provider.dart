@@ -10222,30 +10222,21 @@ class DriverProvider with ChangeNotifier {
     try {
       await _notificationSubscription?.cancel();
       SharedPreferences prefs = await SharedPreferences.getInstance();
-      String? routeNumber = prefs.getString('route');
       String? regionId = prefs.getString('regionId');
       String? userId = prefs.getString('userId');
       List<String> routeIdList = prefs.getStringList('routeId') ?? [];
-      String routeId = routeIdList.first;
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final String routeId =
+          routeIdList.isNotEmpty ? routeIdList.first.trim() : '';
+
       _notificationSubscription = FirebaseFirestore.instance
           .collection('NOTIFICATIONS')
-          // .where('NOTIFICATION_ROUTES_ID', arrayContains: routeId)
           .where('NOTIFICATION_JOB_ROLE', arrayContains: "Driver")
-          .where('NOTIFICATION_ADDED_TIME', isGreaterThanOrEqualTo: firstDate)
-          .where('NOTIFICATION_ADDED_TIME', isLessThanOrEqualTo: endDate)
-          .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
           .snapshots()
           .listen((querySnapshot) {
         notificationList.clear();
         unreadCount = 0;
-        if (querySnapshot.docs.isEmpty) {
-          print("No notifications found for today.");
-          return;
-        }
+        final String? trimmedRegion = regionId?.trim();
+
         for (var doc in querySnapshot.docs) {
           Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
 
@@ -10253,25 +10244,37 @@ class DriverProvider with ChangeNotifier {
               List<String>.from(data['NOTIFICATION_ROUTES_ID'] ?? []);
           List<String> regionIds =
               List<String>.from(data['NOTIFICATION_REGION_ID'] ?? []);
-          if ((!regionIds.contains(regionId)) && (!routesId.contains(routeId)))
-            continue;
 
-          if (regionIds.contains(regionId)) {
-            NotificationModel notification = NotificationModel(
-              data['NOTIFICATION_ID'] ?? '',
-              data['NOTIFICATION_TITLE'] ?? '',
-              data['NOTIFICATION_DESCRIPTION'] ?? '',
-              (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
-                  DateTime.now(),
-              List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
-            );
-            notificationList.add(notification);
-            List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
-            if (!viewedBy.contains(userId)) {
-              unreadCount++;
-            }
+          final bool regionMatch = trimmedRegion != null &&
+              trimmedRegion.isNotEmpty &&
+              regionIds.any((r) => r.trim() == trimmedRegion);
+          final bool routeMatch = routeId.isNotEmpty &&
+              routesId.any((r) => r.trim() == routeId);
+
+          if (!regionMatch && !routeMatch) {
+            continue;
+          }
+
+          NotificationModel notification = NotificationModel(
+            data['NOTIFICATION_ID'] ?? doc.id,
+            data['NOTIFICATION_TITLE'] ?? '',
+            data['NOTIFICATION_DESCRIPTION'] ?? '',
+            (data['NOTIFICATION_ADDED_TIME'] as Timestamp?)?.toDate() ??
+                DateTime.now(),
+            List<String>.from(data['NOTIFICATION_ROUTES'] ?? []),
+          );
+          notificationList.add(notification);
+
+          List<String> viewedBy = List<String>.from(data['VIEWED_BY'] ?? []);
+          if (userId != null &&
+              userId.isNotEmpty &&
+              !viewedBy.contains(userId)) {
+            unreadCount++;
           }
         }
+
+        notificationList.sort((a, b) => (b.time ?? DateTime.now())
+            .compareTo(a.time ?? DateTime.now()));
 
         notifyListeners();
       });
