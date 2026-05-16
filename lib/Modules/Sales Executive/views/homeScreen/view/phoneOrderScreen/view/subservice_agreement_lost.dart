@@ -133,16 +133,18 @@ class SubserviceAgreementLost extends StatelessWidget {
                     ),
                   ),
                   SizedBox(
-                    width: width / 3.4,
+                    width: width / 2.4,
                     child: Consumer<SalesManProvider>(
                         builder: (context34,salesmanPro,child) {
                         return Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             InkWell(
                               onTap: (){
                                 salesmanPro.decrementLostAgreement(customerData);
                                 salesmanPro.lostGrandTotal();
+                                salesmanPro.lostTextController.text =
+                                    salesmanPro.lostDepositQuantity.toString();
                               },
                               child: const CircleAvatar(
                                 radius: 15,
@@ -154,16 +156,56 @@ class SubserviceAgreementLost extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Text_Widget(
-                              text: salesmanPro.lostDepositQuantity.toString(),
-                              fontSize: font22,
-                              fontweight: wt500,
+                            // Text_Widget(
+                            //   text: salesmanPro.lostDepositQuantity.toString(),
+                            //   fontSize: font22,
+                            //   fontweight: wt500,
+                            // ),
+
+
+                            sizedBoxWT10,
+                            Container(
+                              width: 80,
+                              height: 30,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey.shade300),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: TextFormField(
+                                controller: salesmanPro.lostTextController,
+                                textAlign: TextAlign.center,
+                                keyboardType: TextInputType.number,
+                                textInputAction: TextInputAction.done,
+                                decoration: const InputDecoration(
+                                  border: InputBorder.none,
+                                  contentPadding: EdgeInsets.zero,
+                                  isDense: true,
+                                ),
+                                style: TextStyle(fontSize: font16, fontWeight: wt500),
+                                onChanged: (value) {
+                                  if (value.isEmpty) {
+                                    salesmanPro.setLostQtyDirectly(customerData, 0);
+                                    return;
+                                  }
+
+                                  final int? typed = int.tryParse(value);
+                                  if (typed == null || typed < 0) return;
+
+                                  salesmanPro.setLostQtyDirectly(customerData, typed);
+                                  salesmanPro.lostTextController.text =
+                                      salesmanPro.lostDepositQuantity.toString();
+                                },
+                              ),
                             ),
+                            sizedBoxWT10,
                             InkWell(
                               onTap:(){
                                 salesmanPro.incrementLostAgreement(customerData.fiveGallonBottle!.deposit,customerData.fiveGallonBottle!.facility,customerData.approvedFocBottles
                                     ,customerData);
                                 salesmanPro.lostGrandTotal();
+                                salesmanPro.lostTextController.text =
+                                    salesmanPro.lostDepositQuantity.toString();
                               },
                               child: const CircleAvatar(
                                 radius: 15,
@@ -396,16 +438,21 @@ class SubserviceAgreementLost extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(
-                                width: width / 3.4,
+                                width: width / 2.5,
                                 child: Consumer<SalesManProvider>(
                                     builder: (context32,salesManPro,child) {
                                       return Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           InkWell(
                                             onTap: (){
                                               salesManPro.lostDecrementAccessoriesSale(item.productId,customerData,"Lost");
                                               salesManPro.lostGrandTotal();
+                                              salesManPro.getLostAccessoriesController(item.productId).text =
+                                                  salesManPro.lostAccessoriesList
+                                                      .firstWhere((e) => e.productId == item.productId)
+                                                      .salesCount
+                                                      .toString();
                                             },
                                             child: const CircleAvatar(
                                               radius: 15,
@@ -417,17 +464,62 @@ class SubserviceAgreementLost extends StatelessWidget {
                                               ),
                                             ),
                                           ),
-                                          Text_Widget(
-                                            text: item.salesCount.toString(),
-                                            fontSize: font22,
-                                            fontweight: wt500,
+                                          // Text_Widget(
+                                          //   text: item.salesCount.toString(),
+                                          //   fontSize: font22,
+                                          //   fontweight: wt500,
+                                          // ),
+                                          sizedBoxWT5,
+                                          Container(
+                                            width: 75,
+                                            height: 30,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              border: Border.all(color: Colors.grey.shade300),
+                                              borderRadius: BorderRadius.circular(4),
+                                            ),
+                                            child: TextFormField(
+                                              controller: salesManPro.getLostAccessoriesController(item.productId),
+                                              textAlign: TextAlign.center,
+                                              keyboardType: TextInputType.number,
+                                              textInputAction: TextInputAction.done,
+                                              decoration: const InputDecoration(
+                                                border: InputBorder.none,
+                                                contentPadding: EdgeInsets.zero,
+                                                isDense: true,
+                                              ),
+                                              style: TextStyle(fontSize: font16, fontWeight: wt500),
+                                              onChanged: (value) {
+                                                if (value.isEmpty) {
+                                                  salesManPro.setLostAccessoriesQtyDirectly(item.productId, 0);
+                                                  return;
+                                                }
+
+                                                final int? typed = int.tryParse(value);
+                                                if (typed == null || typed < 0) return;
+
+                                                salesManPro.setLostAccessoriesQtyDirectly(item.productId, typed);
+
+                                                salesManPro.getLostAccessoriesController(item.productId).text =
+                                                    salesManPro.lostAccessoriesList
+                                                        .firstWhere((e) => e.productId == item.productId)
+                                                        .salesCount
+                                                        .toString();
+                                              },
+                                            ),
                                           ),
+                                          sizedBoxWT5,
                                           Consumer<SalesManProvider>(
                                               builder: (context32,salesManPro,child) {
                                                 return InkWell(
                                                   onTap: (){
                                                     salesManPro.incrementAccessoriesForLostAgreement(item.productId,customerData,"Lost");
                                                     salesManPro.lostGrandTotal();
+                                                    salesManPro.getLostAccessoriesController(item.productId).text =
+                                                        salesManPro.lostAccessoriesList
+                                                            .firstWhere((e) => e.productId == item.productId)
+                                                            .salesCount
+                                                            .toString();
                                                   },
                                                   child: const CircleAvatar(
                                                     radius: 15,

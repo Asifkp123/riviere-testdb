@@ -365,10 +365,12 @@ class StatusDropdownFilter extends StatelessWidget {
 class StaffFilterDropdown extends StatelessWidget {
   final AdminProvider adminCtrl;
   final double width;
+  final VoidCallback? onStaffChanged;
 
   const StaffFilterDropdown({
     required this.adminCtrl,
     required this.width,
+    this.onStaffChanged,
     super.key,
   });
 
@@ -428,7 +430,8 @@ class StaffFilterDropdown extends StatelessWidget {
                   ),
                 )
               : CustomDropdownWidget(
-                  key: ValueKey(adPro.selectedRegionNameForDSR),
+                  key: ValueKey(
+                      '${adPro.phoneOrderStaffList.length}_${adPro.selectedStaffForPhoneOrder}'),
                   title: '',
                   height: 44,
                   showTitle: false,
@@ -442,6 +445,7 @@ class StaffFilterDropdown extends StatelessWidget {
                   onChanged: (val) {
                     if (val == null || val.isEmpty) {
                       adPro.setSelectedStaffForPhoneOrder(null);
+                      onStaffChanged?.call();
                       return;
                     }
 
@@ -451,8 +455,10 @@ class StaffFilterDropdown extends StatelessWidget {
                           .firstWhere((s) => s.staffName == val);
                       adPro
                           .setSelectedStaffForPhoneOrder(selectedStaff.staffId);
+                      onStaffChanged?.call();
                     } catch (_) {
                       adPro.setSelectedStaffForPhoneOrder(null);
+                      onStaffChanged?.call();
                     }
                   },
                   items: staffList,
