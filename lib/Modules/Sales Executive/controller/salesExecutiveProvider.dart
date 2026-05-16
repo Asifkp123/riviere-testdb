@@ -13435,6 +13435,34 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Trim-aware match for NOTIFICATION_ROUTES vs active route string.
+  bool notificationRoutesMatchRaw(dynamic rawRoutes, String route) {
+    final want = route.trim();
+    if (want.isEmpty) return false;
+    if (rawRoutes is List) {
+      for (final x in rawRoutes) {
+        if (x.toString().trim() == want) return true;
+      }
+    } else if (rawRoutes != null && rawRoutes.toString().trim().isNotEmpty) {
+      if (rawRoutes.toString().trim() == want) return true;
+    }
+    return false;
+  }
+
+  /// Trim-aware match for NOTIFICATION_REGION_ID vs staff region id.
+  bool notificationRegionIdsMatchRaw(dynamic rawIds, String regionId) {
+    final want = regionId.trim();
+    if (want.isEmpty) return false;
+    if (rawIds is List) {
+      for (final x in rawIds) {
+        if (x.toString().trim() == want) return true;
+      }
+    } else if (rawIds != null && rawIds.toString().trim().isNotEmpty) {
+      if (rawIds.toString().trim() == want) return true;
+    }
+    return false;
+  }
+
   fetchNotificationForSalesExecutive(String regionId, String route) async {
     loadingNotification(true);
     notificationsList.clear();
@@ -13449,10 +13477,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final map = doc.data();
 
+        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
+          continue;
+        }
+
         final List<String> routes =
             List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
-        if (!routes.contains(route)) continue;
-
         final List<String> regions =
             List<String>.from(map["NOTIFICATION_REGION"] ?? []);
         final List<String> regionIds =
@@ -13481,28 +13511,28 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   fetchNotificationForSalesMan(String regionId, String route) async {
+    loadingNotification(true);
     notificationsList.clear();
-    final snapshot = await db
-        .collection("NOTIFICATIONS")
-        // .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
-        .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
-        .get();
-    if (snapshot.docs.isNotEmpty) {
-      notificationsList.clear();
-      for (var element in snapshot.docs) {
-        Map<dynamic, dynamic> map = element.data() as Map;
+    notifyListeners();
 
-        // Manually check if route exists in NOTIFICATION_ROUTES
-        List<dynamic> routes = [];
-        if (map["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
-        } else if (map["NOTIFICATION_ROUTES"] != null) {
-          routes = [map["NOTIFICATION_ROUTES"].toString()];
+    try {
+      final snapshot = await db
+          .collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
+          .get();
+
+      for (var element in snapshot.docs) {
+        final Map<dynamic, dynamic> map = element.data() as Map;
+
+        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
+          continue;
         }
 
-        if (!routes.contains(route)) continue; // Skip if route not matched
+        if (!notificationRegionIdsMatchRaw(
+            map["NOTIFICATION_REGION_ID"], regionId)) {
+          continue;
+        }
 
-        // Parse other fields
         List<dynamic> regions = [];
         if (map["NOTIFICATION_REGION"] is List) {
           regions = List<String>.from(map["NOTIFICATION_REGION"]);
@@ -13516,7 +13546,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
         }
-        if (!regionIds.contains(regionId)) continue;
+
+        List<dynamic> routes = [];
+        if (map["NOTIFICATION_ROUTES"] is List) {
+          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
+        } else if (map["NOTIFICATION_ROUTES"] != null) {
+          routes = [map["NOTIFICATION_ROUTES"].toString()];
+        }
 
         List<dynamic> viewedBy = [];
         if (map["VIEWED_BY"] is List) {
@@ -13527,19 +13563,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         DateTime addedDate = DateTime.now();
 
-        if (map['NOTIFICATION_ADDED_TIME'] != null) {
-          print(
-              'NOTIFICATION_ADDED_TIME raw: ${map['NOTIFICATION_ADDED_TIME']}');
-          print(
-              'NOTIFICATION_ADDED_TIME type: ${map['NOTIFICATION_ADDED_TIME'].runtimeType}');
-        }
-
         if (map['NOTIFICATION_ADDED_TIME'] != null &&
             map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
           addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
         }
 
-        print('Final addedDate: $addedDate');
         notificationsList.add(NotificationModelForSe(
           element.id,
           map["NOTIFICATION_TITLE"] ?? "",
@@ -13552,19 +13580,20 @@ class SalesExecutiveProvider with ChangeNotifier {
           addedDate,
         ));
       }
+    } finally {
+      loadingNotification(false);
       notifyListeners();
-      print("dkkkkkkkkkkkkkkcd : ${notificationsList.length}");
     }
   }
 
-  Stream<int> getUnreadNotificationsCountForSalesExecutive(
+  /// Unread count for **Salesman** (matches [fetchNotificationForSalesMan] rules).
+  Stream<int> getUnreadNotificationsCountForSalesMan(
     String regionId,
     String route,
     String currentUserId,
   ) {
     return db
         .collection("NOTIFICATIONS")
-        // .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
         .snapshots()
         .map((snapshot) {
@@ -13572,21 +13601,55 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        List<String> routes = [];
-        List<dynamic> regionIds = [];
-        if (data["NOTIFICATION_REGION_ID"] is List) {
-          regionIds = List<String>.from(data["NOTIFICATION_REGION_ID"]);
-        } else if (data["NOTIFICATION_REGION_ID"] != null) {
-          regionIds = [data["NOTIFICATION_REGION_ID"].toString()];
+
+        if (!notificationRegionIdsMatchRaw(
+            data["NOTIFICATION_REGION_ID"], regionId)) {
+          continue;
         }
-        if (!regionIds.contains(regionId)) continue;
-        if (data["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(data["NOTIFICATION_ROUTES"]);
-        } else if (data["NOTIFICATION_ROUTES"] != null) {
-          routes = [data["NOTIFICATION_ROUTES"].toString()];
+        if (!notificationRoutesMatchRaw(data["NOTIFICATION_ROUTES"], route)) {
+          continue;
         }
 
-        if (!routes.contains(route)) continue;
+        List<String> viewedBy = [];
+        if (data["VIEWED_BY"] is List) {
+          viewedBy = List<String>.from(data["VIEWED_BY"]);
+        } else if (data["VIEWED_BY"] != null) {
+          viewedBy = [data["VIEWED_BY"].toString()];
+        }
+
+        if (!viewedBy.contains(currentUserId)) {
+          count++;
+        }
+      }
+
+      return count;
+    });
+  }
+
+  /// Unread count for **Sales Executive** (matches [fetchNotificationForSalesExecutive] rules).
+  Stream<int> getUnreadNotificationsCountForSalesExecutive(
+    String regionId,
+    String route,
+    String currentUserId,
+  ) {
+    if (regionId.trim().isEmpty) {
+      return Stream.value(0);
+    }
+
+    return db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .snapshots()
+        .map((snapshot) {
+      int count = 0;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        if (route.trim().isNotEmpty &&
+            !notificationRoutesMatchRaw(data["NOTIFICATION_ROUTES"], route)) {
+          continue;
+        }
 
         List<String> viewedBy = [];
         if (data["VIEWED_BY"] is List) {
@@ -13614,6 +13677,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       });
     }
     await batch.commit();
+    notifyListeners();
   }
 
   List<TextEditingController> customerPhoneControllers = [

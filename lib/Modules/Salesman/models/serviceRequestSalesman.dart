@@ -612,8 +612,12 @@ class ServiceTechNotificationModel {
 
   factory ServiceTechNotificationModel.fromFirestore(
       Map<String, dynamic> data) {
+    final String docId =
+        '${data['id'] ?? ''}'.isNotEmpty ? '${data['id']}' : '';
+    final String notifId =
+        '${data['NOTIFICATION_ID'] ?? ''}'.isNotEmpty ? '${data['NOTIFICATION_ID']}' : '';
     return ServiceTechNotificationModel(
-      id: data['NOTIFICATION_ID'] ?? '',
+      id: notifId.isNotEmpty ? notifId : docId,
       title: data['NOTIFICATION_TITLE'] ?? '',
       description: data['NOTIFICATION_DESCRIPTION'] ?? '',
       addedDate: data['NOTIFICATION_ADDED_TIME'] ?? Timestamp.now(),
