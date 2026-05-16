@@ -5641,7 +5641,7 @@ class SalesManProvider extends ChangeNotifier {
     );
 
     final originalPrice = product.editedPrice;
-    final minAllowed = originalPrice - 2;
+    final minAllowed = originalPrice * 0.8;
     final maxAllowed = originalPrice;
     final currentPrice = product.price;
 
@@ -5661,7 +5661,7 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var product in petBottlesWithTissueList) {
       final originalPrice = product.editedPrice;
-      final minAllowed = originalPrice - 2;
+      final minAllowed = originalPrice  * 0.8;
       final maxAllowed = originalPrice;
 
       if (product.price < minAllowed || product.price > maxAllowed) {
