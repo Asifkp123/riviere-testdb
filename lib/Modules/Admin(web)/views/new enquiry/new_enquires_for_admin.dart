@@ -20,17 +20,46 @@ import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 import 'dart:math' as math;
 
-class NewEnquiresForAdmin extends StatelessWidget {
-  String? from;
-  NewEnquiresForAdmin({super.key, this.from});
+class NewEnquiresForAdmin extends StatefulWidget {
+  final String? from;
+  const NewEnquiresForAdmin({super.key, this.from});
 
-  List<String> enquiryBy = [
+  @override
+  State<NewEnquiresForAdmin> createState() => _NewEnquiresForAdminState();
+}
+
+class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
+  final List<String> enquiryBy = [
     'Sales Executive',
     'Call Center',
     'Sales Man',
   ];
 
-  Timer? _debounce;
+  late ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _scrollController.addListener(_scrollListener);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_scrollListener);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _scrollListener() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      final adminController =
+          Provider.of<AdminWebProvider>(context, listen: false);
+      adminController.fetchNextPageEnquiries();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final adminController = Provider.of<AdminWebProvider>(context);
@@ -69,7 +98,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
                   children: [
-                    from == "gm"
+                    widget.from == "gm"
                         ? Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -128,51 +157,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              // Consumer<AdminWebProvider>(
-                              //     builder: (context1, adWebPro, _) {
-                              //   return Expanded(
-                              //     child: Align(
-                              //       alignment: Alignment.centerLeft,
-                              //       child: FilterButtonsForAdmin(
-                              //         unSelectedColor: whiteFFFF,
-                              //         borderColor: grey9B9B,
-                              //         unSelectedTextColor: grey5454,
-                              //         items: [
-                              //           // Add 'All' filter item first
-                              //           FilterItem(
-                              //             name: 'All',
-                              //             count: adWebPro.enquiryDocCount,
-                              //           ),
-                              //           // Generate filter items from regionList with route counts
-                              //           // ...dateProvider.regionList.map((region) {
-                              //           //   final int count = adminController.adminenquiriesList
-                              //           //       .where((enq) => enq.region?.trim() == region.regionName)
-                              //           //       .length;
-                              //           //
-                              //           //   return FilterItem(
-                              //           //     name: region.regionName,
-                              //           //     count: count,
-                              //           //   );
-                              //           // }).toList(),
-                              //           ...dateProvider.regionList
-                              //               .map((region) {
-                              //             return FilterItem(
-                              //               name: region.regionName,
-                              //               count: adWebPro.enquiryDocCount,
-                              //             );
-                              //           }).toList(),
-                              //         ],
-                              //         onItemSelected: (item) {
-                              //           // if (_debounce?.isActive ?? false) _debounce?.cancel();
-                              //           //
-                              //           // _debounce = Timer(const Duration(milliseconds: 500), () {
-                              //           adWebPro.setSelectedCity(item.name);
-                              //           // });
-                              //         },
-                              //       ),
-                              //     ),
-                              //   );
-                              // }),
                               Container(
                                 width: 310,
                                 height: 50,
@@ -197,11 +181,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                 ),
                                 child: TextField(
                                   controller: adminController.searchController,
-                                  // onChanged: (value) {
-                                  //   adminController.searchEnquiries(value); // Call search function on text change
-                                  // },
-                                  // textAlign: TextAlign.start,
-                                  // textAlignVertical: TextAlignVertical.center,
                                   decoration: InputDecoration(
                                     contentPadding: const EdgeInsets.symmetric(
                                         vertical: 15),
@@ -313,7 +292,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              // sizedBoxWT10,
                               Consumer2<AdminWebProvider,
                                   AdminProvider>(
                                   builder:
@@ -546,26 +524,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                       locationQuery:
                                           adWebPro.selectedEnquiryLocation,
                                     );
-                                    // final fromDate = adminController
-                                    //     .fromEnquiryDate ??
-                                    //     DateTime.now().subtract(const Duration(days: 30));
-                                    // final toDate = adminController.toEnquiryDate ??
-                                    //     DateTime.now();
-                                    // final selectedRoute = adminController
-                                    //     .selectedRoute;
-                                    // final enquiryBy = adminController
-                                    //     .selectedEnquiryBy;
-                                    // final executiveName = adminController
-                                    //     .selectedExecutiveName;
-                                    // print(fromDate.toString() + toDate.toString());
-                                    // adminController.performSearch(
-                                    //   context: context,
-                                    //   fromDate: fromDate,
-                                    //   toDate: toDate,
-                                    //   selectedRoute: selectedRoute,
-                                    //   enquiryBy: enquiryBy,
-                                    //   executiveName: executiveName,
-                                    // );
                                   },
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(
@@ -651,18 +609,6 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                         width: 35,
                                         height: 35,
                                       ),
-                                      // SizedBox(
-                                      //     width: MediaQuery
-                                      //         .of(context)
-                                      //         .size
-                                      //         .width /
-                                      //         300),
-                                      // Text_Widget(
-                                      //   text: "Download",
-                                      //   fontSize: 18,
-                                      //   fontweight: wt500,
-                                      //   color: whiteFFFF,
-                                      // ),
                                     ],
                                   ),
                                 ),
@@ -677,203 +623,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     Consumer<AdminWebProvider>(
                         builder: (context2, adWebPro, _) {
                       return Expanded(
-                        child: allContent(context, adWebPro.selectedCityRegion),
+                        child: allContent(context, adWebPro.selectedCityRegion, _scrollController),
                       );
                     }),
-                    // Expanded(
-                    //   child: SingleChildScrollView(
-                    //     child: Center(
-                    //       child: getContentForSelectedCategory(
-                    //         context,
-                    //         selectedCategory.selectedCity,
-                    //         width,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
                   ],
                 ),
               ),
             ),
           ),
           sizedBoxHT3,
-          Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {
-            return adWebPro.filteradminEnquiriesList.isNotEmpty
-                ? Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: _buildPagination(context))
-                : const SizedBox();
-          }),
         ],
-      ),
-    );
-  }
-
-  // Widget getContentForSelectedCategory(BuildContext context, String category, double width) {
-  //   final adminController = Provider.of<AdminWebProvider>(context);
-  //   final paginationProvider = Provider.of<PaginationProvider>(context);
-  //   // final paginatedEnquiries = paginationProvider.getPaginatedEnquiries(adminController.filteradminEnquiriesList);
-  //
-  //   print('getContentForSelectedCategory called with category: $category');
-  //
-  //   switch (category) {
-  //     case "All":
-  //       return allContent(context, 'All',);
-  //     case "Abu Dhabi":
-  //       return allContent(context, 'Abu Dhabi',);
-  //     case "Dubai":
-  //       return allContent(context, 'Dubai',);
-  //     case "Ajman":
-  //       return allContent(context, 'Ajman',);
-  //     case "Al Ain":
-  //       return allContent(context, 'Al Ain', );
-  //     default:
-  //       return const Center(child: Text("No Orders Available"));
-  //   }
-  // }
-
-  Widget _buildPagination(BuildContext context) {
-    return Consumer<PaginationProvider>(
-      builder: (context, paginationProvider, child) {
-        final adminController =
-            Provider.of<AdminWebProvider>(context, listen: false);
-        final int totalItems = adminController.enquiryDocCount ?? 0;
-        final int itemsPerPage = adminController.enquiryPageSize ?? 10;
-        final int totalPages =
-            totalItems > 0 ? (totalItems / itemsPerPage).ceil() : 1;
-        final int currentPageIndex =
-            adminController.enquiryCurrentPageIndex ?? 0;
-        final int currentPageNumber = currentPageIndex + 1;
-
-        print(
-            'Pagination: Total Items: $totalItems, Total Pages: $totalPages, Current Page: $currentPageNumber');
-
-        return Container(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width - 32,
-          ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildPageButton(
-                  icon: Icons.chevron_left,
-                  onPressed: currentPageIndex > 0
-                      ? () {
-                          print(
-                              'Previous button pressed, currentPage: $currentPageNumber');
-                          adminController.fetchEnquiriesAtPageAlgolia(
-                            currentPageIndex - 1,
-                            queryText: adminController.searchController.text,
-                            fromDate: adminController.fromEnquiryDate,
-                            toDate: adminController.toEnquiryDate,
-                            regionQuery: adminController.selectedCityRegion,
-                            statusQuery: 'SAVED',
-                            routeQuery: adminController.selectedRoute,
-                            addedByType: adminController.selectedEnquiryBy,
-                            salesExecutive: adminController.selectedExecutive,
-                            buildingNameQuery: adminController.selectedEnquiryBuildingName,
-                            buildingNumberQuery: adminController.selectedEnquiryBuildingNumber,
-                            locationQuery: adminController.selectedEnquiryLocation,
-                          );
-                        }
-                      : null,
-                ),
-                ...List.generate(
-                  totalPages > 5 ? 5 : totalPages,
-                  (index) {
-                    int startPage =
-                        currentPageNumber > 3 ? currentPageNumber - 2 : 1;
-                    if (startPage + 4 > totalPages)
-                      startPage = (totalPages - 4).clamp(1, totalPages);
-                    final pageNumber = startPage + index;
-                    return _buildPageButton(
-                      text: pageNumber.toString(),
-                      isSelected: pageNumber == currentPageNumber,
-                      onPressed: () {
-                        print('Selecting page: $pageNumber');
-                        adminController.fetchEnquiriesAtPageAlgolia(
-                          pageNumber - 1,
-                          queryText: adminController.searchController.text,
-                          fromDate: adminController.fromEnquiryDate,
-                          toDate: adminController.toEnquiryDate,
-                          regionQuery: adminController.selectedCityRegion,
-                          statusQuery: 'SAVED',
-                          routeQuery: adminController.selectedRoute,
-                          addedByType: adminController.selectedEnquiryBy,
-                          salesExecutive: adminController.selectedExecutive,
-                          buildingNameQuery: adminController.selectedEnquiryBuildingName,
-                          buildingNumberQuery: adminController.selectedEnquiryBuildingNumber,
-                          locationQuery: adminController.selectedEnquiryLocation,
-                        );
-                      },
-                    );
-                  },
-                ),
-                _buildPageButton(
-                  icon: Icons.chevron_right,
-                  onPressed: currentPageIndex < totalPages - 1
-                      ? () {
-                          adminController.fetchEnquiriesAtPageAlgolia(
-                            currentPageIndex + 1,
-                            queryText: adminController.searchController.text,
-                            fromDate: adminController.fromEnquiryDate,
-                            toDate: adminController.toEnquiryDate,
-                            regionQuery: adminController.selectedCityRegion,
-                            statusQuery: 'SAVED',
-                            routeQuery: adminController.selectedRoute,
-                            addedByType: adminController.selectedEnquiryBy,
-                            salesExecutive: adminController.selectedExecutive,
-                            buildingNameQuery: adminController.selectedEnquiryBuildingName,
-                            buildingNumberQuery: adminController.selectedEnquiryBuildingNumber,
-                            locationQuery: adminController.selectedEnquiryLocation,
-                          );
-                        }
-                      : null,
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildPageButton({
-    String? text,
-    IconData? icon,
-    bool isSelected = false,
-    VoidCallback? onPressed,
-  }) {
-    print('Building page button: text=$text, isSelected=$isSelected');
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-      child: GestureDetector(
-        onTap: onPressed,
-        child: Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: isSelected ? blue3F9D : whiteFFFF,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: grey9B9B),
-          ),
-          child: Center(
-            child: text != null
-                ? Text_Widget(
-                    text: text,
-                    fontSize: 16,
-                    fontweight: FontWeight.w500,
-                    color: isSelected ? whiteFFFF : black1111,
-                  )
-                : Icon(
-                    icon,
-                    color: isSelected ? whiteFFFF : black1111,
-                    size: 24,
-                  ),
-          ),
-        ),
       ),
     );
   }

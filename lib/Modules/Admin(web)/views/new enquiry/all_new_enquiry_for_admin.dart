@@ -16,7 +16,7 @@ import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
 import 'new_enquires_for_admin.dart';
 
-Widget allContent(BuildContext context, String selectedCity,) {
+Widget allContent(BuildContext context, String selectedCity, [ScrollController? scrollController]) {
   final provider = Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
   final adminPro = Provider.of<AdminWebProvider>(context,listen: false);
   final paginationProvider = Provider.of<PaginationProvider>(context,listen: false);
@@ -55,8 +55,15 @@ Widget allContent(BuildContext context, String selectedCity,) {
               child: Consumer<AdminWebProvider>(
                 builder: (context,adWebPro,_) {
                   return ListView.builder(
-                          itemCount: adWebPro.filteradminEnquiriesList.length, // Use paginated data length
+                          controller: scrollController,
+                          itemCount: adWebPro.filteradminEnquiriesList.length + (adWebPro.isFetchingNextPage ? 1 : 0), // Use paginated data length
                           itemBuilder: (context, index) {
+                            if (index == adWebPro.filteradminEnquiriesList.length) {
+                              return const Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: Center(child: CircularProgressIndicator()),
+                              );
+                            }
               var enquiry = adWebPro.filteradminEnquiriesList[index]; // Use paginated data
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
