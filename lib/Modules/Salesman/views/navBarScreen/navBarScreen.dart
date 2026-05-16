@@ -305,15 +305,19 @@ class _NavBarScreenForSaleManState extends State<NavBarScreenForSaleMan> {
               ),
 
               StreamBuilder<int>(
-                stream: provider.getUnreadNotificationsCountForSalesExecutive(widget.regionId, widget.route,widget.userId),
+                stream: provider.getUnreadNotificationsCountForSalesMan(widget.regionId, widget.route,widget.userId),
                 initialData: 0,
                 builder: (context, snapshot) {
                   int notViewedCount = snapshot.data ?? 0;
                   return IconButton(
 
                     onPressed: () {
-                      callNext(const NotificationforSalesExecutive(), context);
-                      provider.markNotificationsAsViewed(widget.userId);
+                      callNext(NotificationforSalesExecutive(
+                        regionId: widget.regionId,
+                        route: widget.route,
+                        userId: widget.userId,
+                        forSalesman: true,
+                      ), context);
                     },
                     icon: Badge.count(
                       backgroundColor: Colors.red,

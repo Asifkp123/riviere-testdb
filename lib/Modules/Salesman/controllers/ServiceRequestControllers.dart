@@ -3839,12 +3839,14 @@ class Servicerequestcontrollers extends ChangeNotifier {
   StreamSubscription? _sub;
 
   void listenToNotifications(String techId, String regionId) {
+    final rid = regionId.trim();
+    if (rid.isEmpty) return;
     _sub?.cancel();
     _sub = db
         .collection('NOTIFICATIONS')
-        .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Service Technician')
-        .where('NOTIFICATION_REGION_ID', arrayContains: regionId)
-        .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
+        .where(
+            'NOTIFICATION_JOB_ROLE', arrayContains: 'Service Technician')
+        .where('NOTIFICATION_REGION_ID', arrayContains: rid)
         .snapshots()
         .listen((snap) {
       notificationslist = snap.docs
@@ -3853,6 +3855,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
                 ...d.data(),
               }))
           .toList();
+
+      notificationslist.sort((a, b) => b.addedDate
+          .millisecondsSinceEpoch
+          .compareTo(a.addedDate.millisecondsSinceEpoch));
 
       unviewedCount = snap.docs.where((d) {
         final data = d.data();

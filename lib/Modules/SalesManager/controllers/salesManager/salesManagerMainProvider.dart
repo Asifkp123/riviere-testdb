@@ -14668,6 +14668,9 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
       }
 
+      salesNotifications.sort((a, b) => (b.time ?? DateTime.now())
+          .compareTo(a.time ?? DateTime.now()));
+
       notifyListeners();
     } catch (e) {
       print('Error fetching notifications: $e');

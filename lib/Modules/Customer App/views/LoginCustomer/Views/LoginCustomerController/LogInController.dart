@@ -1789,12 +1789,8 @@ print("########################################${querySnapshot.docs.length}#####
           await pref.setString('adminName', adminName);
           await pref.setString('adminId', adminId);
           adWebPro.fetchInitialEnquiriesAlgolia(
-              fromDate: adWebPro.fromEnquiryDate ??
-                  DateTime.now().subtract(Duration(
-                      hours: DateTime.now().hour,
-                      minutes: DateTime.now().minute,
-                      seconds: DateTime.now().second)),
-              toDate: adWebPro.toEnquiryDate ?? DateTime.now(),
+              fromDate: null,
+              toDate: null,
               statusQuery: 'SAVED');
           if (kIsWeb && context.mounted) {
             try {
