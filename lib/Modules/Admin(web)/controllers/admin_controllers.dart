@@ -7125,7 +7125,7 @@ class AdminProvider with ChangeNotifier {
   String selectedDsrStatus = "REQUESTED";
 
   void setSelectedStatus(String status) {
-    dsrClearanceDocCount=0;
+    dsrClearanceDocCount = 0;
     selectedDsrStatus = status;
     notifyListeners();
   }
@@ -7323,11 +7323,15 @@ class AdminProvider with ChangeNotifier {
       }
 
       /// Date Filter
-      if (fromDate != null && toDate != null&&selectedDsrStatus=="REQUESTED") {
+      if (fromDate != null &&
+          toDate != null &&
+          selectedDsrStatus == "REQUESTED") {
         filtersList.add(
             'REQUEST_ADDED_DATE >= ${fromDate.millisecondsSinceEpoch} AND REQUEST_ADDED_DATE <= ${toDate.millisecondsSinceEpoch}');
       }
-      if (fromDate != null && toDate != null&&selectedDsrStatus=="DSR_CLEARED") {
+      if (fromDate != null &&
+          toDate != null &&
+          selectedDsrStatus == "DSR_CLEARED") {
         filtersList.add(
             'DSR_CLEAREDDATE >= ${fromDate.millisecondsSinceEpoch} AND DSR_CLEAREDDATE <= ${toDate.millisecondsSinceEpoch}');
       }
@@ -11192,14 +11196,15 @@ class AdminProvider with ChangeNotifier {
   String _cachedNotificationJobRoleFilter = 'All';
 
   String get notificationListRouteFilterForDropdown =>
-      _notificationListRouteFilter.isEmpty ? 'All' : _notificationListRouteFilter;
+      _notificationListRouteFilter.isEmpty
+          ? 'All'
+          : _notificationListRouteFilter;
 
   bool _notificationPassesManageFilters(NotificationClass n) {
     final region = _selectedNotificationRegion.trim();
     if (region.isNotEmpty) {
       final rl = region.toLowerCase();
-      if (!n.notificationRegionName
-          .any((x) => x.trim().toLowerCase() == rl)) {
+      if (!n.notificationRegionName.any((x) => x.trim().toLowerCase() == rl)) {
         return false;
       }
     }
@@ -11207,8 +11212,7 @@ class AdminProvider with ChangeNotifier {
     final route = _notificationListRouteFilter.trim();
     if (route.isNotEmpty && route != 'All') {
       final tl = route.toLowerCase();
-      if (!n.notificationRouteName
-          .any((x) => x.trim().toLowerCase() == tl)) {
+      if (!n.notificationRouteName.any((x) => x.trim().toLowerCase() == tl)) {
         return false;
       }
     }
@@ -11216,8 +11220,7 @@ class AdminProvider with ChangeNotifier {
     final role = _cachedNotificationJobRoleFilter.trim();
     if (role.isNotEmpty && role != 'All') {
       final jl = role.toLowerCase();
-      if (!n.notificationJobRole
-          .any((x) => x.trim().toLowerCase() == jl)) {
+      if (!n.notificationJobRole.any((x) => x.trim().toLowerCase() == jl)) {
         return false;
       }
     }
@@ -11237,16 +11240,14 @@ class AdminProvider with ChangeNotifier {
   void applyNotificationFilters(BuildContext? context) {
     if (context != null) {
       try {
-        final dash = Provider.of<DashboardScreenProviderForAdmin>(
-            context,
+        final dash = Provider.of<DashboardScreenProviderForAdmin>(context,
             listen: false);
         _cachedNotificationJobRoleFilter = dash.selectedEmployee ?? 'All';
       } catch (_) {}
     }
 
-    _filteredStaffListForNotification = notificationList
-        .where(_notificationPassesManageFilters)
-        .toList();
+    _filteredStaffListForNotification =
+        notificationList.where(_notificationPassesManageFilters).toList();
     notifyListeners();
   }
 
@@ -16787,36 +16788,57 @@ class AdminProvider with ChangeNotifier {
     DateTime startDate,
     DateTime endDate,
   ) async {
-    print("serviceagreemnet function called");
+    print("=== fetchServiceAgreementsForAdmin CALLED ===");
+    print("addedByRegion: $addedByRegion");
+    print("addedRoute: $addedRoute");
+    print("agreementType: $agreementType");
+    print("startDate: $startDate");
+    print("endDate: $endDate");
+
     try {
-      // Clear existing data
       serviceAgreementsByAdmin.clear();
       filterserviceAgreementsByAdmin.clear();
 
-      // Normalize dates to start and end of the day (July 23, 2025)
-      DateTime normalizedStartDate =
-          DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
-      DateTime normalizedEndDate =
-          DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
+      // String format timestamp
+      final normalizedStartDate =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final normalizedEndDate =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
-      print(
-          "Fetching for date range: $normalizedStartDate to $normalizedEndDate");
+      print("normalizedStartDate: $normalizedStartDate");
+      print("normalizedEndDate: $normalizedEndDate");
 
-      // Fetch service agreements
-      final billQuerySnapshot = await FirebaseFirestore.instance
+      Query query = FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: addedByRegion)
           .where("ROUTE_NUMBER", isEqualTo: addedRoute)
-          .where("AGREEMENT_TYPE", isEqualTo: agreementType)
           .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: normalizedStartDate)
           .where('ADDED_BY_DATE', isLessThanOrEqualTo: normalizedEndDate)
-          .orderBy('ADDED_BY_DATE', descending: true)
-          .get();
+          .orderBy('ADDED_BY_DATE', descending: true);
+
+      if (agreementType.isNotEmpty && agreementType != "ALL") {
+        query = query.where("AGREEMENT_TYPE", isEqualTo: agreementType);
+        print("Filtering by agreementType: $agreementType");
+      } else {
+        print("No agreementType filter — fetching ALL types");
+      }
+
+      final billQuerySnapshot = await query.get();
+      print("Total documents fetched: ${billQuerySnapshot.docs.length}");
 
       if (billQuerySnapshot.docs.isNotEmpty) {
-        serviceAgreementsByAdmin.clear(); // Clear again to avoid duplicates
+        serviceAgreementsByAdmin.clear();
+
         for (var element in billQuerySnapshot.docs) {
-          Map<dynamic, dynamic> map = element.data();
+          Map<String, dynamic> map = element.data() as Map<String, dynamic>;
+
+          print("--- Document ID: ${element.id} ---");
+          print("CUSTOMER_NAME: ${map['CUSTOMER_NAME']}");
+          print("AGREEMENT_TYPE: ${map['AGREEMENT_TYPE']}");
+          print("REGION_ID: ${map['REGION_ID']}");
+          print("ROUTE_NUMBER: ${map['ROUTE_NUMBER']}");
+          print("ADDED_BY_DATE: ${map['ADDED_BY_DATE']}");
+          print("TOTAL_PRICE: ${map['TOTAL_PRICE']}");
 
           Map<String, ProductsModel> products = {};
           if (map['PRODUCTS'] != null) {
@@ -16865,8 +16887,9 @@ class AdminProvider with ChangeNotifier {
             roomNumber: map["ROOM_NUMBER"] ?? '',
             route: map["ROUTE_NUMBER"] ?? '',
             floor: map["FLOOR"] ?? '',
-            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
-            // Ensure Timestamp
+            addedDate: map["ADDED_BY_DATE"] is Timestamp
+                ? (map["ADDED_BY_DATE"] as Timestamp).toDate()
+                : DateTime.parse(map["ADDED_BY_DATE"].toString()),
             fiveGallonBottle: fiveGallonBottle,
             products: products,
             isExpanded: false,
@@ -16879,17 +16902,20 @@ class AdminProvider with ChangeNotifier {
             email: map["EMAIL_ID"] ?? '',
           ));
         }
-        filterserviceAgreementsByAdmin = List.from(
-            serviceAgreementsByAdmin); // Use List.from to avoid reference issues
-        print("${serviceAgreementsByAdmin.length} + lengthhhhh");
-      } else {
+
+        filterserviceAgreementsByAdmin = List.from(serviceAgreementsByAdmin);
         print(
-            "No service agreements found for region: $addedByRegion, route: $addedRoute, agreementType: $agreementType");
+            "=== Final serviceAgreementsByAdmin count: ${serviceAgreementsByAdmin.length} ===");
+      } else {
+        print("=== NO DOCUMENTS FOUND ===");
+        print(
+            "Query params: REGION_ID=$addedByRegion, ROUTE_NUMBER=$addedRoute, agreementType=$agreementType");
         serviceAgreementsByAdmin.clear();
       }
       notifyListeners();
-    } catch (e) {
+    } catch (e, st) {
       print("Error fetching service agreements: $e");
+      print("StackTrace: $st");
       serviceAgreementsByAdmin.clear();
       notifyListeners();
     }
@@ -21392,6 +21418,84 @@ class AdminProvider with ChangeNotifier {
   int adminnewEnquiryCount = 0;
   int adminmissingexceessCount = 0;
 
+  /// Today's product sales total (AED) for admin route detail dashboard.
+  double adminRouteDetailProductSalesAmount = 0.0;
+
+  bool adminRouteDetailCountsLoading = false;
+
+  /// Route-level dashboard counts (Sales Manager home logic + route filter).
+  Future<void> fetchRouteDetailDashboardCountsForAdmin(
+    String regionId,
+    String routeNumber,
+  ) async {
+    if (regionId.trim().isEmpty || routeNumber.trim().isEmpty) return;
+
+    adminRouteDetailCountsLoading = true;
+    adminserviceAgreementCount = 0;
+    adminmissingexceessCount = 0;
+    adminRouteDetailProductSalesAmount = 0.0;
+    notifyListeners();
+
+    final now = DateTime.now();
+    final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+    Query<T> applyDateRange<T>(Query<T> q, String dateField) => q
+        .where(dateField,
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where(dateField, isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+
+    try {
+      final saCountSnap = await applyDateRange(
+        db
+            .collection('SERVICE_AGREEMENTS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', isEqualTo: routeNumber),
+        'ADDED_BY_DATE',
+      ).count().get();
+
+      final shortageCountSnap = await applyDateRange(
+        db
+            .collection('SHORTAGE_OR_EXCESS')
+            .where('REGION_ID', isEqualTo: regionId)
+            .where('ROUTE_NUMBER', arrayContains: routeNumber)
+            .where('TYPE', whereIn: ['Shortage', 'Excess']),
+        'ADDED_DATE',
+      ).count().get();
+
+      final billsBaseQuery = db
+          .collection('BILLS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay);
+
+      final billAggregations = await Future.wait([
+        billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
+        billsBaseQuery.aggregate(sum('DEPOSIT_TOTAL')).get(),
+      ]);
+
+      adminserviceAgreementCount = saCountSnap.count ?? 0;
+      adminmissingexceessCount = shortageCountSnap.count ?? 0;
+
+      final totalSales =
+          billAggregations[0].getSum('TOTAL_SALES_AMOUNT') ?? 0.0;
+      final totalLost = billAggregations[1].getSum('LOST_AMOUNT') ?? 0.0;
+      final totalDeposit = billAggregations[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+      adminRouteDetailProductSalesAmount =
+          totalSales - totalLost - totalDeposit;
+    } catch (e, st) {
+      print('fetchRouteDetailDashboardCountsForAdmin: $e\n$st');
+      adminserviceAgreementCount = 0;
+      adminmissingexceessCount = 0;
+      adminRouteDetailProductSalesAmount = 0.0;
+    } finally {
+      adminRouteDetailCountsLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> fetchAllReportsCount(
     String routeno,
     String regionId,
@@ -21442,7 +21546,8 @@ class AdminProvider with ChangeNotifier {
         db
             .collection('SHORTAGE_OR_EXCESS')
             .where('REGION_ID', isEqualTo: regionId)
-            .where('TYPE', isEqualTo: 'Shortage'),
+            .where('ROUTE_NUMBER', arrayContains: routeno)
+            .where('TYPE', whereIn: ['Shortage', 'Excess']),
         'ADDED_DATE',
       ).count().get().then((r) => r.count ?? 0);
 
@@ -21494,9 +21599,20 @@ class AdminProvider with ChangeNotifier {
       required DateTime endDate,
       required String routeName}) async {
     try {
-      // print("Starting fetchProductSalesReportForSm...");
-      // print("Region: $regionName (ID: $regionId)");
-      // print("Date Range: ${startDate.toString()} - ${endDate.toString()}");
+      print("=== fetchProductSalesReportForAdmin CALLED ===");
+      print("regionId: $regionId");
+      print("regionName: $regionName");
+      print("routeName: $routeName");
+      print("startDate: $startDate");
+      print("endDate: $endDate");
+
+      final startOfDayStr =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDayStr =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
+      print("startOfDayStr: $startOfDayStr");
+      print("endOfDayStr: $endOfDayStr");
 
       productReportIsLoadingForAdmin = true;
       productReportPetBottlesForAdmin.clear();
@@ -21504,16 +21620,15 @@ class AdminProvider with ChangeNotifier {
       fiveGallonBottleCountForAdmin = 0;
       notifyListeners();
 
-      // print("Fetching Pet Bottles and Accessories from PRODUCTS...");
       final productCategories = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
           whereIn: ['Pet Bottles', 'Accessories']).get();
 
+      print("Total products found: ${productCategories.docs.length}");
+
       final petBottlesMap = <String, ProductDetail>{};
       final accessoriesMap = <String, ProductDetail>{};
       final productPricesMap = <String, double>{};
-
-      // print("Found ${productCategories.docs.length} products");
 
       for (var doc in productCategories.docs) {
         final category = doc['PRODUCT_CATEGORY_NAME'];
@@ -21521,7 +21636,6 @@ class AdminProvider with ChangeNotifier {
         final name = doc['PRODUCT_NAME'];
         final image = doc['PRODUCT_IMAGE'] ?? '';
 
-        // Extract region price from PRODUCT_PRICE map
         final productPriceMap = doc['PRODUCT_PRICE'] as Map<String, dynamic>?;
         double regionPrice = 0.0;
 
@@ -21533,11 +21647,10 @@ class AdminProvider with ChangeNotifier {
             regionPrice = (regionPriceData['PRICE'] ?? 0.0).toDouble();
           }
         }
+        print(
+            "Product: $name | Category: $category | RegionPrice: $regionPrice");
 
-        // Store the region price for this product
         productPricesMap[id] = regionPrice;
-
-        // print("Product: $name | Region Price: $regionPrice");
 
         final detail = ProductDetail(
           productId: id,
@@ -21554,7 +21667,6 @@ class AdminProvider with ChangeNotifier {
         }
       }
 
-      // print("Fetching Five Gallon Bottle region price...");
       final fiveGallonBottleSnapshot = await db
           .collection("PRODUCTS")
           .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Five Gallon Bottle")
@@ -21576,92 +21688,89 @@ class AdminProvider with ChangeNotifier {
         }
       }
       fiveGallonPriceForAdmin = fiveGallonPrice;
-      // print("Five Gallon Bottle Region Price: $fiveGallonPrice");
+      print("Five Gallon Price: $fiveGallonPrice");
 
-      // Step 3: Fetch bills data
-      // print("Fetching bills data...");
+      print("Fetching BILLS: REGION_ID=$regionId, ROUTE_NUMBER=$routeName");
       final billSnapshot = await db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: routeName)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDayStr)
           .orderBy("ADDED_BY_DATE", descending: true)
           .get();
 
-      // print("Found ${billSnapshot.docs.length} bills");
+      print("Total BILLS found: ${billSnapshot.docs.length}");
 
       if (billSnapshot.docs.isNotEmpty) {
         for (var bill in billSnapshot.docs) {
           final billData = bill.data();
           final billId = bill.id;
+          print("--- Bill ID: $billId ---");
+          print("ADDED_BY_DATE: ${billData['ADDED_BY_DATE']}");
 
-          // print("Processing Bill: $billId");
-
-          // Step 4: Process Five Gallon Bottles - FIXED
+          // Five Gallon
           final bottleData = billData["FIVE_GALLON_BOTTLE"];
           if (bottleData is Map<String, dynamic>) {
             final totalCount = _safeIntConversion(bottleData["TOTAL_COUNT"]);
             fiveGallonBottleCountForAdmin += totalCount;
-
-            // print("Five Gallon - Count: $totalCount | Total So Far: $fiveGallonBottleCountForSm");
+            print("Five Gallon Count: $totalCount");
           }
 
-          // Step 5: Process Pet Bottles and Accessories
+          // Products
           final productData = billData["PRODUCTS"];
-          if (productData is Map<String, dynamic>) {
-            // print("Processing products in bill...");
+          print("PRODUCTS raw type: ${productData.runtimeType}");
+          print("PRODUCTS raw value: $productData");
 
-            for (var productName in productData.keys) {
-              final productInfo = productData[productName];
+          if (productData != null && productData is Map) {
+            final productsMap = Map<String, dynamic>.from(productData);
+            print("Products in bill: ${productsMap.keys.toList()}");
+
+            for (var productName in productsMap.keys) {
+              final productInfo = productsMap[productName];
               if (productInfo is Map<String, dynamic>) {
                 final quantity = _safeIntConversion(productInfo['QUANTITY']);
                 final plan = productInfo['PLAN'] ?? '';
                 final category = productInfo['CATEGORY'] ?? '';
                 final productId = productInfo['PRODUCT_ID'] ?? '';
-
-                // print("Product: $productName | Quantity: $quantity | Plan: $plan | Category: $category");
+                print(
+                    "  Product: $productName | Qty: $quantity | Plan: $plan | Category: $category | ID: $productId");
 
                 if (quantity > 0) {
                   final regionPrice = productPricesMap[productId] ?? 0.0;
                   final isSale = plan == 'Sale' ||
-                      (category == 'Pet Bottles') ||
+                      category == 'Pet Bottles' ||
                       (category == 'Accessories' &&
                           productName == 'Fresh RiviereTissue');
-                  // final isSale = plan == 'Sale';
                   final additionalTotal = isSale ? quantity * regionPrice : 0.0;
 
-                  // print("Region Price: $regionPrice | Is Sale: $isSale | Additional Total: $additionalTotal");
-
-                  // Update appropriate map
                   if (category == 'Pet Bottles' &&
                       petBottlesMap.containsKey(productId)) {
                     final existing = petBottlesMap[productId]!;
-                    final newCount = existing.count + quantity;
-                    final newTotal = existing.productTotal + additionalTotal;
-
                     petBottlesMap[productId] = existing.copyWith(
-                      count: newCount,
-                      productTotal: newTotal,
+                      count: existing.count + quantity,
+                      productTotal: existing.productTotal + additionalTotal,
                     );
-                    // print("Updated Pet Bottle: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
                   } else if (category == 'Accessories' &&
                       accessoriesMap.containsKey(productId)) {
                     final existing = accessoriesMap[productId]!;
-                    final newCount = existing.count + quantity;
-                    final newTotal = existing.productTotal + additionalTotal;
-
                     accessoriesMap[productId] = existing.copyWith(
-                      count: newCount,
-                      productTotal: newTotal,
+                      count: existing.count + quantity,
+                      productTotal: existing.productTotal + additionalTotal,
                     );
-                    // print("Updated Accessory: ${existing.productName} | New Count: $newCount | New Total: $newTotal");
                   }
                 }
               }
             }
+          } else {
+            print(
+                "PRODUCTS is not a Map — type: ${productData.runtimeType}, value: $productData");
           }
         }
+      } else {
+        print("=== NO BILLS FOUND ===");
+        print("Check: REGION_ID=$regionId, ROUTE_NUMBER=$routeName");
+        print("Check: Date range $startOfDayStr to $endOfDayStr");
       }
 
       productReportPetBottlesForAdmin
@@ -21669,15 +21778,19 @@ class AdminProvider with ChangeNotifier {
       productReportAccessoriesForAdmin
           .addAll(accessoriesMap.values.where((item) => item.count > 0));
 
-      productReportIsLoadingForAdmin = false;
-      notifyListeners();
-    } catch (e) {
-      print("Error in fetchProductSalesReportForSm: $e");
-      print("Stack trace: ${StackTrace.current}");
+      print(
+          "=== Final petBottles count: ${productReportPetBottlesForAdmin.length} ===");
+      print(
+          "=== Final accessories count: ${productReportAccessoriesForAdmin.length} ===");
+      print("=== Five Gallon Total: $fiveGallonBottleCountForAdmin ===");
 
       productReportIsLoadingForAdmin = false;
       notifyListeners();
-      debugPrint("Error in fetchProductSalesReportForSm: $e");
+    } catch (e, st) {
+      print("Error in fetchProductSalesReportForAdmin: $e");
+      print("StackTrace: $st");
+      productReportIsLoadingForAdmin = false;
+      notifyListeners();
     }
   }
 
@@ -21989,7 +22102,6 @@ class AdminProvider with ChangeNotifier {
       querySnapshot = await db
           .collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
-          .where('ROUTE_NUMBER', isEqualTo: routeNumber)
           .where("TYPE", isEqualTo: 'Excess')
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
@@ -22158,17 +22270,17 @@ class AdminProvider with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: 'Shortage')
           .where("ROUTE_NUMBER", arrayContains: routeNumber)
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: todayStart)
-          .where("ADDED_DATE", isLessThanOrEqualTo: todayEnd)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       for (final doc in querySnapshot.docs) {
         final data = doc.data();
-        String routeNumber = '';
+        String routeNoFromDoc = '';
         if (data.containsKey('ROUTE_NUMBER')) {
           final routeList = data['ROUTE_NUMBER'];
           if (routeList is List && routeList.isNotEmpty) {
-            routeNumber = routeList.first.toString();
+            routeNoFromDoc = routeList.first.toString();
           }
         }
 
@@ -22198,7 +22310,7 @@ class AdminProvider with ChangeNotifier {
         missingProductsListAdmin.add(
           MissingAndExcessModel(
             doc.id,
-            routeNumber,
+            routeNoFromDoc,
             data["ORDER_STATUS"] ?? "",
             data["TYPE"] ?? "",
             data["APPROVAL_STATUS"] ?? "",
@@ -29448,8 +29560,7 @@ class AdminProvider with ChangeNotifier {
     selectedDsrListIndex.clear();
     _uniqueKeys.clear();
 
-    final int totalPages =
-    (dsrClearanceDocCount / dsrClearancePageSize).ceil();
+    final int totalPages = (dsrClearanceDocCount / dsrClearancePageSize).ceil();
 
     isLoadingDsrClearance = true;
     notifyListeners();
@@ -29659,7 +29770,9 @@ class AdminProvider with ChangeNotifier {
             roomNumber: map["ROOM_NUMBER"] ?? '',
             route: map["ROUTE_NUMBER"] ?? '',
             floor: map["FLOOR"] ?? '',
-            addedDate: (map["ADDED_BY_DATE"] as Timestamp).toDate(),
+            addedDate: map["ADDED_BY_DATE"] is Timestamp
+                ? (map["ADDED_BY_DATE"] as Timestamp).toDate()
+                : DateTime.parse(map["ADDED_BY_DATE"].toString()),
             fiveGallonBottle: fiveGallonBottle,
             products: products,
             isExpanded: false,
@@ -29793,5 +29906,11 @@ class AdminProvider with ChangeNotifier {
     } catch (_) {
       return null;
     }
+  }
+
+  void toggleServiceAgreement(int index) {
+    serviceAgreementsByAdmin[index].isExpanded =
+        !serviceAgreementsByAdmin[index].isExpanded;
+    notifyListeners();
   }
 }
