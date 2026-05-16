@@ -343,6 +343,15 @@ class SidebarForAdmin extends StatelessWidget {
               },
             ),
             SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              label: 'Price Requests',
+              selected: sidebarProvider.selectedIndex == 24,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(24);
+              },
+            ),
+
+            SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
               label: 'Logout',
@@ -587,6 +596,14 @@ class IconSidebarForAdmin extends StatelessWidget {
                 adminProvider.fetchCompositions();
               },
             ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              selected: sidebarProvider.selectedIndex == 24,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(24);
+              },
+            ),
+
             IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/log-out (1).png",
               selected: false,

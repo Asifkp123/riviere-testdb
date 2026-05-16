@@ -213,6 +213,27 @@ class AdminProvider with ChangeNotifier {
   bool isLoadingInHandProducts = false;
   Map<String, dynamic> inHandProductData = {};
 
+  String selectedPriceRequestStatus = 'Pending';
+  DateTime? priceRequestStartDate;
+  DateTime? priceRequestEndDate;
+  String? selectedPriceRequestRoute;
+
+  void setSelectedPriceRequestStatus(String status) {
+    selectedPriceRequestStatus = status;
+    notifyListeners();
+  }
+
+  void setPriceRequestDateRange(DateTime? start, DateTime? end) {
+    priceRequestStartDate = start;
+    priceRequestEndDate = end;
+    notifyListeners();
+  }
+
+  void setPriceRequestRoute(String? route) {
+    selectedPriceRequestRoute = route;
+    notifyListeners();
+  }
+
   Future<void> fetchInHandProducts(String customerId) async {
     isLoadingInHandProducts = true;
     notifyListeners();
