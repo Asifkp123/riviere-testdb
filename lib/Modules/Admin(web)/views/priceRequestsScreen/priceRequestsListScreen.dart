@@ -334,7 +334,7 @@ class PriceRequestListScreen extends StatelessWidget {
                             ),
                             sizedBoxHT5,
                             Align(
-                              alignment: AlignmentGeometry.centerLeft,
+                              alignment: Alignment.centerLeft,
                               child: Text('ID: CT3435453423434',
                                   style: GoogleFonts.poppins(
                                       textStyle: const TextStyle(
@@ -345,7 +345,7 @@ class PriceRequestListScreen extends StatelessWidget {
 
                             sizedBoxHT5,
                             Align(
-                              alignment: AlignmentGeometry.centerLeft,
+                              alignment: Alignment.centerLeft,
                               child: Text('Phone: 574636220',
                                   style: GoogleFonts.poppins(
                                       textStyle: const TextStyle(
