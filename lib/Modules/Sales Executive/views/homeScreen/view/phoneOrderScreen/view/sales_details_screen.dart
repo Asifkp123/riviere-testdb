@@ -3774,7 +3774,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                     if (!item.isSelected) return;
 
                                                                     if (value.isEmpty) {
-                                                                      return; // ✅ empty ആണെങ്കിൽ — തൊടുന്നില്ല, clear ആകും
+                                                                      return;
                                                                     }
 
                                                                     final int? typed = int.tryParse(value);

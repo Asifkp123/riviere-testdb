@@ -14852,6 +14852,7 @@ class SalesManProvider extends ChangeNotifier {
 
         // Add/remove from customerCouponList as customer coupon
         if (coupon.isSelected) {
+          couponControllers[couponId]?.text = '1';
           final alreadyExists = selectedCustomerCoupons.any(
             (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
           );
@@ -14877,6 +14878,7 @@ class SalesManProvider extends ChangeNotifier {
           selectedCustomerCoupons.removeWhere(
             (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
           );
+          couponControllers[coupon.couponId]?.text = '0';
         }
 
         break;
@@ -14887,6 +14889,7 @@ class SalesManProvider extends ChangeNotifier {
       paymentControllers["Coupon"]?.clear();
       numberOfCoupons = 0;
     }
+
     notifyListeners();
   }
 
@@ -20747,7 +20750,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
 
-  void setCouponQtyDirectly(String couponId, int typedQty, CustomerDetailsModel customerData,BuildContext context) {
+  void setCouponQtyDirectly(String couponId, int typedQty, CustomerDetailsModel? customerData,BuildContext context) {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         if (!coupon.isSelected) return;
@@ -20778,7 +20781,9 @@ class SalesManProvider extends ChangeNotifier {
           );
         }
 
-        salesDetailsGrandTotalSum(customerData);
+        if (customerData != null) {
+          salesDetailsGrandTotalSum(customerData);
+        }
         notifyListeners();
         break;
       }
