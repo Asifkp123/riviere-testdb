@@ -436,8 +436,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       String customerRoute,
       String salesmanName,
       String key,
-      CustomerDetailsModel customerModel)
-  async {
+      CustomerDetailsModel customerModel) async {
     print("Service request started");
     final db = FirebaseFirestore.instance;
 
@@ -2417,16 +2416,16 @@ class Servicerequestcontrollers extends ChangeNotifier {
           uaeTime.millisecondsSinceEpoch,
         );
       }
+
       Timestamp ts = getUAETimestamp();
       DateTime uaeDate = ts.toDate();
 
-      String addedDate =
-          "${uaeDate.year}-"
-          "${uaeDate.month.toString().padLeft(2,'0')}-"
-          "${uaeDate.day.toString().padLeft(2,'0')} "
-          "${uaeDate.hour.toString().padLeft(2,'0')}:"
-          "${uaeDate.minute.toString().padLeft(2,'0')}:"
-          "${uaeDate.second.toString().padLeft(2,'0')}";
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
 
       final transferId = DateTime.now().millisecondsSinceEpoch.toString();
       final billId = 'SR_$transferId';
@@ -3844,27 +3843,30 @@ class Servicerequestcontrollers extends ChangeNotifier {
     _sub?.cancel();
     _sub = db
         .collection('NOTIFICATIONS')
-        .where(
-            'NOTIFICATION_JOB_ROLE', arrayContains: 'Service Technician')
-        .where('NOTIFICATION_REGION_ID', arrayContains: rid)
+        .where('NOTIFICATION_JOB_ROLE', arrayContains: 'Service Technician')
         .snapshots()
         .listen((snap) {
-      notificationslist = snap.docs
+      // Filter regionId in Dart
+      final filteredDocs = snap.docs.where((d) {
+        final regions =
+            List<String>.from(d.data()['NOTIFICATION_REGION_ID'] ?? []);
+        return regions.contains(rid);
+      }).toList();
+
+      notificationslist = filteredDocs
           .map((d) => ServiceTechNotificationModel.fromFirestore({
                 'id': d.id,
                 ...d.data(),
               }))
           .toList();
 
-      notificationslist.sort((a, b) => b.addedDate
-          .millisecondsSinceEpoch
+      notificationslist.sort((a, b) => b.addedDate.millisecondsSinceEpoch
           .compareTo(a.addedDate.millisecondsSinceEpoch));
 
-      unviewedCount = snap.docs.where((d) {
+      unviewedCount = filteredDocs.where((d) {
         final data = d.data();
-        if (!data.containsKey('VIEWED_BY') || data['VIEWED_BY'] == null) {
+        if (!data.containsKey('VIEWED_BY') || data['VIEWED_BY'] == null)
           return true;
-        }
         final viewed = List<String>.from(data['VIEWED_BY']);
         return viewed.isEmpty || !viewed.contains(techId);
       }).length;
