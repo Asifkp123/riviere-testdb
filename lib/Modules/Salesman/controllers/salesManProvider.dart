@@ -15634,13 +15634,19 @@ class SalesManProvider extends ChangeNotifier {
         print(" - RESCHEDULED_DATE_STR: ${data['RESCHEDULED_DATE_STR']}");
 
         String? dateStr;
+
         if (data['DATE'] != null) {
           dateStr = data['DATE'];
-        }
-        if (data['ADDED_DATE'] != null) {
-          dateStr = data['ADDED_DATE'];
-        }
+        } else if (data['ADDED_DATE'] != null) {
+          var addedDate = data['ADDED_DATE'];
 
+          if (addedDate is Timestamp) {
+            DateTime dt = addedDate.toDate();
+            dateStr = DateFormat('yyyy-MM-dd').format(dt);
+          } else if (addedDate is String) {
+            dateStr = addedDate;
+          }
+        }
         if (dateStr == todayDate) {
           tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
         }
