@@ -711,7 +711,7 @@ class SalesByCardForCashier extends StatelessWidget {
 
           // Time (only once)
           _buildTopAlignedCell(
-            iText: [outputTimeFormat.format(row['time'] ?? DateTime.now())],
+            iText: [row['time']?.toString() ?? ''],
             flex: 1.2,
             center: true,
           ),
