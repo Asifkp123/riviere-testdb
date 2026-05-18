@@ -16,7 +16,7 @@ import 'HeadCashierMainProvider.dart';
 class HeadCashierProvider with ChangeNotifier {
   /// tab for CorporateCustomers
   final FirebaseFirestore db = FirebaseFirestore.instance;
-    bool isLoadingSettlements = false;
+  bool isLoadingSettlements = false;
   TextEditingController searchController = TextEditingController();
   TextEditingController recivedAmountController = TextEditingController();
   String selectedDate = '';
@@ -56,12 +56,7 @@ class HeadCashierProvider with ChangeNotifier {
     return _selectedIndex == index;
   }
 
-
-
-
-
-
-List<Map<String, dynamic>> salesmanList = [];
+  List<Map<String, dynamic>> salesmanList = [];
   bool isLoadingSalesmen = false;
 
   Future<void> fetchSalesExecutives(String regionId, String query) async {
@@ -94,9 +89,9 @@ List<Map<String, dynamic>> salesmanList = [];
           }
         }
       }
-selectedSalesmanId = uniqueSalesmen.values.first['id'];
+      selectedSalesmanId = uniqueSalesmen.values.first['id'];
       salesmanList = uniqueSalesmen.values.toList();
-      print("Salesman List: $salesmanList"); 
+      print("Salesman List: $salesmanList");
       calculateSalesmanCredits();
       notifyListeners();
     } catch (e) {
@@ -107,11 +102,13 @@ selectedSalesmanId = uniqueSalesmen.values.first['id'];
       notifyListeners();
     }
   }
-void calculatePendingAmount() {
+
+  void calculatePendingAmount() {
     pendingAmount =
         selectedSalesmanCredit - (double.parse(recivedAmountController.text));
     notifyListeners();
   }
+
   Future<void> calculateSalesmanCredits() async {
     try {
       for (var salesman in salesmanList) {
@@ -133,9 +130,11 @@ void calculatePendingAmount() {
         final totalCreditQuery = results[0];
         final totalSettledQuery = results[1];
 
-        double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-        double totalSettleAmount = totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-print('Total Credit Amount: $totalCreditAmount');
+        double totalCreditAmount =
+            totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
+        double totalSettleAmount =
+            totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
+        print('Total Credit Amount: $totalCreditAmount');
         print('Total Settle Amount: $totalSettleAmount');
         salesman['creditAmount'] = totalCreditAmount - totalSettleAmount;
         selectedSalesmanCredit = salesman['creditAmount'];
@@ -143,15 +142,13 @@ print('Total Credit Amount: $totalCreditAmount');
       }
 
       notifyListeners();
-    } catch (e) {
-     
-    }
+    } catch (e) {}
   }
 
   Future<void> addCreditsettlementReport() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-print(selectedSalesmanId);
+      print(selectedSalesmanId);
       // Ensure selectedSalesmanId exists in salesmanList
       final salesman = salesmanList.firstWhere(
         (element) => element['id'] == selectedSalesmanId,
@@ -177,12 +174,13 @@ print(selectedSalesmanId);
         cashierPhone: prefs.getString('phoneNumber') ?? '',
         region: prefs.getString('region') ?? '',
         regionId: prefs.getString('regionId') ?? '',
-                salesmanName: salesmanList.firstWhere(
+        salesmanName: salesmanList.firstWhere(
             (element) => element['id'] == selectedSalesmanId)['name'],
         salesmanRoute: (salesmanList.firstWhere(
-            (element) => element['id'] == selectedSalesmanId)['route'] as List<dynamic>).join(', '),
+                    (element) => element['id'] == selectedSalesmanId)['route']
+                as List<dynamic>)
+            .join(', '),
         staffType: '', // Ensure route is stored as a string
-
       );
 
       await db
@@ -253,8 +251,8 @@ print(selectedSalesmanId);
         String searchTerm = creditSearchController.text.toLowerCase();
         matchesSearch =
             settlement.addedByName.toLowerCase().contains(searchTerm) ||
-            settlement.cashierPhone.toLowerCase().contains(searchTerm) ||
-            settlement.salesmanName.toLowerCase().contains(searchTerm) ||
+                settlement.cashierPhone.toLowerCase().contains(searchTerm) ||
+                settlement.salesmanName.toLowerCase().contains(searchTerm) ||
                 settlement.salesmanRoute.toLowerCase().contains(searchTerm) ||
                 settlement.employeeId.toLowerCase().contains(searchTerm);
       }
@@ -292,7 +290,8 @@ print(selectedSalesmanId);
     try {
       isLoadingSettlements = true;
       notifyListeners();
-print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$endCreditHeadDate--$_selectedMonth--");
+      print(
+          "$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$endCreditHeadDate--$_selectedMonth--");
       Query query = db
           .collection('CREDIT_SETTLEMENT')
           .where('REGION_ID', isEqualTo: regionId)
@@ -304,12 +303,13 @@ print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$en
 
         final routeInt = int.tryParse(_selectedRouteNo!);
 
-        query = query.where('ROUTE_NUMBER', whereIn: [
-          routeInt,                 // matches int
-          _selectedRouteNo,         // matches string
-          [_selectedRouteNo],       // matches list of string
-          routeInt != null ? [routeInt] : null, // matches list of int
-        ].whereType<Object>().toList());
+        query = query.where('ROUTE_NUMBER',
+            whereIn: [
+              routeInt, // matches int
+              _selectedRouteNo, // matches string
+              [_selectedRouteNo], // matches list of string
+              routeInt != null ? [routeInt] : null, // matches list of int
+            ].whereType<Object>().toList());
       }
 
       // Add staff filter if staff is selected
@@ -319,7 +319,7 @@ print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$en
       }
 
       // Add date filter if date is selected (single day)
-      if (startCreditHeadDate != null&&endCreditHeadDate!=null) {
+      if (startCreditHeadDate != null && endCreditHeadDate != null) {
         print("month filter");
         // Set start of the selected day (00:00:00)
 
@@ -327,7 +327,9 @@ print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$en
           startCreditHeadDate!.year,
           startCreditHeadDate!.month,
           startCreditHeadDate!.day,
-          0, 0, 0,
+          0,
+          0,
+          0,
         );
 
         // Set end of the selected day (23:59:59)
@@ -335,12 +337,16 @@ print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$en
           endCreditHeadDate!.year,
           endCreditHeadDate!.month,
           endCreditHeadDate!.day,
-          23, 59, 59,
+          23,
+          59,
+          59,
         );
 
         query = query
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+            .where('ADDED_BY_DATE',
+                isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
       }
       // Add month filter if month is selected (entire month)
       else if (_selectedMonth != null) {
@@ -350,7 +356,9 @@ print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$en
           _selectedMonth!.year,
           _selectedMonth!.month,
           1,
-          0, 0, 0,
+          0,
+          0,
+          0,
         );
 
         // Last day of the selected month at 23:59:59
@@ -362,8 +370,10 @@ print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$en
         );
 
         query = query
-            .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: Timestamp.fromDate(startOfMonth))
-            .where('ADDED_BY_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfMonth));
+            .where('ADDED_BY_DATE',
+                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfMonth))
+            .where('ADDED_BY_DATE',
+                isLessThanOrEqualTo: Timestamp.fromDate(endOfMonth));
       }
 
       // Add ordering
@@ -394,18 +404,18 @@ print("$regionId--$_selectedRouteNo--$selectedStaffId--$startCreditHeadDate--$en
           salesmanName: data['STAFF_NAME'] ?? '',
           salesmanRoute: data['ROUTE_NUMBER'] is List
               ? (data['ROUTE_NUMBER'].isNotEmpty
-              ? data['ROUTE_NUMBER'][0].toString()
-              : '')
+                  ? data['ROUTE_NUMBER'][0].toString()
+                  : '')
               : data['ROUTE_NUMBER']?.toString() ?? '',
-          staffType: data['STAFF_JOB_ROLE']??'',
+          staffType: data['STAFF_JOB_ROLE'] ?? '',
         );
       }).toList();
 
       filteredSettlements = List.from(creditSettlements);
-      print( filteredSettlements.length);
-      for(CreditSettlementModel i in filteredSettlements){
-print(i.salesmanRoute);
-print("i.salesmanRoute");
+      print(filteredSettlements.length);
+      for (CreditSettlementModel i in filteredSettlements) {
+        print(i.salesmanRoute);
+        print("i.salesmanRoute");
       }
       calculateTotals();
 
@@ -418,7 +428,8 @@ print("i.salesmanRoute");
       isLoadingSettlements = false;
       notifyListeners();
     }
-  }  // Add these properties
+  } // Add these properties
+
   double totalCreditAmount = 0.0;
   double totalReceivedAmount = 0.0;
   double totalPendingAmount = 0.0;
@@ -437,110 +448,140 @@ print("i.salesmanRoute");
   }
 
   Future<void> downloadFilteredSettlementsAsPDF() async {
-  final pdf = pw.Document();
+    final pdf = pw.Document();
 
-  pdf.addPage(pw.Page(
-    build: (context) {
-      return pw.Column(children: [
-        pw.Text(
-          'Credit Settlement Report',
-          style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
-        ),
-        pw.SizedBox(height: 10),
-        pw.Text(filterStartDate != null
-            ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
-            : 'All Dates'),
-        pw.SizedBox(height: 20),
-        pw.Table(
-          border: pw.TableBorder.all(),
-          children: [
-            pw.TableRow(
-              children: [
-                pw.Text('Date'),
-                pw.Text('Cashier'),
-                pw.Text('Route'),
-                pw.Text('Salesman'),
-                pw.Text('Credit Amount'),
-                pw.Text('Amount Paid'),
-                pw.Text('Balance'),
-              ],
-            ),
-            ...filteredSettlements.map((settlement) => pw.TableRow(
-                  children: [
-                    pw.Text(DateFormat('dd/MM/yyyy').format(settlement.settlementDate)),
-                    pw.Text(settlement.addedByName),
-                    pw.Text(settlement.salesmanRoute),
-                    pw.Text(settlement.salesmanName),
-                    pw.Text('${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED'),
-                    pw.Text('${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED'),
-                    pw.Text('${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED'),
-                  ],
-                )),
-          ],
-        ),
-      ]);
-    },
-  ));
+    pdf.addPage(pw.Page(
+      build: (context) {
+        return pw.Column(children: [
+          pw.Text(
+            'Credit Settlement Report',
+            style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold),
+          ),
+          pw.SizedBox(height: 10),
+          pw.Text(filterStartDate != null
+              ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+              : 'All Dates'),
+          pw.SizedBox(height: 20),
+          pw.Table(
+            border: pw.TableBorder.all(),
+            children: [
+              pw.TableRow(
+                children: [
+                  pw.Text('Date'),
+                  pw.Text('Cashier'),
+                  pw.Text('Route'),
+                  pw.Text('Salesman'),
+                  pw.Text('Credit Amount'),
+                  pw.Text('Amount Paid'),
+                  pw.Text('Balance'),
+                ],
+              ),
+              ...filteredSettlements.map((settlement) => pw.TableRow(
+                    children: [
+                      pw.Text(DateFormat('dd/MM/yyyy')
+                          .format(settlement.settlementDate)),
+                      pw.Text(settlement.addedByName),
+                      pw.Text(settlement.salesmanRoute),
+                      pw.Text(settlement.salesmanName),
+                      pw.Text(
+                          '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED'),
+                      pw.Text(
+                          '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED'),
+                      pw.Text(
+                          '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED'),
+                    ],
+                  )),
+            ],
+          ),
+        ]);
+      },
+    ));
 
-  try {
-    final bytes = await pdf.save();
-    // Save and download logic for web
-    // final blob = html.Blob([bytes], 'application/pdf');
-    // final url = html.Url.createObjectUrlFromBlob(blob);
-    // final anchor = html.AnchorElement(href: url)
-    //   ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
-    //   ..click();
-    // html.Url.revokeObjectUrl(url);
-  } catch (e) {
-    print('Error generating PDF: $e');
-  }
-}
-
-Future<void> downloadFilteredSettlementsAsExcel() async {
-  final excel = Excel.createExcel();
-  final sheet = excel['Credit Settlements'];
-
-  sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value = 'Credit Settlement Report';
-  sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1)).value = filterStartDate != null
-      ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
-      : 'All Dates';
-
-  final headers = ['Date', 'Cashier', 'Route', 'Salesman', 'Credit Amount', 'Amount Paid', 'Balance'];
-  for (var i = 0; i < headers.length; i++) {
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3)).value = headers[i];
+    try {
+      final bytes = await pdf.save();
+      // Save and download logic for web
+      // final blob = html.Blob([bytes], 'application/pdf');
+      // final url = html.Url.createObjectUrlFromBlob(blob);
+      // final anchor = html.AnchorElement(href: url)
+      //   ..setAttribute("download", "credit_settlements_${DateTime.now().toString()}.pdf")
+      //   ..click();
+      // html.Url.revokeObjectUrl(url);
+    } catch (e) {
+      print('Error generating PDF: $e');
+    }
   }
 
-  var row = 4;
-  for (var settlement in filteredSettlements) {
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
-        DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value = settlement.addedByName;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value = settlement.salesmanRoute;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value = settlement.salesmanName;
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED';
-    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
-        '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED';
-    row++;
-  }
+  Future<void> downloadFilteredSettlementsAsExcel() async {
+    final excel = Excel.createExcel();
+    final sheet = excel['Credit Settlements'];
 
-  try {
-    final bytes = excel.save();
-    // if (bytes != null) {
-    //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    //   final url = html.Url.createObjectUrlFromBlob(blob);
-    //   final anchor = html.AnchorElement(href: url)
-    //     ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
-    //     ..click();
-    //   html.Url.revokeObjectUrl(url);
-    // }
-  } catch (e) {
-    print('Error generating Excel: $e');
-  }
-}
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Credit Settlement Report';
+    sheet
+        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+        .value = filterStartDate !=
+            null
+        ? '${DateFormat('dd/MM/yyyy').format(filterStartDate!)} - ${DateFormat('dd/MM/yyyy').format(filterEndDate!)}'
+        : 'All Dates';
 
+    final headers = [
+      'Date',
+      'Cashier',
+      'Route',
+      'Salesman',
+      'Credit Amount',
+      'Amount Paid',
+      'Balance'
+    ];
+    for (var i = 0; i < headers.length; i++) {
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 3))
+          .value = headers[i];
+    }
+
+    var row = 4;
+    for (var settlement in filteredSettlements) {
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = settlement.addedByName;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = settlement.salesmanRoute;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.salesmanName;
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.totalCredit)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.receivedAmount)} AED';
+      sheet
+              .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+              .value =
+          '${NumberFormat("#,##0.00").format(settlement.pendingAmount)} AED';
+      row++;
+    }
+
+    try {
+      final bytes = excel.save();
+      // if (bytes != null) {
+      //   final blob = html.Blob([bytes], 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      //   final url = html.Url.createObjectUrlFromBlob(blob);
+      //   final anchor = html.AnchorElement(href: url)
+      //     ..setAttribute("download", "credit_settlements_${DateFormat('dd_MM_yyyy').format(DateTime.now())}.xlsx")
+      //     ..click();
+      //   html.Url.revokeObjectUrl(url);
+      // }
+    } catch (e) {
+      print('Error generating Excel: $e');
+    }
+  }
 
   /// customer payment method update funciton...........
   ///paymentMethod
@@ -556,6 +597,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
   bool isSelectedForPayment(int index) {
     return _selectedIndexForPayment == index;
   }
+
   String getSelectedPaymentMethod() {
     switch (_selectedIndexForPayment) {
       case 0:
@@ -566,20 +608,21 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
         return '';
     }
   }
+
   bool isUpdatingPayment = false;
   final TextEditingController checkNumberController = TextEditingController();
   Future<void> updatePaymentFunction(
-      String customerId,
-      BuildContext context,
-      double amount,
-      String staffId,
-      String staffJobRole,
-      String customerName,
-      String customerPhone,
-      String customerRegion,
-      String customerRegionId,
-      String customerRouteNumber,
-      ) async {
+    String customerId,
+    BuildContext context,
+    double amount,
+    String staffId,
+    String staffJobRole,
+    String customerName,
+    String customerPhone,
+    String customerRegion,
+    String customerRegionId,
+    String customerRouteNumber,
+  ) async {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? staffJobRoleC = prefs.getString('staffJobRole');
@@ -589,11 +632,11 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
       String id = DateTime.now().millisecondsSinceEpoch.toString();
       Map<String, dynamic> paymentUpdateData = {
         'CUSTOMER_ID': customerId,
-        'CUSTOMER_NAME':customerName,
-        'CUSTOMER_PHONE':customerPhone,
-        "REGION":customerRegion,
-        "REGION_ID":customerRegionId,
-        "ROUTE_NUMBER":customerRouteNumber,
+        'CUSTOMER_NAME': customerName,
+        'CUSTOMER_PHONE': customerPhone,
+        "REGION": customerRegion,
+        "REGION_ID": customerRegionId,
+        "ROUTE_NUMBER": customerRouteNumber,
         'PAYMENT_METHOD': getSelectedPaymentMethod(),
         'PAYMENT_STATUS': 'Paid',
         'AMOUNT': amount,
@@ -602,7 +645,8 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
         'UPDATED_BY_ID': staffId,
       };
 
-      if (_selectedIndexForPayment == 0 && checkNumberController.text.isNotEmpty) {
+      if (_selectedIndexForPayment == 0 &&
+          checkNumberController.text.isNotEmpty) {
         paymentUpdateData['CHECK_NUMBER'] = checkNumberController.text.trim();
       }
       await FirebaseFirestore.instance
@@ -614,7 +658,8 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
     } catch (e) {
       print('Error adding payment: $e');
     } finally {
-      final provider = Provider.of<HeadCashierMainProvider>(context,listen: false);
+      final provider =
+          Provider.of<HeadCashierMainProvider>(context, listen: false);
       isUpdatingPayment = false;
       notifyListeners();
     }
@@ -625,6 +670,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
     _selectedRouteNo = routeNo;
     notifyListeners();
   }
+
   List<Map<String, dynamic>> _routes = [];
   String? get selectedRouteNo => _selectedRouteNo;
   List<Map<String, dynamic>> get routes => _routes;
@@ -649,7 +695,8 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
 
       _routes = uniqueRoutes.values.toList();
 
-      if (_selectedRouteNo != null && !uniqueRoutes.containsKey(_selectedRouteNo)) {
+      if (_selectedRouteNo != null &&
+          !uniqueRoutes.containsKey(_selectedRouteNo)) {
         _selectedRouteNo = null;
       }
 
@@ -663,7 +710,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
   }
 
   ValueNotifier<String?> selectedStaffType = ValueNotifier<String?>(null);
-  String? filterSelectedStaffType ;
+  String? filterSelectedStaffType;
 
   TextEditingController staffName = TextEditingController();
   bool _hasSearched = false;
@@ -675,8 +722,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
   String? _selectedStaffName;
   String? get selectedStaffName => _selectedStaffName;
 
-  Future<void> getStaff(String from,String regionID) async {
-
+  Future<void> getStaff(String from, String regionID) async {
     try {
       _staffList.clear();
       _selectedStaffName = null;
@@ -712,7 +758,6 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
         _staffList.add(staff);
       }
 
-
       // 🔥 VERY IMPORTANT FIX
       _hasSearched = true;
 
@@ -732,7 +777,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
 
   String selectedsettlementdate = '';
 
-  void selectSettlementDate(String date,DateTime date2) {
+  void selectSettlementDate(String date, DateTime date2) {
     selectedsettlementdate = date;
     selectedFilterDate = date2;
     notifyListeners();
@@ -745,7 +790,7 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
   DateTime? get selectedMonthDate => _selectedMonth;
   var outputMonthFormat = DateFormat('MMMM yyyy');
 
-  Future<void> selectMonth(BuildContext context,String regionID) async {
+  Future<void> selectMonth(BuildContext context, String regionID) async {
     DateTime? pickedDate = await showMonthPicker(
       context: context,
       initialDate: _selectedMonth ?? DateTime.now(),
@@ -768,17 +813,17 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
 
   Future<void> refreshSettlements(String regionId) async {
     // Clear all filters
-    startCreditHeadDate=null;
-    endCreditHeadDate=null;
+    startCreditHeadDate = null;
+    endCreditHeadDate = null;
     _selectedRouteNo = null;
     selectedStaffId = null;
     _selectedStaffName = null;
     selectedFilterDate = null;
     selectedsettlementdate = '';
-    selectedStaffType=ValueNotifier<String?>(null);
+    selectedStaffType = ValueNotifier<String?>(null);
     _selectedMonth = null;
     selectedMonth = null;
-    filterSelectedStaffType=null;
+    filterSelectedStaffType = null;
 
     notifyListeners();
 
@@ -794,15 +839,14 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
       return;
     }
 
-    print(filteredSettlements.length.toString()+' FRJKFRKFRF ');
+    print(filteredSettlements.length.toString() + ' FRJKFRKFRF ');
 
     final excel = Excel.createExcel();
     final sheet = excel['Settlements'];
 
     // Title
-    sheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
-        .value = 'Cashier Settlements Report';
+    sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0)).value =
+        'Cashier Settlements Report';
     sheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
         .cellStyle = CellStyle(bold: true, fontSize: 14);
@@ -821,9 +865,11 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
     ];
 
     for (var i = 0; i < headers.length; i++) {
-      final cell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
+      final cell =
+          sheet.cell(CellIndex.indexByColumnRow(columnIndex: i, rowIndex: 2));
       cell.value = headers[i];
-      cell.cellStyle = CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
+      cell.cellStyle =
+          CellStyle(bold: true, horizontalAlign: HorizontalAlign.Center);
     }
 
     // Data rows
@@ -831,24 +877,33 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
     for (var i = 0; i < settlements.length; i++) {
       final settlement = settlements[i];
 
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row)).value =
-          i + 1;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row)).value =
-          DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row)).value =
-          DateFormat('hh:mm a').format(settlement.settlementDate);
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row)).value =
-          settlement.addedByName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row)).value =
-          settlement.salesmanRoute;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row)).value =
-          settlement.salesmanName;
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row)).value =
-      '${settlement.totalCredit.toStringAsFixed(2)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row)).value =
-      '${settlement.receivedAmount.toStringAsFixed(2)} AED';
-      sheet.cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row)).value =
-      '${settlement.pendingAmount.toStringAsFixed(2)} AED';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
+          .value = i + 1;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
+          .value = DateFormat('dd/MM/yyyy').format(settlement.settlementDate);
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = DateFormat('hh:mm a').format(settlement.settlementDate);
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
+          .value = settlement.addedByName;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = settlement.salesmanRoute;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = settlement.salesmanName;
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
+          .value = '${settlement.totalCredit.toStringAsFixed(2)} AED';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .value = '${settlement.receivedAmount.toStringAsFixed(2)} AED';
+      sheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = '${settlement.pendingAmount.toStringAsFixed(2)} AED';
 
       row++;
     }
@@ -868,7 +923,4 @@ Future<void> downloadFilteredSettlementsAsExcel() async {
       print('Error downloading Excel: $e');
     }
   }
-
-
-
 }

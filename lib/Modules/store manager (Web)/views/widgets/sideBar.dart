@@ -76,7 +76,7 @@ class Sidebar extends StatelessWidget {
                         print("👤 Loading pending executives...");
                         await value.getStoreManagerApprovalPendingExecutive(
                             regionId: regionId);
-
+                        await value.fetchDailyClosingCounts(regionId: regionId??'');
                         print("✅ Route tab data loading completed");
                       });
                     }),

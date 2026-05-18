@@ -615,7 +615,7 @@ class SalesByCreditCutomersForCashier extends StatelessWidget {
             // Time (only once)
             _buildCell(
               i: 0,
-              text: row['time'] != null ? outputTimeFormat.format(row['time']) : '',
+              text: row['time'] ?? '',
               flex: flexMap['Time']!,
               align: Alignment.center,
             ),

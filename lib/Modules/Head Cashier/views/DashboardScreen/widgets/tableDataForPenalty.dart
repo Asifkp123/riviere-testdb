@@ -235,7 +235,14 @@ class TableDataForPenaltyForHeadCashier extends StatelessWidget {
                 flexMap['Amount']!),
 
             // 🔹 Time column (single-line)
-            _buildCell(outputTimeFormat.format(row['time']),
+            _buildCell(
+              row['time'] != null
+                  ? outputTimeFormat.format(
+                      row['time'] is DateTime
+                          ? row['time']
+                          : DateTime.tryParse(row['time'].toString()) ?? DateTime.now(),
+                    )
+                  : '-',
                 flexMap['Time']!),
           ],
         ),
