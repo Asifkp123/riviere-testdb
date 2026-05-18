@@ -1581,7 +1581,7 @@ class StoreManagerWebProvider with ChangeNotifier {
         String status = (data['STATUS'] ?? "").toString().trim();
 
         /// ✅ Route ID (safe)
-        String routeId = (data['ADDED_ROUTE_ID'] ?? "UNKNOWN").toString();
+        String routeId = (data['ADDED_ROUTE_NUMBER'] ?? "UNKNOWN").toString();
 
         /// ✅ Executive ID (nullable)
         String? executiveId = data['ADDED_EXECUTIVE_ID'];
@@ -7599,6 +7599,8 @@ class StoreManagerWebProvider with ChangeNotifier {
 
     // Use Future.microtask to run after current event loop
     Future.microtask(() async {
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? staffRegionId = prefs.getString('staffRegionId');
       try {
         print(
             "📊 Loading sales executives, routes, executives, warehouse & vendors in parallel...");
@@ -7606,6 +7608,7 @@ class StoreManagerWebProvider with ChangeNotifier {
           fetchSalesExecutives(),
           getStoreManagerApprovalPendingRoute(),
           getStoreManagerApprovalPendingExecutive(),
+           fetchDailyClosingCounts(regionId: staffRegionId??''),
           getWarehousePending(),
           fetchVendors(),
         ]);

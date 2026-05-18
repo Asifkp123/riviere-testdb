@@ -735,13 +735,6 @@ class RouteListManager extends StatelessWidget {
           int closedCount = 0;
           int pendingCount = 0;
           int approvalPendingCount = 0;
-          for (var item in value3.storeManagerAprovePendingListRoute) {
-            if (item.dailyClosingStatus == "YES") {
-              closedCount++;
-            } else if (item.dailyClosingStatus == "NO") {
-              pendingCount++;
-            }
-          }
           return Column(
             children: [
               sizedBoxHT10,
@@ -1138,14 +1131,27 @@ class RouteListManager extends StatelessWidget {
                                               return Padding(
                                                 padding: const EdgeInsets.only(
                                                     bottom: 10),
-                                                child: Consumer<
-                                                        DbProviderForStoreOperator>(
-                                                    builder: (context2, value4,
-                                                        child) {
+                                                child: Consumer<DbProviderForStoreOperator>(
+                                                    builder: (context2, value4, child) {
+                                                      int pendingCount = value3.routePendingCount[item.routeNumber] ?? 0;
+                                                      int closedCount = value3.routeClosedCount[item.routeNumber] ?? 0;
+
+                                                      String status = '';
+                                                      if (closedCount > 0) {
+                                                        status = "Closed";
+                                                      } else if (pendingCount > 0) {
+                                                        status = "Pending";
+                                                      }
+
+                                                      Color statusColor = Colors.red;
+                                                      if (status == "Closed") {
+                                                        statusColor = Colors.green;
+                                                      } else if (status == "Pending") {
+                                                        statusColor = Colors.red;
+                                                      }
                                                   return InkWell(
                                                     onTap: () async {
-                                                      final provider = Provider
-                                                          .of<DashboardScreenProviderForStoreManager>(
+                                                      final provider = Provider.of<DashboardScreenProviderForStoreManager>(
                                                               context,
                                                               listen: false);
                                                       value3.setSelectedRouteee(
@@ -1268,24 +1274,14 @@ class RouteListManager extends StatelessWidget {
                                                                 FontWeight.w500,
                                                           ),
                                                           const Spacer(),
-                                                          Text_Widget(
-                                                              text: item.dailyClosingStatus ==
-                                                                      "YES"
-                                                                  ? "Closed"
-                                                                  : item.dailyClosingStatus ==
-                                                                          "NO"
-                                                                      ? "Pending"
-                                                                      : item
-                                                                          .dailyClosingStatus
-                                                                          .toString(),
-                                                              fontSize: font12,
-                                                              fontweight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                              color: item.dailyClosingStatus ==
-                                                                      "YES"
-                                                                  ? Colors.green
-                                                                  : Colors.red),
+                                                          status.isEmpty
+                                                              ? SizedBox()
+                                                              : Text_Widget(
+                                                            text: status,
+                                                            fontSize: font12,
+                                                            fontweight: FontWeight.w600,
+                                                            color: statusColor,
+                                                          ),
                                                         ],
                                                       ),
                                                     ),
@@ -1375,13 +1371,7 @@ class ExecutiveListManager extends StatelessWidget {
           int closedCount = 0;
           int pendingCount = 0;
           int approvalPendingCount = 0;
-          for (var item in value3.storeManagerAprovePendingListExecutive) {
-            if (item.dailyClosingStatus == "YES") {
-              closedCount++;
-            } else if (item.dailyClosingStatus == "NO") {
-              pendingCount++;
-            }
-          }
+
           return Column(
             children: [
               sizedBoxHT10,
@@ -1782,139 +1772,139 @@ class ExecutiveListManager extends StatelessWidget {
                                           print(
                                               "Building item at index $index: ${item.executiveName}");
 
-                                          return Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 10),
-                                            child: InkWell(
-                                              onTap: () async {
-                                                final provider = Provider.of<
-                                                        DashboardScreenProviderForStoreManager>(
-                                                    context,
-                                                    listen: false);
-                                                final store = Provider.of<
-                                                        DbProviderForStoreOperator>(
-                                                    context,
-                                                    listen: false);
-                                                // print("Selected Executive ID: ${item.transferToExecutiveId}");
-                                                value3.fetchDamageDataExe(
-                                                    item.transferToExecutiveId ??
-                                                        "");
-                                                value3.setSelectedExecutiveName(
-                                                    item);
-                                                final String executiveName =
-                                                    item.executiveName ?? "";
-                                                final String executiveId =
-                                                    item.transferToExecutiveId ??
-                                                        "";
-                                                await value3
-                                                    .fetchExecutiveStocks(
-                                                        executiveId);
-                                                print(
-                                                    "Selected Executive Name: $executiveName");
-                                                print(
-                                                    "Selected Executive Id: $executiveId");
-                                                if (status == "YES") {
-                                                  provider
-                                                      .fetchDailyFinalClosingCountsExecutive(
-                                                    executive:
-                                                        item.transferToExecutiveId ??
-                                                            "",
-                                                  );
-                                                  provider
-                                                      .fetchAllStockTransferDataExe(
-                                                    executiveId:
-                                                        item.transferToExecutiveId ??
-                                                            "",
-                                                  );
-                                                  value2
-                                                      .showDailyClosingPageSecond(
-                                                    executiveName:
-                                                        executiveName,
-                                                    regionId: regionId,
-                                                    executive: true,
-                                                  );
-                                                } else {
-                                                  store.getExcessShortageDataExe(
-                                                      item.transferToExecutiveId ??
-                                                          "");
-                                                  value2
-                                                      .showRouteBottleStoreWebScreen(
-                                                    executive: true,
-                                                    executiveName:
-                                                        executiveName,
-                                                    exeId:
-                                                        item.transferToExecutiveId ??
-                                                            "",
-                                                  );
+                                          return Consumer<StoreManagerWebProvider>(
+                                              builder: (context, value3, child) {
+                                                int pendingCount = value3.executivePendingCount[item.transferToExecutiveId] ?? 0;
+                                                int closedCount = value3.executiveClosedCount[item.transferToExecutiveId] ?? 0;
+
+                                                String status = '';
+                                                if (closedCount > 0) {
+                                                  status = "Closed";
+                                                } else if (pendingCount > 0) {
+                                                  status = "Pending";
                                                 }
-                                              },
-                                              child: Container(
-                                                margin: const EdgeInsets.only(
-                                                    bottom: 5,
-                                                    left: 2,
-                                                    right: 2),
-                                                height: 48,
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                        horizontal: 16),
-                                                decoration: BoxDecoration(
-                                                  color: whiteFFFF,
-                                                  boxShadow: const [
-                                                    BoxShadow(
-                                                      color: Color(0x0F000000),
-                                                      offset: Offset(0, 1),
-                                                      blurRadius: 10,
-                                                      spreadRadius: 0,
+
+                                                Color statusColor = status == "Closed" ? Colors.green : Colors.red;
+                                              return Padding(
+                                                padding: const EdgeInsets.only(
+                                                    bottom: 10),
+                                                child: InkWell(
+                                                  onTap: () async {
+                                                    final provider = Provider.of<DashboardScreenProviderForStoreManager>(context,
+                                                        listen: false);
+                                                    final store = Provider.of<DbProviderForStoreOperator>(context, listen: false);
+                                                    // print("Selected Executive ID: ${item.transferToExecutiveId}");
+                                                    value3.fetchDamageDataExe(
+                                                        item.transferToExecutiveId ??
+                                                            "");
+                                                    value3.setSelectedExecutiveName(
+                                                        item);
+                                                    final String executiveName =
+                                                        item.executiveName ?? "";
+                                                    final String executiveId =
+                                                        item.transferToExecutiveId ??
+                                                            "";
+                                                    await value3
+                                                        .fetchExecutiveStocks(
+                                                            executiveId);
+                                                    print(
+                                                        "Selected Executive Name: $executiveName");
+                                                    print(
+                                                        "Selected Executive Id: $executiveId");
+                                                    if (status == "YES") {
+                                                      provider
+                                                          .fetchDailyFinalClosingCountsExecutive(
+                                                        executive:
+                                                            item.transferToExecutiveId ??
+                                                                "",
+                                                      );
+                                                      provider
+                                                          .fetchAllStockTransferDataExe(
+                                                        executiveId:
+                                                            item.transferToExecutiveId ??
+                                                                "",
+                                                      );
+                                                      value2
+                                                          .showDailyClosingPageSecond(
+                                                        executiveName:
+                                                            executiveName,
+                                                        regionId: regionId,
+                                                        executive: true,
+                                                      );
+                                                    } else {
+                                                      store.getExcessShortageDataExe(
+                                                          item.transferToExecutiveId ??
+                                                              "");
+                                                      value2
+                                                          .showRouteBottleStoreWebScreen(
+                                                        executive: true,
+                                                        executiveName:
+                                                            executiveName,
+                                                        exeId:
+                                                            item.transferToExecutiveId ??
+                                                                "",
+                                                      );
+                                                    }
+                                                  },
+                                                  child: Container(
+                                                    margin: const EdgeInsets.only(
+                                                        bottom: 5,
+                                                        left: 2,
+                                                        right: 2),
+                                                    height: 48,
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                            horizontal: 16),
+                                                    decoration: BoxDecoration(
+                                                      color: whiteFFFF,
+                                                      boxShadow: const [
+                                                        BoxShadow(
+                                                          color: Color(0x0F000000),
+                                                          offset: Offset(0, 1),
+                                                          blurRadius: 10,
+                                                          spreadRadius: 0,
+                                                        ),
+                                                      ],
+                                                      borderRadius:
+                                                          BorderRadius.circular(12),
                                                     ),
-                                                  ],
-                                                  borderRadius:
-                                                      BorderRadius.circular(12),
+                                                    child: Row(
+                                                      children: [
+                                                        CircleAvatar(
+                                                          radius: 14,
+                                                          backgroundColor:
+                                                              const Color(
+                                                                  0x26008ED0),
+                                                          child: Image.asset(
+                                                            "assets/icons/route-03New.png",
+                                                            scale: 4,
+                                                            color: black0000,
+                                                          ),
+                                                        ),
+                                                        const SizedBox(width: 8),
+                                                        Text_Widget(
+                                                          text:
+                                                              item.executiveName ??
+                                                                  "noName",
+                                                          fontSize: font14,
+                                                          fontweight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                        const Spacer(),
+                                                        status.isEmpty
+                                                            ? SizedBox()
+                                                            : Text_Widget(
+                                                          text: status,
+                                                          fontSize: font12,
+                                                          fontweight: FontWeight.w600,
+                                                          color: statusColor,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
                                                 ),
-                                                child: Row(
-                                                  children: [
-                                                    CircleAvatar(
-                                                      radius: 14,
-                                                      backgroundColor:
-                                                          const Color(
-                                                              0x26008ED0),
-                                                      child: Image.asset(
-                                                        "assets/icons/route-03New.png",
-                                                        scale: 4,
-                                                        color: black0000,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(width: 8),
-                                                    Text_Widget(
-                                                      text:
-                                                          item.executiveName ??
-                                                              "noName",
-                                                      fontSize: font14,
-                                                      fontweight:
-                                                          FontWeight.w500,
-                                                    ),
-                                                    const Spacer(),
-                                                    Text_Widget(
-                                                        text: item.dailyClosingStatus ==
-                                                                "YES"
-                                                            ? "Closed"
-                                                            : item.dailyClosingStatus ==
-                                                                    "NO"
-                                                                ? "Pending"
-                                                                : item
-                                                                    .dailyClosingStatus
-                                                                    .toString(),
-                                                        fontSize: font12,
-                                                        fontweight:
-                                                            FontWeight.w600,
-                                                        color:
-                                                            item.dailyClosingStatus ==
-                                                                    "YES"
-                                                                ? Colors.green
-                                                                : Colors.red),
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
+                                              );
+                                            }
                                           );
                                         },
                                       ),
