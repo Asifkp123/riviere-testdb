@@ -15519,7 +15519,6 @@ class SalesManProvider extends ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
             .where("CALLED_STATUS", isEqualTo: status)
-            .where("DATE", isEqualTo: todayDate)
             .get();
 
         final q2 = db
@@ -15537,7 +15536,6 @@ class SalesManProvider extends ChangeNotifier {
             ])
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
             .where("CALLED_STATUS", isEqualTo: status)
-            .where("DATE", isEqualTo: todayDate)
             .get();
 
         // If searching for Rescheduled, also check CALL_TYPE_STATUS field which might be 'RESCHEDULED'
@@ -15557,7 +15555,6 @@ class SalesManProvider extends ChangeNotifier {
               ])
               .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
-              .where("DATE", isEqualTo: todayDate)
               .get();
           snapshots = await Future.wait([q1, q2, q3]);
         } else {
@@ -15586,7 +15583,6 @@ class SalesManProvider extends ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
             .where("CALLED_STATUS", isEqualTo: status)
-            .where("DATE", isEqualTo: todayDate)
             .get();
 
         if (status == "Rescheduled") {
@@ -15609,7 +15605,6 @@ class SalesManProvider extends ChangeNotifier {
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
-              .where("DATE", isEqualTo: todayDate)
               .get();
           snapshots = await Future.wait([q1, q2]);
         } else {
@@ -15635,9 +15630,20 @@ class SalesManProvider extends ChangeNotifier {
         print(" - CALLED_STATUS: ${data['CALLED_STATUS']}");
         print(" - CALL_TYPE_STATUS: ${data['CALL_TYPE_STATUS']}");
         print(" - DATE Field: '${data['DATE']}'");
+        print(" - ADDED_DATE Field: '${data['ADDED_DATE']}'");
         print(" - RESCHEDULED_DATE_STR: ${data['RESCHEDULED_DATE_STR']}");
 
-        tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
+        String? dateStr;
+        if (data['DATE'] != null) {
+          dateStr = data['DATE'];
+        }
+        if (data['ADDED_DATE'] != null) {
+          dateStr = data['ADDED_DATE'];
+        }
+
+        if (dateStr == todayDate) {
+          tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
+        }
       }
     }
 
