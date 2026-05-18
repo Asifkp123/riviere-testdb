@@ -1540,6 +1540,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
       return DateFormat('dd/MM/yy').format(date);
+    } else if (timestamp is String) {
+      try {
+        String cleanString = timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ');
+        DateTime date = DateTime.parse(cleanString);
+        return DateFormat('dd/MM/yy').format(date);
+      } catch (e) {
+        return timestamp.split(' ').first;
+      }
     }
     return 'No Date';
   }
@@ -1548,6 +1556,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
       return DateFormat('hh:mm a').format(date);
+    } else if (timestamp is String) {
+      try {
+        String cleanString = timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ');
+        DateTime date = DateTime.parse(cleanString);
+        return DateFormat('hh:mm a').format(date);
+      } catch (e) {
+        List<String> parts = timestamp.split('  ');
+        if (parts.length > 1) return parts.last;
+        return timestamp;
+      }
     }
     return 'No Time';
   }
@@ -4068,6 +4086,14 @@ class DbProviderForStoreOperator with ChangeNotifier {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
       return DateFormat('dd/MM/yy').format(date);
+    } else if (timestamp is String) {
+      try {
+        String cleanString = timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ');
+        DateTime date = DateTime.parse(cleanString);
+        return DateFormat('dd/MM/yy').format(date);
+      } catch (e) {
+        return timestamp.split(' ').first;
+      }
     }
     return 'No Date';
   }
@@ -4076,6 +4102,16 @@ class DbProviderForStoreOperator with ChangeNotifier {
     if (timestamp is Timestamp) {
       DateTime date = timestamp.toDate();
       return DateFormat('hh:mm a').format(date);
+    } else if (timestamp is String) {
+      try {
+        String cleanString = timestamp.replaceAll(' - ', '-').replaceAll('  ', ' ');
+        DateTime date = DateTime.parse(cleanString);
+        return DateFormat('hh:mm a').format(date);
+      } catch (e) {
+        List<String> parts = timestamp.split('  ');
+        if (parts.length > 1) return parts.last;
+        return timestamp;
+      }
     }
     return 'No Time';
   }

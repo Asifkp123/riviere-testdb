@@ -1071,7 +1071,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
       print('ENQUIRY Query - REGION_ID: $regionID, ROUTE_NUMBER: $routeNo');
       print('ENQUIRY Query - Date range: $startOfDay to $endOfDay');
-      
+
       // Test query completely without date filtering to see if documents exist
       final testEnquiryFuture = db
           .collection('ENQUIRIES')
@@ -1079,26 +1079,38 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
           .get();
-      
+
       final testResult = await testEnquiryFuture;
-      print('TEST ENQUIRY Query (no date filter) - Total documents: ${testResult.docs.length}');
+      print(
+          'TEST ENQUIRY Query (no date filter) - Total documents: ${testResult.docs.length}');
       if (testResult.docs.isNotEmpty) {
-        print('First TEST ENQUIRY document data: ${testResult.docs.first.data()}');
+        print(
+            'First TEST ENQUIRY document data: ${testResult.docs.first.data()}');
       }
-      
+
       // Fix: Use DateTime objects for ENQUIRY_DATE timestamp field
       final enquiryFuture = db
           .collection('ENQUIRIES')
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
-          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: DateTime(now.year, now.month, now.day, 0, 0, 0))
-          .where('ENQUIRY_DATE', isLessThanOrEqualTo: DateTime(now.year, now.month, now.day, 23, 59, 59))
+          .where('ENQUIRY_DATE',
+              isGreaterThanOrEqualTo:
+                  DateTime(now.year, now.month, now.day, 0, 0, 0))
+          .where('ENQUIRY_DATE',
+              isLessThanOrEqualTo:
+                  DateTime(now.year, now.month, now.day, 23, 59, 59))
           .get();
+      // final now = DateTime.now();
+      final startOfDayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+
       final serviceAgreementFuture = db
           .collection('SERVICE_AGREEMENTS')
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDayStr)
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .get();
@@ -1106,7 +1118,7 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
       final shortageExcessFuture = db
           .collection('SHORTAGE_OR_EXCESS')
           .where('REGION_ID', isEqualTo: regionID)
-          .where('ROUTE_NUMBER', isEqualTo: routeNo)
+          .where('ROUTE_NUMBER', arrayContains: routeNo)
           .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
           .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
@@ -1115,8 +1127,8 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
           .collection('BILLS')
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDayStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDayStr);
       final billAggregations = await Future.wait([
         billsBaseQuery.aggregate(sum('TOTAL_SALES_AMOUNT')).get(),
         billsBaseQuery.aggregate(sum('LOST_AMOUNT')).get(),
@@ -1140,33 +1152,40 @@ class DashboardScreenProviderForAdmin with ChangeNotifier {
 
       // ✅ Assign to your dashboard map
       branchRouteHomeDashBordMap['NEW CUSTOMER'] = results[0].docs.length;
-      print('getDashBoardCountAdmin: NEW CUSTOMER count = ${results[0].docs.length}');
-      
+      print(
+          'getDashBoardCountAdmin: NEW CUSTOMER count = ${results[0].docs.length}');
+
       branchRouteHomeDashBordMap['ENQUIRIES'] = results[1].docs.length;
-      NewEnquiryCount = results[1].docs.length; // Update NewEnquiryCount for UI
-      print('getDashBoardCountAdmin: ENQUIRIES count = ${results[1].docs.length}');
-      print('ENQUIRY Query Results - Total documents found: ${results[1].docs.length}');
+      NewEnquiryCount = results[1].docs.length;
+      print(
+          'getDashBoardCountAdmin: ENQUIRIES count = ${results[1].docs.length}');
+      print(
+          'ENQUIRY Query Results - Total documents found: ${results[1].docs.length}');
       if (results[1].docs.isNotEmpty) {
         print('First ENQUIRY document data: ${results[1].docs.first.data()}');
       }
-      
+
       branchRouteHomeDashBordMap['SERVICE AGREEMENTS'] = results[2].docs.length;
 
       NewServiceAgreementCount = results[2].docs.length;
-      print('getDashBoardCountAdmin: SERVICE AGREEMENTS count = ${results[2].docs.length}');
-      
+      print(
+          'getDashBoardCountAdmin: SERVICE AGREEMENTS count = ${results[2].docs.length}');
+      serviceAgreementCount = results[2].docs.length;
+      print(
+          'getDashBoardCountAdmin: SERVICE AGREEMENTS count = ${results[2].docs.length}');
       branchRouteHomeDashBordMap['SHORTAGE_OR_EXCESS'] = results[3].docs.length;
-      print('getDashBoardCountAdmin: SHORTAGE_OR_EXCESS count = ${results[3].docs.length}');
-      
+      MissingExcessCount = results[3].docs.length;
+      print(
+          'getDashBoardCountAdmin: SHORTAGE_OR_EXCESS count = ${results[3].docs.length}');
+
       branchRouteHomeDashBordMap['TOTAL SALES AMOUNT'] = finalTotalSales;
       totalProductSales = finalTotalSales;
-      print('getDashBoardCountAdmin: TOTAL SALES AMOUNT = ${finalTotalSales} AED');
+      print(
+          'getDashBoardCountAdmin: TOTAL SALES AMOUNT = ${finalTotalSales} AED');
 
       notifyListeners();
     } catch (e) {
       print(' Error in getDashBoardCount: $e');
     }
   }
-
-
 }

@@ -559,8 +559,6 @@ class _MyAppState extends State<MyApp> {
             //Driver
             //Riviere
 
-
-
             // home:SplashScreenForStoreOperator(),
             home: SplashScreenForStoreManager(),
             // home: StockClearPortal(),
@@ -588,8 +586,8 @@ class _MyAppState extends State<MyApp> {
             // home: LoopScreen(),
             // home: LoginScreenForDriver(addedById:'',),
             // home: SalesManagerNavBarScreen(addedByName: '',addedById: '',addedByPhone: '',salesmanRegion: '',),
-            // home: const StockClearPortal(),
-            // home: SplashScreenForAdmin(),
+            // home: const StockClearPortal(),eroor
+            home: SplashScreenForAdmin(),
             // home:  const LoopScreen(),
             // home:  const LoginScreenForCustomerCareManager(),
             // home: LoginScreenForCustomerCare(),

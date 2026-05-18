@@ -21013,7 +21013,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
 
     final originalPrice = product.editedPrice;
-    final minAllowed = originalPrice - 2;
+    final minAllowed = originalPrice  * 0.8;
     final maxAllowed = originalPrice;
     final currentPrice = product.price;
 
@@ -21042,7 +21042,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final double originalPrice =
           hasMatchInProducts ? matchedProduct.price : product.editedPrice;
 
-      final minAllowed = originalPrice - 2;
+      final minAllowed = originalPrice  * 0.8;
       final maxAllowed = originalPrice;
 
       if (product.price < minAllowed || product.price > maxAllowed) {
@@ -21062,12 +21062,33 @@ class SalesExecutiveProvider with ChangeNotifier {
     print('Reset complete\n');
   }
 
+  // void resetInvalidPricesForContinue() {
+  //   print('Resetting invalid prices for ALL products...');
+  //
+  //   for (var product in petBottleList) {
+  //     final originalPrice = product.editedPrice;
+  //     final minAllowed = originalPrice - 2;
+  //     final maxAllowed = originalPrice;
+  //
+  //     if (product.price < minAllowed || product.price > maxAllowed) {
+  //       print(
+  //           'Resetting ${product.productName}: ${product.price} → $originalPrice');
+  //
+  //       product.price = originalPrice;
+  //       product.priceController.text = originalPrice.toString();
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  //   print('Reset complete\n');
+  // }
+
   void resetInvalidPricesForContinue() {
     print('Resetting invalid prices for ALL products...');
 
     for (var product in petBottleList) {
       final originalPrice = product.editedPrice;
-      final minAllowed = originalPrice - 2;
+      final minAllowed = originalPrice * 0.8;
       final maxAllowed = originalPrice;
 
       if (product.price < minAllowed || product.price > maxAllowed) {
@@ -21080,7 +21101,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     notifyListeners();
-    print('Reset complete\n');
   }
 
   // void resetInvalidPrices(CustomerDetailsModel customerData) {

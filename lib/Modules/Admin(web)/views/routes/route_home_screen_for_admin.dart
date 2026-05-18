@@ -291,6 +291,9 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                       listen: false);
                   final adminProvider =
                       Provider.of<AdminProvider>(context, listen: false);
+                  final dashAdmin =
+                      Provider.of<DashboardScreenProviderForAdmin>(context,
+                          listen: false);
                   final adminWebProvider =
                       Provider.of<AdminWebProvider>(context, listen: false);
                   BranchManagerSalesProvider bmSalesProvider =
@@ -321,7 +324,9 @@ Widget abuDhabiContent(BuildContext context, String addedBy,
                   bmSalesProvider.setBranchRoute(
                     routeData.routeNo,
                   );
-                  bmSalesProvider.getDashBoardCountAdmin(
+                  dashAdmin.getDashBoardCountAdmin(
+                      routeData.routeNo, routeData.regionID);
+                  adminProvider.fetchRouteDetailDashboardCountsForAdmin(
                       routeData.routeNo, routeData.regionID);
                   provider.showRouteScreen(routeData);
                   print(

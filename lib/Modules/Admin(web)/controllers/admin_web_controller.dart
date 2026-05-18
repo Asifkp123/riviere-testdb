@@ -6,12 +6,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 // import 'package:universal_html/html.dart' as html;
 import 'package:algolia_client_search/algolia_client_search.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:intl/intl.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:provider/provider.dart';
+import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/pagination_provider.dart';
 // import 'package:universal_html/html.dart';
@@ -305,7 +307,11 @@ class AdminWebProvider with ChangeNotifier {
         regionQuery: selectedCityRegion,
         addedByType: selectedEnquiryBy,
         salesExecutive: selectedExecutive,
-        statusQuery: 'SAVED');
+        statusQuery: 'SAVED',
+        buildingNameQuery: selectedEnquiryBuildingName,
+        buildingNumberQuery: selectedEnquiryBuildingNumber,
+        locationQuery: selectedEnquiryLocation,
+    );
     // fetchExecutivesByRegion(selectedCityRegion);
   }
 
@@ -315,11 +321,35 @@ class AdminWebProvider with ChangeNotifier {
   void setSelectedEnquiryBy(String? value) {
     selectedEnquiryBy = value;
     notifyListeners();
+    fetchInitialEnquiriesAlgolia(
+      queryText: searchController.text,
+      fromDate: fromEnquiryDate,
+      toDate: toEnquiryDate,
+      regionQuery: selectedCityRegion,
+      addedByType: selectedEnquiryBy,
+      salesExecutive: selectedExecutive,
+      statusQuery: 'SAVED',
+      buildingNameQuery: selectedEnquiryBuildingName,
+      buildingNumberQuery: selectedEnquiryBuildingNumber,
+      locationQuery: selectedEnquiryLocation,
+    );
   }
 
   void setSelectedExecutive(String? value) {
     selectedExecutive = value;
     notifyListeners();
+    fetchInitialEnquiriesAlgolia(
+      queryText: searchController.text,
+      fromDate: fromEnquiryDate,
+      toDate: toEnquiryDate,
+      regionQuery: selectedCityRegion,
+      addedByType: selectedEnquiryBy,
+      salesExecutive: selectedExecutive,
+      statusQuery: 'SAVED',
+      buildingNameQuery: selectedEnquiryBuildingName,
+      buildingNumberQuery: selectedEnquiryBuildingNumber,
+      locationQuery: selectedEnquiryLocation,
+    );
   }
 
   final TextEditingController routeController = TextEditingController();
@@ -328,7 +358,25 @@ class AdminWebProvider with ChangeNotifier {
 
   void setSelectedRoute(String? val) {
     selectedRoute = val;
+    if (val == null) {
+      routeController.clear();
+    } else {
+      routeController.text = val;
+    }
     notifyListeners();
+    fetchInitialEnquiriesAlgolia(
+      queryText: searchController.text,
+      fromDate: fromEnquiryDate,
+      toDate: toEnquiryDate,
+      regionQuery: selectedCityRegion,
+      routeQuery: selectedRoute,
+      addedByType: selectedEnquiryBy,
+      salesExecutive: selectedExecutive,
+      statusQuery: 'SAVED',
+      buildingNameQuery: selectedEnquiryBuildingName,
+      buildingNumberQuery: selectedEnquiryBuildingNumber,
+      locationQuery: selectedEnquiryLocation,
+    );
   }
 
   String? selectedRegionId;
@@ -362,6 +410,12 @@ class AdminWebProvider with ChangeNotifier {
     toEnquiryDate = null;
     searchController.clear();
     routeController.clear();
+    buildingNameFilterController.clear();
+    buildingNumberFilterController.clear();
+    locationFilterController.clear();
+    selectedEnquiryBuildingName = null;
+    selectedEnquiryBuildingNumber = null;
+    selectedEnquiryLocation = null;
     executiveList.clear();
     notifyListeners();
 
@@ -638,6 +692,9 @@ class AdminWebProvider with ChangeNotifier {
     }
   }
   TextEditingController searchController = TextEditingController();
+  TextEditingController buildingNameFilterController = TextEditingController();
+  TextEditingController buildingNumberFilterController = TextEditingController();
+  TextEditingController locationFilterController = TextEditingController();
   // void searchEnquiries(String query) {
   //   print('Searching for: $query');
   //   if (query.isEmpty) {
@@ -663,6 +720,82 @@ class AdminWebProvider with ChangeNotifier {
   // }
   List<AdminEnquiryModel> adminenquiriesList = [];
   List<AdminEnquiryModel> filteradminEnquiriesList = [];
+
+  String? selectedEnquiryBuildingName;
+  String? selectedEnquiryBuildingNumber;
+  String? selectedEnquiryLocation;
+  List<String> enquiryBuildingNameList = [];
+  List<String> enquiryBuildingNumberList = [];
+  List<String> enquiryLocationList = [];
+
+  void setSelectedEnquiryBuildingName(String? val) {
+    selectedEnquiryBuildingName = val;
+    if (val == null) {
+      buildingNameFilterController.clear();
+    } else {
+      buildingNameFilterController.text = val;
+    }
+    notifyListeners();
+    fetchInitialEnquiriesAlgolia(
+      queryText: searchController.text,
+      fromDate: fromEnquiryDate,
+      toDate: toEnquiryDate,
+      regionQuery: selectedCityRegion,
+      routeQuery: selectedRoute,
+      addedByType: selectedEnquiryBy,
+      salesExecutive: selectedExecutive,
+      statusQuery: 'SAVED',
+      buildingNameQuery: selectedEnquiryBuildingName,
+      buildingNumberQuery: selectedEnquiryBuildingNumber,
+      locationQuery: selectedEnquiryLocation,
+    );
+  }
+
+  void setSelectedEnquiryBuildingNumber(String? val) {
+    selectedEnquiryBuildingNumber = val;
+    if (val == null) {
+      buildingNumberFilterController.clear();
+    } else {
+      buildingNumberFilterController.text = val;
+    }
+    notifyListeners();
+    fetchInitialEnquiriesAlgolia(
+      queryText: searchController.text,
+      fromDate: fromEnquiryDate,
+      toDate: toEnquiryDate,
+      regionQuery: selectedCityRegion,
+      routeQuery: selectedRoute,
+      addedByType: selectedEnquiryBy,
+      salesExecutive: selectedExecutive,
+      statusQuery: 'SAVED',
+      buildingNameQuery: selectedEnquiryBuildingName,
+      buildingNumberQuery: selectedEnquiryBuildingNumber,
+      locationQuery: selectedEnquiryLocation,
+    );
+  }
+
+  void setSelectedEnquiryLocation(String? val) {
+    selectedEnquiryLocation = val;
+    if (val == null) {
+      locationFilterController.clear();
+    } else {
+      locationFilterController.text = val;
+    }
+    notifyListeners();
+    fetchInitialEnquiriesAlgolia(
+      queryText: searchController.text,
+      fromDate: fromEnquiryDate,
+      toDate: toEnquiryDate,
+      regionQuery: selectedCityRegion,
+      routeQuery: selectedRoute,
+      addedByType: selectedEnquiryBy,
+      salesExecutive: selectedExecutive,
+      statusQuery: 'SAVED',
+      buildingNameQuery: selectedEnquiryBuildingName,
+      buildingNumberQuery: selectedEnquiryBuildingNumber,
+      locationQuery: selectedEnquiryLocation,
+    );
+  }
   List<AdminEnquiryModel> followedUpadminEnquiriesList = [];
   static List<String> _parseStringList(dynamic value) {
     if (value == null) return [];
@@ -824,7 +957,7 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   int enquiryDocCount = 0;
-  int enquiryPageSize = 50;
+  int enquiryPageSize = 10;
   int enquiryCurrentPageIndex = 0;
   DocumentSnapshot? lastEnquiryDocument;
   DocumentSnapshot? firstEnquiryDocument;
@@ -835,6 +968,8 @@ class AdminWebProvider with ChangeNotifier {
   DateTime? currentEndDate;
   bool isFetchingEnquiries = false;
   String setRegionId = '';
+  bool hasMoreEnquiries = true;
+  bool isFetchingNextPage = false;
 
   Future<void> fetchSavedEnquiriesForRegionAndRoute(
     String regionId,
@@ -844,18 +979,23 @@ class AdminWebProvider with ChangeNotifier {
     int pageIndex = 0,
     int pageSize = 10,
     bool isNewQuery = false,
+    bool isLazy = false,
   }) async {
-    if (isFetchingEnquiries) {
-      print('⏳ Fetch already in progress, ignoring duplicate call.');
+    if (isFetchingEnquiries || (isLazy && !hasMoreEnquiries)) {
+      print('⏳ Fetch already in progress or no more data, ignoring call.');
       return;
     }
 
-    isFetchingEnquiries = true;
-    print(
-        'fetchSavedEnquiriesForRegionAndRoute called regionId: $regionId, routeNo: $routeNo, pageIndex: $pageIndex');
-    print('Date range for fetchSavedEnquiries: $startDate to $endDate');
+    if (isLazy) {
+      isFetchingNextPage = true;
+    } else {
+      isFetchingEnquiries = true;
+    }
 
-    if (isNewQuery) {
+    print(
+        'fetchSavedEnquiriesForRegionAndRoute called regionId: $regionId, routeNo: $routeNo, isLazy: $isLazy');
+
+    if (isNewQuery || !isLazy) {
       pageSnapshots.clear();
       enquiryCurrentPageIndex = 0;
       currentRegionId = regionId;
@@ -863,11 +1003,13 @@ class AdminWebProvider with ChangeNotifier {
       currentStartDate = startDate;
       currentEndDate = endDate;
       pageIndex = 0;
+      hasMoreEnquiries = true;
+      filteradminEnquiriesList.clear();
+      adminenquiriesList.clear();
+      enquiryListLoaderOn();
+    } else {
+      pageIndex = enquiryCurrentPageIndex + 1;
     }
-
-    enquiryListLoaderOn();
-    filteradminEnquiriesList.clear();
-    adminenquiriesList.clear();
 
     try {
       Query query = db
@@ -895,34 +1037,9 @@ class AdminWebProvider with ChangeNotifier {
         if (pageIndex <= pageSnapshots.length) {
           query = query.startAfterDocument(pageSnapshots[pageIndex - 1]);
         } else {
-          print('Warning: Jumping to uncached page. Fetching from start.');
-          for (int i = pageSnapshots.length; i < pageIndex; i++) {
-            Query tempQuery = db
-                .collection('ENQUIRIES')
-                .where('REGION_ID', isEqualTo: regionId)
-                .where('ROUTE_NUMBER', isEqualTo: routeNo)
-                .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
-
-            if (startDate != null && endDate != null) {
-              tempQuery = tempQuery
-                  .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
-                  .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
-            }
-
-            tempQuery = tempQuery.orderBy('ENQUIRY_DATE', descending: true);
-
-            if (pageSnapshots.isNotEmpty) {
-              tempQuery = tempQuery.startAfterDocument(pageSnapshots.last);
-            }
-
-            final tempSnap = await tempQuery.limit(pageSize).get();
-            if (tempSnap.docs.isNotEmpty) {
-              pageSnapshots.add(tempSnap.docs.last);
-            }
-          }
-
-          if (pageSnapshots.isNotEmpty && pageIndex > 0) {
-            query = query.startAfterDocument(pageSnapshots[pageIndex - 1]);
+          // This part handles jumps, for infinite scroll we usually go one by one
+          if (pageSnapshots.isNotEmpty) {
+            query = query.startAfterDocument(pageSnapshots.last);
           }
         }
       }
@@ -932,13 +1049,17 @@ class AdminWebProvider with ChangeNotifier {
 
       print('Fetched ${snap.docs.length} docs for page $pageIndex');
 
-      if (snap.docs.isNotEmpty) {
+      if (snap.docs.isEmpty) {
+        hasMoreEnquiries = false;
+      } else {
         if (pageIndex >= pageSnapshots.length) {
           pageSnapshots.add(snap.docs.last);
         }
         enquiryCurrentPageIndex = pageIndex;
+        hasMoreEnquiries = snap.docs.length == pageSize;
       }
 
+      List<AdminEnquiryModel> newEnquiries = [];
       for (final doc in snap.docs) {
         final map = doc.data() as Map<String, dynamic>;
         DateTime enquiryDate =
@@ -948,7 +1069,7 @@ class AdminWebProvider with ChangeNotifier {
         final dynamic phoneData = map['CUSTOMER_PHONE'];
         final List<String> customerPhone = _parseStringList(phoneData) ?? [];
 
-        adminenquiriesList.add(AdminEnquiryModel(
+        newEnquiries.add(AdminEnquiryModel(
           1,
           doc.id,
           map["CUSTOMER_CATEGORY"] ?? "",
@@ -1004,16 +1125,22 @@ class AdminWebProvider with ChangeNotifier {
         ));
       }
 
-      filteradminEnquiriesList = adminenquiriesList;
+      if (isLazy) {
+        adminenquiriesList.addAll(newEnquiries);
+        filteradminEnquiriesList = adminenquiriesList;
+      } else {
+        adminenquiriesList = newEnquiries;
+        filteradminEnquiriesList = adminenquiriesList;
+      }
+
       print(
-          '${filteradminEnquiriesList.length} enquiries loaded for page $pageIndex');
+          '${filteradminEnquiriesList.length} enquiries total after page $pageIndex');
     } catch (e, st) {
       print('Error fetchSavedEnquiriesForRegionAndRoute: $e\n$st');
-      filteradminEnquiriesList.clear();
-      adminenquiriesList.clear();
     } finally {
       enquiryListLoaderOff();
-      isFetchingEnquiries = false; // ✅ Unlock after completion
+      isFetchingEnquiries = false;
+      isFetchingNextPage = false;
       notifyListeners();
     }
   }
@@ -1178,6 +1305,38 @@ class AdminWebProvider with ChangeNotifier {
   void _processFetchedDataForEnquiries(List<AdminEnquiryModel> results) {
     adminenquiriesList = results;
     filteradminEnquiriesList = List<AdminEnquiryModel>.from(results);
+
+    // Extract unique building names and numbers for filtering
+    // Only update these if we are not currently filtering by them to avoid losing options
+    if (selectedEnquiryBuildingName == null ||
+        selectedEnquiryBuildingName!.isEmpty) {
+      enquiryBuildingNameList = results
+          .map((e) => e.buildingName ?? "")
+          .where((name) => name.isNotEmpty)
+          .toSet()
+          .toList();
+      enquiryBuildingNameList.sort();
+    }
+
+    if (selectedEnquiryBuildingNumber == null ||
+        selectedEnquiryBuildingNumber!.isEmpty) {
+      enquiryBuildingNumberList = results
+          .map((e) => e.buildingNumber ?? "")
+          .where((num) => num.isNotEmpty)
+          .toSet()
+          .toList();
+      enquiryBuildingNumberList.sort();
+    }
+
+    if (selectedEnquiryLocation == null || selectedEnquiryLocation!.isEmpty) {
+      enquiryLocationList = results
+          .map((e) => e.location ?? "")
+          .where((loc) => loc.isNotEmpty)
+          .toSet()
+          .toList();
+      enquiryLocationList.sort();
+    }
+
     notifyListeners();
   }
 
@@ -1197,6 +1356,9 @@ class AdminWebProvider with ChangeNotifier {
     String? salesExecutive,
     DateTime? fromDate,
     DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
   }) {
     return [
       queryText,
@@ -1207,6 +1369,9 @@ class AdminWebProvider with ChangeNotifier {
       salesExecutive,
       fromDate,
       toDate,
+      buildingNameQuery,
+      buildingNumberQuery,
+      locationQuery,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -1219,8 +1384,19 @@ class AdminWebProvider with ChangeNotifier {
     String? salesExecutive,
     DateTime? fromDate,
     DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
+    bool isLazy = false,
   }) async {
-    isLoadingEnquiries = true;
+    if (isLazy) {
+      if (isFetchingNextPage || !hasMoreEnquiries) return;
+      isFetchingNextPage = true;
+    } else {
+      isLoadingEnquiries = true;
+      hasMoreEnquiries = true;
+      enquiryCurrentPageIndex = 0;
+    }
     notifyListeners();
 
     try {
@@ -1233,6 +1409,9 @@ class AdminWebProvider with ChangeNotifier {
         salesExecutive: salesExecutive,
         fromDate: fromDate,
         toDate: toDate,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        locationQuery: locationQuery,
       );
 
       if (!hasFilters) {
@@ -1242,15 +1421,21 @@ class AdminWebProvider with ChangeNotifier {
         enquiryCurrentPageIndex = 0;
         enquiryTotalPages = 0;
         enquiryDocCount = 0;
+        hasMoreEnquiries = false;
         notifyListeners();
         return;
       }
 
       isUsingAlgoliaForEnquiries = true;
-      enquiryCurrentPageIndex = 0;
+      int pageToFetch = isLazy ? enquiryCurrentPageIndex + 1 : 0;
+
+      if (isLazy && pageToFetch >= enquiryTotalPages) {
+        hasMoreEnquiries = false;
+        return;
+      }
 
       final results = await searchAllEnquiriesAlgolia(
-        page: 0,
+        page: pageToFetch,
         queryText: queryText,
         routeQuery: routeQuery,
         regionQuery: regionQuery,
@@ -1259,14 +1444,32 @@ class AdminWebProvider with ChangeNotifier {
         salesExecutive: salesExecutive,
         fromDate: fromDate,
         toDate: toDate,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        locationQuery: locationQuery,
       );
 
-      assignSerialNumbersToEnquiries(results, start: 1);
-      _processFetchedDataForEnquiries(results);
+      if (isLazy) {
+        if (results.isEmpty) {
+          hasMoreEnquiries = false;
+        } else {
+          assignSerialNumbersToEnquiries(results,
+              start: (enquiryCurrentPageIndex + 1) * enquiryPageSize + 1);
+          adminenquiriesList.addAll(results);
+          filteradminEnquiriesList.addAll(results);
+          enquiryCurrentPageIndex++;
+          hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+        }
+      } else {
+        assignSerialNumbersToEnquiries(results, start: 1);
+        _processFetchedDataForEnquiries(results);
+        hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+      }
     } catch (e, st) {
       print("Error in fetchInitialEnquiriesAlgolia: $e\n$st");
     } finally {
       isLoadingEnquiries = false;
+      isFetchingNextPage = false;
       notifyListeners();
     }
   }
@@ -1280,6 +1483,9 @@ class AdminWebProvider with ChangeNotifier {
     String? salesExecutive,
     DateTime? fromDate,
     DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
   }) async {
     isLoadingEnquiries = true;
     notifyListeners();
@@ -1294,6 +1500,9 @@ class AdminWebProvider with ChangeNotifier {
         salesExecutive: salesExecutive,
         fromDate: fromDate,
         toDate: toDate,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        locationQuery: locationQuery,
       );
 
       if (!hasFilters) {
@@ -1320,6 +1529,9 @@ class AdminWebProvider with ChangeNotifier {
         salesExecutive: salesExecutive,
         fromDate: fromDate,
         toDate: toDate,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        locationQuery: locationQuery,
       );
 
       assignSerialNumbersToEnquiries(results, start: 1);
@@ -1342,6 +1554,9 @@ class AdminWebProvider with ChangeNotifier {
     String? salesExecutive,
     DateTime? fromDate,
     DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
   }) async {
     if (!isUsingAlgoliaForEnquiries) return;
     if (pageIndex < 0 || pageIndex >= enquiryTotalPages) return;
@@ -1360,6 +1575,9 @@ class AdminWebProvider with ChangeNotifier {
         statusQuery: statusQuery,
         fromDate: fromDate,
         toDate: toDate,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        locationQuery: locationQuery,
       );
 
       assignSerialNumbersToEnquiries(
@@ -1377,6 +1595,33 @@ class AdminWebProvider with ChangeNotifier {
     }
   }
 
+  Future<void> fetchNextPageEnquiries() async {
+    if (isUsingAlgoliaForEnquiries) {
+      await fetchInitialEnquiriesAlgolia(
+        isLazy: true,
+        queryText: searchController.text,
+        fromDate: fromEnquiryDate,
+        toDate: toEnquiryDate,
+        regionQuery: selectedCityRegion,
+        routeQuery: selectedRoute,
+        addedByType: selectedEnquiryBy,
+        salesExecutive: selectedExecutive,
+        statusQuery: 'SAVED',
+        buildingNameQuery: selectedEnquiryBuildingName,
+        buildingNumberQuery: selectedEnquiryBuildingNumber,
+        locationQuery: selectedEnquiryLocation,
+      );
+    } else if (currentRegionId != null && currentRouteNo != null) {
+      await fetchSavedEnquiriesForRegionAndRoute(
+        currentRegionId!,
+        currentRouteNo!,
+        currentStartDate,
+        currentEndDate,
+        isLazy: true,
+      );
+    }
+  }
+
   Future<List<AdminEnquiryModel>> searchAllEnquiriesAlgolia({
     String? queryText,
     String? routeQuery,
@@ -1386,6 +1631,9 @@ class AdminWebProvider with ChangeNotifier {
     String? statusQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
     int page = 0,
   }) async {
     print('$statusQuery $regionQuery  $routeQuery $addedByType');
@@ -1402,6 +1650,15 @@ class AdminWebProvider with ChangeNotifier {
         'ADDED_BY_NAME': (salesExecutive == null || salesExecutive.isEmpty)
             ? null
             : salesExecutive,
+        'BUILDING_NAME': (buildingNameQuery == null || buildingNameQuery.isEmpty)
+            ? null
+            : buildingNameQuery,
+        'BUILDING_NUMBER':
+            (buildingNumberQuery == null || buildingNumberQuery.isEmpty)
+                ? null
+                : buildingNumberQuery,
+        'LOCATION':
+            (locationQuery == null || locationQuery.isEmpty) ? null : locationQuery,
       };
       List<String> filtersList = [];
 
@@ -1605,6 +1862,9 @@ class AdminWebProvider with ChangeNotifier {
     String? statusQuery,
     DateTime? fromDate,
     DateTime? toDate,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? locationQuery,
     int page = 0,
   }) async {
     // print('ALGOLIA SEARCH START');
@@ -1633,6 +1893,15 @@ class AdminWebProvider with ChangeNotifier {
             (routeQuery == null || routeQuery.isEmpty) ? null : routeQuery,
         'ADDED_ADMIN_TYPE': cleanAddedByType,
         'ADDED_BY_NAME': cleanSalesExecutive,
+        'BUILDING_NAME': (buildingNameQuery == null || buildingNameQuery.isEmpty)
+            ? null
+            : buildingNameQuery,
+        'BUILDING_NUMBER':
+            (buildingNumberQuery == null || buildingNumberQuery.isEmpty)
+                ? null
+                : buildingNumberQuery,
+        'LOCATION':
+            (locationQuery == null || locationQuery.isEmpty) ? null : locationQuery,
       };
 
       List<String> filtersList = [];
@@ -1864,6 +2133,72 @@ class AdminWebProvider with ChangeNotifier {
           salesExecutive: selectedExecutive,
           statusQuery: 'SAVED');
     }
+  }
+
+  void selectDateFilter(BuildContext context) async {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          content: SizedBox(
+            height: 400,
+            width: 400,
+            child: SfDateRangePicker(
+              selectionMode: DateRangePickerSelectionMode.range,
+              initialSelectedRange:
+                  fromEnquiryDate != null && toEnquiryDate != null
+                      ? PickerDateRange(fromEnquiryDate, toEnquiryDate)
+                      : null,
+              maxDate: DateTime.now(),
+              headerStyle: DateRangePickerHeaderStyle(
+                textStyle: GoogleFonts.inter(
+                  color: black1111,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              monthViewSettings: const DateRangePickerMonthViewSettings(
+                firstDayOfWeek: 1,
+              ),
+              showActionButtons: true,
+              onSubmit: (Object? value) {
+                if (value is PickerDateRange) {
+                  fromEnquiryDate = value.startDate;
+                  toEnquiryDate = value.endDate ?? value.startDate;
+
+                  // Normalize dates
+                  if (fromEnquiryDate != null) {
+                    fromEnquiryDate = DateTime(fromEnquiryDate!.year,
+                        fromEnquiryDate!.month, fromEnquiryDate!.day);
+                  }
+                  if (toEnquiryDate != null) {
+                    toEnquiryDate = DateTime(toEnquiryDate!.year,
+                        toEnquiryDate!.month, toEnquiryDate!.day, 23, 59, 59);
+                  }
+
+                  notifyListeners();
+                  fetchInitialEnquiriesAlgolia(
+                      queryText: searchController.text,
+                      fromDate: fromEnquiryDate,
+                      toDate: toEnquiryDate,
+                      regionQuery: selectedCityRegion,
+                      addedByType: selectedEnquiryBy,
+                      salesExecutive: selectedExecutive,
+                      statusQuery: 'SAVED');
+                }
+                Navigator.pop(context);
+              },
+              onCancel: () {
+                Navigator.pop(context);
+              },
+            ),
+          ),
+        );
+      },
+    );
   }
 
   ///tabbar
@@ -5200,7 +5535,7 @@ class AdminProviderTwo with ChangeNotifier {
       notifyListeners();
       return rows;
     } catch (e) {
-      print('Error fetching route reports: $e');
+      print('Error fetching route reports:sssss $e');
       return [];
     } finally {
       isLoadingRouteReports = false;
