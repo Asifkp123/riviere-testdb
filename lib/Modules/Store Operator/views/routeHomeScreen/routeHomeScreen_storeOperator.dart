@@ -1454,7 +1454,16 @@ class _RouteListWidgetState extends State<RouteListWidget> {
                         itemBuilder: (context, index) {
                           final provider = Provider.of<DbProviderForStoreOperator>(context, listen: false);
                           final route = filteredRoutes[index];
-                          String status = routeStatusMap[route.routeNo] ?? '';
+
+                          int pendingCount = provider.routePendingCount[route.routeId] ?? 0;
+                          int closedCount = provider.routeClosedCount[route.routeId] ?? 0;
+
+                          String status = '';
+                          if (closedCount > 0) {
+                            status = provider.closedStatus;   // "Closed"
+                          } else if (pendingCount > 0) {
+                            status = provider.pendingStatus;  // "Pending"
+                          }
                           if (status.isEmpty) status = "";
 
                           Color statusColor = Colors.red;
@@ -1877,16 +1886,18 @@ class _SalesExecutiveListState extends State<SalesExecutiveList> {
                         padding: EdgeInsets.zero,
                         itemBuilder: (context2222, index) {
                           final executive = filteredExecutives[index];
-                          return StreamBuilder<String>(
-                            stream: value.dailyClosingStatusChange(executiveId: executive.staffId,),
-                            builder: (context1111, snapshot) {
-                              String status = snapshot.hasData ? snapshot.data! : "";
-                              // print("=== DEBUG INFO ===");
-                              // print("Executive Name: ${executive.staffName}");
-                              // print("Raw Status from DB: ${snapshot.data}");
-                              // print("Final Status: $status");
-                              // print("Has Data: ${snapshot.hasData}");
-                              // print("==================");
+                          return Consumer<DbProviderForStoreOperator>(
+                            builder: (context, provider, child) {
+                              final int closedCount =
+                                  provider.executiveClosedCount[executive.staffId] ?? 0;
+                              final int pendingCount =
+                                  provider.executivePendingCount[executive.staffId] ?? 0;
+
+                              String status = closedCount > 0
+                                  ? provider.closedStatus
+                                  : pendingCount > 0
+                                  ? provider.pendingStatus
+                                  : '';
 
                               Color statusColor = status == "Approval Pending"
                                   ? Colors.orange

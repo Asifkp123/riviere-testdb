@@ -21,7 +21,6 @@ import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.da
 import '../../../store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import '../../../store manager (Web)/Controllers/store_manager_web_controller.dart';
 import '../../../store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
-import '../../../store manager (Web)/views/currentStatusScreen/current_status_storemanager.dart';
 import '../../modals/class.dart';
 import '../DamageReport/DamageReportScreenForStoreOperator.dart';
 

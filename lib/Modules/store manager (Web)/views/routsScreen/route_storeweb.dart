@@ -41,11 +41,7 @@ class _RouteStorewebState extends State<RouteStoreweb> {
     final provider =
         Provider.of<StoreManagerWebProvider>(context, listen: false);
 
-    // This fetches the closing counts (pending/closed stats)
-    // provider.fetchDailyClosingCounts(regionId: widget.regionId ?? '');
 
-    // ✅ Data is pre-loaded by splash screen's _loadNonCriticalDataAsync
-    // No need to fetch again here — avoids duplicate queries
   }
 
   void _startDateMonitoring() {
