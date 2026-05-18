@@ -2794,7 +2794,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                                       isDense: true,
                                                                     ),
                                                                     style: TextStyle(fontSize: font12, fontWeight: wt600, color: blue3F9D),
-                                                                    onChanged: (value) {
+                                                                    onChanged: (value) async {
                                                                       if (!item.isSelected) return;
                                                                       if (value.isEmpty) return;
 
@@ -2802,16 +2802,20 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                                       if (typed == null) return;
                                                                       if (typed == item.selectedQuantity) return;
 
-
                                                                       salesManPro.setCouponQtyDirectly(item.couponId, typed, null, context);
 
-                                                                      bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
-                                                                      if (hasQRProducts) {
-                                                                        salesExPro.startQRScanningProcessForCoupon(
-                                                                          productsList: salesManPro.couponsDataList,
-                                                                          context: context,
+
+                                                                      salesExPro.startQRScanningProcessForCouponNew(salesManPro.couponsDataList);
+                                                                      print("🔍 isShowingQRDialog: ${salesExPro.isShowingQRDialog}");
+
+                                                                      if (salesExPro.isShowingQRDialog) {
+                                                                        await salesExPro.showQRScannerDialogForSingleProduct(
+                                                                          context,
+                                                                          salesManPro.couponsDataList,
+                                                                          null,
                                                                         );
                                                                       }
+
                                                                       salesExPro.calculateOrderTotal(context);
                                                                       salesExPro.clearPaymentSelections();
                                                                     },
