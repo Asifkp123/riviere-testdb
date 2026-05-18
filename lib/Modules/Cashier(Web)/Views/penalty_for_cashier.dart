@@ -588,7 +588,7 @@ print("${productList.length}wfffffffffffffffffff");
 
           // Time — single line (on first row)
           _buildMultiLineCell(
-            texts: [outputTimeFormat.format(row['time'] ?? DateTime.now())],
+            texts: [row['time']?.toString() ?? ''],
             flex: 1.2,
             center: true,
           ),

@@ -843,14 +843,14 @@ class BranchNewEnquiriesGM extends StatelessWidget {
               ),
             ),
           ),
-          sizedBoxHT3,
-          Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {
-            return adWebPro.filteradminEnquiriesList.isNotEmpty
-                ? Padding(
-                padding: const EdgeInsets.only(top: 10),
-                child: _buildPagination(context))
-                : const SizedBox();
-          }),
+          // sizedBoxHT3,
+          // Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {
+          //   return adWebPro.filteradminEnquiriesList.isNotEmpty
+          //       ? Padding(
+          //       padding: const EdgeInsets.only(top: 10),
+          //       child: _buildPagination(context))
+          //       : const SizedBox();
+          // }),
         ],
       ),
     );

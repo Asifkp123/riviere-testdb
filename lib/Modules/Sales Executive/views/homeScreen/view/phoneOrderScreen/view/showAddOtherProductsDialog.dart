@@ -77,7 +77,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                 // print('   Product Name: ${item.productName}');
 
                                 if (!salesmanPro.validateEditedPrice(item.productId)) {
-                                  final minAllowed = item.editedPrice - 2;
+                                  final minAllowed = item.editedPrice * 0.8;
                                   final maxAllowed = item.editedPrice;
                                   print(' BLOCKING SELECTION - Invalid price');
 

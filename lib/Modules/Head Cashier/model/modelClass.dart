@@ -85,7 +85,6 @@ class CashierSettlementClass {
     this.staffPhone,
   });
 
-
   factory CashierSettlementClass.fromMap(Map<String, dynamic> data) {
     return CashierSettlementClass(
       addedDate: data['ADDED_DATE'] is Timestamp
@@ -97,10 +96,14 @@ class CashierSettlementClass {
       cashierPhone: data['CASHIER_PHONE']?.toString(),
       cashReceived: (data['CASH_RECEIVED'] as num?)?.toDouble(),
       companyAdjustment: (data['COMPANY_ADJUSTMENT'] as num?)?.toDouble(),
-      companyAdjustmentCount: (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt(),
-      corporateCustomerAmount: (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble(),
-      corporateCustomerCount: (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt(),
-      couponBookSaleAmount: (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble(),
+      companyAdjustmentCount:
+          (data['COMPANY_ADJUSTMENT_COUNT'] as num?)?.toInt(),
+      corporateCustomerAmount:
+          (data['CORPORATE_CUSTOMER_AMOUNT'] as num?)?.toDouble(),
+      corporateCustomerCount:
+          (data['CORPORATE_CUSTOMER_COUNT'] as num?)?.toInt(),
+      couponBookSaleAmount:
+          (data['COUPON_BOOK_SALE_AMOUNT'] as num?)?.toDouble(),
       couponBookSaleCount: (data['COUPON_BOOK_SALE_COUNT'] as num?)?.toInt(),
       createdAt: data['CREATED_AT'] is Timestamp
           ? (data['CREATED_AT'] as Timestamp).toDate()
@@ -109,8 +112,10 @@ class CashierSettlementClass {
       creditLimit: (data['CREDIT_LIMIT'] as num?)?.toDouble(),
       date: data['DATE']?.toString(),
       docId: data['DOC_ID']?.toString(),
-      maintenanceChargeAmount: (data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble(),
-      maintenanceChargeCount: (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt(),
+      maintenanceChargeAmount:
+          (data['MAINTENANCE_CHARGE_AMOUNT'] as num?)?.toDouble(),
+      maintenanceChargeCount:
+          (data['MAINTENANCE_CHARGE_COUNT'] as num?)?.toInt(),
       penalty: (data['PENALTY'] as num?)?.toDouble(),
       penaltyCount: (data['PENALTY_COUNT'] as num?)?.toInt(),
       pendingAmount: (data['PENDING_AMOUNT'] as num?)?.toDouble(),
@@ -123,18 +128,20 @@ class CashierSettlementClass {
       salesByCashCount: (data['SALES_BY_CASH_COUNT'] as num?)?.toInt(),
       salesByCredit: (data['SALES_BY_CREDIT'] as num?)?.toDouble(),
       salesByCreditCount: (data['SALES_BY_CREDIT_COUNT'] as num?)?.toInt(),
-      salesByOfflineCoupon: (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble(),
-      salesByOfflineCouponCount: (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt(),
+      salesByOfflineCoupon:
+          (data['SALES_BY_OFFLINE_COUPON'] as num?)?.toDouble(),
+      salesByOfflineCouponCount:
+          (data['SALES_BY_OFFLINE_COUPON_COUNT'] as num?)?.toInt(),
       salesByOnlineCoupon: (data['SALES_BY_ONLINE_COUPON'] as num?)?.toDouble(),
       totalSaleAmount: (data['TOTAL_SALES_AMOUNT'] as num?)?.toDouble(),
-      salesByOnlineCouponCount: (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt(),
+      salesByOnlineCouponCount:
+          (data['SALES_BY_ONLINE_COUPON_COUNT'] as num?)?.toInt(),
       searchType: data['SEARCH_TYPE']?.toString(),
       staffId: data['STAFF_ID']?.toString(),
       staffName: data['STAFF_NAME']?.toString(),
       staffPhone: data['STAFF_PHONE']?.toString(),
     );
   }
-
 
   Map<String, dynamic> toMap() {
     return {
@@ -180,7 +187,6 @@ class CashierSettlementClass {
     };
   }
 }
-
 
 class CashierData {
   final String cashierId;

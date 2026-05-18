@@ -13435,6 +13435,34 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Trim-aware match for NOTIFICATION_ROUTES vs active route string.
+  bool notificationRoutesMatchRaw(dynamic rawRoutes, String route) {
+    final want = route.trim();
+    if (want.isEmpty) return false;
+    if (rawRoutes is List) {
+      for (final x in rawRoutes) {
+        if (x.toString().trim() == want) return true;
+      }
+    } else if (rawRoutes != null && rawRoutes.toString().trim().isNotEmpty) {
+      if (rawRoutes.toString().trim() == want) return true;
+    }
+    return false;
+  }
+
+  /// Trim-aware match for NOTIFICATION_REGION_ID vs staff region id.
+  bool notificationRegionIdsMatchRaw(dynamic rawIds, String regionId) {
+    final want = regionId.trim();
+    if (want.isEmpty) return false;
+    if (rawIds is List) {
+      for (final x in rawIds) {
+        if (x.toString().trim() == want) return true;
+      }
+    } else if (rawIds != null && rawIds.toString().trim().isNotEmpty) {
+      if (rawIds.toString().trim() == want) return true;
+    }
+    return false;
+  }
+
   fetchNotificationForSalesExecutive(String regionId, String route) async {
     loadingNotification(true);
     notificationsList.clear();
@@ -13449,10 +13477,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final map = doc.data();
 
+        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
+          continue;
+        }
+
         final List<String> routes =
             List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
-        if (!routes.contains(route)) continue;
-
         final List<String> regions =
             List<String>.from(map["NOTIFICATION_REGION"] ?? []);
         final List<String> regionIds =
@@ -13481,28 +13511,28 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   fetchNotificationForSalesMan(String regionId, String route) async {
+    loadingNotification(true);
     notificationsList.clear();
-    final snapshot = await db
-        .collection("NOTIFICATIONS")
-        // .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
-        .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
-        .get();
-    if (snapshot.docs.isNotEmpty) {
-      notificationsList.clear();
-      for (var element in snapshot.docs) {
-        Map<dynamic, dynamic> map = element.data() as Map;
+    notifyListeners();
 
-        // Manually check if route exists in NOTIFICATION_ROUTES
-        List<dynamic> routes = [];
-        if (map["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
-        } else if (map["NOTIFICATION_ROUTES"] != null) {
-          routes = [map["NOTIFICATION_ROUTES"].toString()];
+    try {
+      final snapshot = await db
+          .collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
+          .get();
+
+      for (var element in snapshot.docs) {
+        final Map<dynamic, dynamic> map = element.data() as Map;
+
+        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
+          continue;
         }
 
-        if (!routes.contains(route)) continue; // Skip if route not matched
+        if (!notificationRegionIdsMatchRaw(
+            map["NOTIFICATION_REGION_ID"], regionId)) {
+          continue;
+        }
 
-        // Parse other fields
         List<dynamic> regions = [];
         if (map["NOTIFICATION_REGION"] is List) {
           regions = List<String>.from(map["NOTIFICATION_REGION"]);
@@ -13516,7 +13546,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
         }
-        if (!regionIds.contains(regionId)) continue;
+
+        List<dynamic> routes = [];
+        if (map["NOTIFICATION_ROUTES"] is List) {
+          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
+        } else if (map["NOTIFICATION_ROUTES"] != null) {
+          routes = [map["NOTIFICATION_ROUTES"].toString()];
+        }
 
         List<dynamic> viewedBy = [];
         if (map["VIEWED_BY"] is List) {
@@ -13527,19 +13563,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         DateTime addedDate = DateTime.now();
 
-        if (map['NOTIFICATION_ADDED_TIME'] != null) {
-          print(
-              'NOTIFICATION_ADDED_TIME raw: ${map['NOTIFICATION_ADDED_TIME']}');
-          print(
-              'NOTIFICATION_ADDED_TIME type: ${map['NOTIFICATION_ADDED_TIME'].runtimeType}');
-        }
-
         if (map['NOTIFICATION_ADDED_TIME'] != null &&
             map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
           addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
         }
 
-        print('Final addedDate: $addedDate');
         notificationsList.add(NotificationModelForSe(
           element.id,
           map["NOTIFICATION_TITLE"] ?? "",
@@ -13552,19 +13580,20 @@ class SalesExecutiveProvider with ChangeNotifier {
           addedDate,
         ));
       }
+    } finally {
+      loadingNotification(false);
       notifyListeners();
-      print("dkkkkkkkkkkkkkkcd : ${notificationsList.length}");
     }
   }
 
-  Stream<int> getUnreadNotificationsCountForSalesExecutive(
+  /// Unread count for **Salesman** (matches [fetchNotificationForSalesMan] rules).
+  Stream<int> getUnreadNotificationsCountForSalesMan(
     String regionId,
     String route,
     String currentUserId,
   ) {
     return db
         .collection("NOTIFICATIONS")
-        // .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
         .snapshots()
         .map((snapshot) {
@@ -13572,21 +13601,55 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        List<String> routes = [];
-        List<dynamic> regionIds = [];
-        if (data["NOTIFICATION_REGION_ID"] is List) {
-          regionIds = List<String>.from(data["NOTIFICATION_REGION_ID"]);
-        } else if (data["NOTIFICATION_REGION_ID"] != null) {
-          regionIds = [data["NOTIFICATION_REGION_ID"].toString()];
+
+        if (!notificationRegionIdsMatchRaw(
+            data["NOTIFICATION_REGION_ID"], regionId)) {
+          continue;
         }
-        if (!regionIds.contains(regionId)) continue;
-        if (data["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(data["NOTIFICATION_ROUTES"]);
-        } else if (data["NOTIFICATION_ROUTES"] != null) {
-          routes = [data["NOTIFICATION_ROUTES"].toString()];
+        if (!notificationRoutesMatchRaw(data["NOTIFICATION_ROUTES"], route)) {
+          continue;
         }
 
-        if (!routes.contains(route)) continue;
+        List<String> viewedBy = [];
+        if (data["VIEWED_BY"] is List) {
+          viewedBy = List<String>.from(data["VIEWED_BY"]);
+        } else if (data["VIEWED_BY"] != null) {
+          viewedBy = [data["VIEWED_BY"].toString()];
+        }
+
+        if (!viewedBy.contains(currentUserId)) {
+          count++;
+        }
+      }
+
+      return count;
+    });
+  }
+
+  /// Unread count for **Sales Executive** (matches [fetchNotificationForSalesExecutive] rules).
+  Stream<int> getUnreadNotificationsCountForSalesExecutive(
+    String regionId,
+    String route,
+    String currentUserId,
+  ) {
+    if (regionId.trim().isEmpty) {
+      return Stream.value(0);
+    }
+
+    return db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .snapshots()
+        .map((snapshot) {
+      int count = 0;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        if (route.trim().isNotEmpty &&
+            !notificationRoutesMatchRaw(data["NOTIFICATION_ROUTES"], route)) {
+          continue;
+        }
 
         List<String> viewedBy = [];
         if (data["VIEWED_BY"] is List) {
@@ -13614,6 +13677,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       });
     }
     await batch.commit();
+    notifyListeners();
   }
 
   List<TextEditingController> customerPhoneControllers = [
@@ -13936,6 +14000,15 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) {
     for (var product in productsList) {
       if (product.isSelected && product.couponId == couponPlusCooler) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool checkForQRRequiredCouponsNew(List<CouponDetailsModel> productsList) {
+    for (var product in productsList) {
+      if (product.isSelected && product.couponName.contains('J Coupon- 28+Cooler (AED 375)')) {
         return true;
       }
     }
@@ -20940,7 +21013,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
 
     final originalPrice = product.editedPrice;
-    final minAllowed = originalPrice - 2;
+    final minAllowed = originalPrice  * 0.8;
     final maxAllowed = originalPrice;
     final currentPrice = product.price;
 
@@ -20969,7 +21042,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final double originalPrice =
           hasMatchInProducts ? matchedProduct.price : product.editedPrice;
 
-      final minAllowed = originalPrice - 2;
+      final minAllowed = originalPrice  * 0.8;
       final maxAllowed = originalPrice;
 
       if (product.price < minAllowed || product.price > maxAllowed) {
@@ -20989,12 +21062,33 @@ class SalesExecutiveProvider with ChangeNotifier {
     print('Reset complete\n');
   }
 
+  // void resetInvalidPricesForContinue() {
+  //   print('Resetting invalid prices for ALL products...');
+  //
+  //   for (var product in petBottleList) {
+  //     final originalPrice = product.editedPrice;
+  //     final minAllowed = originalPrice - 2;
+  //     final maxAllowed = originalPrice;
+  //
+  //     if (product.price < minAllowed || product.price > maxAllowed) {
+  //       print(
+  //           'Resetting ${product.productName}: ${product.price} → $originalPrice');
+  //
+  //       product.price = originalPrice;
+  //       product.priceController.text = originalPrice.toString();
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  //   print('Reset complete\n');
+  // }
+
   void resetInvalidPricesForContinue() {
     print('Resetting invalid prices for ALL products...');
 
     for (var product in petBottleList) {
       final originalPrice = product.editedPrice;
-      final minAllowed = originalPrice - 2;
+      final minAllowed = originalPrice * 0.8;
       final maxAllowed = originalPrice;
 
       if (product.price < minAllowed || product.price > maxAllowed) {
@@ -21007,7 +21101,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     notifyListeners();
-    print('Reset complete\n');
   }
 
   // void resetInvalidPrices(CustomerDetailsModel customerData) {
@@ -23137,6 +23230,61 @@ print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
       print("Stock check error: $e");
       return 0;
     }
+  }
+  void startQRScanningProcessForCouponNew(List<CouponDetailsModel> productsList) {
+    if (_isShowingQRDialog) return;
+    _selectedCouponForQR.clear();
+
+    for (var coupon in productsList) {
+      if (coupon.isSelected && checkCouponHasQRProduct(coupon)) {
+        int purchasedQty = coupon.selectedQuantity;
+        int scannedQty = _localSerialNumbers
+            .where((serial) => serial.productName == coupon.couponName)
+            .length;
+        int remainingToScan = purchasedQty - scannedQty;
+
+        if (remainingToScan > 0) {
+          for (int i = 0; i < remainingToScan; i++) {
+            _selectedCouponForQR.add(coupon);
+          }
+        }
+      }
+    }
+
+    _currentQRIndex = 0;
+    if (_selectedCouponForQR.isNotEmpty) {
+      // ✅ _singleQRProduct set — dialog null error fix
+      _singleQRProduct = _selectedCouponForQR.first;
+      _singleQRQuantity = _selectedCouponForQR.length;
+      _singleQRIndex = 0;
+      _isShowingQRDialog = true;
+      notifyListeners();
+    }
+  }
+  bool checkCouponHasQRProduct(CouponDetailsModel coupon) {
+    print("🎫 checking coupon: ${coupon.couponName}");
+    print("🎫 couponProducts: ${coupon.couponProducts}");
+
+    if (!coupon.couponName.contains('J Coupon- 28+Cooler (AED 375)')) {
+      print("❌ not J coupon");
+      return false;
+    }
+    print("✅ is J coupon");
+
+    List<String> qrRequiredProducts = [
+      "Fresh Hot & Cool Dispenser",
+      "Used Hot & Cool Dispenser"
+    ];
+    for (var product in coupon.couponProducts.values) {
+      final name = product['NAME']?.toString() ?? '';
+      print("📦 product name in couponProducts: $name");
+      if (qrRequiredProducts.contains(name)) {
+        print("✅ QR required product found!");
+        return true;
+      }
+    }
+    print("❌ no QR product found in couponProducts");
+    return false;
   }
   void clearLocalSerialNumbersForProduct(String productId) {
     _localSerialNumbers.removeWhere((serial) => serial.productId == productId);

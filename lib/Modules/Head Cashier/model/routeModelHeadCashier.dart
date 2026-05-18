@@ -26,25 +26,24 @@ class RouteSettlement {
     return 0.0;
   }
 
-factory RouteSettlement.fromMap(Map<String, dynamic> map) {
-return RouteSettlement(
-routeNo: map['ROUTE_NO'] ?? '',
-salesmanName: map['STAFF_NAME'] ?? '',
-regionName: map['REGION_NAME'] ?? '',
-creditAmount: (map['PENDING_AMOUNT'] ?? 0).toDouble(),
-cashReceived: (map['CASH_RECEIVED'] ?? 0).toDouble(),
-cashierName: map['CASHIER'] ?? '',
-addedDate: (map['ADDED_DATE'] as Timestamp).toDate(),
-);
-}
+  factory RouteSettlement.fromMap(Map<String, dynamic> map) {
+    return RouteSettlement(
+      routeNo: map['ROUTE_NO'] ?? '',
+      salesmanName: map['STAFF_NAME'] ?? '',
+      regionName: map['REGION_NAME'] ?? '',
+      creditAmount: (map['PENDING_AMOUNT'] ?? 0).toDouble(),
+      cashReceived: (map['CASH_RECEIVED'] ?? 0).toDouble(),
+      cashierName: map['CASHIER'] ?? '',
+      addedDate: (map['ADDED_DATE'] as Timestamp).toDate(),
+    );
+  }
 
-
-Map<String, dynamic> toMap() {
-return {
-'ROUTE_NO': routeNo,
-'STAFF_NAME': salesmanName,
-'REGION_NAME': regionName,
-'ADDED_DATE': addedDate,
-};
-}
+  Map<String, dynamic> toMap() {
+    return {
+      'ROUTE_NO': routeNo,
+      'STAFF_NAME': salesmanName,
+      'REGION_NAME': regionName,
+      'ADDED_DATE': addedDate,
+    };
+  }
 }

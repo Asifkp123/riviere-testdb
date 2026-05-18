@@ -1379,8 +1379,8 @@ Widget routeWiseDropdown(
                   firstDate, endDate, headMainPro.selectedSalesReportRoute);
 
               headDashPro.fetchSettlementCountForDateForCash(
-                  headDashPro.startDateForRegionSalesReport!,
-                  headDashPro.endDateForRegionSalesReport!,
+                  headDashPro.startDateForRegionSalesReport ?? firstDate,
+                  headDashPro.endDateForRegionSalesReport ?? endDate,
                   regionId,
                   '');
               headMainPro.fetchCouponSalesForHeadCashierNew(regionId, firstDate,
@@ -1388,8 +1388,8 @@ Widget routeWiseDropdown(
 
               headMainPro.fetchCouponSalesForHeadCashier(
                   regionId,
-                  headDashPro.startDateForRegionSalesReport!,
-                  headDashPro.endDateForRegionSalesReport!,
+                  headDashPro.startDateForRegionSalesReport ?? firstDate,
+                  headDashPro.endDateForRegionSalesReport ?? endDate,
                   headMainPro.selectedSalesReportRoute);
             },
             isExpanded: true,

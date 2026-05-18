@@ -2580,7 +2580,7 @@ class _SalesDetailsScreen_AddEnquirySEState
                                 crossAxisCount: 2,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
-                                childAspectRatio: 0.962,
+                                    childAspectRatio: 0.65,
                               ),
                               padding: const EdgeInsets.all(7),
                               itemBuilder: (context, index) {
@@ -2722,7 +2722,6 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                           fontSize: font11,
                                                         ),
                                                       ),
-                                                    const Spacer(),
 
                                                     Text_Widget(
                                                       text: "Stock: ${item.stock}",
@@ -2736,74 +2735,129 @@ class _SalesDetailsScreen_AddEnquirySEState
                                                     onTap: () {}, // Prevent card's onTap
                                                     child: Row(
                                                       children: [
-                                                        InkWell(
-                                                          onTap: () {
-                                                            if (!item.isSelected) return;
-                                                            salesManPro.decrementSalesCouponQuantity(item.couponId);
-                                                            bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
-                                                            if (hasQRProducts) {
-                                                              salesExPro.startQRScanningProcessForCoupon(
-                                                                productsList: salesManPro.couponsDataList,
-                                                                context: context,
-                                                              );
-                                                            }
-                                                            salesExPro.calculateOrderTotal(context);
-                                                            salesExPro.clearPaymentSelections();
-                                                          },
-                                                          child: const CircleAvatar(
-                                                            radius: 12,
-                                                            backgroundColor: blueF3FF,
-                                                            child: Icon(
-                                                              CupertinoIcons.minus,
-                                                              color: blue3F9D,
-                                                              size: 14,
-                                                            ),
-                                                          ),
-                                                        ),
+                                                        // InkWell(
+                                                        //   onTap: () {
+                                                        //     if (!item.isSelected) return;
+                                                        //     salesManPro.decrementSalesCouponQuantity(item.couponId);
+                                                        //     salesManPro.getCouponController(item.couponId).text =
+                                                        //         item.selectedQuantity.toString();
+                                                        //     bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                        //     if (hasQRProducts) {
+                                                        //       salesExPro.startQRScanningProcessForCoupon(
+                                                        //         productsList: salesManPro.couponsDataList,
+                                                        //         context: context,
+                                                        //       );
+                                                        //     }
+                                                        //     salesExPro.calculateOrderTotal(context);
+                                                        //     salesExPro.clearPaymentSelections();
+                                                        //   },
+                                                        //   child: const CircleAvatar(
+                                                        //     radius: 12,
+                                                        //     backgroundColor: blueF3FF,
+                                                        //     child: Icon(
+                                                        //       CupertinoIcons.minus,
+                                                        //       color: blue3F9D,
+                                                        //       size: 14,
+                                                        //     ),
+                                                        //   ),
+                                                        // ),
+                                                        // Padding(
+                                                        //   padding: const EdgeInsets.symmetric(horizontal: 4),
+                                                        //   child: Text_Widget(
+                                                        //     text: "${item.selectedQuantity}",
+                                                        //     fontSize: font12,
+                                                        //     fontweight: wt600,
+                                                        //     color: blue3F9D,
+                                                        //   ),
+                                                        // ),
                                                         Padding(
                                                           padding: const EdgeInsets.symmetric(horizontal: 4),
-                                                          child: Text_Widget(
-                                                            text: "${item.selectedQuantity}",
-                                                            fontSize: font12,
-                                                            fontweight: wt600,
-                                                            color: blue3F9D,
-                                                          ),
-                                                        ),
-                                                        InkWell(
-                                                          onTap: () async {
-                                                            if (!item.isSelected) {
-                                                                if (!(await salesManPro.checkCouponStock(context, item, 1))) {
-                                                                  return;
-                                                                }
-                                                                salesManPro.clearSelectedCoupons();
-                                                                salesManPro.selectCoupon(item.couponId);
-                                                            } else {
-                                                                if (!(await salesManPro.checkCouponStock(context, item, item.selectedQuantity + 1))) {
-                                                                  return;
-                                                                }
-                                                                salesManPro.incrementSalesCouponQuantity(item.couponId);
-                                                            }
+                                                          child: Consumer<SalesManProvider>(
+                                                              builder: (context, salesManPro, child) {
+                                                                return Container(
+                                                                  width: 75,
+                                                                  height: 28,
+                                                                  alignment: Alignment.center,
+                                                                  decoration: BoxDecoration(
+                                                                    border: Border.all(color: item.isSelected ? blue3F9D : Colors.grey.shade300),
+                                                                    borderRadius: BorderRadius.circular(4),
+                                                                  ),
+                                                                  child: TextFormField(
+                                                                    controller: salesManPro.getCouponController(item.couponId),
+                                                                    textAlign: TextAlign.center,
+                                                                    keyboardType: TextInputType.number,
+                                                                    textInputAction: TextInputAction.done,
+                                                                    enabled: item.isSelected,
+                                                                    decoration: const InputDecoration(
+                                                                      border: InputBorder.none,
+                                                                      contentPadding: EdgeInsets.zero,
+                                                                      isDense: true,
+                                                                    ),
+                                                                    style: TextStyle(fontSize: font12, fontWeight: wt600, color: blue3F9D),
+                                                                    onChanged: (value) async {
+                                                                      if (!item.isSelected) return;
+                                                                      if (value.isEmpty) return;
 
-                                                            bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
-                                                            if (hasQRProducts) {
-                                                              salesExPro.startQRScanningProcessForCoupon(
-                                                                productsList: salesManPro.couponsDataList,
-                                                                context: context,
-                                                              );
-                                                            }
-                                                            salesExPro.calculateOrderTotal(context);
-                                                            salesExPro.clearPaymentSelections();
-                                                          },
-                                                          child: const CircleAvatar(
-                                                            radius: 12,
-                                                            backgroundColor: blueF3FF,
-                                                            child: Icon(
-                                                              CupertinoIcons.plus,
-                                                              color: blue3F9D,
-                                                              size: 14,
-                                                            ),
-                                                          ),
+                                                                      final int? typed = int.tryParse(value);
+                                                                      if (typed == null) return;
+                                                                      if (typed == item.selectedQuantity) return;
+
+                                                                      salesManPro.setCouponQtyDirectly(item.couponId, typed, null, context);
+
+
+                                                                      salesExPro.startQRScanningProcessForCouponNew(salesManPro.couponsDataList);
+                                                                      print("🔍 isShowingQRDialog: ${salesExPro.isShowingQRDialog}");
+
+                                                                      if (salesExPro.isShowingQRDialog) {
+                                                                        await salesExPro.showQRScannerDialogForSingleProduct(
+                                                                          context,
+                                                                          salesManPro.couponsDataList,
+                                                                          null,
+                                                                        );
+                                                                      }
+
+                                                                      salesExPro.calculateOrderTotal(context);
+                                                                      salesExPro.clearPaymentSelections();
+                                                                    },
+                                                                  ),
+                                                                );
+                                                              }),
                                                         ),
+                                                        // InkWell(
+                                                        //   onTap: () async {
+                                                        //     if (!item.isSelected) {
+                                                        //         if (!(await salesManPro.checkCouponStock(context, item, 1))) {
+                                                        //           return;
+                                                        //         }
+                                                        //         salesManPro.clearSelectedCoupons();
+                                                        //         salesManPro.selectCoupon(item.couponId);
+                                                        //     } else {
+                                                        //         if (!(await salesManPro.checkCouponStock(context, item, item.selectedQuantity + 1))) {
+                                                        //           return;
+                                                        //         }
+                                                        //         salesManPro.incrementSalesCouponQuantity(item.couponId);
+                                                        //     }
+                                                        //
+                                                        //     bool hasQRProducts = salesExPro.checkForQRRequiredCoupons(salesManPro.couponsDataList);
+                                                        //     if (hasQRProducts) {
+                                                        //       salesExPro.startQRScanningProcessForCoupon(
+                                                        //         productsList: salesManPro.couponsDataList,
+                                                        //         context: context,
+                                                        //       );
+                                                        //     }
+                                                        //     salesExPro.calculateOrderTotal(context);
+                                                        //     salesExPro.clearPaymentSelections();
+                                                        //   },
+                                                        //   child: const CircleAvatar(
+                                                        //     radius: 12,
+                                                        //     backgroundColor: blueF3FF,
+                                                        //     child: Icon(
+                                                        //       CupertinoIcons.plus,
+                                                        //       color: blue3F9D,
+                                                        //       size: 14,
+                                                        //     ),
+                                                        //   ),
+                                                        // ),
                                                       ],
                                                     ),
                                                   ),

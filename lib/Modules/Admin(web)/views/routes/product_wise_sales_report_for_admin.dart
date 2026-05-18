@@ -1,523 +1,340 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart'
+    show ProductStatusCard;
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../controllers/dashboardScreenControllerForAdmin.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-class Product {
-  final String image;
-  final String text;
-  final String count;
-  final double amount;
+class ProductWiseSalesReportForAdmin extends StatefulWidget {
+  final String? routeRegionId;
+  final String routeRegionName;
+  final String routeNumber;
+  final String from;
 
-  const Product({
-    required this.image,
-    required this.text,
-    required this.count,
-    required this.amount,
+  const ProductWiseSalesReportForAdmin({
+    super.key,
+    required this.routeRegionId,
+    required this.routeRegionName,
+    required this.routeNumber,
+    required this.from,
   });
+
+  @override
+  State<ProductWiseSalesReportForAdmin> createState() =>
+      _ProductWiseSalesReportForAdminState();
 }
 
-class ProductDetail {
-  final String productId;
-  final String productName;
-  final String imageUrl;
-  final int count;
-  final double productTotal;
+class _ProductWiseSalesReportForAdminState
+    extends State<ProductWiseSalesReportForAdmin> {
+  String fromDateText = "";
+  String toDateText = "";
+  DateTime? fromDateTime;
+  DateTime? toDateTime;
 
-  ProductDetail({
-    required this.productId,
-    required this.productName,
-    required this.imageUrl,
-    required this.count,
-    required this.productTotal,
-  });
-
-  ProductDetail copyWith({
-    String? productId,
-    String? productName,
-    String? imageUrl,
-    int? count,
-    double? productTotal,
-  }) {
-    return ProductDetail(
-      productId: productId ?? this.productId,
-      productName: productName ?? this.productName,
-      imageUrl: imageUrl ?? this.imageUrl,
-      count: count ?? this.count,
-      productTotal: productTotal ?? this.productTotal,
-    );
+  @override
+  void initState() {
+    super.initState();
+    // Today's data load on open
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final now = DateTime.now();
+      final firstDate = DateTime(now.year, now.month, now.day);
+      final endDate = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      setState(() {
+        fromDateText = DateFormat('dd/MM/yyyy').format(firstDate);
+        toDateText = DateFormat('dd/MM/yyyy').format(endDate);
+        fromDateTime = firstDate;
+        toDateTime = endDate;
+      });
+      Provider.of<AdminProvider>(context, listen: false)
+          .fetchProductSalesReportForAdmin(
+        regionId: widget.routeRegionId ?? '',
+        regionName: widget.routeRegionName,
+        startDate: firstDate,
+        endDate: endDate,
+        routeName: widget.routeNumber,
+      );
+    });
   }
-}
-
-class ProductWiseSalesReportForAdmin extends StatelessWidget {
-  ProductWiseSalesReportForAdmin({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.maxWidth;
-        final height = constraints.maxHeight;
+    var height = MediaQuery.of(context).size.height;
 
-        return Scaffold(
-          backgroundColor: Colors.white,
-          body: Padding(
-            padding: const EdgeInsets.all(16),
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: _buildHeader(context, width),
-                ),
-                const SliverPadding(
-                  padding: EdgeInsets.symmetric(vertical: 20),
-                ),
-                SliverToBoxAdapter(
-                  child: _buildMainContent(context, width, height),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildMainContent(BuildContext context, double width, double height) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFEBEBEB)),
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: "Product wise sales Report",
+        fontSize: 16,
+        fontWeight: wt500,
+        onBackPressed: () => back(context),
       ),
-      child: Column(
-        children: [
-          _buildDateSelection(context, width, height),
-          const SizedBox(height: 20),
-          _buildProductList(width, height),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDateSelection(BuildContext context, double width,
-      double height) {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(10),
-            margin: const EdgeInsets.symmetric(horizontal: 5),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(22),
-            ),
-            child: HorizontalCalendar(staffRegionId: ''),
-          ),
-        ),
-        const SizedBox(width: 10),
-        _buildDateButtons(context, width, height),
-      ],
-    );
-  }
-
-  Widget _buildDateButtons(BuildContext context, double width, double height) {
-    return Consumer<AdminProvider>(
-      builder: (context, provider, _) =>
-          Column(
-            children: [
-              _buildDateButton(
-                width: width,
-                height: height,
-                text: provider.selectedProductWiseFromDate != null
-                    ? "From: ${_formatDate(
-                    provider.selectedProductWiseFromDate!)}"
-                    : "From Date",
-                onPressed: () => provider.selectProductWiseFromDate(context),
-              ),
-              const SizedBox(height: 8),
-              _buildDateButton(
-                width: width,
-                height: height,
-                text: provider.selectedProductWiseToDate != null
-                    ? "To: ${_formatDate(provider.selectedProductWiseToDate!)}"
-                    : "To Date",
-                onPressed: () => provider.selectProductWiseToDate(context),
-              ),
-            ],
-          ),
-    );
-  }
-
-  String _formatDate(DateTime date) {
-    return "${date.day}/${date.month}/${date.year}";
-  }
-
-  Widget _buildDateButton({
-    required double width,
-    required double height,
-    required String text,
-    required VoidCallback onPressed,
-  }) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        elevation: 0,
-        padding: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30),
-        ),
-      ),
-      onPressed: onPressed,
-      child: Container(
-        width: width / 8.5,
-        height: height / 17,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFEBEBEB)),
-        ),
-        child: Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Icon(
-                Icons.calendar_month_outlined,
-                color: Colors.black,
-                size: width / 60,
-              ),
-            ),
-            Text(
-              text,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: width / 100,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF545454),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildProductList(double width, double height) {
-    return Consumer<AdminProvider>(
-      builder: (context, adPro, child) {
-        if (adPro.productReportIsLoadingForAdmin) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        // Check if all data is empty
-        if (adPro.fiveGallonBottleCountForAdmin == 0 &&
-            adPro.productReportPetBottlesForAdmin.isEmpty &&
-            adPro.productReportAccessoriesForAdmin.isEmpty) {
-          return Center(
-            child: Text(
-              'No data found',
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.black54,
-                ),
-              ),
-            ),
-          );
-        }  return Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: width / 80,
-            vertical: width / 80,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: const Color(0xFFEBEBEB)),
-          ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              adPro.fiveGallonBottleCountForAdmin > 0
-                  ? _buildProductSection(
-                title: "Five Gallon Bottle",
-                products: [
-                  Product(
-                    image: 'assets/bottle_Img.png',
-                    text: 'Five Gallon Bottle',
-                    count: adPro.fiveGallonBottleCountForAdmin.toString(),
-                    amount: adPro.fiveGallonBottleCountForAdmin *
-                        adPro.fiveGallonPriceForAdmin,
-                  ),
-                ],
-                width: width,
-                height: height,
-              )
-                  : const SizedBox.shrink(),
-              const SizedBox(height: 15),
-              adPro.productReportPetBottlesForAdmin.isNotEmpty
-                  ? _buildProductSection(
-                title: "Pet Bottles",
-                products: adPro.productReportPetBottlesForAdmin
-                    .map((item) =>
-                    Product(
-                      image:  'assets/petBottles/petBottle.png',
-                      text: item.productName,
-                      count: item.count.toString(),
-                      amount: item.productTotal,
-                    ))
-                    .toList(),
-                width: width,
-                height: height,
-              )
-                  : const SizedBox.shrink(),
-              const SizedBox(height: 15),
-              adPro.productReportAccessoriesForAdmin.isNotEmpty
-                  ? _buildProductSection(
-                title: "Accessories",
-                products: adPro.productReportAccessoriesForAdmin.map((item) {
-                  // Map productName to the corresponding image path from accessoriesData
-                  String imagePath;
-                  switch (item.productName) {
-                    case 'Hot & Cool Dispenser':
-                      imagePath = 'assets/hot&Cool Dispenser.png';
-                      break;
-                    case 'Bottle Rak':
-                      imagePath = 'assets/bottleRak.png';
-                      break;
-                    case 'Mini Water Dispenser':
-                      imagePath = 'assets/icons/miniwaterdispenser.png';
-                      break;
-                    case 'Manual Pump':
-                      imagePath = 'assets/manual pump.png';
-                      break;
-                    case 'Tissue 1*5 150 double ply':
-                      imagePath = 'assets/Tissue.png';
-                      break;
-                    default:
-                      imagePath = 'assets/hot&Cool Dispenser.png'; // Fallback image
-                  }
-                  return Product(
-                    image: imagePath,
-                    text: item.productName,
-                    count: item.count.toString(),
-                    amount: item.productTotal,
-                  );
-                }).toList(),
-                width: width,
-                height: height,
-              )
-                  : const SizedBox.shrink(),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildProductSection({
-    required String title,
-    required List<Product> products,
-    required double width,
-    required double height,
-  }) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFEBEBEB)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildSectionHeader(),
-          const SizedBox(height: 10),
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: products.length,
-            itemBuilder: (context, index) =>
-                _buildProductRow(
-                  product: products[index],
-                  width: width,
-                  height: height,
-                ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader() {
-    return Row(
-      children: [
-        Expanded(
-          flex: 2,
-          child: Text(
-            'Product',
-            style: GoogleFonts.poppins(
-              textStyle: const TextStyle(
-                color: Color(0xFF545454),
-                fontWeight: FontWeight.w500,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Center(
-            child: Text(
-              'Quantity',
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  color: Color(0xFF545454),
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              'Amount',
-              style: GoogleFonts.poppins(
-                textStyle: const TextStyle(
-                  color: Color(0xFF545454),
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildProductRow({
-    required Product product,
-    required double width,
-    required double height,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Row(
-              children: [
-                _buildProductImage(
-                  product.image,
-                  width: width,
-                  height: height,
-                ),
-                Flexible(
-                  child: Text(
-                    product.text,
-                    style: GoogleFonts.poppins(
-                      textStyle: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
+              // Date pickers
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Row(
+                  children: [
+                    // From Date
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          selectDateDialogue(
+                            context: context,
+                            lastDate: DateTime.now(),
+                            firstDate: DateTime(2015),
+                            initialDate: fromDateTime ?? DateTime.now(),
+                            iconColor: blue3F9D,
+                            onDateSelected: (DateTime selectedDate) async {
+                              final firstDate = DateTime(selectedDate.year,
+                                  selectedDate.month, selectedDate.day);
+                              final endDate = toDateTime ??
+                                  DateTime(
+                                      selectedDate.year,
+                                      selectedDate.month,
+                                      selectedDate.day,
+                                      23,
+                                      59,
+                                      59,
+                                      999);
+                              setState(() {
+                                fromDateTime = firstDate;
+                                fromDateText = DateFormat('dd/MM/yyyy')
+                                    .format(selectedDate);
+                              });
+                              if (toDateTime != null) {
+                                await Provider.of<AdminProvider>(context,
+                                        listen: false)
+                                    .fetchProductSalesReportForAdmin(
+                                  regionId: widget.routeRegionId ?? '',
+                                  regionName: widget.routeRegionName,
+                                  startDate: firstDate,
+                                  endDate: endDate,
+                                  routeName: widget.routeNumber,
+                                );
+                              }
+                            },
+                          );
+                        },
+                        child: Container(
+                          height: height / 17.5,
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: fromDateText.isNotEmpty
+                                    ? fromDateText
+                                    : "From Date",
+                                fontSize: font13,
+                              ),
+                              const Icon(Icons.calendar_month_outlined,
+                                  color: violet3F9D),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: Text(
-                product.count,
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
+                    sizedBoxWT15,
+                    // To Date
+                    Expanded(
+                      child: InkWell(
+                        onTap: () {
+                          selectDateDialogue(
+                            context: context,
+                            lastDate: DateTime.now(),
+                            firstDate: DateTime(2015),
+                            initialDate: toDateTime ?? DateTime.now(),
+                            iconColor: blue3F9D,
+                            onDateSelected: (DateTime selectedDate) async {
+                              if (fromDateTime != null) {
+                                if (!selectedDate.isBefore(fromDateTime!)) {
+                                  final endDate = DateTime(
+                                      selectedDate.year,
+                                      selectedDate.month,
+                                      selectedDate.day,
+                                      23,
+                                      59,
+                                      59,
+                                      999);
+                                  setState(() {
+                                    toDateTime = endDate;
+                                    toDateText = DateFormat('dd/MM/yyyy')
+                                        .format(selectedDate);
+                                  });
+                                  await Provider.of<AdminProvider>(context,
+                                          listen: false)
+                                      .fetchProductSalesReportForAdmin(
+                                    regionId: widget.routeRegionId ?? '',
+                                    regionName: widget.routeRegionName,
+                                    startDate: fromDateTime!,
+                                    endDate: endDate,
+                                    routeName: widget.routeNumber,
+                                  );
+                                } else {
+                                  showSnackbar(context,
+                                      "Please select a To Date after From Date");
+                                }
+                              } else {
+                                showSnackbar(
+                                    context, "Please select From Date first");
+                              }
+                            },
+                          );
+                        },
+                        child: Container(
+                          height: height / 17.5,
+                          padding: const EdgeInsets.symmetric(horizontal: 15),
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: whiteFFFF,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: toDateText.isNotEmpty
+                                    ? toDateText
+                                    : "To Date",
+                                fontSize: font13,
+                              ),
+                              const Icon(Icons.calendar_month_outlined,
+                                  color: violet3F9D),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-          ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                '${product.amount.toStringAsFixed(0)} AED',
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
+              const SizedBox(height: 24),
+
+              // Data
+              Consumer<AdminProvider>(
+                builder: (context, adminPro, child) {
+                  return !adminPro.productReportIsLoadingForAdmin
+                      ? Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            sizedBoxHT10,
+
+                            // Five Gallon
+                            Padding(
+                              padding: const EdgeInsets.only(left: 10),
+                              child: Text_Widget(
+                                text: 'Five Gallon Bottle',
+                                fontSize: font13,
+                                fontweight: wt600,
+                                color: black1111,
+                              ),
+                            ),
+                            sizedBoxHT10,
+                            ProductStatusCard(
+                              text: "5 Gallon Bottle",
+                              productImage: 'assets/bottle_Img.png',
+                              count: adminPro.fiveGallonBottleCountForAdmin
+                                  .toInt(),
+                              total: adminPro.fiveGallonBottleCountForAdmin *
+                                  adminPro.fiveGallonPriceForAdmin,
+                            ),
+
+                            // Pet Bottles
+                            adminPro.productReportPetBottlesForAdmin.isNotEmpty
+                                ? Padding(
+                                    padding: const EdgeInsets.only(
+                                        left: 10.0, top: 10),
+                                    child: Text("Pet Bottles",
+                                        style: TextStyle(
+                                            fontWeight: wt600,
+                                            fontSize: font13,
+                                            color: black1111)),
+                                  )
+                                : const SizedBox.shrink(),
+                            sizedBoxHT5,
+                            ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: adminPro
+                                  .productReportPetBottlesForAdmin.length,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                var item = adminPro
+                                    .productReportPetBottlesForAdmin[index];
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 5.0),
+                                  child: ProductStatusCard(
+                                    text: item.productName,
+                                    productImage:
+                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.imageUrl}",
+                                    count: item.count,
+                                    total: item.productTotal,
+                                  ),
+                                );
+                              },
+                            ),
+
+                            // Accessories
+                            adminPro.productReportAccessoriesForAdmin.isNotEmpty
+                                ? Padding(
+                                    padding: const EdgeInsets.only(
+                                        left: 10.0, top: 10),
+                                    child: Text("Accessories",
+                                        style: TextStyle(
+                                            fontWeight: wt600,
+                                            fontSize: font13,
+                                            color: black1111)),
+                                  )
+                                : const SizedBox.shrink(),
+                            const SizedBox(height: 5),
+                            ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: adminPro
+                                  .productReportAccessoriesForAdmin.length,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (context, index) {
+                                var item = adminPro
+                                    .productReportAccessoriesForAdmin[index];
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 5.0),
+                                  child: ProductStatusCard(
+                                    text: item.productName,
+                                    productImage:
+                                        "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/${item.imageUrl}",
+                                    count: item.count,
+                                    total: item.productTotal,
+                                  ),
+                                );
+                              },
+                            ),
+                          ],
+                        )
+                      : const Center(child: CircularProgressIndicator());
+                },
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildProductImage(String image, {
-    required double width,
-    required double height,
-  }) {
-    return Container(
-      height: height / 19,
-      width: width / 20,
-      margin: const EdgeInsets.only(right: 10),
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D0D0D0D),
-            blurRadius: 1,
-            spreadRadius: 1,
-          ),
-        ],
-        color: Colors.white,
-      ),
-      child: image.startsWith('http')
-          ? Image.network(
-        image,
-        fit: BoxFit.contain,
-        errorBuilder: (context, error, stackTrace) => const Icon(Icons.error),
-      )
-          : Image.asset(
-        image,
-        fit: BoxFit.contain,
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context, double width) {
-    final provider = Provider.of<DashboardScreenProviderForAdmin>(context);
-    return Row(
-      children: [
-        InkWell(
-          onTap: () => provider.backToRoutScreen(),
-          child: Icon(Icons.arrow_back_ios_new, size: width / 53.33),
-        ),
-        const SizedBox(width: 5),
-        Text(
-          'Product wise sales Report',
-          style: GoogleFonts.poppins(
-            textStyle: TextStyle(
-              fontSize: width / 71.11,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
+            ],
           ),
         ),
-      ],
+      ),
     );
   }
 }

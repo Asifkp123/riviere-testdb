@@ -12,6 +12,7 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
+import '../../Modules/Store Operator/Provider/StoreOperator_provider.dart';
 import '../../Modules/store manager (Web)/views/Inventory Transfer/inventory_transfer_home_for_smweb.dart';
 import '../../Modules/store manager (Web)/views/Inventory Transfer/inventory_warehouse_storemanager_web.dart';
 import '../../Modules/store manager (Web)/views/Stock Transfer/stock_transfer_tab_storeweb.dart';
@@ -189,7 +190,8 @@ print("region name............."+staffRegion!);
                         await value.addStockTranferStoreOperator();
 
                         Navigator.of(context).pop();
-
+                        final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
+                        storePro.updateTabIndex(0);
                         callNextReplacement(
                             NavBar_storeOparator(
                               addedByPhone: addedByPhone,

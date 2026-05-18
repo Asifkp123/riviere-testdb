@@ -266,7 +266,13 @@ class TableDataForSalesByCashForHeadCashier extends StatelessWidget {
             // TIME COLUMN
             // -----------------------------------------
             _buildCell(
-              outputTimeFormat.format(row['time']),
+              row['time'] != null
+                  ? outputTimeFormat.format(
+                      row['time'] is DateTime
+                          ? row['time']
+                          : DateTime.tryParse(row['time'].toString()) ?? DateTime.now(),
+                    )
+                  : '-',
               flexMap['Time']!,
             ),
           ],

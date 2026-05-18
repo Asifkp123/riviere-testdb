@@ -50,7 +50,9 @@ class RegionTabAllEmployeesForNotifcation extends StatelessWidget {
               context: context,
               regionName: region.regionName,
               count: staffDetails.notificationList
-                  .where((staff) => staff.notificationRegionName == region.regionName)
+                  .where((staff) => staff.notificationRegionName.any(
+                      (r) => r.trim().toLowerCase() ==
+                          (region.regionName ?? '').trim().toLowerCase()))
                   .length,
               isSelected: region.regionName == 'All'
                   ? staffDetails.showAllNotification
