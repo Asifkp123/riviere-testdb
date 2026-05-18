@@ -91,7 +91,8 @@ class DailyfinalclosingscreenForRoute extends StatelessWidget {
                               SharedPreferences prefs = await SharedPreferences.getInstance();
                               String? staffRegion = prefs.getString('operatorRegion');
                               String? operatorRegionId = prefs.getString('operatorRegionId');
-                
+                              final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
+                              storePro.updateTabIndex(0);
                               callNext(NavBar_storeOparator(addedByPhone: addedByPhone,addedById: addedById,addedByName: addedByName,regionId: operatorRegionId??'',regionName: staffRegion,), context);
                             },
                             onConfirm: () async {

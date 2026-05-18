@@ -14006,6 +14006,15 @@ class SalesExecutiveProvider with ChangeNotifier {
     return false;
   }
 
+  bool checkForQRRequiredCouponsNew(List<CouponDetailsModel> productsList) {
+    for (var product in productsList) {
+      if (product.isSelected && product.couponName.contains('J Coupon- 28+Cooler (AED 375)')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   void checkAndTriggerQRProcess(List<ProductModel> productsList) {
     if (checkForQRRequiredProducts(productsList)) {
       startQRScanningProcess(productsList);
@@ -23221,6 +23230,61 @@ print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
       print("Stock check error: $e");
       return 0;
     }
+  }
+  void startQRScanningProcessForCouponNew(List<CouponDetailsModel> productsList) {
+    if (_isShowingQRDialog) return;
+    _selectedCouponForQR.clear();
+
+    for (var coupon in productsList) {
+      if (coupon.isSelected && checkCouponHasQRProduct(coupon)) {
+        int purchasedQty = coupon.selectedQuantity;
+        int scannedQty = _localSerialNumbers
+            .where((serial) => serial.productName == coupon.couponName)
+            .length;
+        int remainingToScan = purchasedQty - scannedQty;
+
+        if (remainingToScan > 0) {
+          for (int i = 0; i < remainingToScan; i++) {
+            _selectedCouponForQR.add(coupon);
+          }
+        }
+      }
+    }
+
+    _currentQRIndex = 0;
+    if (_selectedCouponForQR.isNotEmpty) {
+      // ✅ _singleQRProduct set — dialog null error fix
+      _singleQRProduct = _selectedCouponForQR.first;
+      _singleQRQuantity = _selectedCouponForQR.length;
+      _singleQRIndex = 0;
+      _isShowingQRDialog = true;
+      notifyListeners();
+    }
+  }
+  bool checkCouponHasQRProduct(CouponDetailsModel coupon) {
+    print("🎫 checking coupon: ${coupon.couponName}");
+    print("🎫 couponProducts: ${coupon.couponProducts}");
+
+    if (!coupon.couponName.contains('J Coupon- 28+Cooler (AED 375)')) {
+      print("❌ not J coupon");
+      return false;
+    }
+    print("✅ is J coupon");
+
+    List<String> qrRequiredProducts = [
+      "Fresh Hot & Cool Dispenser",
+      "Used Hot & Cool Dispenser"
+    ];
+    for (var product in coupon.couponProducts.values) {
+      final name = product['NAME']?.toString() ?? '';
+      print("📦 product name in couponProducts: $name");
+      if (qrRequiredProducts.contains(name)) {
+        print("✅ QR required product found!");
+        return true;
+      }
+    }
+    print("❌ no QR product found in couponProducts");
+    return false;
   }
   void clearLocalSerialNumbersForProduct(String productId) {
     _localSerialNumbers.removeWhere((serial) => serial.productId == productId);
