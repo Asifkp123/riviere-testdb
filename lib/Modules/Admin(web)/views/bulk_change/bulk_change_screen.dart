@@ -257,12 +257,20 @@ class BulkChangeScreen extends StatelessWidget {
           item.fromBuilding.toLowerCase().contains(query) ||
           item.fromSalesExecutive.toLowerCase().contains(query) ||
           item.fromSalesMan.toLowerCase().contains(query) ||
-          item.toRegion.toLowerCase().contains(query) ||
+          item.fromCustomerPrice.toString().toLowerCase().contains(query)||
+          item.fromCustomerStatus.toLowerCase().contains(query)||
+          item.fromVatCategory.toLowerCase().contains(query)||
+          item.fromCustomerCategory.toLowerCase().contains(query)||
+      item.toRegion.toLowerCase().contains(query) ||
           item.toRoute.toLowerCase().contains(query) ||
           item.toLocation.toLowerCase().contains(query) ||
           item.toBuilding.toLowerCase().contains(query) ||
           item.toSalesExecutive.toLowerCase().contains(query) ||
-          item.toSalesMan.toLowerCase().contains(query);
+          item.toSalesMan.toLowerCase().contains(query)||
+          item.toCustomerPrice.toString().toLowerCase().contains(query)||
+          item.toCustomerStatus.toLowerCase().contains(query)||
+          item.toVatCategory.toLowerCase().contains(query)||
+          item.toCustomerCategory.toLowerCase().contains(query);
     }).toList();
 
     if (filteredList.isEmpty) {
@@ -307,7 +315,13 @@ class BulkChangeScreen extends StatelessWidget {
                       item.fromSalesExecutive,
                       item.fromSalesMan,
                       item.fromBuilding,
-                      item.fromServiceDay.join(', '))),
+                      item.fromServiceDay.join(', '),
+                      item.fromCustomerPrice,
+                    item.fromCustomerStatus,
+                    item.fromCustomerCategory,
+                    item.fromVatCategory,
+                  )),
+
               sizedBoxWT20,
               Expanded(
                   child: buildColumn(
@@ -318,7 +332,12 @@ class BulkChangeScreen extends StatelessWidget {
                       item.toSalesExecutive,
                       item.toSalesMan,
                       item.toBuilding,
-                      item.toServiceDay.join(', '))),
+                      item.toServiceDay.join(', '),
+                      item.toCustomerPrice,
+                    item.toCustomerStatus,
+                    item.toCustomerCategory,
+                    item.toVatCategory,
+                  )),
               Text(
                 DateFormat("dd-MM-yyyy").format(item.addedTime!),
                 style: GoogleFonts.poppins(
@@ -343,6 +362,10 @@ class BulkChangeScreen extends StatelessWidget {
     String salesman,
     String building,
     String serviceDay,
+    String customerPrice,
+      String customerStatus,
+      String customerCategory,
+      String vatCategory,
   ) {
     TextStyle bold = GoogleFonts.poppins(fontWeight: FontWeight.w500);
     TextStyle normal = GoogleFonts.poppins(fontWeight: FontWeight.w400);
@@ -357,6 +380,10 @@ class BulkChangeScreen extends StatelessWidget {
         infoRow("Region", region, bold, normal),
         infoRow("Route", route, bold, normal),
         infoRow("Location", location, bold, normal),
+        infoRow("Customer Price", customerPrice, bold, normal),
+        infoRow("Customer Status", customerStatus, bold, normal),
+        infoRow("Customer Category", customerCategory, bold, normal),
+        infoRow("Customer VAT Category", vatCategory, bold, normal),
         infoRow("Sales Executive", salesExecutive, bold, normal),
         infoRow("Salesman", salesman, bold, normal),
         infoRow("Building", building, bold, normal),
