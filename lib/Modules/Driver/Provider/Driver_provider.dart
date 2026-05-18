@@ -5953,7 +5953,7 @@ class DriverProvider with ChangeNotifier {
   Future rejectTransfer(StockTransferClass item) async {
     isRejected = true;
     notifyListeners();
-    print('${item.routeId} is RouteID , ${item.id} ID ');
+
     String rejectedBy = currentStaffDetails?.staffId?.isNotEmpty == true
         ? currentStaffDetails!.staffId
         : currentStaffDetails?.staffId ?? "Staff";
@@ -5962,26 +5962,62 @@ class DriverProvider with ChangeNotifier {
         ? currentStaffDetails!.staffName
         : currentStaffDetails?.staffName ?? "Staff";
 
-    await db.collection("STOCK_TRANSFER").doc(item.id).set({
-      'REJECTED_BY_ID': rejectedBy,
-      'REJECTED_BY_NAME': rejectedByName,
-      'REJECTED_DATE': DateTime.now(),
-      'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-      'TRANSFER_STATUS': "Rejected"
-    }, SetOptions(merge: true));
 
-    await db
-        .collection("STOCKS")
-        .doc(item.transferToRouteId)
-        .collection("STOCK_TRANSFER")
-        .doc(item.id)
-        .set({
-      'REJECTED_BY_ID': rejectedBy,
-      'REJECTED_BY_NAME': rejectedByName,
-      'REJECTED_DATE': DateTime.now(),
-      'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
-      'TRANSFER_STATUS': "Rejected"
-    }, SetOptions(merge: true));
+    bool isLoadedAndUnloaded = loadedAndUnloadedList
+        .any((e) => e.transferId == item.transferId);
+
+    if (isLoadedAndUnloaded) {
+
+      List<StockTransferClass> relatedItems = loadedAndUnloadedList
+          .where((e) => e.transferId == item.transferId)
+          .toList();
+
+
+      for (var relatedItem in relatedItems) {
+        await db.collection("STOCK_TRANSFER").doc(relatedItem.id).set({
+          'REJECTED_BY_ID': rejectedBy,
+          'REJECTED_BY_NAME': rejectedByName,
+          'REJECTED_DATE': DateTime.now(),
+          'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+          'TRANSFER_STATUS': "Rejected"
+        }, SetOptions(merge: true));
+
+        await db
+            .collection("STOCKS")
+            .doc(relatedItem.transferToRouteId)
+            .collection("STOCK_TRANSFER")
+            .doc(relatedItem.id)
+            .set({
+          'REJECTED_BY_ID': rejectedBy,
+          'REJECTED_BY_NAME': rejectedByName,
+          'REJECTED_DATE': DateTime.now(),
+          'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+          'TRANSFER_STATUS': "Rejected"
+        }, SetOptions(merge: true));
+      }
+    } else {
+
+      await db.collection("STOCK_TRANSFER").doc(item.id).set({
+        'REJECTED_BY_ID': rejectedBy,
+        'REJECTED_BY_NAME': rejectedByName,
+        'REJECTED_DATE': DateTime.now(),
+        'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+        'TRANSFER_STATUS': "Rejected"
+      }, SetOptions(merge: true));
+
+      await db
+          .collection("STOCKS")
+          .doc(item.transferToRouteId)
+          .collection("STOCK_TRANSFER")
+          .doc(item.id)
+          .set({
+        'REJECTED_BY_ID': rejectedBy,
+        'REJECTED_BY_NAME': rejectedByName,
+        'REJECTED_DATE': DateTime.now(),
+        'REJECTED_USER_TYPE': currentStaffDetails?.staffJobRole ?? "Staff",
+        'TRANSFER_STATUS': "Rejected"
+      }, SetOptions(merge: true));
+    }
 
     item.transferStatus = "Rejected";
 
