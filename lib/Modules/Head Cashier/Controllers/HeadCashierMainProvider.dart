@@ -667,6 +667,12 @@ class HeadCashierMainProvider with ChangeNotifier {
       DateTime endDate =
           firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
 
+      final startOfDay =
+          "${firstDate.year}-${firstDate.month.toString().padLeft(2, '0')}-${firstDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
       // print("Staff ID: $staffId, Cashier ID: $cashierId, Search Type: $searchType");
       final snapshot = await FirebaseFirestore.instance
           .collection('CASHIER_SETTLEMENT')
@@ -724,16 +730,16 @@ class HeadCashierMainProvider with ChangeNotifier {
       final cashAggregation = await FirebaseFirestore.instance
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .aggregate(sum('CASH'))
           .get();
 
       final cardAggregation = await FirebaseFirestore.instance
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .aggregate(sum('CARD'))
           .get();
 
@@ -746,8 +752,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           .collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .get();
 
       if (billSnapshot.docs.isNotEmpty) {
@@ -787,8 +793,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .get();
 
       if (creditBillsSnapshot.docs.isNotEmpty) {
@@ -804,8 +810,8 @@ class HeadCashierMainProvider with ChangeNotifier {
       final depositAgg = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .aggregate(sum("RETURN_AMOUNT"))
@@ -819,8 +825,8 @@ class HeadCashierMainProvider with ChangeNotifier {
       final depositCountSnap = await FirebaseFirestore.instance
           .collection("SERVICE_AGREEMENTS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
           .count()
@@ -833,8 +839,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("STATUS", isEqualTo: "COMPLETED")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .aggregate(sum("COUPON"))
           .get();
 
@@ -846,8 +852,8 @@ class HeadCashierMainProvider with ChangeNotifier {
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: staffId)
           .where("STATUS", isEqualTo: "COMPLETED")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: firstDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .where("COUPON", isGreaterThan: 0)
           .count()
           .get();
@@ -906,7 +912,7 @@ class HeadCashierMainProvider with ChangeNotifier {
   }
 
   Future<void> fetchCouponReportsByRouteHeadCashier(
-      DateTime startOfDay, DateTime endOfDay, String regionID, String from,
+      DateTime startDate, DateTime endDate, String regionID, String from,
       {String? staffId}) async {
     try {
       print("fome$from");
@@ -917,6 +923,12 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalCouponQuantity = 0;
       totalCouponPrice = 0.0;
       totalUniqueCustomers = 0;
+
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       // ✅ Set to track unique customers
       Set<String> uniqueCustomerPhones = {};
@@ -972,7 +984,11 @@ class HeadCashierMainProvider with ChangeNotifier {
         final String customerPhone =
         (data["CUSTOMER_PHONE"]?.toString() ?? "").trim();
 
-        final DateTime saleDate = (data["ADDED_BY_DATE"] as Timestamp).toDate();
+        final DateTime saleDate = data["ADDED_BY_DATE"] != null
+            ? (data["ADDED_BY_DATE"] is Timestamp
+                ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
+                : DateTime.tryParse(data["ADDED_BY_DATE"].toString()) ?? DateTime.now())
+            : DateTime.now();
 
         if (customerPhone.isNotEmpty) {
           uniqueCustomerPhones.add(customerPhone);
@@ -4206,7 +4222,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
       return corporateCustomerRequestDetails;
     } catch (e) {
-      print('Error fetching corporate customers: $e');
+      print('Error fetching corporate customerssss: $e');
       return [];
     } finally {
       requestLoader = false;
@@ -4978,8 +4994,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('RETURN_AMOUNT'))
@@ -4988,8 +5004,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
             .where("TYPE", isEqualTo: "COUPON_RECEIVED")
             .aggregate(sum('CASH'))
             .get(), // results[19]
@@ -4997,8 +5013,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
             .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
             .where("FROM_TYPE", isEqualTo: "CASH")
             .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
@@ -5008,8 +5024,8 @@ class HeadCashierMainProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
             .where("TYPE", isEqualTo: "EXCESS_TRANSFER")
             .where("FROM_TYPE", isEqualTo: "CARD")
             .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
@@ -5975,14 +5991,20 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalCouponBookSaleCount = 0;
       totalCouponBookSaleAmount = 0;
 
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
       Query<Map<String, dynamic>> query = db
           .collection("BILLS")
           // .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null) {
         query = query.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -6026,14 +6048,20 @@ class HeadCashierMainProvider with ChangeNotifier {
       totalCouponBookSaleCount = 0;
       totalCouponBookSaleAmount = 0;
 
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
       Query<Map<String, dynamic>> buildQuery() {
         Query<Map<String, dynamic>> query = db
             .collection("BILLS")
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("REGION_ID", isEqualTo: regionId)
             .where("COUPON_AMOUNT", isGreaterThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
         return query; // ✅ FIXED: Added return
       }
@@ -6151,14 +6179,20 @@ class HeadCashierMainProvider with ChangeNotifier {
     print(fromWhere + ' FRHJB RHJFR ');
     customersByPaymentTypeList.clear();
 
+    final startOfDay =
+        "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final endOfDay =
+        "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
     QuerySnapshot<Map<String, dynamic>>? billsSnapshot;
 
     Query<Map<String, dynamic>> billsQuery() {
       Query<Map<String, dynamic>> q = db
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.isNotEmpty) {
         q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -6173,8 +6207,8 @@ class HeadCashierMainProvider with ChangeNotifier {
       Query<Map<String, dynamic>> q = db
           .collection("SERVICE_AGREEMENTS")
           .where("REGION_ID", isEqualTo: regionId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.isNotEmpty) {
         q = q.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -6524,9 +6558,10 @@ class HeadCashierMainProvider with ChangeNotifier {
         'customer phone': data["CUSTOMER_PHONE"] ?? "",
         'customer id': data["CUSTOMER_ID"] ?? "",
         'totalAmount': totalAmount,
-        'time': data["ADDED_BY_DATE"] != null
-            ? data["ADDED_BY_DATE"].toDate()
-            : DateTime.now(),
+        'time': data["ADDED_BY_DATE"] ?? '',
+        // 'time': data["ADDED_BY_DATE"] != null
+        //     ? data["ADDED_BY_DATE"].toDate()
+        //     : DateTime.now(),
         'products': productsList,
       });
     }
@@ -6605,9 +6640,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           'by cash': (data["TOTAL_PRICE"] ?? 0).toDouble(),
           'by card': 0.0,
           'totalAmount': (data["TOTAL_PRICE"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
+          'time': data["ADDED_BY_DATE"] ?? '',
           'products': productsList,
         });
 
@@ -6776,9 +6809,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
+          'time': data["ADDED_BY_DATE"] ?? '',
           'products': productsList,
         });
       } else if (agreementType == "LOST") {
@@ -6791,9 +6822,7 @@ class HeadCashierMainProvider with ChangeNotifier {
           'by cash': (data["CASH"] ?? 0).toDouble(),
           'by card': (data["CARD"] ?? 0).toDouble(),
           'totalAmount': (data["TOTAL_BILL_AMOUNT"] ?? 0).toDouble(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? data["ADDED_BY_DATE"].toDate()
-              : DateTime.now(),
+          'time': data["ADDED_BY_DATE"] ?? '',
           'products': productsList,
         });
       } else {
@@ -6805,6 +6834,7 @@ class HeadCashierMainProvider with ChangeNotifier {
 
     notifyListeners();
   }
+
 
   Future<void> fetchCustomersByPaymentTypeForCashier(
       String fromWhere,

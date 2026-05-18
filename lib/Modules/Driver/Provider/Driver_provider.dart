@@ -10057,7 +10057,7 @@ class DriverProvider with ChangeNotifier {
         "ADDED_BY": currentStaffDetails?.staffId,
         "ADDED_BY_NAME": currentStaffDetails?.staffName ?? "",
         "ADDED_BY_TYPE": currentStaffDetails?.staffJobRole,
-        "ADDED_DATE": forOperator,
+        "ADDED_DATE": now,
         "ORDER_STATUS": 'PENDING',
         "APPROVAL_STATUS": 'PENDING',
         "TYPE": _selectedExcessShortageTab,
