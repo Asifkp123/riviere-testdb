@@ -21124,74 +21124,35 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool _isDownloadingExcel = false;
+
   Future<void> downloadFilteredCustomerReportAsExcel() async {
+    if (_isDownloadingExcel) return;
+    _isDownloadingExcel = true;
+
     print("========== EXCEL DOWNLOAD STARTED ==========");
 
     try {
-      // =====================================================
-      // CREATE EXCEL
-      // =====================================================
-
-      print("Creating Excel object...");
       var excel = Excel.createExcel();
-
-      print("Available Sheets => ${excel.tables.keys}");
-
-      // =====================================================
-      // CREATE REPORT SHEET
-      // =====================================================
-
-      print("Creating Customer Report sheet...");
       Sheet sheetObject = excel['Customer Report'];
-
-      // =====================================================
-      // DELETE DEFAULT SHEET SAFELY
-      // =====================================================
+      excel.setDefaultSheet('Customer Report');
 
       if (excel.tables.keys.contains('Sheet1')) {
         try {
-          print("Deleting default Sheet1...");
           excel.delete('Sheet1');
-          print("Sheet1 deleted successfully.");
         } catch (e) {
           print("Error deleting Sheet1 => $e");
         }
-      } else {
-        print("Sheet1 not found.");
       }
-
-      print("Current Sheets => ${excel.tables.keys}");
-
-      // =====================================================
-      // DATE RANGE
-      // =====================================================
-
-      print("Preparing date range...");
 
       final dateRange = fromCustomerReportDate != null &&
               toCustomerReportDate != null
           ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}'
           : 'All Dates';
 
-      print("Date Range => $dateRange");
-
-      // =====================================================
-      // TITLE ROWS
-      // =====================================================
-
-      print("Adding title rows...");
-
       sheetObject.appendRow(['All Customers Report']);
-
       sheetObject.appendRow(['Date Range: $dateRange']);
-
       sheetObject.appendRow([]);
-
-      // =====================================================
-      // HEADERS
-      // =====================================================
-
-      print("Preparing headers...");
 
       final headers = [
         'Sl',
@@ -21217,12 +21178,6 @@ class AdminProvider with ChangeNotifier {
         'Facility Hot & Cool Dispenser',
       ];
 
-      print("Headers Count => ${headers.length}");
-
-      // =====================================================
-      // HEADER STYLE
-      // =====================================================
-
       final CellStyle headerStyle = CellStyle(
         bold: true,
         fontFamily: getFontFamily(FontFamily.Calibri),
@@ -21230,49 +21185,16 @@ class AdminProvider with ChangeNotifier {
         horizontalAlign: HorizontalAlign.Center,
       );
 
-      // =====================================================
-      // ADD HEADER ROW
-      // =====================================================
-
-      print("Adding header row...");
-
       sheetObject.appendRow(headers);
 
-      // =====================================================
-      // APPLY HEADER STYLE
-      // =====================================================
-
-      print("Applying header styles...");
-
       for (int i = 0; i < headers.length; i++) {
-        print("Styling Header => ${headers[i]}");
-
         final cell = sheetObject.cell(
-          CellIndex.indexByColumnRow(
-            rowIndex: 3,
-            columnIndex: i,
-          ),
+          CellIndex.indexByColumnRow(rowIndex: 3, columnIndex: i),
         );
-
         cell.cellStyle = headerStyle;
       }
 
-      // =====================================================
-      // DATA ROWS
-      // =====================================================
-
-      print("Total Customers => ${filterCustomersReportList.length}");
-
-      int rowCount = 0;
-
       for (var settlement in filterCustomersReportList) {
-        rowCount++;
-
-        print("------------------------------------");
-        print("Adding Row => $rowCount");
-        print("Customer => ${settlement.customerName}");
-        print("Customer ID => ${settlement.customerId}");
-
         final serviceDayText = settlement.serviceDay
             .map((e) => e.toString())
             .where((e) => e.isNotEmpty)
@@ -21307,30 +21229,11 @@ class AdminProvider with ChangeNotifier {
         ]);
       }
 
-      print("All customer rows added successfully.");
-
-      // =====================================================
-      // AUTO FIT COLUMN WIDTH
-      // =====================================================
-
-      print("Setting column widths...");
-
       for (int i = 0; i < headers.length; i++) {
         sheetObject.setColWidth(i, 25);
       }
 
-      // =====================================================
-      // SAVE FILE
-      // =====================================================
-
-      print("Checking platform...");
-
       if (kIsWeb) {
-        print("Platform => WEB");
-
-        // Generate Excel Bytes
-        print("Generating Excel bytes...");
-
         final fileBytes = excel.save();
 
         if (fileBytes == null) {
@@ -21338,79 +21241,34 @@ class AdminProvider with ChangeNotifier {
           return;
         }
 
-        print("Excel bytes generated successfully.");
-        print("File Size => ${fileBytes.length} bytes");
-
-        // =====================================================
-        // FILE NAME
-        // =====================================================
-
+        // Clean readable file name with date
         final fileName =
-            "all_customers_report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
-
-        print("File Name => $fileName");
-
-        // =====================================================
-        // CREATE BLOB
-        // =====================================================
-
-        print("Creating Blob...");
+            "all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
 
         final blob = html.Blob(
           [Uint8List.fromList(fileBytes)],
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         );
 
-        print("Blob Created Successfully.");
-
-        // =====================================================
-        // CREATE URL
-        // =====================================================
-
-        print("Creating Download URL...");
-
         final url = html.Url.createObjectUrlFromBlob(blob);
-
-        print("Download URL => $url");
-
-        // =====================================================
-        // CREATE DOWNLOAD LINK
-        // =====================================================
-
-        print("Creating Anchor Element...");
 
         final anchor = html.AnchorElement(href: url)
           ..style.display = 'none'
           ..download = fileName;
 
         html.document.body?.children.add(anchor);
-
-        print("Triggering Download...");
-
         anchor.click();
-
-        print("Download Triggered Successfully.");
-
-        // =====================================================
-        // CLEANUP
-        // =====================================================
-
-        print("Cleaning up resources...");
-
         anchor.remove();
-
         html.Url.revokeObjectUrl(url);
 
-        print("URL Revoked Successfully.");
-      } else {
-        print("Platform is NOT WEB.");
+        print("========== EXCEL DOWNLOAD COMPLETED ==========");
       }
-
-      print("========== EXCEL DOWNLOAD COMPLETED ==========");
     } catch (e, stackTrace) {
       print("========== EXCEL DOWNLOAD ERROR ==========");
       print("Error => $e");
       print("StackTrace => $stackTrace");
+    } finally {
+      _isDownloadingExcel = false;
     }
   }
 
