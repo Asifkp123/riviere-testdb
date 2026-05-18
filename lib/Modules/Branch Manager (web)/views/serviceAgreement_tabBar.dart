@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAggrementDetailsList.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreementforsalesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreements_TabBar_Screen.dart';
@@ -103,10 +104,45 @@ class ServiceAgreementTabBar extends StatelessWidget {
               Stack(
                 children: [
                   SalesManagerServiceAgreementScreenTabBar(
+                    // onCategorySelected: (category) {
+                    //   print("fromeisis" + from);
+                    //   print("routenumbe" + routeNumber);
+                    //   print("regionId" + userRegionId);
+                    //   final dateProvider =
+                    //       Provider.of<ServiceAgreementProviderForSalesMan>(
+                    //           context,
+                    //           listen: false);
+                    //   DateTime day = DateTime.now();
+                    //   DateTime firstDate =
+                    //       DateTime(day.year, day.month, day.day);
+                    //   DateTime endDate = DateTime(
+                    //       day.year, day.month, day.day, 23, 59, 59, 999);
+                    //   dateProvider.initializeServiceAgreementDate(day);
+                    //   final smPro = Provider.of<SalesManagerMainProvider>(
+                    //       context,
+                    //       listen: false);
+                    //   categoryProvider.setSalesManagerCategory(category);
+                    //   smPro.selectedRoute = "All";
+                    //   from == "home"
+                    //       ? categoryProvider
+                    //           .fetchServiceAgreementsForSalesManager(
+                    //               userRegionId,
+                    //               category.toUpperCase(),
+                    //               firstDate,
+                    //               endDate)
+                    //       : categoryProvider
+                    //           .fetchServiceAgreementsForSalesManagerBMRoute(
+                    //               userRegionId,
+                    //               routeNumber,
+                    //               category.toUpperCase(),
+                    //               firstDate,
+                    //               endDate);
+                    // },
                     onCategorySelected: (category) {
                       print("fromeisis" + from);
                       print("routenumbe" + routeNumber);
                       print("regionId" + userRegionId);
+
                       final dateProvider =
                           Provider.of<ServiceAgreementProviderForSalesMan>(
                               context,
@@ -117,25 +153,38 @@ class ServiceAgreementTabBar extends StatelessWidget {
                       DateTime endDate = DateTime(
                           day.year, day.month, day.day, 23, 59, 59, 999);
                       dateProvider.initializeServiceAgreementDate(day);
+
                       final smPro = Provider.of<SalesManagerMainProvider>(
                           context,
                           listen: false);
                       categoryProvider.setSalesManagerCategory(category);
                       smPro.selectedRoute = "All";
-                      from == "home"
-                          ? categoryProvider
-                              .fetchServiceAgreementsForSalesManager(
-                                  userRegionId,
-                                  category.toUpperCase(),
-                                  firstDate,
-                                  endDate)
-                          : categoryProvider
-                              .fetchServiceAgreementsForSalesManagerBMRoute(
-                                  userRegionId,
-                                  routeNumber,
-                                  category.toUpperCase(),
-                                  firstDate,
-                                  endDate);
+
+                      if (from == "ADMIN") {
+                        final adminPro =
+                            Provider.of<AdminProvider>(context, listen: false);
+                        adminPro.fetchServiceAgreementsForAdmin(
+                          userRegionId,
+                          routeNumber,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                        );
+                      } else if (from == "home") {
+                        categoryProvider.fetchServiceAgreementsForSalesManager(
+                            userRegionId,
+                            category.toUpperCase(),
+                            firstDate,
+                            endDate);
+                      } else {
+                        categoryProvider
+                            .fetchServiceAgreementsForSalesManagerBMRoute(
+                                userRegionId,
+                                routeNumber,
+                                category.toUpperCase(),
+                                firstDate,
+                                endDate);
+                      }
                     },
                     ServiceNew:
                         categoryProvider.serviceAgreementsBySalesManager.length,
@@ -446,11 +495,10 @@ class ServiceAgreementTabBar extends StatelessWidget {
                 height: 16,
               ),
               Expanded(
-                child: ServiceAgreementForSalesManagerBM(
-                  userPhone: userPhone,
-                ),
-                // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
-              ),
+                child: from == "ADMIN"
+                    ? ServiceAgreementForAdmin(context) // ← Admin list widget
+                    : ServiceAgreementForSalesManagerBM(userPhone: userPhone),
+              )
             ],
           ),
         ));
@@ -557,10 +605,46 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
               Stack(
                 children: [
                   SalesManagerServiceAgreementScreenTabBar(
+                    // onCategorySelected: (category) {
+                    //   print("fromeisis" + from);
+                    //   print("routenumbe" + routeNumber);
+                    //   print("regionId" + userRegionId);
+                    //   final dateProvider =
+                    //       Provider.of<ServiceAgreementProviderForSalesMan>(
+                    //           context,
+                    //           listen: false);
+                    //   DateTime day = DateTime.now();
+                    //   DateTime firstDate =
+                    //       DateTime(day.year, day.month, day.day);
+                    //   DateTime endDate = DateTime(
+                    //       day.year, day.month, day.day, 23, 59, 59, 999);
+                    //   dateProvider.initializeServiceAgreementDate(day);
+                    //   final smPro = Provider.of<SalesManagerMainProvider>(
+                    //       context,
+                    //       listen: false);
+                    //   categoryProvider.setSalesManagerCategory(category);
+                    //   smPro.selectedRoute = "All";
+                    //   from == "home"
+                    //       ? categoryProvider
+                    //           .fetchServiceAgreementsForSalesManager(
+                    //               userRegionId,
+                    //               category.toUpperCase(),
+                    //               firstDate,
+                    //               endDate)
+                    //       : categoryProvider
+                    //           .fetchServiceAgreementsForSalesManagerBMRoute(
+                    //               userRegionId,
+                    //               routeNumber,
+                    //               category.toUpperCase(),
+                    //               firstDate,
+                    //               endDate);
+                    // },
+
                     onCategorySelected: (category) {
                       print("fromeisis" + from);
                       print("routenumbe" + routeNumber);
                       print("regionId" + userRegionId);
+
                       final dateProvider =
                           Provider.of<ServiceAgreementProviderForSalesMan>(
                               context,
@@ -571,25 +655,38 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                       DateTime endDate = DateTime(
                           day.year, day.month, day.day, 23, 59, 59, 999);
                       dateProvider.initializeServiceAgreementDate(day);
+
                       final smPro = Provider.of<SalesManagerMainProvider>(
                           context,
                           listen: false);
                       categoryProvider.setSalesManagerCategory(category);
                       smPro.selectedRoute = "All";
-                      from == "home"
-                          ? categoryProvider
-                              .fetchServiceAgreementsForSalesManager(
-                                  userRegionId,
-                                  category.toUpperCase(),
-                                  firstDate,
-                                  endDate)
-                          : categoryProvider
-                              .fetchServiceAgreementsForSalesManagerBMRoute(
-                                  userRegionId,
-                                  routeNumber,
-                                  category.toUpperCase(),
-                                  firstDate,
-                                  endDate);
+
+                      if (from == "ADMIN") {
+                        final adminPro =
+                            Provider.of<AdminProvider>(context, listen: false);
+                        adminPro.fetchServiceAgreementsForAdmin(
+                          userRegionId,
+                          routeNumber,
+                          category.toUpperCase(),
+                          firstDate,
+                          endDate,
+                        );
+                      } else if (from == "home") {
+                        categoryProvider.fetchServiceAgreementsForSalesManager(
+                            userRegionId,
+                            category.toUpperCase(),
+                            firstDate,
+                            endDate);
+                      } else {
+                        categoryProvider
+                            .fetchServiceAgreementsForSalesManagerBMRoute(
+                                userRegionId,
+                                routeNumber,
+                                category.toUpperCase(),
+                                firstDate,
+                                endDate);
+                      }
                     },
                     ServiceNew:
                         categoryProvider.serviceAgreementsBySalesManager.length,
@@ -900,11 +997,10 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
                 height: 16,
               ),
               Expanded(
-                child: ServiceAgreementForSalesManagerBM(
-                  userPhone: userPhone,
-                ),
-                // child: getContentForSelectedCategoryForSalesManager(categoryProvider.selectedSalesManagerCategory,context),
-              ),
+                child: from == "ADMIN"
+                    ? ServiceAgreementForAdmin(context) // ← Admin list widget
+                    : ServiceAgreementForSalesManagerBM(userPhone: userPhone),
+              )
             ],
           ),
         ));
@@ -927,6 +1023,158 @@ class ServiceAgreementTabBarGM extends StatelessWidget {
         return SalesMAnagerNewServiceAgreement6(context);
     }
   }
+}
+
+Widget ServiceAgreementForAdmin(BuildContext context) {
+  var height = MediaQuery.of(context).size.height;
+  return Consumer<AdminProvider>(
+    builder: (context, adminPro, child) {
+      return adminPro.serviceAgreementsByAdmin.isNotEmpty
+          ? ListView.builder(
+              itemCount: adminPro.serviceAgreementsByAdmin.length,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) {
+                var item = adminPro.serviceAgreementsByAdmin[index];
+                return InkWell(
+                  onTap: () => adminPro.toggleServiceAgreement(index),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    margin: const EdgeInsets.only(bottom: 15),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(7),
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.2),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: item.customerName,
+                              fontSize: 14,
+                              fontweight: FontWeight.w500,
+                              color: blue3F9D,
+                            ),
+                            Text_Widget(
+                              text: item.agreementType,
+                              fontSize: 12,
+                              fontweight: FontWeight.w400,
+                              color: grey5454,
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: item.buildingName,
+                              fontSize: 12,
+                              fontweight: FontWeight.w400,
+                              color: grey5454,
+                            ),
+                            Text_Widget(
+                              text: '${item.totalPrice} AED',
+                              fontSize: 12,
+                              fontweight: FontWeight.w600,
+                              color: black1111,
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            const Icon(Icons.call_outlined, size: 14),
+                            const SizedBox(width: 4),
+                            Text_Widget(
+                              text: item.customerPhone,
+                              fontSize: 11,
+                              fontweight: FontWeight.w400,
+                              color: grey5454,
+                            ),
+                            const SizedBox(width: 10),
+                            const Icon(Icons.route_outlined, size: 14),
+                            const SizedBox(width: 4),
+                            Text_Widget(
+                              text: item.route,
+                              fontSize: 11,
+                              fontweight: FontWeight.w400,
+                              color: grey5454,
+                            ),
+                          ],
+                        ),
+                        if (item.isExpanded) ...[
+                          sizedBoxHT10,
+                          const Divider(thickness: 0.5),
+                          Row(
+                            children: [
+                              const Icon(Icons.business, size: 14),
+                              const SizedBox(width: 4),
+                              Text_Widget(
+                                text:
+                                    '${item.buildingName} - ${item.buildingNumber}',
+                                fontSize: 11,
+                                fontweight: FontWeight.w400,
+                                color: grey5454,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT5,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Floor: ${item.floor}',
+                                fontSize: 11,
+                                fontweight: FontWeight.w400,
+                                color: grey5454,
+                              ),
+                              const SizedBox(width: 10),
+                              Text_Widget(
+                                text: 'Room: ${item.roomNumber}',
+                                fontSize: 11,
+                                fontweight: FontWeight.w400,
+                                color: grey5454,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT5,
+                          Text_Widget(
+                            text:
+                                'Date: ${DateFormat('dd/MM/yyyy').format(item.addedDate)}',
+                            fontSize: 11,
+                            fontweight: FontWeight.w400,
+                            color: grey5454,
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              },
+            )
+          : Container(
+              height: height / 2,
+              alignment: Alignment.center,
+              child: const Text_Widget(
+                text: "No Agreements Found!",
+                fontSize: 13,
+                fontweight: FontWeight.w500,
+              ),
+            );
+    },
+  );
 }
 
 List<String> Servicename = [

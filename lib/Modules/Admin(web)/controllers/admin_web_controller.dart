@@ -957,7 +957,7 @@ class AdminWebProvider with ChangeNotifier {
   }
 
   int enquiryDocCount = 0;
-  int enquiryPageSize = 50;
+  int enquiryPageSize = 10;
   int enquiryCurrentPageIndex = 0;
   DocumentSnapshot? lastEnquiryDocument;
   DocumentSnapshot? firstEnquiryDocument;
@@ -968,6 +968,8 @@ class AdminWebProvider with ChangeNotifier {
   DateTime? currentEndDate;
   bool isFetchingEnquiries = false;
   String setRegionId = '';
+  bool hasMoreEnquiries = true;
+  bool isFetchingNextPage = false;
 
   Future<void> fetchSavedEnquiriesForRegionAndRoute(
     String regionId,
@@ -977,18 +979,23 @@ class AdminWebProvider with ChangeNotifier {
     int pageIndex = 0,
     int pageSize = 10,
     bool isNewQuery = false,
+    bool isLazy = false,
   }) async {
-    if (isFetchingEnquiries) {
-      print('⏳ Fetch already in progress, ignoring duplicate call.');
+    if (isFetchingEnquiries || (isLazy && !hasMoreEnquiries)) {
+      print('⏳ Fetch already in progress or no more data, ignoring call.');
       return;
     }
 
-    isFetchingEnquiries = true;
-    print(
-        'fetchSavedEnquiriesForRegionAndRoute called regionId: $regionId, routeNo: $routeNo, pageIndex: $pageIndex');
-    print('Date range for fetchSavedEnquiries: $startDate to $endDate');
+    if (isLazy) {
+      isFetchingNextPage = true;
+    } else {
+      isFetchingEnquiries = true;
+    }
 
-    if (isNewQuery) {
+    print(
+        'fetchSavedEnquiriesForRegionAndRoute called regionId: $regionId, routeNo: $routeNo, isLazy: $isLazy');
+
+    if (isNewQuery || !isLazy) {
       pageSnapshots.clear();
       enquiryCurrentPageIndex = 0;
       currentRegionId = regionId;
@@ -996,11 +1003,13 @@ class AdminWebProvider with ChangeNotifier {
       currentStartDate = startDate;
       currentEndDate = endDate;
       pageIndex = 0;
+      hasMoreEnquiries = true;
+      filteradminEnquiriesList.clear();
+      adminenquiriesList.clear();
+      enquiryListLoaderOn();
+    } else {
+      pageIndex = enquiryCurrentPageIndex + 1;
     }
-
-    enquiryListLoaderOn();
-    filteradminEnquiriesList.clear();
-    adminenquiriesList.clear();
 
     try {
       Query query = db
@@ -1028,34 +1037,9 @@ class AdminWebProvider with ChangeNotifier {
         if (pageIndex <= pageSnapshots.length) {
           query = query.startAfterDocument(pageSnapshots[pageIndex - 1]);
         } else {
-          print('Warning: Jumping to uncached page. Fetching from start.');
-          for (int i = pageSnapshots.length; i < pageIndex; i++) {
-            Query tempQuery = db
-                .collection('ENQUIRIES')
-                .where('REGION_ID', isEqualTo: regionId)
-                .where('ROUTE_NUMBER', isEqualTo: routeNo)
-                .where('ENQUIRY_STATUS', isEqualTo: 'SAVED');
-
-            if (startDate != null && endDate != null) {
-              tempQuery = tempQuery
-                  .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startDate)
-                  .where('ENQUIRY_DATE', isLessThanOrEqualTo: endDate);
-            }
-
-            tempQuery = tempQuery.orderBy('ENQUIRY_DATE', descending: true);
-
-            if (pageSnapshots.isNotEmpty) {
-              tempQuery = tempQuery.startAfterDocument(pageSnapshots.last);
-            }
-
-            final tempSnap = await tempQuery.limit(pageSize).get();
-            if (tempSnap.docs.isNotEmpty) {
-              pageSnapshots.add(tempSnap.docs.last);
-            }
-          }
-
-          if (pageSnapshots.isNotEmpty && pageIndex > 0) {
-            query = query.startAfterDocument(pageSnapshots[pageIndex - 1]);
+          // This part handles jumps, for infinite scroll we usually go one by one
+          if (pageSnapshots.isNotEmpty) {
+            query = query.startAfterDocument(pageSnapshots.last);
           }
         }
       }
@@ -1065,13 +1049,17 @@ class AdminWebProvider with ChangeNotifier {
 
       print('Fetched ${snap.docs.length} docs for page $pageIndex');
 
-      if (snap.docs.isNotEmpty) {
+      if (snap.docs.isEmpty) {
+        hasMoreEnquiries = false;
+      } else {
         if (pageIndex >= pageSnapshots.length) {
           pageSnapshots.add(snap.docs.last);
         }
         enquiryCurrentPageIndex = pageIndex;
+        hasMoreEnquiries = snap.docs.length == pageSize;
       }
 
+      List<AdminEnquiryModel> newEnquiries = [];
       for (final doc in snap.docs) {
         final map = doc.data() as Map<String, dynamic>;
         DateTime enquiryDate =
@@ -1081,7 +1069,7 @@ class AdminWebProvider with ChangeNotifier {
         final dynamic phoneData = map['CUSTOMER_PHONE'];
         final List<String> customerPhone = _parseStringList(phoneData) ?? [];
 
-        adminenquiriesList.add(AdminEnquiryModel(
+        newEnquiries.add(AdminEnquiryModel(
           1,
           doc.id,
           map["CUSTOMER_CATEGORY"] ?? "",
@@ -1137,16 +1125,22 @@ class AdminWebProvider with ChangeNotifier {
         ));
       }
 
-      filteradminEnquiriesList = adminenquiriesList;
+      if (isLazy) {
+        adminenquiriesList.addAll(newEnquiries);
+        filteradminEnquiriesList = adminenquiriesList;
+      } else {
+        adminenquiriesList = newEnquiries;
+        filteradminEnquiriesList = adminenquiriesList;
+      }
+
       print(
-          '${filteradminEnquiriesList.length} enquiries loaded for page $pageIndex');
+          '${filteradminEnquiriesList.length} enquiries total after page $pageIndex');
     } catch (e, st) {
       print('Error fetchSavedEnquiriesForRegionAndRoute: $e\n$st');
-      filteradminEnquiriesList.clear();
-      adminenquiriesList.clear();
     } finally {
       enquiryListLoaderOff();
-      isFetchingEnquiries = false; // ✅ Unlock after completion
+      isFetchingEnquiries = false;
+      isFetchingNextPage = false;
       notifyListeners();
     }
   }
@@ -1393,8 +1387,16 @@ class AdminWebProvider with ChangeNotifier {
     String? buildingNameQuery,
     String? buildingNumberQuery,
     String? locationQuery,
+    bool isLazy = false,
   }) async {
-    isLoadingEnquiries = true;
+    if (isLazy) {
+      if (isFetchingNextPage || !hasMoreEnquiries) return;
+      isFetchingNextPage = true;
+    } else {
+      isLoadingEnquiries = true;
+      hasMoreEnquiries = true;
+      enquiryCurrentPageIndex = 0;
+    }
     notifyListeners();
 
     try {
@@ -1419,15 +1421,21 @@ class AdminWebProvider with ChangeNotifier {
         enquiryCurrentPageIndex = 0;
         enquiryTotalPages = 0;
         enquiryDocCount = 0;
+        hasMoreEnquiries = false;
         notifyListeners();
         return;
       }
 
       isUsingAlgoliaForEnquiries = true;
-      enquiryCurrentPageIndex = 0;
+      int pageToFetch = isLazy ? enquiryCurrentPageIndex + 1 : 0;
+
+      if (isLazy && pageToFetch >= enquiryTotalPages) {
+        hasMoreEnquiries = false;
+        return;
+      }
 
       final results = await searchAllEnquiriesAlgolia(
-        page: 0,
+        page: pageToFetch,
         queryText: queryText,
         routeQuery: routeQuery,
         regionQuery: regionQuery,
@@ -1441,12 +1449,27 @@ class AdminWebProvider with ChangeNotifier {
         locationQuery: locationQuery,
       );
 
-      assignSerialNumbersToEnquiries(results, start: 1);
-      _processFetchedDataForEnquiries(results);
+      if (isLazy) {
+        if (results.isEmpty) {
+          hasMoreEnquiries = false;
+        } else {
+          assignSerialNumbersToEnquiries(results,
+              start: (enquiryCurrentPageIndex + 1) * enquiryPageSize + 1);
+          adminenquiriesList.addAll(results);
+          filteradminEnquiriesList.addAll(results);
+          enquiryCurrentPageIndex++;
+          hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+        }
+      } else {
+        assignSerialNumbersToEnquiries(results, start: 1);
+        _processFetchedDataForEnquiries(results);
+        hasMoreEnquiries = enquiryCurrentPageIndex < (enquiryTotalPages - 1);
+      }
     } catch (e, st) {
       print("Error in fetchInitialEnquiriesAlgolia: $e\n$st");
     } finally {
       isLoadingEnquiries = false;
+      isFetchingNextPage = false;
       notifyListeners();
     }
   }
@@ -1569,6 +1592,33 @@ class AdminWebProvider with ChangeNotifier {
     } finally {
       isLoadingEnquiries = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> fetchNextPageEnquiries() async {
+    if (isUsingAlgoliaForEnquiries) {
+      await fetchInitialEnquiriesAlgolia(
+        isLazy: true,
+        queryText: searchController.text,
+        fromDate: fromEnquiryDate,
+        toDate: toEnquiryDate,
+        regionQuery: selectedCityRegion,
+        routeQuery: selectedRoute,
+        addedByType: selectedEnquiryBy,
+        salesExecutive: selectedExecutive,
+        statusQuery: 'SAVED',
+        buildingNameQuery: selectedEnquiryBuildingName,
+        buildingNumberQuery: selectedEnquiryBuildingNumber,
+        locationQuery: selectedEnquiryLocation,
+      );
+    } else if (currentRegionId != null && currentRouteNo != null) {
+      await fetchSavedEnquiriesForRegionAndRoute(
+        currentRegionId!,
+        currentRouteNo!,
+        currentStartDate,
+        currentEndDate,
+        isLazy: true,
+      );
     }
   }
 

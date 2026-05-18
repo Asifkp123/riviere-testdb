@@ -2902,6 +2902,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/bra
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/graphSection.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Widgets/pendingDetailsCardGM.dart';
@@ -2916,7 +2917,9 @@ import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Branch Manager (web)/Providers/branch_manager_provider.dart';
 import '../../../Branch Manager (web)/views/HomeScreen/Product_wise_sales_Report.dart';
-import '../../../Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
+import 'missing_excess_admin_route.dart';
+import 'product_wise_sales_report_for_admin.dart';
+import 'views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import '../../../Branch Manager (web)/views/sales/New Customers/newCustomerScreen.dart';
 import '../../../Branch Manager (web)/views/sales/Provider/branchManager_sales_provider.dart';
 
@@ -2966,10 +2969,10 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
         final value = Provider.of<DashboardScreenProviderForAdmin>(context);
         final generalValue = Provider.of<BranchProvider>(context);
 
-        // Fetch dashboard counts for route
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          value.getDashBoardCountAdmin(routeNumber ?? '', regionId ?? '');
-        });
+        // // Fetch dashboard counts for route
+        // WidgetsBinding.instance.addPostFrameCallback((_) {
+        //   value.getDashBoardCountAdmin(routeNumber ?? '', regionId ?? '');
+        // });
         var width = constraints.maxWidth;
         var height = constraints.maxHeight;
         return Container(
@@ -3069,19 +3072,18 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
 
 // Call admin route-wise enquiry count on page load
     // First set to 0, then fetch the correct count
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final adminProvider =
-          Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+// In _buildMainContent, replace your postFrameCallback with:
+    // WidgetsBinding.instance.addPostFrameCallback((_) async {
+    //   final dashAdmin =
+    //       Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    //   final adminPro = Provider.of<AdminProvider>(context, listen: false);
 
-      // Reset enquiry count to 0 first to show fresh state when entering page
-      adminProvider.NewEnquiryCount = 0;
+    //   // DON'T set to 0 here — it causes the flicker
 
-      // Then fetch fresh count
-      await adminProvider.getDashBoardCountAdmin(routeNumber, regionId ?? '');
-
-      print(
-          'RouteDetailScreenForAdmin: Enquiry count updated to ${adminProvider.NewEnquiryCount}');
-    });
+    //   await dashAdmin.getDashBoardCountAdmin(routeNumber, regionId ?? '');
+    //   await adminPro.fetchRouteDetailDashboardCountsForAdmin(
+    //       regionId ?? '', routeNumber);
+    // });
 
     List<String> listItems = [
       "assets/images/user-group.png",
@@ -4930,14 +4932,15 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 10),
-      child: Consumer5<
+      child: Consumer6<
               BranchManagerProvider,
               MainProvider,
               BranchManagerSalesProvider,
               AdminWebProvider,
-              DashboardScreenProviderForAdmin>(
+              DashboardScreenProviderForAdmin,
+              AdminProvider>(
           builder: (context1, salesManagerPro, value, bmSalesPro, adminWebpro,
-              adminProvider, child) {
+              dashAdminProvider, adprovider, child) {
         return GridView(
           shrinkWrap: true,
           physics: NeverScrollableScrollPhysics(),
@@ -4974,19 +4977,20 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                       ),
                     ),
                   )
-                : _buildGridButton(adminProvider.NewEnquiryCount.toString(),
+                : _buildGridButton(dashAdminProvider.NewEnquiryCount.toString(),
                     "Enquiries", "assets/icons/person3.png", () async {
                     print(
-                        'UI displaying adminProvider.NewEnquiryCount: ${adminProvider.NewEnquiryCount}');
-                    print('Admin provider instance: ${adminProvider.hashCode}');
+                        'UI displaying dashAdminProvider.NewEnquiryCount: ${dashAdminProvider.NewEnquiryCount}');
                     print(
-                        'Admin provider NewEnquiryCount value: ${adminProvider.NewEnquiryCount}');
+                        'Admin provider instance: ${dashAdminProvider.hashCode}');
+                    print(
+                        'Admin provider NewEnquiryCount value: ${dashAdminProvider.NewEnquiryCount}');
                     SharedPreferences prefs =
                         await SharedPreferences.getInstance();
                     String regionID = prefs.getString('regionId') ?? '';
                     adwebprovider.setSelectedRoute(bmSalesPro.routeNoSelected);
 
-                    adminProvider.getDashBoardCountAdmin(
+                    dashAdminProvider.getDashBoardCountAdmin(
                         bmSalesPro.routeNoSelected, adminWebpro.setRegionId);
                     adwebprovider.setBranchRouteDetails(
                         regionName, bmSalesPro.routeNoSelected);
@@ -5021,105 +5025,84 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                         ),
                         context);
                   }),
-            _buildGridButton(adminProvider.NewServiceAgreementCount.toString(),
+            _buildGridButton(dashAdminProvider.serviceAgreementCount.toString(),
                 "Service Agreement", "assets/images/notePad.png", () async {
-              print("routeNumber" + routeNumber);
               final dateProvider =
                   Provider.of<ServiceAgreementProviderForSalesMan>(context,
                       listen: false);
-              final smPro =
-                  Provider.of<SalesManagerMainProvider>(context, listen: false);
-              final mainpro = Provider.of<MainProvider>(context, listen: false);
               DateTime now = DateTime.now();
               DateTime firstDate = DateTime(now.year, now.month, now.day);
               DateTime endDate =
                   DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
               dateProvider.initializeServiceAgreementDate(now);
-              smPro.selectedRoute = "All";
-              smPro.fetchSalesManagerRoutes(
+              dashAdminProvider.showServiceAgreementScreen(
+                  routeNumber, regionId ?? '');
+              await adprovider.fetchServiceAgreementsForAdmin(
                 regionId ?? '',
-              );
-              // Fetch service agreements using MainProvider like SalesManagerHomeScreen
-              mainpro.fetchServiceAgreementsForSalesManager(
-                regionId ?? '',
-                "NEW",
+                routeNumber,
+                "ALL",
                 firstDate,
                 endDate,
               );
-              provider.showServiceAgreementScreen(
-                  regionId ?? "", '', routeNumber, "route");
               callNext(
-                  ServiceAgreementTabBar(
-                    routeNumber: routeNumber,
-                    from: 'admin',
-                    userRegionId: regionId ?? "",
-                    userPhone: "Admin",
-                  ),
-                  context);
+                ServiceAgreementTabBar(
+                  userPhone: '',
+                  userRegionId: regionId ?? '',
+                  routeNumber: routeNumber,
+                  from: 'ADMIN',
+                ),
+                context,
+              );
             }),
             _buildGridButton(
-              adminProvider.MissingExcessCount.toString(),
+              adprovider.adminmissingexceessCount.toString(),
               "Missing Adjustment",
               "assets/images/playlist_add_check.png",
               () {
-                callNext(
-                    MissingAdjustmentAndExcessTabBar(
-                      regionId: regionId ?? '',
-                      routeId: routeId ?? '',
-                      from: 'admin',
-                    ),
-                    context);
                 DateTime day = DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate
                     .add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                salesManagerPro.clearMissingControllers();
-                salesManagerPro.clearExcessControllers();
-                salesManagerPro.fetchRoutesForMissing();
-                salesManagerPro.resetShortageToDefault();
-                salesManagerPro
-                    .setRouteCategoryForMissingOrExcessAdjust("Missing");
-                salesManagerPro.fetchMissingProducts(
-                    firstDate, endDate, routeId ?? '', "All", "Pending");
-                salesManagerPro.fetchMissingCounts(
-                    firstDate, endDate, routeId ?? '', 'All');
+                adprovider.setRouteCategoryForMissingOrExcessAdjust("Missing");
+                adprovider.fetchMissingProductsAdmin(
+                    firstDate, endDate, regionId ?? '', routeNumber);
+                callNext(
+                  MissingAdjustmentAndExcessTabBar(
+                    regionId: regionId ?? '',
+                    routeId: routeId ?? '',
+                    from: 'ADMIN',
+                  ),
+                  context,
+                );
               },
             ),
-
-            Consumer3<SalesManagerMainProvider, SaleReportScreenProvider,
-                    SalesManProvider>(
-                builder:
-                    (context33, smMainPro, salesReportPro, salesmanPro, child) {
-              return _buildGridButton(
-                  "${bmSalesPro.branchRouteHomeDashBordMap['TOTAL SALES AMOUNT']} AED",
-                  "Product Sales Report",
-                  "assets/icons/Product Sale.png", () async {
-                print("regionname." + regionName);
-                print("regionId passsed ." + regionId!);
-                // Clear filters and fetch data like SalesManagerHomeScreen
-                smMainPro.clearProductWiseSalesReportFilters();
+            _buildGridButton(
+              '${dashAdminProvider.totalProductSales.toStringAsFixed(0)} AED',
+              "Product Sales Report",
+              "assets/icons/Product Sale.png",
+              () async {
                 DateTime day = DateTime.now();
                 DateTime firstDate = DateTime(day.year, day.month, day.day);
                 DateTime endDate = firstDate
                     .add(const Duration(hours: 23, seconds: 59, minutes: 59));
-                smMainPro.setSalesReportFromDate(day);
-                smMainPro.setSalesReportToDate(day);
-                smMainPro.fetchProductSalesReportForSm(
-                    regionId: regionId ?? '',
-                    startDate: firstDate,
-                    endDate: endDate,
-                    regionName: regionName,routeNumber: routeNumber ?? '',);
+                await adprovider.fetchProductSalesReportForAdmin(
+                  regionId: regionId ?? '',
+                  regionName: regionName,
+                  startDate: firstDate,
+                  endDate: endDate,
+                  routeName: routeNumber,
+                );
                 callNext(
-                    ProductWiseSalesReport(
-                      regionId: regionId ?? '',
-                      routeId: routeId ?? '',
-                      regionName: regionName ?? '',
-                      routeNumber: routeNumber,
-                      from: 'admin',
-                    ),
-                    context);
-              });
-            })
+                  ProductWiseSalesReportForAdmin(
+                    routeRegionId: regionId ?? '',
+                    routeRegionName: regionName,
+                    routeNumber: routeNumber,
+                    from: 'ADMIN',
+                  ),
+                  context,
+                );
+              },
+            ),
           ],
         );
       }),

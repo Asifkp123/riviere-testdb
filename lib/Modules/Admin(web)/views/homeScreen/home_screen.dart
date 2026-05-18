@@ -175,7 +175,12 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
           return MissingAdjustmentsForAdmin();
         }
         if (sidebarProvider.showProductSalesReport == true) {
-          return ProductWiseSalesReportForAdmin();
+          return ProductWiseSalesReportForAdmin(
+            routeRegionId: '',
+            routeRegionName: '',
+            routeNumber: '',
+            from: 'ADMIN',
+          );
         }
         if (sidebarProvider.showBuildSettings == true) {
           return BuildingSettingsForAdmin();
@@ -285,8 +290,10 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: Consumer3<DashboardScreenProviderForAdmin, AdminProvider,AdminWebProvider>(
-          builder: (context47, sidebarProvider, adminProvider,adminWeb, child) {
+      body: Consumer3<DashboardScreenProviderForAdmin, AdminProvider,
+              AdminWebProvider>(
+          builder:
+              (context47, sidebarProvider, adminProvider, adminWeb, child) {
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
           child: Row(
@@ -297,7 +304,7 @@ class _HomeScreenForAdminState extends State<HomeScreenForAdmin> {
                   : SidebarForAdmin(adminName: widget.addedByName),
               sizedBoxWT10,
               Expanded(
-                child: getMainContent(sidebarProvider, adminProvider,adminWeb),
+                child: getMainContent(sidebarProvider, adminProvider, adminWeb),
               ),
             ],
           ),
