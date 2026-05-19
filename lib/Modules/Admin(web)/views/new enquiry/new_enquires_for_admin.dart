@@ -151,34 +151,14 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                         ],
                       ),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          // Row 1
+                          Row(
                             children: [
-                              Container(
+                              SizedBox(
                                 width: 310,
                                 height: 50,
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  border: Border.all(color: grey9B9B),
-                                  borderRadius: BorderRadius.circular(30),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: Color(0x1A000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                    BoxShadow(
-                                      color: Color(0x33000000),
-                                      offset: Offset(0, 4),
-                                      blurRadius: 10,
-                                      spreadRadius: -2,
-                                    ),
-                                  ],
-                                ),
                                 child: TextField(
                                   controller: adminController.searchController,
                                   decoration: InputDecoration(
@@ -189,19 +169,27 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                         color: grey5454,
                                         fontSize: 16,
                                         fontWeight: wt400),
-                                    border: InputBorder.none,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(30),
+                                      borderSide: BorderSide(color: grey9B9B),
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(30),
+                                      borderSide: BorderSide(color: grey9B9B),
+                                    ),
                                     prefixIcon: const Icon(Icons.search,
                                         color: black1111),
                                   ),
                                 ),
                               ),
-                                                  const SizedBox(width: 10),
+                              const SizedBox(width: 10),
                               GestureDetector(
                                 onTap: () {
                                   adminController.selectDateFilter(context);
                                 },
                                 child: Container(
                                   width: 310,
+                                  height: 50,
                                   padding: EdgeInsets.only(
                                       top: width / 128,
                                       bottom: width / 128,
@@ -209,63 +197,55 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                       right: width / 80),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(
-                                        color: grey9B9B, width: 1),
+                                    border:
+                                        Border.all(color: grey9B9B, width: 1),
                                     boxShadow: const [
                                       BoxShadow(
-                                        color: Color(0x1A000000),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 10,
-                                        spreadRadius: -2,
-                                      ),
+                                          color: Color(0x1A000000),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 10,
+                                          spreadRadius: -2),
                                       BoxShadow(
-                                        color: Color(0x33000000),
-                                        offset: Offset(0, 4),
-                                        blurRadius: 10,
-                                        spreadRadius: -2,
-                                      ),
+                                          color: Color(0x33000000),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 10,
+                                          spreadRadius: -2),
                                     ],
                                     color: Colors.white,
                                   ),
-                                  child: Center(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text_Widget(
-                                          text: adminController
-                                                          .fromEnquiryDate !=
-                                                      null &&
-                                                  adminController
-                                                          .toEnquiryDate !=
-                                                      null
-                                              ? (DateFormat('dd/MM/yyyy').format(
-                                                          adminController
-                                                              .fromEnquiryDate!) ==
-                                                      DateFormat('dd/MM/yyyy')
-                                                          .format(adminController
-                                                              .toEnquiryDate!)
-                                                  ? DateFormat('dd/MM/yyyy')
-                                                      .format(adminController
-                                                          .fromEnquiryDate!)
-                                                  : '${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}')
-                                              : 'Date Filter',
-                                          fontSize: width / 91.83,
-                                          fontweight: wt400,
-                                          color: grey5454,
-                                        ),
-                                        sizedBoxWT10,
-                                        Icon(
-                                          Icons.calendar_month,
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: adminController.fromEnquiryDate !=
+                                                    null &&
+                                                adminController.toEnquiryDate !=
+                                                    null
+                                            ? (DateFormat('dd/MM/yyyy').format(
+                                                        adminController
+                                                            .fromEnquiryDate!) ==
+                                                    DateFormat('dd/MM/yyyy')
+                                                        .format(adminController
+                                                            .toEnquiryDate!)
+                                                ? DateFormat('dd/MM/yyyy')
+                                                    .format(adminController
+                                                        .fromEnquiryDate!)
+                                                : '${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}')
+                                            : 'Select Date Range',
+                                        fontSize: width / 91.83,
+                                        fontweight: wt400,
+                                        color: grey5454,
+                                      ),
+                                      sizedBoxWT10,
+                                      Icon(Icons.calendar_month,
                                           size: width / 53.33,
-                                          color: black1111,
-                                        ),
-                                      ],
-                                    ),
+                                          color: black1111),
+                                    ],
                                   ),
                                 ),
                               ),
-                                                  const SizedBox(width: 10),
+                              const SizedBox(width: 10),
                               SizedBox(
                                 width: 210,
                                 height: 50,
@@ -279,11 +259,10 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                   textColor: grey5454,
                                   fontSize: 16,
                                   fontWeight: wt400,
-                                  selectedValue: adminController
-                                      .selectedCityRegion,
+                                  selectedValue:
+                                      adminController.selectedCityRegion,
                                   onChanged: (val) async {
-                                    selectedCategory
-                                        .setSelectedCity(val!);
+                                    selectedCategory.setSelectedCity(val!);
                                   },
                                   items: dateProvider.regionsList
                                       .map((e) => e.regionName ?? '')
@@ -292,47 +271,37 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              Consumer2<AdminWebProvider,
-                                  AdminProvider>(
-                                  builder:
-                                      (context1, adWebPro, adPro, _) {
-                                    return SizedBox(
-                                      width: 210,
-                                      height: 50, // Adjust width as needed
-                                      child: CustomAutocompleteForRoute(
-                                        controller:
-                                        adWebPro.routeController,
-                                        key: ValueKey(
-                                            adWebPro.selectedCityRegion),
-                                        showTitle: false,
-                                        title: "",
-                                        hintText: "Select Routes",
-                                        hintTextSize: 16,
-                                        options: adPro.getRoutesByRegion(
-                                            context,
-                                            adWebPro.selectedCityRegion),
-                                        onSelected: (String? selection) {
-                                          if (selection != null) {
-                                            adWebPro.setSelectedRoute(
-                                                selection);
-                                            print(
-                                                'Selected Route: $selection');
-                                          }
-                                        },
-                                        onChanged: (value) {
-                                          if (value.isEmpty) {
-                                            adWebPro.setSelectedRoute('');
-                                            adWebPro.routeController
-                                                .clear();
-                                            print('Route cleared');
-                                          }
-                                        },
-                                        borderRadius: 30,
-                                        borderColor: grey9B9B,
-                                        showShadow: true,
-                                      ),
-                                    );
-                                  }),
+                              Consumer2<AdminWebProvider, AdminProvider>(
+                                  builder: (context1, adWebPro, adPro, _) {
+                                return SizedBox(
+                                  width: 210,
+                                  height: 50,
+                                  child: CustomAutocompleteForRoute(
+                                    controller: adWebPro.routeController,
+                                    key: ValueKey(adWebPro.selectedCityRegion),
+                                    showTitle: false,
+                                    title: "",
+                                    hintText: "Select Routes",
+                                    hintTextSize: 16,
+                                    options: adPro.getRoutesByRegion(
+                                        context, adWebPro.selectedCityRegion),
+                                    onSelected: (String? selection) {
+                                      if (selection != null) {
+                                        adWebPro.setSelectedRoute(selection);
+                                      }
+                                    },
+                                    onChanged: (value) {
+                                      if (value.isEmpty) {
+                                        adWebPro.setSelectedRoute('');
+                                        adWebPro.routeController.clear();
+                                      }
+                                    },
+                                    borderRadius: 30,
+                                    borderColor: grey9B9B,
+                                    showShadow: true,
+                                  ),
+                                );
+                              }),
                               const SizedBox(width: 10),
                               SizedBox(
                                 width: 200,
@@ -348,170 +317,155 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                   fontSize: 16,
                                   fontWeight: wt400,
                                   selectedValue:
-                                  adminController.selectedEnquiryBy,
+                                      adminController.selectedEnquiryBy,
                                   onChanged: (val) async {
-                                    adminController
-                                        .setSelectedEnquiryBy(val);
+                                    adminController.setSelectedEnquiryBy(val);
                                     await adminController
                                         .fetchExecutivesByRegion(
-                                        adminController
-                                            .selectedCityRegion,
-                                        val!);
+                                            adminController.selectedCityRegion,
+                                            val!);
                                   },
                                   items: const [
                                     'Sales Executive',
                                     'Customer Care',
-                                    'Salesman',
+                                    'Salesman'
                                   ],
                                   showShadow: true,
                                 ),
                               ),
                             ],
-                                                    ),
                           ),
-                        sizedBoxHT10,
-                        SizedBox(
-                          height: 60,
-                          child: Row(
+                          const SizedBox(height: 10),
+                          // Row 2
+                          Row(
                             children: [
-                              Padding(
-                                padding: const EdgeInsets.only(top: 5),
-                                child: Row(
-                                  children: [
-                                 const SizedBox(width: 10),
-                                    SizedBox(
-                                      width: 210,
-                                      height: 50,
-                                      child: CustomDropdownWidget(
-                                        title: '',
-                                        showTitle: false,
-                                        borderColor: grey9B9B,
-                                        borderRadius: 30,
-                                        width: 250,
-                                        label: 'Search Staff Name',
-                                        textColor: grey5454,
-                                        fontSize: 16,
-                                        fontWeight: wt400,
-                                        selectedValue:
-                                            adminController.selectedExecutive,
-                                        onChanged: (val) => adminController
-                                            .setSelectedExecutive(val),
-                                        items: adminController
-                                                .executiveList.isEmpty
-                                            ? ['No staff found']
-                                            : adminController.executiveList,
-                                        showShadow: true,
-                                      ),
-                                    ),
-
-                                    const SizedBox(width: 10),
-                                    // Building Name Dropdown
-                                    SizedBox(
-                                      width: 210,
-                                      height: 50,
-                                      child: CustomAutocompleteForRoute(
-                                        title: '',
-                                        showTitle: false,
-                                        borderColor: grey9B9B,
-                                        borderRadius: 30,
-                                        width: 250,
-                                        hintText: 'Building Name',
-                                        hintTextColor: grey5454,
-                                        hintTextSize: 16,
-                                        hintTextWeight: wt400,
-                                        options: adminController.enquiryBuildingNameList,
-                                        controller: adminController.buildingNameFilterController,
-                                        onSelected: (val) {
-                                          adminController.setSelectedEnquiryBuildingName(val);
-                                        },
-                                        onChanged: (val) {
-                                          if (val.isEmpty) {
-                                            adminController.setSelectedEnquiryBuildingName(null);
-                                          }
-                                        },
-                                        showShadow: true,
-                                      ),
-                                    ),
-
-                                    const SizedBox(width: 10),
-                                    // Building Number Dropdown
-                                    SizedBox(
-                                      width: 210,
-                                      height: 50,
-                                      child: CustomAutocompleteForRoute(
-                                        title: '',
-                                        showTitle: false,
-                                        borderColor: grey9B9B,
-                                        borderRadius: 30,
-                                        width: 250,
-                                        hintText: 'Building Number',
-                                        hintTextColor: grey5454,
-                                        hintTextSize: 16,
-                                        hintTextWeight: wt400,
-                                        options: adminController.enquiryBuildingNumberList,
-                                        controller: adminController.buildingNumberFilterController,
-                                        onSelected: (val) {
-                                          adminController.setSelectedEnquiryBuildingNumber(val);
-                                        },
-                                        onChanged: (val) {
-                                          if (val.isEmpty) {
-                                            adminController.setSelectedEnquiryBuildingNumber(null);
-                                          }
-                                        },
-                                        showShadow: true,
-                                      ),
-                                    ),
-
-                                    const SizedBox(width: 10),
-                                    // Location Dropdown
-                                    SizedBox(
-                                      width: 210,
-                                      height: 50,
-                                      child: CustomAutocompleteForRoute(
-                                        title: '',
-                                        showTitle: false,
-                                        borderColor: grey9B9B,
-                                        borderRadius: 30,
-                                        width: 250,
-                                        hintText: 'Location',
-                                        hintTextColor: grey5454,
-                                        hintTextSize: 16,
-                                        hintTextWeight: wt400,
-                                        options: adminController.enquiryLocationList,
-                                        controller: adminController.locationFilterController,
-                                        onSelected: (val) {
-                                          adminController.setSelectedEnquiryLocation(val);
-                                        },
-                                        onChanged: (val) {
-                                          if (val.isEmpty) {
-                                            adminController.setSelectedEnquiryLocation(null);
-                                          }
-                                        },
-                                        showShadow: true,
-                                      ),
-                                    ),
-                                  ],
+                              SizedBox(
+                                width: 210,
+                                height: 50,
+                                child: CustomDropdownWidget(
+                                  title: '',
+                                  showTitle: false,
+                                  borderColor: grey9B9B,
+                                  borderRadius: 30,
+                                  width: 250,
+                                  label: 'Search Staff Name',
+                                  textColor: grey5454,
+                                  fontSize: 16,
+                                  fontWeight: wt400,
+                                  selectedValue:
+                                      adminController.selectedExecutive,
+                                  onChanged: (val) =>
+                                      adminController.setSelectedExecutive(val),
+                                  items: adminController.executiveList.isEmpty
+                                      ? ['No staff found']
+                                      : adminController.executiveList,
+                                  showShadow: true,
                                 ),
                               ),
-
-                              // Search Executive Name TextField
-
-                              // const SizedBox(width: 67),
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                width: 210,
+                                height: 50,
+                                child: CustomAutocompleteForRoute(
+                                  title: '',
+                                  showTitle: false,
+                                  borderColor: grey9B9B,
+                                  borderRadius: 30,
+                                  width: 250,
+                                  hintText: 'Building Name',
+                                  hintTextColor: grey5454,
+                                  hintTextSize: 16,
+                                  hintTextWeight: wt400,
+                                  options:
+                                      adminController.enquiryBuildingNameList,
+                                  controller: adminController
+                                      .buildingNameFilterController,
+                                  onSelected: (val) {
+                                    adminController
+                                        .setSelectedEnquiryBuildingName(val);
+                                  },
+                                  onChanged: (val) {
+                                    if (val.isEmpty) {
+                                      adminController
+                                          .setSelectedEnquiryBuildingName(null);
+                                    }
+                                  },
+                                  showShadow: true,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                width: 210,
+                                height: 50,
+                                child: CustomAutocompleteForRoute(
+                                  title: '',
+                                  showTitle: false,
+                                  borderColor: grey9B9B,
+                                  borderRadius: 30,
+                                  width: 250,
+                                  hintText: 'Building Number',
+                                  hintTextColor: grey5454,
+                                  hintTextSize: 16,
+                                  hintTextWeight: wt400,
+                                  options:
+                                      adminController.enquiryBuildingNumberList,
+                                  controller: adminController
+                                      .buildingNumberFilterController,
+                                  onSelected: (val) {
+                                    adminController
+                                        .setSelectedEnquiryBuildingNumber(val);
+                                  },
+                                  onChanged: (val) {
+                                    if (val.isEmpty) {
+                                      adminController
+                                          .setSelectedEnquiryBuildingNumber(
+                                              null);
+                                    }
+                                  },
+                                  showShadow: true,
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                width: 210,
+                                height: 50,
+                                child: CustomAutocompleteForRoute(
+                                  title: '',
+                                  showTitle: false,
+                                  borderColor: grey9B9B,
+                                  borderRadius: 30,
+                                  width: 250,
+                                  hintText: 'Location',
+                                  hintTextColor: grey5454,
+                                  hintTextSize: 16,
+                                  hintTextWeight: wt400,
+                                  options: adminController.enquiryLocationList,
+                                  controller:
+                                      adminController.locationFilterController,
+                                  onSelected: (val) {
+                                    adminController
+                                        .setSelectedEnquiryLocation(val);
+                                  },
+                                  onChanged: (val) {
+                                    if (val.isEmpty) {
+                                      adminController
+                                          .setSelectedEnquiryLocation(null);
+                                    }
+                                  },
+                                  showShadow: true,
+                                ),
+                              ),
                               const Spacer(),
-
                               // Search Button
-                              // In the NewEnquiresForAdmin widget, update the Search button
                               Consumer<AdminWebProvider>(
                                   builder: (context1, adWebPro, _) {
                                 return GestureDetector(
                                   onTap: () {
                                     adWebPro.fetchInitialEnquiriesAlgolia(
-                                      queryText:
-                                          adWebPro.searchController.text,
+                                      queryText: adWebPro.searchController.text,
                                       fromDate: adWebPro.fromEnquiryDate,
                                       toDate: adWebPro.toEnquiryDate,
-                                      regionQuery:
-                                          adWebPro.selectedCityRegion,
+                                      regionQuery: adWebPro.selectedCityRegion,
                                       routeQuery: adWebPro.selectedRoute,
                                       addedByType: adWebPro.selectedEnquiryBy,
                                       statusQuery: 'SAVED',
@@ -519,8 +473,8 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                           adWebPro.selectedExecutive,
                                       buildingNameQuery:
                                           adWebPro.selectedEnquiryBuildingName,
-                                      buildingNumberQuery:
-                                          adWebPro.selectedEnquiryBuildingNumber,
+                                      buildingNumberQuery: adWebPro
+                                          .selectedEnquiryBuildingNumber,
                                       locationQuery:
                                           adWebPro.selectedEnquiryLocation,
                                     );
@@ -532,13 +486,8 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                       color: blue3F9D,
                                       borderRadius: BorderRadius.circular(27),
                                     ),
-                                    child: const Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.search, color: whiteFFFF),
-                                      ],
-                                    ),
+                                    child: const Icon(Icons.search,
+                                        color: whiteFFFF),
                                   ),
                                 );
                               }),
@@ -548,42 +497,39 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                 return InkWell(
                                   onTap: () {
                                     adWebPro.refresh();
-                                    adPro.setSelectedLocRegions(
-                                        'All', context);
+                                    adPro.setSelectedLocRegions('All', context);
                                     adPro.getRoutesByRegion(context, "All");
                                     adWebPro.setSelectedCity("All");
-                                    adWebPro.setSelectedEnquiryBuildingName(null);
-                                    adWebPro.setSelectedEnquiryBuildingNumber(null);
+                                    adWebPro
+                                        .setSelectedEnquiryBuildingName(null);
+                                    adWebPro
+                                        .setSelectedEnquiryBuildingNumber(null);
                                     adWebPro.setSelectedEnquiryLocation(null);
                                   },
                                   child: Container(
-                                      height: 50,
-                                      width: 50,
-                                      padding: const EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                        border: Border.all(color: grey),
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Center(
-                                        child: Icon(
-                                          Icons.replay,
-                                          size: 30,
-                                          color: black0000,
-                                        ),
-                                      )),
+                                    height: 50,
+                                    width: 50,
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: BoxDecoration(
+                                      border: Border.all(color: grey),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Center(
+                                      child: Icon(Icons.replay,
+                                          size: 30, color: black0000),
+                                    ),
+                                  ),
                                 );
                               }),
                               const SizedBox(width: 15),
-
                               // Download Button
                               InkWell(
                                 onTap: () async {
-                                await  adminController
+                                  await adminController
                                       .downloadFilteredEnquiriesAsExcel();
                                 },
                                 child: Container(
                                   height: 50,
-                                  // width: 200,
                                   padding: EdgeInsets.symmetric(
                                       horizontal:
                                           MediaQuery.of(context).size.width /
@@ -601,21 +547,18 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                                     ],
                                   ),
                                   child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Image.asset(
-                                        "assets/images/excel icon.png",
-                                        width: 35,
-                                        height: 35,
-                                      ),
+                                          "assets/images/excel icon.png",
+                                          width: 35,
+                                          height: 35),
                                     ],
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                        ),
                         ],
                       ),
                     ),
@@ -623,7 +566,8 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                     Consumer<AdminWebProvider>(
                         builder: (context2, adWebPro, _) {
                       return Expanded(
-                        child: allContent(context, adWebPro.selectedCityRegion, _scrollController),
+                        child: allContent(context, adWebPro.selectedCityRegion,
+                            _scrollController),
                       );
                     }),
                   ],
