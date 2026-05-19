@@ -18142,7 +18142,9 @@ class AdminProvider with ChangeNotifier {
         }
       }
       if (customerVatCategory?.isNotEmpty ?? false) {
-        filtersList.add('CUSTOMER_TAX_CATEGORY:"$customerVatCategory"');
+        filtersList.add(
+            'CUSTOMER_TAX_CATEGORY:"$customerVatCategory"'
+        );
       }
 
       final productName = productNameForCustomerReportFilter(productQuery);
@@ -19701,11 +19703,11 @@ class AdminProvider with ChangeNotifier {
           customer.location = toLocation!;
         }
         if (toCustomerCategory?.isNotEmpty ?? false) {
-          updateData['LOCATION'] = toCustomerCategory;
+          updateData['CUSTOMER_CATEGORY'] = toCustomerCategory;
           customer.customerCategory = toCustomerCategory!;
         }
         if (toVatCategory?.isNotEmpty ?? false) {
-          updateData['LOCATION'] = toVatCategory;
+          updateData['CUSTOMER_TAX_CATEGORY'] = toVatCategory;
           customer.taxCategory = toVatCategory!;
         }
         if (toBuilding?.isNotEmpty ?? false) {
