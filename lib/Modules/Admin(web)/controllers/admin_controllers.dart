@@ -18142,7 +18142,9 @@ class AdminProvider with ChangeNotifier {
         }
       }
       if (customerVatCategory?.isNotEmpty ?? false) {
-        filtersList.add('CUSTOMER_TAX_CATEGORY:"$customerVatCategory"');
+        filtersList.add(
+            'CUSTOMER_TAX_CATEGORY:"$customerVatCategory"'
+        );
       }
 
       final productName = productNameForCustomerReportFilter(productQuery);
@@ -19645,7 +19647,7 @@ class AdminProvider with ChangeNotifier {
 
         // FROM
         'from': {
-          'REGION': fromRegion ?? '',
+          'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
@@ -19660,7 +19662,7 @@ class AdminProvider with ChangeNotifier {
 
         // TO
         'to': {
-          'REGION': toRegion ?? '',
+          'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
@@ -19701,11 +19703,11 @@ class AdminProvider with ChangeNotifier {
           customer.location = toLocation!;
         }
         if (toCustomerCategory?.isNotEmpty ?? false) {
-          updateData['LOCATION'] = toCustomerCategory;
+          updateData['CUSTOMER_CATEGORY'] = toCustomerCategory;
           customer.customerCategory = toCustomerCategory!;
         }
         if (toVatCategory?.isNotEmpty ?? false) {
-          updateData['LOCATION'] = toVatCategory;
+          updateData['CUSTOMER_TAX_CATEGORY'] = toVatCategory;
           customer.taxCategory = toVatCategory!;
         }
         if (toBuilding?.isNotEmpty ?? false) {
@@ -19751,7 +19753,7 @@ class AdminProvider with ChangeNotifier {
           'ADDED_TIME': now.millisecondsSinceEpoch,
           "FROM": "BULK_CHANGE",
           'from': {
-            'REGION': fromRegion ?? '',
+            'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
             'ROUTE': fromRoute ?? '',
             'LOCATION': fromLocation ?? '',
             'BUILDING': fromBuilding ?? '',
@@ -19764,7 +19766,7 @@ class AdminProvider with ChangeNotifier {
             'CUSTOMER_CATEGORY':fromCustomerCategory??"",
           },
           'to': {
-            'REGION': toRegion ?? '',
+            'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
             'ROUTE': toRoute ?? '',
             'LOCATION': toLocation ?? '',
             'BUILDING': toBuilding ?? '',
