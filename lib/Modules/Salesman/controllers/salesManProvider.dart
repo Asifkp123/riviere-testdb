@@ -61,8 +61,49 @@ class SalesManProvider extends ChangeNotifier {
 
 
 
+   Future<void> updateCustomersByRegion() async {
+     FirebaseFirestore firestore = FirebaseFirestore.instance;
 
+     DocumentSnapshot? lastDocument;
+     bool hasMore = true;
 
+     while (hasMore) {
+       var query = firestore
+           .collection("CUSTOMERS")
+           .where("REGION_ID", isEqualTo: "1756891204994000")
+           .limit(100);
+
+       if (lastDocument != null) {
+         query = query.startAfterDocument(lastDocument);
+       }
+
+       QuerySnapshot snapshot = await query.get();
+
+       if (snapshot.docs.isEmpty) {
+         hasMore = false;
+         break;
+       }
+
+       WriteBatch batch = firestore.batch();
+
+       for (var doc in snapshot.docs) {
+         batch.update(
+           doc.reference,
+           {
+             "FIVE_GALLON_BOTTLE.DEPOSIT_PRICE": 20,
+           },
+         );
+       }
+
+       await batch.commit();
+
+       lastDocument = snapshot.docs.last;
+
+       print("Updated batch: ${snapshot.docs.length}");
+     }
+
+     print("All customers updated successfully");
+   }
 
   late SalesExecutiveProvider salesExecutiveProvider;
   SalesManProvider(this.salesExecutiveProvider);
@@ -5563,8 +5604,8 @@ class SalesManProvider extends ChangeNotifier {
             log("value: is ProductsModel and productId matched: ${cp.originalPrice}");
             p.isSelected = true;
             p.salesCount = 0;
-            p.focCount = cp.focCount;
-            p.focController.text = cp.focCount.toString();
+            p.focCount = 0;
+            p.focController.text = '0'; // Start at 0, display allocated separately
             // Robust price fetching:
             // 1. Try customer-specific price (from agreement).
             // 2. Fallback to originalPrice from agreement.
@@ -10931,6 +10972,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void calculateFiveGallonTotalPrice(CustomerDetailsModel customerData) {
+    print(customerData.customerId);
+    print("customerData.customerId");
     extraFiveGallonTotalPrice =
         extraFiveGallonDepositQty * customerData.fiveGallonBottle.depositPrice;
     extraGrandTotal(); // ✅ Recalculate extraAgreementGrandTotal when price changes
