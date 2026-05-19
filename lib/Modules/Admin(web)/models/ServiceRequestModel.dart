@@ -37,6 +37,8 @@ class SpareServiceRequestModel {
   final String serviceAmount;
   final String amountDescription;
   final List<Map<String, dynamic>> sparePartsList;
+  final String customerCode;
+  final String buildingNumber;
 
   SpareServiceRequestModel({
     required this.enquiryId,
@@ -73,6 +75,8 @@ class SpareServiceRequestModel {
     required this.serviceAmount, // Added
     required this.amountDescription,
     required this.sparePartsList,
+    required this.customerCode,
+    required this.buildingNumber,
   });
 
   SpareServiceRequestModel copyWith({
@@ -81,6 +85,8 @@ class SpareServiceRequestModel {
     String? serialNumber,
     String? serviceAmount,
     String? amountDescription,
+    String? customerCode,
+    String? buildingNumber,
   }) {
     return SpareServiceRequestModel(
       enquiryId: enquiryId,
@@ -117,6 +123,8 @@ class SpareServiceRequestModel {
       serviceAmount: serviceAmount ?? this.serviceAmount,
       amountDescription: amountDescription ?? this.amountDescription,
       sparePartsList: sparePartsList ?? this.sparePartsList,
+      customerCode: customerCode ?? this.customerCode,
+      buildingNumber: buildingNumber ?? this.buildingNumber,
     );
   }
 
@@ -173,6 +181,8 @@ class SpareServiceRequestModel {
       sparePartsList: (map['SPARE_PARTS_LIST'] as List<dynamic>? ?? []) // ✅ ADD
           .map((e) => Map<String, dynamic>.from(e as Map))
           .toList(),
+      customerCode: toStr(map['CUSTOMER_CODE']),
+      buildingNumber: toStr(map['BUILDING_NUMBER'] ?? map['BUILDING_NO'] ?? ''),
     );
   }
 }

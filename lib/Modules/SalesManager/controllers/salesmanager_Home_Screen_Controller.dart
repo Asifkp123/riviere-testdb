@@ -2676,15 +2676,55 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       //   'CREATED_AT',
       // ).count().get().then((r) => r.count ?? 0);
       // 2) CANCELLED BILLS  ---------------------------------------------------
-      final cancelledFuture = applyDateRange(
-        db
-            .collection('BILLS')
-            .where('STATUS', isEqualTo: 'CANCELLED')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('ORDER_TYPE', isEqualTo: 'DSR'),
-        'ADDED_BY_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      // final cancelledFuture = applyDateRange(
+      //   db
+      //       .collection('BILLS')
+      //       .where('STATUS', isEqualTo: 'CANCELLED')
+      //       .where('REGION_ID', isEqualTo: regionId)
+      //       .where('ORDER_TYPE', isEqualTo: 'DSR'),
+      //   'ADDED_BY_DATE',
+      // ).count().get().then((r) => r.count ?? 0);
+      final cancelledFuture = db
+          .collection('BILLS')
+          .where('STATUS', isEqualTo: 'CANCELLED')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ORDER_TYPE', isEqualTo: 'DSR')
+          .get()
+          .then((snapshot) {
+        int count = 0;
 
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+
+          DateTime? addedDate;
+
+          final dateField = data['ADDED_BY_DATE'];
+
+          if (dateField is Timestamp) {
+            addedDate = dateField.toDate();
+          } else if (dateField is String &&
+              dateField.trim().isNotEmpty) {
+            try {
+              addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+                  .parse(dateField);
+            } catch (e) {
+              print('Date parse error in ${doc.id}: $e');
+            }
+          }
+
+          if (addedDate != null) {
+            final isWithinRange =
+                !addedDate.isBefore(firstDate) &&
+                    !addedDate.isAfter(endDate);
+
+            if (isWithinRange) {
+              count++;
+            }
+          }
+        }
+
+        return count;
+      });
       // 3) SHORTAGE  ----------------------------------------------------------
       final shortageFuture = applyDateRange(
         db
@@ -2737,13 +2777,52 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       ).count().get().then((r) => r.count ?? 0);
 
       // 7) SERVICE AGREEMENTS  ------------------------------------------------
-      final saFuture = applyDateRange(
-        db
-            .collection('SERVICE_AGREEMENTS')
-            .where('REGION_ID', isEqualTo: regionId),
-        // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
-        'ADDED_BY_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      // final saFuture = applyDateRange(
+      //   db
+      //       .collection('SERVICE_AGREEMENTS')
+      //       .where('REGION_ID', isEqualTo: regionId),
+      //   // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+      //   'ADDED_BY_DATE',
+      // ).count().get().then((r) => r.count ?? 0);
+      final saFuture = db
+          .collection('SERVICE_AGREEMENTS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get()
+          .then((snapshot) {
+        int count = 0;
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+
+          DateTime? addedDate;
+
+          final dateField = data['ADDED_BY_DATE'];
+
+          if (dateField is Timestamp) {
+            addedDate = dateField.toDate();
+          } else if (dateField is String &&
+              dateField.trim().isNotEmpty) {
+            try {
+              addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+                  .parse(dateField);
+            } catch (e) {
+              print('Date parse error: $e');
+            }
+          }
+
+          if (addedDate != null) {
+            final isWithinRange =
+                !addedDate.isBefore(firstDate) &&
+                    !addedDate.isAfter(endDate);
+
+            if (isWithinRange) {
+              count++;
+            }
+          }
+        }
+
+        return count;
+      });
       // 8) DISCOUNT PRICE------------------------------------------------
       final discountPrice = applyDateRange(
         db

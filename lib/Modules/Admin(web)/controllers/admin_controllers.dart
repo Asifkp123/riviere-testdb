@@ -18142,7 +18142,9 @@ class AdminProvider with ChangeNotifier {
         }
       }
       if (customerVatCategory?.isNotEmpty ?? false) {
-        filtersList.add('CUSTOMER_TAX_CATEGORY:"$customerVatCategory"');
+        filtersList.add(
+            'CUSTOMER_TAX_CATEGORY:"$customerVatCategory"'
+        );
       }
 
       final productName = productNameForCustomerReportFilter(productQuery);
@@ -19645,7 +19647,7 @@ class AdminProvider with ChangeNotifier {
 
         // FROM
         'from': {
-          'REGION': fromRegion ?? '',
+          'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
@@ -19660,7 +19662,7 @@ class AdminProvider with ChangeNotifier {
 
         // TO
         'to': {
-          'REGION': toRegion ?? '',
+          'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
@@ -19701,11 +19703,11 @@ class AdminProvider with ChangeNotifier {
           customer.location = toLocation!;
         }
         if (toCustomerCategory?.isNotEmpty ?? false) {
-          updateData['LOCATION'] = toCustomerCategory;
+          updateData['CUSTOMER_CATEGORY'] = toCustomerCategory;
           customer.customerCategory = toCustomerCategory!;
         }
         if (toVatCategory?.isNotEmpty ?? false) {
-          updateData['LOCATION'] = toVatCategory;
+          updateData['CUSTOMER_TAX_CATEGORY'] = toVatCategory;
           customer.taxCategory = toVatCategory!;
         }
         if (toBuilding?.isNotEmpty ?? false) {
@@ -19751,7 +19753,7 @@ class AdminProvider with ChangeNotifier {
           'ADDED_TIME': now.millisecondsSinceEpoch,
           "FROM": "BULK_CHANGE",
           'from': {
-            'REGION': fromRegion ?? '',
+            'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
             'ROUTE': fromRoute ?? '',
             'LOCATION': fromLocation ?? '',
             'BUILDING': fromBuilding ?? '',
@@ -19764,7 +19766,7 @@ class AdminProvider with ChangeNotifier {
             'CUSTOMER_CATEGORY':fromCustomerCategory??"",
           },
           'to': {
-            'REGION': toRegion ?? '',
+            'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
             'ROUTE': toRoute ?? '',
             'LOCATION': toLocation ?? '',
             'BUILDING': toBuilding ?? '',
@@ -29006,33 +29008,48 @@ class AdminProvider with ChangeNotifier {
             '${fmt.format(fromServiceRequestDate!)} - ${fmt.format(toServiceRequestDate!)}');
       }
 
-      currentRow++;
-
       // 5. ---- Headers ----
-      final headers = [
-        'Sl',
-        'Customer Name',
-        'Customer ID',
-        'Phone',
-        'Category',
-        'Building',
-        'Floor',
-        'Room',
-        'Region',
-        'Route',
-        'Sale Type',
-        'Serial Number',
-        'Complaint Title',
-        'Brief',
-        'Main Issue',
-        'Requested By',
-        'Spare Req Date',
-        'Created Date',
-        'Service Amount', // Added
-        'Amount Description',
-        'Spare Status',
-      ];
+      // final headers = [
+      //   'Sl',
+      //   'Customer Name',
+      //   'Customer ID',
+      //   'Phone',
+      //   'Category',
+      //   'Building',
+      //   'Floor',
+      //   'Room',
+      //   'Region',
+      //   'Route',
+      //   'Sale Type',
+      //   'Serial Number',
+      //   'Complaint Title',
+      //   'Brief',
+      //   'Main Issue',
+      //   'Requested By',
+      //   'Spare Req Date',
+      //   'Created Date',
+      //   'Service Amount', // Added
+      //   'Amount Description',
+      //   'Spare Status',
+      // ];
 
+      final headers = [
+        'Date',
+        'id',
+        'code',
+        'customer type',
+        'name',
+        'phone',
+        'region',
+        'route',
+        'building name',
+        'building number',
+        'service added date',
+        'requested technician name',
+        'spare parts',
+        'spare part qty',
+        'amount',
+      ];
       for (int col = 0; col < headers.length; col++) {
         var cell = sheet.cell(
             CellIndex.indexByColumnRow(columnIndex: col, rowIndex: currentRow));
@@ -29046,27 +29063,29 @@ class AdminProvider with ChangeNotifier {
         final req = allData[i];
 
         final rowData = [
-          (i + 1).toString(),
-          req.customerName,
-          req.customerId,
-          req.customerPhone,
+          req.spareRequestDate != null ? fmt.format(req.spareRequestDate!) : '',
+          req.serviceRequestId,
+          req.customerCode,
           req.customerCategory,
-          req.buildingName,
-          req.floor,
-          req.roomNumber,
+          req.customerName,
+          req.customerPhone,
           req.region,
           req.routeNumber,
-          req.saleType,
-          req.serialNumber,
-          req.complaintTitle,
-          req.complaintBrief,
-          req.mainIssue,
-          req.spareRequestedBy,
-          req.spareRequestDate != null ? fmt.format(req.spareRequestDate!) : '',
+          req.buildingName,
+          req.buildingNumber,
           req.createdDate != null ? fmt.format(req.createdDate!) : '',
+          req.spareRequestedBy,
+          // Spare part names
+          req.sparePartsList.map((part) {
+            return part['PRODUCT_NAME'] ?? '';
+          }).join(', '),
+
+// Spare part quantities
+          req.sparePartsList.map((part) {
+            return (part['REQUESTED_QUANTITY'] ?? 0).toString();
+          }).join(', '),
+
           req.serviceAmount,
-          req.amountDescription,
-          req.spareStatus,
         ];
 
         for (int col = 0; col < rowData.length; col++) {

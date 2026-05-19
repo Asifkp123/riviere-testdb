@@ -50,7 +50,8 @@ class AdminWebProvider with ChangeNotifier {
   /// Call this method when logging out to stop all fetch operations
   void markAsLoggedOut() {
     _isLoggedOut = true;
-    debugPrint("AdminWebProvider marked as logged out - all fetch operations will be aborted");
+    debugPrint(
+        "AdminWebProvider marked as logged out - all fetch operations will be aborted");
     notifyListeners();
   }
 
@@ -255,6 +256,110 @@ class AdminWebProvider with ChangeNotifier {
   int enquiryStatusCount = 0;
   DateTime? fromEnquiryDate;
   DateTime? toEnquiryDate;
+  String selectedEnquiryPeriod =
+      'All'; // Period-wise filter: All, Today, Yesterday, Last 7 Days, This Month, Last Month, Custom
+
+  // Available period options
+  final List<String> enquiryPeriodOptions = [
+    'All',
+    'Today',
+    'Yesterday',
+    'Last 7 Days',
+    'Last 30 Days',
+    'This Month',
+    'Last Month',
+    'Custom'
+  ];
+
+  // Method to set enquiry period filter
+  void setSelectedEnquiryPeriod(String period) {
+    selectedEnquiryPeriod = period;
+
+    // Calculate from and to dates based on period
+    final now = DateTime.now();
+
+    switch (period) {
+      case 'All':
+        fromEnquiryDate = null;
+        toEnquiryDate = null;
+        break;
+
+      case 'Today':
+        fromEnquiryDate = DateTime(now.year, now.month, now.day);
+        toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        break;
+
+      case 'Yesterday':
+        final yesterday = now.subtract(const Duration(days: 1));
+        fromEnquiryDate =
+            DateTime(yesterday.year, yesterday.month, yesterday.day);
+        toEnquiryDate = DateTime(
+            yesterday.year, yesterday.month, yesterday.day, 23, 59, 59);
+        break;
+
+      case 'Last 7 Days':
+        toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        fromEnquiryDate = toEnquiryDate!.subtract(const Duration(days: 6));
+        break;
+
+      case 'Last 30 Days':
+        toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        fromEnquiryDate = toEnquiryDate!.subtract(const Duration(days: 29));
+        break;
+
+      case 'This Month':
+        fromEnquiryDate = DateTime(now.year, now.month, 1);
+        toEnquiryDate = DateTime(now.year, now.month, now.day, 23, 59, 59);
+        break;
+
+      case 'Last Month':
+        final firstDayOfLastMonth = DateTime(now.year, now.month - 1, 1);
+        final lastDayOfLastMonth = DateTime(now.year, now.month, 0);
+        fromEnquiryDate = firstDayOfLastMonth;
+        toEnquiryDate = DateTime(lastDayOfLastMonth.year,
+            lastDayOfLastMonth.month, lastDayOfLastMonth.day, 23, 59, 59);
+        break;
+
+      case 'Custom':
+        // For custom, keep existing fromEnquiryDate and toEnquiryDate
+        // User will select via date picker
+        break;
+    }
+
+    notifyListeners();
+
+    // Trigger search with new dates (only if not Custom, as Custom will use date picker)
+    if (period != 'Custom') {
+      fetchInitialEnquiriesAlgolia(
+        queryText: searchController.text,
+        fromDate: fromEnquiryDate,
+        toDate: toEnquiryDate,
+        regionQuery: selectedCityRegion,
+        routeQuery: selectedRoute,
+        addedByType: selectedEnquiryBy,
+        salesExecutive: selectedExecutive,
+        statusQuery: 'SAVED',
+        buildingNameQuery: selectedEnquiryBuildingName,
+        buildingNumberQuery: selectedEnquiryBuildingNumber,
+        locationQuery: selectedEnquiryLocation,
+      );
+    }
+  }
+
+  // Get display text for the period filter
+  String getPeriodDisplayText() {
+    if (selectedEnquiryPeriod == 'Custom' &&
+        fromEnquiryDate != null &&
+        toEnquiryDate != null) {
+      if (DateFormat('dd/MM/yyyy').format(fromEnquiryDate!) ==
+          DateFormat('dd/MM/yyyy').format(toEnquiryDate!)) {
+        return DateFormat('dd/MM/yyyy').format(fromEnquiryDate!);
+      }
+      return '${DateFormat('dd/MM/yyyy').format(fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryDate!)}';
+    }
+    return selectedEnquiryPeriod == 'All' ? 'All Time' : selectedEnquiryPeriod;
+  }
+
   final FirebaseFirestore db = FirebaseFirestore.instance;
 
   String get selectedCity => selectedCityRegion;
@@ -301,16 +406,16 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
 
     fetchInitialEnquiriesAlgolia(
-        queryText: searchController.text,
-        fromDate: fromEnquiryDate,
-        toDate: toEnquiryDate,
-        regionQuery: selectedCityRegion,
-        addedByType: selectedEnquiryBy,
-        salesExecutive: selectedExecutive,
-        statusQuery: 'SAVED',
-        buildingNameQuery: selectedEnquiryBuildingName,
-        buildingNumberQuery: selectedEnquiryBuildingNumber,
-        locationQuery: selectedEnquiryLocation,
+      queryText: searchController.text,
+      fromDate: fromEnquiryDate,
+      toDate: toEnquiryDate,
+      regionQuery: selectedCityRegion,
+      addedByType: selectedEnquiryBy,
+      salesExecutive: selectedExecutive,
+      statusQuery: 'SAVED',
+      buildingNameQuery: selectedEnquiryBuildingName,
+      buildingNumberQuery: selectedEnquiryBuildingNumber,
+      locationQuery: selectedEnquiryLocation,
     );
     // fetchExecutivesByRegion(selectedCityRegion);
   }
@@ -420,9 +525,7 @@ class AdminWebProvider with ChangeNotifier {
     notifyListeners();
 
     await fetchInitialEnquiriesAlgolia(
-        fromDate: null,
-        toDate: null,
-        statusQuery: 'SAVED');
+        fromDate: null, toDate: null, statusQuery: 'SAVED');
 
     print('Refreshing with selectedCityRegion: $selectedCityRegion');
 
@@ -444,11 +547,7 @@ class AdminWebProvider with ChangeNotifier {
 
     selectedCityRegion = regionName;
     selectedRoute = routeNo;
-    await fetchSavedEnquiriesForRegionAndRoute(
-        regionID,
-        routeNo,
-        null,
-        null);
+    await fetchSavedEnquiriesForRegionAndRoute(regionID, routeNo, null, null);
 
     print('Refreshing with selectedCityRegion: ROUTE $selectedCityRegion');
 
@@ -566,9 +665,6 @@ class AdminWebProvider with ChangeNotifier {
     final excel = Excel.createExcel();
     final customSheet = excel['Sheet1'];
 
-    print(
-        "filteradminEnquiriesList length: ${filteradminEnquiriesList.length}");
-
     // Title row
     customSheet
         .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 0))
@@ -576,25 +672,30 @@ class AdminWebProvider with ChangeNotifier {
 
     // Date range row
     customSheet
-        .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
-        .value =
-    'Date Range: ${fromEnquiryDate != null ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryDate!)}' : 'All Dates'}';
+            .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: 1))
+            .value =
+        'Date Range: ${fromEnquiryDate != null ? '${DateFormat('dd/MM/yyyy').format(fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(toEnquiryDate!)}' : 'All Dates'}';
 
     // Header row
     final headers = [
       'DATE',
-      'NAME',
-      'CUS ID',
-      'CODE',
-      'PHONE NUMBER',
       'CUSTOMER TYPE',
-      'REGION',
+      'NAME',
       'BUILDING NAME',
+      'PHONE',
+      'DSR BOTTLES',
+      'FLOOR',
+      'ROOM',
+      'REGION',
+      'ROUTE',
       'BUILDING NO',
-      'FLOOR NO',
-      'ROOM NO',
+      'CUS ID',
+      'CUSTOMER CODE',
+      'PRICE',
+      'ENQUIRY ID',
+      'ENQUIRY STATUS',
       'ADDED BY',
-      'STATUS',
+      'SALESMAN',
     ];
 
     for (var i = 0; i < headers.length; i++) {
@@ -609,55 +710,75 @@ class AdminWebProvider with ChangeNotifier {
     for (var enquiry in filteradminEnquiriesList) {
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 0, rowIndex: row))
-          .value = DateFormat('dd/MM/yyyy').format(enquiry.enquiryDate);
+          .value = DateFormat('dd/MM/yyyy HH:mm').format(enquiry.enquiryDate);
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: row))
-          .value = enquiry.customerName;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
-          .value = enquiry.customerId;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
-          .value = enquiry.customerCode;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
-          .value = enquiry.customerPhone;
-
-      customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
           .value = enquiry.customerCategory;
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
-          .value = enquiry.region;
+          .cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: row))
+          .value = enquiry.customerName;
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: row))
           .value = enquiry.buildingName;
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
-          .value = enquiry.buildingNumber;
+          .cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: row))
+          .value = enquiry.customerPhone.join(', ');
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: row))
+          .value = enquiry.dsrBottles;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 6, rowIndex: row))
           .value = enquiry.floor;
 
       customSheet
-          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .cell(CellIndex.indexByColumnRow(columnIndex: 7, rowIndex: row))
           .value = enquiry.roomNumber;
 
       customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 8, rowIndex: row))
+          .value = enquiry.region;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 9, rowIndex: row))
+          .value = enquiry.route;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 10, rowIndex: row))
+          .value = enquiry.buildingNumber;
+
+      customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 11, rowIndex: row))
-          .value = enquiry.addedBy;
+          .value = enquiry.customerId;
 
       customSheet
           .cell(CellIndex.indexByColumnRow(columnIndex: 12, rowIndex: row))
+          .value = enquiry.customerCode;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 13, rowIndex: row))
+          .value = enquiry.customerPrice;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 14, rowIndex: row))
+          .value = enquiry.enquiryId;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 15, rowIndex: row))
           .value = enquiry.enquiryStatus;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 16, rowIndex: row))
+          .value = enquiry.addedBy;
+
+      customSheet
+          .cell(CellIndex.indexByColumnRow(columnIndex: 17, rowIndex: row))
+          .value = enquiry.salesman;
 
       row++;
     }
@@ -666,34 +787,19 @@ class AdminWebProvider with ChangeNotifier {
       final bytes = excel.save();
 
       if (kIsWeb && bytes != null) {
-        // Uncomment this for web download
-
-        // final blob = html.Blob(
-        //   [bytes],
-        //   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        // );
-        //
-        // final url = html.Url.createObjectUrlFromBlob(blob);
-        //
-        // final anchor = html.AnchorElement(href: url)
-        //   ..setAttribute("download", "enquiry_report.xlsx")
-        //   ..click();
-        //
-        // html.Url.revokeObjectUrl(url);
-
+      
       } else if (bytes != null) {
-        // For mobile/Desktop
-        // Example:
-        // final file = File('/storage/emulated/0/Download/enquiry_report.xlsx');
-        // await file.writeAsBytes(bytes);
+      
       }
     } catch (e) {
       print('Error generating Excel: $e');
     }
   }
+
   TextEditingController searchController = TextEditingController();
   TextEditingController buildingNameFilterController = TextEditingController();
-  TextEditingController buildingNumberFilterController = TextEditingController();
+  TextEditingController buildingNumberFilterController =
+      TextEditingController();
   TextEditingController locationFilterController = TextEditingController();
   // void searchEnquiries(String query) {
   //   print('Searching for: $query');
@@ -796,6 +902,7 @@ class AdminWebProvider with ChangeNotifier {
       locationQuery: selectedEnquiryLocation,
     );
   }
+
   List<AdminEnquiryModel> followedUpadminEnquiriesList = [];
   static List<String> _parseStringList(dynamic value) {
     if (value == null) return [];
@@ -826,7 +933,7 @@ class AdminWebProvider with ChangeNotifier {
         Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final providerweb = Provider.of<AdminWebProvider>(context, listen: false);
     final docID = enquiry.enquiryId;
-    print("docId"+docID);
+    print("docId" + docID);
 
     final List<String> customerPhones = [];
     if (phoneNumber1Controller.text.trim().isNotEmpty)
@@ -941,7 +1048,7 @@ class AdminWebProvider with ChangeNotifier {
           filteradminEnquiriesList[index].paymentMode,
           filteradminEnquiriesList[index].paymentTerm,
           filteradminEnquiriesList[index].creditLimit,
-            'PENDING',
+          'PENDING',
           filteradminEnquiriesList[index].customerCode,
         );
         notifyListeners();
@@ -1650,15 +1757,17 @@ class AdminWebProvider with ChangeNotifier {
         'ADDED_BY_NAME': (salesExecutive == null || salesExecutive.isEmpty)
             ? null
             : salesExecutive,
-        'BUILDING_NAME': (buildingNameQuery == null || buildingNameQuery.isEmpty)
-            ? null
-            : buildingNameQuery,
+        'BUILDING_NAME':
+            (buildingNameQuery == null || buildingNameQuery.isEmpty)
+                ? null
+                : buildingNameQuery,
         'BUILDING_NUMBER':
             (buildingNumberQuery == null || buildingNumberQuery.isEmpty)
                 ? null
                 : buildingNumberQuery,
-        'LOCATION':
-            (locationQuery == null || locationQuery.isEmpty) ? null : locationQuery,
+        'LOCATION': (locationQuery == null || locationQuery.isEmpty)
+            ? null
+            : locationQuery,
       };
       List<String> filtersList = [];
 
@@ -1893,15 +2002,17 @@ class AdminWebProvider with ChangeNotifier {
             (routeQuery == null || routeQuery.isEmpty) ? null : routeQuery,
         'ADDED_ADMIN_TYPE': cleanAddedByType,
         'ADDED_BY_NAME': cleanSalesExecutive,
-        'BUILDING_NAME': (buildingNameQuery == null || buildingNameQuery.isEmpty)
-            ? null
-            : buildingNameQuery,
+        'BUILDING_NAME':
+            (buildingNameQuery == null || buildingNameQuery.isEmpty)
+                ? null
+                : buildingNameQuery,
         'BUILDING_NUMBER':
             (buildingNumberQuery == null || buildingNumberQuery.isEmpty)
                 ? null
                 : buildingNumberQuery,
-        'LOCATION':
-            (locationQuery == null || locationQuery.isEmpty) ? null : locationQuery,
+        'LOCATION': (locationQuery == null || locationQuery.isEmpty)
+            ? null
+            : locationQuery,
       };
 
       List<String> filtersList = [];
@@ -2139,63 +2250,203 @@ class AdminWebProvider with ChangeNotifier {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: SizedBox(
-            height: 400,
-            width: 400,
-            child: SfDateRangePicker(
-              selectionMode: DateRangePickerSelectionMode.range,
-              initialSelectedRange:
-                  fromEnquiryDate != null && toEnquiryDate != null
-                      ? PickerDateRange(fromEnquiryDate, toEnquiryDate)
-                      : null,
-              maxDate: DateTime.now(),
-              headerStyle: DateRangePickerHeaderStyle(
-                textStyle: GoogleFonts.inter(
-                  color: black1111,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+        return StatefulBuilder(
+          builder: (context, setState) {
+            bool isManual = false;
+
+            final fromController = TextEditingController(
+              text: fromEnquiryDate != null
+                  ? "${fromEnquiryDate!.day.toString().padLeft(2, '0')}/${fromEnquiryDate!.month.toString().padLeft(2, '0')}/${fromEnquiryDate!.year}"
+                  : "",
+            );
+            final toController = TextEditingController(
+              text: toEnquiryDate != null
+                  ? "${toEnquiryDate!.day.toString().padLeft(2, '0')}/${toEnquiryDate!.month.toString().padLeft(2, '0')}/${toEnquiryDate!.year}"
+                  : "",
+            );
+
+            DateTime? pickedFrom;
+            DateTime? pickedTo;
+
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    "Select Date Range",
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: Icon(
+                      isManual ? Icons.calendar_today : Icons.edit,
+                      color: Colors.blue,
+                    ),
+                    onPressed: () => setState(() => isManual = !isManual),
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                height: 350,
+                width: 350,
+                child: isManual
+                    ? Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(height: 10),
+                          TextField(
+                            controller: fromController,
+                            keyboardType: TextInputType.datetime,
+                            decoration: InputDecoration(
+                              labelText: "From Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 15),
+                          TextField(
+                            controller: toController,
+                            keyboardType: TextInputType.datetime,
+                            decoration: InputDecoration(
+                              labelText: "To Date (DD/MM/YYYY)",
+                              hintText: "DD/MM/YYYY",
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : SfDateRangePicker(
+                        selectionMode: DateRangePickerSelectionMode.range,
+                        onSelectionChanged:
+                            (DateRangePickerSelectionChangedArgs args) {
+                          if (args.value is PickerDateRange) {
+                            pickedFrom =
+                                (args.value as PickerDateRange).startDate;
+                            pickedTo = (args.value as PickerDateRange).endDate;
+                          }
+                        },
+                        initialSelectedRange: PickerDateRange(
+                          fromEnquiryDate,
+                          toEnquiryDate,
+                        ),
+                        maxDate: DateTime.now(),
+                        headerStyle: DateRangePickerHeaderStyle(
+                          textStyle: GoogleFonts.inter(
+                            color: black1111,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        monthViewSettings:
+                            const DateRangePickerMonthViewSettings(
+                          firstDayOfWeek: 1,
+                        ),
+                      ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    fromEnquiryDate = null;
+                    toEnquiryDate = null;
+                    notifyListeners();
+                    Navigator.pop(context);
+                  },
+                  child: const Text(
+                    "Clear",
+                    style: TextStyle(color: Colors.grey),
+                  ),
                 ),
-              ),
-              monthViewSettings: const DateRangePickerMonthViewSettings(
-                firstDayOfWeek: 1,
-              ),
-              showActionButtons: true,
-              onSubmit: (Object? value) {
-                if (value is PickerDateRange) {
-                  fromEnquiryDate = value.startDate;
-                  toEnquiryDate = value.endDate ?? value.startDate;
+                TextButton(
+                  onPressed: () async {
+                    DateTime? start;
+                    DateTime? end;
 
-                  // Normalize dates
-                  if (fromEnquiryDate != null) {
-                    fromEnquiryDate = DateTime(fromEnquiryDate!.year,
-                        fromEnquiryDate!.month, fromEnquiryDate!.day);
-                  }
-                  if (toEnquiryDate != null) {
-                    toEnquiryDate = DateTime(toEnquiryDate!.year,
-                        toEnquiryDate!.month, toEnquiryDate!.day, 23, 59, 59);
-                  }
+                    if (isManual) {
+                      try {
+                        List<String> d1 = fromController.text.split('/');
+                        List<String> d2 = toController.text.split('/');
 
-                  notifyListeners();
-                  fetchInitialEnquiriesAlgolia(
-                      queryText: searchController.text,
-                      fromDate: fromEnquiryDate,
-                      toDate: toEnquiryDate,
-                      regionQuery: selectedCityRegion,
-                      addedByType: selectedEnquiryBy,
-                      salesExecutive: selectedExecutive,
-                      statusQuery: 'SAVED');
-                }
-                Navigator.pop(context);
-              },
-              onCancel: () {
-                Navigator.pop(context);
-              },
-            ),
-          ),
+                        if (d1.length == 3 && d2.length == 3) {
+                          start = DateTime(
+                            int.parse(d1[2]),
+                            int.parse(d1[1]),
+                            int.parse(d1[0]),
+                          );
+                          end = DateTime(
+                            int.parse(d2[2]),
+                            int.parse(d2[1]),
+                            int.parse(d2[0]),
+                            23,
+                            59,
+                            59,
+                          );
+                        } else {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content:
+                                  Text("Invalid date format! Use DD/MM/YYYY"),
+                              backgroundColor: Colors.red,
+                            ),
+                          );
+                          return;
+                        }
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content:
+                                Text("Invalid date format! Use DD/MM/YYYY"),
+                            backgroundColor: Colors.red,
+                          ),
+                        );
+                        return;
+                      }
+                    } else {
+                      start = pickedFrom;
+                      end = pickedTo ?? pickedFrom;
+                      if (start != null) {
+                        start = DateTime(start.year, start.month, start.day);
+                      }
+                      if (end != null) {
+                        end =
+                            DateTime(end.year, end.month, end.day, 23, 59, 59);
+                      }
+                    }
+
+                    if (start != null && end != null) {
+                      fromEnquiryDate = start;
+                      toEnquiryDate = end;
+                      notifyListeners();
+
+                      fetchInitialEnquiriesAlgolia(
+                        queryText: searchController.text,
+                        fromDate: fromEnquiryDate,
+                        toDate: toEnquiryDate,
+                        regionQuery: selectedCityRegion,
+                        addedByType: selectedEnquiryBy,
+                        salesExecutive: selectedExecutive,
+                        statusQuery: 'SAVED',
+                      );
+                    }
+
+                    Navigator.pop(context);
+                  },
+                  child: const Text(
+                    "OK",
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );

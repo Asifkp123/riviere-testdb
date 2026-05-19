@@ -2590,6 +2590,11 @@ class _SalesDetailsScreen_AddEnquirySEState
                                     showEditPriceDialog(context, item);
                                   },
                                   onTap: () {
+                                    if (item.isSelected) {
+                                      salesExPro.clearLocalSerialNumbersForCoupon(item.couponName);
+                                      salesExPro.cancelAllQRProcessForCouponNew();
+                                    }
+
                                     if (item.stock <= 0) {
                                       print(
                                           "No stock available for ${item.couponName}");
@@ -2608,21 +2613,31 @@ class _SalesDetailsScreen_AddEnquirySEState
 
                                       return;
                                     }
+
                                     salesExPro.clearSelectedCouponsList();
-                                    
+
                                     salesManPro.selectCoupon(item.couponId);
-                                    bool hasQRProducts =
-                                        salesExPro.checkForQRRequiredCoupons(
-                                      salesManPro.couponsDataList,
-                                    );
-                                    if (hasQRProducts) {
-                                      salesExPro
-                                          .startQRScanningProcessForCoupon(
-                                        productsList:
-                                            salesManPro.couponsDataList,
-                                        context: context,
+                                    salesExPro.startQRScanningProcessForCouponNew(salesManPro.couponsDataList);
+                                    if (salesExPro.isShowingQRDialog) {
+                                      salesExPro.showQRScannerDialogForSingleProduct(
+                                        context,
+                                        salesManPro.couponsDataList,
+                                        null,
                                       );
                                     }
+
+                                    // bool hasQRProducts =
+                                    //     salesExPro.checkForQRRequiredCoupons(
+                                    //   salesManPro.couponsDataList,
+                                    // );
+                                    // if (hasQRProducts) {
+                                    //   salesExPro
+                                    //       .startQRScanningProcessForCoupon(
+                                    //     productsList:
+                                    //         salesManPro.couponsDataList,
+                                    //     context: context,
+                                    //   );
+                                    // }
                                     salesExPro.calculateOrderTotal(context);
                                     salesExPro.clearPaymentSelections();
                                   },
