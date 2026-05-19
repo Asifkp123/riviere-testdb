@@ -4781,6 +4781,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
 
   Future<void> clearAddEnquiryControllers() async {
+    _customerVatType = 'INCLUDING';
     salesPaymentControllers.clear();
     isCheckingRoom = false;
     roomErrorMessage = null;
