@@ -19645,7 +19645,7 @@ class AdminProvider with ChangeNotifier {
 
         // FROM
         'from': {
-          'REGION': fromRegion ?? '',
+          'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
@@ -19660,7 +19660,7 @@ class AdminProvider with ChangeNotifier {
 
         // TO
         'to': {
-          'REGION': toRegion ?? '',
+          'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
@@ -19751,7 +19751,7 @@ class AdminProvider with ChangeNotifier {
           'ADDED_TIME': now.millisecondsSinceEpoch,
           "FROM": "BULK_CHANGE",
           'from': {
-            'REGION': fromRegion ?? '',
+            'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
             'ROUTE': fromRoute ?? '',
             'LOCATION': fromLocation ?? '',
             'BUILDING': fromBuilding ?? '',
@@ -19764,7 +19764,7 @@ class AdminProvider with ChangeNotifier {
             'CUSTOMER_CATEGORY':fromCustomerCategory??"",
           },
           'to': {
-            'REGION': toRegion ?? '',
+            'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
             'ROUTE': toRoute ?? '',
             'LOCATION': toLocation ?? '',
             'BUILDING': toBuilding ?? '',
