@@ -4234,10 +4234,10 @@ class SalesManagerMainProvider with ChangeNotifier {
       Query<Map<String, dynamic>> billQuery = db.collection("BILLS");
 
       billQuery = billQuery.where("REGION_ID", isEqualTo: regionId);
-      billQuery =
-          billQuery.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate);
-      billQuery =
-          billQuery.where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+      // billQuery =
+      //     billQuery.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate);
+      // billQuery =
+      //     billQuery.where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
 
       // // Only include bills created by SALESMAN or DRIVER
       // billQuery = billQuery
@@ -4264,13 +4264,71 @@ class SalesManagerMainProvider with ChangeNotifier {
         billQuery = billQuery.where("ADDED_BY_ID",
             isEqualTo: selectedNewEnquiryExecutiveIdForProductWiseSalesReport);
       }
-      final billSnapshot =
-          await billQuery.orderBy("ADDED_BY_DATE", descending: true).get();
+      final rawBillSnapshot = await billQuery.get();
+
+      final filteredBills = rawBillSnapshot.docs.where((bill) {
+        final billData = bill.data();
+
+        DateTime? addedDate;
+
+        final dateField = billData["ADDED_BY_DATE"];
+
+        if (dateField is Timestamp) {
+          addedDate = dateField.toDate();
+        } else if (dateField is String &&
+            dateField.trim().isNotEmpty) {
+          try {
+            addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+                .parse(dateField);
+          } catch (e) {
+            print("Date parse error in ${bill.id}: $e");
+          }
+        }
+
+        if (addedDate == null) return false;
+
+        return !addedDate.isBefore(startDate) &&
+            !addedDate.isAfter(endDate);
+      }).toList();
+
+      filteredBills.sort((a, b) {
+        final aData = a.data();
+        final bData = b.data();
+
+        DateTime aDate = DateTime(2000);
+        DateTime bDate = DateTime(2000);
+
+        final aField = aData["ADDED_BY_DATE"];
+        final bField = bData["ADDED_BY_DATE"];
+
+        if (aField is Timestamp) {
+          aDate = aField.toDate();
+        } else if (aField is String) {
+          try {
+            aDate =
+                DateFormat('yyyy-MM-dd HH:mm:ss').parse(aField);
+          } catch (_) {}
+        }
+
+        if (bField is Timestamp) {
+          bDate = bField.toDate();
+        } else if (bField is String) {
+          try {
+            bDate =
+                DateFormat('yyyy-MM-dd HH:mm:ss').parse(bField);
+          } catch (_) {}
+        }
+
+        return bDate.compareTo(aDate);
+      });
+      final billSnapshot = filteredBills;
+      // final billSnapshot =
+      //     await billQuery.orderBy("ADDED_BY_DATE", descending: true).get();
 
       // print("Found ${billSnapshot.docs.length} bills");
 
-      if (billSnapshot.docs.isNotEmpty) {
-        for (var bill in billSnapshot.docs) {
+      if (billSnapshot.isNotEmpty) {
+        for (var bill in billSnapshot) {
           print("Processing bill ID: ${bill.id}");
           final billData = bill.data();
           final billId = bill.id;
@@ -5211,7 +5269,6 @@ class SalesManagerMainProvider with ChangeNotifier {
   //
   //   return totalSalesAmount;
   // }
-
   Future<double> fetchTotalProductSalesAmount({
     required String regionId,
     required String regionName,
@@ -5219,67 +5276,133 @@ class SalesManagerMainProvider with ChangeNotifier {
     required DateTime endDate,
   }) async {
     try {
-      final futures = await Future.wait([
-        db
-            .collection("BILLS")
-            .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-            .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
-            .get(),
+      final snapshot = await db
+          .collection("BILLS")
+          .where("REGION_ID", isEqualTo: regionId)
+          .get();
 
-        // db
-        //     .collection("BILLS")
-        //     .where("REGION_ID", isEqualTo: regionId)
-        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        //     .aggregate(sum('LOST_AMOUNT'))
-        //     .get(),
-        //
-        // db
-        //     .collection("BILLS")
-        //     .where("REGION_ID", isEqualTo: regionId)
-        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        //     .aggregate(sum('DEPOSIT_TOTAL'))
-        //     .get(),
-        // db.collection("BILLS")
-        //     .where("REGION_ID", isEqualTo: regionId)
-        //     .where("PAYMENT_TYPE", arrayContains: "COUPON")
-        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        //     .aggregate(sum('COUPON_COUNT'))
-        //     .get(),
-        //
-        // db.collection("BILLS")
-        //     .where("REGION_ID", isEqualTo: regionId)
-        //     .where("PAYMENT_TYPE", arrayContains: "COUPON")
-        //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
-        //     .aggregate(sum('COUPON_LEAF_PRICE'))
-        //     .get(),
-      ]);
+      double totalSalesAmount = 0.0;
 
-      double totalSalesAmount =
-          futures[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0.0;
-      // double totalLostAmount = futures[1].getSum('LOST_AMOUNT') ?? 0.0;
-      // double totalDepositAmount = futures[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
-      // double totalCouponCount = futures[3].getSum('COUPON_COUNT') ?? 0.0;
-      // double totalCouponPrice = futures[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
-      // double couponSaleAmount = totalCouponCount * totalCouponPrice;
-      // double totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
-      debugPrint("SALES_AMOUNT_TOTAL_ONLY : $totalSalesAmount");
-      double finalTotal = totalSalesAmount;
-      //
-      // debugPrint(" FINAL = $totalSalesAmount - $totalLostAmount - $totalDepositAmount = $finalTotal");
-      // debugPrint("fetchTotalProductSalesAmount END");
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
 
-      return finalTotal;
+        DateTime? addedDate;
+
+        final dateField = data["ADDED_BY_DATE"];
+
+        // Handle Timestamp
+        if (dateField is Timestamp) {
+          addedDate = dateField.toDate();
+        }
+
+        // Handle String date
+        else if (dateField is String &&
+            dateField.trim().isNotEmpty) {
+          try {
+            addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+                .parse(dateField);
+          } catch (e) {
+            debugPrint(
+                "Date parse error in ${doc.id}: $e");
+          }
+        }
+
+        if (addedDate == null) continue;
+
+        final isWithinRange =
+            !addedDate.isBefore(startDate) &&
+                !addedDate.isAfter(endDate);
+
+        if (isWithinRange) {
+          final salesAmount =
+          (data['SALES_AMOUNT_TOTAL_ONLY'] ?? 0);
+
+          if (salesAmount is num) {
+            totalSalesAmount += salesAmount.toDouble();
+          } else if (salesAmount is String) {
+            totalSalesAmount +=
+                double.tryParse(salesAmount) ?? 0.0;
+          }
+        }
+      }
+
+      debugPrint(
+          "SALES_AMOUNT_TOTAL_ONLY : $totalSalesAmount");
+
+      return totalSalesAmount;
     } catch (e) {
-      debugPrint("Error.....................: $e");
+      debugPrint("Error: $e");
       return 0.0;
     }
   }
+  // Future<double> fetchTotalProductSalesAmount({
+  //   required String regionId,
+  //   required String regionName,
+  //   required DateTime startDate,
+  //   required DateTime endDate,
+  // }) async {
+  //   try {
+  //     final futures = await Future.wait([
+  //       db
+  //           .collection("BILLS")
+  //           .where("REGION_ID", isEqualTo: regionId)
+  //           .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //           .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
+  //           .get(),
+  //
+  //       // db
+  //       //     .collection("BILLS")
+  //       //     .where("REGION_ID", isEqualTo: regionId)
+  //       //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //       //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //       //     .aggregate(sum('LOST_AMOUNT'))
+  //       //     .get(),
+  //       //
+  //       // db
+  //       //     .collection("BILLS")
+  //       //     .where("REGION_ID", isEqualTo: regionId)
+  //       //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //       //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //       //     .aggregate(sum('DEPOSIT_TOTAL'))
+  //       //     .get(),
+  //       // db.collection("BILLS")
+  //       //     .where("REGION_ID", isEqualTo: regionId)
+  //       //     .where("PAYMENT_TYPE", arrayContains: "COUPON")
+  //       //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //       //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //       //     .aggregate(sum('COUPON_COUNT'))
+  //       //     .get(),
+  //       //
+  //       // db.collection("BILLS")
+  //       //     .where("REGION_ID", isEqualTo: regionId)
+  //       //     .where("PAYMENT_TYPE", arrayContains: "COUPON")
+  //       //     .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
+  //       //     .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+  //       //     .aggregate(sum('COUPON_LEAF_PRICE'))
+  //       //     .get(),
+  //     ]);
+  //
+  //     double totalSalesAmount =
+  //         futures[0].getSum('SALES_AMOUNT_TOTAL_ONLY') ?? 0.0;
+  //     // double totalLostAmount = futures[1].getSum('LOST_AMOUNT') ?? 0.0;
+  //     // double totalDepositAmount = futures[2].getSum('DEPOSIT_TOTAL') ?? 0.0;
+  //     // double totalCouponCount = futures[3].getSum('COUPON_COUNT') ?? 0.0;
+  //     // double totalCouponPrice = futures[4].getSum('COUPON_LEAF_PRICE') ?? 0.0;
+  //     // double couponSaleAmount = totalCouponCount * totalCouponPrice;
+  //     // double totalSalesWithCoupon = totalSalesAmount + couponSaleAmount;
+  //     debugPrint("SALES_AMOUNT_TOTAL_ONLY : $totalSalesAmount");
+  //     double finalTotal = totalSalesAmount;
+  //     //
+  //     // debugPrint(" FINAL = $totalSalesAmount - $totalLostAmount - $totalDepositAmount = $finalTotal");
+  //     // debugPrint("fetchTotalProductSalesAmount END");
+  //
+  //     return finalTotal;
+  //   } catch (e) {
+  //     debugPrint("Error.....................: $e");
+  //     return 0.0;
+  //   }
+  // }
 
   double totalProductSales = 0;
   finalTotalProductSales(
@@ -10753,12 +10876,31 @@ class SalesManagerMainProvider with ChangeNotifier {
 
         /// Early Optimization: Filter before parsing EnquiryModel
         String status = map["ENQUIRY_STATUS"] ?? "";
-        if (_selectedEnquiriesType == 'Enq' && status == 'SALE') continue;
-        if (_selectedEnquiriesType == 'Sale' && status != 'SALE') continue;
+
+// ENQUIRY TAB
+        if (_selectedEnquiriesType == 'Enq') {
+          if (!(status == 'SAVED' || status == 'FOLLOW_UP')) {
+            continue;
+          }
+        }
+
+// SALE TAB
+        if (_selectedEnquiriesType == 'Sale') {
+          if (status != 'SALE') {
+            continue;
+          }
+        }
+
+// FOLLOW UP TAB
         if (_selectedEnquiriesType == 'followUp') {
-          if (status == 'SALE') continue;
+
+          if (!(status == 'SAVED' || status == 'FOLLOW_UP')) {
+            continue;
+          }
+
           DateTime followUp =
               (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? now;
+
           if (followUp.year != now.year ||
               followUp.month != now.month ||
               followUp.day != now.day) {
@@ -10781,7 +10923,7 @@ class SalesManagerMainProvider with ChangeNotifier {
               ? (map["CUSTOMER_PHONE"] as List).first.toString()
               : "";
         }
-        enquirySM.add(EnquiryModel(
+        tempEnquiryList.add(EnquiryModel(
           doc.id,
           map["CUSTOMER_CATEGORY"] ?? "",
           map["BUILDING_NAME"] ?? "",
@@ -10839,7 +10981,152 @@ class SalesManagerMainProvider with ChangeNotifier {
     isEnquiryLoading = false;
     notifyListeners();
   }
-
+//   Future<void> fetchEnquiries(
+//       String regionId,
+//       DateTime startDate,
+//       DateTime endDate,
+//       ) async {
+//
+//     isEnquiryLoading = true;
+//     selectedEnquiryRegionId = regionId;
+//     notifyListeners();
+//
+//     filteredEnquirySM.clear();
+//     enquirySM.clear();
+//
+//     try {
+//
+//       Query query = db.collection("ENQUIRIES")
+//           .where("REGION_ID", isEqualTo: regionId);
+//
+//       // ENQUIRY TAB
+//       if (_selectedEnquiriesType == 'Enq') {
+//
+//         query = query
+//             .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+//             .where("ENQUIRY_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ENQUIRY_DATE", isLessThanOrEqualTo: endDate)
+//             .orderBy("ENQUIRY_DATE", descending: true);
+//
+//       }
+//
+//       // SALE TAB
+//       else if (_selectedEnquiriesType == 'Sale') {
+//
+//         query = query
+//             .where("ENQUIRY_STATUS", isEqualTo: 'SALE')
+//             .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
+//             .orderBy("ADDED_DATE", descending: true);
+//
+//       }
+//
+//       // FOLLOW UP TAB
+//       else if (_selectedEnquiriesType == 'followUp') {
+//
+//         query = query
+//             .where("ENQUIRY_STATUS", whereIn: ['SAVED', 'FOLLOW_UP'])
+//             .where("FOLLOW_UP_DATE", isGreaterThanOrEqualTo: startDate)
+//             .where("FOLLOW_UP_DATE", isLessThanOrEqualTo: endDate)
+//             .orderBy("FOLLOW_UP_DATE", descending: true);
+//
+//       }
+//
+//       QuerySnapshot querySnapshot = await query.get();
+//
+//       List<EnquiryModel> tempEnquiryList = [];
+//
+//       for (var doc in querySnapshot.docs) {
+//
+//         var map = doc.data() as Map<String, dynamic>;
+//
+//         // Route filter
+//         if (selectedNewEnquiryRoute.isNotEmpty &&
+//             map["ROUTE_NUMBER"] != selectedNewEnquiryRoute) {
+//           continue;
+//         }
+//
+//         // Executive filter
+//         if (selectedNewEnquiryExecutiveId.isNotEmpty &&
+//             map["ADDED_BY_ID"] != selectedNewEnquiryExecutiveId) {
+//           continue;
+//         }
+//
+//         String customerPhone = "";
+//
+//         if (map["CUSTOMER_PHONE"] is String) {
+//           customerPhone = map["CUSTOMER_PHONE"] ?? "";
+//         } else if (map["CUSTOMER_PHONE"] is List) {
+//           customerPhone = (map["CUSTOMER_PHONE"] as List).isNotEmpty
+//               ? (map["CUSTOMER_PHONE"] as List).first.toString()
+//               : "";
+//         }
+//
+//         tempEnquiryList.add(
+//           EnquiryModel(
+//             doc.id,
+//             map["CUSTOMER_CATEGORY"] ?? "",
+//             map["BUILDING_NAME"] ?? "",
+//             map["BUILDING_ID"] ?? "",
+//             map["SORT_NUMBER"] ?? 0,
+//             map["CUSTOMER_NAME"] ?? "",
+//             customerPhone,
+//             map["CUSTOMER_ID"] ?? "",
+//             map["ROUTE_NUMBER"] ?? "",
+//             map["BUILDING_NUMBER"] ?? "",
+//             map["BUILDING_LOCATION"] ?? "",
+//             map["DND_STATUS"] ?? "",
+//             map["RECENTLY_ADDED"] ?? "",
+//             map["VACATION_STATUS"] ?? "",
+//             map["ENQUIRY_STATUS"] ?? "",
+//             map["FOLLOWUP_STATUS"] ?? "",
+//             map["ROOM_NUMBER"] ?? "",
+//             map["FLOOR"] ?? "",
+//             _parseToInt(map["REQUIRED_BOTTLES"]),
+//             _parseToInt(map["DSR_BOTTLES"]),
+//             (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+//             (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+//             (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+//             (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
+//             map["WHATSAPP_NUMBER"] ?? "",
+//             map["DELIVERY_DAY"] != null
+//                 ? List<String>.from(map["DELIVERY_DAY"])
+//                 : [],
+//             map["EMAIL_ID"] ?? "",
+//             map["LOCATION"] ?? "",
+//             map["STREET_NAME"] ?? "",
+//             map["MAIN_ROAD"] ?? "",
+//             map["ADDED_BY_NAME"] ?? "",
+//             "",
+//             map["LATITUDE"] ?? 0,
+//             map["LONGITUDE"] ?? 0,
+//             map["ADDED_ADMIN_TYPE"] ?? "",
+//             map["REGION"] ?? "",
+//             map["LAND_MARK"] ?? "",
+//             map["ADDED_BY_NAME"] ?? "",
+//             map["REMARKS"] ?? "",
+//             map["SECTION"] ?? "",
+//             map["CREDIT_LIMIT"] ?? "",
+//             map["PAYMENT_MODE"] ?? "",
+//             map["PAYMENT_TERM"] ?? "",
+//             map["CURRENT_SUPPLIER"] ?? "",
+//             map["ORDER_STATUS"] ?? "",
+//           ),
+//         );
+//       }
+//
+//       enquirySM.clear();
+//       enquirySM.addAll(tempEnquiryList);
+//
+//       _applyLocalEnquiryFilter();
+//
+//     } catch (e) {
+//       debugPrint("Error: $e");
+//     }
+//
+//     isEnquiryLoading = false;
+//     notifyListeners();
+//   }
   List<SalesManPhoneOrderModel> saleExecutiveDriverPhoneOrdersList = [];
   List<SalesManPhoneOrderModel> filterSaleExecutiveDriverPhoneOrdersList = [];
   fetchPhoneOrdersForSaleExecutiveforDriver(

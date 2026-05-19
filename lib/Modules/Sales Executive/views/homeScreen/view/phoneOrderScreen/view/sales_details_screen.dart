@@ -3478,8 +3478,8 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: Consumer<SalesManProvider>(
-                      builder: (context, salesManPro, child) {
+                    child: Consumer2<SalesManProvider,SalesExecutiveProvider>(
+                      builder: (context, salesManPro,salesExPro, child) {
                         final totalCoupons = salesManPro.couponsDataList.length;
                         final visibleCount = salesManPro.couponViewMore
                             ? totalCoupons
@@ -3556,25 +3556,26 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                   onTap: () async {
                                     if (item.isSelected) {
                                       salesManPro.getCouponController(item.couponId).text = '0';
+                                      salesExPro.clearLocalSerialNumbersForCoupon(item.couponName);
+                                      salesExPro.cancelAllQRProcessForCouponNew();
                                     }
                                     if (!(await salesManPro.checkCouponStock(context, item, 1))) {
                                       return;
                                     }
 
-                                    salesManPro.clearSelectedCoupons();
+
+                                    salesExPro.clearSelectedCouponsList();
+
                                     salesManPro.selectCoupon(item.couponId);
-                                    bool hasQRProducts = salesExecutivePro
-                                        .checkForQRRequiredCoupons(
-                                            salesManPro.couponsDataList);
-                                    if (hasQRProducts) {
-                                      salesExecutivePro
-                                          .startQRScanningProcessForCoupon(
-                                        productsList:
-                                            salesManPro.couponsDataList,
-                                        context: context,
-                                        customerData: widget.customerData,
+                                    salesExPro.startQRScanningProcessForCouponNew(salesManPro.couponsDataList);
+                                    if (salesExPro.isShowingQRDialog) {
+                                      salesExPro.showQRScannerDialogForSingleProduct(
+                                        context,
+                                        salesManPro.couponsDataList,
+                                        null,
                                       );
                                     }
+
                                     salesManPro.salesDetailsGrandTotalSum(
                                         widget.customerData);
                                     salesManPro.clearPaymentSelections();
@@ -3770,7 +3771,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                                                     isDense: true,
                                                                   ),
                                                                   style: TextStyle(fontSize: font12, fontWeight: wt600, color: blue3F9D),
-                                                                  onChanged: (value) {
+                                                                  onChanged: (value) async {
                                                                     if (!item.isSelected) return;
 
                                                                     if (value.isEmpty) {
@@ -3783,6 +3784,14 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
 
                                                                     salesManPro.setCouponQtyDirectly(item.couponId, typed, widget.customerData, context);
                                                                     salesManPro.revalidatePaymentAmounts(context, widget.customerData, widget.fromWhere);
+                                                                    salesExPro.startQRScanningProcessForCouponNew(salesManPro.couponsDataList);
+                                                                    if (salesExPro.isShowingQRDialog) {
+                                                                      await salesExPro.showQRScannerDialogForSingleProduct(
+                                                                        context,
+                                                                        salesManPro.couponsDataList,
+                                                                        null,
+                                                                      );
+                                                                    }
                                                                   },
                                                                 ),
                                                               );
@@ -6829,6 +6838,9 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
     }
 
     if (salesExPro.localSerialNumbers.isNotEmpty) {
+      salesExPro.localSerialNumbers.removeWhere(
+              (serial) => serial.productCategory == "COUPON");
+
       await salesExPro.allSerialNumbersAdd(
         customerId: widget.customerData.customerId,
         customerName: widget.customerData.customerName,
