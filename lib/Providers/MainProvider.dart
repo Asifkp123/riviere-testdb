@@ -3051,9 +3051,8 @@ class MainProvider with ChangeNotifier {
       serviceAgreementsBySalesManager.clear();
       filterserviceAgreementsBySalesManager.clear();
 
-      final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+      final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
 
       // ✅ Query 1 — Timestamp ആയി store ചെയ്തവ
       final query1 = await FirebaseFirestore.instance
@@ -3062,9 +3061,9 @@ class MainProvider with ChangeNotifier {
           .where('AGREEMENT_TYPE',
               whereIn: ['NEW', 'EXTRA', 'LOST', 'CANCEL', 'RETURN'])
           .where("ADDED_BY_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+              isGreaterThanOrEqualTo: startOfDay)
           .where("ADDED_BY_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+              isLessThanOrEqualTo: endOfDay)
           .get();
 
       // ✅ Query 2 — MILLIS ആയി store ചെയ്തവ
@@ -3182,8 +3181,7 @@ class MainProvider with ChangeNotifier {
               roomNumber: safeString(map["ROOM_NUMBER"]),
               route: safeString(map["ROUTE_NUMBER"]),
               floor: safeString(map["FLOOR"]),
-              addedDate:
-                  safeTimestamp(map["ADDED_BY_DATE"] ?? map["ADDED_DATE"]),
+              addedDate:  safeTimestamp(map["ADDED_BY_DATE"] ?? map["ADDED_DATE"]),
               fiveGallonBottle: fiveGallonBottle,
               products: products,
               isExpanded: false,
