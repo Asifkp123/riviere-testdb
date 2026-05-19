@@ -732,7 +732,7 @@ class AdminProvider with ChangeNotifier {
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
-    if (picked != null && picked != dateProvider.selectedToDateMA) {
+    if (picked != null && picked != selectedToDateMA) {
       dateProvider.adminToDateMA(picked);
     }
   }
@@ -7465,7 +7465,7 @@ class AdminProvider with ChangeNotifier {
     excelLib.Sheet sheet = excel['Sheet1'];
 
     /// HEADERS
-    List<String> headers = [
+    List<String> fixedHeaders = [
       'SL',
       'Region',
       'Route',
@@ -7476,16 +7476,28 @@ class AdminProvider with ChangeNotifier {
       'Customer Type',
       'Customer Name',
       'Customer ID',
+      'Customer Code',
       'Phone Number',
       'Service Day',
       'DSR Bottles',
-      'Address',
+      'Location',
       'Building Name',
       'Building Number',
       'Floor',
       'Room Number',
-      'Product',
-      'Quantity'
+    ];
+
+    /// CONVERT DATA TO ROWS
+    List<List<String>> convertedRows =
+    convertCustomerReportToRows(list);
+
+    List<String> dynamicProducts = convertedRows.first;
+
+    List<List<String>> rows = convertedRows.sublist(1);
+
+    List<String> headers = [
+      ...fixedHeaders,
+      ...dynamicProducts,
     ];
 
     /// ADD HEADER
@@ -7505,10 +7517,6 @@ class AdminProvider with ChangeNotifier {
         horizontalAlign: excelLib.HorizontalAlign.Center,
       );
     }
-
-    /// CONVERT DATA TO ROWS
-    List<List<String>> rows = convertCustomerReportToRows(list);
-
     /// ADD DATA ROWS
     for (var row in rows) {
       sheet.appendRow(row);
@@ -7619,104 +7627,107 @@ class AdminProvider with ChangeNotifier {
       List<DsrClearanceRequestsModelForAdmin> reports) {
     List<List<String>> rows = [];
 
-    int sl = 1; // SERIAL NUMBER
+    /// GET ALL PRODUCT NAMES
+    Set<String> allProducts = {};
 
     for (var report in reports) {
-      List<List<String>> productRows = [];
 
-      /// FIVE GALLON BOTTLE
       if (report.fiveGallonBottle.isNotEmpty) {
         if ((report.fiveGallonBottle["FACILITY"] ?? 0) > 0) {
-          productRows.add([
-            "Five Gallon Bottle (Facility)",
-            report.fiveGallonBottle["FACILITY"].toString()
-          ]);
+          allProducts.add("Five Gallon Bottle (Facility)");
         }
 
         if ((report.fiveGallonBottle["DEPOSIT"] ?? 0) > 0) {
-          productRows.add([
-            "Five Gallon Bottle (Deposit)",
-            report.fiveGallonBottle["DEPOSIT"].toString()
-          ]);
+          allProducts.add("Five Gallon Bottle (Deposit)");
+        }
+      }
+
+      if (report.foc.isNotEmpty) {
+        allProducts.add("FOC");
+      }
+
+      if (report.mfoc.isNotEmpty) {
+        allProducts.add("MFOC");
+      }
+
+      report.products.forEach((key, value) {
+        allProducts.add(value["NAME"].toString());
+      });
+    }
+
+    List<String> productHeaders = allProducts.toList();
+
+    int sl = 1;
+
+    for (var report in reports) {
+
+      Map<String, String> productMap = {};
+
+      /// FIVE GALLON
+      if (report.fiveGallonBottle.isNotEmpty) {
+
+        if ((report.fiveGallonBottle["FACILITY"] ?? 0) > 0) {
+          productMap["Five Gallon Bottle (Facility)"] =
+              report.fiveGallonBottle["FACILITY"].toString();
+        }
+
+        if ((report.fiveGallonBottle["DEPOSIT"] ?? 0) > 0) {
+          productMap["Five Gallon Bottle (Deposit)"] =
+              report.fiveGallonBottle["DEPOSIT"].toString();
         }
       }
 
       /// FOC
       if (report.foc.isNotEmpty) {
-        productRows.add(["FOC", report.foc]);
+        productMap["FOC"] = report.foc;
       }
 
       /// MFOC
       if (report.mfoc.isNotEmpty) {
-        productRows.add(["MFOC", report.mfoc]);
+        productMap["MFOC"] = report.mfoc;
       }
 
       /// PRODUCTS
       report.products.forEach((key, value) {
-        productRows
-            .add([value["NAME"].toString(), value["QUANTITY"].toString()]);
+        productMap[value["NAME"].toString()] =
+            value["QUANTITY"].toString();
       });
-
-      if (productRows.isEmpty) {
-        productRows.add(["", ""]);
-      }
 
       String serviceDay = report.serviceDay.join(",");
 
-      for (int i = 0; i < productRows.length; i++) {
-        if (i == 0) {
-          rows.add([
-            sl.toString(), // SERIAL NUMBER HERE
-            report.region,
-            report.routeNumber,
-            report.executiveName,
-            report.executiveRemark,
-            report.managerName,
-            report.managerRemark,
-            report.customerCategory,
-            report.customerName,
-            report.customerId,
-            report.customerPhone,
-            serviceDay,
-            report.dsrBottle.toString(),
-            report.location,
-            report.buildingName,
-            report.buildingNumber,
-            report.floor,
-            report.roomNumber,
-            productRows[i][0],
-            productRows[i][1],
-          ]);
+      List<String> row = [
+        sl.toString(),
+        report.region,
+        report.routeNumber,
+        report.executiveName,
+        report.executiveRemark,
+        report.managerName,
+        report.managerRemark,
+        report.customerCategory,
+        report.customerName,
+        report.customerId,
+        report.customerCode,
+        report.customerPhone,
+        serviceDay,
+        report.dsrBottle.toString(),
+        report.location,
+        report.buildingName,
+        report.buildingNumber,
+        report.floor,
+        report.roomNumber,
+      ];
 
-          sl++; // increase only once per customer
-        } else {
-          rows.add([
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            "",
-            productRows[i][0],
-            productRows[i][1],
-          ]);
-        }
+      /// ADD PRODUCT QUANTITY IN SAME ROW
+      for (String product in productHeaders) {
+        row.add(productMap[product] ?? "");
       }
+
+      rows.add(row);
+
+      sl++;
     }
 
-    return rows;
+    return [productHeaders, ...rows];
   }
 
   ///
@@ -17992,7 +18003,31 @@ class AdminProvider with ChangeNotifier {
     appId: 'Z1LKBOALVV',
     apiKey: 'd0a20899f1be38ea6ce4d1e6fb5b2d2a',
   );
+  Map<String, List<String>> customerStatusSearchMap = {
+    'Residence Customer': [
+      'residency customer',
+      'residence',
+      'residance',
+      'residence customer',
+    ],
 
+    'Watchman': [
+      'watchman',
+      'Watchman',
+    ],
+
+    'Shop': [
+      'shop',
+    ],
+
+    'Credit Customer': [
+      'credit',
+    ],
+
+    'Corporate Customer': [
+      'corporate customer',
+    ],
+  };
   Future<List<CustomerReportModel>> searchAllCustomers({
     String? fromWhere,
     String? fromPetBottle,
@@ -18014,9 +18049,14 @@ class AdminProvider with ChangeNotifier {
     String? mFoc,
     String? staffId,
     String? productQuery,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerVatCategory,
+    String? customerCategory,
     int page = 0,
   }) async {
     try {
+
       print(queryText);
       print("queryText");
       // Step 1: Build filters
@@ -18079,6 +18119,32 @@ class AdminProvider with ChangeNotifier {
         if (fromPetBottleFoc == "All") {
           filtersList.add('PET_BOTTLE_FOC_COUNT > 0');
         }
+      }
+      if (customerPrice?.isNotEmpty ?? false) {
+        final price = double.tryParse(customerPrice!);
+        if (price != null) {
+          filtersList.add('CUSTOMER_PRICE = $price');
+        }
+      }
+      if (customerStatus?.isNotEmpty ?? false) {
+        filtersList.add('CUSTOMER_STATUS:"$customerStatus"');
+      }
+      if (customerCategory?.isNotEmpty ?? false) {
+
+        List<String> searchKeywords =
+            customerStatusSearchMap[customerCategory] ?? [];
+        if (searchKeywords.isNotEmpty) {
+          String categoryFilter = searchKeywords
+              .map((e) => 'CUSTOMER_CATEGORY_LOWERCASE:"$e"')
+              .join(' OR ');
+
+          filtersList.add('($categoryFilter)');
+        }
+      }
+      if (customerVatCategory?.isNotEmpty ?? false) {
+        filtersList.add(
+            'CUSTOMER_TAX_CATEGORY:"$customerVatCategory"'
+        );
       }
 
       final productName = productNameForCustomerReportFilter(productQuery);
@@ -19330,6 +19396,9 @@ class AdminProvider with ChangeNotifier {
   String selectedSalesmanFrom = 'Rashid';
   String selectedBuildingFrom = '';
   String selectedServiceDayFrom = 'Monday';
+  String selectedCustomerStatusFrom = '';
+  String selectedCustomerCategoryFrom = '';
+  String selectedVatCategoryFrom = '';
 
   String selectedRegionTo = '';
   String selectedRouteTo = '';
@@ -19338,6 +19407,9 @@ class AdminProvider with ChangeNotifier {
   Map<String, String>? selectedSalesMansTo;
   String selectedBuildingTo = '';
   String selectedServiceDayTo = 'Monday';
+  String selectedCustomerStatusTo = '';
+  String selectedCustomerCategoryTo = '';
+  String selectedVatCategoryTo = '';
 
   List<LocationsModel> locationDetailsListTo = [];
   List<String> buildingListTo = [];
@@ -19389,6 +19461,12 @@ class AdminProvider with ChangeNotifier {
       case 'locationFrom':
         selectedLocationFrom = value;
         break;
+      case 'fromCustomerStatus':
+        selectedCustomerStatusFrom=value;
+      case 'fromCustomerCategory':
+        selectedCustomerCategoryFrom=value;
+      case 'fromVatCategory':
+        selectedVatCategoryFrom=value;
       case 'regionTo':
         selectedRegionTo = value;
         selectedRouteTo = '';
@@ -19431,6 +19509,12 @@ class AdminProvider with ChangeNotifier {
       case 'salesmanTo':
         // Handle Map if value is passed as JSON string or handle via setSelectedSalesManTo
         break;
+      case 'toCustomerStatus':
+        selectedCustomerStatusTo=value;
+      case 'toCustomerCategory':
+        selectedCustomerCategoryTo=value;
+      case 'toVatCategory':
+        selectedVatCategoryTo=value;
     }
     notifyListeners();
   }
@@ -19442,8 +19526,11 @@ class AdminProvider with ChangeNotifier {
     selectedSalesExecutive = null;
     selectedSalesMans = null;
     selectedBuildingFrom = '';
+    selectedVatCategoryFrom='';
+    selectedCustomerCategoryFrom='';
     selectedServiceDayFrom = 'Monday';
-
+    selectedCustomerStatusFrom='';
+    bulkFromPriceCtlr.clear();
     buildingList.clear();
     locationDetailsList.clear();
 
@@ -19464,6 +19551,12 @@ class AdminProvider with ChangeNotifier {
     selectedSalesMans = null;
     selectedBuildingFrom = '';
     selectedServiceDayFrom = 'Monday';
+    selectedCustomerStatusFrom='';
+    selectedCustomerStatusTo='';
+    selectedVatCategoryFrom='';
+    selectedCustomerCategoryFrom='';
+    bulkFromPriceCtlr.clear();
+    bulkToPriceCtlr.clear();
 
     selectedRegionTo = 'Region';
     selectedRouteTo = '';
@@ -19472,6 +19565,8 @@ class AdminProvider with ChangeNotifier {
     selectedSalesMansTo = null;
     selectedBuildingTo = '';
     selectedServiceDayTo = 'Monday';
+    selectedVatCategoryTo='';
+    selectedCustomerCategoryTo='';
 
     buildingList.clear();
     locationDetailsList.clear();
@@ -19499,6 +19594,10 @@ class AdminProvider with ChangeNotifier {
     String? fromServiceDay,
     String? fromSalesExecutive,
     String? fromSalesMan,
+    String? fromCustomerStatus,
+    String? fromCustomerPrice,
+    String? fromCustomerCategory,
+    String? fromVatCategory,
     String? toRegion,
     String? toRoute,
     String? toLocation,
@@ -19506,6 +19605,10 @@ class AdminProvider with ChangeNotifier {
     String? toServiceDay,
     String? toSalesExecutive,
     String? toSalesMan,
+    String? toCustomerPrice,
+    String? toCustomerStatus,
+    String? toCustomerCategory,
+    String? toVatCategory,
     required String addedByName,
     required String addedByPhone,
     required BuildContext context,
@@ -19544,24 +19647,32 @@ class AdminProvider with ChangeNotifier {
 
         // FROM
         'from': {
-          'REGION': fromRegion ?? '',
+          'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
           'ROUTE': fromRoute ?? '',
           'LOCATION': fromLocation ?? '',
           'BUILDING': fromBuilding ?? '',
           'DELIVERY_DAY': [fromServiceDay ?? ''],
           'SALES_EXECUTIVE': fromSalesExecutive ?? '',
           'SALES_MAN': fromSalesMan ?? '',
+          'CUSTOMER_PRICE': double.tryParse(fromCustomerPrice ?? '') ,
+          'CUSTOMER_STATUS':fromCustomerStatus??"",
+          'CUSTOMER_VAT_CATEGORY':fromVatCategory??'',
+          'CUSTOMER_CATEGORY':fromCustomerCategory??"",
         },
 
         // TO
         'to': {
-          'REGION': toRegion ?? '',
+          'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
           'ROUTE': toRoute ?? '',
           'LOCATION': toLocation ?? '',
           'BUILDING': toBuilding ?? '',
           'DELIVERY_DAY': [toServiceDay ?? ''],
           'SALES_EXECUTIVE': toSalesExecutive ?? '',
           'SALES_MAN': toSalesMan ?? '',
+          'CUSTOMER_PRICE': double.tryParse(toCustomerPrice ?? ''),
+          'CUSTOMER_STATUS':toCustomerStatus??"",
+          'CUSTOMER_VAT_CATEGORY':toVatCategory??'',
+          'CUSTOMER_CATEGORY':toCustomerCategory??"",
         },
 
         'CHANGED_CUSTOMERS': filterCustomersReportList.length,
@@ -19573,9 +19684,15 @@ class AdminProvider with ChangeNotifier {
         final docRef = db.collection('CUSTOMERS').doc(customer.customerId);
         final updateData = <String, dynamic>{};
 
-        if (toRegion?.isNotEmpty ?? false) {
+        if (toRegion != null &&
+            toRegion.isNotEmpty &&
+            toRegion != "Region") {
           updateData['REGION'] = toRegion;
-          customer.region = toRegion!;
+          customer.region = toRegion;
+        }
+        if (toCustomerStatus?.isNotEmpty ?? false) {
+          updateData['CUSTOMER_STATUS'] = toCustomerStatus;
+          customer.customerStatus = toCustomerStatus!;
         }
         if (toRoute?.isNotEmpty ?? false) {
           updateData['ROUTE_NUMBER'] = toRoute;
@@ -19585,6 +19702,14 @@ class AdminProvider with ChangeNotifier {
           updateData['LOCATION'] = toLocation;
           customer.location = toLocation!;
         }
+        if (toCustomerCategory?.isNotEmpty ?? false) {
+          updateData['CUSTOMER_CATEGORY'] = toCustomerCategory;
+          customer.customerCategory = toCustomerCategory!;
+        }
+        if (toVatCategory?.isNotEmpty ?? false) {
+          updateData['CUSTOMER_TAX_CATEGORY'] = toVatCategory;
+          customer.taxCategory = toVatCategory!;
+        }
         if (toBuilding?.isNotEmpty ?? false) {
           updateData['BUILDING_NAME'] = toBuilding;
           customer.buildingName = toBuilding!;
@@ -19593,6 +19718,15 @@ class AdminProvider with ChangeNotifier {
           updateData['DELIVERY_DAY'] = [toServiceDay];
           customer.serviceDay = [toServiceDay!];
         }
+        if (toCustomerPrice?.trim().isNotEmpty ?? false) {
+          final parsedPrice = double.tryParse(toCustomerPrice ?? '');
+
+          if (parsedPrice != null) {
+            updateData['CUSTOMER_PRICE'] = parsedPrice;
+            customer.customerPrice = parsedPrice;
+          }
+        }
+
         if (toSalesMan?.isNotEmpty ?? false) {
           updateData['ADDED_BY_NAME'] = toSalesMan;
           customer.salesman = toSalesMan!;
@@ -19619,22 +19753,30 @@ class AdminProvider with ChangeNotifier {
           'ADDED_TIME': now.millisecondsSinceEpoch,
           "FROM": "BULK_CHANGE",
           'from': {
-            'REGION': fromRegion ?? '',
+            'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
             'ROUTE': fromRoute ?? '',
             'LOCATION': fromLocation ?? '',
             'BUILDING': fromBuilding ?? '',
             'DELIVERY_DAY': [fromServiceDay ?? ''],
             'SALES_EXECUTIVE': fromSalesExecutive ?? '',
             'SALES_MAN': fromSalesMan ?? '',
+            'CUSTOMER_PRICE': double.tryParse(fromCustomerPrice ?? ''),
+            'CUSTOMER_STATUS':fromCustomerStatus??"",
+            'CUSTOMER_VAT_CATEGORY':fromVatCategory??'',
+            'CUSTOMER_CATEGORY':fromCustomerCategory??"",
           },
           'to': {
-            'REGION': toRegion ?? '',
+            'REGION': (fromRegion == null || fromRegion == 'Region' || fromRegion.isEmpty) ? '' : fromRegion,
             'ROUTE': toRoute ?? '',
             'LOCATION': toLocation ?? '',
             'BUILDING': toBuilding ?? '',
             'DELIVERY_DAY': [toServiceDay ?? ''],
             'SALES_EXECUTIVE': toSalesExecutive ?? '',
             'SALES_MAN': toSalesMan ?? '',
+            'CUSTOMER_PRICE': double.tryParse(toCustomerPrice ?? ''),
+            'CUSTOMER_STATUS':toCustomerStatus??"",
+            'CUSTOMER_VAT_CATEGORY':toVatCategory??'',
+            'CUSTOMER_CATEGORY':toCustomerCategory??"",
           },
         });
       }
@@ -19660,7 +19802,13 @@ class AdminProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
+  static double _parseDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
   ///fetch change customers
 
   bool hasChangeCustomerFilters({
@@ -19671,6 +19819,10 @@ class AdminProvider with ChangeNotifier {
     String? routeNumber,
     String? building,
     String? location,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerCategory,
+    String? customerVatCategory,
   }) {
     return [
       regionQuery,
@@ -19680,6 +19832,10 @@ class AdminProvider with ChangeNotifier {
       routeNumber,
       building,
       location,
+      customerPrice,
+      customerStatus,
+      customerCategory,
+      customerVatCategory,
     ].any((e) => e != null && e.toString().trim().isNotEmpty);
   }
 
@@ -19698,6 +19854,10 @@ class AdminProvider with ChangeNotifier {
     String? routeNumber,
     String? building,
     String? location,
+    String? customerPrice,
+    String? customerStatus,
+    String? customerCategory,
+    String? customerVatCategory,
   }) async {
     isLoadingCustomers = true;
     notifyListeners();
@@ -19710,8 +19870,12 @@ class AdminProvider with ChangeNotifier {
           routeNumber: routeNumber,
           building: building,
           location: location,
-          salesManQuery: salesManQuery);
-
+          salesManQuery: salesManQuery,
+        customerPrice:customerPrice,
+        customerStatus: customerStatus,
+        customerVatCategory: customerVatCategory,
+        customerCategory: customerCategory,
+          );
       if (!hasFilters) {
         isUsingAlgolia = false;
         customersReportList.clear();
@@ -19731,6 +19895,10 @@ class AdminProvider with ChangeNotifier {
           building: building,
           location: location,
           salesManQuery: salesManQuery,
+          customerPrice:customerPrice,
+          customerStatus: customerStatus,
+          customerCategory: customerCategory,
+          customerVatCategory: customerVatCategory,
           page: 0,
         );
         assignChangeCustomerSerialNumbers(results,
@@ -21124,74 +21292,35 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool _isDownloadingExcel = false;
+
   Future<void> downloadFilteredCustomerReportAsExcel() async {
+    if (_isDownloadingExcel) return;
+    _isDownloadingExcel = true;
+
     print("========== EXCEL DOWNLOAD STARTED ==========");
 
     try {
-      // =====================================================
-      // CREATE EXCEL
-      // =====================================================
-
-      print("Creating Excel object...");
       var excel = Excel.createExcel();
-
-      print("Available Sheets => ${excel.tables.keys}");
-
-      // =====================================================
-      // CREATE REPORT SHEET
-      // =====================================================
-
-      print("Creating Customer Report sheet...");
       Sheet sheetObject = excel['Customer Report'];
-
-      // =====================================================
-      // DELETE DEFAULT SHEET SAFELY
-      // =====================================================
+      excel.setDefaultSheet('Customer Report');
 
       if (excel.tables.keys.contains('Sheet1')) {
         try {
-          print("Deleting default Sheet1...");
           excel.delete('Sheet1');
-          print("Sheet1 deleted successfully.");
         } catch (e) {
           print("Error deleting Sheet1 => $e");
         }
-      } else {
-        print("Sheet1 not found.");
       }
-
-      print("Current Sheets => ${excel.tables.keys}");
-
-      // =====================================================
-      // DATE RANGE
-      // =====================================================
-
-      print("Preparing date range...");
 
       final dateRange = fromCustomerReportDate != null &&
               toCustomerReportDate != null
           ? '${DateFormat('dd/MM/yyyy').format(fromCustomerReportDate!)} - ${DateFormat('dd/MM/yyyy').format(toCustomerReportDate!)}'
           : 'All Dates';
 
-      print("Date Range => $dateRange");
-
-      // =====================================================
-      // TITLE ROWS
-      // =====================================================
-
-      print("Adding title rows...");
-
       sheetObject.appendRow(['All Customers Report']);
-
       sheetObject.appendRow(['Date Range: $dateRange']);
-
       sheetObject.appendRow([]);
-
-      // =====================================================
-      // HEADERS
-      // =====================================================
-
-      print("Preparing headers...");
 
       final headers = [
         'Sl',
@@ -21217,12 +21346,6 @@ class AdminProvider with ChangeNotifier {
         'Facility Hot & Cool Dispenser',
       ];
 
-      print("Headers Count => ${headers.length}");
-
-      // =====================================================
-      // HEADER STYLE
-      // =====================================================
-
       final CellStyle headerStyle = CellStyle(
         bold: true,
         fontFamily: getFontFamily(FontFamily.Calibri),
@@ -21230,49 +21353,16 @@ class AdminProvider with ChangeNotifier {
         horizontalAlign: HorizontalAlign.Center,
       );
 
-      // =====================================================
-      // ADD HEADER ROW
-      // =====================================================
-
-      print("Adding header row...");
-
       sheetObject.appendRow(headers);
 
-      // =====================================================
-      // APPLY HEADER STYLE
-      // =====================================================
-
-      print("Applying header styles...");
-
       for (int i = 0; i < headers.length; i++) {
-        print("Styling Header => ${headers[i]}");
-
         final cell = sheetObject.cell(
-          CellIndex.indexByColumnRow(
-            rowIndex: 3,
-            columnIndex: i,
-          ),
+          CellIndex.indexByColumnRow(rowIndex: 3, columnIndex: i),
         );
-
         cell.cellStyle = headerStyle;
       }
 
-      // =====================================================
-      // DATA ROWS
-      // =====================================================
-
-      print("Total Customers => ${filterCustomersReportList.length}");
-
-      int rowCount = 0;
-
       for (var settlement in filterCustomersReportList) {
-        rowCount++;
-
-        print("------------------------------------");
-        print("Adding Row => $rowCount");
-        print("Customer => ${settlement.customerName}");
-        print("Customer ID => ${settlement.customerId}");
-
         final serviceDayText = settlement.serviceDay
             .map((e) => e.toString())
             .where((e) => e.isNotEmpty)
@@ -21307,30 +21397,11 @@ class AdminProvider with ChangeNotifier {
         ]);
       }
 
-      print("All customer rows added successfully.");
-
-      // =====================================================
-      // AUTO FIT COLUMN WIDTH
-      // =====================================================
-
-      print("Setting column widths...");
-
       for (int i = 0; i < headers.length; i++) {
         sheetObject.setColWidth(i, 25);
       }
 
-      // =====================================================
-      // SAVE FILE
-      // =====================================================
-
-      print("Checking platform...");
-
       if (kIsWeb) {
-        print("Platform => WEB");
-
-        // Generate Excel Bytes
-        print("Generating Excel bytes...");
-
         final fileBytes = excel.save();
 
         if (fileBytes == null) {
@@ -21338,79 +21409,34 @@ class AdminProvider with ChangeNotifier {
           return;
         }
 
-        print("Excel bytes generated successfully.");
-        print("File Size => ${fileBytes.length} bytes");
-
-        // =====================================================
-        // FILE NAME
-        // =====================================================
-
+        // Clean readable file name with date
         final fileName =
-            "all_customers_report_${DateTime.now().millisecondsSinceEpoch}.xlsx";
-
-        print("File Name => $fileName");
-
-        // =====================================================
-        // CREATE BLOB
-        // =====================================================
-
-        print("Creating Blob...");
+            "all_customers_report_${DateFormat('dd-MM-yyyy').format(DateTime.now())}.xlsx";
 
         final blob = html.Blob(
           [Uint8List.fromList(fileBytes)],
           'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         );
 
-        print("Blob Created Successfully.");
-
-        // =====================================================
-        // CREATE URL
-        // =====================================================
-
-        print("Creating Download URL...");
-
         final url = html.Url.createObjectUrlFromBlob(blob);
-
-        print("Download URL => $url");
-
-        // =====================================================
-        // CREATE DOWNLOAD LINK
-        // =====================================================
-
-        print("Creating Anchor Element...");
 
         final anchor = html.AnchorElement(href: url)
           ..style.display = 'none'
           ..download = fileName;
 
         html.document.body?.children.add(anchor);
-
-        print("Triggering Download...");
-
         anchor.click();
-
-        print("Download Triggered Successfully.");
-
-        // =====================================================
-        // CLEANUP
-        // =====================================================
-
-        print("Cleaning up resources...");
-
         anchor.remove();
-
         html.Url.revokeObjectUrl(url);
 
-        print("URL Revoked Successfully.");
-      } else {
-        print("Platform is NOT WEB.");
+        print("========== EXCEL DOWNLOAD COMPLETED ==========");
       }
-
-      print("========== EXCEL DOWNLOAD COMPLETED ==========");
     } catch (e, stackTrace) {
       print("========== EXCEL DOWNLOAD ERROR ==========");
       print("Error => $e");
       print("StackTrace => $stackTrace");
+    } finally {
+      _isDownloadingExcel = false;
     }
   }
 
@@ -28980,33 +29006,48 @@ class AdminProvider with ChangeNotifier {
             '${fmt.format(fromServiceRequestDate!)} - ${fmt.format(toServiceRequestDate!)}');
       }
 
-      currentRow++;
-
       // 5. ---- Headers ----
-      final headers = [
-        'Sl',
-        'Customer Name',
-        'Customer ID',
-        'Phone',
-        'Category',
-        'Building',
-        'Floor',
-        'Room',
-        'Region',
-        'Route',
-        'Sale Type',
-        'Serial Number',
-        'Complaint Title',
-        'Brief',
-        'Main Issue',
-        'Requested By',
-        'Spare Req Date',
-        'Created Date',
-        'Service Amount', // Added
-        'Amount Description',
-        'Spare Status',
-      ];
+      // final headers = [
+      //   'Sl',
+      //   'Customer Name',
+      //   'Customer ID',
+      //   'Phone',
+      //   'Category',
+      //   'Building',
+      //   'Floor',
+      //   'Room',
+      //   'Region',
+      //   'Route',
+      //   'Sale Type',
+      //   'Serial Number',
+      //   'Complaint Title',
+      //   'Brief',
+      //   'Main Issue',
+      //   'Requested By',
+      //   'Spare Req Date',
+      //   'Created Date',
+      //   'Service Amount', // Added
+      //   'Amount Description',
+      //   'Spare Status',
+      // ];
 
+      final headers = [
+        'Date',
+        'id',
+        'code',
+        'customer type',
+        'name',
+        'phone',
+        'region',
+        'route',
+        'building name',
+        'building number',
+        'service added date',
+        'requested technician name',
+        'spare parts',
+        'spare part qty',
+        'amount',
+      ];
       for (int col = 0; col < headers.length; col++) {
         var cell = sheet.cell(
             CellIndex.indexByColumnRow(columnIndex: col, rowIndex: currentRow));
@@ -29020,27 +29061,29 @@ class AdminProvider with ChangeNotifier {
         final req = allData[i];
 
         final rowData = [
-          (i + 1).toString(),
-          req.customerName,
-          req.customerId,
-          req.customerPhone,
+          req.spareRequestDate != null ? fmt.format(req.spareRequestDate!) : '',
+          req.serviceRequestId,
+          req.customerCode,
           req.customerCategory,
-          req.buildingName,
-          req.floor,
-          req.roomNumber,
+          req.customerName,
+          req.customerPhone,
           req.region,
           req.routeNumber,
-          req.saleType,
-          req.serialNumber,
-          req.complaintTitle,
-          req.complaintBrief,
-          req.mainIssue,
-          req.spareRequestedBy,
-          req.spareRequestDate != null ? fmt.format(req.spareRequestDate!) : '',
+          req.buildingName,
+          req.buildingNumber,
           req.createdDate != null ? fmt.format(req.createdDate!) : '',
+          req.spareRequestedBy,
+          // Spare part names
+          req.sparePartsList.map((part) {
+            return part['PRODUCT_NAME'] ?? '';
+          }).join(', '),
+
+// Spare part quantities
+          req.sparePartsList.map((part) {
+            return (part['REQUESTED_QUANTITY'] ?? 0).toString();
+          }).join(', '),
+
           req.serviceAmount,
-          req.amountDescription,
-          req.spareStatus,
         ];
 
         for (int col = 0; col < rowData.length; col++) {
@@ -29934,4 +29977,6 @@ class AdminProvider with ChangeNotifier {
         !serviceAgreementsByAdmin[index].isExpanded;
     notifyListeners();
   }
+  TextEditingController bulkFromPriceCtlr=TextEditingController();
+  TextEditingController bulkToPriceCtlr=TextEditingController();
 }

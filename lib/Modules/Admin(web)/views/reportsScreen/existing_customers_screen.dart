@@ -551,209 +551,224 @@ class ExistingCustomersScreen extends StatelessWidget {
                                                     adminPro);
                                               },
                                             ),
-                                      SizedBox(
-                                        width: 180,
-                                        child: StaffFilterDropdown(
-                                          adminCtrl: adminPro,
-                                          width: width,
-                                          onStaffChanged: () =>
-                                              _fetchExistingCustomersReport(
-                                                  adminPro),
-                                        ),
-                                      ),
-                                      Consumer<AdminProvider>(
-                                        builder: (context, adminPro, _) {
-                                          return Row(
-                                            children: [
-                                              // =========================
-                                              // ✅ FOC BUTTON
-                                              // =========================
-                                              GestureDetector(
-                                                onTap: () async {
-                                                  print("");
-                                                  print(
-                                                      "========= FOC BUTTON CLICKED =========");
+                                      Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 180,
+                                            child: StaffFilterDropdown(
+                                              adminCtrl: adminPro,
+                                              width: width,
+                                              onStaffChanged: () =>
+                                                  _fetchExistingCustomersReport(
+                                                      adminPro),
+                                            ),
+                                          ),
+                                          Consumer<AdminProvider>(
+                                            builder: (context, adminPro, _) {
+                                              return Row(
+                                                children: [
+                                                  // =========================
+                                                  // ✅ FOC BUTTON
+                                                  // =========================
+                                                  GestureDetector(
+                                                    onTap: () async {
+                                                      print("");
+                                                      print(
+                                                          "========= FOC BUTTON CLICKED =========");
 
-                                                  // Toggle FOC
-                                                  adminPro.toggleFocFilter();
+                                                      // Toggle FOC
+                                                      adminPro
+                                                          .toggleFocFilter();
 
-                                                  // Current Status
-                                                  print(
-                                                    "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
-                                                  );
+                                                      // Current Status
+                                                      print(
+                                                        "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
+                                                      );
 
-                                                  print(
-                                                    "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
-                                                  );
+                                                      print(
+                                                        "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
+                                                      );
 
-                                                  // Which data showing
-                                                  if (adminPro
-                                                      .isFocFilterClicked) {
-                                                    print(
-                                                        "NOW SHOWING : FOC DATA");
-                                                  } else {
-                                                    print(
-                                                        "FOC FILTER REMOVED / DATA CLEARED");
-                                                  }
+                                                      // Which data showing
+                                                      if (adminPro
+                                                          .isFocFilterClicked) {
+                                                        print(
+                                                            "NOW SHOWING : FOC DATA");
+                                                      } else {
+                                                        print(
+                                                            "FOC FILTER REMOVED / DATA CLEARED");
+                                                      }
 
-                                                  print("Refreshing report...");
+                                                      print(
+                                                          "Refreshing report...");
 
-                                                  // Refresh data
-                                                  _refreshReport(adminPro);
+                                                      // Refresh data
+                                                      _refreshReport(adminPro);
 
-                                                  // Total fetched count
-                                                  print(
-                                                    "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
-                                                  );
+                                                      // Total fetched count
+                                                      print(
+                                                        "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
+                                                      );
 
-                                                  // Optional: print customer names
-                                                  for (var item in adminPro
-                                                      .customersReportList) {
-                                                    print(
-                                                      "Customer : ${item.customerName} | "
-                                                      "FOC : ${item.foc}",
-                                                    );
-                                                  }
+                                                      // Optional: print customer names
+                                                      for (var item in adminPro
+                                                          .customersReportList) {
+                                                        print(
+                                                          "Customer : ${item.customerName} | "
+                                                          "FOC : ${item.foc}",
+                                                        );
+                                                      }
 
-                                                  print(
-                                                      "======================================");
-                                                  print("");
-                                                },
-                                                child: Container(
-                                                  width: width / 8.7,
-                                                  padding: const EdgeInsets
-                                                      .symmetric(vertical: 15),
-                                                  decoration: BoxDecoration(
-                                                    color: adminPro
-                                                            .isFocFilterClicked
-                                                        ? blue3F9D
-                                                        : whiteFFFF,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            26),
-                                                    border: Border.all(
-                                                        color: grey9B9B),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.grey
-                                                            .withOpacity(0.5),
-                                                        spreadRadius: 1,
-                                                        blurRadius: 2,
-                                                        offset:
-                                                            const Offset(0, 1),
+                                                      print(
+                                                          "======================================");
+                                                      print("");
+                                                    },
+                                                    child: Container(
+                                                      width: width / 8.7,
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 15),
+                                                      decoration: BoxDecoration(
+                                                        color: adminPro
+                                                                .isFocFilterClicked
+                                                            ? blue3F9D
+                                                            : whiteFFFF,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(26),
+                                                        border: Border.all(
+                                                            color: grey9B9B),
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: Colors.grey
+                                                                .withOpacity(
+                                                                    0.5),
+                                                            spreadRadius: 1,
+                                                            blurRadius: 2,
+                                                            offset:
+                                                                const Offset(
+                                                                    0, 1),
+                                                          ),
+                                                        ],
                                                       ),
-                                                    ],
-                                                  ),
-                                                  child: Center(
-                                                    child: Text_Widget(
-                                                      text: 'FOC',
-                                                      fontSize: 12,
-                                                      color: adminPro
-                                                              .isFocFilterClicked
-                                                          ? whiteFFFF
-                                                          : grey5454,
+                                                      child: Center(
+                                                        child: Text_Widget(
+                                                          text: 'FOC',
+                                                          fontSize: 12,
+                                                          color: adminPro
+                                                                  .isFocFilterClicked
+                                                              ? whiteFFFF
+                                                              : grey5454,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ),
 
-                                              sizedBoxWT10,
+                                                  sizedBoxWT10,
 
-                                              // =========================
-                                              // ✅ MFOC BUTTON
-                                              // =========================
-                                              GestureDetector(
-                                                onTap: () async {
-                                                  print("");
-                                                  print(
-                                                      "========= MFOC BUTTON CLICKED =========");
+                                                  // =========================
+                                                  // ✅ MFOC BUTTON
+                                                  // =========================
+                                                  GestureDetector(
+                                                    onTap: () async {
+                                                      print("");
+                                                      print(
+                                                          "========= MFOC BUTTON CLICKED =========");
 
-                                                  // Toggle MFOC
-                                                  adminPro.toggleMFocFilter();
+                                                      // Toggle MFOC
+                                                      adminPro
+                                                          .toggleMFocFilter();
 
-                                                  // Current Status
-                                                  print(
-                                                    "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
-                                                  );
+                                                      // Current Status
+                                                      print(
+                                                        "FOC FILTER STATUS : ${adminPro.isFocFilterClicked}",
+                                                      );
 
-                                                  print(
-                                                    "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
-                                                  );
+                                                      print(
+                                                        "MFOC FILTER STATUS : ${adminPro.isMFocFilterClicked}",
+                                                      );
 
-                                                  // Which data showing
-                                                  if (adminPro
-                                                      .isMFocFilterClicked) {
-                                                    print(
-                                                        "NOW SHOWING : MFOC DATA");
-                                                  } else {
-                                                    print(
-                                                        "MFOC FILTER REMOVED / DATA CLEARED");
-                                                  }
+                                                      // Which data showing
+                                                      if (adminPro
+                                                          .isMFocFilterClicked) {
+                                                        print(
+                                                            "NOW SHOWING : MFOC DATA");
+                                                      } else {
+                                                        print(
+                                                            "MFOC FILTER REMOVED / DATA CLEARED");
+                                                      }
 
-                                                  print("Refreshing report...");
+                                                      print(
+                                                          "Refreshing report...");
 
-                                                  // Refresh data
-                                                  _refreshReport(adminPro);
+                                                      // Refresh data
+                                                      _refreshReport(adminPro);
 
-                                                  // Total fetched count
-                                                  print(
-                                                    "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
-                                                  );
+                                                      // Total fetched count
+                                                      print(
+                                                        "TOTAL FETCHED DATA : ${adminPro.customersReportList.length}",
+                                                      );
 
-                                                  // Optional: print customer names
-                                                  for (var item in adminPro
-                                                      .customersReportList) {
-                                                    print(
-                                                      "Customer : ${item.customerName} | "
-                                                      "MFOC : ${item.mFoc}",
-                                                    );
-                                                  }
+                                                      // Optional: print customer names
+                                                      for (var item in adminPro
+                                                          .customersReportList) {
+                                                        print(
+                                                          "Customer : ${item.customerName} | "
+                                                          "MFOC : ${item.mFoc}",
+                                                        );
+                                                      }
 
-                                                  print(
-                                                      "======================================");
-                                                  print("");
-                                                },
-                                                child: Container(
-                                                  width: width / 8.7,
-                                                  padding: const EdgeInsets
-                                                      .symmetric(vertical: 15),
-                                                  decoration: BoxDecoration(
-                                                    color: adminPro
-                                                            .isMFocFilterClicked
-                                                        ? blue3F9D
-                                                        : whiteFFFF,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            26),
-                                                    border: Border.all(
-                                                        color: grey9B9B),
-                                                    boxShadow: [
-                                                      BoxShadow(
-                                                        color: Colors.grey
-                                                            .withOpacity(0.5),
-                                                        spreadRadius: 1,
-                                                        blurRadius: 2,
-                                                        offset:
-                                                            const Offset(0, 1),
+                                                      print(
+                                                          "======================================");
+                                                      print("");
+                                                    },
+                                                    child: Container(
+                                                      width: width / 8.7,
+                                                      padding: const EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 15),
+                                                      decoration: BoxDecoration(
+                                                        color: adminPro
+                                                                .isMFocFilterClicked
+                                                            ? blue3F9D
+                                                            : whiteFFFF,
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(26),
+                                                        border: Border.all(
+                                                            color: grey9B9B),
+                                                        boxShadow: [
+                                                          BoxShadow(
+                                                            color: Colors.grey
+                                                                .withOpacity(
+                                                                    0.5),
+                                                            spreadRadius: 1,
+                                                            blurRadius: 2,
+                                                            offset:
+                                                                const Offset(
+                                                                    0, 1),
+                                                          ),
+                                                        ],
                                                       ),
-                                                    ],
-                                                  ),
-                                                  child: Center(
-                                                    child: Text_Widget(
-                                                      text: 'MFOC',
-                                                      fontSize: 12,
-                                                      color: adminPro
-                                                              .isMFocFilterClicked
-                                                          ? whiteFFFF
-                                                          : grey5454,
+                                                      child: Center(
+                                                        child: Text_Widget(
+                                                          text: 'MFOC',
+                                                          fontSize: 12,
+                                                          color: adminPro
+                                                                  .isMFocFilterClicked
+                                                              ? whiteFFFF
+                                                              : grey5454,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                        },
+                                                ],
+                                              );
+                                            },
+                                          ),
+                                        ],
                                       ),
+
                                       Container(
                                         width: 130,
                                         decoration: BoxDecoration(
@@ -1216,11 +1231,9 @@ class ExistingCustomersScreen extends StatelessWidget {
 
   void _fetchExistingCustomersReport(AdminProvider adminPro) {
     adminPro.fetchInitialCustomersReport(
-      fromPetBottle:
-          adminPro.isPetBottleFilterClicked ? "Yes" : null,
+      fromPetBottle: adminPro.isPetBottleFilterClicked ? "Yes" : null,
       fromWhere: "Existing",
-      fromPetBottleFoc:
-          adminPro.isPetBottleFocFilterClicked ? "All" : null,
+      fromPetBottleFoc: adminPro.isPetBottleFocFilterClicked ? "All" : null,
       foc: adminPro.isFocFilterClicked ? "FOC" : adminPro.selectedFocForReport,
       mFoc: adminPro.isMFocFilterClicked
           ? "MFOC"

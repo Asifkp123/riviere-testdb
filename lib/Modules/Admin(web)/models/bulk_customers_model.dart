@@ -17,6 +17,10 @@ class BulkChangeModel {
   final List<dynamic> fromServiceDay;
   final String fromSalesExecutive;
   final String fromSalesMan;
+  final String fromCustomerPrice;
+  final String fromCustomerStatus;
+  final String fromCustomerCategory;
+  final String fromVatCategory;
 
   // TO
   final String toRegion;
@@ -26,6 +30,10 @@ class BulkChangeModel {
   final List<dynamic> toServiceDay;
   final String toSalesExecutive;
   final String toSalesMan;
+  final String toCustomerPrice;
+  final String toCustomerStatus;
+  final String toCustomerCategory;
+  final String toVatCategory;
 
   BulkChangeModel({
     required this.bulkChangeId,
@@ -41,6 +49,10 @@ class BulkChangeModel {
     required this.fromServiceDay,
     required this.fromSalesExecutive,
     required this.fromSalesMan,
+    required this.fromCustomerPrice,
+    required this.fromCustomerStatus,
+    required this.fromCustomerCategory,
+    required this.fromVatCategory,
     required this.toRegion,
     required this.toRoute,
     required this.toLocation,
@@ -48,6 +60,10 @@ class BulkChangeModel {
     required this.toServiceDay,
     required this.toSalesExecutive,
     required this.toSalesMan,
+    required this.toCustomerPrice,
+    required this.toCustomerStatus,
+    required this.toCustomerCategory,
+    required this.toVatCategory,
   });
 
   /// Factory to create from Firestore map
@@ -67,6 +83,10 @@ class BulkChangeModel {
       fromServiceDay: _parseList(map['from']?['DELIVERY_DAY']),
       fromSalesExecutive: _s(map['from']?['SALES_EXECUTIVE']),
       fromSalesMan: _s(map['from']?['SALES_MAN']),
+      fromCustomerPrice: _s(map['from']?['CUSTOMER_PRICE']),
+      fromCustomerStatus: _s(map['from']?['CUSTOMER_STATUS']),
+      fromCustomerCategory: _s(map['from']?['CUSTOMER_CATEGORY']),
+      fromVatCategory: _s(map['from']?['CUSTOMER_VAT_CATEGORY']),
 
       toRegion: _s(map['to']?['REGION']),
       toRoute: _s(map['to']?['ROUTE']),
@@ -75,6 +95,10 @@ class BulkChangeModel {
       toServiceDay: _parseList(map['to']?['DELIVERY_DAY']),
       toSalesExecutive: _s(map['to']?['SALES_EXECUTIVE']),
       toSalesMan: _s(map['to']?['SALES_MAN']),
+      toCustomerPrice: _s(map['to']?['CUSTOMER_PRICE']),
+      toCustomerStatus: _s(map['to']?['CUSTOMER_STATUS']),
+      toCustomerCategory: _s(map['to']?['CUSTOMER_CATEGORY']),
+      toVatCategory: _s(map['to']?['CUSTOMER_VAT_CATEGORY']),
     );
   }
 

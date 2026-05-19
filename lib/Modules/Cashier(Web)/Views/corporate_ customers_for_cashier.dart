@@ -476,7 +476,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
 
   Widget _buildPaymentRow(Map<String, dynamic> row, int index) {
     final double totalAmount = (row['totalAmount'] ?? 0).toDouble();
-    final DateTime? time = row['time'];
+    final  time = row['time'];
     final List products = row['products'] ?? [];
 
     // Ensure there’s always at least one visible product
@@ -556,7 +556,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
 
           // Time (only once)
           _buildMultiLineCell(
-            texts: [if (time != null) outputTimeFormat.format(time)],
+            texts: [row['time']?.toString() ?? ''],
             alignment: Alignment.center,
             flex: 1.2,
           ),

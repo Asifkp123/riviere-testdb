@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
@@ -384,4 +385,76 @@ class _CustomPopupDropdown2State extends State<CustomPopupDropdown2> {
   }
 }
 
+Widget customTextField({
+  required String title,
+  required TextEditingController controller,
+  String hintText = '',
+  int maxLines = 1,
+  double width = 260,
+TextInputType? keyboardType,
+  List<TextInputFormatter>? inputFormatters,
+}) {
+  return SizedBox(
+    width: width,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
 
+        /// TITLE
+        Text(
+          title,
+          style: GoogleFonts.poppins(
+            color: grey5454,
+            fontWeight: FontWeight.w400,
+            fontSize: 12,
+          ),
+        ),
+
+        const SizedBox(height: 2),
+
+        /// TEXT FIELD
+        Container(
+          height: maxLines == 1 ? 40 : null,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.2),
+                blurRadius: 4,
+                offset: const Offset(0, 1),
+              ),
+            ],
+          ),
+
+          child: TextFormField(
+            controller: controller,
+            maxLines: maxLines,
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: Colors.black,
+              fontWeight: FontWeight.w400,
+            ),
+              keyboardType: keyboardType,
+              inputFormatters: inputFormatters,
+            decoration: InputDecoration(
+              hintText: hintText,
+              hintStyle: GoogleFonts.poppins(
+                fontSize: 14,
+                color: Colors.black54,
+                fontWeight: FontWeight.w400,
+              ),
+
+              border: InputBorder.none,
+
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: maxLines == 1 ? 10 : 12,
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}

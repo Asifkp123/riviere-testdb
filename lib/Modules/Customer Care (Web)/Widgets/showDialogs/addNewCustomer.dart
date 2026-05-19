@@ -3241,6 +3241,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   hint: "Enter street name",
                                   focusNode: _customerFormData.streetNameFocus,
                                   nextFocus: _customerFormData.mainRoadFocus,
+                                  isRequired: false,
                                 ),
                                 const SizedBox(
                                   height: 20,
@@ -3885,6 +3886,205 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                       ),
 
                       // Submit and Cancel buttons
+//                       Align(
+//                         alignment: Alignment.center,
+//                         child: SizedBox(
+//                           width: MediaQuery.of(context).size.width / 2,
+//                           child: Row(
+//                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//                             children: [
+//                               Expanded(
+//                                 flex: 2,
+//                                 child: SecondaryButton_Widget(
+//                                   text: 'Cancel',
+//                                   onPressed: () {
+//                                     Navigator.pop(context);
+//                                   },
+//                                 ),
+//                               ),
+//                               const SizedBox(
+//                                 width: 15,
+//                               ),
+//                               Expanded(
+//                                 flex: 2,
+//                                 child: PrimaryButton_Widget(
+//                                   text: log.selectedCustomerType == "Watchman"
+//                                       ? "Request and Submit"
+//                                       : 'Submit',
+// //                                   onPressed: () async {
+// //                                     final log = Provider.of<
+// //                                             CustomerCareWebMainProvider>(
+// //                                         context,
+// //                                         listen: false);
+// //                                     final salesPro =
+// //                                         Provider.of<SalesExecutiveProvider>(
+// //                                             context,
+// //                                             listen: false);
+// //                                     final mobPro =
+// //                                         Provider.of<MobileNumberProvider>(
+// //                                             context,
+// //                                             listen: false);
+
+// //                                     // ✅ ADD THIS: capture typed-but-not-confirmed number
+// //                                     final typedNumber =
+// //                                         mobPro.mobileController.text.trim();
+
+// //                                     if (typedNumber.isNotEmpty &&
+// //                                         !mobPro.mobileNumbers
+// //                                             .contains(typedNumber)) {
+// //                                       mobPro.addMobileNumber(typedNumber);
+
+// //                                       // ✅ handle whatsapp BEFORE clearing
+// //                                       if (mobPro.isPrimaryWhatsapp) {
+// //                                         mobPro.setSingleWhatsappNo(typedNumber);
+// //                                         log.whatsAppNumberController.text =
+// //                                             typedNumber;
+// //                                       }
+
+// //                                       //   mobPro.mobileController
+// //                                       //       .clear(); // clear only once, after everything
+// //                                       // }
+
+// // // Now update all numbers
+// //                                       await log.updateMobileNumbers(
+// //                                           mobPro.mobileNumbers,
+// //                                           mobPro.selectedWhatsAppIndexes,
+// //                                           [mobPro.manualWhatsappNumber ?? '']);
+
+// //                                       print(
+// //                                           "After update: ${log.customerMobileNumbers}");
+// //                                       // mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
+
+// //                                       final validationResult = validateForm(
+// //                                           selectedRegion: _selectedRegion,
+// //                                           customerType:
+// //                                               log.selectedCustomerType,
+// //                                           customerName:
+// //                                               log.customerNameController.text,
+// //                                           mobileNumbers:
+// //                                               log.customerMobileNumbers,
+// //                                           whatsappNumbers: log.whatsappNumbers,
+// //                                           route: log.routeController.text,
+// //                                           location: log.locationController.text,
+// //                                           buildingName:
+// //                                               log.buildingNameController.text,
+// //                                           buildingNumber:
+// //                                               log.buildingNumberController.text,
+// //                                           floor: log.floorController.text,
+// //                                           previousWeeklyConception: log
+// //                                               .weeklyConsumptionController.text,
+// //                                           previousAmount:
+// //                                               log.previousAmountController.text,
+// //                                           room: log.roomController.text,
+// //                                           assignTo: log.jobRollsList,
+// //                                           serviceDays: log.selectedDeliveryDays,
+// //                                           log: log);
+
+// //                                       if (validationResult['isValid']) {
+// //                                         if (_formKey.currentState!.validate()) {
+// //                                           log.selectedIndex == 1
+// //                                               ? log.addNewCustomerForCC(
+// //                                                   context,
+// //                                                   "",
+// //                                                   "",
+// //                                                   salesPro
+// //                                                       .existingAccessoriesList)
+// //                                               : log.addNewCustomerForCC(
+// //                                                   context, "", "", []);
+// //                                         }
+// //                                       } else {
+// //                                         validationResult['errors']
+// //                                             .forEach((field, error) {
+// //                                           ScaffoldMessenger.of(context)
+// //                                               .showSnackBar(
+// //                                             SnackBar(content: Text(error)),
+// //                                           );
+// //                                         });
+// //                                       }
+// //                                     }
+// //                                   },
+//                                   onPressed: () async {
+//                                     final log = Provider.of<
+//                                             CustomerCareWebMainProvider>(
+//                                         context,
+//                                         listen: false);
+//                                     final salesPro =
+//                                         Provider.of<SalesExecutiveProvider>(
+//                                             context,
+//                                             listen: false);
+//                                     final mobPro =
+//                                         Provider.of<MobileNumberProvider>(
+//                                             context,
+//                                             listen: false);
+
+//                                     final typedNumber =
+//                                         mobPro.mobileController.text.trim();
+//                                     if (typedNumber.isNotEmpty &&
+//                                         !mobPro.mobileNumbers
+//                                             .contains(typedNumber)) {
+//                                       mobPro.addMobileNumber(typedNumber);
+//                                       if (mobPro.isPrimaryWhatsapp) {
+//                                         mobPro.setSingleWhatsappNo(typedNumber);
+//                                         log.whatsAppNumberController.text =
+//                                             typedNumber;
+//                                       }
+//                                     }
+
+//                                     await log.updateMobileNumbers(
+//                                       mobPro.mobileNumbers,
+//                                       mobPro.selectedWhatsAppIndexes,
+//                                       [mobPro.manualWhatsappNumber ?? ''],
+//                                     );
+
+//                                     final validationResult = validateForm(
+//                                       selectedRegion: _selectedRegion,
+//                                       customerType: log.selectedCustomerType,
+//                                       customerName:
+//                                           log.customerNameController.text,
+//                                       mobileNumbers: log.customerMobileNumbers,
+//                                       whatsappNumbers: log.whatsappNumbers,
+//                                       route: log.routeController.text,
+//                                       location: log.locationController.text,
+//                                       buildingName:
+//                                           log.buildingNameController.text,
+//                                       buildingNumber:
+//                                           log.buildingNumberController.text,
+//                                       floor: log.floorController.text,
+//                                       previousWeeklyConception:
+//                                           log.weeklyConsumptionController.text,
+//                                       previousAmount:
+//                                           log.previousAmountController.text,
+//                                       room: log.roomController.text,
+//                                       assignTo: log.jobRollsList,
+//                                       serviceDays: log.selectedDeliveryDays,
+//                                       log: log,
+//                                     );
+
+//                                     if (validationResult['isValid']) {
+//                                       log.selectedIndex == 1
+//                                           ? log.addNewCustomerForCC(
+//                                               context,
+//                                               "",
+//                                               "",
+//                                               salesPro.existingAccessoriesList)
+//                                           : log.addNewCustomerForCC(
+//                                               context, "", "", []);
+//                                     } else {
+//                                       validationResult['errors']
+//                                           .forEach((field, error) {
+//                                         ScaffoldMessenger.of(context)
+//                                             .showSnackBar(
+//                                           SnackBar(content: Text(error)),
+//                                         );
+//                                       });
+//                                     }
+//                                   },
+//                                 ),
+//                               ),
+//                             ],
+//                           ),
+//                         ),
+//                       ),
                       Align(
                         alignment: Alignment.center,
                         child: SizedBox(
@@ -3901,9 +4101,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                   },
                                 ),
                               ),
-                              const SizedBox(
-                                width: 15,
-                              ),
+                              const SizedBox(width: 15),
                               Expanded(
                                 flex: 2,
                                 child: PrimaryButton_Widget(
@@ -3911,96 +4109,236 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
                                       ? "Request and Submit"
                                       : 'Submit',
                                   onPressed: () async {
+                                    print(
+                                        "==========================================");
+                                    print("🟡 SUBMIT BUTTON CLICKED");
+                                    print(
+                                        "==========================================");
+
+                                    // ─────────────────────────────────────────
+                                    // STEP 1: Load Providers
+                                    // ─────────────────────────────────────────
                                     final log = Provider.of<
-                                            CustomerCareWebMainProvider>(
-                                        context,
-                                        listen: false);
+                                        CustomerCareWebMainProvider>(
+                                      context,
+                                      listen: false,
+                                    );
                                     final salesPro =
                                         Provider.of<SalesExecutiveProvider>(
-                                            context,
-                                            listen: false);
+                                      context,
+                                      listen: false,
+                                    );
                                     final mobPro =
                                         Provider.of<MobileNumberProvider>(
-                                            context,
-                                            listen: false);
+                                      context,
+                                      listen: false,
+                                    );
+                                    print(
+                                        "✅ STEP 1: Providers loaded successfully");
 
-                                    // ✅ ADD THIS: capture typed-but-not-confirmed number
-                                    final typedNumber =
+                                    // ─────────────────────────────────────────
+                                    // STEP 2: Typed Mobile Number Check
+                                    // ─────────────────────────────────────────
+                                    final String typedNumber =
                                         mobPro.mobileController.text.trim();
+                                    print(
+                                        "📱 STEP 2: typedNumber = '$typedNumber'");
+                                    print(
+                                        "📋 Existing mobileNumbers = ${mobPro.mobileNumbers}");
 
                                     if (typedNumber.isNotEmpty &&
                                         !mobPro.mobileNumbers
                                             .contains(typedNumber)) {
+                                      print(
+                                          "➕ New number detected, adding: '$typedNumber'");
                                       mobPro.addMobileNumber(typedNumber);
+                                      print(
+                                          "📋 After addMobileNumber: ${mobPro.mobileNumbers}");
 
-                                      // ✅ handle whatsapp BEFORE clearing
                                       if (mobPro.isPrimaryWhatsapp) {
+                                        print(
+                                            "📲 isPrimaryWhatsapp = true → Setting WhatsApp: '$typedNumber'");
                                         mobPro.setSingleWhatsappNo(typedNumber);
                                         log.whatsAppNumberController.text =
                                             typedNumber;
-                                      }
-
-                                      //   mobPro.mobileController
-                                      //       .clear(); // clear only once, after everything
-                                      // }
-
-// Now update all numbers
-                                      await log.updateMobileNumbers(
-                                          mobPro.mobileNumbers,
-                                          mobPro.selectedWhatsAppIndexes,
-                                          [mobPro.manualWhatsappNumber ?? '']);
-
-                                      print(
-                                          "After update: ${log.customerMobileNumbers}");
-                                      // mobileNumbers, whatsappIndexes, manualWhatsappNumbers);
-
-                                      final validationResult = validateForm(
-                                          selectedRegion: _selectedRegion,
-                                          customerType:
-                                              log.selectedCustomerType,
-                                          customerName:
-                                              log.customerNameController.text,
-                                          mobileNumbers:
-                                              log.customerMobileNumbers,
-                                          whatsappNumbers: log.whatsappNumbers,
-                                          route: log.routeController.text,
-                                          location: log.locationController.text,
-                                          buildingName:
-                                              log.buildingNameController.text,
-                                          buildingNumber:
-                                              log.buildingNumberController.text,
-                                          floor: log.floorController.text,
-                                          previousWeeklyConception: log
-                                              .weeklyConsumptionController.text,
-                                          previousAmount:
-                                              log.previousAmountController.text,
-                                          room: log.roomController.text,
-                                          assignTo: log.jobRollsList,
-                                          serviceDays: log.selectedDeliveryDays,
-                                          log: log);
-
-                                      if (validationResult['isValid']) {
-                                        if (_formKey.currentState!.validate()) {
-                                          log.selectedIndex == 1
-                                              ? log.addNewCustomerForCC(
-                                                  context,
-                                                  "",
-                                                  "",
-                                                  salesPro
-                                                      .existingAccessoriesList)
-                                              : log.addNewCustomerForCC(
-                                                  context, "", "", []);
-                                        }
+                                        print(
+                                            "📲 whatsAppNumberController set to: '${log.whatsAppNumberController.text}'");
                                       } else {
-                                        validationResult['errors']
-                                            .forEach((field, error) {
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(content: Text(error)),
-                                          );
-                                        });
+                                        print(
+                                            "📲 isPrimaryWhatsapp = false → Skipping WhatsApp set");
                                       }
+                                    } else {
+                                      print(
+                                          "⚠️ typedNumber is empty OR already exists → Skipping add");
                                     }
+
+                                    // ─────────────────────────────────────────
+                                    // STEP 3: Update Mobile Numbers in log
+                                    // ─────────────────────────────────────────
+                                    print(
+                                        "------------------------------------------");
+                                    print(
+                                        "🔄 STEP 3: Calling updateMobileNumbers...");
+                                    print(
+                                        "   mobileNumbers        = ${mobPro.mobileNumbers}");
+                                    print(
+                                        "   selectedWhatsAppIndexes = ${mobPro.selectedWhatsAppIndexes}");
+                                    print(
+                                        "   manualWhatsappNumber  = '${mobPro.manualWhatsappNumber}'");
+
+                                    await log.updateMobileNumbers(
+                                      mobPro.mobileNumbers,
+                                      mobPro.selectedWhatsAppIndexes,
+                                      [mobPro.manualWhatsappNumber ?? ''],
+                                    );
+
+                                    print("✅ STEP 3: updateMobileNumbers done");
+                                    print(
+                                        "   log.customerMobileNumbers = ${log.customerMobileNumbers}");
+                                    print(
+                                        "   log.whatsappNumbers       = ${log.whatsappNumbers}");
+
+                                    // ─────────────────────────────────────────
+                                    // STEP 4: Print all form field values
+                                    // ─────────────────────────────────────────
+                                    print(
+                                        "------------------------------------------");
+                                    print(
+                                        "📝 STEP 4: Form field values before validation:");
+                                    print(
+                                        "   selectedRegion           = '$_selectedRegion'");
+                                    print(
+                                        "   selectedCustomerType     = '${log.selectedCustomerType}'");
+                                    print(
+                                        "   customerName             = '${log.customerNameController.text}'");
+                                    print(
+                                        "   customerMobileNumbers    = ${log.customerMobileNumbers}");
+                                    print(
+                                        "   whatsappNumbers          = ${log.whatsappNumbers}");
+                                    print(
+                                        "   route                    = '${log.routeController.text}'");
+                                    print(
+                                        "   location                 = '${log.locationController.text}'");
+                                    print(
+                                        "   buildingName             = '${log.buildingNameController.text}'");
+                                    print(
+                                        "   buildingNumber           = '${log.buildingNumberController.text}'");
+                                    print(
+                                        "   floor                    = '${log.floorController.text}'");
+                                    print(
+                                        "   weeklyConsumption        = '${log.weeklyConsumptionController.text}'");
+                                    print(
+                                        "   previousAmount           = '${log.previousAmountController.text}'");
+                                    print(
+                                        "   room                     = '${log.roomController.text}'");
+                                    print(
+                                        "   jobRollsList (assignTo)  = ${log.jobRollsList}");
+                                    print(
+                                        "   selectedDeliveryDays     = ${log.selectedDeliveryDays}");
+                                    print(
+                                        "   selectedIndex            = ${log.selectedIndex}");
+
+                                    // ─────────────────────────────────────────
+                                    // STEP 5: Run Validation
+                                    // ─────────────────────────────────────────
+                                    print(
+                                        "------------------------------------------");
+                                    print("🔍 STEP 5: Running validateForm...");
+
+                                    final Map<String, dynamic>
+                                        validationResult = validateForm(
+                                      selectedRegion: _selectedRegion,
+                                      customerType: log.selectedCustomerType,
+                                      customerName:
+                                          log.customerNameController.text,
+                                      mobileNumbers: log.customerMobileNumbers,
+                                      whatsappNumbers: log.whatsappNumbers,
+                                      route: log.routeController.text,
+                                      location: log.locationController.text,
+                                      buildingName:
+                                          log.buildingNameController.text,
+                                      buildingNumber:
+                                          log.buildingNumberController.text,
+                                      floor: log.floorController.text,
+                                      previousWeeklyConception:
+                                          log.weeklyConsumptionController.text,
+                                      previousAmount:
+                                          log.previousAmountController.text,
+                                      room: log.roomController.text,
+                                      assignTo: log.jobRollsList,
+                                      serviceDays: log.selectedDeliveryDays,
+                                      log: log,
+                                    );
+
+                                    print("✅ STEP 5: validateForm complete");
+                                    print(
+                                        "   isValid = ${validationResult['isValid']}");
+                                    print(
+                                        "   errors  = ${validationResult['errors']}");
+
+                                    // ─────────────────────────────────────────
+                                    // STEP 6: Submit or Show Errors
+                                    // ─────────────────────────────────────────
+                                    print(
+                                        "------------------------------------------");
+                                    if (validationResult['isValid'] == true) {
+                                      print(
+                                          "🟢 STEP 6: Validation PASSED → Calling addNewCustomerForCC...");
+                                      print(
+                                          "   selectedIndex = ${log.selectedIndex}");
+
+                                      if (log.selectedIndex == 1) {
+                                        print(
+                                            "   existingAccessoriesList = ${salesPro.existingAccessoriesList}");
+                                        print(
+                                            "   → Calling WITH accessories list");
+                                        await log.addNewCustomerForCC(
+                                          context,
+                                          "",
+                                          "",
+                                          salesPro.existingAccessoriesList,
+                                        );
+                                      } else {
+                                        print(
+                                            "   → Calling WITHOUT accessories list");
+                                        await log.addNewCustomerForCC(
+                                          context,
+                                          "",
+                                          "",
+                                          [],
+                                        );
+                                      }
+                                      print(
+                                          "✅ STEP 6: addNewCustomerForCC completed");
+                                    } else {
+                                      print(
+                                          "🔴 STEP 6: Validation FAILED → Showing SnackBar errors");
+                                      final Map<String, dynamic> errors =
+                                          validationResult['errors'];
+                                      errors.forEach(
+                                          (String field, dynamic error) {
+                                        print(
+                                            "   ❌ Field: '$field' → Error: '$error'");
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(error.toString()),
+                                            backgroundColor:
+                                                Colors.red.shade600,
+                                            duration:
+                                                const Duration(seconds: 3),
+                                            behavior: SnackBarBehavior.floating,
+                                            margin: const EdgeInsets.all(16),
+                                          ),
+                                        );
+                                      });
+                                    }
+
+                                    print(
+                                        "==========================================");
+                                    print("🏁 SUBMIT FLOW COMPLETE");
+                                    print(
+                                        "==========================================");
                                   },
                                 ),
                               ),
@@ -4934,6 +5272,11 @@ Map<String, dynamic> validateForm(
         'At least one service day is required';
   }
 
+  if (log.streetNameController.text.trim().isEmpty) {
+    validationResult['isValid'] = false;
+    validationResult['errors']['streetName'] = 'Street name is required';
+  }
+
   // Validate Previous Weekly Consumption - REMOVED: Not mandatory
   // if (previousWeeklyConception.isEmpty) {
   //   validationResult['isValid'] = false;
@@ -4954,6 +5297,7 @@ Map<String, dynamic> validateForm(
   }
 
   // Enforce corporate-only fields
+// Enforce corporate-only fields
   final bool isCorporate = customerType == "Corporate Customer" ||
       customerType == "Corporate" ||
       customerType == "CORPORATE";
@@ -4972,6 +5316,12 @@ Map<String, dynamic> validateForm(
       validationResult['isValid'] = false;
       validationResult['errors']['designation'] = 'Designation is required';
     }
+
+    if (log.streetNameController.text.trim().isEmpty) {
+      validationResult['isValid'] = false;
+      validationResult['errors']['streetName'] = 'Street name is required';
+    }
+
     if (log.isCreditCustomer) {
       if (log.creditLimitController.text.trim().isEmpty) {
         validationResult['isValid'] = false;
@@ -4986,7 +5336,6 @@ Map<String, dynamic> validateForm(
         validationResult['errors']['paymentTerm'] = 'Payment term is required';
       }
     }
-    // primary number: per approval, do NOT add separate controller; only relabel
   }
 
   return validationResult;

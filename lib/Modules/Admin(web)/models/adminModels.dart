@@ -886,7 +886,7 @@ class CustomerReportModel {
   String floor;
   int requiredBottles;
   int dsrBottles;
-  final double customerPrice;
+   double customerPrice;
   final double vatAmount;
 
   DateTime enquiryDate;
