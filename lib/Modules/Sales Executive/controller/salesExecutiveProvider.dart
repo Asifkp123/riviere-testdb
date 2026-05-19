@@ -14107,7 +14107,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         print('No serial numbers to upload');
         return;
       }
-
+      print("📋 localSerialNumbers before upload: ${_localSerialNumbers.length}");
+      for (var s in _localSerialNumbers) {
+        print("   - ${s.productName} | ${s.serialNumber}");
+      }
       for (SerialNumberModel serialData in _localSerialNumbers) {
         String docId = DateTime.now().millisecondsSinceEpoch.toString();
         print('kgfkgf kgf  ${serialData.saleType} ');
@@ -14166,35 +14169,60 @@ class SalesExecutiveProvider with ChangeNotifier {
       String? userId = prefs.getString('userId');
       String? userRegionId = prefs.getString('regionId');
       String? jobRole = prefs.getString('job_role');
-
+print("sdfffffffffffffffff");
       if (_multiQRSerialData.isEmpty) {
         print('No serial numbers to upload');
         return;
       }
+      print("📋 multipleaddScannedCouponToDb data count: ${_multiQRSerialData.length}");
+      for (var s in _multiQRSerialData) {
+        print("   - ${s.productName} | ${s.serialNumber}");
+      }
+      // String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      //
+      // Map<String, dynamic> firebaseData = _multiQRSerialData.first
+      //     .toFirebaseMap(userId ?? '', userRegionId ?? '', jobRole ?? '');
+      //
+      // if (customerId != null) firebaseData['CUSTOMER_ID'] = customerId;
+      // if (customerName != null) firebaseData['CUSTOMER_NAME'] = customerName;
+      // if (customerPhone != null) firebaseData['CUSTOMER_PHONE'] = customerPhone;
+      //
+      // if (route != null) firebaseData['CUSTOMER_ROUTE_NUMBER'] = route;
+      // if (routeId != null) firebaseData['CUSTOMER_ROUTE_ID'] = routeId;
+      //
+      // if (region != null) firebaseData['CUSTOMER_REGION'] = region;
+      // if (regionId != null) firebaseData['CUSTOMER_REGION_ID'] = regionId;
+      //
+      // if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
+      // if (saleDateMilli != null)
+      //   firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
+      //
+      // await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
 
-      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      for (var serialData in _multiQRSerialData) {
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
 
-      Map<String, dynamic> firebaseData = _multiQRSerialData.first
-          .toFirebaseMap(userId ?? '', userRegionId ?? '', jobRole ?? '');
+        Map<String, dynamic> firebaseData = serialData
+            .toFirebaseMap(userId ?? '', userRegionId ?? '', jobRole ?? '');
 
-      if (customerId != null) firebaseData['CUSTOMER_ID'] = customerId;
-      if (customerName != null) firebaseData['CUSTOMER_NAME'] = customerName;
-      if (customerPhone != null) firebaseData['CUSTOMER_PHONE'] = customerPhone;
+        if (customerId != null) firebaseData['CUSTOMER_ID'] = customerId;
+        if (customerName != null) firebaseData['CUSTOMER_NAME'] = customerName;
+        if (customerPhone != null) firebaseData['CUSTOMER_PHONE'] = customerPhone;
+        if (route != null) firebaseData['CUSTOMER_ROUTE_NUMBER'] = route;
+        if (routeId != null) firebaseData['CUSTOMER_ROUTE_ID'] = routeId;
+        if (region != null) firebaseData['CUSTOMER_REGION'] = region;
+        if (regionId != null) firebaseData['CUSTOMER_REGION_ID'] = regionId;
+        if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
+        if (saleDateMilli != null) firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
+        firebaseData['STATUS'] = 'ACTIVE';
 
-      if (route != null) firebaseData['CUSTOMER_ROUTE_NUMBER'] = route;
-      if (routeId != null) firebaseData['CUSTOMER_ROUTE_ID'] = routeId;
-
-      if (region != null) firebaseData['CUSTOMER_REGION'] = region;
-      if (regionId != null) firebaseData['CUSTOMER_REGION_ID'] = regionId;
-
-      if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
-      if (saleDateMilli != null)
-        firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
-
-      await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
-
+        await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
+        print('Uploaded: ${serialData.productName} - ${serialData.serialNumber}');
+      }
       _selectedCouponForQR.clear();
-      print('All coupon serial numbers uploaded successfully! $docId');
+      _localSerialNumbers.removeWhere((serial) => serial.productCategory == "COUPON");
+      // print('All coupon serial numbers uploaded successfully! $docId');
+      // print('All coupon serial numbers uploaded successfully! $docId');
     } catch (error) {
       print('Error uploading serial numbers to Firebase: $error');
     }
@@ -14620,6 +14648,18 @@ class SalesExecutiveProvider with ChangeNotifier {
     _selectedProductsForQR.clear();
     serialNumberController.clear();
 
+    notifyListeners();
+  }
+  void cancelAllQRProcessForCoupon() {
+    _localSerialNumbers.removeWhere((serial) => serial.productCategory == "COUPON");
+    _singleQRSerialData.removeWhere((serial) => serial.productCategory == "COUPON");
+    _singleQRSerials.clear();
+    _selectedCouponForQR.clear();
+    _isShowingQRDialog = false;
+    _isShowingSingleQRDialog = false;
+    _currentQRIndex = 0;
+    _singleQRIndex = 0;
+    serialNumberController.clear();
     notifyListeners();
   }
 
@@ -15247,8 +15287,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 // Add serial number to single product
   Future<void> addSerialNumberToSingleProduct(
       String serialNumber, CouponDetailsModel product) async {
+    print("💾 saving serial: $serialNumber for ${product.couponName}");
     _singleQRSerials.add(serialNumber);
-
+    print("💾 localSerialNumbers count after save: ${_localSerialNumbers.length}");
     // You can also add to your existing local list if needed
     await addSerialNumberToLocalListForCoupon(serialNumber, product);
 
@@ -15256,7 +15297,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> addSerialNumberToLocalListForCoupon(
-      String serialNumber, CouponDetailsModel product) async {
+      String serialNumber, CouponDetailsModel product)
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
       String userName = prefs.getString('userName') ?? '';
@@ -15279,13 +15321,20 @@ class SalesExecutiveProvider with ChangeNotifier {
           route: route,
           saleType: 'Sale');
 
+      // if (_isShowingSingleQRDialog) {
+      //   _singleQRSerialData.add(serialData);
+      //   _singleQRSerials.add(serialNumber);
+      // } else if (_isShowingQRDialog) {
+      //   _multiQRSerialData.add(serialData);
+      // }
       if (_isShowingSingleQRDialog) {
         _singleQRSerialData.add(serialData);
         _singleQRSerials.add(serialNumber);
+        _localSerialNumbers.add(serialData);
       } else if (_isShowingQRDialog) {
         _multiQRSerialData.add(serialData);
+        _localSerialNumbers.add(serialData);
       }
-
       print('Added serial number to local storage: $serialNumber');
     } catch (error) {
       print('Error adding serial number to local storage: $error');
@@ -23241,8 +23290,18 @@ print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
         int scannedQty = _localSerialNumbers
             .where((serial) => serial.productName == coupon.couponName)
             .length;
+        // print("📋 all localSerialNumbers:");
+        for (var s in _localSerialNumbers) {
+          print("   - ${s.productName}");
+        }
+        print("🔢 purchasedQty: $purchasedQty");
+        print("✅ scannedQty: $scannedQty");
+        print("⏳ remainingToScan: ${purchasedQty - scannedQty}");
         int remainingToScan = purchasedQty - scannedQty;
-
+        print("🎫 couponName: ${coupon.couponName}");
+        print("🔢 purchasedQty: $purchasedQty");
+        print("✅ scannedQty: $scannedQty");
+        print("⏳ remainingToScan: $remainingToScan");
         if (remainingToScan > 0) {
           for (int i = 0; i < remainingToScan; i++) {
             _selectedCouponForQR.add(coupon);
@@ -23253,7 +23312,7 @@ print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
 
     _currentQRIndex = 0;
     if (_selectedCouponForQR.isNotEmpty) {
-      // ✅ _singleQRProduct set — dialog null error fix
+     
       _singleQRProduct = _selectedCouponForQR.first;
       _singleQRQuantity = _selectedCouponForQR.length;
       _singleQRIndex = 0;
@@ -23269,11 +23328,10 @@ print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
       print("❌ not J coupon");
       return false;
     }
-    print("✅ is J coupon");
+    // print("✅ is J coupon");
 
     List<String> qrRequiredProducts = [
       "Fresh Hot & Cool Dispenser",
-      "Used Hot & Cool Dispenser"
     ];
     for (var product in coupon.couponProducts.values) {
       final name = product['NAME']?.toString() ?? '';
@@ -23283,11 +23341,28 @@ print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
         return true;
       }
     }
-    print("❌ no QR product found in couponProducts");
+    // print("❌ no QR product found in couponProducts");
     return false;
   }
   void clearLocalSerialNumbersForProduct(String productId) {
     _localSerialNumbers.removeWhere((serial) => serial.productId == productId);
+    notifyListeners();
+  }
+  void clearLocalSerialNumbersForCoupon(String couponName) {
+    _localSerialNumbers.removeWhere((serial) => serial.productName == couponName);
+  }
+  void cancelAllQRProcessForCouponNew() {
+    _localSerialNumbers.removeWhere((serial) => serial.productCategory == "COUPON");
+    _singleQRSerialData.removeWhere((serial) => serial.productCategory == "COUPON");
+    _multiQRSerialData.removeWhere((serial) => serial.productCategory == "COUPON");
+    _singleQRSerials.clear();
+    _selectedCouponForQR.clear();
+    _isShowingQRDialog = false;
+    _isShowingSingleQRDialog = false;
+    _currentQRIndex = 0;
+    _singleQRIndex = 0;
+    serialNumberController.clear();
+    print("🗑️ cleared all coupon QR data");
     notifyListeners();
   }
 }

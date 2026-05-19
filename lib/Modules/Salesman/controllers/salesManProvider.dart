@@ -14844,6 +14844,7 @@ class SalesManProvider extends ChangeNotifier {
 
   void selectCoupon(String couponId) {
     selectedPaymentTypes.clear();
+
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         coupon.isSelected = !coupon.isSelected; // Toggle selection
@@ -14852,7 +14853,9 @@ class SalesManProvider extends ChangeNotifier {
 
         // Add/remove from customerCouponList as customer coupon
         if (coupon.isSelected) {
+          couponControllers[couponId] ??= TextEditingController(text: '0');
           couponControllers[couponId]?.text = '1';
+
           final alreadyExists = selectedCustomerCoupons.any(
             (c) => c.couponId == coupon.couponId && c.isCustomerCoupon,
           );
