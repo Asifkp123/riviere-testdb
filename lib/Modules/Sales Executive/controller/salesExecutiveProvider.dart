@@ -14009,7 +14009,7 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   bool checkForQRRequiredCouponsNew(List<CouponDetailsModel> productsList) {
     for (var product in productsList) {
-      if (product.isSelected && product.couponName.contains('J Coupon- 28+Cooler (AED 375)')) {
+      if (product.isSelected && checkCouponHasQRProduct(product)) {
         return true;
       }
     }
@@ -23325,10 +23325,10 @@ print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
     print("🎫 checking coupon: ${coupon.couponName}");
     print("🎫 couponProducts: ${coupon.couponProducts}");
 
-    if (!coupon.couponName.contains('J Coupon- 28+Cooler (AED 375)')) {
-      print("❌ not J coupon");
-      return false;
-    }
+    // if (!coupon.couponName.contains('J Coupon- 28+Cooler (AED 375)')) {
+    //   print("❌ not J coupon");
+    //   return false;
+    // }
     // print("✅ is J coupon");
 
     List<String> qrRequiredProducts = [
