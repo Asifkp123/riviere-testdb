@@ -29004,33 +29004,48 @@ class AdminProvider with ChangeNotifier {
             '${fmt.format(fromServiceRequestDate!)} - ${fmt.format(toServiceRequestDate!)}');
       }
 
-      currentRow++;
-
       // 5. ---- Headers ----
-      final headers = [
-        'Sl',
-        'Customer Name',
-        'Customer ID',
-        'Phone',
-        'Category',
-        'Building',
-        'Floor',
-        'Room',
-        'Region',
-        'Route',
-        'Sale Type',
-        'Serial Number',
-        'Complaint Title',
-        'Brief',
-        'Main Issue',
-        'Requested By',
-        'Spare Req Date',
-        'Created Date',
-        'Service Amount', // Added
-        'Amount Description',
-        'Spare Status',
-      ];
+      // final headers = [
+      //   'Sl',
+      //   'Customer Name',
+      //   'Customer ID',
+      //   'Phone',
+      //   'Category',
+      //   'Building',
+      //   'Floor',
+      //   'Room',
+      //   'Region',
+      //   'Route',
+      //   'Sale Type',
+      //   'Serial Number',
+      //   'Complaint Title',
+      //   'Brief',
+      //   'Main Issue',
+      //   'Requested By',
+      //   'Spare Req Date',
+      //   'Created Date',
+      //   'Service Amount', // Added
+      //   'Amount Description',
+      //   'Spare Status',
+      // ];
 
+      final headers = [
+        'Date',
+        'id',
+        'code',
+        'customer type',
+        'name',
+        'phone',
+        'region',
+        'route',
+        'building name',
+        'building number',
+        'service added date',
+        'requested technician name',
+        'spare parts',
+        'spare part qty',
+        'amount',
+      ];
       for (int col = 0; col < headers.length; col++) {
         var cell = sheet.cell(
             CellIndex.indexByColumnRow(columnIndex: col, rowIndex: currentRow));
@@ -29044,27 +29059,29 @@ class AdminProvider with ChangeNotifier {
         final req = allData[i];
 
         final rowData = [
-          (i + 1).toString(),
-          req.customerName,
-          req.customerId,
-          req.customerPhone,
+          req.spareRequestDate != null ? fmt.format(req.spareRequestDate!) : '',
+          req.serviceRequestId,
+          req.customerCode,
           req.customerCategory,
-          req.buildingName,
-          req.floor,
-          req.roomNumber,
+          req.customerName,
+          req.customerPhone,
           req.region,
           req.routeNumber,
-          req.saleType,
-          req.serialNumber,
-          req.complaintTitle,
-          req.complaintBrief,
-          req.mainIssue,
-          req.spareRequestedBy,
-          req.spareRequestDate != null ? fmt.format(req.spareRequestDate!) : '',
+          req.buildingName,
+          req.buildingNumber,
           req.createdDate != null ? fmt.format(req.createdDate!) : '',
+          req.spareRequestedBy,
+          // Spare part names
+          req.sparePartsList.map((part) {
+            return part['PRODUCT_NAME'] ?? '';
+          }).join(', '),
+
+// Spare part quantities
+          req.sparePartsList.map((part) {
+            return (part['REQUESTED_QUANTITY'] ?? 0).toString();
+          }).join(', '),
+
           req.serviceAmount,
-          req.amountDescription,
-          req.spareStatus,
         ];
 
         for (int col = 0; col < rowData.length; col++) {
