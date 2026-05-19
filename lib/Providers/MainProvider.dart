@@ -3051,16 +3051,20 @@ class MainProvider with ChangeNotifier {
       serviceAgreementsBySalesManager.clear();
       filterserviceAgreementsBySalesManager.clear();
 
-      final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+      // final now = DateTime.now();
+      // final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      // final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
+
+      final startOfDay = DateTime(startDate.year, startDate.month, startDate.day, 0, 0, 0);
+      final endOfDay = DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59, 999);
 
       // ✅ Query 1 — Timestamp ആയി store ചെയ്തവ
       final query1 = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where('REGION_ID', isEqualTo: addedByRegionId)
-          .where('AGREEMENT_TYPE',
-              whereIn: ['NEW', 'EXTRA', 'LOST', 'CANCEL', 'RETURN'])
+          // .where('AGREEMENT_TYPE',
+          //     whereIn: ['NEW', 'EXTRA', 'LOST', 'CANCEL', 'RETURN'])
+          .where('AGREEMENT_TYPE', isEqualTo: agreementType)
           .where("ADDED_BY_DATE",
               isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
           .where("ADDED_BY_DATE",
@@ -3071,8 +3075,9 @@ class MainProvider with ChangeNotifier {
       final query2 = await FirebaseFirestore.instance
           .collection('SERVICE_AGREEMENTS')
           .where('REGION_ID', isEqualTo: addedByRegionId)
-          .where('AGREEMENT_TYPE',
-              whereIn: ['NEW', 'EXTRA', 'LOST', 'CANCEL', 'RETURN'])
+          // .where('AGREEMENT_TYPE',
+          //     whereIn: ['NEW', 'EXTRA', 'LOST', 'CANCEL', 'RETURN'])
+          .where('AGREEMENT_TYPE', isEqualTo: agreementType)
           .where("ADDED_BY_DATE_MILLIS",
               isGreaterThanOrEqualTo: startOfDay.millisecondsSinceEpoch)
           .where("ADDED_BY_DATE_MILLIS",
@@ -3121,8 +3126,26 @@ class MainProvider with ChangeNotifier {
       /// SAFE TIMESTAMP
       DateTime safeTimestamp(dynamic value) {
         if (value == null) return DateTime.now();
-        if (value is Timestamp) return value.toDate();
-        if (value is DateTime) return value;
+
+        if (value is Timestamp) {
+          return value.toDate();
+        }
+
+        if (value is DateTime) {
+          return value;
+        }
+
+        if (value is int) {
+          return DateTime.fromMillisecondsSinceEpoch(value);
+        }
+
+        if (value is String && value.trim().isNotEmpty) {
+          try {
+            return DateFormat('yyyy-MM-dd HH:mm:ss')
+                .parse(value);
+          } catch (_) {}
+        }
+
         return DateTime.now();
       }
 
