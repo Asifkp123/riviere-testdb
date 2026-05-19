@@ -3192,6 +3192,7 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   Future<int> getStockCount(String stockId, String productId) async {
+    print('Getting stock count for Stock ID: $stockId, Product ID: $productId');
     print('$stockId $productId Product ID');
     try {
       final docRef = FirebaseFirestore.instance
@@ -4236,10 +4237,12 @@ class SalesManProvider extends ChangeNotifier {
       String? jobRole = prefs.getString('job_role');
 
       if (completedDetails.isNotEmpty) {
+        print("completedDeasasasastails: ${completedDetails.length}");
         clearLoadingStates();
         toggleDismiss();
         onBeforeNavigate?.call();
         callNext(
+
           CompletedSalesDetailsScreen(
             addedByPhone: addedByPhone,
             addedById: addedById,
@@ -4867,6 +4870,7 @@ class SalesManProvider extends ChangeNotifier {
       final completedDetails = await fetchBillsForCustomer(
           customerId: customerId, startDate: startDateStr, endDate: endDateStr);
       if (completedDetails.isNotEmpty) {
+        print("ffffffffffffffffffffffffffffffff: ${completedDetails.length}");
         toggleDismiss();
         clearLoadingStates();
 
@@ -4880,6 +4884,7 @@ class SalesManProvider extends ChangeNotifier {
             from: '',
             fromWhere: '',
             viewFrom: '',
+            newFromPhoneOrder: "PHONEORDER",
           ),
           context,
         );
@@ -15871,6 +15876,7 @@ class SalesManProvider extends ChangeNotifier {
       String? jobRole = prefs.getString('job_role');
 
       if (completedDetails.isNotEmpty) {
+        print("completedDeasasasastails: ${completedDetails.length}");
         clearLoadingStates();
         toggleDismiss();
         callNext(
