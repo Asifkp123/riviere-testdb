@@ -48,7 +48,6 @@ Widget allContent(BuildContext context, String selectedCity, [ScrollController? 
         ),
       ),
       sizedBoxHT10,
-
       adminPro.filteradminEnquiriesList.isEmpty
           ? const Center(child: Text("No enquiries found for this region"))
           : Expanded(

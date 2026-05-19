@@ -73,8 +73,7 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
       backgroundColor: whiteFFFF,
       body: Column(
         children: [
-          SizedBox(
-            height: height / 1.13,
+          Expanded(
             child: Container(
               decoration: BoxDecoration(
                 color: whiteFFFF,
@@ -631,7 +630,6 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
               ),
             ),
           ),
-          sizedBoxHT3,
         ],
       ),
     );
