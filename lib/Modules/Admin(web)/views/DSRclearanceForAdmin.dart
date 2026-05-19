@@ -438,13 +438,18 @@ class Dsrclearanceforadmin extends StatelessWidget {
                                 value.selectedRegionNameForDSR,
                                 onChanged: (val) async {
                                   if (val == null) return;
-
                                   final selectedRegion = value.allRegionsList.firstWhere(
                                         (e) => e.regionName == val,
                                   );
-
                                   value.setSelectedRegionForDSR(selectedRegion.regionID);
                                   value.setSelectedRegionNameForDSR(val);
+                                  await value.fetchInitialDsrClearance(
+                                    queryText: value.dsrClearanceSearchQuery.text,
+                                    regionQuery: selectedRegion.regionID,
+                                    statusQuery:value.selectedDsrStatus,
+                                    fromDate: value.fromDate,
+                                    toDate: value.toDate,
+                                  );
                                 },
                                 items:value.allRegionsList
                                     .map((e) => e.regionName ?? '')
@@ -460,8 +465,20 @@ class Dsrclearanceforadmin extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: GestureDetector(
-                                  onTap: () {
-                                    dateProvider.selectFromDate(context);
+                                  onTap: () async{
+                                    await dateProvider.selectFromDate(context);
+                                    if(dateProvider.fromDate!=null&&dateProvider.toDate!=null) {
+                                      dateProvider.fetchInitialDsrClearance(
+                                        queryText: dateProvider
+                                            .dsrClearanceSearchQuery.text,
+                                        regionQuery: dateProvider
+                                            .selectedRegionForDSR,
+                                        statusQuery: dateProvider
+                                            .selectedDsrStatus,
+                                        fromDate: dateProvider.fromDate,
+                                        toDate: dateProvider.toDate,
+                                      );
+                                    }
                                   },
                                   child: Container(
                                     height: 44,
@@ -524,8 +541,20 @@ class Dsrclearanceforadmin extends StatelessWidget {
                               // To date picker
                               Expanded(
                                 child: GestureDetector(
-                                  onTap: () {
-                                    dateProvider.selectToDate(context);
+                                  onTap: () async{
+                                    await dateProvider.selectToDate(context);
+                                    if(dateProvider.fromDate!=null&&dateProvider.toDate!=null) {
+                                      dateProvider.fetchInitialDsrClearance(
+                                        queryText: dateProvider
+                                            .dsrClearanceSearchQuery.text,
+                                        regionQuery: dateProvider
+                                            .selectedRegionForDSR,
+                                        statusQuery: dateProvider
+                                            .selectedDsrStatus,
+                                        fromDate: dateProvider.fromDate,
+                                        toDate: dateProvider.toDate,
+                                      );
+                                    }
                                   },
                                   child: Container(
                                     height: 44,
