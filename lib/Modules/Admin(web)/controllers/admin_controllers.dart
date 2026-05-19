@@ -21821,9 +21821,9 @@ class AdminProvider with ChangeNotifier {
       }
 
       productReportPetBottlesForAdmin
-          .addAll(petBottlesMap.values.where((item) => item.count > 0));
+          .addAll(petBottlesMap.values);
       productReportAccessoriesForAdmin
-          .addAll(accessoriesMap.values.where((item) => item.count > 0));
+          .addAll(accessoriesMap.values);
 
       print(
           "=== Final petBottles count: ${productReportPetBottlesForAdmin.length} ===");
@@ -22250,7 +22250,7 @@ class AdminProvider with ChangeNotifier {
                   item["productCategory"] ?? "",
                   item["productName"] ?? "",
                   item["quantity"] ?? 0,
-                  (item["price"] ?? 0).toDouble(),
+                  (item["price"] ?? item["PRICE"] ?? 0).toDouble(),
                 ),
               );
             }
@@ -22347,7 +22347,7 @@ class AdminProvider with ChangeNotifier {
                   item["productCategory"] ?? "",
                   item["productName"] ?? "",
                   item["quantity"] ?? 0,
-                  (item["price"] ?? 0).toDouble(),
+                  (item["price"] ?? item["PRICE"] ?? 0).toDouble(),
                 ),
               );
             }
