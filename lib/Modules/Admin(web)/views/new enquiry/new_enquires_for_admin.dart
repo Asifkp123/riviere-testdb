@@ -150,189 +150,196 @@ class _NewEnquiresForAdminState extends State<NewEnquiresForAdmin> {
                         ],
                       ),
                       child: Column(
+
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           // Row 1
-                          Row(
-                            children: [
-                              SizedBox(
-                                width: 310,
-                                height: 50,
-                                child: TextField(
-                                  controller: adminController.searchController,
-                                  decoration: InputDecoration(
-                                    contentPadding: const EdgeInsets.symmetric(
-                                        vertical: 15),
-                                    hintText: "Search here",
-                                    hintStyle: TextStyle(
-                                        color: grey5454,
-                                        fontSize: 16,
-                                        fontWeight: wt400),
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(30),
-                                      borderSide: BorderSide(color: grey9B9B),
-                                    ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(30),
-                                      borderSide: BorderSide(color: grey9B9B),
-                                    ),
-                                    prefixIcon: const Icon(Icons.search,
-                                        color: black1111),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 10),
-                              GestureDetector(
-                                onTap: () {
-                                  adminController.selectDateFilter(context);
-                                },
-                                child: Container(
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+
+                              children: [
+                                //search
+                                SizedBox(
                                   width: 310,
                                   height: 50,
-                                  padding: EdgeInsets.only(
-                                      top: width / 128,
-                                      bottom: width / 128,
-                                      left: width / 80,
-                                      right: width / 80),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(30),
-                                    border:
-                                        Border.all(color: grey9B9B, width: 1),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: Color(0x1A000000),
-                                          offset: Offset(0, 4),
-                                          blurRadius: 10,
-                                          spreadRadius: -2),
-                                      BoxShadow(
-                                          color: Color(0x33000000),
-                                          offset: Offset(0, 4),
-                                          blurRadius: 10,
-                                          spreadRadius: -2),
-                                    ],
-                                    color: Colors.white,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text_Widget(
-                                        text: adminController.fromEnquiryDate !=
-                                                    null &&
-                                                adminController.toEnquiryDate !=
-                                                    null
-                                            ? (DateFormat('dd/MM/yyyy').format(
-                                                        adminController
-                                                            .fromEnquiryDate!) ==
-                                                    DateFormat('dd/MM/yyyy')
-                                                        .format(adminController
-                                                            .toEnquiryDate!)
-                                                ? DateFormat('dd/MM/yyyy')
-                                                    .format(adminController
-                                                        .fromEnquiryDate!)
-                                                : '${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}')
-                                            : 'Select Date Range',
-                                        fontSize: width / 91.83,
-                                        fontweight: wt400,
-                                        color: grey5454,
+                                  child: TextField(
+                                    controller: adminController.searchController,
+                                    decoration: InputDecoration(
+                                      contentPadding: const EdgeInsets.symmetric(
+                                          vertical: 15),
+                                      hintText: "Search here",
+                                      hintStyle: TextStyle(
+                                          color: grey5454,
+                                          fontSize: 16,
+                                          fontWeight: wt400),
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(30),
+                                        borderSide: BorderSide(color: grey9B9B),
                                       ),
-                                      sizedBoxWT10,
-                                      Icon(Icons.calendar_month,
-                                          size: width / 53.33,
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(30),
+                                        borderSide: BorderSide(color: grey9B9B),
+                                      ),
+                                      prefixIcon: const Icon(Icons.search,
                                           color: black1111),
-                                    ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              SizedBox(
-                                width: 210,
-                                height: 50,
-                                child: CustomDropdownWidget(
-                                  title: '',
-                                  showTitle: false,
-                                  borderColor: grey9B9B,
-                                  borderRadius: 30,
-                                  width: 250,
-                                  label: 'Select Region',
-                                  textColor: grey5454,
-                                  fontSize: 16,
-                                  fontWeight: wt400,
-                                  selectedValue:
-                                      adminController.selectedCityRegion,
-                                  onChanged: (val) async {
-                                    selectedCategory.setSelectedCity(val!);
+                                const SizedBox(width: 10),
+                                //date
+                                GestureDetector(
+                                  onTap: () {
+                                    adminController.selectDateFilter(context);
                                   },
-                                  items: dateProvider.regionsList
-                                      .map((e) => e.regionName ?? '')
-                                      .toList(),
-                                  showShadow: true,
+                                  child: Container(
+                                    width: 310,
+                                    height: 50,
+                                    padding: EdgeInsets.only(
+                                        top: width / 128,
+                                        bottom: width / 128,
+                                        left: width / 80,
+                                        right: width / 80),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      border:
+                                          Border.all(color: grey9B9B, width: 1),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                            color: Color(0x1A000000),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 10,
+                                            spreadRadius: -2),
+                                        BoxShadow(
+                                            color: Color(0x33000000),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 10,
+                                            spreadRadius: -2),
+                                      ],
+                                      color: Colors.white,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text_Widget(
+                                          text: adminController.fromEnquiryDate !=
+                                                      null &&
+                                                  adminController.toEnquiryDate !=
+                                                      null
+                                              ? (DateFormat('dd/MM/yyyy').format(
+                                                          adminController
+                                                              .fromEnquiryDate!) ==
+                                                      DateFormat('dd/MM/yyyy')
+                                                          .format(adminController
+                                                              .toEnquiryDate!)
+                                                  ? DateFormat('dd/MM/yyyy')
+                                                      .format(adminController
+                                                          .fromEnquiryDate!)
+                                                  : '${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}')
+                                              : 'Select Date Range',
+                                          fontSize: width / 91.83,
+                                          fontweight: wt400,
+                                          color: grey5454,
+                                        ),
+                                        sizedBoxWT10,
+                                        Icon(Icons.calendar_month,
+                                            size: width / 53.33,
+                                            color: black1111),
+                                      ],
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 10),
-                              Consumer2<AdminWebProvider, AdminProvider>(
-                                  builder: (context1, adWebPro, adPro, _) {
-                                return SizedBox(
+                                const SizedBox(width: 10),
+                                SizedBox(
                                   width: 210,
                                   height: 50,
-                                  child: CustomAutocompleteForRoute(
-                                    controller: adWebPro.routeController,
-                                    key: ValueKey(adWebPro.selectedCityRegion),
+                                  child: CustomDropdownWidget(
+                                    title: '',
                                     showTitle: false,
-                                    title: "",
-                                    hintText: "Select Routes",
-                                    hintTextSize: 16,
-                                    options: adPro.getRoutesByRegion(
-                                        context, adWebPro.selectedCityRegion),
-                                    onSelected: (String? selection) {
-                                      if (selection != null) {
-                                        adWebPro.setSelectedRoute(selection);
-                                      }
-                                    },
-                                    onChanged: (value) {
-                                      if (value.isEmpty) {
-                                        adWebPro.setSelectedRoute('');
-                                        adWebPro.routeController.clear();
-                                      }
-                                    },
-                                    borderRadius: 30,
                                     borderColor: grey9B9B,
+                                    borderRadius: 30,
+                                    width: 250,
+                                    label: 'Select Region',
+                                    textColor: grey5454,
+                                    fontSize: 16,
+                                    fontWeight: wt400,
+                                    selectedValue:
+                                        adminController.selectedCityRegion,
+                                    onChanged: (val) async {
+                                      selectedCategory.setSelectedCity(val!);
+                                    },
+                                    items: dateProvider.regionsList
+                                        .map((e) => e.regionName ?? '')
+                                        .toList(),
                                     showShadow: true,
                                   ),
-                                );
-                              }),
-                              const SizedBox(width: 10),
-                              SizedBox(
-                                width: 200,
-                                height: 50,
-                                child: CustomDropdownWidget(
-                                  title: '',
-                                  showTitle: false,
-                                  borderColor: grey9B9B,
-                                  borderRadius: 30,
-                                  width: 250,
-                                  label: 'Enquiry By',
-                                  textColor: grey5454,
-                                  fontSize: 16,
-                                  fontWeight: wt400,
-                                  selectedValue:
-                                      adminController.selectedEnquiryBy,
-                                  onChanged: (val) async {
-                                    adminController.setSelectedEnquiryBy(val);
-                                    await adminController
-                                        .fetchExecutivesByRegion(
-                                            adminController.selectedCityRegion,
-                                            val!);
-                                  },
-                                  items: const [
-                                    'Sales Executive',
-                                    'Customer Care',
-                                    'Salesman'
-                                  ],
-                                  showShadow: true,
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 10),
+                                Consumer2<AdminWebProvider, AdminProvider>(
+                                    builder: (context1, adWebPro, adPro, _) {
+                                  return SizedBox(
+                                    width: 210,
+                                    height: 50,
+                                    child: CustomAutocompleteForRoute(
+                                      controller: adWebPro.routeController,
+                                      key: ValueKey(adWebPro.selectedCityRegion),
+                                      showTitle: false,
+                                      title: "",
+                                      hintText: "Select Routes",
+                                      hintTextSize: 16,
+                                      options: adPro.getRoutesByRegion(
+                                          context, adWebPro.selectedCityRegion),
+                                      onSelected: (String? selection) {
+                                        if (selection != null) {
+                                          adWebPro.setSelectedRoute(selection);
+                                        }
+                                      },
+                                      onChanged: (value) {
+                                        if (value.isEmpty) {
+                                          adWebPro.setSelectedRoute('');
+                                          adWebPro.routeController.clear();
+                                        }
+                                      },
+                                      borderRadius: 30,
+                                      borderColor: grey9B9B,
+                                      showShadow: true,
+                                    ),
+                                  );
+                                }),
+                                const SizedBox(width: 10),
+                                SizedBox(
+                                  width: 200,
+                                  height: 50,
+                                  child: CustomDropdownWidget(
+                                    title: '',
+                                    showTitle: false,
+                                    borderColor: grey9B9B,
+                                    borderRadius: 30,
+                                    width: 250,
+                                    label: 'Enquiry By',
+                                    textColor: grey5454,
+                                    fontSize: 16,
+                                    fontWeight: wt400,
+                                    selectedValue:
+                                        adminController.selectedEnquiryBy,
+                                    onChanged: (val) async {
+                                      adminController.setSelectedEnquiryBy(val);
+                                      await adminController
+                                          .fetchExecutivesByRegion(
+                                              adminController.selectedCityRegion,
+                                              val!);
+                                    },
+                                    items: const [
+                                      'Sales Executive',
+                                      'Customer Care',
+                                      'Salesman'
+                                    ],
+                                    showShadow: true,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 10),
                           // Row 2

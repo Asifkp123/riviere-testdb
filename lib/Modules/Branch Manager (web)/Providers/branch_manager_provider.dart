@@ -8970,12 +8970,15 @@ class BranchManagerProvider extends ChangeNotifier {
       finalReceivedAmount = 0;
       saleByCouponAmount = 0.0;
 
+      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
       final results = await Future.wait([
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
 
@@ -8983,16 +8986,16 @@ class BranchManagerProvider extends ChangeNotifier {
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
             .aggregate(sum('CASH'))
             .get(),
 
         db
             .collection("BILLS")
             .where("REGION_ID", isEqualTo: regionId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
             .aggregate(sum('CARD'))
             .get(),
 
@@ -9001,8 +9004,8 @@ class BranchManagerProvider extends ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
             .where("RETURN_AMOUNT", isLessThan: 0)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
             .aggregate(sum('RETURN_AMOUNT'))
             .get(),
       ]);
@@ -9010,8 +9013,8 @@ class BranchManagerProvider extends ChangeNotifier {
           .collection("BILLS")
           .where("REGION_ID", isEqualTo: regionId)
           .where("PAYMENT_TYPE", arrayContains: "COUPON")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .get();
 
       for (var doc in couponSaleBills.docs) {
@@ -9066,17 +9069,20 @@ class BranchManagerProvider extends ChangeNotifier {
       depositReturnedAmount = 0;
       finalReceivedAmount = 0;
 
+      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
       Query billQuery = db
           .collection("BILLS")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       Query agreementQuery = db
           .collection("SERVICE_AGREEMENTS")
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"])
           .where("RETURN_AMOUNT", isLessThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (selectedRegionIdForSalesAndStock.isNotEmpty &&
           selectedRegionIdForSalesAndStock != "all") {

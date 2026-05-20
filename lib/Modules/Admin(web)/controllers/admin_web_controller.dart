@@ -1212,8 +1212,8 @@ class AdminWebProvider with ChangeNotifier {
           map["MAIN_ROAD"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
-          map["LATITUDE"] ?? "",
-          map["LONGITUDE"] ?? "",
+          double.tryParse(map["LATITUDE"]?.toString() ?? "") ?? 0.0,
+          double.tryParse(map["LONGITUDE"]?.toString() ?? "") ?? 0.0,
           map["ADDED_ADMIN_TYPE"] ?? "",
           map["REGION"] ?? "",
           map["LAND_MARK"] ?? "",
@@ -2246,8 +2246,8 @@ class AdminWebProvider with ChangeNotifier {
     }
   }
 
-  void selectDateFilter(BuildContext context) async {
-    showDialog(
+  Future<void> selectDateFilter(BuildContext context, {bool fetchEnquiries = true}) async {
+    await showDialog(
       context: context,
       builder: (context) {
         return StatefulBuilder(
@@ -2358,6 +2358,19 @@ class AdminWebProvider with ChangeNotifier {
                     fromEnquiryDate = null;
                     toEnquiryDate = null;
                     notifyListeners();
+
+                    if (fetchEnquiries) {
+                      fetchInitialEnquiriesAlgolia(
+                        queryText: searchController.text,
+                        fromDate: fromEnquiryDate,
+                        toDate: toEnquiryDate,
+                        regionQuery: selectedCityRegion,
+                        addedByType: selectedEnquiryBy,
+                        salesExecutive: selectedExecutive,
+                        statusQuery: 'SAVED',
+                      );
+                    }
+
                     Navigator.pop(context);
                   },
                   child: const Text(
@@ -2426,15 +2439,17 @@ class AdminWebProvider with ChangeNotifier {
                       toEnquiryDate = end;
                       notifyListeners();
 
-                      fetchInitialEnquiriesAlgolia(
-                        queryText: searchController.text,
-                        fromDate: fromEnquiryDate,
-                        toDate: toEnquiryDate,
-                        regionQuery: selectedCityRegion,
-                        addedByType: selectedEnquiryBy,
-                        salesExecutive: selectedExecutive,
-                        statusQuery: 'SAVED',
-                      );
+                      if (fetchEnquiries) {
+                        fetchInitialEnquiriesAlgolia(
+                          queryText: searchController.text,
+                          fromDate: fromEnquiryDate,
+                          toDate: toEnquiryDate,
+                          regionQuery: selectedCityRegion,
+                          addedByType: selectedEnquiryBy,
+                          salesExecutive: selectedExecutive,
+                          statusQuery: 'SAVED',
+                        );
+                      }
                     }
 
                     Navigator.pop(context);

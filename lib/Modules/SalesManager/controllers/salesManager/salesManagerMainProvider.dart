@@ -4116,6 +4116,9 @@ class SalesManagerMainProvider with ChangeNotifier {
       totalPriceAmount = 0;
       notifyListeners();
 
+      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
       // print("Fetching Pet Bottles and Accessories from PRODUCTS...");
       final productCategories = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
@@ -4235,9 +4238,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       billQuery = billQuery.where("REGION_ID", isEqualTo: regionId);
       // billQuery =
-      //     billQuery.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate);
+      //     billQuery.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay);
       // billQuery =
-      //     billQuery.where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+      //     billQuery.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       // // Only include bills created by SALESMAN or DRIVER
       // billQuery = billQuery
@@ -10944,7 +10947,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["FLOOR"] ?? "",
           _parseToInt(map["REQUIRED_BOTTLES"]),
           _parseToInt(map["DSR_BOTTLES"]),
-          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+          _parseToDouble(map["CUSTOMER_PRICE"]),
           (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
@@ -10959,8 +10962,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["MAIN_ROAD"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
           "", // Reserved field
-          map["LATITUDE"] ?? 0,
-          map["LONGITUDE"] ?? 0, map["ADDED_ADMIN_TYPE"] ?? "",
+          _parseToDouble(map["LATITUDE"]),
+          _parseToDouble(map["LONGITUDE"]),
+          map["ADDED_ADMIN_TYPE"] ?? "",
           map["REGION"] ?? "",
           map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"] ?? "",
           map["REMARKS"] ?? "", map["SECTION"] ?? "",
@@ -10972,11 +10976,13 @@ class SalesManagerMainProvider with ChangeNotifier {
         ));
       }
 
-      enquirySM.clear();
+      // enquirySM.clear();
       enquirySM.addAll(tempEnquiryList);
 
       _applyLocalEnquiryFilter();
-    } catch (e) {}
+    } catch (e) {
+      log('failed to fetch new enquiries : $e');
+    }
 
     isEnquiryLoading = false;
     notifyListeners();
@@ -11127,6 +11133,16 @@ class SalesManagerMainProvider with ChangeNotifier {
 //     isEnquiryLoading = false;
 //     notifyListeners();
 //   }
+
+  // Add this helper method to your class
+  double _parseToDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
   List<SalesManPhoneOrderModel> saleExecutiveDriverPhoneOrdersList = [];
   List<SalesManPhoneOrderModel> filterSaleExecutiveDriverPhoneOrdersList = [];
   fetchPhoneOrdersForSaleExecutiveforDriver(
