@@ -907,6 +907,7 @@ import '../../widgets/custom_dropdown_widget.dart';
 import '../customersScreen/customerScreen.dart';
 import '../customersScreen/view_exisiting_customer_details.dart';
 import '../reportsScreen/serviceAgreementReportScreen.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class ServiceRequestScreen extends StatelessWidget {
   final String adminName;
@@ -1037,292 +1038,373 @@ class ServiceRequestScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Row(
-                spacing: 10,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // ─── Region chips ───
-                  // ...regions.map((region) {
-                  //   final isSelected = dbProvider
-                  //               .selectedServiceRequestRegion ==
-                  //           region.regionName ||
-                  //       (region.regionName == 'All' &&
-                  //           (dbProvider.selectedServiceRequestRegion == null ||
-                  //               dbProvider.selectedServiceRequestRegion ==
-                  //                   'Region'));
-                  //   return ChoiceChip(
-                  //     showCheckmark: false,
-                  //     padding: const EdgeInsets.all(11),
-                  //     label: Row(
-                  //       mainAxisSize: MainAxisSize.min,
-                  //       children: [
-                  //         Text(
-                  //           region.regionName,
-                  //           style: GoogleFonts.poppins(
-                  //             fontSize: 14,
-                  //             color: isSelected
-                  //                 ? clFFFFFF
-                  //                 : (region.regionName == "All"
-                  //                     ? black1111
-                  //                     : grey5454),
-                  //           ),
-                  //         ),
-                  //         if (isSelected) const SizedBox(width: 5),
-                  //       ],
-                  //     ),
-                  //     selected: isSelected,
-                  //     onSelected: (_) {
-                  //       final selectedName = region.regionName == 'All'
-                  //           ? 'Region'
-                  //           : region.regionName;
-                  //       debugPrint('🌍 [Region Chip] → "$selectedName"');
-                  //       dbProvider
-                  //           .setSelectedServiceRequestRegion(selectedName);
-                  //     },
-                  //     selectedColor: const Color(0xff2C3F9D),
-                  //     backgroundColor: clFFFFFF,
-                  //     elevation: 4,
-                  //     shadowColor: const Color(0xff0C0C0D).withOpacity(0.15),
-                  //     shape: RoundedRectangleBorder(
-                  //       borderRadius: BorderRadius.circular(30),
-                  //       side: BorderSide(
-                  //         width: 1,
-                  //         color:
-                  //             isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                  //       ),
-                  //     ),
-                  //   );
-                  // }).toList(),
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  spacing: 10,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // ─── Region chips ───
+                    // ...regions.map((region) {
+                    //   final isSelected = dbProvider
+                    //               .selectedServiceRequestRegion ==
+                    //           region.regionName ||
+                    //       (region.regionName == 'All' &&
+                    //           (dbProvider.selectedServiceRequestRegion == null ||
+                    //               dbProvider.selectedServiceRequestRegion ==
+                    //                   'Region'));
+                    //   return ChoiceChip(
+                    //     showCheckmark: false,
+                    //     padding: const EdgeInsets.all(11),
+                    //     label: Row(
+                    //       mainAxisSize: MainAxisSize.min,
+                    //       children: [
+                    //         Text(
+                    //           region.regionName,
+                    //           style: GoogleFonts.poppins(
+                    //             fontSize: 14,
+                    //             color: isSelected
+                    //                 ? clFFFFFF
+                    //                 : (region.regionName == "All"
+                    //                     ? black1111
+                    //                     : grey5454),
+                    //           ),
+                    //         ),
+                    //         if (isSelected) const SizedBox(width: 5),
+                    //       ],
+                    //     ),
+                    //     selected: isSelected,
+                    //     onSelected: (_) {
+                    //       final selectedName = region.regionName == 'All'
+                    //           ? 'Region'
+                    //           : region.regionName;
+                    //       debugPrint('🌍 [Region Chip] → "$selectedName"');
+                    //       dbProvider
+                    //           .setSelectedServiceRequestRegion(selectedName);
+                    //     },
+                    //     selectedColor: const Color(0xff2C3F9D),
+                    //     backgroundColor: clFFFFFF,
+                    //     elevation: 4,
+                    //     shadowColor: const Color(0xff0C0C0D).withOpacity(0.15),
+                    //     shape: RoundedRectangleBorder(
+                    //       borderRadius: BorderRadius.circular(30),
+                    //       side: BorderSide(
+                    //         width: 1,
+                    //         color:
+                    //             isSelected ? const Color(0xff2C3F9D) : grey9B9B,
+                    //       ),
+                    //     ),
+                    //   );
+                    // }).toList(),
 
-                  // ─── Route dropdown ───
-                  SizedBox(
-                    width: 210,
-                    height: 50,
-                    child: CustomDropdownWidget(
-                      title: '',
-                      showTitle: false,
-                      borderColor: grey9B9B,
-                      borderRadius: 30,
-                      width: 250,
-                      label: 'Select Region',
-                      textColor: grey5454,
-                      fontSize: 16,
-                      fontWeight: wt400,
-
-                      selectedValue:
-                      dbProvider.selectedServiceRequestRegion == 'Region'
-                          ? null
-                          : dbProvider.selectedServiceRequestRegion,
-
-                      onChanged: (val) {
-                        final selectedName =
-                        val == 'All' ? 'Region' : val!;
-
-                        dbProvider.setSelectedServiceRequestRegion(
-                          selectedName,
-                        );
-                      },
-
-                      items: [
-                        'All',
-                        ...regions
-                            .where((e) => e.regionName != 'All')
-                            .map((e) => e.regionName)
-                            .toList(),
-                      ],
-
-                      showShadow: false,
-                    ),
-                  ),
-                  CustomDropdownButton(
-                    height: 50,
-                    width: 150,
-                    key: ValueKey(dbProvider.selectedServiceRequestRegion),
-                    onChanged: (v) {
-                      debugPrint('🛣️ [Route Dropdown] onChanged: "$v"');
-                      dbProvider.setSelectedServiceRequestRoute(v ?? 'Route');
-                    },
-                    hintText: "Route",
-                    options: dbProvider.getRoutesByRegion(
-                      context,
-                      dbProvider.selectedServiceRequestRegion ?? 'All',
-                    ),
-                    onSelected: (String? selection) {
-                      if (selection != null) {
-                        debugPrint(
-                            '🛣️ [Route Dropdown] onSelected: "$selection"');
-                        dbProvider.setSelectedServiceRequestRoute(selection);
-                      }
-                    },
-                  ),
-
-                  // ─── Date range pickers ───
-                  // Row(
-                  //   mainAxisSize: MainAxisSize.min,
-                  //   children: [
-                  //     GestureDetector(
-                  //       onTap: () async {
-                  //         debugPrint('📅 [From Date] Picker opened');
-                  //         adminController.selectFromDate(context);
-                  //         debugPrint(
-                  //             '   ✅ fromDate: ${adminController.fromEnquiryDate}');
-                  //         _triggerFetch(dbProvider, adminController);
-                  //       },
-                  //       child: Container(
-                  //         width: width / 8,
-                  //         height: 40,
-                  //         padding: const EdgeInsets.symmetric(horizontal: 10),
-                  //         decoration: BoxDecoration(
-                  //           borderRadius: BorderRadius.circular(30),
-                  //           border: Border.all(color: grey9B9B, width: 1),
-                  //           boxShadow: const [
-                  //             BoxShadow(
-                  //               color: Color(0x1A000000),
-                  //               offset: Offset(0, 4),
-                  //               blurRadius: 10,
-                  //               spreadRadius: -2,
-                  //             ),
-                  //           ],
-                  //           color: Colors.white,
-                  //         ),
-                  //         child: Center(
-                  //           child: Row(
-                  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //             children: [
-                  //               Text_Widget(
-                  //                 text: adminController.fromEnquiryDate != null
-                  //                     ? DateFormat('dd/MM/yyyy').format(
-                  //                         adminController.fromEnquiryDate!)
-                  //                     : 'From Date',
-                  //                 fontSize: 14,
-                  //                 fontweight: wt400,
-                  //                 color: grey5454,
-                  //               ),
-                  //               sizedBoxWT10,
-                  //               const Icon(Icons.calendar_month,
-                  //                   size: 20, color: black1111),
-                  //             ],
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //     sizedBoxWT10,
-                  //     GestureDetector(
-                  //       onTap: () async {
-                  //         debugPrint('📅 [To Date] Picker opened');
-                  //         adminController.selectToDate(context);
-                  //         debugPrint(
-                  //             '   ✅ toDate: ${adminController.toEnquiryDate}');
-                  //         _triggerFetch(dbProvider, adminController);
-                  //       },
-                  //       child: Container(
-                  //         width: width / 8,
-                  //         height: 40,
-                  //         padding: const EdgeInsets.symmetric(horizontal: 10),
-                  //         decoration: BoxDecoration(
-                  //           borderRadius: BorderRadius.circular(30),
-                  //           border: Border.all(color: grey9B9B, width: 1),
-                  //           boxShadow: const [
-                  //             BoxShadow(
-                  //               color: Color(0x1A000000),
-                  //               offset: Offset(0, 4),
-                  //               blurRadius: 10,
-                  //               spreadRadius: -2,
-                  //             ),
-                  //           ],
-                  //           color: Colors.white,
-                  //         ),
-                  //         child: Center(
-                  //           child: Row(
-                  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //             children: [
-                  //               Text_Widget(
-                  //                 text: adminController.toEnquiryDate != null
-                  //                     ? DateFormat('dd/MM/yyyy').format(
-                  //                         adminController.toEnquiryDate!)
-                  //                     : 'To Date',
-                  //                 fontSize: 14,
-                  //                 fontweight: wt400,
-                  //                 color: grey5454,
-                  //               ),
-                  //               sizedBoxWT10,
-                  //               const Icon(Icons.calendar_month,
-                  //                   size: 20, color: black1111),
-                  //             ],
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-                  GestureDetector(
-                    onTap: () async {
-                      debugPrint('📅 [Date Range Picker opened]');
-                      await adminController.selectDateFilter(context, fetchEnquiries: false);
-                      debugPrint(
-                          '✅ fromDate: ${adminController.fromEnquiryDate}');
-                      debugPrint(
-                          '✅ toDate: ${adminController.toEnquiryDate}');
-                      _triggerFetch(dbProvider, adminController);
-                    },
-                    child: Container(
-                      width: 310,
+                    // ─── Route dropdown ───
+                    SizedBox(
+                      width: 210,
                       height: 50,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(color: grey9B9B, width: 1),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x1A000000),
-                            offset: Offset(0, 4),
-                            blurRadius: 10,
+                      child: CustomDropdownWidget(
+                        title: '',
+                        showTitle: false,
+                        borderColor: grey9B9B,
+                        borderRadius: 30,
+                        width: 250,
+                        label: 'Select Region',
+                        textColor: grey5454,
+                        fontSize: 16,
+                        fontWeight: wt400,
 
-                            spreadRadius: -2,
-                          ),
+                        selectedValue:
+                        dbProvider.selectedServiceRequestRegion == 'Region'
+                            ? null
+                            : dbProvider.selectedServiceRequestRegion,
+
+                        onChanged: (val) {
+                          final selectedName =
+                          val == 'All' ? 'Region' : val!;
+
+                          dbProvider.setSelectedServiceRequestRegion(
+                            selectedName,
+                          );
+                        },
+
+                        items: [
+                          'All',
+                          ...regions
+                              .where((e) => e.regionName != 'All')
+                              .map((e) => e.regionName)
+                              .toList(),
                         ],
-                        color: Colors.white,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text_Widget(
-                              text: adminController.fromEnquiryDate != null &&
-                                  adminController.toEnquiryDate != null
-                                  ? (DateFormat('dd/MM/yyyy').format(
-                                  adminController.fromEnquiryDate!) ==
-                                  DateFormat('dd/MM/yyyy').format(
-                                      adminController.toEnquiryDate!)
-                                  ? DateFormat('dd/MM/yyyy').format(
-                                  adminController.fromEnquiryDate!)
-                                  : '${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}')
-                                  : 'Select Date Range',
-                              fontSize: 14,
-                              fontweight: wt400,
-                              color: grey5454,
-                            ),
-                          ),
-                          sizedBoxWT10,
-                          const Icon(
-                            Icons.calendar_month,
-                            size: 20,
-                            color: black1111,
-                          ),
-                        ],
+
+                        showShadow: false,
                       ),
                     ),
-                  ),
+                    CustomDropdownButton(
+                      height: 50,
+                      width: 150,
+                      key: ValueKey(dbProvider.selectedServiceRequestRegion),
+                      onChanged: (v) {
+                        debugPrint('🛣️ [Route Dropdown] onChanged: "$v"');
+                        dbProvider.setSelectedServiceRequestRoute(v ?? 'Route');
+                      },
+                      hintText: "Route",
+                      options: dbProvider.getRoutesByRegion(
+                        context,
+                        dbProvider.selectedServiceRequestRegion ?? 'All',
+                      ),
+                      onSelected: (String? selection) {
+                        if (selection != null) {
+                          debugPrint(
+                              '🛣️ [Route Dropdown] onSelected: "$selection"');
+                          dbProvider.setSelectedServiceRequestRoute(selection);
+                        }
+                      },
+                    ),
+                    SizedBox(
+                      width: 210,
+                      height: 50,
+                      child: CustomAutocompleteForRoute(
+                        title: '',
+                        showTitle: false,
+                        borderColor: grey9B9B,
+                        borderRadius: 30,
+                        width: 250,
+                        hintText: 'Building Name',
+                        hintTextColor: grey5454,
+                        hintTextSize: 16,
+                        hintTextWeight: wt400,
+                        options: dbProvider.serviceRequestBuildingNameList,
+                        controller: dbProvider.serviceRequestBuildingNameController,
+                        onSelected: (val) {
+                          dbProvider.setSelectedServiceRequestBuildingName(val);
+                        },
+                        onChanged: (val) {
+                          if (val.isEmpty) {
+                            dbProvider.setSelectedServiceRequestBuildingName('');
+                          }
+                        },
+                        showShadow: true,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 210,
+                      height: 50,
+                      child: CustomAutocompleteForRoute(
+                        title: '',
+                        showTitle: false,
+                        borderColor: grey9B9B,
+                        borderRadius: 30,
+                        width: 250,
+                        hintText: 'Building Number',
+                        hintTextColor: grey5454,
+                        hintTextSize: 16,
+                        hintTextWeight: wt400,
+                        options: dbProvider.serviceRequestBuildingNumberList,
+                        controller: dbProvider.serviceRequestBuildingNumberController,
+                        onSelected: (val) {
+                          dbProvider.setSelectedServiceRequestBuildingNumber(val);
+                        },
+                        onChanged: (val) {
+                          if (val.isEmpty) {
+                            dbProvider.setSelectedServiceRequestBuildingNumber('');
+                          }
+                        },
+                        showShadow: true,
+                      ),
+                    ),
+                    SizedBox(
+                      width: 210,
+                      height: 50,
+                      child: CustomAutocompleteForRoute(
+                        title: '',
+                        showTitle: false,
+                        borderColor: grey9B9B,
+                        borderRadius: 30,
+                        width: 250,
+                        hintText: 'Product',
+                        hintTextColor: grey5454,
+                        hintTextSize: 16,
+                        hintTextWeight: wt400,
+                        options: dbProvider.serviceRequestProductList,
+                        controller: dbProvider.serviceRequestProductController,
+                        onSelected: (val) {
+                          dbProvider.setSelectedServiceRequestProduct(val);
+                        },
+                        onChanged: (val) {
+                          if (val.isEmpty) {
+                            dbProvider.setSelectedServiceRequestProduct('');
+                          }
+                        },
+                        showShadow: true,
+                      ),
+                    ),
 
-                  // ─── Refresh button ───
-                  RefreshButton(
-                    onTap: () {
-                      debugPrint('🔃 [Refresh/Clear Button] Tapped');
+                    // ─── Date range pickers ───
+                    // Row(
+                    //   mainAxisSize: MainAxisSize.min,
+                    //   children: [
+                    //     GestureDetector(
+                    //       onTap: () async {
+                    //         debugPrint('📅 [From Date] Picker opened');
+                    //         adminController.selectFromDate(context);
+                    //         debugPrint(
+                    //             '   ✅ fromDate: ${adminController.fromEnquiryDate}');
+                    //         _triggerFetch(dbProvider, adminController);
+                    //       },
+                    //       child: Container(
+                    //         width: width / 8,
+                    //         height: 40,
+                    //         padding: const EdgeInsets.symmetric(horizontal: 10),
+                    //         decoration: BoxDecoration(
+                    //           borderRadius: BorderRadius.circular(30),
+                    //           border: Border.all(color: grey9B9B, width: 1),
+                    //           boxShadow: const [
+                    //             BoxShadow(
+                    //               color: Color(0x1A000000),
+                    //               offset: Offset(0, 4),
+                    //               blurRadius: 10,
+                    //               spreadRadius: -2,
+                    //             ),
+                    //           ],
+                    //           color: Colors.white,
+                    //         ),
+                    //         child: Center(
+                    //           child: Row(
+                    //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //             children: [
+                    //               Text_Widget(
+                    //                 text: adminController.fromEnquiryDate != null
+                    //                     ? DateFormat('dd/MM/yyyy').format(
+                    //                         adminController.fromEnquiryDate!)
+                    //                     : 'From Date',
+                    //                 fontSize: 14,
+                    //                 fontweight: wt400,
+                    //                 color: grey5454,
+                    //               ),
+                    //               sizedBoxWT10,
+                    //               const Icon(Icons.calendar_month,
+                    //                   size: 20, color: black1111),
+                    //             ],
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //     sizedBoxWT10,
+                    //     GestureDetector(
+                    //       onTap: () async {
+                    //         debugPrint('📅 [To Date] Picker opened');
+                    //         adminController.selectToDate(context);
+                    //         debugPrint(
+                    //             '   ✅ toDate: ${adminController.toEnquiryDate}');
+                    //         _triggerFetch(dbProvider, adminController);
+                    //       },
+                    //       child: Container(
+                    //         width: width / 8,
+                    //         height: 40,
+                    //         padding: const EdgeInsets.symmetric(horizontal: 10),
+                    //         decoration: BoxDecoration(
+                    //           borderRadius: BorderRadius.circular(30),
+                    //           border: Border.all(color: grey9B9B, width: 1),
+                    //           boxShadow: const [
+                    //             BoxShadow(
+                    //               color: Color(0x1A000000),
+                    //               offset: Offset(0, 4),
+                    //               blurRadius: 10,
+                    //               spreadRadius: -2,
+                    //             ),
+                    //           ],
+                    //           color: Colors.white,
+                    //         ),
+                    //         child: Center(
+                    //           child: Row(
+                    //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    //             children: [
+                    //               Text_Widget(
+                    //                 text: adminController.toEnquiryDate != null
+                    //                     ? DateFormat('dd/MM/yyyy').format(
+                    //                         adminController.toEnquiryDate!)
+                    //                     : 'To Date',
+                    //                 fontSize: 14,
+                    //                 fontweight: wt400,
+                    //                 color: grey5454,
+                    //               ),
+                    //               sizedBoxWT10,
+                    //               const Icon(Icons.calendar_month,
+                    //                   size: 20, color: black1111),
+                    //             ],
+                    //           ),
+                    //         ),
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
+                    GestureDetector(
+                      onTap: () async {
+                        debugPrint('📅 [Date Range Picker opened]');
+                        await adminController.selectDateFilter(context, fetchEnquiries: false);
+                        debugPrint(
+                            '✅ fromDate: ${adminController.fromEnquiryDate}');
+                        debugPrint(
+                            '✅ toDate: ${adminController.toEnquiryDate}');
+                        _triggerFetch(dbProvider, adminController);
+                      },
+                      child: Container(
+                        width: 310,
+                        height: 50,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(color: grey9B9B, width: 1),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x1A000000),
+                              offset: Offset(0, 4),
+                              blurRadius: 10,
 
-                      dbProvider.clearServiceRequestFilters();
-                    },
-                  )
-                ],
+                              spreadRadius: -2,
+                            ),
+                          ],
+                          color: Colors.white,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text_Widget(
+                                text: adminController.fromEnquiryDate != null &&
+                                    adminController.toEnquiryDate != null
+                                    ? (DateFormat('dd/MM/yyyy').format(
+                                    adminController.fromEnquiryDate!) ==
+                                    DateFormat('dd/MM/yyyy').format(
+                                        adminController.toEnquiryDate!)
+                                    ? DateFormat('dd/MM/yyyy').format(
+                                    adminController.fromEnquiryDate!)
+                                    : '${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}')
+                                    : 'Select Date Range',
+                                fontSize: 14,
+                                fontweight: wt400,
+                                color: grey5454,
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            const Icon(
+                              Icons.calendar_month,
+                              size: 20,
+                              color: black1111,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    // ─── Refresh button ───
+                    RefreshButton(
+                      onTap: () {
+                        debugPrint('🔃 [Refresh/Clear Button] Tapped');
+
+                        dbProvider.clearServiceRequestFilters();
+                      },
+                    )
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               buildStatusTabs(dbProvider, adminController),

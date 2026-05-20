@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
@@ -28479,7 +28480,14 @@ class AdminProvider with ChangeNotifier {
 
   TextEditingController serviceRequestReportSearchQuery =
       TextEditingController();
+  TextEditingController serviceRequestBuildingNameController = TextEditingController();
+  TextEditingController serviceRequestBuildingNumberController = TextEditingController();
+  TextEditingController serviceRequestProductController = TextEditingController();
   List<SpareServiceRequestModel> filterServiceRequestReportList = [];
+
+  List<String> serviceRequestBuildingNameList = [];
+  List<String> serviceRequestBuildingNumberList = [];
+  List<String> serviceRequestProductList = [];
 
 // ─── Filter Variables ───
   String? selectedServiceRequestStatus;
@@ -28488,6 +28496,9 @@ class AdminProvider with ChangeNotifier {
   String? selectedServiceRequestRoute;
   String? selectedServiceRequestCategory;
   String? selectedServiceRequestSaleType;
+  String? selectedServiceRequestBuildingName;
+  String? selectedServiceRequestBuildingNumber;
+  String? selectedServiceRequestProduct;
 
   DateTime? fromServiceRequestDate;
   DateTime? toServiceRequestDate;
@@ -28508,12 +28519,59 @@ class AdminProvider with ChangeNotifier {
     // Clear route since it changes per region
     selectedServiceRequestRoute = null;
 
+    // Clear building & product selection when region changes
+    selectedServiceRequestBuildingName = null;
+    selectedServiceRequestBuildingNumber = null;
+    selectedServiceRequestProduct = null;
+    serviceRequestBuildingNameController.clear();
+    serviceRequestBuildingNumberController.clear();
+    serviceRequestProductController.clear();
+
     notifyListeners(); // Refresh UI to show loading/empty state
     _triggerInitialReportFetch();
   }
 
   void setSelectedServiceRequestRoute(String value) {
     selectedServiceRequestRoute = value;
+
+    // Clear building & product selection when route changes
+    selectedServiceRequestBuildingName = null;
+    selectedServiceRequestBuildingNumber = null;
+    selectedServiceRequestProduct = null;
+    serviceRequestBuildingNameController.clear();
+    serviceRequestBuildingNumberController.clear();
+    serviceRequestProductController.clear();
+
+    _triggerInitialReportFetch();
+  }
+
+  void setSelectedServiceRequestBuildingName(String? value) {
+    selectedServiceRequestBuildingName = value;
+    if (value == null || value.isEmpty) {
+      serviceRequestBuildingNameController.clear();
+    } else {
+      serviceRequestBuildingNameController.text = value;
+    }
+    _triggerInitialReportFetch();
+  }
+
+  void setSelectedServiceRequestBuildingNumber(String? value) {
+    selectedServiceRequestBuildingNumber = value;
+    if (value == null || value.isEmpty) {
+      serviceRequestBuildingNumberController.clear();
+    } else {
+      serviceRequestBuildingNumberController.text = value;
+    }
+    _triggerInitialReportFetch();
+  }
+
+  void setSelectedServiceRequestProduct(String? value) {
+    selectedServiceRequestProduct = value;
+    if (value == null || value.isEmpty) {
+      serviceRequestProductController.clear();
+    } else {
+      serviceRequestProductController.text = value;
+    }
     _triggerInitialReportFetch();
   }
 
@@ -28524,12 +28582,75 @@ class AdminProvider with ChangeNotifier {
       statusQuery: selectedServiceRequestStatus,
       regionQuery: selectedServiceRequestRegion,
       routeQuery: selectedServiceRequestRoute,
+      buildingNameQuery: selectedServiceRequestBuildingName,
+      buildingNumberQuery: selectedServiceRequestBuildingNumber,
+      productQuery: selectedServiceRequestProduct,
       customerTypeQuery: selectedServiceRequestCategory,
       saleTypeQuery: selectedServiceRequestSaleType,
       fromDate: fromServiceRequestDate,
       toDate: toServiceRequestDate,
     );
+    fetchServiceRequestBuildingSuggestions();
     notifyListeners();
+  }
+
+  Future<void> fetchServiceRequestBuildingSuggestions() async {
+    try {
+      final isRegionSelected = selectedServiceRequestRegion != null &&
+          selectedServiceRequestRegion!.isNotEmpty &&
+          selectedServiceRequestRegion != 'Region' &&
+          selectedServiceRequestRegion != 'All';
+      final isRouteSelected = selectedServiceRequestRoute != null &&
+          selectedServiceRequestRoute!.isNotEmpty &&
+          selectedServiceRequestRoute != 'Route' &&
+          selectedServiceRequestRoute != 'All';
+
+      String? regionId;
+      if (isRegionSelected) {
+        for (final region in regionModelList) {
+          if (region.regionName.trim().toLowerCase() == selectedServiceRequestRegion!.trim().toLowerCase()) {
+            regionId = region.regionId;
+            break;
+          }
+        }
+      }
+
+      Query query = db.collection('BUILDINGS');
+      if (isRegionSelected) {
+        if (regionId != null) {
+          query = query.where('REGION_ID', isEqualTo: regionId);
+        } else {
+          query = query.where('REGION', isEqualTo: selectedServiceRequestRegion!.trim());
+        }
+      }
+      if (isRouteSelected) {
+        query = query.where('ROUTE_NUMBER', isEqualTo: selectedServiceRequestRoute!.trim());
+      }
+
+      final querySnapshot = await query.get();
+      final List<String> names = [];
+      final List<String> numbers = [];
+
+      for (var doc in querySnapshot.docs) {
+        final data = doc.data() as Map<String, dynamic>;
+        final String name = data['BUILDING_NAME']?.toString() ?? '';
+        final String number = data['BUILDING_NUMBER']?.toString() ??
+            data['BUILDING_NO']?.toString() ??
+            '';
+        if (name.isNotEmpty) {
+          names.add(name);
+        }
+        if (number.isNotEmpty) {
+          numbers.add(number);
+        }
+      }
+
+      serviceRequestBuildingNameList = names.toSet().toList()..sort();
+      serviceRequestBuildingNumberList = numbers.toSet().toList()..sort();
+      notifyListeners();
+    } catch (e) {
+      debugPrint('❌ Error fetching service request building suggestions: $e');
+    }
   }
 
 // ─── Process Fetched Data ───
@@ -28538,8 +28659,64 @@ class AdminProvider with ChangeNotifier {
     // Ensure we create fresh strongly-typed lists to avoid "LegacyJavaScriptObject" errors
     serviceRequestSpareReportList =
         List<SpareServiceRequestModel>.from(results);
-    filterServiceRequestReportList =
-        List<SpareServiceRequestModel>.from(results);
+
+    // Apply client-side product filter fallback if selected
+    if (selectedServiceRequestProduct != null &&
+        selectedServiceRequestProduct!.isNotEmpty) {
+      filterServiceRequestReportList = results
+          .where((model) => model.sparePartsList.any((part) =>
+              (part['PRODUCT_NAME']?.toString() ?? '')
+                  .trim()
+                  .toLowerCase() ==
+              selectedServiceRequestProduct!.trim().toLowerCase()))
+          .toList();
+    } else {
+      filterServiceRequestReportList =
+          List<SpareServiceRequestModel>.from(results);
+    }
+
+    // Extract unique building names and numbers for filtering
+    if (selectedServiceRequestBuildingName == null ||
+        selectedServiceRequestBuildingName!.isEmpty) {
+      if (serviceRequestBuildingNameList.isEmpty) {
+        serviceRequestBuildingNameList = results
+            .map((e) => e.buildingName)
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList();
+        serviceRequestBuildingNameList.sort();
+      }
+    }
+
+    if (selectedServiceRequestBuildingNumber == null ||
+        selectedServiceRequestBuildingNumber!.isEmpty) {
+      if (serviceRequestBuildingNumberList.isEmpty) {
+        serviceRequestBuildingNumberList = results
+            .map((e) => e.buildingNumber)
+            .where((num) => num.isNotEmpty)
+            .toSet()
+            .toList();
+        serviceRequestBuildingNumberList.sort();
+      }
+    }
+
+    // Extract unique products (spare part names) for filtering
+    if (selectedServiceRequestProduct == null ||
+        selectedServiceRequestProduct!.isEmpty) {
+      if (serviceRequestProductList.isEmpty) {
+        final List<String> products = [];
+        for (final model in results) {
+          for (final part in model.sparePartsList) {
+            final String productName = part['PRODUCT_NAME']?.toString() ?? '';
+            if (productName.isNotEmpty) {
+              products.add(productName);
+            }
+          }
+        }
+        serviceRequestProductList = products.toSet().toList()..sort();
+      }
+    }
+
     notifyListeners();
   }
 
@@ -28549,6 +28726,9 @@ class AdminProvider with ChangeNotifier {
     String? statusQuery,
     String? regionQuery,
     String? routeQuery,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? productQuery,
     String? customerTypeQuery,
     String? saleTypeQuery,
     DateTime? fromDate,
@@ -28568,6 +28748,9 @@ class AdminProvider with ChangeNotifier {
         statusQuery: statusQuery,
         regionQuery: regionQuery,
         routeQuery: routeQuery,
+        buildingNameQuery: buildingNameQuery,
+        buildingNumberQuery: buildingNumberQuery,
+        productQuery: productQuery,
         customerTypeQuery: customerTypeQuery,
         saleTypeQuery: saleTypeQuery,
         fromDate: fromDate,
@@ -28609,6 +28792,9 @@ class AdminProvider with ChangeNotifier {
         statusQuery: selectedServiceRequestStatus,
         regionQuery: selectedServiceRequestRegion,
         routeQuery: selectedServiceRequestRoute,
+        buildingNameQuery: selectedServiceRequestBuildingName,
+        buildingNumberQuery: selectedServiceRequestBuildingNumber,
+        productQuery: selectedServiceRequestProduct,
         customerTypeQuery: selectedServiceRequestCategory,
         saleTypeQuery: selectedServiceRequestSaleType,
         fromDate: fromServiceRequestDate,
@@ -28642,6 +28828,9 @@ class AdminProvider with ChangeNotifier {
     String? statusQuery,
     String? regionQuery,
     String? routeQuery,
+    String? buildingNameQuery,
+    String? buildingNumberQuery,
+    String? productQuery,
     String? customerTypeQuery,
     String? saleTypeQuery,
     DateTime? fromDate,
@@ -28661,7 +28850,8 @@ class AdminProvider with ChangeNotifier {
             v == "" ||
             v == "region" ||
             v == "status" ||
-            v == "route") {
+            v == "route" ||
+            v == "product") {
           return false;
         }
         return true;
@@ -28685,6 +28875,21 @@ class AdminProvider with ChangeNotifier {
       // 3. ROUTE_NUMBER
       if (isRealValue(routeQuery)) {
         filtersList.add('ROUTE_NUMBER:"${routeQuery!.trim()}"');
+      }
+
+      // BUILDING_NAME
+      if (isRealValue(buildingNameQuery)) {
+        filtersList.add('BUILDING_NAME:"${buildingNameQuery!.trim()}"');
+      }
+
+      // BUILDING_NUMBER
+      if (isRealValue(buildingNumberQuery)) {
+        filtersList.add('BUILDING_NUMBER:"${buildingNumberQuery!.trim()}"');
+      }
+
+      // PRODUCT (Spare Part)
+      if (isRealValue(productQuery)) {
+        filtersList.add('SPARE_PARTS_LIST.PRODUCT_NAME:"${productQuery!.trim()}"');
       }
 
       // 4. CUSTOMER_CATEGORY
@@ -28739,6 +28944,9 @@ class AdminProvider with ChangeNotifier {
     selectedServiceRequestStatus = null;
     selectedServiceRequestRegion = null;
     selectedServiceRequestRoute = null;
+    selectedServiceRequestBuildingName = null;
+    selectedServiceRequestBuildingNumber = null;
+    selectedServiceRequestProduct = null;
     selectedServiceRequestCategory = null;
     selectedServiceRequestSaleType = null;
 
@@ -28748,6 +28956,13 @@ class AdminProvider with ChangeNotifier {
 
     // Reset search text
     serviceRequestReportSearchQuery.clear();
+    serviceRequestBuildingNameController.clear();
+    serviceRequestBuildingNumberController.clear();
+    serviceRequestProductController.clear();
+
+    serviceRequestBuildingNameList = [];
+    serviceRequestBuildingNumberList = [];
+    serviceRequestProductList = [];
 
     // Reset pagination
     serviceRequestReportCurrentPageIndex = 0;
@@ -28945,6 +29160,8 @@ class AdminProvider with ChangeNotifier {
           statusQuery: selectedServiceRequestStatus,
           regionQuery: selectedServiceRequestRegion,
           routeQuery: selectedServiceRequestRoute,
+          buildingNameQuery: selectedServiceRequestBuildingName,
+          buildingNumberQuery: selectedServiceRequestBuildingNumber,
           customerTypeQuery: selectedServiceRequestCategory,
           saleTypeQuery: selectedServiceRequestSaleType,
           fromDate: fromServiceRequestDate,
