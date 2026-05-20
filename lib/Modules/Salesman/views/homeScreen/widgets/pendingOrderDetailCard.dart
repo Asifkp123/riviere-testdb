@@ -50,7 +50,7 @@ class PendingOrderDetailCard extends StatefulWidget {
     required this.addedByPhone,
     required this.userJobRole,
     required this.from,
-    this.building, 
+    this.building,
     this.isHideShareButton = true,
   });
 
@@ -117,7 +117,8 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
         builder: (context12, salesmanPro, salesmanHomePro, child) {
       return InkWell(
         onTap: () => runOnce(() async {
-          print('**********in pending order detail carwwwwwwwwwwwwwwd **********');
+          print(
+              '**********in pending order detail carwwwwwwwwwwwwwwd **********');
           print(widget.addedById);
 
           if (salesmanPro.customerDetailsLoading) {
@@ -130,7 +131,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
           showCustomLoader(context);
 
           salesmanPro.toggleDismiss();
-          salesmanPro.positiveOnlyGrandTotal=0;
+          salesmanPro.positiveOnlyGrandTotal = 0;
 
           try {
             switch (salesmanHomePro.selectedStatusCategory) {
@@ -152,7 +153,8 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 salesmanPro.toggleDismiss();
                 salesmanPro.clearProducts();
                 if (customerDetailsModel != null) {
-                  salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
+                  salesmanPro
+                      .clearSaleDetailsControllers(customerDetailsModel!);
                 }
                 salesmanPro.clearExtraAgreementControllers();
                 salesmanPro.clearReturnControllers();
@@ -161,18 +163,20 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                 salesmanPro.notifyAgreementPdf(false);
                 salesmanPro.resetAllProductPrices();
 
-                print('${(customerDetailsModel?.extraRequestedCount??0)} Extraaa ');
+                print(
+                    '${(customerDetailsModel?.extraRequestedCount ?? 0)} Extraaa ');
 
                 if (customerDetailsModel != null) {
-                  bool isDeliveryToday = salesmanPro.isDeliveryToday(salesmanPro.dateController.text);
+                  bool isDeliveryToday = salesmanPro
+                      .isDeliveryToday(salesmanPro.dateController.text);
 
                   if (isDeliveryToday) {
                     salesExecutivePro.clearQrControllers();
                     salesExecutivePro.clearCouponQRVariables();
 
                     salesmanPro.showOtherProducts(customerDetailsModel);
-                    await salesExecutivePro
-                        .fetchPetBottlesAndAccessories(customerDetailsModel.region);
+                    await salesExecutivePro.fetchPetBottlesAndAccessories(
+                        customerDetailsModel.region);
                     salesmanPro.fetchPetBottlesAndTissue();
                     salesmanPro.clearProducts();
                     salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
@@ -180,11 +184,13 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
                     await salesmanPro.getFiveGallonProductId();
                     salesmanPro.getCustomerCoupons(widget.items.region,
                         customerId: customerDetailsModel.customerId);
-                    salesmanPro.setApprovedFocCount((customerDetailsModel.extraRequestedCount??0));
-                    salesmanPro.setMFocDetails((customerDetailsModel.extraRequestedMFOCCount??0));
+                    salesmanPro.setApprovedFocCount(
+                        (customerDetailsModel.extraRequestedCount ?? 0));
+                    salesmanPro.setMFocDetails(
+                        (customerDetailsModel.extraRequestedMFOCCount ?? 0));
                     salesmanPro.getFiveGallonProductId();
                     log("Start getCustomerCoupons 222222222222");
-                    log(widget.from );
+                    log(widget.from);
 
                     log("3333333333");
 
@@ -359,10 +365,10 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
               const SizedBox(
                 height: 5,
               ),
-              if(widget.isHideShareButton == false)
-              Align(
-                  alignment: Alignment.bottomRight,
-                  child: shareToDriver(context))
+              if (widget.isHideShareButton == false)
+                Align(
+                    alignment: Alignment.bottomRight,
+                    child: shareToDriver(context))
             ],
           ),
         ),
@@ -371,7 +377,7 @@ class _PendingOrderDetailCardState extends State<PendingOrderDetailCard> {
   }
 
   Widget shareToDriver(BuildContext context) {
-    final isShared = 
+    final isShared =
         widget.building.selectedCustomerIds.contains(widget.items.customerId);
 
     return InkWell(
@@ -569,7 +575,6 @@ class _PendingOrderDetailForDriverState
                   log("Start getFiveGallonProductId 2");
                   await salesmanPro.getFiveGallonProductId();
                   log("Start salesDetailsGrandTotalSum");
-
 
                   salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
                   log("Start notifySalesShowCount");
@@ -807,7 +812,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
 
             if (customerData.acknowledgmentStatus == 'REJECTED') {
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("Task was rejected. Cannot proceed.")),
+                const SnackBar(
+                    content: Text("Task was rejected. Cannot proceed.")),
               );
               return;
             }
@@ -822,7 +828,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
             salesmanPro.clearLostControllers();
             salesmanPro.clearCancelAgreement();
             salesmanPro.notifyAgreementPdf(false);
-            var customerDetailsModel = await salesmanPro.getCustomerDetails(customerData.customerId);
+            var customerDetailsModel =
+                await salesmanPro.getCustomerDetails(customerData.customerId);
             if (customerDetailsModel != null) {
               salesmanPro.clearSaleDetailsControllers(customerDetailsModel!);
             }
@@ -997,72 +1004,75 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   alignment: Alignment.topLeft,
                   child: customerData.customerMessage != ''
                       ? Row(
-                        children: [
-                          Text_Widget(
-                            text: "Customer message",
-                            fontSize: font14,
-                            fontweight: wt500,
-                            color: Colors.blueAccent,
-                          ),
-                          Text_Widget(
-                            text: " : ",
-                            fontSize: font14,
-                            fontweight: wt500,
-                            color: Colors.blueAccent,
-                          ),
-                          Text_Widget(
-                            text: customerData.customerMessage,
-                            fontSize: font14,
-                            fontweight: wt500,
-                            color: Colors.blueAccent,
-                          ),
-                        ],
-                      )
-                    : const SizedBox.shrink()),
-              if (customerData.acknowledgmentStatus == 'PENDING' && fromWhere != 'BRANCH_MANAGER')
+                          children: [
+                            Text_Widget(
+                              text: "Customer message",
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: Colors.blueAccent,
+                            ),
+                            Text_Widget(
+                              text: " : ",
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: Colors.blueAccent,
+                            ),
+                            Text_Widget(
+                              text: customerData.customerMessage,
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: Colors.blueAccent,
+                            ),
+                          ],
+                        )
+                      : const SizedBox.shrink()),
+              if (customerData.acknowledgmentStatus == 'PENDING' &&
+                  fromWhere != 'BRANCH_MANAGER')
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                   child: Row(
                     children: [
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: () {
-                            showDialog(
-                              context: context,
-                              builder: (context) => AlertDialog(
-                                title: const Text("Reject Task"),
-                                content: const Text("Are you sure you want to reject this task?"),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(context),
-                                    child: const Text("Cancel"),
-                                  ),
-                                  TextButton(
-                                    onPressed: () {
-                                      Navigator.pop(context);
-                                      salesmanPro.updatePhoneOrderAcknowledgmentStatus(
-                                          customerData.phoneOrderId, 'REJECTED', context);
-                                    },
-                                    child: const Text("Reject", style: TextStyle(color: Colors.red)),
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                          ),
-                          child: const Text("Reject", style: TextStyle(color: Colors.white)),
-                        ),
-                      ),
+                      // Expanded(
+                      //   child: ElevatedButton(
+                      //     onPressed: () {
+                      //       showDialog(
+                      //         context: context,
+                      //         builder: (context) => AlertDialog(
+                      //           title: const Text("Reject Task"),
+                      //           content: const Text("Are you sure you want to reject this task?"),
+                      //           actions: [
+                      //             TextButton(
+                      //               onPressed: () => Navigator.pop(context),
+                      //               child: const Text("Cancel"),
+                      //             ),
+                      //             TextButton(
+                      //               onPressed: () {
+                      //                 Navigator.pop(context);
+                      //                 salesmanPro.updatePhoneOrderAcknowledgmentStatus(
+                      //                     customerData.phoneOrderId, 'REJECTED', context);
+                      //               },
+                      //               child: const Text("Reject", style: TextStyle(color: Colors.red)),
+                      //             ),
+                      //           ],
+                      //         ),
+                      //       );
+                      //     },
+                      //     style: ElevatedButton.styleFrom(
+                      //       backgroundColor: Colors.red,
+                      //       shape: RoundedRectangleBorder(
+                      //         borderRadius: BorderRadius.circular(10),
+                      //       ),
+                      //     ),
+                      //     child: const Text("Reject", style: TextStyle(color: Colors.white)),
+                      //   ),
+                      // ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: ElevatedButton(
                           onPressed: () {
-                            _showAcceptTaskDialog(context, customerData, salesmanPro);
+                            _showAcceptTaskDialog(
+                                context, customerData, salesmanPro);
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,
@@ -1070,7 +1080,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                               borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          child: const Text("Accept", style: TextStyle(color: Colors.white)),
+                          child: const Text("Accept",
+                              style: TextStyle(color: Colors.white)),
                         ),
                       ),
                     ],
@@ -1082,7 +1093,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   child: Center(
                     child: Text(
                       "Task Rejected",
-                      style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                          color: Colors.red, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
@@ -1093,16 +1105,22 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
     });
   }
 
-  void _showAcceptTaskDialog(BuildContext context, SalesManPhoneOrderModel phoneOrder, SalesManProvider sPro) {
+  void _showAcceptTaskDialog(BuildContext context,
+      SalesManPhoneOrderModel phoneOrder, SalesManProvider sPro) {
     showDialog(
       context: context,
       builder: (context) => Consumer<SalesManProvider>(
         builder: (context, salesmanPro, child) {
-          int index = salesmanPro.saleManPhoneOrdersList.indexWhere((e) => e.phoneOrderId == phoneOrder.phoneOrderId);
-          SalesManPhoneOrderModel latestOrder = index != -1 ? salesmanPro.saleManPhoneOrdersList[index] : phoneOrder;
+          int index = salesmanPro.saleManPhoneOrdersList
+              .indexWhere((e) => e.phoneOrderId == phoneOrder.phoneOrderId);
+          SalesManPhoneOrderModel latestOrder = index != -1
+              ? salesmanPro.saleManPhoneOrdersList[index]
+              : phoneOrder;
 
-          return Dialog( // Using Dialog for cleaner sizing control
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          return Dialog(
+            // Using Dialog for cleaner sizing control
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
             child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
@@ -1116,7 +1134,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   CircleAvatar(
                     radius: 28,
                     backgroundColor: const Color(0xFFE8EFFF),
-                    child: const Icon(Icons.calendar_month_rounded, color: Color(0xFF0052CC), size: 28),
+                    child: const Icon(Icons.calendar_month_rounded,
+                        color: Color(0xFF0052CC), size: 28),
                   ),
                   const SizedBox(height: 20),
 
@@ -1147,17 +1166,23 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       salesmanPro.clearScheduledControllers();
-                      _showEditDeliveryTimeDialog(context, latestOrder.customerId, latestOrder.phoneOrderId, salesmanPro);
+                      _showEditDeliveryTimeDialog(
+                          context,
+                          latestOrder.customerId,
+                          latestOrder.phoneOrderId,
+                          salesmanPro);
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF1F5FF),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.access_time_filled, size: 18, color: Color(0xFF0052CC)),
+                          const Icon(Icons.access_time_filled,
+                              size: 18, color: Color(0xFF0052CC)),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
@@ -1171,7 +1196,8 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const Icon(Icons.edit, size: 16, color: Color(0xFF0052CC)),
+                          const Icon(Icons.edit,
+                              size: 16, color: Color(0xFF0052CC)),
                         ],
                       ),
                     ),
@@ -1183,21 +1209,27 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                     onPressed: () {
                       if (latestOrder.deliveryTime.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text("Please select delivery time first")),
+                          const SnackBar(
+                              content:
+                                  Text("Please select delivery time first")),
                         );
                       } else {
                         Navigator.pop(context);
-                        salesmanPro.updatePhoneOrderAcknowledgmentStatus(latestOrder.phoneOrderId, 'ACCEPTED', context);
+                        salesmanPro.updatePhoneOrderAcknowledgmentStatus(
+                            latestOrder.phoneOrderId, 'ACCEPTED', context);
                       }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF0052CC),
                       foregroundColor: Colors.white,
                       minimumSize: const Size(double.infinity, 54),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
                       elevation: 0,
                     ),
-                    child: const Text("Accept", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    child: const Text("Accept",
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16)),
                   ),
                   const SizedBox(height: 12),
                   OutlinedButton(
@@ -1205,11 +1237,15 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 54),
                       side: const BorderSide(color: Color(0xFFCBD5E1)),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
                     ),
                     child: const Text(
                       "Cancel",
-                      style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w600, fontSize: 16),
+                      style: TextStyle(
+                          color: Color(0xFF475569),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16),
                     ),
                   ),
                 ],
@@ -1221,17 +1257,22 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
     );
   }
 
-  void _showEditDeliveryTimeDialog(BuildContext context, String customerId, String phoneOrderId, SalesManProvider salesmanPro) {
+  void _showEditDeliveryTimeDialog(BuildContext context, String customerId,
+      String phoneOrderId, SalesManProvider salesmanPro) {
     showDialog(
       context: context,
       builder: (BuildContext context85) {
         return AlertDialog(
           backgroundColor: const Color(0xFFF8FAFC),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           title: const Center(
             child: Text(
               "Select Delivery Time",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E293B)),
             ),
           ),
           content: Consumer<SalesManProvider>(
@@ -1249,21 +1290,33 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                   ),
                   itemCount: salesmanPro.getAvailableSlots().length,
                   itemBuilder: (BuildContext context55, int index) {
-                    bool isSelected = salesmanPro.selectedScheduleIndex == index;
+                    bool isSelected =
+                        salesmanPro.selectedScheduleIndex == index;
                     return GestureDetector(
                       onTap: () {
-                        salesmanPro.updateRescheduleTime(index, salesmanPro.getAvailableSlots()[index]);
+                        salesmanPro.updateRescheduleTime(
+                            index, salesmanPro.getAvailableSlots()[index]);
                       },
                       child: Container(
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF0052CC) : Colors.white,
+                          color: isSelected
+                              ? const Color(0xFF0052CC)
+                              : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: isSelected ? const Color(0xFF0052CC) : const Color(0xFFE2E8F0),
+                            color: isSelected
+                                ? const Color(0xFF0052CC)
+                                : const Color(0xFFE2E8F0),
                             width: 1.5,
                           ),
                           boxShadow: isSelected
-                              ? [BoxShadow(color: const Color(0xFF0052CC).withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))]
+                              ? [
+                                  BoxShadow(
+                                      color: const Color(0xFF0052CC)
+                                          .withOpacity(0.3),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4))
+                                ]
                               : null,
                         ),
                         child: Center(
@@ -1272,8 +1325,12 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 13,
-                              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                              color: isSelected ? Colors.white : const Color(0xFF475569),
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFF475569),
                             ),
                           ),
                         ),
@@ -1295,24 +1352,33 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 48),
                         side: const BorderSide(color: Color(0xFFCBD5E1)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text("Cancel", style: TextStyle(color: Color(0xFF475569), fontWeight: FontWeight.w600)),
+                      child: const Text("Cancel",
+                          style: TextStyle(
+                              color: Color(0xFF475569),
+                              fontWeight: FontWeight.w600)),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: ElevatedButton(
                       onPressed: () {
-                        salesmanPro.editDeliveryTime(customerId, phoneOrderId, context);
+                        salesmanPro.editDeliveryTime(
+                            customerId, phoneOrderId, context);
                       },
                       style: ElevatedButton.styleFrom(
                         minimumSize: const Size(double.infinity, 48),
                         backgroundColor: const Color(0xFF0052CC),
                         elevation: 0,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text("Update", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                      child: const Text("Update",
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
@@ -1324,7 +1390,6 @@ class PendingOrderDetailCard_PhoneOrder extends StatelessWidget {
     );
   }
 }
-
 
 class CompleteOrderDetailCard extends StatelessWidget {
   String addedById;
@@ -1649,16 +1714,17 @@ class PendingOrderDetailCardAdmin extends StatelessWidget {
                 salesmanPro.clearLostControllers();
                 salesmanPro.clearCancelAgreement();
                 salesmanPro.notifyAgreementPdf(false);
-                var customerDetailsModel = await salesmanPro.getCustomerDetails(items.customerId);
+                var customerDetailsModel =
+                    await salesmanPro.getCustomerDetails(items.customerId);
                 if (customerDetailsModel == null) {
                   await Future.delayed(const Duration(milliseconds: 500));
-                  customerDetailsModel = await salesmanPro
-                      .getCustomerDetails(items.customerId);
+                  customerDetailsModel =
+                      await salesmanPro.getCustomerDetails(items.customerId);
                 }
                 if (customerDetailsModel == null) {
                   await Future.delayed(const Duration(milliseconds: 500));
-                  customerDetailsModel = await salesmanPro
-                      .getCustomerDetails(items.customerId);
+                  customerDetailsModel =
+                      await salesmanPro.getCustomerDetails(items.customerId);
                 }
                 if (customerDetailsModel != null) {
                   // salesmanPro.checkStockAvailable(customerDetailsModel.routeId);
