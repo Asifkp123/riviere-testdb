@@ -975,10 +975,7 @@ class CashierSettlementReport extends StatelessWidget {
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text: settlement
-                                                                      .pendingAmount
-                                                                      .toStringAsFixed(
-                                                                          2),
+                                                                  text: (settlement.pendingAmount - settlement.shortageTakenFromExcess).toStringAsFixed(2),
                                                                   style:
                                                                       TextStyle(
                                                                     fontSize:

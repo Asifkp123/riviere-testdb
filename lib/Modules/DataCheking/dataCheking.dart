@@ -120,18 +120,10 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
 
     try {
       // ── Build day-start and day-end timestamps ────────────────────────────
-      final dayStart = DateTime(
-        _selectedDate.year,
-        _selectedDate.month,
-        _selectedDate.day,
-        0, 0, 0,
-      );
-      final dayEnd = DateTime(
-        _selectedDate.year,
-        _selectedDate.month,
-        _selectedDate.day,
-        23, 59, 59,
-      );
+      final startOfDay =
+          "${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')} 00:00:00";
+      final endOfDay =
+          "${_selectedDate.year}-${_selectedDate.month.toString().padLeft(2, '0')}-${_selectedDate.day.toString().padLeft(2, '0')} 23:59:59";
 
       // ── Firestore query ───────────────────────────────────────────────────
       //
@@ -153,9 +145,8 @@ class _StockTransferReportPageState extends State<StockTransferReportPage> {
           .collection('STOCK_TRANSFER')
           .where('REGION_ID',       isEqualTo: _selectedRegionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE',      isGreaterThanOrEqualTo: Timestamp.fromDate(dayStart))
-          .where('ADDED_DATE',      isLessThanOrEqualTo:    Timestamp.fromDate(dayEnd));
-
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo:    endOfDay);
       final searchVal = _searchCtrl.text.trim();
 
       if (searchVal.isNotEmpty) {

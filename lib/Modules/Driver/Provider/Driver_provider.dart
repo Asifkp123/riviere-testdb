@@ -10402,8 +10402,19 @@ class DriverProvider with ChangeNotifier {
           (receivedQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
       print("Total Received Amount: $receivedAmount");
 
-      /// -------- Calculate Net Credit --------
-      totalCreditAmount = pendingAmount - receivedAmount;
+      final shortageTakenQuery = await db
+          .collection('CASHIER_SETTLEMENT')
+          .where('STAFF_ID', isEqualTo: staffID)
+          .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+          .get();
+
+      double shortageTakenAmount =
+      (shortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
+
+      print("Shortage Taken Amount: $shortageTakenAmount");
+
+      /// -------- Final Credit (Pending - Received) -------
+      totalCreditAmount = pendingAmount - (receivedAmount + shortageTakenAmount);
       print("Total Credit Amount (Pending - Received): $totalCreditAmount");
     } catch (e) {
       print("Error fetching credit amount: $e");
