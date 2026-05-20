@@ -5402,18 +5402,47 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
-    final customerSnapshot = await FirebaseFirestore.instance
+    // final customerSnapshot = await FirebaseFirestore.instance
+    //     .collection('CUSTOMERS')
+    //     .where('REGION_ID', isEqualTo: operatorRegionId)
+    //     .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+    //     .where("RECENTLY_ADDED", isEqualTo: "YES")
+    //     .where('ADDED_DATE',
+    //         isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+    //     .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+    //     .count()
+    //     .get();
+    //
+    // customerCount = customerSnapshot.count;
+    //
+    // final petBottleCustomerSnapshot = await FirebaseFirestore.instance
+    //     .collection('CUSTOMERS')
+    //     .where('REGION_ID', isEqualTo: operatorRegionId)
+    //     .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+    //     .where("RECENTLY_ADDED", isEqualTo: "YES")
+    //     .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+    //     .where('ADDED_DATE',
+    //         isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+    //     .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+    //     .count()
+    //     .get();
+    //
+    // petBottleCustomerCount = petBottleCustomerSnapshot.count;
+    final totalCustomerSnapshot = await FirebaseFirestore.instance
         .collection('CUSTOMERS')
         .where('REGION_ID', isEqualTo: operatorRegionId)
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
         .where("RECENTLY_ADDED", isEqualTo: "YES")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where(
+      'ADDED_DATE',
+      isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+    )
+        .where(
+      'ADDED_DATE',
+      isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+    )
         .count()
         .get();
-
-    customerCount = customerSnapshot.count;
 
     final petBottleCustomerSnapshot = await FirebaseFirestore.instance
         .collection('CUSTOMERS')
@@ -5421,14 +5450,22 @@ class DbProviderForStoreOperator with ChangeNotifier {
         .where("ROUTE_NUMBER", isEqualTo: routeNumber)
         .where("RECENTLY_ADDED", isEqualTo: "YES")
         .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where(
+      'ADDED_DATE',
+      isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay),
+    )
+        .where(
+      'ADDED_DATE',
+      isLessThanOrEqualTo: Timestamp.fromDate(endOfDay),
+    )
         .count()
         .get();
 
-    petBottleCustomerCount = petBottleCustomerSnapshot.count;
+    final totalCustomerCount = totalCustomerSnapshot.count ?? 0;
 
+    petBottleCustomerCount = petBottleCustomerSnapshot.count ?? 0;
+
+    customerCount = totalCustomerCount - petBottleCustomerCount;
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
       if (data['FROM']?.toString() != "SALESMAN_REPLACE") {
