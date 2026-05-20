@@ -721,7 +721,7 @@ class HomeScreenForBranchManager extends StatelessWidget {
                                                 ),
                                               ),
                                               Text(
-                                                  "Total Recieved Amount",
+                                                  "Total Received Amount",
                                                   style: GoogleFonts.inter(
                                                     color: grey5454,
                                                     fontWeight:

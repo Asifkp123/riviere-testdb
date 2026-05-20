@@ -3722,9 +3722,81 @@ class SalesManagerMainProvider with ChangeNotifier {
     }
   }
 
+  // Future<void> fetchMissingCounts(DateTime? startDate, DateTime? endDate,
+  //     String regionId, String sortedValue, String sortedType) async {
+  //   try {
+  //     var pendingQuery = db
+  //         .collection('SHORTAGE_OR_EXCESS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("APPROVAL_STATUS", isEqualTo: "PENDING")
+  //         .where("TYPE", isEqualTo: "Shortage");
+
+  //     var approvedQuery = db
+  //         .collection('SHORTAGE_OR_EXCESS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("APPROVAL_STATUS", isEqualTo: "APPROVED")
+  //         .where("TYPE", isEqualTo: "Shortage");
+
+  //     var rejectQuery = db
+  //         .collection('SHORTAGE_OR_EXCESS')
+  //         .where("REGION_ID", isEqualTo: regionId)
+  //         .where("APPROVAL_STATUS", isEqualTo: "REJECT")
+  //         .where("TYPE", isEqualTo: "Shortage");
+
+  //     if (sortedValue != "All" && sortedValue.isNotEmpty) {
+  //       if (sortedType == "route") {
+  //         pendingQuery =
+  //             pendingQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
+  //         approvedQuery =
+  //             approvedQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
+  //         rejectQuery =
+  //             rejectQuery.where("ROUTE_NUMBER", arrayContains: sortedValue);
+  //       } else {
+  //         pendingQuery = pendingQuery.where("ADDED_BY", isEqualTo: sortedValue);
+  //         approvedQuery =
+  //             approvedQuery.where("ADDED_BY", isEqualTo: sortedValue);
+  //         rejectQuery = rejectQuery.where("ADDED_BY", isEqualTo: sortedValue);
+  //       }
+  //     }
+
+  //     if (startDate != null && endDate != null) {
+  //       pendingQuery = pendingQuery
+  //           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+  //       approvedQuery = approvedQuery
+  //           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+  //       rejectQuery = rejectQuery
+  //           .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+  //           .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
+  //     }
+
+  //     final results = await Future.wait([
+  //       pendingQuery.count().get(),
+  //       approvedQuery.count().get(),
+  //       rejectQuery.count().get()
+  //     ]);
+
+  //     totalPendingCount = results[0].count ?? 0;
+  //     totalApprovedCount = results[1].count ?? 0;
+  //     totalRejectCount = results[2].count ?? 0;
+
+  //     notifyListeners();
+  //   } catch (e) {
+  //     debugPrint("Error fetching counts: $e");
+  //   }
+  // }
+
   Future<void> fetchMissingCounts(DateTime? startDate, DateTime? endDate,
       String regionId, String sortedValue, String sortedType) async {
     try {
+      // Log the initial state and parameters
+      debugPrint("==================================================");
+      debugPrint("[fetchMissingCounts] Process Started");
+      debugPrint(
+          "Parameters -> regionId: $regionId | sortedValue: $sortedValue | sortedType: $sortedType | startDate: $startDate | endDate: $endDate");
+      debugPrint("==================================================");
+
       var pendingQuery = db
           .collection('SHORTAGE_OR_EXCESS')
           .where("REGION_ID", isEqualTo: regionId)
@@ -3771,6 +3843,9 @@ class SalesManagerMainProvider with ChangeNotifier {
             .where("ADDED_DATE", isLessThanOrEqualTo: endDate);
       }
 
+      debugPrint(
+          "[fetchMissingCounts] Executing Firestore count queries parallelly...");
+
       final results = await Future.wait([
         pendingQuery.count().get(),
         approvedQuery.count().get(),
@@ -3781,9 +3856,21 @@ class SalesManagerMainProvider with ChangeNotifier {
       totalApprovedCount = results[1].count ?? 0;
       totalRejectCount = results[2].count ?? 0;
 
+      debugPrint("==================================================");
+      debugPrint("[fetchMissingCounts] SUCCESS");
+      debugPrint(
+          "Results -> Pending: $totalPendingCount | Approved: $totalApprovedCount | Rejected: $totalRejectCount");
+      debugPrint("==================================================");
+
       notifyListeners();
-    } catch (e) {
-      debugPrint("Error fetching counts: $e");
+    } catch (e, stackTrace) {
+      // Captures the full error type, message, and the exact line number where it failed
+      debugPrint("==================================================");
+      debugPrint("[fetchMissingCounts] CRITICAL ERROR OCCURRED");
+      debugPrint("Error Type: ${e.runtimeType}");
+      debugPrint("Error Message: $e");
+      debugPrint("Stack Trace:\n$stackTrace");
+      debugPrint("==================================================");
     }
   }
 
@@ -4029,6 +4116,9 @@ class SalesManagerMainProvider with ChangeNotifier {
       totalPriceAmount = 0;
       notifyListeners();
 
+      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
       // print("Fetching Pet Bottles and Accessories from PRODUCTS...");
       final productCategories = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
@@ -4148,9 +4238,9 @@ class SalesManagerMainProvider with ChangeNotifier {
 
       billQuery = billQuery.where("REGION_ID", isEqualTo: regionId);
       // billQuery =
-      //     billQuery.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate);
+      //     billQuery.where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay);
       // billQuery =
-      //     billQuery.where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+      //     billQuery.where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       // // Only include bills created by SALESMAN or DRIVER
       // billQuery = billQuery
@@ -10857,7 +10947,7 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["FLOOR"] ?? "",
           _parseToInt(map["REQUIRED_BOTTLES"]),
           _parseToInt(map["DSR_BOTTLES"]),
-          (map["CUSTOMER_PRICE"] ?? 0).toDouble(),
+          _parseToDouble(map["CUSTOMER_PRICE"]),
           (map["ENQUIRY_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           (map["FOLLOW_UP_DATE"] as Timestamp?)?.toDate() ?? DateTime.now(),
           (map["FOLLOWUP_STATUS_DATE"] as Timestamp?)?.toDate() ??
@@ -10872,8 +10962,9 @@ class SalesManagerMainProvider with ChangeNotifier {
           map["MAIN_ROAD"] ?? "",
           map["ADDED_BY_NAME"] ?? "",
           "", // Reserved field
-          map["LATITUDE"] ?? 0,
-          map["LONGITUDE"] ?? 0, map["ADDED_ADMIN_TYPE"] ?? "",
+          _parseToDouble(map["LATITUDE"]),
+          _parseToDouble(map["LONGITUDE"]),
+          map["ADDED_ADMIN_TYPE"] ?? "",
           map["REGION"] ?? "",
           map["LAND_MARK"] ?? "", map["ADDED_BY_NAME"] ?? "",
           map["REMARKS"] ?? "", map["SECTION"] ?? "",
@@ -10885,11 +10976,13 @@ class SalesManagerMainProvider with ChangeNotifier {
         ));
       }
 
-      enquirySM.clear();
+      // enquirySM.clear();
       enquirySM.addAll(tempEnquiryList);
 
       _applyLocalEnquiryFilter();
-    } catch (e) {}
+    } catch (e) {
+      log('failed to fetch new enquiries : $e');
+    }
 
     isEnquiryLoading = false;
     notifyListeners();
@@ -11040,6 +11133,16 @@ class SalesManagerMainProvider with ChangeNotifier {
 //     isEnquiryLoading = false;
 //     notifyListeners();
 //   }
+
+  // Add this helper method to your class
+  double _parseToDouble(dynamic value) {
+    if (value == null) return 0.0;
+    if (value is double) return value;
+    if (value is int) return value.toDouble();
+    if (value is String) return double.tryParse(value) ?? 0.0;
+    return 0.0;
+  }
+
   List<SalesManPhoneOrderModel> saleExecutiveDriverPhoneOrdersList = [];
   List<SalesManPhoneOrderModel> filterSaleExecutiveDriverPhoneOrdersList = [];
   fetchPhoneOrdersForSaleExecutiveforDriver(
@@ -12192,8 +12295,10 @@ class SalesManagerMainProvider with ChangeNotifier {
           _toDateForReport?.year ?? now.year,
           _toDateForReport?.month ?? now.month,
           _toDateForReport?.day ?? now.day);
-      String startDate = "${fromDate.year}-${fromDate.month.toString().padLeft(2,'0')}-${fromDate.day.toString().padLeft(2,'0')} 00:00:00";
-      String endDate = "${toDate.year}-${toDate.month.toString().padLeft(2,'0')}-${toDate.day.toString().padLeft(2,'0')} 23:59:59";
+      String startDate =
+          "${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate =
+          "${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')} 23:59:59";
       // Timestamp startTimestamp = Timestamp.fromDate(startDate);
       // Timestamp endTimestamp = Timestamp.fromDate(endDate);
 
@@ -14955,8 +15060,8 @@ class SalesManagerMainProvider with ChangeNotifier {
         }
       }
 
-      salesNotifications.sort((a, b) => (b.time ?? DateTime.now())
-          .compareTo(a.time ?? DateTime.now()));
+      salesNotifications.sort((a, b) =>
+          (b.time ?? DateTime.now()).compareTo(a.time ?? DateTime.now()));
 
       notifyListeners();
     } catch (e) {

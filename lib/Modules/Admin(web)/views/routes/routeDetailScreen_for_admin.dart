@@ -2897,6 +2897,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/missing_excess_admin_route.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/routeEnquiriesScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchProvider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenProviderforBM.dart';
@@ -5055,7 +5056,7 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
               );
             }),
             _buildGridButton(
-              adprovider.adminmissingexceessCount.toString(),
+              dashAdminProvider.MissingExcessCount.toString(),
               "Missing Adjustment",
               "assets/images/playlist_add_check.png",
               () {
@@ -5067,10 +5068,9 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                 adprovider.fetchMissingProductsAdmin(
                     firstDate, endDate, regionId ?? '', routeNumber);
                 callNext(
-                  MissingAdjustmentAndExcessTabBar(
+                  MissingExcessAdminRouteScreen(
                     regionId: regionId ?? '',
-                    routeId: routeId ?? '',
-                    from: 'ADMIN',
+                    routeNumber: routeNumber ?? '',
                   ),
                   context,
                 );
