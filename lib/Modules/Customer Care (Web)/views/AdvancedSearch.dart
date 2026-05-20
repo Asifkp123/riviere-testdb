@@ -20,6 +20,7 @@ import '../Controllers/CustomerCareWebMainProvider.dart';
 import '../Controllers/activityLogsProvider.dart';
 import '../Controllers/customer.dart';
 import 'ExistingCustomer_Details.dart';
+import '../modalClass/builidng_model.dart';
 
 class AdvancedSearch extends StatefulWidget {
   const AdvancedSearch({super.key});
@@ -508,16 +509,11 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                   width: formWidth,
                                 ),
 
-                                _buildFormField(
-                                  controller:
-                                      _customerFormData.buildingNameController,
-                                  label: "Building Name",
-                                  hint: "Enter building name",
-                                  focusNode:
-                                      _customerFormData.buildingNameFocus,
-                                  nextFocus: _customerFormData.floorNumberFocus,
-                                  isRequired: true,
+                                buildBuildingDropdown(
+                                  context,
+                                  _customerFormData,
                                   width: formWidth,
+                                  onSearch: _performSearch,
                                 ),
 
                                 Row(
@@ -552,16 +548,11 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
 
                                 // SizedBox(height: 10,),
 
-                                _buildFormField(
-                                  controller:
-                                      _customerFormData.buildingNoController,
-                                  label: "Building Number",
-                                  hint: "Enter building number",
-                                  focusNode:
-                                      _customerFormData.buildingNoFocusNode,
-                                  nextFocus: _customerFormData.mainRoadFocus,
-                                  isRequired: true,
+                                buildBuildingNumberDropdown(
+                                  context,
+                                  _customerFormData,
                                   width: formWidth,
+                                  onSearch: _performSearch,
                                 ),
                               ],
                             ),
@@ -785,7 +776,8 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                           Expanded(
                             child: Column(
                               children: [
-                                buildRegionDropdown(context, _customerFormData),
+                                buildRegionDropdown(context, _customerFormData,
+                                    onSearch: _performSearch),
                                 Row(
                                   children: [
                                     Expanded(
@@ -1020,16 +1012,21 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
 
                                           carePro.notifyListeners();
 
+                                          showLoadingDialog(context);
+
                                           var customers = await carePro
                                               .fetchCustomerDetailsNewStructure(
                                             customer.customerPhone!,
                                             context,
+                                            navigateOnEmpty: false,
                                           );
-                                          salesExePro.weeklyAverageConsumption(
-                                              customers!.first['CUSTOMER_ID']
-                                                  .toString());
 
-                                          if (customers != null) {
+                                          if (customers != null &&
+                                              customers.isNotEmpty) {
+                                            salesExePro.weeklyAverageConsumption(
+                                                customers.first['CUSTOMER_ID']
+                                                    .toString());
+
                                             String? region = customers
                                                     .first['REGION']
                                                     ?.toString() ??
@@ -1063,11 +1060,9 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                     .first['CUSTOMER_PRICE']
                                                     ?.toString() ??
                                                 '-';
-                                            int? dstBottles = customers
-                                                    .first['DSR_BOTTLES'] ??
-                                                '0';
-
-                                            showLoadingDialog(context);
+                                            int dstBottles = (customers.first['DSR_BOTTLES'] is int)
+                                                ? customers.first['DSR_BOTTLES']
+                                                : int.tryParse(customers.first['DSR_BOTTLES']?.toString() ?? '0') ?? 0;
 
                                             await carePro.setCustomerID(
                                               customerStatus,
@@ -1083,34 +1078,32 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                               customerPrice.isNotEmpty
                                                   ? customerPrice
                                                   : '-',
-                                              dstBottles != null
-                                                  ? dstBottles
-                                                  : 0,
+                                              dstBottles,
                                             );
 
                                             print(
                                                 "Customer ID set: ${activityLogPro.selectedCustomerID}");
                                             // carePro.fetchConsumptionHistory(activityLogPro.selectedCustomerID);
-                                            carePro
+                                            await carePro
                                                 .fetchLast3ConsumptionHistory(
                                                     activityLogPro
                                                         .selectedCustomerID);
-                                            carePro.fetchAllConsumptionHistory(
+                                            await carePro.fetchAllConsumptionHistory(
                                                 activityLogPro
                                                     .selectedCustomerID);
                                             carePro.getGreetingMessage();
-                                            carePro.getAllProducts(
+                                            await carePro.getAllProducts(
                                                 region, customerPrice);
-                                            carePro.getCoupenProducts(region);
+                                            await carePro.getCoupenProducts(region);
 
                                             activityLogPro
                                                 .applyInitalActivityLogs("");
-                                            activityLogPro
+                                            await activityLogPro
                                                 .fetchLastThreeActivityLogs(
                                                     activityLogPro
                                                         .selectedCustomerID);
                                             activityLogPro.getUserName();
-                                            salesExePro
+                                            await salesExePro
                                                 .fetchPetBottlesAndAccessories(
                                                     carePro.regionList[0]
                                                         .regionName);
@@ -1129,6 +1122,14 @@ class _AdvancedSearchState extends State<AdvancedSearch> {
                                                 from: "Customer Care",
                                               ),
                                               context,
+                                            );
+                                          } else {
+                                            finish(context);
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              const SnackBar(
+                                                backgroundColor: Colors.red,
+                                                content: Text('No customer details found for this phone number.'),
+                                              ),
                                             );
                                           }
                                         }
@@ -1560,7 +1561,8 @@ void showLoadingDialog(BuildContext context) {
 }
 
 Widget buildRegionDropdown(
-    BuildContext context, CustomerFormData _customerFormData) {
+    BuildContext context, CustomerFormData _customerFormData,
+    {VoidCallback? onSearch}) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 12),
     child: Column(
@@ -1597,67 +1599,118 @@ Widget buildRegionDropdown(
                 child: Consumer2<CustomerCareWebMainProvider,
                     SalesExecutiveProvider>(
                   builder: (context, rValue, salesProvider, child) {
-                    // Ensure selected region is valid; if not, reset to null
-                    // if (rValue.regionName != null &&
-                    //     !rValue.regionList.any((region) => region.regionName == rValue.regionName)) {
-                    //   rValue.toggleRegion('', ''); // Reset to empty strings
-                    // }
-
-                    return DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: rValue.regionName.isEmpty
-                            ? null
-                            : rValue.regionName,
-                        isExpanded: true,
-                        hint: Text(
-                          'Select Region',
-                          style: GoogleFonts.poppins(
-                            fontSize: 13,
-                            color: Colors.grey[400],
-                          ),
+                    return LayoutBuilder(builder: (context, constraints) {
+                      return Autocomplete<String>(
+                        initialValue: TextEditingValue(
+                          text: rValue.regionName.isEmpty
+                              ? ''
+                              : rValue.regionName,
                         ),
-                        icon: const Icon(Icons.keyboard_arrow_down),
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          color: const Color(0xFF545454),
-                        ),
-                        items: rValue.regionList.map((region) {
-                          return DropdownMenuItem<String>(
-                            value: region.regionName,
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  Icons.location_on_outlined,
-                                  color: Color(0xFF545454),
-                                  size: 15,
+                        optionsBuilder: (TextEditingValue textEditingValue) {
+                          if (textEditingValue.text.isEmpty) {
+                            return rValue.regionList.map((e) => e.regionName);
+                          }
+                          return rValue.regionList
+                              .map((e) => e.regionName)
+                              .where((String option) {
+                            return option
+                                .toLowerCase()
+                                .contains(textEditingValue.text.toLowerCase());
+                          });
+                        },
+                        onSelected: (String selection) {
+                          final region = rValue.regionList.firstWhere(
+                            (r) => r.regionName == selection,
+                            orElse: () => rValue.regionList.first,
+                          );
+                          rValue.toggleRegion(
+                              region.regionName, region.regionId);
+                          _customerFormData.emiratesController.text = selection;
+                        },
+                        fieldViewBuilder:
+                            (context, controller, focusNode, onFieldSubmitted) {
+                          if (_customerFormData
+                                  .emiratesController.text.isEmpty &&
+                              controller.text.isNotEmpty) {
+                            WidgetsBinding.instance.addPostFrameCallback((_) {
+                              controller.clear();
+                            });
+                          }
+                          return TextFormField(
+                            controller: controller,
+                            focusNode: focusNode,
+                            decoration: InputDecoration(
+                              hintText: 'Select Region',
+                              hintStyle: GoogleFonts.poppins(
+                                fontSize: 13,
+                                color: Colors.grey[400],
+                              ),
+                              border: InputBorder.none,
+                              suffixIcon: const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: Color(0xFFC0C0C0),
+                              ),
+                            ),
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: const Color(0xFF545454),
+                            ),
+                            onChanged: (value) {
+                              _customerFormData.emiratesController.text = value;
+                            },
+                          );
+                        },
+                        optionsViewBuilder: (context, onSelected, options) {
+                          return Align(
+                            alignment: Alignment.topLeft,
+                            child: Material(
+                              elevation: 4.0,
+                              borderRadius: BorderRadius.circular(12),
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                    maxHeight: 200,
+                                    maxWidth: constraints.maxWidth),
+                                child: ListView.builder(
+                                  padding: EdgeInsets.zero,
+                                  shrinkWrap: true,
+                                  itemCount: options.length,
+                                  itemBuilder:
+                                      (BuildContext context, int index) {
+                                    final String option =
+                                        options.elementAt(index);
+                                    return InkWell(
+                                      onTap: () {
+                                        onSelected(option);
+                                      },
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(16.0),
+                                        child: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.location_on_outlined,
+                                              color: Color(0xFF545454),
+                                              size: 15,
+                                            ),
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              option,
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
                                 ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  region.regionName,
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           );
-                        }).toList(),
-                        onChanged: (String? newValue) async {
-                          if (newValue != null) {
-                            final region = rValue.regionList.firstWhere(
-                              (r) => r.regionName == newValue,
-                            );
-                            rValue.toggleRegion(
-                                region.regionName, region.regionId);
-
-                            // Update the controller
-                            _customerFormData.emiratesController.text =
-                                newValue;
-                          }
                         },
-                      ),
-                    );
+                      );
+                    });
                   },
                 ),
               ),
@@ -1696,6 +1749,300 @@ Widget buildRegionDropdown(
               ),
             ),
           ],
+        ),
+      ],
+    ),
+  );
+}
+
+Widget buildBuildingDropdown(
+    BuildContext context, CustomerFormData _customerFormData,
+    {VoidCallback? onSearch, required double width}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Text(
+            'Building Name',
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: const Color(0xFF545454),
+            ),
+          ),
+        ),
+        Container(
+          width: width,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFF4F4F4),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Consumer<CustomerCareWebMainProvider>(
+            builder: (context, rValue, child) {
+              return LayoutBuilder(builder: (context, constraints) {
+                return Autocomplete<BuildingNewModel>(
+                  initialValue: TextEditingValue(
+                    text: _customerFormData.buildingNameController.text,
+                  ),
+                  displayStringForOption: (option) => option.buildingName,
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    if (textEditingValue.text.trim().isEmpty) {
+                      return const Iterable<BuildingNewModel>.empty();
+                    }
+
+                    // Trigger async search
+                    rValue.searchBuildings(textEditingValue.text);
+
+                    return rValue.buildingSuggestions;
+                  },
+                  onSelected: (BuildingNewModel selection) {
+                    _customerFormData.buildingNameController.text =
+                        selection.buildingName;
+                  },
+                  fieldViewBuilder:
+                      (context, controller, focusNode, onFieldSubmitted) {
+                    if (_customerFormData.buildingNameController.text.isEmpty &&
+                        controller.text.isNotEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        controller.clear();
+                      });
+                    }
+                    return TextFormField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      decoration: InputDecoration(
+                        hintText: 'Enter building name',
+                        hintStyle: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: Colors.grey[400],
+                        ),
+                        border: InputBorder.none,
+                        suffixIcon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Color(0xFFC0C0C0),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: const Color(0xFF545454),
+                      ),
+                      onChanged: (value) {
+                        _customerFormData.buildingNameController.text = value;
+                      },
+                    );
+                  },
+                  optionsViewBuilder: (context, onSelected, options) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        elevation: 4.0,
+                        borderRadius: BorderRadius.circular(12),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                              maxHeight: 200, maxWidth: constraints.maxWidth),
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            itemCount: options.length,
+                            itemBuilder: (BuildContext context, int index) {
+                              final BuildingNewModel option =
+                                  options.elementAt(index);
+                              return InkWell(
+                                onTap: () {
+                                  onSelected(option);
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.business_outlined,
+                                        color: Color(0xFF545454),
+                                        size: 15,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Expanded(
+                                        child: Text(
+                                          option.buildingName,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              });
+            },
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget buildBuildingNumberDropdown(
+    BuildContext context, CustomerFormData _customerFormData,
+    {VoidCallback? onSearch, required double width}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Text(
+            'Building Number',
+            style: GoogleFonts.poppins(
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+              color: const Color(0xFF545454),
+            ),
+          ),
+        ),
+        Container(
+          width: width,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFF4F4F4),
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.04),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Consumer<CustomerCareWebMainProvider>(
+            builder: (context, rValue, child) {
+              return LayoutBuilder(builder: (context, constraints) {
+                return Autocomplete<BuildingNewModel>(
+                  initialValue: TextEditingValue(
+                    text: _customerFormData.buildingNoController.text,
+                  ),
+                  displayStringForOption: (option) => option.buildingNumber,
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    if (textEditingValue.text.trim().isEmpty) {
+                      return const Iterable<BuildingNewModel>.empty();
+                    }
+
+                    // Trigger async search
+                    rValue.searchBuildingNumbers(textEditingValue.text);
+
+                    return rValue.buildingNumberSuggestions;
+                  },
+                  onSelected: (BuildingNewModel selection) {
+                    _customerFormData.buildingNoController.text =
+                        selection.buildingNumber;
+                  },
+                  fieldViewBuilder:
+                      (context, controller, focusNode, onFieldSubmitted) {
+                    if (_customerFormData.buildingNoController.text.isEmpty &&
+                        controller.text.isNotEmpty) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        controller.clear();
+                      });
+                    }
+                    return TextFormField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      decoration: InputDecoration(
+                        hintText: 'Enter building number',
+                        hintStyle: GoogleFonts.poppins(
+                          fontSize: 13,
+                          color: Colors.grey[400],
+                        ),
+                        border: InputBorder.none,
+                        suffixIcon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Color(0xFFC0C0C0),
+                        ),
+                      ),
+                      style: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: const Color(0xFF545454),
+                      ),
+                      onChanged: (value) {
+                        _customerFormData.buildingNoController.text = value;
+                      },
+                    );
+                  },
+                  optionsViewBuilder: (context, onSelected, options) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        elevation: 4.0,
+                        borderRadius: BorderRadius.circular(12),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                              maxHeight: 200, maxWidth: constraints.maxWidth),
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            shrinkWrap: true,
+                            itemCount: options.length,
+                            itemBuilder: (BuildContext context, int index) {
+                              final BuildingNewModel option =
+                                  options.elementAt(index);
+                              return InkWell(
+                                onTap: () {
+                                  onSelected(option);
+                                },
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: Row(
+                                    children: [
+                                      const Icon(
+                                        Icons.tag,
+                                        color: Color(0xFF545454),
+                                        size: 15,
+                                      ),
+                                      const SizedBox(width: 4),
+                                      Expanded(
+                                        child: Text(
+                                          option.buildingNumber,
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                );
+              });
+            },
+          ),
         ),
       ],
     ),

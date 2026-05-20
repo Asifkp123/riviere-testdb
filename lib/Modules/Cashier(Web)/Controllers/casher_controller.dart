@@ -4752,9 +4752,7 @@ class CashierProvider with ChangeNotifier {
           'customer id': data["CUSTOMER_ID"] ?? "",
           'totalAmount': amount,
           // 'time': (data["ADDED_BY_DATE"] as Timestamp).toDate(),
-          'time': data["ADDED_BY_DATE"] != null
-              ? DateTime.tryParse(data["ADDED_BY_DATE"]) ?? DateTime.now()
-              : DateTime.now(),
+          'time': data["ADDED_BY_DATE"] ??'',
           'payment_type': data["PAYMENT_TYPE"] ?? [],
           'product_count': bottleCount,
         });
@@ -4968,14 +4966,16 @@ class CashierProvider with ChangeNotifier {
       59,
       999,
     );
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
 
     try {
       var snapshotQuery = await db
           .collection("SERVICE_AGREEMENTS")
           // .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .where("AGREEMENT_TYPE", whereIn: ["RETURN", "CANCEL"]);
       // .where("RETURN_AMOUNT", isLessThan: 0)
       // .get();
@@ -6729,8 +6729,10 @@ class CashierProvider with ChangeNotifier {
           headDashPro.startDateForRegionSalesReport ?? DateTime.now();
       DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
 
-      start = DateTime(start.year, start.month, start.day, 0, 0, 0);
-      end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+      // start = DateTime(start.year, start.month, start.day, 0, 0, 0);
+      // end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+      final startOfDay = "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
       final dateText =
           "${DateFormat('dd/MM/yyyy').format(start)} - ${DateFormat('dd/MM/yyyy').format(end)}";
@@ -6739,16 +6741,16 @@ class CashierProvider with ChangeNotifier {
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       var lostQuery = db
           .collection('SERVICE_AGREEMENTS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (selectedRoute != null && selectedRoute.isNotEmpty) {
         billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
@@ -7126,54 +7128,35 @@ class CashierProvider with ChangeNotifier {
       results = await Future.wait([
         db
             .collection("CASHIER_SETTLEMENT")
-            .where('REGION_ID', isEqualTo: regionId)
             .where('STAFF_ID', isEqualTo: userId)
             .aggregate(sum('PENDING_AMOUNT'))
             .get(),
         db
             .collection("CREDIT_SETTLEMENT")
-            .where('REGION_ID', isEqualTo: regionId)
             .where('STAFF_ID', isEqualTo: userId)
             .aggregate(sum('RECEIVED_AMOUNT'))
             .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('STAFF_ID', isEqualTo: userId)
+            .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+            .get(),
       ]);
-      // }
-      // else {
-      //   print("clllllllllllll : $routeNumber");
-      //   print("REGION_ID : $regionId");
-      //   results = await Future.wait([
-      //     db
-      //         .collection("CASHIER_SETTLEMENT")
-      //         .where('REGION_ID', isEqualTo: regionId)
-      //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
-      //         .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
-      //         .aggregate(sum('PENDING_AMOUNT'))
-      //         .get(),
-      //     db
-      //         .collection("CREDIT_SETTLEMENT")
-      //         .where('REGION_ID', isEqualTo: regionId)
-      //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
-      //         .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
-      //         .aggregate(sum('RECEIVED_AMOUNT'))
-      //         .get(),
-      //   ]);
-      // }
 
-      // results[0] -> PENDING_AMOUNT
-      // results[1] -> RECEIVED_AMOUNT
       final totalCreditQuery = results[0];
       final totalSettledQuery = results[1];
-
+      final totalShortageTakenQuery = results[2];
       // Use tryParse-like approach for safety
       double totalCreditAmount =
           (totalCreditQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
       double totalSettleAmount =
           (totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
-
+      double totalShortageTaken =
+      (totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
       print('Total Credit Amount: $totalCreditAmount');
       print('Total Settle Amount: $totalSettleAmount');
 
-      selectedSalesmanCredit = totalCreditAmount - totalSettleAmount;
+      selectedSalesmanCredit = totalCreditAmount - (totalSettleAmount + totalShortageTaken);
       print('Selected Salesman Credit: $selectedSalesmanCredit');
 
       notifyListeners();
@@ -7183,45 +7166,7 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  /// For selected Staff......
 
-  Future<void> calculateSalesmanCreditsForSelectedStaff(String staffId) async {
-    try {
-      selectedSalesmanCredit = 0;
-
-      final results = await Future.wait([
-        db
-            .collection("CREDIT_SETTLEMENT")
-            .where('TYPE', isEqualTo: "CREDIT")
-            .where('STAFF_ID', isEqualTo: staffId)
-            .aggregate(sum('CREDIT_AMOUNT'))
-            .get(),
-        db
-            .collection("CREDIT_SETTLEMENT")
-            .where('TYPE', isEqualTo: "SETTLED")
-            .where('STAFF_ID', isEqualTo: staffId)
-            .aggregate(sum('RECEIVED_AMOUNT'))
-            .get(),
-      ]);
-
-      final totalCreditQuery = results[0];
-      final totalSettledQuery = results[1];
-
-      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-      double totalSettleAmount =
-          totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-
-      selectedSalesmanCredit = totalCreditAmount - totalSettleAmount;
-      print('Updated selectedSalesmanCredit: $selectedSalesmanCredit');
-
-      notifyListeners();
-      return;
-    } catch (e) {
-      print('Error calculating salesman credits: $e');
-      selectedSalesmanCredit = 0;
-      notifyListeners();
-    }
-  }
 
   Future<void> addCreditsettlementReport(String staffJobRole) async {
     try {
@@ -13867,6 +13812,8 @@ class CashierProvider with ChangeNotifier {
     totalCreditCount = 0;
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? cashierId = prefs.getString("userId");
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
     try {
       // 🔹 Get total count first
       var countQuery = db
@@ -13875,8 +13822,8 @@ class CashierProvider with ChangeNotifier {
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -13893,8 +13840,8 @@ class CashierProvider with ChangeNotifier {
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
           .orderBy('ADDED_BY_DATE', descending: true);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
@@ -14030,9 +13977,7 @@ class CashierProvider with ChangeNotifier {
           'by cash': data["CASH"] ?? 0,
           'by card': data["CARD"] ?? 0,
           'totalAmount': grandTotalAmount,
-          'time': data["ADDED_BY_DATE"] is Timestamp
-              ? (data["ADDED_BY_DATE"] as Timestamp).toDate()
-              : null,
+          'time': data["ADDED_BY_DATE"] ??'',
           'taxCategory': data['TAX_CATEGORY'] ?? 'INCLUDING',
           'products': productsList, // ✅ Added full products list
         });
@@ -14416,6 +14361,10 @@ class CashierProvider with ChangeNotifier {
     try {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? cashierId = prefs.getString("userId");
+
+      final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
       var countQuery = db
           .collection("BILLS")
           .where("STATUS", isEqualTo: "COMPLETED")
@@ -14423,8 +14372,8 @@ class CashierProvider with ChangeNotifier {
           //     .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         countQuery = countQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -14439,8 +14388,8 @@ class CashierProvider with ChangeNotifier {
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         amountQuery = amountQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -14456,8 +14405,8 @@ class CashierProvider with ChangeNotifier {
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .where("COUPON_AMOUNT", isGreaterThan: 0)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         listQuery = listQuery.where("ROUTE_NUMBER", isEqualTo: routeNumber);
@@ -21228,23 +21177,26 @@ class CashierProvider with ChangeNotifier {
           headDashPro.startDateForRegionSalesReport ?? DateTime.now();
       DateTime end = headDashPro.endDateForRegionSalesReport ?? DateTime.now();
 
-      start = DateTime(start.year, start.month, start.day, 0, 0, 0);
-      end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+      // start = DateTime(start.year, start.month, start.day, 0, 0, 0);
+      // end = DateTime(end.year, end.month, end.day, 23, 59, 59, 999);
+
+      final startOfDay = "${start.year}-${start.month.toString().padLeft(2,'0')}-${start.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${end.year}-${end.month.toString().padLeft(2,'0')}-${end.day.toString().padLeft(2,'0')} 23:59:59";
 
       var billsQuery = db
           .collection('BILLS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       var lostQuery = db
           .collection('SERVICE_AGREEMENTS')
           .where("REGION_ID", isEqualTo: regionId)
           .where("SETTLED_BY", isEqualTo: cashierId)
           .where("AGREEMENT_TYPE", isEqualTo: "LOST")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: start)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: end);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (selectedRoute != null && selectedRoute.isNotEmpty) {
         billsQuery = billsQuery.where("ROUTE_NUMBER", isEqualTo: selectedRoute);
