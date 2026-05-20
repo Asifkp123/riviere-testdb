@@ -925,7 +925,7 @@ class _SalesDetailsScreenState extends State<SalesDetailsScreen> {
                                           } else {
                                             stockId = (await salesManPro
                                                 .getUnifiedRouteId(context))!;
-                                            print('$stockId  stock id ');
+                                            print('$stockId  stock asasasasasasid ');
                                           }
 
                                           // 🔹 Get current return count from controller

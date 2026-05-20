@@ -5,7 +5,7 @@ import 'dart:math' hide log;
 import 'dart:typed_data';
 import 'package:cloud_firestore/cloud_firestore.dart' as firestore;
 import 'package:excel/excel.dart';
-import 'package:firebase_database/firebase_database.dart';
+import 'package:firebase_database/firebase_database.dart' hide Query;
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pendingTaskProviderNew.dart';
 import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xlsio;
 // import 'dart:html' as html;
@@ -109,6 +109,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     fetchPhoneOrderJobRoles();
     fetchReturnJobRoles();
     fetchComplaintCategories();
+    getBuildingsByRegion('');
     // fetchTicketImage();
     initRecentSearches();
   }
@@ -2757,8 +2758,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final product = fiveGallonListNew.firstWhere(
       (p) => p.productName == "Filled Five Gallon Bottle",
     );
-print(region);
-print("region called");
+    print(region);
+    print("region called");
     final priceData = product.productPrices[region] ??
         ProductPrice(price: 0, offerPrice: 0, offPrice: 0);
 
@@ -2850,7 +2851,7 @@ print("region called");
         break;
       case 'others':
         selectedProduct = othersListNew.firstWhere(
-              (product) => product.productId == productId,
+          (product) => product.productId == productId,
           orElse: () => NewProduct(
             productId: '',
             productName: '',
@@ -5645,7 +5646,8 @@ print("region called");
   int searchCurrentPage = 0; // Track current page for pagination
   int pageSize = 50; // Items per page
   bool hasMoreResults = false; // Track if there are more results to load
-
+  int totalSearchCount = 0;
+  int totalSearchPages = 0;
   bool navLoader = false;
 
   void navLoginLoading(bool value) {
@@ -5704,6 +5706,178 @@ print("region called");
   /// - Structured logging instead of scattered prints
   /// - Optimized pagination logic
   /// - Cleaner fallback filtering
+  // Future<List<Customer>> searchCustomers({
+  //   String? nameQuery,
+  //   String? emailQuery,
+  //   String? placeQuery,
+  //   String? phoneQuery,
+  //   String? streetQuery,
+  //   String? buildingQuery,
+  //   String? whatsappQuery,
+  //   String? emiratesQuery,
+  //   String? routeQuery,
+  //   String? floorQuery,
+  //   String? roomQuery,
+  //   String? landmarkQuery,
+  //   String? serviceDayQuery,
+  //   String? locationNameQuery,
+  //   String? customerCategoryQuery,
+  //   String? customerIdQuery,
+  //   String? mainRoadQuery,
+  //   String? buildingNoQuery,
+  // }) async {
+  //   // Build field queries map
+  //   final fieldQueries = _buildFieldQueriesMap(
+  //     nameQuery: nameQuery,
+  //     emailQuery: emailQuery,
+  //     placeQuery: placeQuery,
+  //     phoneQuery: phoneQuery,
+  //     streetQuery: streetQuery,
+  //     buildingQuery: buildingQuery,
+  //     whatsappQuery: whatsappQuery,
+  //     emiratesQuery: emiratesQuery,
+  //     routeQuery: routeQuery,
+  //     floorQuery: floorQuery,
+  //     roomQuery: roomQuery,
+  //     landmarkQuery: landmarkQuery,
+  //     serviceDayQuery: serviceDayQuery,
+  //     locationNameQuery: locationNameQuery,
+  //     customerCategoryQuery: customerCategoryQuery?.toLowerCase(),
+  //     customerIdQuery: customerIdQuery,
+  //     mainRoadQuery: mainRoadQuery,
+  //     buildingNoQuery: buildingNoQuery,
+  //   );
+  //   // Filter out empty fields
+  //   final nonEmptyFields = fieldQueries.entries
+  //       .where((entry) => entry.value != null && entry.value!.isNotEmpty)
+  //       .toList();
+
+  //   if (nonEmptyFields.isEmpty) {
+  //     _logSearch('No search criteria provided', 'INFO');
+  //     return [];
+  //   }
+
+  //   try {
+  //     searchLoader = true;
+  //     notifyListeners();
+
+  //     _logSearch('Starting search', 'INFO', {
+  //       'fields': nonEmptyFields.map((f) => f.key).toList(),
+  //       'page': searchCurrentPage,
+  //       'pageSize': pageSize,
+  //     });
+
+  //     // Build search parameters
+  //     final searchParams = _buildSearchParameters(nonEmptyFields);
+
+  //     // Execute primary search with filters
+  //     final response = await _executeAlgoliaSearch(searchParams);
+  //     final hits = response.results.first['hits'] as List<dynamic>;
+
+  //     // print(hits);
+  //     // print("djnckjdnkjndsjkc");
+  //     // final hasResults = hits.isNotEmpty;
+  //     // print('✅ Search Result Found: $hasResults (${hits.length} hits)');
+  //     //
+  //     // if (!hasResults) {
+  //     //   print('⚠️ No matching records found for query: $searchParams');
+  //     // }
+  //     //
+  //     // print('ALGOLIA RAW RESPONSE: $response');
+  //     _logSearch('Primary search completed', 'INFO', {
+  //       'hitsCount': hits.length,
+  //       'hasFilters': true,
+  //     });
+
+  //     List<Customer> results = [];
+  //     bool usedFallback = false;
+  //     List<dynamic> activeHits = hits;
+
+  //     if (hits.isEmpty) {
+  //       // Try fallback search without filters
+  //       usedFallback = true;
+  //       final fallbackResponse = await _executeFallbackSearch(searchParams);
+  //       activeHits = fallbackResponse.results.first['hits'] as List<dynamic>;
+
+  //       _logSearch('Fallback search completed', 'INFO', {
+  //         'hitsCount': activeHits.length,
+  //       });
+
+  //       // Debug: Log all fallback hits to see actual field names and values
+  //       if (activeHits.isNotEmpty) {
+  //         _logSearch('All fallback hits', 'DEBUG', {
+  //           'totalHits': activeHits.length,
+  //           'hits': activeHits.map((hit) {
+  //             final hitMap = hit as Map<String, dynamic>;
+  //             return {
+  //               'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
+  //               'floorValue': hitMap['FLOOR'] ?? 'N/A',
+  //               'roomValue': hitMap['ROOM_NUMBER'] ?? 'N/A',
+  //               'allFloorVariations': {
+  //                 'FLOOR': hitMap['FLOOR'] ?? 'N/A',
+  //                 'floor': hitMap['floor'] ?? 'N/A',
+  //               },
+  //               'allRoomVariations': {
+  //                 'ROOM_NUMBER': hitMap['ROOM_NUMBER'] ?? 'N/A',
+  //                 'roomNumber': hitMap['roomNumber'] ?? 'N/A',
+  //                 'room_number': hitMap['room_number'] ?? 'N/A',
+  //               },
+  //               'completeRecord': hitMap,
+  //             };
+  //           }).toList(),
+  //         });
+  //       }
+  //     } else {
+  //       _logSearch('Using direct results', 'INFO', {'count': hits.length});
+  //       // Debug: Log first hit to see actual field names
+  //       if (hits.isNotEmpty) {
+  //         final firstHit = hits.first as Map<String, dynamic>;
+  //         _logSearch('First hit field names', 'DEBUG', {
+  //           'availableFields': firstHit.keys.toList(),
+  //           'floorValue': firstHit['FLOOR'] ?? 'N/A',
+  //           'roomValue': firstHit['ROOM_NUMBER'] ?? 'N/A',
+  //         });
+  //       }
+  //     }
+
+  //     if (activeHits.isNotEmpty) {
+  //       // Always apply manual filtering to ensure "contains" fields like Building Name are correctly filtered
+  //       results = _applyManualFiltering(activeHits, nonEmptyFields);
+  //       _logSearch('Manual filtering completed', 'INFO', {
+  //         'originalCount': activeHits.length,
+  //         'filteredCount': results.length,
+  //       });
+
+  //       // Sort results by relevance - prioritize exact field matches
+  //       results = _sortResultsByRelevance(results, nonEmptyFields);
+  //       _logSearch('Results sorted by relevance', 'INFO', {
+  //         'sortedCount': results.length,
+  //       });
+  //     }
+
+  //     // Update search results with pagination
+  //     _updateSearchResults(results);
+
+  //     // Update pagination state - Fixed logic here
+  //     final currentPageHitsCount = usedFallback ? results.length : hits.length;
+  //     hasMoreResults = currentPageHitsCount == pageSize;
+
+  //     _logSearch('Search completed', 'INFO', {
+  //       'totalResults': searchResults.length,
+  //       'currentPageHits': currentPageHitsCount,
+  //       'hasMoreResults': hasMoreResults,
+  //       'usedFallback': usedFallback,
+  //     });
+
+  //     return searchResults;
+  //   } catch (e) {
+  //     _logSearch('Search error', 'ERROR', {'error': e.toString()});
+  //     return [];
+  //   } finally {
+  //     searchLoader = false;
+  //     notifyListeners();
+  //   }
+  // }
   Future<List<Customer>> searchCustomers({
     String? nameQuery,
     String? emailQuery,
@@ -5723,158 +5897,181 @@ print("region called");
     String? customerIdQuery,
     String? mainRoadQuery,
     String? buildingNoQuery,
+    int? page,
   }) async {
-    // Build field queries map
-    final fieldQueries = _buildFieldQueriesMap(
-      nameQuery: nameQuery,
-      emailQuery: emailQuery,
-      placeQuery: placeQuery,
-      phoneQuery: phoneQuery,
-      streetQuery: streetQuery,
-      buildingQuery: buildingQuery,
-      whatsappQuery: whatsappQuery,
-      emiratesQuery: emiratesQuery,
-      routeQuery: routeQuery,
-      floorQuery: floorQuery,
-      roomQuery: roomQuery,
-      landmarkQuery: landmarkQuery,
-      serviceDayQuery: serviceDayQuery,
-      locationNameQuery: locationNameQuery,
-      customerCategoryQuery: customerCategoryQuery?.toLowerCase(),
-      customerIdQuery: customerIdQuery,
-      mainRoadQuery: mainRoadQuery,
-      buildingNoQuery: buildingNoQuery,
-    );
-    // Filter out empty fields
-    final nonEmptyFields = fieldQueries.entries
-        .where((entry) => entry.value != null && entry.value!.isNotEmpty)
-        .toList();
-
-    if (nonEmptyFields.isEmpty) {
-      _logSearch('No search criteria provided', 'INFO');
-      return [];
-    }
-
     try {
       searchLoader = true;
       notifyListeners();
 
-      _logSearch('Starting search', 'INFO', {
-        'fields': nonEmptyFields.map((f) => f.key).toList(),
-        'page': searchCurrentPage,
-        'pageSize': pageSize,
+      /// ✅ FILTERABLE FIELDS
+      final filterableFields = {
+        'CUSTOMER_NAME': nameQuery,
+        'EMAIL_ID': emailQuery,
+        'PLACE': placeQuery,
+        'CUSTOMER_PHONE': phoneQuery,
+        'STREET_NAME': streetQuery,
+        'BUILDING_NAME': buildingQuery,
+        'WHATSAPP_NUMBER': whatsappQuery,
+        'REGION': emiratesQuery,
+        'ROUTE_NUMBER': routeQuery,
+        'FLOOR': floorQuery,
+        'ROOM_NUMBER': roomQuery,
+        'LAND_MARK': landmarkQuery,
+        'DELIVERY_DAY': serviceDayQuery,
+        'LOCATION': locationNameQuery,
+        'CUSTOMER_CATEGORY_LOWERCASE': customerCategoryQuery?.toLowerCase(),
+        'CUSTOMER_ID': customerIdQuery,
+        'MAIN_ROAD': mainRoadQuery,
+        'BUILDING_NUMBER': buildingNoQuery,
+      };
+
+      /// ✅ FILTERS
+      List<String> filtersList = [];
+
+      /// ✅ QUERY
+      String queryText = "";
+
+      /// ✅ SEARCHABLE ATTRIBUTES
+      List<String> searchableAttributes = [];
+
+      filterableFields.forEach((key, value) {
+        if (value != null && value.toString().trim().isNotEmpty) {
+          final normalizedValue = value.toString().trim();
+
+          /// ✅ CUSTOMER NAME SEARCH
+          if (key == 'CUSTOMER_NAME') {
+            queryText = normalizedValue;
+            searchableAttributes = ['CUSTOMER_NAME'];
+          }
+
+          /// ✅ EMAIL SEARCH
+          else if (key == 'EMAIL_ID') {
+            queryText = normalizedValue;
+            searchableAttributes = ['EMAIL_ID'];
+          }
+
+          /// ✅ PLACE SEARCH
+          else if (key == 'PLACE') {
+            queryText = normalizedValue;
+            searchableAttributes = ['PLACE'];
+          }
+
+          /// ✅ PHONE SEARCH
+          else if (key == 'CUSTOMER_PHONE') {
+            queryText = normalizedValue;
+            searchableAttributes = ['CUSTOMER_PHONE'];
+          }
+
+          /// ✅ STREET SEARCH
+          else if (key == 'STREET_NAME') {
+            queryText = normalizedValue;
+            searchableAttributes = ['STREET_NAME'];
+          }
+
+          /// ✅ BUILDING SEARCH
+          else if (key == 'BUILDING_NAME') {
+            queryText = normalizedValue;
+            searchableAttributes = ['BUILDING_NAME'];
+          }
+
+          /// ✅ WHATSAPP SEARCH
+          else if (key == 'WHATSAPP_NUMBER') {
+            queryText = normalizedValue;
+            searchableAttributes = ['WHATSAPP_NUMBER'];
+          }
+
+          /// ✅ LANDMARK SEARCH
+          else if (key == 'LAND_MARK') {
+            queryText = normalizedValue;
+            searchableAttributes = ['LAND_MARK'];
+          }
+
+          /// ✅ LOCATION SEARCH
+          else if (key == 'LOCATION') {
+            queryText = normalizedValue;
+            searchableAttributes = ['LOCATION'];
+          }
+
+          /// ✅ MAIN ROAD SEARCH
+          else if (key == 'MAIN_ROAD') {
+            queryText = normalizedValue;
+            searchableAttributes = ['MAIN_ROAD'];
+          }
+
+          /// ✅ EXACT FILTERS
+          else {
+            filtersList.add('$key:"$normalizedValue"');
+          }
+        }
       });
 
-      // Build search parameters
-      final searchParams = _buildSearchParameters(nonEmptyFields);
+      /// ✅ FINAL FILTERS
+      final filters = filtersList.isEmpty ? null : filtersList.join(' AND ');
 
-      // Execute primary search with filters
-      final response = await _executeAlgoliaSearch(searchParams);
-      final hits = response.results.first['hits'] as List<dynamic>;
-
-      // print(hits);
-      // print("djnckjdnkjndsjkc");
-      // final hasResults = hits.isNotEmpty;
-      // print('✅ Search Result Found: $hasResults (${hits.length} hits)');
-      //
-      // if (!hasResults) {
-      //   print('⚠️ No matching records found for query: $searchParams');
-      // }
-      //
-      // print('ALGOLIA RAW RESPONSE: $response');
-      _logSearch('Primary search completed', 'INFO', {
-        'hitsCount': hits.length,
-        'hasFilters': true,
-      });
-
-      List<Customer> results = [];
-      bool usedFallback = false;
-
-      if (hits.isNotEmpty) {
-        // Process direct results
-        results = hits
-            .map((hit) => Customer.fromMap(hit as Map<String, dynamic>))
-            .toList();
-        _logSearch('Using direct results', 'INFO', {'count': results.length});
-
-        // Debug: Log first hit to see actual field names
-        if (hits.isNotEmpty) {
-          final firstHit = hits.first as Map<String, dynamic>;
-          _logSearch('First hit field names', 'DEBUG', {
-            'availableFields': firstHit.keys.toList(),
-            'floorValue': firstHit['FLOOR'] ?? 'N/A',
-            'roomValue': firstHit['ROOM_NUMBER'] ?? 'N/A',
-          });
-        }
-      } else {
-        // Try fallback search without filters
-        usedFallback = true;
-        final fallbackResponse = await _executeFallbackSearch(searchParams);
-        final fallbackHits =
-            fallbackResponse.results.first['hits'] as List<dynamic>;
-
-        _logSearch('Fallback search completed', 'INFO', {
-          'hitsCount': fallbackHits.length,
-        });
-
-        // Debug: Log all fallback hits to see actual field names and values
-        if (fallbackHits.isNotEmpty) {
-          _logSearch('All fallback hits', 'DEBUG', {
-            'totalHits': fallbackHits.length,
-            'hits': fallbackHits.map((hit) {
-              final hitMap = hit as Map<String, dynamic>;
-              return {
-                'customerName': hitMap['CUSTOMER_NAME'] ?? 'Unknown',
-                'floorValue': hitMap['FLOOR'] ?? 'N/A',
-                'roomValue': hitMap['ROOM_NUMBER'] ?? 'N/A',
-                'allFloorVariations': {
-                  'FLOOR': hitMap['FLOOR'] ?? 'N/A',
-                  'floor': hitMap['floor'] ?? 'N/A',
-                },
-                'allRoomVariations': {
-                  'ROOM_NUMBER': hitMap['ROOM_NUMBER'] ?? 'N/A',
-                  'roomNumber': hitMap['roomNumber'] ?? 'N/A',
-                  'room_number': hitMap['room_number'] ?? 'N/A',
-                },
-                'completeRecord': hitMap,
-              };
-            }).toList(),
-          });
-        }
-
-        if (fallbackHits.isNotEmpty) {
-          // Apply manual filtering
-          results = _applyManualFiltering(fallbackHits, nonEmptyFields);
-          _logSearch('Manual filtering completed', 'INFO', {
-            'originalCount': fallbackHits.length,
-            'filteredCount': results.length,
-          });
-
-          // Sort results by relevance - prioritize exact field matches
-          results = _sortResultsByRelevance(results, nonEmptyFields);
-          _logSearch('Results sorted by relevance', 'INFO', {
-            'sortedCount': results.length,
-          });
-        }
+      /// ✅ EMPTY SEARCH PREVENT
+      if (queryText.isEmpty && filters == null) {
+        print("⚠️ No customer search filters");
+        return [];
       }
 
-      // Update search results with pagination
-      _updateSearchResults(results);
+      print("📌 QUERY TEXT: $queryText");
+      print("📌 SEARCHABLE ATTRIBUTES: $searchableAttributes");
+      print("📌 FILTERS: $filters");
 
-      // Update pagination state - Fixed logic here
-      final currentPageHitsCount = usedFallback ? results.length : hits.length;
-      hasMoreResults = currentPageHitsCount == pageSize;
+      final targetPage = page ?? searchCurrentPage;
 
-      _logSearch('Search completed', 'INFO', {
-        'totalResults': searchResults.length,
-        'currentPageHits': currentPageHitsCount,
-        'hasMoreResults': hasMoreResults,
-        'usedFallback': usedFallback,
-      });
+      /// ✅ SEARCH PARAMS
+      final searchParams = SearchForHits(
+        indexName: 'customer care advanced search',
+        query: queryText,
+        hitsPerPage: pageSize,
+        page: targetPage,
+        filters: filters,
+        restrictSearchableAttributes: searchableAttributes,
+      );
 
-      return searchResults;
-    } catch (e) {
-      _logSearch('Search error', 'ERROR', {'error': e.toString()});
+      /// ✅ ALGOLIA SEARCH
+      final response = await _client.search(
+        searchMethodParams: SearchMethodParams(
+          requests: [searchParams],
+        ),
+      );
+
+      final result = response.results.first;
+
+      final hits = result['hits'] as List;
+
+      print(hits);
+      print("✅ CUSTOMER SEARCH SUCCESS");
+
+      /// ✅ PAGINATION
+      totalSearchCount = result['nbHits'] ?? hits.length;
+
+      totalSearchPages = result['nbPages'] ?? 1;
+
+      searchCurrentPage = result['page'] ?? 0;
+
+      hasMoreResults = searchCurrentPage + 1 < totalSearchPages;
+
+      /// ✅ MAP RESULTS
+      final results = hits
+          .map(
+            (hit) => Customer.fromMap(
+              Map<String, dynamic>.from(hit as Map),
+            ),
+          )
+          .toList();
+
+      if (targetPage == 0) {
+        searchResults = results;
+      } else {
+        searchResults.addAll(results);
+      }
+
+      return results;
+    } catch (e, st) {
+      print("❌ CUSTOMER SEARCH ERROR: $e");
+      print(st);
       return [];
     } finally {
       searchLoader = false;
@@ -7653,7 +7850,8 @@ print("region called");
   Map<String, dynamic> couponData = {};
   Future<List<Map<String, dynamic>>?> fetchCustomerDetailsNewStructure(
       String phoneNumber, BuildContext context,
-      {String collectionName = "CUSTOMERS"}) async {
+      {String collectionName = "CUSTOMERS",
+      bool navigateOnEmpty = true}) async {
     final pro = Provider.of<ActivityLogsProvider>(context, listen: false);
     try {
       errorMessage = '';
@@ -7778,7 +7976,7 @@ print("region called");
       }
 
       // If still no results, show advanced search
-      if (customerDataForNewStructireHome.isEmpty) {
+      if (customerDataForNewStructireHome.isEmpty && navigateOnEmpty) {
         loadMoreCount = 10;
         callNext(const AdvancedSearch(), context);
       }
@@ -18945,7 +19143,8 @@ print("region called");
       // Delivery Days
       if (selectedShiftDeliveryDays.isNotEmpty) {
         updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
-        debugPrint("DEBUG: Saving DELIVERY_DAY to Firestore: $selectedShiftDeliveryDays");
+        debugPrint(
+            "DEBUG: Saving DELIVERY_DAY to Firestore: $selectedShiftDeliveryDays");
       } else {
         debugPrint("âš ï¸  No delivery days selected for shift");
       }
@@ -18961,8 +19160,9 @@ print("region called");
       final pendingRef =
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskDocId);
       await pendingRef.set(updatedData, SetOptions(merge: true));
-      
-      debugPrint("âœ… Successfully updated CUSTOMER_CARE_LOGS and PENDING_TASKS for ID: $taskDocId");
+
+      debugPrint(
+          "âœ… Successfully updated CUSTOMER_CARE_LOGS and PENDING_TASKS for ID: $taskDocId");
 
       return TicketResult(success: true, message: 'Updated successfully');
     } catch (e) {
@@ -20605,8 +20805,9 @@ print("region called");
     }
     return salesExecutive;
   }
-String salesmanPhone="-";
-String salesmanName="-";
+
+  String salesmanPhone = "-";
+  String salesmanName = "-";
   Future<String> fetchSalesManName(
       String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
@@ -21572,7 +21773,6 @@ String salesmanName="-";
     if (toDate != null) {
       query = query.where("ADDED_BY_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(toDate));
-
     }
     return query;
   }
@@ -21616,7 +21816,7 @@ String salesmanName="-";
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      if (selectedProductName.value!=null) {
+      if (selectedProductName.value != null) {
         query = query.where(
           "PRODUCT_CATEGORIES",
           arrayContains: selectedProductName.value!.productName,
@@ -21732,7 +21932,7 @@ String salesmanName="-";
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      if (selectedProductName.value!=null) {
+      if (selectedProductName.value != null) {
         query = query.where(
           "PRODUCT_CATEGORIES",
           arrayContains: selectedProductName.value!.productName,
@@ -21825,7 +22025,6 @@ String salesmanName="-";
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-
 
       final querySnapshot = await query
           .orderBy("ADDED_BY_DATE", descending: true)
@@ -24869,8 +25068,7 @@ String salesmanName="-";
     required Map<String, dynamic> returnData,
     String? docId,
     required BuildContext context,
-  })
-  async {
+  }) async {
     try {
       markLoadingFun(true);
       if (returnData == null) {
@@ -25802,17 +26000,99 @@ String salesmanName="-";
   ///get building by region
   List<BuildingNewModel> buildingList = [];
   BuildingNewModel? selectedBuilding;
+  List<BuildingNewModel> buildingSuggestions = [];
+  bool isSearchingBuildings = false;
+
+  Future<void> searchBuildings(String query) async {
+    if (query.isEmpty) {
+      buildingSuggestions = [];
+      notifyListeners();
+      return;
+    }
+
+    isSearchingBuildings = true;
+    notifyListeners();
+
+    // If buildingList is already populated with all buildings, we can just filter it locally
+    // Otherwise, we do a Firebase query
+    if (buildingList.isNotEmpty) {
+      buildingSuggestions = buildingList
+          .where(
+              (b) => b.buildingName.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    } else {
+      // Fallback to Firebase query if list is empty
+      final snapshot = await FirebaseFirestore.instance
+          .collection('BUILDINGS')
+          .orderBy('BUILDING_NAME')
+          .startAt([query.toLowerCase()])
+          .endAt([query.toLowerCase() + '\uf8ff'])
+          .limit(20)
+          .get();
+
+      buildingSuggestions = snapshot.docs
+          .map((doc) => BuildingNewModel.fromFirestore(
+              doc as QueryDocumentSnapshot<Map<String, dynamic>>))
+          .toList();
+    }
+
+    isSearchingBuildings = false;
+    notifyListeners();
+  }
+
+  List<BuildingNewModel> buildingNumberSuggestions = [];
+  bool isSearchingBuildingNumbers = false;
+
+  Future<void> searchBuildingNumbers(String query) async {
+    if (query.isEmpty) {
+      buildingNumberSuggestions = [];
+      notifyListeners();
+      return;
+    }
+
+    isSearchingBuildingNumbers = true;
+    notifyListeners();
+
+    if (buildingList.isNotEmpty) {
+      buildingNumberSuggestions = buildingList
+          .where((b) =>
+              b.buildingNumber.toLowerCase().contains(query.toLowerCase()))
+          .toList();
+    } else {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('BUILDINGS')
+          .orderBy('BUILDING_NUMBER')
+          .startAt([query])
+          .endAt([query + '\uf8ff'])
+          .limit(20)
+          .get();
+
+      buildingNumberSuggestions = snapshot.docs
+          .map((doc) => BuildingNewModel.fromFirestore(
+              doc as QueryDocumentSnapshot<Map<String, dynamic>>))
+          .toList();
+    }
+
+    isSearchingBuildingNumbers = false;
+    notifyListeners();
+  }
+
   Future<void> getBuildingsByRegion(String regionId) async {
     buildingList.clear();
     selectedBuilding = null;
 
-    final query = await FirebaseFirestore.instance
-        .collection('BUILDINGS')
-        .where('REGION', isEqualTo: regionId)
-        .get();
+    Query query = FirebaseFirestore.instance.collection('BUILDINGS');
 
-    buildingList =
-        query.docs.map((doc) => BuildingNewModel.fromFirestore(doc)).toList();
+    if (regionId.isNotEmpty) {
+      query = query.where('REGION', isEqualTo: regionId);
+    }
+
+    final querySnapshot = await query.get();
+
+    buildingList = querySnapshot.docs
+        .map((doc) => BuildingNewModel.fromFirestore(
+            doc as QueryDocumentSnapshot<Map<String, dynamic>>))
+        .toList();
 
     notifyListeners();
   }
