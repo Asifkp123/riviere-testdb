@@ -17,6 +17,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:syncfusion_flutter_xlsio/xlsio.dart' as xls;
+
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/models/ServiceRequestModel.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -26421,126 +26423,177 @@ class AdminProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void>
-      downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
-    final csvBuffer = StringBuffer();
 
-    // Title
-    csvBuffer.writeln('"Customer Consumption Report"');
-    csvBuffer.writeln();
 
-    // Headers
-    final headers = [
-      'Sl',
-      'Region',
-      'Route',
-      'Total Consumption',
-      'Customer Type',
-      'Customer Name',
-      'Customer ID',
-      'Mobile Number',
-      'Service Day',
-      'DSR Bottles',
-      'Building Name',
-      'Building Number',
-      'Floor',
-      'Room Number',
-      'Active Date',
-      'Products',
-      'Quantity'
-    ];
+  Future<void> downloadFilteredCustomerConsumptionReportModelReportAsExcel() async {
+    try {
+      // Create workbook
+      final xls.Workbook workbook = xls.Workbook();
+      final xls.Worksheet sheet = workbook.worksheets[0];
 
-    csvBuffer.writeln(headers.map((e) => '"$e"').join(','));
+      // Sheet name
+      sheet.name = 'Customer Consumption Report';
 
-    for (var settlement in filterCustomerConsumptionReportList) {
-      List<String> productNames = [];
-      List<String> quantities = [];
-
-      /// ---------------- Five Gallon ----------------
-      final int fiveGallonCount = settlement.fiveGallonBottle?.totalCount ?? 0;
-
-      final int totalConsumption = settlement.totalConsumption ?? 0;
-
-      final int displayValue =
-          fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
-
-      if (displayValue > 0) {
-        productNames.add("Five Gallon(${settlement.agreementType ?? ''})");
-        quantities.add(displayValue.toString());
-      }
-
-      /// ---------------- FOC ----------------
-      if (settlement.focBottles > 0) {
-        productNames.add("FOC");
-        quantities.add(settlement.focBottles.toString());
-      }
-
-      /// ---------------- M FOC ----------------
-      if (settlement.mFocBottles > 0) {
-        productNames.add("M FOC");
-        quantities.add(settlement.mFocBottles.toString());
-      }
-
-      /// ---------------- Products ----------------
-      for (var p in settlement.products) {
-        productNames.add(p.name.trim());
-        quantities.add(p.quantity.toString());
-      }
-
-      /// ---------------- Coupons ----------------
-      for (var c in settlement.coupons) {
-        productNames.add(c.name.trim());
-        quantities.add(c.quantity.toString());
-      }
-
-      final row = [
-        settlement.serialNumber.toString(),
-        settlement.region ?? '',
-        settlement.route ?? '',
-        settlement.totalConsumption?.toString() ?? '',
-        settlement.customerType ?? '',
-        settlement.customerName ?? '',
-        settlement.customerID ?? '',
-        settlement.customerPhone ?? '',
-        settlement.serviceDay ?? '',
-        settlement.dsrBottles?.toString() ?? '',
-        settlement.buildingName ?? '',
-        settlement.buildingNumber ?? '',
-        settlement.floor ?? '',
-        settlement.roomNumber ?? '',
-        settlement.activeDate != null
-            ? DateFormat('dd/MM/yyyy').format(settlement.activeDate!)
-            : '',
-        productNames.join('\n'), // ✅ Each product new line
-        quantities.join('\n') // ✅ Each quantity new line
+      // Headers
+      final headers = [
+        'Sl',
+        'Region',
+        'Route',
+        'Total Consumption',
+        'Customer Type',
+        'Customer Name',
+        'Customer ID',
+        'Mobile Number',
+        'Service Day',
+        'DSR Bottles',
+        'Building Name',
+        'Building Number',
+        'Floor',
+        'Room Number',
+        'Active Date',
+        'Products',
+        'Quantity'
       ];
 
-      // Wrap every cell with quotes to support newline & commas
-      csvBuffer.writeln(
-        row.map((e) => '"${e.toString().replaceAll('"', '""')}"').join(','),
-      );
-    }
+      /// ---------------- Title ----------------
+      sheet.getRangeByName('A1').setText('Customer Consumption Report');
+      sheet.getRangeByName('A1:Q1').merge();
+      sheet.getRangeByName('A1').cellStyle.bold = true;
+      sheet.getRangeByName('A1').cellStyle.fontSize = 14;
 
-    try {
+      /// ---------------- Header Row ----------------
+      for (int i = 0; i < headers.length; i++) {
+        final cell = sheet.getRangeByIndex(3, i + 1);
+        cell.setText(headers[i]);
+        cell.cellStyle.bold = true;
+        cell.cellStyle.backColor = '#D9EAD3';
+      }
+
+      int rowIndex = 4;
+
+      /// ---------------- Data Rows ----------------
+      for (var settlement in filterCustomerConsumptionReportList) {
+        List<String> productNames = [];
+        List<String> quantities = [];
+
+        /// Five Gallon
+        final int fiveGallonCount =
+            settlement.fiveGallonBottle?.totalCount ?? 0;
+
+        final int totalConsumption =
+            settlement.totalConsumption ?? 0;
+
+        final int displayValue =
+        fiveGallonCount > 0 ? fiveGallonCount : totalConsumption;
+
+        if (displayValue > 0) {
+          productNames.add(
+              "Five Gallon(${settlement.agreementType ?? ''})");
+          quantities.add(displayValue.toString());
+        }
+
+        /// FOC
+        if (settlement.focBottles > 0) {
+          productNames.add("FOC");
+          quantities.add(settlement.focBottles.toString());
+        }
+
+        /// M FOC
+        if (settlement.mFocBottles > 0) {
+          productNames.add("M FOC");
+          quantities.add(settlement.mFocBottles.toString());
+        }
+
+        /// Products
+        for (var p in settlement.products) {
+          productNames.add(p.name.trim());
+          quantities.add(p.quantity.toString());
+        }
+
+        /// Coupons
+        for (var c in settlement.coupons) {
+          productNames.add(c.name.trim());
+          quantities.add(c.quantity.toString());
+        }
+
+        final rowData = [
+          settlement.serialNumber.toString(),
+          settlement.region ?? '',
+          settlement.route ?? '',
+          settlement.totalConsumption?.toString() ?? '',
+          settlement.customerType ?? '',
+          settlement.customerName ?? '',
+          settlement.customerID ?? '',
+          settlement.customerPhone ?? '',
+          settlement.serviceDay ?? '',
+          settlement.dsrBottles?.toString() ?? '',
+          settlement.buildingName ?? '',
+          settlement.buildingNumber ?? '',
+          settlement.floor ?? '',
+          settlement.roomNumber ?? '',
+          settlement.activeDate != null
+              ? DateFormat('dd/MM/yyyy')
+              .format(settlement.activeDate!)
+              : '',
+          productNames.join('\n'),
+          quantities.join('\n'),
+        ];
+
+        for (int col = 0; col < rowData.length; col++) {
+          final cell =
+          sheet.getRangeByIndex(rowIndex, col + 1);
+
+          cell.setText(rowData[col]);
+
+          // Enable wrap text for products/qty
+          cell.cellStyle.wrapText = true;
+        }
+
+        rowIndex++;
+      }
+
+      /// ---------------- Auto fit ----------------
+      sheet.autoFitColumn(1);
+      sheet.autoFitColumn(2);
+      sheet.autoFitColumn(3);
+      sheet.autoFitColumn(4);
+      sheet.autoFitColumn(5);
+      sheet.autoFitColumn(6);
+      sheet.autoFitColumn(7);
+      sheet.autoFitColumn(8);
+      sheet.autoFitColumn(9);
+      sheet.autoFitColumn(10);
+      sheet.autoFitColumn(11);
+      sheet.autoFitColumn(12);
+      sheet.autoFitColumn(13);
+      sheet.autoFitColumn(14);
+      sheet.autoFitColumn(15);
+      sheet.autoFitColumn(16);
+      sheet.autoFitColumn(17);
+
+      /// Save workbook
+      final List<int> bytes = workbook.saveAsStream();
+      workbook.dispose();
+
       if (kIsWeb) {
-        final fileName = "customerConsume_report.csv";
+        final blob = html.Blob(
+          [Uint8List.fromList(bytes)],
+          'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        );
 
-        // UTF-8 BOM for Excel support
-        final bom = [0xEF, 0xBB, 0xBF];
-        final csvBytes = utf8.encode(csvBuffer.toString());
-        final bytes = Uint8List.fromList([...bom, ...csvBytes]);
+        final url =
+        html.Url.createObjectUrlFromBlob(blob);
 
-        final blob = html.Blob([bytes], "text/csv;charset=utf-8;");
-        final url = html.Url.createObjectUrlFromBlob(blob);
-
-        final anchor = html.AnchorElement(href: url)
-          ..setAttribute("download", fileName)
+        html.AnchorElement(href: url)
+          ..setAttribute(
+              'download',
+              'customer_consumption_report.xlsx')
           ..click();
 
         html.Url.revokeObjectUrl(url);
       }
     } catch (e) {
-      print('Error generating CSV: $e');
+      print("Excel export error: $e");
     }
   }
 
