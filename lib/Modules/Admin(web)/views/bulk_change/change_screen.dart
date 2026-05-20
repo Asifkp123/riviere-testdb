@@ -640,7 +640,7 @@ class ChangeScreen extends StatelessWidget {
         Consumer<AdminProvider>(
             builder: (context,adminPro,child) {
               var width=MediaQuery.of(context).size.width;
-              var isAllSelected=adminPro.selectedBulkCustomerListIndex.length==adminPro.totalPossibleDocCount;
+              var isAllSelected=adminPro.selectedBulkCustomerListIndex.length==adminPro.customersDocCount;
                 return Row(
                   children: [
                     adminPro.isEnableBulkCustomerSelection?InkWell(
