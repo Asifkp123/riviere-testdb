@@ -1818,6 +1818,9 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
 
     final today = DateFormat('EEEE').format(startDate);
 
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
+
     // ---------- 1st network round ----------
     final custSnap = await db
         .collection('CUSTOMERS')
@@ -1829,8 +1832,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     // ---------- 2nd network round ----------
     final billSnap = await db
         .collection('BILLS')
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
         .where('REGION_ID', isEqualTo: regionId)
         .get();
 
@@ -1847,13 +1850,38 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
     };
 
-    int sum(List<QueryDocumentSnapshot> docs, String field) =>
-        docs.fold<int>(0, (p, e) => p + ((e[field] as int?) ?? 0));
+    int sum(List<QueryDocumentSnapshot> docs, String field) {
+      return docs.fold<int>(0, (p, e) {
+        try {
+          final data = e.data() as Map<String, dynamic>?;
+          if (data == null) return p;
+          final value = data[field];
+          if (value is int) return p + value;
+          if (value is double) return p + value.toInt();
+          if (value is String) return p + (int.tryParse(value) ?? 0);
+        } catch (err) {
+          print("Error in sum for field $field: $err");
+        }
+        return p;
+      });
+    }
 
     // ---------- CUSTOMERS ----------
     totalCustomersCount = custSnap.docs.length;
     totalBottlesCount = custSnap.docs
-        .fold<int>(0, (p, e) => p + ((e['DSR_BOTTLES'] as int?) ?? 0))
+        .fold<int>(0, (p, e) {
+          try {
+            final data = e.data() as Map<String, dynamic>?;
+            if (data == null) return p;
+            final value = data['DSR_BOTTLES'];
+            if (value is int) return p + value;
+            if (value is double) return p + value.toInt();
+            if (value is String) return p + (int.tryParse(value) ?? 0);
+          } catch (err) {
+            print("Error parsing DSR_BOTTLES: $err");
+          }
+          return p;
+        })
         .toDouble();
 
     // ---------- BILLS ----------
@@ -2158,6 +2186,8 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
     totalPendingBuilding = 0;
     totalDeliveredBuilding = 0;
     String today = DateFormat('EEEE').format(startDate);
+    final startOfDay = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    final endOfDay = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
     final results = await Future.wait([
       db
           .collection('CUSTOMERS')
@@ -2167,15 +2197,15 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
           .get(),
       db
           .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
           .where("REGION_ID", isEqualTo: regionId)
           .where("STATUS", isEqualTo: "COMPLETED")
           .get(),
       db
           .collection("BILLS")
-          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
           .where("REGION_ID", isEqualTo: regionId)
           .where("STATUS", isEqualTo: "CANCELLED")
           .get(),
@@ -2646,15 +2676,55 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       //   'CREATED_AT',
       // ).count().get().then((r) => r.count ?? 0);
       // 2) CANCELLED BILLS  ---------------------------------------------------
-      final cancelledFuture = applyDateRange(
-        db
-            .collection('BILLS')
-            .where('STATUS', isEqualTo: 'CANCELLED')
-            .where('REGION_ID', isEqualTo: regionId)
-            .where('ORDER_TYPE', isEqualTo: 'DSR'),
-        'ADDED_BY_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      // final cancelledFuture = applyDateRange(
+      //   db
+      //       .collection('BILLS')
+      //       .where('STATUS', isEqualTo: 'CANCELLED')
+      //       .where('REGION_ID', isEqualTo: regionId)
+      //       .where('ORDER_TYPE', isEqualTo: 'DSR'),
+      //   'ADDED_BY_DATE',
+      // ).count().get().then((r) => r.count ?? 0);
+      final cancelledFuture = db
+          .collection('BILLS')
+          .where('STATUS', isEqualTo: 'CANCELLED')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ORDER_TYPE', isEqualTo: 'DSR')
+          .get()
+          .then((snapshot) {
+        int count = 0;
 
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+
+          DateTime? addedDate;
+
+          final dateField = data['ADDED_BY_DATE'];
+
+          if (dateField is Timestamp) {
+            addedDate = dateField.toDate();
+          } else if (dateField is String &&
+              dateField.trim().isNotEmpty) {
+            try {
+              addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+                  .parse(dateField);
+            } catch (e) {
+              print('Date parse error in ${doc.id}: $e');
+            }
+          }
+
+          if (addedDate != null) {
+            final isWithinRange =
+                !addedDate.isBefore(firstDate) &&
+                    !addedDate.isAfter(endDate);
+
+            if (isWithinRange) {
+              count++;
+            }
+          }
+        }
+
+        return count;
+      });
       // 3) SHORTAGE  ----------------------------------------------------------
       final shortageFuture = applyDateRange(
         db
@@ -2707,13 +2777,52 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       ).count().get().then((r) => r.count ?? 0);
 
       // 7) SERVICE AGREEMENTS  ------------------------------------------------
-      final saFuture = applyDateRange(
-        db
-            .collection('SERVICE_AGREEMENTS')
-            .where('REGION_ID', isEqualTo: regionId),
-        // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
-        'ADDED_BY_DATE',
-      ).count().get().then((r) => r.count ?? 0);
+      // final saFuture = applyDateRange(
+      //   db
+      //       .collection('SERVICE_AGREEMENTS')
+      //       .where('REGION_ID', isEqualTo: regionId),
+      //   // .where('AGREEMENT_TYPE', isEqualTo: 'NEW'),
+      //   'ADDED_BY_DATE',
+      // ).count().get().then((r) => r.count ?? 0);
+      final saFuture = db
+          .collection('SERVICE_AGREEMENTS')
+          .where('REGION_ID', isEqualTo: regionId)
+          .get()
+          .then((snapshot) {
+        int count = 0;
+
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+
+          DateTime? addedDate;
+
+          final dateField = data['ADDED_BY_DATE'];
+
+          if (dateField is Timestamp) {
+            addedDate = dateField.toDate();
+          } else if (dateField is String &&
+              dateField.trim().isNotEmpty) {
+            try {
+              addedDate = DateFormat('yyyy-MM-dd HH:mm:ss')
+                  .parse(dateField);
+            } catch (e) {
+              print('Date parse error: $e');
+            }
+          }
+
+          if (addedDate != null) {
+            final isWithinRange =
+                !addedDate.isBefore(firstDate) &&
+                    !addedDate.isAfter(endDate);
+
+            if (isWithinRange) {
+              count++;
+            }
+          }
+        }
+
+        return count;
+      });
       // 8) DISCOUNT PRICE------------------------------------------------
       final discountPrice = applyDateRange(
         db
@@ -3562,13 +3671,38 @@ class SalesManagerHomeScreenProvider with ChangeNotifier {
       for (final d in custSnap.docs) d.id: d.data()..['id'] = d.id,
     };
 
-    int sum(List<QueryDocumentSnapshot> docs, String field) =>
-        docs.fold<int>(0, (p, e) => p + ((e[field] as int?) ?? 0));
+    int sum(List<QueryDocumentSnapshot> docs, String field) {
+      return docs.fold<int>(0, (p, e) {
+        try {
+          final data = e.data() as Map<String, dynamic>?;
+          if (data == null) return p;
+          final value = data[field];
+          if (value is int) return p + value;
+          if (value is double) return p + value.toInt();
+          if (value is String) return p + (int.tryParse(value) ?? 0);
+        } catch (err) {
+          print("Error in sum for field $field: $err");
+        }
+        return p;
+      });
+    }
 
     // ---------- CUSTOMERS ----------
     totalCustomersCount = custSnap.docs.length;
     totalBottlesCount = custSnap.docs
-        .fold<int>(0, (p, e) => p + ((e['DSR_BOTTLES'] as int?) ?? 0))
+        .fold<int>(0, (p, e) {
+          try {
+            final data = e.data() as Map<String, dynamic>?;
+            if (data == null) return p;
+            final value = data['DSR_BOTTLES'];
+            if (value is int) return p + value;
+            if (value is double) return p + value.toInt();
+            if (value is String) return p + (int.tryParse(value) ?? 0);
+          } catch (err) {
+            print("Error parsing DSR_BOTTLES: $err");
+          }
+          return p;
+        })
         .toDouble();
 
     // ---------- BILLS ----------

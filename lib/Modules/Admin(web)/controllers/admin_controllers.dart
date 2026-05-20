@@ -21821,9 +21821,9 @@ class AdminProvider with ChangeNotifier {
       }
 
       productReportPetBottlesForAdmin
-          .addAll(petBottlesMap.values.where((item) => item.count > 0));
+          .addAll(petBottlesMap.values);
       productReportAccessoriesForAdmin
-          .addAll(accessoriesMap.values.where((item) => item.count > 0));
+          .addAll(accessoriesMap.values);
 
       print(
           "=== Final petBottles count: ${productReportPetBottlesForAdmin.length} ===");
@@ -22250,7 +22250,7 @@ class AdminProvider with ChangeNotifier {
                   item["productCategory"] ?? "",
                   item["productName"] ?? "",
                   item["quantity"] ?? 0,
-                  (item["price"] ?? 0).toDouble(),
+                  (item["price"] ?? item["PRICE"] ?? 0).toDouble(),
                 ),
               );
             }
@@ -22347,7 +22347,7 @@ class AdminProvider with ChangeNotifier {
                   item["productCategory"] ?? "",
                   item["productName"] ?? "",
                   item["quantity"] ?? 0,
-                  (item["price"] ?? 0).toDouble(),
+                  (item["price"] ?? item["PRICE"] ?? 0).toDouble(),
                 ),
               );
             }
@@ -24017,8 +24017,10 @@ class AdminProvider with ChangeNotifier {
       });
 
       if (fromDate != null && toDate != null) {
+        final startOfDay = "${fromDate.year}-${fromDate.month.toString().padLeft(2,'0')}-${fromDate.day.toString().padLeft(2,'0')} 00:00:00";
+        final endOfDay = "${toDate.year}-${toDate.month.toString().padLeft(2,'0')}-${toDate.day.toString().padLeft(2,'0')} 23:59:59";
         filtersList.add(
-          'ADDED_BY_DATE >= ${fromDate.millisecondsSinceEpoch} AND ADDED_BY_DATE <= ${toDate.millisecondsSinceEpoch}',
+          'ADDED_BY_DATE >= $startOfDay AND ADDED_BY_DATE <= $endOfDay',
         );
       }
 
