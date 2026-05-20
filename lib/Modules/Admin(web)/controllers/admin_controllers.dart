@@ -28552,6 +28552,8 @@ class AdminProvider with ChangeNotifier {
     DateTime? fromDate,
     DateTime? toDate,
   }) async {
+    fromServiceRequestDate = fromDate;
+    toServiceRequestDate = toDate;
     isLoadingServiceRequestReport = true;
     notifyListeners();
 
