@@ -220,14 +220,20 @@ class FiltersContainer extends StatelessWidget {
                     textColor: grey5454,
                     fontSize: 12,
                     fontWeight: wt400,
-                    selectedValue: adminCtrl.selectedLocationForPhoneOrder,
+                    selectedValue:
+                        adminCtrl.selectedLocationForPhoneOrder == null ||
+                                adminCtrl.selectedLocationForPhoneOrder!.isEmpty
+                            ? 'Select Location'
+                            : adminCtrl.selectedLocationForPhoneOrder,
                     onChanged: (val) {
-                      if (val != null) {
+                      if (val == 'Select Location' || val == null) {
+                        adminCtrl.setSelectedLocationForPhoneOrder('');
+                      } else {
                         adminCtrl.setSelectedLocationForPhoneOrder(val);
                       }
                     },
                     items: <String>[
-                      'All',
+                      'Select Location',
                       ...adminCtrl.getLocationNamesByRegion(
                           adminCtrl.selectedRegionNameForDSR)
                     ].toSet().toList(),
@@ -315,10 +321,15 @@ class FiltersContainer extends StatelessWidget {
                 child: StatusFilterBar(adminCtrl: adminCtrl, width: width),
               ),
               sizedBoxWT10,
-              SizedBox(
-                width: 200,
-                child: StatusDropdownFilter(adminCtrl: adminCtrl, width: width),
-              ),
+              Consumer<AdminProvider>(builder: (context, adminCtrl, child) {
+                return adminCtrl.selectedPhoneOrderStatusIndex == 0
+                    ? SizedBox(
+                        width: 200,
+                        child: StatusDropdownFilter(
+                            adminCtrl: adminCtrl, width: width),
+                      )
+                    : sizedBoxWT10; // Or SizedBox.shrink() depending on desired spacing
+              }),
               sizedBoxWT10,
               SizedBox(
                 width: 200,

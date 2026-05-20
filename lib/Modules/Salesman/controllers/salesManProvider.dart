@@ -53,57 +53,53 @@ import '../widgets/completedSalesDetails.dart';
 enum AgreementType { extra, returnAgreement, lost }
 
 class SalesManProvider extends ChangeNotifier {
+  TextEditingController depositTextController = TextEditingController();
+  TextEditingController facilityTextController = TextEditingController();
+  TextEditingController lostTextController = TextEditingController();
 
+  Future<void> updateCustomersByRegion() async {
+    FirebaseFirestore firestore = FirebaseFirestore.instance;
 
-   TextEditingController depositTextController = TextEditingController();
-   TextEditingController facilityTextController = TextEditingController();
-   TextEditingController lostTextController = TextEditingController();
+    DocumentSnapshot? lastDocument;
+    bool hasMore = true;
 
+    while (hasMore) {
+      var query = firestore
+          .collection("CUSTOMERS")
+          .where("REGION_ID", isEqualTo: "1756891204994000")
+          .limit(100);
 
+      if (lastDocument != null) {
+        query = query.startAfterDocument(lastDocument);
+      }
 
-   Future<void> updateCustomersByRegion() async {
-     FirebaseFirestore firestore = FirebaseFirestore.instance;
+      QuerySnapshot snapshot = await query.get();
 
-     DocumentSnapshot? lastDocument;
-     bool hasMore = true;
+      if (snapshot.docs.isEmpty) {
+        hasMore = false;
+        break;
+      }
 
-     while (hasMore) {
-       var query = firestore
-           .collection("CUSTOMERS")
-           .where("REGION_ID", isEqualTo: "1756891204994000")
-           .limit(100);
+      WriteBatch batch = firestore.batch();
 
-       if (lastDocument != null) {
-         query = query.startAfterDocument(lastDocument);
-       }
+      for (var doc in snapshot.docs) {
+        batch.update(
+          doc.reference,
+          {
+            "FIVE_GALLON_BOTTLE.DEPOSIT_PRICE": 20,
+          },
+        );
+      }
 
-       QuerySnapshot snapshot = await query.get();
+      await batch.commit();
 
-       if (snapshot.docs.isEmpty) {
-         hasMore = false;
-         break;
-       }
+      lastDocument = snapshot.docs.last;
 
-       WriteBatch batch = firestore.batch();
+      print("Updated batch: ${snapshot.docs.length}");
+    }
 
-       for (var doc in snapshot.docs) {
-         batch.update(
-           doc.reference,
-           {
-             "FIVE_GALLON_BOTTLE.DEPOSIT_PRICE": 20,
-           },
-         );
-       }
-
-       await batch.commit();
-
-       lastDocument = snapshot.docs.last;
-
-       print("Updated batch: ${snapshot.docs.length}");
-     }
-
-     print("All customers updated successfully");
-   }
+    print("All customers updated successfully");
+  }
 
   late SalesExecutiveProvider salesExecutiveProvider;
   SalesManProvider(this.salesExecutiveProvider);
@@ -907,13 +903,20 @@ class SalesManProvider extends ChangeNotifier {
       String phoneOrderId, String status, BuildContext context) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
+      final userData = await getUserData();
       await db.collection("PHONE_ORDERS").doc(phoneOrderId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       });
 
       // Also update in CUSTOMER_CARE_LOGS if it exists there
       await db.collection("CUSTOMER_CARE_LOGS").doc(phoneOrderId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        "ACKNOWLEDGED_AT": FieldValue.serverTimestamp(),
+        "ACKNOWLEDGED_BY": userData["userName"] ?? "",
+        "ACKNOWLEDGED_BY_ID": userData["userId"] ?? "",
       }).catchError((e) {
         print("Not in CUSTOMER_CARE_LOGS");
         // ignore: invalid_return_type_for_catch_error
@@ -5610,7 +5613,8 @@ class SalesManProvider extends ChangeNotifier {
             p.isSelected = true;
             p.salesCount = 0;
             p.focCount = 0;
-            p.focController.text = '0'; // Start at 0, display allocated separately
+            p.focController.text =
+                '0'; // Start at 0, display allocated separately
             // Robust price fetching:
             // 1. Try customer-specific price (from agreement).
             // 2. Fallback to originalPrice from agreement.
@@ -5707,7 +5711,7 @@ class SalesManProvider extends ChangeNotifier {
 
     for (var product in petBottlesWithTissueList) {
       final originalPrice = product.editedPrice;
-      final minAllowed = originalPrice  * 0.8;
+      final minAllowed = originalPrice * 0.8;
       final maxAllowed = originalPrice;
 
       if (product.price < minAllowed || product.price > maxAllowed) {
@@ -10240,8 +10244,6 @@ class SalesManProvider extends ChangeNotifier {
       lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(
         saleCount: lostAccessoriesList[index].salesCount - 1,
       );
-
-
     }
 
     notifyListeners();
@@ -10991,7 +10993,7 @@ class SalesManProvider extends ChangeNotifier {
       element.plans = 'Sale';
       element.salesCount = 0;
     }
-    extraAccessoriesControllers .forEach((productId, controller) {
+    extraAccessoriesControllers.forEach((productId, controller) {
       controller.text = '0';
     });
     paymentControllers = {};
@@ -11001,9 +11003,9 @@ class SalesManProvider extends ChangeNotifier {
     extraFiveGallonFacilityQty = 0;
     extraFiveGallonTotalPrice = 0;
     extraAgreementGrandTotal = 0;
-    depositTextController .text = '0';
-    facilityTextController .text = '0';
-    lostTextController .text = '0';
+    depositTextController.text = '0';
+    facilityTextController.text = '0';
+    lostTextController.text = '0';
     notifyListeners();
   }
 
@@ -12284,7 +12286,8 @@ class SalesManProvider extends ChangeNotifier {
         extraFiveGallonFacilityQty != 0 ||
         getSelectedExtraAgreementItems()
             .any((e) => e.isSelected && e.salesCount != 0) ||
-        couponsDataList.any((c) => c.isSelected && c.couponProducts.isNotEmpty)) {
+        couponsDataList
+            .any((c) => c.isSelected && c.couponProducts.isNotEmpty)) {
       types.add("Extra");
     }
 
@@ -20595,11 +20598,10 @@ class SalesManProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-/// manual entry typing sectoin ...............................
+  /// manual entry typing sectoin ...............................
   ///
-  Future<void> setDepositQtyDirectly(
-      BuildContext context, CustomerDetailsModel customerData, int typedQty) async {
-
+  Future<void> setDepositQtyDirectly(BuildContext context,
+      CustomerDetailsModel customerData, int typedQty) async {
     if (typedQty == 0) {
       extraFiveGallonDepositQty = 0;
       calculateFiveGallonTotalPrice(customerData);
@@ -20628,7 +20630,8 @@ class SalesManProvider extends ChangeNotifier {
 
     final int totalUsed = typedQty + extraFiveGallonFacilityQty;
     if (totalUsed > stockCount) {
-      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      showWarningSnackBar(
+          context, '⚠️ Only $stockCount items available in stock');
       extraFiveGallonDepositQty = stockCount - extraFiveGallonFacilityQty;
     } else {
       extraFiveGallonDepositQty = typedQty;
@@ -20638,9 +20641,9 @@ class SalesManProvider extends ChangeNotifier {
     extraGrandTotal();
     notifyListeners();
   }
+
   Future<void> setFacilityQtyDirectly(
       BuildContext context, int typedQty) async {
-
     if (typedQty == 0) {
       extraFiveGallonFacilityQty = 0;
       notifyListeners();
@@ -20667,7 +20670,8 @@ class SalesManProvider extends ChangeNotifier {
 
     final int totalUsed = extraFiveGallonDepositQty + typedQty;
     if (totalUsed > stockCount) {
-      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      showWarningSnackBar(
+          context, '⚠️ Only $stockCount items available in stock');
       extraFiveGallonFacilityQty = stockCount - extraFiveGallonDepositQty;
     } else {
       extraFiveGallonFacilityQty = typedQty;
@@ -20678,7 +20682,6 @@ class SalesManProvider extends ChangeNotifier {
 
   void setLostQtyDirectly(CustomerDetailsModel customerData, int typedQty) {
     if (typedQty == 0) {
-
       final int current = lostDepositQuantity;
       for (int i = 0; i < current; i++) {
         decrementLostAgreement(customerData);
@@ -20717,65 +20720,78 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void setLostAccessoriesQtyDirectly(String productId, int typedQty) {
-    int index = lostAccessoriesList.indexWhere((item) => item.productId == productId);
+    int index =
+        lostAccessoriesList.indexWhere((item) => item.productId == productId);
     if (index == -1) return;
 
     final item = lostAccessoriesList[index];
     final int maxQty = item.quantity;
 
     if (typedQty == 0) {
-      lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(saleCount: 0);
+      lostAccessoriesList[index] =
+          lostAccessoriesList[index].copyWith(saleCount: 0);
       lostGrandTotal();
       notifyListeners();
       return;
     }
 
     if (typedQty > maxQty) {
-
-      lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(saleCount: maxQty);
+      lostAccessoriesList[index] =
+          lostAccessoriesList[index].copyWith(saleCount: maxQty);
     } else {
-      lostAccessoriesList[index] = lostAccessoriesList[index].copyWith(saleCount: typedQty);
+      lostAccessoriesList[index] =
+          lostAccessoriesList[index].copyWith(saleCount: typedQty);
     }
 
     lostGrandTotal();
     notifyListeners();
   }
+
   final Map<String, TextEditingController> returnAccessoriesControllers = {};
 
   TextEditingController getReturnAccessoriesController(String productId) {
-    returnAccessoriesControllers[productId] ??= TextEditingController(text: '0');
+    returnAccessoriesControllers[productId] ??=
+        TextEditingController(text: '0');
     return returnAccessoriesControllers[productId]!;
   }
 
   void setReturnAccessoriesQtyDirectly(String productId, int typedQty) {
-    int index = returnAccessoriesList.indexWhere((item) => item.productId == productId);
+    int index =
+        returnAccessoriesList.indexWhere((item) => item.productId == productId);
     if (index == -1) return;
 
     final int maxQty = returnAccessoriesList[index].quantity;
 
     if (typedQty == 0) {
-      returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(saleCount: 0);
+      returnAccessoriesList[index] =
+          returnAccessoriesList[index].copyWith(saleCount: 0);
       notifyListeners();
       return;
     }
 
     if (typedQty > maxQty) {
-      returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(saleCount: maxQty);
+      returnAccessoriesList[index] =
+          returnAccessoriesList[index].copyWith(saleCount: maxQty);
     } else {
-      returnAccessoriesList[index] = returnAccessoriesList[index].copyWith(saleCount: typedQty);
+      returnAccessoriesList[index] =
+          returnAccessoriesList[index].copyWith(saleCount: typedQty);
     }
 
     notifyListeners();
   }
+
   final Map<String, TextEditingController> extraAccessoriesControllers = {};
 
   TextEditingController getExtraAccessoriesController(String productId) {
     extraAccessoriesControllers[productId] ??= TextEditingController(text: '0');
     return extraAccessoriesControllers[productId]!;
   }
-  Future<void> setExtraAccessoriesQtyDirectly(
-      BuildContext context, ProductModel item, int typedQty, SalesExecutiveProvider salesExPro) async {
 
+  Future<void> setExtraAccessoriesQtyDirectly(
+      BuildContext context,
+      ProductModel item,
+      int typedQty,
+      SalesExecutiveProvider salesExPro) async {
     final stockId = await getUnifiedRouteId(context);
     if (stockId == null) return;
 
@@ -20789,7 +20805,8 @@ class SalesManProvider extends ChangeNotifier {
     }
 
     if (typedQty > stockCount) {
-      showWarningSnackBar(context, '⚠️ Only $stockCount items available in stock');
+      showWarningSnackBar(
+          context, '⚠️ Only $stockCount items available in stock');
       item.salesCount = stockCount;
     } else {
       item.salesCount = typedQty;
@@ -20799,13 +20816,13 @@ class SalesManProvider extends ChangeNotifier {
     extraGrandTotal();
     notifyListeners();
 
-
     final selectedProducts = getSelectedExtraAgreementItems();
     salesExPro.startQRScanningProcess(selectedProducts);
     if (salesExPro.isShowingQRDialog) {
       await salesExPro.showQRDialog(context, selectedProducts);
     }
   }
+
   final Map<String, TextEditingController> couponControllers = {};
 
   TextEditingController getCouponController(String couponId) {
@@ -20813,8 +20830,8 @@ class SalesManProvider extends ChangeNotifier {
     return couponControllers[couponId]!;
   }
 
-
-  void setCouponQtyDirectly(String couponId, int typedQty, CustomerDetailsModel? customerData,BuildContext context) {
+  void setCouponQtyDirectly(String couponId, int typedQty,
+      CustomerDetailsModel? customerData, BuildContext context) {
     for (var coupon in couponsDataList) {
       if (coupon.couponId == couponId) {
         if (!coupon.isSelected) return;
@@ -20822,12 +20839,13 @@ class SalesManProvider extends ChangeNotifier {
         if (typedQty > coupon.stock) {
           coupon.selectedQuantity = coupon.stock;
         } else if (typedQty < 1) {
-        coupon.selectedQuantity = 1; // ✅ minimum 1
-      } else {
-        coupon.selectedQuantity = typedQty;
-      }
+          coupon.selectedQuantity = 1; // ✅ minimum 1
+        } else {
+          coupon.selectedQuantity = typedQty;
+        }
 
-        final index = selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
+        final index =
+            selectedCustomerCoupons.indexWhere((c) => c.couponId == couponId);
         if (index != -1) {
           final existing = selectedCustomerCoupons[index];
           selectedCustomerCoupons[index] = CouponPurchaseModel(
