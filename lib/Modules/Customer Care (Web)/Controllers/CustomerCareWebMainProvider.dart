@@ -862,6 +862,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'LAND_MARK': customerData['LAND_MARK'] ?? '',
+        'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
 
         'ADDED_BY_NAME': forwardedByName,
         'ORDER_BY_NAME': forwardedByName,
@@ -4628,6 +4629,24 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         }
 
         map["PRODUCTS"] = productsMap;
+        List<String> productNamesList = [];
+
+        productNamesList.addAll(
+          selectedProductsForCC
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+
+        productNamesList.addAll(
+          existingAccessoriesList
+              .where((p) =>
+                  p.productSaleQuantity.text.trim().isNotEmpty ||
+                  p.productFacilityQuantity.text.trim().isNotEmpty)
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+
+        map["PRODUCT_NAMES"] = productNamesList.toSet().toList();
 
         if (selectedCustomerType == "Watchman") {
           map["REQUEST_DATE"] = DateTime.now();
@@ -4736,6 +4755,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         map["COUPONS"] = couponsMap;
         map["PRODUCTS"] = productsMap;
+        List<String> productNamesList = [];
+        productNamesList.addAll(
+          selectedProductsForCC
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+        productNamesList.addAll(
+          existingAccessoriesList
+              .where((p) =>
+                  p.productSaleQuantity.text.trim().isNotEmpty ||
+                  p.productFacilityQuantity.text.trim().isNotEmpty)
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+        map["PRODUCT_NAMES"] = productNamesList.toSet().toList();
 
         map["DND_STATUS"] = "YES";
         map["DSR_BOTTLES"] = (_bottleCountNewForm ?? 0) +
@@ -5191,6 +5225,11 @@ class CustomerCareWebMainProvider with ChangeNotifier {
           };
         }
         map["PRODUCTS"] = productsMap;
+        map["PRODUCT_NAMES"] = selectedProductsForCC
+            .map((p) => p.productName ?? '')
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList();
 
         if (selectedCustomerType == "Watchman") {
           map["REQUEST_DATE"] = DateTime.now();
@@ -5257,6 +5296,21 @@ class CustomerCareWebMainProvider with ChangeNotifier {
 
         map["COUPONS"] = couponsMap;
         map["PRODUCTS"] = productsMap;
+        List<String> productNamesList = [];
+        productNamesList.addAll(
+          selectedProductsForCC
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+        productNamesList.addAll(
+          existingAccessoriesList
+              .where((p) =>
+                  p.productSaleQuantity.text.trim().isNotEmpty ||
+                  p.productFacilityQuantity.text.trim().isNotEmpty)
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+        map["PRODUCT_NAMES"] = productNamesList.toSet().toList();
 
         map["DND_STATUS"] = "YES";
         map["DSR_BOTTLES"] = (_bottleCountNewForm ?? 0) +
