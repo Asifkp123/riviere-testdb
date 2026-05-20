@@ -861,6 +861,7 @@ class CustomerCareWebMainProvider with ChangeNotifier {
         'STREET_NAME': customerData['STREET_NAME'] ?? '',
         'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
         'LAND_MARK': customerData['LAND_MARK'] ?? '',
+        'CUSTOMER_CODE': customerData['CUSTOMER_CODE'] ?? '',
 
         'ADDED_BY_NAME': forwardedByName,
         'ORDER_BY_NAME': forwardedByName,
@@ -2757,8 +2758,8 @@ class CustomerCareWebMainProvider with ChangeNotifier {
     final product = fiveGallonListNew.firstWhere(
       (p) => p.productName == "Filled Five Gallon Bottle",
     );
-print(region);
-print("region called");
+    print(region);
+    print("region called");
     final priceData = product.productPrices[region] ??
         ProductPrice(price: 0, offerPrice: 0, offPrice: 0);
 
@@ -2850,7 +2851,7 @@ print("region called");
         break;
       case 'others':
         selectedProduct = othersListNew.firstWhere(
-              (product) => product.productId == productId,
+          (product) => product.productId == productId,
           orElse: () => NewProduct(
             productId: '',
             productName: '',
@@ -4627,6 +4628,24 @@ print("region called");
         }
 
         map["PRODUCTS"] = productsMap;
+        List<String> productNamesList = [];
+
+        productNamesList.addAll(
+          selectedProductsForCC
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+
+        productNamesList.addAll(
+          existingAccessoriesList
+              .where((p) =>
+                  p.productSaleQuantity.text.trim().isNotEmpty ||
+                  p.productFacilityQuantity.text.trim().isNotEmpty)
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+
+        map["PRODUCT_NAMES"] = productNamesList.toSet().toList();
 
         if (selectedCustomerType == "Watchman") {
           map["REQUEST_DATE"] = DateTime.now();
@@ -4735,6 +4754,21 @@ print("region called");
 
         map["COUPONS"] = couponsMap;
         map["PRODUCTS"] = productsMap;
+        List<String> productNamesList = [];
+        productNamesList.addAll(
+          selectedProductsForCC
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+        productNamesList.addAll(
+          existingAccessoriesList
+              .where((p) =>
+                  p.productSaleQuantity.text.trim().isNotEmpty ||
+                  p.productFacilityQuantity.text.trim().isNotEmpty)
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+        map["PRODUCT_NAMES"] = productNamesList.toSet().toList();
 
         map["DND_STATUS"] = "YES";
         map["DSR_BOTTLES"] = (_bottleCountNewForm ?? 0) +
@@ -5190,6 +5224,11 @@ print("region called");
           };
         }
         map["PRODUCTS"] = productsMap;
+        map["PRODUCT_NAMES"] = selectedProductsForCC
+            .map((p) => p.productName ?? '')
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList();
 
         if (selectedCustomerType == "Watchman") {
           map["REQUEST_DATE"] = DateTime.now();
@@ -5256,6 +5295,21 @@ print("region called");
 
         map["COUPONS"] = couponsMap;
         map["PRODUCTS"] = productsMap;
+        List<String> productNamesList = [];
+        productNamesList.addAll(
+          selectedProductsForCC
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+        productNamesList.addAll(
+          existingAccessoriesList
+              .where((p) =>
+                  p.productSaleQuantity.text.trim().isNotEmpty ||
+                  p.productFacilityQuantity.text.trim().isNotEmpty)
+              .map((p) => p.productName ?? '')
+              .where((name) => name.isNotEmpty),
+        );
+        map["PRODUCT_NAMES"] = productNamesList.toSet().toList();
 
         map["DND_STATUS"] = "YES";
         map["DSR_BOTTLES"] = (_bottleCountNewForm ?? 0) +
@@ -18945,7 +18999,8 @@ print("region called");
       // Delivery Days
       if (selectedShiftDeliveryDays.isNotEmpty) {
         updatedData['DELIVERY_DAY'] = selectedShiftDeliveryDays;
-        debugPrint("DEBUG: Saving DELIVERY_DAY to Firestore: $selectedShiftDeliveryDays");
+        debugPrint(
+            "DEBUG: Saving DELIVERY_DAY to Firestore: $selectedShiftDeliveryDays");
       } else {
         debugPrint("âš ï¸  No delivery days selected for shift");
       }
@@ -18961,8 +19016,9 @@ print("region called");
       final pendingRef =
           db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(taskDocId);
       await pendingRef.set(updatedData, SetOptions(merge: true));
-      
-      debugPrint("âœ… Successfully updated CUSTOMER_CARE_LOGS and PENDING_TASKS for ID: $taskDocId");
+
+      debugPrint(
+          "âœ… Successfully updated CUSTOMER_CARE_LOGS and PENDING_TASKS for ID: $taskDocId");
 
       return TicketResult(success: true, message: 'Updated successfully');
     } catch (e) {
@@ -20605,8 +20661,9 @@ print("region called");
     }
     return salesExecutive;
   }
-String salesmanPhone="-";
-String salesmanName="-";
+
+  String salesmanPhone = "-";
+  String salesmanName = "-";
   Future<String> fetchSalesManName(
       String routeNumber, String region, String section) async {
     print("Fetching Sales Manager for Route ID11111111111111: $routeNumber");
@@ -21572,7 +21629,6 @@ String salesmanName="-";
     if (toDate != null) {
       query = query.where("ADDED_BY_DATE",
           isLessThanOrEqualTo: Timestamp.fromDate(toDate));
-
     }
     return query;
   }
@@ -21616,7 +21672,7 @@ String salesmanName="-";
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      if (selectedProductName.value!=null) {
+      if (selectedProductName.value != null) {
         query = query.where(
           "PRODUCT_CATEGORIES",
           arrayContains: selectedProductName.value!.productName,
@@ -21732,7 +21788,7 @@ String salesmanName="-";
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-      if (selectedProductName.value!=null) {
+      if (selectedProductName.value != null) {
         query = query.where(
           "PRODUCT_CATEGORIES",
           arrayContains: selectedProductName.value!.productName,
@@ -21825,7 +21881,6 @@ String salesmanName="-";
         query = query.where("ADDED_BY_DATE",
             isLessThanOrEqualTo: Timestamp.fromDate(toDate));
       }
-
 
       final querySnapshot = await query
           .orderBy("ADDED_BY_DATE", descending: true)
@@ -24869,8 +24924,7 @@ String salesmanName="-";
     required Map<String, dynamic> returnData,
     String? docId,
     required BuildContext context,
-  })
-  async {
+  }) async {
     try {
       markLoadingFun(true);
       if (returnData == null) {
