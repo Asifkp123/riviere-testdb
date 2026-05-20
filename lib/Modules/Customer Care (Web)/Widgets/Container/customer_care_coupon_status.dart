@@ -15,7 +15,7 @@ class CustomerCareCouponStatus extends StatefulWidget {
 }
 
 class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
-  // bool _isExpanded = false; // Removed per request
+  bool _isExpanded = false;
 
   void _showAllCouponsDialog(BuildContext context) {
     showDialog(
@@ -34,10 +34,9 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
           ),
           content: Container(
             width: 500,
-            // height: MediaQuery.of(context).size.height * 0.7, //  Responsive height
             height: 250, // Responsive height
             child: FutureBuilder(
-              future: Future.delayed(const Duration(milliseconds: 100)), // Short delay for loader visibility
+              future: Future.delayed(const Duration(milliseconds: 100)),
               builder: (context, snapshot) {
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const Center(
@@ -55,7 +54,6 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                 }
 
                 return ListView.builder(
-                  // Removed shrinkWrap for better performance
                   physics: const BouncingScrollPhysics(),
                   itemCount: allEntries.length,
                   itemBuilder: (context, index) {
@@ -78,7 +76,102 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
   }
 
   Widget _buildCouponItem(MapEntry<String, dynamic> entry) {
-    // Handle both CouponModel objects and raw Map data
+    final data = _extractCouponData(entry);
+    final usedLeafCount = data.leafCount - data.currentStockInLeaf;
+    final balance = data.currentStockInLeaf;
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10, right: 10),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        decoration: BoxDecoration(
+          color: const Color(0xffFAFAFA),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              flex: 3,
+              child: _buildCouponCard(
+                imageUrl: data.imageUrl,
+                title: data.name,
+                totalLeafs: '${data.leafCount} Coupons',
+                price: '${data.price} AED',
+              ),
+            ),
+            Expanded(
+              flex: 4,
+              child: _leafUsedAndBalance(
+                used: usedLeafCount.toString(),
+                balance: balance.toString(),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSimpleCouponItem(MapEntry<String, dynamic> entry) {
+    final data = _extractCouponData(entry);
+    final usedLeafCount = data.leafCount - data.currentStockInLeaf;
+    final balance = data.currentStockInLeaf;
+
+    return Padding(
+      padding: const EdgeInsets.only(right: 10, bottom: 5),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xffFAFAFA),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xffE9E9E9)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              data.name,
+              style: GoogleFonts.poppins(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: const Color(0xff095BCC),
+              ),
+            ),
+            const SizedBox(width: 15),
+            _simpleStat("Used", usedLeafCount.toString(), const Color(0xffE23939)),
+            const SizedBox(width: 15),
+            _simpleStat("Balance", balance.toString(), const Color(0xff34C759)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _simpleStat(String label, String value, Color color) {
+    return Row(
+      children: [
+        Text(
+          "$label: ",
+          style: GoogleFonts.poppins(
+            fontSize: 10,
+            fontWeight: FontWeight.w400,
+            color: const Color(0xff545454),
+          ),
+        ),
+        Text(
+          value,
+          style: GoogleFonts.poppins(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
+      ],
+    );
+  }
+
+  _CouponData _extractCouponData(MapEntry<String, dynamic> entry) {
     String imageUrl = '';
     String name = 'Unknown Coupon';
     int leafCount = 0;
@@ -103,49 +196,11 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
           ? value['CURRENT_STOCK']
           : int.tryParse(value['CURRENT_STOCK'].toString()) ?? 0;
     }
-    final usedLeafCount = leafCount - currentStockInLeaf;
-    final balance = currentStockInLeaf;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10, right: 10), // Added side padding for row separation
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-        // width: 380, // Removed fixed width to allow flexing in Row
-        decoration: BoxDecoration(
-          color: const Color(0xffFAFAFA),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            // Left Side: Coupon Info
-            Expanded(
-              flex: 3,
-              child: _buildCouponCard(
-                imageUrl: imageUrl,
-                title: name,
-                totalLeafs: '$leafCount Coupons',
-                price: '$price AED',
-              ),
-            ),
-
-            // Right Side: Used and Balance Stats
-            Expanded(
-              flex: 4,
-              child: _leafUsedAndBalance(
-                used: usedLeafCount.toString(),
-                balance: balance.toString(),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return _CouponData(imageUrl, name, leafCount, price, currentStockInLeaf);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Check if couponsData is empty
     if (widget.couponsData.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -184,19 +239,14 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
       );
     }
 
-    // Get all coupon entries
     final allCouponEntries = widget.couponsData.entries.toList();
     final totalCoupons = allCouponEntries.length;
-
-    // Determine how many coupons to show (Fixed to 2, View All opens dialog)
-    final couponsToShow = allCouponEntries.take(2).toList();
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -208,49 +258,80 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                   color: const Color(0xff111111),
                 ),
               ),
-               if (totalCoupons > 0)
-                Padding(
-                  padding: const EdgeInsets.only(left: 10, bottom: 10, right: 10),
-                  child: InkWell(
-                    onTap: () => _showAllCouponsDialog(context),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-
-                        Text(
-                          "View All",
-                          style: GoogleFonts.poppins(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xff3F9DFF),
+              if (totalCoupons > 0)
+                Row(
+                  children: [
+                    InkWell(
+                      onTap: () {
+                        setState(() {
+                          _isExpanded = !_isExpanded;
+                        });
+                      },
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            _isExpanded ? "View Less" : "View More",
+                            style: GoogleFonts.poppins(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xff3F9DFF),
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 4),
-
-                        const Icon(Icons.arrow_forward_ios, color: Color(0xff3F9DFF), size: 14),
-                      ],
+                          const SizedBox(width: 4),
+                          Icon(
+                            _isExpanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                            color: const Color(0xff3F9DFF),
+                            size: 14,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 15),
+                    InkWell(
+                      onTap: () => _showAllCouponsDialog(context),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "View All",
+                            style: GoogleFonts.poppins(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xff3F9DFF),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.arrow_forward_ios, color: Color(0xff3F9DFF), size: 10),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
                 ),
             ],
           ),
           const SizedBox(height: 10),
-
-          // Display visible coupons in a horizontal scrollable Row or Wrap to ensure they are side-by-side
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ...couponsToShow.map((entry) => SizedBox(
-                  width: 380, // Giving a fixed width for the row items to prevent stacking issues
-                  child: _buildCouponItem(entry)
-                )).toList(),
-                
-                // View All button moved to header per request
-              ],
-            ),
-          ),
+          _isExpanded
+              ? Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: allCouponEntries
+                      .map((entry) => SizedBox(
+                            width: 380,
+                            child: _buildCouponItem(entry),
+                          ))
+                      .toList(),
+                )
+              : SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ...allCouponEntries.take(3).map((entry) => _buildSimpleCouponItem(entry)).toList(),
+                    ],
+                  ),
+                ),
         ],
       ),
     );
@@ -264,7 +345,6 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
   }) {
     return Row(
       children: [
-        // Image
         Container(
           height: 50,
           width: 50,
@@ -276,7 +356,6 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
             child: CachedNetworkImage(
               imageUrl:
                   "https://cors-anywhere-master-wyynhb4exq-uc.a.run.app/$imageUrl",
-                  
               fit: BoxFit.cover,
               errorWidget: (context, url, error) => Container(
                 color: Colors.grey[300],
@@ -286,8 +365,6 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
           ),
         ),
         const SizedBox(width: 10),
-
-        // Text Info
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,13 +409,11 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          // Used Section
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Row(
                 children: [
-                  // Replace with Image.asset("assets/bottleFilled_Img.png")
                   SizedBox(
                       height: 30,
                       width: 30,
@@ -347,7 +422,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                   Text(
                     used,
                     style: GoogleFonts.poppins(
-                      fontSize: 18, // Adjusted for mobile fit
+                      fontSize: 18,
                       fontWeight: FontWeight.w600,
                       color: const Color(0xffE23939),
                     ),
@@ -364,22 +439,17 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
               )
             ],
           ),
-
-          // Vertical Divider
           Container(
             width: 1,
             color: const Color(0xffE9E9E9),
             margin: const EdgeInsets.symmetric(vertical: 5),
           ),
-
-          // Balance Section
           Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Replace with Image.asset("assets/bottleFilled_Img.png")
                   SizedBox(
                       height: 30,
                       width: 30,
@@ -388,11 +458,9 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                   Text(
                     balance,
                     style: GoogleFonts.poppins(
-                        fontSize: 18, // Adjusted for mobile fit
+                        fontSize: 18,
                         fontWeight: FontWeight.w600,
-                        color: const Color(
-                            0xff34C759) // Kept green as per your design snippet
-                        ),
+                        color: const Color(0xff34C759)),
                   ),
                 ],
               ),
@@ -402,7 +470,7 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
                 style: GoogleFonts.poppins(
                   fontSize: 10,
                   fontWeight: FontWeight.w400,
-                  color: const Color(0xff34C759), // Red color for balance label
+                  color: const Color(0xff34C759),
                 ),
               )
             ],
@@ -411,4 +479,14 @@ class _CustomerCareCouponStatusState extends State<CustomerCareCouponStatus> {
       ),
     );
   }
+}
+
+class _CouponData {
+  final String imageUrl;
+  final String name;
+  final int leafCount;
+  final double price;
+  final int currentStockInLeaf;
+
+  _CouponData(this.imageUrl, this.name, this.leafCount, this.price, this.currentStockInLeaf);
 }

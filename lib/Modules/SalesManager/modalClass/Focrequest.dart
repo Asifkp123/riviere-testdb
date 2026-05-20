@@ -14,6 +14,8 @@ class FOCCombinedModel {
   final String? routeNumber;
   final String? customerId;
   final String? status;
+  final String? addedByType;
+
 
   // From ENQUIRIES
   final String? buildingName;
@@ -57,7 +59,9 @@ class FOCCombinedModel {
     this.focStatus,
     this.requestFrom,
     this.petBottleProducts,
+    this.addedByType,
   });
+
 
   factory FOCCombinedModel.fromData({
     required String id,
@@ -112,7 +116,9 @@ class FOCCombinedModel {
       focStatus: focData?['STATUS']?.toString(),
       requestFrom: focData?['REQUEST_FROM']?.toString(),
       petBottleProducts: filteredProducts,
+      addedByType: focData?['ADDED_ADMIN_TYPE']?.toString(),
     );
+
   }
 
   static String _formatDate(DateTime date) {

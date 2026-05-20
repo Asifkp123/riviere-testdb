@@ -16,10 +16,13 @@ import '../../controllers/admin_controllers.dart';
 import '../../controllers/pagination_provider.dart';
 import 'new_enquires_for_admin.dart';
 
-Widget allContent(BuildContext context, String selectedCity,) {
-  final provider = Provider.of<DashboardScreenProviderForAdmin>(context,listen: false);
-  final adminPro = Provider.of<AdminWebProvider>(context,listen: false);
-  final paginationProvider = Provider.of<PaginationProvider>(context,listen: false);
+Widget allContent(BuildContext context, String selectedCity,
+    [ScrollController? scrollController]) {
+  final provider =
+      Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+  final adminPro = Provider.of<AdminWebProvider>(context, listen: false);
+  final paginationProvider =
+      Provider.of<PaginationProvider>(context, listen: false);
   // final paginatedData = paginationProvider.getPaginatedEnquiries(enquiries); // Use provided enquiries
   // print('Rendering allContent for city: $selectedCity, paginated enquiries: ${paginatedData.length}');
 
@@ -38,177 +41,258 @@ Widget allContent(BuildContext context, String selectedCity,) {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: whiteEBEB),
         ),
-        child: Consumer<AdminProvider>(
-          builder: (context,value,child) {
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: _buildHeaderItems(MediaQuery.of(context).size.width),
-            );
-          }
-        ),
+        child: Consumer<AdminProvider>(builder: (context, value, child) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: _buildHeaderItems(MediaQuery.of(context).size.width),
+          );
+        }),
       ),
       sizedBoxHT10,
-
       adminPro.filteradminEnquiriesList.isEmpty
           ? const Center(child: Text("No enquiries found for this region"))
           : Expanded(
-              child: Consumer<AdminWebProvider>(
-                builder: (context,adWebPro,_) {
-                  return ListView.builder(
-                          itemCount: adWebPro.filteradminEnquiriesList.length, // Use paginated data length
-                          itemBuilder: (context, index) {
-              var enquiry = adWebPro.filteradminEnquiriesList[index]; // Use paginated data
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Consumer2<AdminWebProvider,DashboardScreenProviderForAdmin>(
-                  builder: (context,adWebPro,dashBoPro,_) {
-                    return InkWell(
-                      onTap: () async {
+              child:
+                  Consumer<AdminWebProvider>(builder: (context, adWebPro, _) {
+                return ListView.builder(
+                  controller: scrollController,
+                  itemCount: adWebPro.filteradminEnquiriesList.length +
+                      (adWebPro.isFetchingNextPage
+                          ? 1
+                          : 0), // Use paginated data length
+                  itemBuilder: (context, index) {
+                    if (index == adWebPro.filteradminEnquiriesList.length) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    var enquiry = adWebPro
+                        .filteradminEnquiriesList[index]; // Use paginated data
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Consumer2<AdminWebProvider,
+                              DashboardScreenProviderForAdmin>(
+                          builder: (context, adWebPro, dashBoPro, _) {
+                        return InkWell(
+                          onTap: () async {
+                            print("ENQID ${enquiry.enquiryId}");
+                            dashBoPro.setSelectedEnquiry(enquiry);
+                            dashBoPro.showEnquiryDetailScreen();
+                            adWebPro.fetchDeliveryDays();
 
-                        dashBoPro.setSelectedEnquiry(enquiry);
-                        dashBoPro.showEnquiryDetailScreen();
-                        adWebPro.fetchDeliveryDays();
-
-                        await adWebPro.fetchAndAssignEnquiryData(enquiry.enquiryId);
-                        print("dfhdkfjdfkgdkf"+adWebPro.emailController.text+"delivery days"+ adWebPro.deliveryDayList.length.toString());
-
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: whiteEBEB),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  customerCategoryBadge(enquiry.customerCategory),
-                                  SizedBox(height: 8,),
-                                  Row(
-                                    children: [
-                                      Image.asset('assets/icons/personWithCircle.png',
-                                          width: MediaQuery.of(context).size.width / 67.36),
-                                      sizedBoxWT10,
-                                      Text(enquiry.customerName,
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w500,
-                                                  color: black0000))),
-                                    ],
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Image.asset(
-                                              'assets/icons/buildingblackicon.png',
-                                              width: MediaQuery.of(context).size.width / 67.36),
-                                          sizedBoxWT10,
-                                          Text(enquiry.buildingName,
-                                              style: GoogleFonts.poppins(
-                                                  textStyle: TextStyle(
-                                                      fontSize: 16,
-                                                      fontWeight: wt600,
-                                                      color: black1111))),
-                                        ],
-                                      ),
-                                      Row(
-                                        children: [
-                                          Image.asset(
-                                              'assets/icons/mage_building-b.png',
-                                              width: MediaQuery.of(context).size.width / 67.36),
-                                          sizedBoxWT3,
-                                          Text(enquiry.buildingNumber,
-                                              style: GoogleFonts.poppins(
-                                                  textStyle: TextStyle(
-                                                      fontSize: 16,
-                                                      color: black1111))),
-                                          sizedBoxWT10,
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(
-                                    children: _buildDetailsRow(MediaQuery.of(context).size.width, enquiry),
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(
-                                    children: [
-                                      Text('Enquiry -',
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 16,
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w400))),
-                                      sizedBoxWT3,
-                                      Text(enquiry.salesman,
-                                          style: GoogleFonts.poppins(
-                                              textStyle: TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.w500))),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                            await adWebPro
+                                .fetchAndAssignEnquiryData(enquiry.enquiryId);
+                            print("dfhdkfjdfkgdkf" +
+                                adWebPro.emailController.text +
+                                "delivery days" +
+                                adWebPro.deliveryDayList.length.toString());
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: whiteEBEB),
                             ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(DateFormat('dd/MM/yyyy HH:mm:a').format(enquiry.enquiryDate),
-                                    style: GoogleFonts.poppins(
-                                        textStyle: TextStyle(fontSize: 13, color: Colors.grey))),
-                                sizedBoxHT5,
-                                // Row(
-                                //   children: [
-                                //     InkWell(
-                                //         onTap:(){
-                                //           launchMaps(enquiry.customerLat,enquiry.customerLong);
-                                //         },
-                                //         child: Image.asset('assets/mapButton.png', scale: 3)),
-                                //     sizedBoxWT8,
-                                //     InkWell(
-                                //         onTap:(){
-                                //           whatsappLaunch(number: enquiry.whatsappNumber, message: '');
-                                //         },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
-                                //     sizedBoxWT8,
-                                //     InkWell(
-                                //         onTap:(){
-                                //           // Convert List<String> to String for phone call
-                                //           String phoneNumber = enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone[0] : '';
-                                //           launchUrl(Uri.parse("tel://$phoneNumber"));
-                                //         },child: Image.asset('assets/callButton.png', scale: 3)),
-                                //   ],
-                                // ),
-                                sizedBoxHT20,
-                                Text_Widget(
-                                  text: enquiry.addedType,
-                                  fontSize: 14,
-                                  fontweight: wt400,
-                                  color: black1111,
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      customerCategoryBadge(
+                                          enquiry.customerCategory),
+                                      SizedBox(
+                                        height: 8,
+                                      ),
+                                      Row(
+                                        children: [
+                                          Image.asset(
+                                              'assets/icons/personWithCircle.png',
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width /
+                                                  67.36),
+                                          sizedBoxWT10,
+                                          Text(enquiry.customerName,
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      color: black0000))),
+                                        ],
+                                      ),
+                                      sizedBoxHT10,
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/icons/buildingblackicon.png',
+                                                  width: MediaQuery.of(context)
+                                                          .size
+                                                          .width /
+                                                      67.36),
+                                              sizedBoxWT10,
+                                              Text(enquiry.buildingName,
+                                                  style: GoogleFonts.poppins(
+                                                      textStyle: TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight: wt600,
+                                                          color: black1111))),
+                                            ],
+                                          ),
+                                          Row(
+                                            children: [
+                                              Image.asset(
+                                                  'assets/icons/mage_building-b.png',
+                                                  width: MediaQuery.of(context)
+                                                          .size
+                                                          .width /
+                                                      67.36),
+                                              sizedBoxWT3,
+                                              Text(enquiry.buildingNumber,
+                                                  style: GoogleFonts.poppins(
+                                                      textStyle: TextStyle(
+                                                          fontSize: 16,
+                                                          color: black1111))),
+                                              sizedBoxWT10,
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                      sizedBoxHT10,
+                                      Row(
+                                        children: _buildDetailsRow(
+                                            MediaQuery.of(context).size.width,
+                                            enquiry),
+                                      ),
+                                      sizedBoxHT10,
+                                      Row(
+                                        children: [
+                                          Text('Enquiry  -',
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: const TextStyle(
+                                                      fontSize: 16,
+                                                      color: grey5454,
+                                                      fontWeight:
+                                                          FontWeight.w400))),
+                                          sizedBoxWT3,
+                                          Text(enquiry.addedBy,
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: const TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w500))),
+                                          sizedBoxWT10,
+                                          Text('Enquiry Status -',
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: const TextStyle(
+                                                      fontSize: 16,
+                                                      color: grey5454,
+                                                      fontWeight:
+                                                          FontWeight.w400))),
+                                          sizedBoxWT3,
+                                          Text(enquiry.enquiryStatus,
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: const TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w500))),
+                                          sizedBoxWT10,
+                                          Text('Customer Code -',
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: const TextStyle(
+                                                      fontSize: 16,
+                                                      color: grey5454,
+                                                      fontWeight:
+                                                          FontWeight.w400))),
+                                          sizedBoxWT3,
+                                          Text(enquiry.customerCode,
+                                              style: GoogleFonts.poppins(
+                                                  textStyle: const TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w500))),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                sizedBoxHT5,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Text(
+                                        DateFormat('dd/MM/yyyy HH:mm:a')
+                                            .format(enquiry.enquiryDate),
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: 13,
+                                                color: Colors.grey))),
+                                    sizedBoxHT5,
+                                    // Row(
+                                    //   children: [
+                                    //     InkWell(
+                                    //         onTap:(){
+                                    //           launchMaps(enquiry.customerLat,enquiry.customerLong);
+                                    //         },
+                                    //         child: Image.asset('assets/mapButton.png', scale: 3)),
+                                    //     sizedBoxWT8,
+                                    //     InkWell(
+                                    //         onTap:(){
+                                    //           whatsappLaunch(number: enquiry.whatsappNumber, message: '');
+                                    //         },child: Image.asset('assets/whatsAppButton.png', scale: 3)),
+                                    //     sizedBoxWT8,
+                                    //     InkWell(
+                                    //         onTap:(){
+                                    //           // Convert List<String> to String for phone call
+                                    //           String phoneNumber = enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone[0] : '';
+                                    //           launchUrl(Uri.parse("tel://$phoneNumber"));
+                                    //         },child: Image.asset('assets/callButton.png', scale: 3)),
+                                    //   ],
+                                    // ),
+                                    sizedBoxHT20,
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        Text_Widget(
+                                          text: enquiry.addedType,
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                        sizedBoxHT5,
+                                        Text_Widget(
+                                          text: enquiry.enquiryStatus ==
+                                                  "CANCELLED"
+                                              ? "Cancelled"
+                                              : enquiry.enquiryStatus == "SALE"
+                                                  ? "Sale"
+                                                  : "",
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                          color: black1111,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ],
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                        );
+                      }),
                     );
-                  }
-                ),
-              );
-                      },
-                    );
-                }
-              ),
+                  },
+                );
+              }),
             ),
     ],
   );
@@ -231,19 +315,19 @@ List<Widget> _buildHeaderItems(double width) {
 
   return items
       .expand((item) => [
-    Row(
-      children: [
-        Image.asset(item['icon']!, width: width / 67.36),
-        sizedBoxWT5,
-        Text(item['text']!,
-            style: GoogleFonts.poppins(
-                textStyle: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w400)))),
-        sizedBoxWT5,
-      ],
-    ),
-  ])
+            Row(
+              children: [
+                Image.asset(item['icon']!, width: width / 67.36),
+                sizedBoxWT5,
+                Text(item['text']!,
+                    style: GoogleFonts.poppins(
+                        textStyle: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w400)))),
+                sizedBoxWT5,
+              ],
+            ),
+          ])
       .toList();
 }
 
@@ -251,7 +335,9 @@ List<Widget> _buildDetailsRow(double width, AdminEnquiryModel enquiry) {
   final List<Map<String, dynamic>> details = [
     {
       'icon': 'assets/icons/call.png',
-      'text': enquiry.customerPhone.isNotEmpty ? enquiry.customerPhone.join(', ') : 'N/A', // Join list into string
+      'text': enquiry.customerPhone.isNotEmpty
+          ? enquiry.customerPhone.join(', ')
+          : 'N/A', // Join list into string
       'isBlue': false,
     },
     {
@@ -283,23 +369,23 @@ List<Widget> _buildDetailsRow(double width, AdminEnquiryModel enquiry) {
 
   return details
       .expand((detail) => [
-    Image.asset(
-      detail['icon'],
-      width: width / 67.36,
-      color: detail['isBlue'] ? blue8ED0 : null,
-    ),
-    sizedBoxWT5,
-    Text(
-      detail['text'],
-      style: GoogleFonts.poppins(
-        textStyle: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: detail['isBlue'] ? blue8ED0 : black1111,
-        ),
-      ),
-    ),
-    sizedBoxWT5,
-  ])
+            Image.asset(
+              detail['icon'],
+              width: width / 67.36,
+              color: detail['isBlue'] ? blue8ED0 : null,
+            ),
+            sizedBoxWT5,
+            Text(
+              detail['text'],
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: detail['isBlue'] ? blue8ED0 : black1111,
+                ),
+              ),
+            ),
+            sizedBoxWT5,
+          ])
       .toList();
 }

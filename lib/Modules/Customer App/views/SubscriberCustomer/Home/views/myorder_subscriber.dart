@@ -220,34 +220,34 @@ class HomeTab extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: 8),
-              GestureDetector(
-                onTap: () {
-                  onCategorySelected("Coupons");
-                  provider.setSelectedTab("Coupons");
-                  provider.setSelectedIndexTab(1);
-                },
-                child: Container(
-                  width: width / 3,
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                      color:
-                          selectedCategory == "Coupons" ? blue2C3F : whiteFFFF,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                          color: selectedCategory == "Coupons"
-                              ? Colors.transparent
-                              : blue2C3F)),
-                  child: Text(
-                    "Coupons",
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color:
-                          selectedCategory == "Coupons" ? whiteFFFF : black1111,
-                    ),
-                  ),
-                ),
-              ),
+// SizedBox(width: 8),
+              // GestureDetector(
+              //   onTap: () {
+              //     onCategorySelected("Coupons");
+              //     provider.setSelectedTab("Coupons");
+              //     provider.setSelectedIndexTab(1);
+              //   },
+              //   child: Container(
+              //     width: width / 3,
+              //     padding: const EdgeInsets.all(10),
+              //     decoration: BoxDecoration(
+              //         color:
+              //             selectedCategory == "Coupons" ? blue2C3F : whiteFFFF,
+              //         borderRadius: BorderRadius.circular(12),
+              //         border: Border.all(
+              //             color: selectedCategory == "Coupons"
+              //                 ? Colors.transparent
+              //                 : blue2C3F)),
+              //     child: Text(
+              //       "Coupons",
+              //       textAlign: TextAlign.center,
+              //       style: TextStyle(
+              //         color:
+              //             selectedCategory == "Coupons" ? whiteFFFF : black1111,
+              //       ),
+              //     ),
+              //   ),
+              // ),
             ],
           ),
         );
@@ -522,10 +522,11 @@ Widget orderTab(BuildContext context) {
             onTap: () async {
               SharedPreferences prefs = await SharedPreferences.getInstance();
               String? customerId = prefs.getString('customerId');
+              await custPro.fetchBillsByPhoneOrderId(order.phoneOrderId);
               custPro.getCustomerDetails(customerId!).then((
                   customerDetailsModel) async {
                 callNext(orderDetails_customerAppSub(orderedProducts: products, orderStatus: order.orderStatus,
-                  billId: order.billId, customerData: customerDetailsModel!,), context);
+                  billId: order.billId, customerData: customerDetailsModel!, billedProducts: custPro.phoneOrderedBill?.products??[],), context);
                 // callNext(ComplaintRegistrationScreen(customerData: customerDetailsModel!,),context);
                 // showRegisterComplaintCustomerDialog(context,customerDetailsModel!);
               });

@@ -1023,7 +1023,7 @@ class ServiceRequestScreen extends StatelessWidget {
 
         return Container(
           alignment: Alignment.centerLeft,
-          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           decoration: BoxDecoration(
             color: whiteFFFF,
             boxShadow: [
@@ -1037,68 +1037,105 @@ class ServiceRequestScreen extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Wrap(
-                spacing: 14,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              Row(
+                spacing: 10,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // ─── Region chips ───
-                  ...regions.map((region) {
-                    final isSelected = dbProvider
-                                .selectedServiceRequestRegion ==
-                            region.regionName ||
-                        (region.regionName == 'All' &&
-                            (dbProvider.selectedServiceRequestRegion == null ||
-                                dbProvider.selectedServiceRequestRegion ==
-                                    'Region'));
-                    return ChoiceChip(
-                      showCheckmark: false,
-                      padding: const EdgeInsets.all(11),
-                      label: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            region.regionName,
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: isSelected
-                                  ? clFFFFFF
-                                  : (region.regionName == "All"
-                                      ? black1111
-                                      : grey5454),
-                            ),
-                          ),
-                          if (isSelected) const SizedBox(width: 5),
-                        ],
-                      ),
-                      selected: isSelected,
-                      onSelected: (_) {
-                        final selectedName = region.regionName == 'All'
-                            ? 'Region'
-                            : region.regionName;
-                        debugPrint('🌍 [Region Chip] → "$selectedName"');
-                        dbProvider
-                            .setSelectedServiceRequestRegion(selectedName);
-                      },
-                      selectedColor: const Color(0xff2C3F9D),
-                      backgroundColor: clFFFFFF,
-                      elevation: 4,
-                      shadowColor:
-                          const Color(0xff0C0C0D).withOpacity(0.15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                        side: BorderSide(
-                          width: 1,
-                          color:
-                              isSelected ? const Color(0xff2C3F9D) : grey9B9B,
-                        ),
-                      ),
-                    );
-                  }).toList(),
+                  // ...regions.map((region) {
+                  //   final isSelected = dbProvider
+                  //               .selectedServiceRequestRegion ==
+                  //           region.regionName ||
+                  //       (region.regionName == 'All' &&
+                  //           (dbProvider.selectedServiceRequestRegion == null ||
+                  //               dbProvider.selectedServiceRequestRegion ==
+                  //                   'Region'));
+                  //   return ChoiceChip(
+                  //     showCheckmark: false,
+                  //     padding: const EdgeInsets.all(11),
+                  //     label: Row(
+                  //       mainAxisSize: MainAxisSize.min,
+                  //       children: [
+                  //         Text(
+                  //           region.regionName,
+                  //           style: GoogleFonts.poppins(
+                  //             fontSize: 14,
+                  //             color: isSelected
+                  //                 ? clFFFFFF
+                  //                 : (region.regionName == "All"
+                  //                     ? black1111
+                  //                     : grey5454),
+                  //           ),
+                  //         ),
+                  //         if (isSelected) const SizedBox(width: 5),
+                  //       ],
+                  //     ),
+                  //     selected: isSelected,
+                  //     onSelected: (_) {
+                  //       final selectedName = region.regionName == 'All'
+                  //           ? 'Region'
+                  //           : region.regionName;
+                  //       debugPrint('🌍 [Region Chip] → "$selectedName"');
+                  //       dbProvider
+                  //           .setSelectedServiceRequestRegion(selectedName);
+                  //     },
+                  //     selectedColor: const Color(0xff2C3F9D),
+                  //     backgroundColor: clFFFFFF,
+                  //     elevation: 4,
+                  //     shadowColor: const Color(0xff0C0C0D).withOpacity(0.15),
+                  //     shape: RoundedRectangleBorder(
+                  //       borderRadius: BorderRadius.circular(30),
+                  //       side: BorderSide(
+                  //         width: 1,
+                  //         color:
+                  //             isSelected ? const Color(0xff2C3F9D) : grey9B9B,
+                  //       ),
+                  //     ),
+                  //   );
+                  // }).toList(),
 
                   // ─── Route dropdown ───
+                  SizedBox(
+                    width: 210,
+                    height: 50,
+                    child: CustomDropdownWidget(
+                      title: '',
+                      showTitle: false,
+                      borderColor: grey9B9B,
+                      borderRadius: 30,
+                      width: 250,
+                      label: 'Select Region',
+                      textColor: grey5454,
+                      fontSize: 16,
+                      fontWeight: wt400,
+
+                      selectedValue:
+                      dbProvider.selectedServiceRequestRegion == 'Region'
+                          ? null
+                          : dbProvider.selectedServiceRequestRegion,
+
+                      onChanged: (val) {
+                        final selectedName =
+                        val == 'All' ? 'Region' : val!;
+
+                        dbProvider.setSelectedServiceRequestRegion(
+                          selectedName,
+                        );
+                      },
+
+                      items: [
+                        'All',
+                        ...regions
+                            .where((e) => e.regionName != 'All')
+                            .map((e) => e.regionName)
+                            .toList(),
+                      ],
+
+                      showShadow: false,
+                    ),
+                  ),
                   CustomDropdownButton(
-                    height: 40,
+                    height: 50,
                     width: 150,
                     key: ValueKey(dbProvider.selectedServiceRequestRegion),
                     onChanged: (v) {
@@ -1120,103 +1157,161 @@ class ServiceRequestScreen extends StatelessWidget {
                   ),
 
                   // ─── Date range pickers ───
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      GestureDetector(
-                        onTap: () async {
-                          debugPrint('📅 [From Date] Picker opened');
-                          adminController.selectFromDate(context);
-                          debugPrint(
-                              '   ✅ fromDate: ${adminController.fromEnquiryDate}');
-                          _triggerFetch(dbProvider, adminController);
-                        },
-                        child: Container(
-                          width: width / 8,
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: grey9B9B, width: 1),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                            color: Colors.white,
+                  // Row(
+                  //   mainAxisSize: MainAxisSize.min,
+                  //   children: [
+                  //     GestureDetector(
+                  //       onTap: () async {
+                  //         debugPrint('📅 [From Date] Picker opened');
+                  //         adminController.selectFromDate(context);
+                  //         debugPrint(
+                  //             '   ✅ fromDate: ${adminController.fromEnquiryDate}');
+                  //         _triggerFetch(dbProvider, adminController);
+                  //       },
+                  //       child: Container(
+                  //         width: width / 8,
+                  //         height: 40,
+                  //         padding: const EdgeInsets.symmetric(horizontal: 10),
+                  //         decoration: BoxDecoration(
+                  //           borderRadius: BorderRadius.circular(30),
+                  //           border: Border.all(color: grey9B9B, width: 1),
+                  //           boxShadow: const [
+                  //             BoxShadow(
+                  //               color: Color(0x1A000000),
+                  //               offset: Offset(0, 4),
+                  //               blurRadius: 10,
+                  //               spreadRadius: -2,
+                  //             ),
+                  //           ],
+                  //           color: Colors.white,
+                  //         ),
+                  //         child: Center(
+                  //           child: Row(
+                  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //             children: [
+                  //               Text_Widget(
+                  //                 text: adminController.fromEnquiryDate != null
+                  //                     ? DateFormat('dd/MM/yyyy').format(
+                  //                         adminController.fromEnquiryDate!)
+                  //                     : 'From Date',
+                  //                 fontSize: 14,
+                  //                 fontweight: wt400,
+                  //                 color: grey5454,
+                  //               ),
+                  //               sizedBoxWT10,
+                  //               const Icon(Icons.calendar_month,
+                  //                   size: 20, color: black1111),
+                  //             ],
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //     sizedBoxWT10,
+                  //     GestureDetector(
+                  //       onTap: () async {
+                  //         debugPrint('📅 [To Date] Picker opened');
+                  //         adminController.selectToDate(context);
+                  //         debugPrint(
+                  //             '   ✅ toDate: ${adminController.toEnquiryDate}');
+                  //         _triggerFetch(dbProvider, adminController);
+                  //       },
+                  //       child: Container(
+                  //         width: width / 8,
+                  //         height: 40,
+                  //         padding: const EdgeInsets.symmetric(horizontal: 10),
+                  //         decoration: BoxDecoration(
+                  //           borderRadius: BorderRadius.circular(30),
+                  //           border: Border.all(color: grey9B9B, width: 1),
+                  //           boxShadow: const [
+                  //             BoxShadow(
+                  //               color: Color(0x1A000000),
+                  //               offset: Offset(0, 4),
+                  //               blurRadius: 10,
+                  //               spreadRadius: -2,
+                  //             ),
+                  //           ],
+                  //           color: Colors.white,
+                  //         ),
+                  //         child: Center(
+                  //           child: Row(
+                  //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  //             children: [
+                  //               Text_Widget(
+                  //                 text: adminController.toEnquiryDate != null
+                  //                     ? DateFormat('dd/MM/yyyy').format(
+                  //                         adminController.toEnquiryDate!)
+                  //                     : 'To Date',
+                  //                 fontSize: 14,
+                  //                 fontweight: wt400,
+                  //                 color: grey5454,
+                  //               ),
+                  //               sizedBoxWT10,
+                  //               const Icon(Icons.calendar_month,
+                  //                   size: 20, color: black1111),
+                  //             ],
+                  //           ),
+                  //         ),
+                  //       ),
+                  //     ),
+                  //   ],
+                  // ),
+                  GestureDetector(
+                    onTap: () async {
+                      debugPrint('📅 [Date Range Picker opened]');
+                      await adminController.selectDateFilter(context, fetchEnquiries: false);
+                      debugPrint(
+                          '✅ fromDate: ${adminController.fromEnquiryDate}');
+                      debugPrint(
+                          '✅ toDate: ${adminController.toEnquiryDate}');
+                      _triggerFetch(dbProvider, adminController);
+                    },
+                    child: Container(
+                      width: 310,
+                      height: 50,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: grey9B9B, width: 1),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Color(0x1A000000),
+                            offset: Offset(0, 4),
+                            blurRadius: 10,
+
+                            spreadRadius: -2,
                           ),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: adminController.fromEnquiryDate != null
-                                      ? DateFormat('dd/MM/yyyy').format(
-                                          adminController.fromEnquiryDate!)
-                                      : 'From Date',
-                                  fontSize: 14,
-                                  fontweight: wt400,
-                                  color: grey5454,
-                                ),
-                                sizedBoxWT10,
-                                const Icon(Icons.calendar_month,
-                                    size: 20, color: black1111),
-                              ],
+                        ],
+                        color: Colors.white,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: Text_Widget(
+                              text: adminController.fromEnquiryDate != null &&
+                                  adminController.toEnquiryDate != null
+                                  ? (DateFormat('dd/MM/yyyy').format(
+                                  adminController.fromEnquiryDate!) ==
+                                  DateFormat('dd/MM/yyyy').format(
+                                      adminController.toEnquiryDate!)
+                                  ? DateFormat('dd/MM/yyyy').format(
+                                  adminController.fromEnquiryDate!)
+                                  : '${DateFormat('dd/MM/yyyy').format(adminController.fromEnquiryDate!)} - ${DateFormat('dd/MM/yyyy').format(adminController.toEnquiryDate!)}')
+                                  : 'Select Date Range',
+                              fontSize: 14,
+                              fontweight: wt400,
+                              color: grey5454,
                             ),
                           ),
-                        ),
-                      ),
-                      sizedBoxWT10,
-                      GestureDetector(
-                        onTap: () async {
-                          debugPrint('📅 [To Date] Picker opened');
-                          adminController.selectToDate(context);
-                          debugPrint(
-                              '   ✅ toDate: ${adminController.toEnquiryDate}');
-                          _triggerFetch(dbProvider, adminController);
-                        },
-                        child: Container(
-                          width: width / 8,
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(30),
-                            border: Border.all(color: grey9B9B, width: 1),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1A000000),
-                                offset: Offset(0, 4),
-                                blurRadius: 10,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                            color: Colors.white,
+                          sizedBoxWT10,
+                          const Icon(
+                            Icons.calendar_month,
+                            size: 20,
+                            color: black1111,
                           ),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text_Widget(
-                                  text: adminController.toEnquiryDate != null
-                                      ? DateFormat('dd/MM/yyyy').format(
-                                          adminController.toEnquiryDate!)
-                                      : 'To Date',
-                                  fontSize: 14,
-                                  fontweight: wt400,
-                                  color: grey5454,
-                                ),
-                                sizedBoxWT10,
-                                const Icon(Icons.calendar_month,
-                                    size: 20, color: black1111),
-                              ],
-                            ),
-                          ),
-                        ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
 
                   // ─── Refresh button ───
@@ -1426,6 +1521,33 @@ class ServiceRequestScreen extends StatelessWidget {
                               ),
                             ],
                           ),
+                          if (customer.spareRequestDate != null)
+                            Row(
+                              children: [
+                                const Icon(Icons.calendar_today,
+                                    size: 16, color: Colors.grey),
+                                const SizedBox(width: 4),
+                                Text(
+                                  DateFormat('dd MMM yyyy, hh:mm a')
+                                      .format(customer.spareRequestDate!),
+                                  style: GoogleFonts.poppins(
+                                      fontSize: 13, color: black1111),
+                                ),
+                              ],
+                            ),
+                          if (customer.spareRequestedBy.isNotEmpty)
+                            Row(
+                              children: [
+                                const Icon(Icons.person_outline,
+                                    size: 16, color: Colors.grey),
+                                const SizedBox(width: 4),
+                                Text(
+                                  customer.spareRequestedBy,
+                                  style: GoogleFonts.poppins(
+                                      fontSize: 13, color: black1111),
+                                ),
+                              ],
+                            ),
                         ],
                       ),
                       const SizedBox(height: 10),
@@ -1453,8 +1575,245 @@ class ServiceRequestScreen extends StatelessWidget {
                               iconPath: 'assets/icons/routeIcon.png',
                               text: customer.routeNumber,
                               iconWidth: 25),
+                          // Spare Request Date
                         ],
                       ),
+                      const SizedBox(height: 10),
+                      if (customer.sparePartsList.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Spare Parts:',
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: black1111,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            ...customer.sparePartsList.map((part) {
+                              final name = part['PRODUCT_NAME'] ?? '';
+                              final qty = part['REQUESTED_QUANTITY'] ?? 0;
+                              final status = part['SPARE_STATUS'] ?? '';
+
+                              Color statusColor = Colors.orange;
+                              if (status == 'Approved')
+                                statusColor = Colors.green;
+                              if (status == 'Used') statusColor = Colors.blue;
+                              if (status == 'Rejected')
+                                statusColor = Colors.red;
+
+                              return Padding(
+                                padding: const EdgeInsets.only(bottom: 4),
+                                child: Row(
+                                  children: [
+                                    // const Icon(Icons.build_outlined,
+                                    //     size: 14, color: Colors.grey),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      '$name x$qty',
+                                      style: GoogleFonts.poppins(
+                                          fontSize: 12, color: black1111),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: statusColor.withOpacity(0.1),
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      child: Text(
+                                        status,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 10,
+                                          color: statusColor,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                      ],
+                      if (customer.serviceAmount.isNotEmpty) ...[
+                        const SizedBox(height: 10),
+                        Consumer<AdminProvider>(
+                          builder: (ctx, v, _) {
+                            final isEditing = v.editingAmountRequestId ==
+                                customer.serviceRequestId;
+                            final controller = v.getAmountController(
+                                customer.serviceRequestId,
+                                customer.serviceAmount);
+
+                            return Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: Colors.green.withOpacity(0.07),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: Colors.green.withOpacity(0.25)),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(Icons.payments_outlined,
+                                      size: 15, color: Colors.green),
+                                  const SizedBox(width: 5),
+                                  isEditing
+                                      ? SizedBox(
+                                          width: 90,
+                                          height: 28,
+                                          child: TextField(
+                                            controller: controller,
+                                            keyboardType: TextInputType.number,
+                                            autofocus: true,
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: Colors.green,
+                                            ),
+                                            decoration: InputDecoration(
+                                              contentPadding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 6,
+                                                      vertical: 2),
+                                              border: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                                borderSide: const BorderSide(
+                                                    color: Colors.green),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                                borderSide: const BorderSide(
+                                                    color: Colors.green),
+                                              ),
+                                              isDense: true,
+                                              suffixText: 'AED',
+                                              suffixStyle: GoogleFonts.poppins(
+                                                  fontSize: 11,
+                                                  color: Colors.green),
+                                            ),
+                                          ),
+                                        )
+                                      : Text(
+                                          '${customer.serviceAmount} AED',
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.green,
+                                          ),
+                                        ),
+                                  const SizedBox(width: 8),
+                                  isEditing
+                                      ? Row(
+                                          children: [
+                                            // Save
+                                            GestureDetector(
+                                              onTap: () async {
+                                                await v.updateServiceAmount(
+                                                  context: ctx,
+                                                  serviceRequestId:
+                                                      customer.serviceRequestId,
+                                                  newAmount:
+                                                      controller.text.trim(),
+                                                );
+                                              },
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.green,
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                                child: v.isUpdatingAmount
+                                                    ? const SizedBox(
+                                                        height: 14,
+                                                        width: 14,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                          strokeWidth: 2,
+                                                          color: Colors.white,
+                                                        ),
+                                                      )
+                                                    : Text(
+                                                        'Save',
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          fontSize: 11,
+                                                          color: Colors.white,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                        ),
+                                                      ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 6),
+                                            // Cancel
+                                            GestureDetector(
+                                              onTap: () => v.cancelEditAmount(),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 4),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.red
+                                                      .withOpacity(0.1),
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                  border: Border.all(
+                                                      color: Colors.red
+                                                          .withOpacity(0.4)),
+                                                ),
+                                                child: Text(
+                                                  'Cancel',
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 11,
+                                                    color: Colors.red,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        )
+                                      : customer.spareStatus == 'Pending'
+                                          ? GestureDetector(
+                                              onTap: () => v.startEditAmount(
+                                                  customer.serviceRequestId),
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.all(4),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.green
+                                                      .withOpacity(0.1),
+                                                  borderRadius:
+                                                      BorderRadius.circular(6),
+                                                ),
+                                                child: const Icon(Icons.edit,
+                                                    size: 13,
+                                                    color: Colors.green),
+                                              ),
+                                            )
+                                          : const SizedBox(),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -1488,10 +1847,11 @@ class ServiceRequestScreen extends StatelessWidget {
                                       onConfirm: () async {
                                         await v.rejectSpareRequest(
                                           context: context,
-                                          serviceRequestId: customer
-                                              .serviceRequestId, // your doc ID field
+                                          serviceRequestId:
+                                              customer.serviceRequestId,
                                         );
-                                        // Refresh the list after action
+                                        await Future.delayed(
+                                            const Duration(milliseconds: 500));
                                         v.fetchInitialServiceRequestReport(
                                           statusQuery:
                                               v.selectedServiceRequestStatus,
@@ -1519,10 +1879,11 @@ class ServiceRequestScreen extends StatelessWidget {
                                       onConfirm: () async {
                                         await v.approveSpareRequest(
                                           context: context,
-                                          serviceRequestId: customer
-                                              .serviceRequestId, // your doc ID field
+                                          serviceRequestId:
+                                              customer.serviceRequestId,
                                         );
-                                        // Refresh the list after action
+                                        await Future.delayed(
+                                            const Duration(milliseconds: 800));
                                         v.fetchInitialServiceRequestReport(
                                           statusQuery:
                                               v.selectedServiceRequestStatus,

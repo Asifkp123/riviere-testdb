@@ -195,6 +195,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     petBottleFocRequestStatus = "";
     petBottleFocProducts = null;
     priceApprovalStatus = "";
+    rejectedCustomerPrice = 0.0;
+    revertedRegionPrice = 0.0;
     checkGrandAmountEqual = false;
     isContinueEnquiry = false;
     isExpanded = false;
@@ -374,6 +376,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      focMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       focMap["REQUEST_FROM"] = 'ENQUIRY';
       await db.collection("FOC_REQUESTS").doc(key).set(focMap);
       // showSuccessSnackBar(context, 'FOC bottle request sent successfully');
@@ -508,6 +511,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      focMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       focMap["REQUEST_FROM"] = 'ENQUIRY';
       await db.collection("PETBOTTLE_FOC_REQUESTS").doc(key).set(focMap);
       isPetBottleFocRequestSuccess = true;
@@ -637,6 +641,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       focMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       focMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      focMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       focMap["REQUEST_FROM"] = 'ENQUIRY';
       await db.collection("MARKETING_FOC_REQUESTS").doc(key).set(focMap);
       isMarketingFocRequestSuccess = true;
@@ -788,7 +793,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     int index =
         petBottleList.indexWhere((element) => element.productName == product);
     petBottleList[index].isSelected = true;
-    petBottleList[index].salesCount = 1;
+    petBottleList[index].salesCount = 0;
     petBottleList[index].plans = "One Time";
     petBottleList[index].approvalStatus = "PENDING";
     notifyListeners();
@@ -820,11 +825,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  selectAccessories(String product, List<ProductModel> productList) {
+  selectAccessories(String product, List<ProductModel> productList, {bool isStandby = false}) {
     int index =
         productList.indexWhere((element) => element.productName == product);
     productList[index].isSelected = true;
-    productList[index].salesCount = 1;
+    productList[index].salesCount = isStandby ? 1 : 0;
     productList[index].plans = "Sale";
     notifyListeners();
   }
@@ -1076,6 +1081,15 @@ class SalesExecutiveProvider with ChangeNotifier {
   clearFacilityQuantity() {
     facilityCountCt.text = '0';
     facilityQuantity = 0;
+    fiveGallonTotalPrize = 0;
+    notifyListeners();
+  }
+
+  void clearAllWaterQuantities() {
+    depositQuantity = 0;
+    depositCountCt.text = '0';
+    facilityQuantity = 0;
+    facilityCountCt.text = '0';
     fiveGallonTotalPrize = 0;
     notifyListeners();
   }
@@ -2065,6 +2079,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         map["APPROVAL_STATUS"] ?? "",
         map["FOC_APPROVAL_STATUS"] ?? "",
         map["PRODUCT_VAT_AMOUNT_TOTAL"] ?? 0.0,
+        productStatus: map["PRODUCT_STATUS"] ?? "Stand By",
       );
 
       productsList.add(product);
@@ -2273,7 +2288,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     isPetBottleCustomer = value;
     notifyListeners();
   }
+  bool isOneTimeCustomer = false;
 
+  void toggleOneTimeCustomer(bool value) {
+    isOneTimeCustomer = value;
+    if (value) {
+      selectedDeliveryDays.clear();
+      enquiryCustomerDeliveryDayCt.clear();
+    }
+    notifyListeners();
+  }
   bool isCreditCustomer = false;
   void creditCustomer(bool value) {
     isCreditCustomer = value;
@@ -2631,35 +2655,56 @@ class SalesExecutiveProvider with ChangeNotifier {
   //   notifyListeners();
   //   return hasChanged;
   // }
+  // bool checkWaterPriceChange() {
+  //   double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
+  //   if (newPrice == null) return false;
+  //
+  //   bool hasChanged = false;
+  //
+  //   if (newPrice > regionWaterPrice) {
+  //     hasChanged = true;
+  //     print('Water price increased to $newPrice');
+  //   } else if (newPrice < regionWaterPrice) {
+  //     hasChanged = true;
+  //     print('Water price decreased to $newPrice');
+  //   } else {
+  //     hasChanged = false;
+  //     print('Water price unchanged (6.5 AED)');
+  //   }
+  //
+  //   notifyListeners();
+  //   return hasChanged;
+  // }
   bool checkWaterPriceChange() {
     double? newPrice = double.tryParse(enquiryCustomerWaterPriceCt.text);
 
-    // print('   Text Field Value: "${enquiryCustomerWaterPriceCt.text}"');
-    // print('   Parsed newPrice: $newPrice');
-    // print('   waterPrice variable: $waterPrice');
-    // print('   regionWaterPrice variable: $regionWaterPrice');
-    // print('   Are they equal? ${newPrice == regionWaterPrice }');
-    // print('==========================================');
+    // If current customer price is empty, use region price as baseline
+    double currentPrice =
+        double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? regionWaterPrice;
+    if (currentPrice <= 0) currentPrice = regionWaterPrice;
 
-    if (newPrice == null) return false;
-
-    bool hasChanged = false;
-
-    if (newPrice > regionWaterPrice) {
-      hasChanged = true;
-      print('Water price increased to $newPrice');
-    } else if (newPrice < regionWaterPrice) {
-      hasChanged = true;
-      print('Water price decreased to $newPrice');
-    } else {
-      hasChanged = false;
-      print('Water price unchanged (6.5 AED)');
+    if (currentPrice <= 0) {
+      print("CHECK_PRICE: No valid baseline price found (current and region price are 0).");
+      return false;
     }
 
-    notifyListeners();
-    return hasChanged;
-  }
+    print("CHECK_PRICE: Entered Price: ${enquiryCustomerWaterPriceCt.text}");
+    print("CHECK_PRICE: Baseline Price: $currentPrice (Region: $regionWaterPrice)");
 
+    if (newPrice == null) {
+      print("CHECK_PRICE: New price is null or empty");
+      return false;
+    }
+
+    // Trigger approval only when entered price is lower than the baseline
+    if (newPrice < currentPrice) {
+      print("CHECK_PRICE: Water price decreased from $currentPrice to $newPrice");
+      return true;
+    }
+
+    print("CHECK_PRICE: No discount detected (New: $newPrice, Baseline: $currentPrice)");
+    return false;
+  }
   addEnquiry(
     BuildContext context,
     String callType,
@@ -2845,6 +2890,32 @@ class SalesExecutiveProvider with ChangeNotifier {
       } else {
         enquiryMap["WHATSAPP_NUMBER"] = enquiryCustomerWhatsappCt.text;
       }
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       // enquiryMap["CUSTOMER_TAX_CATEGORY"]=customerVatType;
       enquiryMap["TRN_NUMBER"] = enquiryTrnNumberController.text;
       enquiryMap["REGION"] = region;
@@ -2895,6 +2966,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       enquiryMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       enquiryMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      enquiryMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       if (fromWhere == "NEW" || fromWhere == "NEW_CONNECTION") {
         enquiryMap["ENQUIRY_DATE"] = now;
         enquiryMap["ENQUIRY_STATUS"] = enquiryStatus;
@@ -2907,7 +2979,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         enquiryMap["ADDED_BY_NAME"] = loginUserName!;
         enquiryMap["ADDED_BY_PHONE"] = loginPhoneNumber!;
         enquiryMap["ADDED_ADMIN_TYPE"] = loginJobRole!.toLowerCase();
-        enquiryMap["ADDED_BY_DATE"] = FieldValue.serverTimestamp();
+        enquiryMap["ADDED_BY_DATE"] = addedDate;
         enquiryMap["ADDED_BY_DATE_MILLIS"] =
             DateTime.now().millisecondsSinceEpoch;
         Map<String, dynamic> newFollowUp = {
@@ -2941,8 +3013,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                   data["ADDED_BY_CUSTOMER_NAME"] ?? "";
               enquiryMap["ADDED_BY_CUSTOMER_PHONE"] =
                   data["ADDED_BY_CUSTOMER_PHONE"] ?? "";
-              enquiryMap["ADDED_BY_DATE"] =
-                  data["ADDED_BY_DATE"] ?? FieldValue.serverTimestamp();
+              enquiryMap["ADDED_BY_DATE"] = data["ADDED_BY_DATE"] ?? addedDate;
               enquiryMap["ADDED_BY_DATE_MILLIS"] =
                   data["ADDED_BY_DATE_MILLIS"] ??
                       DateTime.now().millisecondsSinceEpoch;
@@ -2992,6 +3063,9 @@ class SalesExecutiveProvider with ChangeNotifier {
           enquiryMap["PRICE_CHANGE_STATUS"] = "APPROVED";
           print(
               "✅ Price changed back to region price - Status set to APPROVED");
+        }
+        else if (currentPrice < regionWaterPrice){
+          enquiryMap["PRICE_CHANGE_STATUS"] = "PENDING";
         }
         //// customer details
         // String newCode = docId.replaceFirst("EN", "");
@@ -3100,6 +3174,41 @@ class SalesExecutiveProvider with ChangeNotifier {
         }
       }
 
+      bool changed = checkWaterPriceChange();
+      if (changed) {
+        print(enquiryId);
+        print("Water price has been changed — update in data");
+        double discountPrice =
+            double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+        await db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId).set({
+          ...enquiryMap,
+          "ADDED_DATE" : now,
+          "ADDED_BY_ID" : loginUserId,
+          "ADDED_BY_NAME" : loginUserName,
+          "ADDED_BY_PHONE" : loginPhoneNumber,
+          "ADDED_ADMIN_TYPE" : loginJobRole.toLowerCase(),
+          "ADDED_BY_DATE" : FieldValue.serverTimestamp(),
+          "ADDED_BY_DATE_MILLIS" :DateTime.now().millisecondsSinceEpoch,
+          "DISCOUNT_PRICE": discountPrice,
+          "APPROVAL_STATUS": 'PENDING',
+          "UPDATED_CUSTOMER_PRICE": discountPrice,
+          "PREVIOUS_CUSTOMER_PRICE":
+              double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+          "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
+          "ENQUIRY_DETAILS": enquiryMap,
+          "ENQUIRY_ID": enquiryId,
+        }, SetOptions(merge: true));
+        print("Water price has been changed — update in data");
+      }
+      else if (!changed) {
+        final docRef = db.collection("WATER_PRICE_DISCOUNT_APPROVALS").doc(enquiryId);
+        final docSnapshot = await docRef.get();
+
+        if (docSnapshot.exists && docSnapshot.get("APPROVAL_STATUS") != 'REJECTED') {
+          await docRef.delete();
+        }
+      }
+
       if (addedType == "Continue") {
         print("entered to from continue .. ");
         recentlyAdded = "YES";
@@ -3201,6 +3310,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerMap["FOLLOW_UP_DATE_MILLIS"] =
             enquiryFollowUpDate.millisecondsSinceEpoch;
         customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+        customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
         customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
         customerMap["NEW_REGISTERED"] = "FALSE";
         customerMap["IS_NEW_CUSTOMER_ENQUIRY"] = "TRUE";
@@ -3238,22 +3348,6 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         print('customerId is snackbar  $customerId');
         // await db.collection("CUSTOMERS").doc(customerId).set(customerMap,SetOptions(merge: true));
-      } else {
-        bool changed = checkWaterPriceChange();
-        if (changed) {
-          print("Water price has been changed — update in data");
-          double discountPrice =
-              double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
-          await db
-              .collection("WATER_PRICE_DISCOUNT_APPROVALS")
-              .doc(enquiryId)
-              .set({
-            ...enquiryMap,
-            "DISCOUNT_PRICE": discountPrice,
-            "APPROVAL_STATUS": 'PENDING'
-          }, SetOptions(merge: true));
-          print("Water price has been changed — update in data");
-        }
       }
 
       if (enquiryCustomerFloorCt.text.isNotEmpty) {
@@ -3462,6 +3556,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       await db.collection("ENQUIRIES").doc(enquiryId).update({
         "ORDER_STATUS": "CANCEL",
+        "ENQUIRY_STATUS": "CANCELLED",
       });
 
       // Update local list
@@ -3643,6 +3738,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       discountRequestMap["BUILDING_LOCATION"] =
           enquiryCustomerBuildingLocationCt.text;
       discountRequestMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      discountRequestMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
 
       await db
           .collection("PETBOTTLE_PRICE_DISCOUNT_APPROVALS")
@@ -3723,9 +3819,9 @@ class SalesExecutiveProvider with ChangeNotifier {
     for (int i = 1; i <= phone.length; i++) {
       keywords.add(phone.substring(0, i));
     }
-
     return keywords;
   }
+
 
   addEnquiryForExistingCustomer(
       BuildContext context,
@@ -3865,6 +3961,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       customerMap["CUSTOMER_PRICE"] =
           double.parse(enquiryCustomerWaterPriceCt.text);
       customerMap["RECENTLY_ADDED"] = "NO";
@@ -3902,8 +3999,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         addMap["ROUTE_NUMBER"] = route;
         addMap["FLOOR"] = enquiryCustomerFloorCt.text.toLowerCase();
         addMap["FLOOR_ID"] = floorId;
-        addMap["ROOM_NUMBER"] =
-            enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
+        addMap["ROOM_NUMBER"] = enquiryCustomerRoomNumberCt.text.trim().toUpperCase();
         db.collection("FLOOR_NUMBERS").doc(floorId).set(addMap);
       }
     }
@@ -3937,10 +4033,47 @@ class SalesExecutiveProvider with ChangeNotifier {
         db.collection("ROOM_NUMBERS").doc(roomId).set(addMap);
       }
     }
+    print("Existing Customer Flow: Finalizing enquiry save...");
+    bool changed = checkWaterPriceChange();
+
+    print("Changed Status : $changed");
+
+    if (changed) {
+      print("Creating discount approval request");
+
+      double discountPrice =
+          double.tryParse(enquiryCustomerWaterPriceCt.text) ?? 0;
+
+      double previousPrice =
+          double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0;
+
+      Map<String, dynamic> approvalMap = {
+        ...customerMap,
+        "DISCOUNT_PRICE": discountPrice,
+        "APPROVAL_STATUS": 'PENDING',
+        "UPDATED_CUSTOMER_PRICE": discountPrice,
+        "PREVIOUS_CUSTOMER_PRICE":
+        double.tryParse(enquiryCustomerCurrentPrizeCt.text) ?? 0,
+        "NEW_CHANGED_CUSTOMER_PRICE": discountPrice,
+        "ENQUIRY_DETAILS": customerMap,
+        "ENQUIRY_ID": enquiryId,
+        "CUSTOMER_ID": customerId,
+        "ADDED_DATE": DateTime.now(),
+        "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
+      };
+
+      await db
+          .collection("WATER_PRICE_DISCOUNT_APPROVALS")
+          .doc(enquiryId)
+          .set(approvalMap, SetOptions(merge: true));
+
+      print("Approval request added successfully");
+    }
 
     if (isFromTask == true) {
       addOtherCallCompletedStatus(docId);
     }
+
     if (addedType == "Save") {
       String content = (fromWhere == "NEW") ? "added" : "edited";
       ScaffoldMessenger.of(context).showSnackBar(
@@ -4082,6 +4215,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["FOLLOW_UP_DATE_MILLIS"] =
         enquiryFollowUpDate.millisecondsSinceEpoch;
     enquiryMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+    enquiryMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
 
     if (fromWhere == "NEW") {
       enquiryMap["ENQUIRY_DATE"] = now;
@@ -4227,6 +4361,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       customerMap["FOLLOW_UP_DATE_MILLIS"] =
           enquiryFollowUpDate.millisecondsSinceEpoch;
       customerMap["CUSTOMER_CATEGORY"] = selectedCustomerCategory;
+      customerMap["ONE_TIME_CUSTOMER"] = isOneTimeCustomer ? "YES" : "NO";
       customerMap["RECENTLY_ADDED"] = "YES";
       await db
           .collection("CUSTOMERS")
@@ -4423,6 +4558,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         customerDetails.weeklyConsumption.toString();
     enquiryCustomerCurrentPrizeCt.text =
         customerDetails.currentPrice.toString();
+    enquiryCustomerWaterPriceCt.text =
+        customerDetails.customerPrice.toString();
     enquiryCustomerCurrentSupplierCt.text = customerDetails.previousSupplier;
     enquiryCustomerCurrentSupplierIdCt.text = customerDetails.previousSupplier;
     enquiryCustomerRemarkCt.text = customerDetails.remarks;
@@ -4503,7 +4640,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               petBottleList.indexWhere((p) => p.productId == value.productId);
           if (petIndex != -1) {
             petBottleList[petIndex].isSelected = true;
-            petBottleList[petIndex].salesCount = value.quantity;
+            petBottleList[petIndex].salesCount = 0;
             petBottleList[petIndex].focCount = value.focCount;
             petBottleList[petIndex].focController.text =
                 value.focCount?.toString() ?? "";
@@ -4514,8 +4651,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             petBottleList[petIndex].focApprovalStatus = value.focApprovalStatus;
             petBottleList[petIndex].priceController.text =
                 value.price.toString();
-            petBottleList[petIndex].productSaleQuantity.text =
-                value.quantity.toString();
+            petBottleList[petIndex].productSaleQuantity.text = "0";
           }
 
           // Check Accessories
@@ -4556,7 +4692,7 @@ class SalesExecutiveProvider with ChangeNotifier {
             "🟠 productName: ${value.productName}, petIndex: $petIndex, focCount: ${value.focCount}");
         if (petIndex != -1) {
           petBottleList[petIndex].isSelected = true;
-          petBottleList[petIndex].salesCount = value.quantity;
+          petBottleList[petIndex].salesCount = 0;
           petBottleList[petIndex].focCount = value.focCount;
           print("🟠 set focCount: ${value.focCount} to petIndex: $petIndex");
           petBottleList[petIndex].focController.text =
@@ -4575,8 +4711,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               value.approvalStatus == 'PENDING'
                   ? value.originalPrice.toStringAsFixed(2)
                   : value.price.toStringAsFixed(2);
-          petBottleList[petIndex].productSaleQuantity.text =
-              value.quantity.toString();
+          petBottleList[petIndex].productSaleQuantity.text = "0";
         }
 
         // Check Accessories
@@ -4584,13 +4719,12 @@ class SalesExecutiveProvider with ChangeNotifier {
             .indexWhere((a) => a.productName == value.productName);
         if (accIndex != -1) {
           accessoriesList[accIndex].isSelected = true;
-          accessoriesList[accIndex].salesCount = value.quantity;
+          accessoriesList[accIndex].salesCount = 0;
           accessoriesList[petIndex].focCount = value.focCount;
           accessoriesList[petIndex].focController.text =
               value.focCount?.toString() ?? "";
           accessoriesList[accIndex].plans = value.plans;
-          accessoriesList[accIndex].productSaleQuantity.text =
-              value.quantity.toString();
+          accessoriesList[accIndex].productSaleQuantity.text = "0";
         }
       }
     });
@@ -4647,6 +4781,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   // }
 
   Future<void> clearAddEnquiryControllers() async {
+    _customerVatType = 'INCLUDING';
     salesPaymentControllers.clear();
     isCheckingRoom = false;
     roomErrorMessage = null;
@@ -4656,6 +4791,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     isEnquiryLoading = false;
     isExistingCustomer = false;
     isPetBottleCustomer = false;
+    isOneTimeCustomer  = false;
     isCreditCustomer = false;
     phoneExistsMap.clear();
     for (var product in petBottleList) {
@@ -4944,6 +5080,28 @@ class SalesExecutiveProvider with ChangeNotifier {
         'RETURN_PRODUCT_ID': accessories.returnProductId,
       };
     }
+
+    // Add products associated with coupons to the main products map
+    for (var coupon in salesmanPro.getSelectedCouponItems()) {
+      if (coupon.couponProducts.isNotEmpty) {
+        coupon.couponProducts.forEach((productId, productData) {
+          final pd = productData as Map<String, dynamic>;
+          final String productName = pd['NAME'] ?? "Coupon Product";
+          
+          productsMap[productName] = {
+            'PRODUCT_ID': pd['PRODUCT_ID'] ?? '',
+            'NAME': productName,
+            'PRICE': (pd['PRICE'] as num?)?.toDouble() ?? 0.0,
+            'QUANTITY': (pd['QUANTITY'] as num?)?.toInt() ?? 1,
+            'PLAN': "Sale",
+            'CATEGORY': pd['CATEGORY'] ?? '',
+            'RETURN_PRODUCT_ID': pd['RETURN_PRODUCT_ID'] ?? '',
+            'PRODUCT_STATUS': "COUPON_PRODUCT",
+            'COUPON_ID': coupon.couponId,
+          };
+        });
+      }
+    }
     //coupon map
     for (var coupon in salesmanPro.getSelectedCouponItems()) {
       couponMap[coupon.couponId] = {
@@ -4985,6 +5143,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     enquiryMap["COUPON_COUNT"] = salesmanPro.getSelectedCouponItems().length;
     // enquiryMap["COUPONS"] = couponMap;
     enquiryMap["PRODUCTS"] = productsMap;
+    enquiryMap["PETBOTTLE_TOTAL_AMOUNT"] = petBottleTotalAmount;
     enquiryMap["PET_BOTTLE_PRODUCTS"] = petBottlesFocMap;
     enquiryMap["LAST_SERVICE_DATE"] = DateTime.now();
     enquiryMap["LAST_SERVICE_QUANTITY"] = depositQuantity + facilityQuantity;
@@ -5286,6 +5445,36 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     SalesManProvider salesManProvider =
         Provider.of<SalesManProvider>(context, listen: false);
+
+    // Add coupon-associated products to the main products map for new bills
+    for (var coupon in salesManProvider.getSelectedCouponItems()) {
+      if (coupon.couponProducts.isNotEmpty) {
+        coupon.couponProducts.forEach((productId, productData) {
+          final pd = productData as Map<String, dynamic>;
+          final String productName = pd['NAME'] ?? "Coupon Product";
+          final int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
+          final double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+
+          productsMap[productName] = {
+            'AGREEMENT_TYPE': "NEW",
+            'PRODUCT_ID': pd['PRODUCT_ID'] ?? '',
+            'NAME': productName,
+            'IMAGE_URL': '',
+            'PRICE': itemPrice,
+            'QUANTITY': itemQty,
+            'PLAN': "Sale",
+            'CATEGORY': pd['CATEGORY'] ?? '',
+            'RETURN_PRODUCT_ID': pd['RETURN_PRODUCT_ID'] ?? '',
+            'PRODUCT_STATUS': "COUPON_PRODUCT",
+            'COUPON_ID': coupon.couponId,
+            'PRODUCT_VAT_AMOUNT_TOTAL':
+                customerData.customerTaxCategory == "INCLUDING"
+                    ? itemPrice * itemQty
+                    : itemPrice * itemQty * 1.05,
+          };
+        });
+      }
+    }
     // Add manual coupons
     for (var coupon in salesManProvider.getSelectedCouponItems()) {
       final int qty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
@@ -5483,14 +5672,45 @@ class SalesExecutiveProvider with ChangeNotifier {
     } else {
       salesMap["COUPON_BOOK"] = "NO";
     }
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
+
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     // Final sales map entries
+    int totalCoupons =
+    selectedCoupons.fold(
+      0,
+          (sum, c) => sum + c.redeemedCount,
+    );
     salesMap.addAll({
       'FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL':
           customerData.customerTaxCategory == "INCLUDING"
               ? (customerData.customerPrice) *
-                  ((depositQuantity + facilityQuantity) - (couponCount))
+                  ((depositQuantity + facilityQuantity) - (totalCoupons))
               : (customerData.customerPrice) *
-                  ((depositQuantity + facilityQuantity) - (couponCount)) *
+                  ((depositQuantity + facilityQuantity) - (totalCoupons)) *
                   1.05,
       "ADDED_TYPE": "NIL",
       "ADDED_BY_ID": loginUserId!,
@@ -5525,8 +5745,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       "ROOM_NUMBER": customerData.roomNumber,
       "FLOOR": customerData.floor,
       "ADDED_DATE": FieldValue.serverTimestamp(),
-      "ADDED_BY_DATE": FieldValue.serverTimestamp(),
-      "ADDED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+      "ADDED_BY_DATE": addedDate,
+
       "ADDED_BY_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
       "GRAND_TOTAL": saleGrandTotalAmount,
       "TOTAL_SALES_AMOUNT": saleGrandTotalAmount,
@@ -5559,6 +5779,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       "COUPON_TOTAL_UNITS": totalCouponUnitsNew, // NEW
       "COUPON_COUNT": totalCouponUnitsNew, // NEW
       "COUPON_TOTAL_AMOUNT": couponDiscount,
+      "PETBOTTLE_TOTAL_AMOUNT": petBottleTotalAmount,
     });
     Map<String, dynamic> serviceAgreementMap =
         Map<String, dynamic>.from(salesMap);
@@ -6057,7 +6278,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         throw Exception("Missing required user data");
       }
 
-      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock");
+      final url = Uri.parse("$backendUrl/api/update-five-gallon-stock-test");
 
       final requestBody = {
         "loginUserId": loginUserId,
@@ -6138,8 +6359,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     BuildContext? context,
   }) async {
     final now = DateTime.now();
-    final startOfToday = DateTime(now.year, now.month, now.day);
-    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    final String startOfToday =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String startOfTomorrow =
+        "${now.add(const Duration(days: 1)).year}-${now.add(const Duration(days: 1)).month.toString().padLeft(2, '0')}-${now.add(const Duration(days: 1)).day.toString().padLeft(2, '0')} 00:00:00";
 
     // Get preferences once
     final prefs = await SharedPreferences.getInstance();
@@ -6189,10 +6413,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where(billField, isEqualTo: billValue)
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_BY_DATE',
-              isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       // Ensure we filter by the correct designations found in your docs
       if (isSalesman) {
@@ -6204,9 +6426,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       var damageFilledQuery = db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       if (!isSalesman) {
         damageFilledQuery =
@@ -6219,9 +6440,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       var damageEmptyQuery = db
           .collection('MARK_DAMAGE')
           .where('REGION_ID', isEqualTo: regionId)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-          .where('ADDED_DATE', isLessThan: Timestamp.fromDate(startOfTomorrow));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday)
+          .where('ADDED_BY_DATE', isLessThan: startOfTomorrow);
 
       if (!isSalesman) {
         damageEmptyQuery =
@@ -6240,10 +6460,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         db
             .collection('STOCK_TRANSFER') // 2: Unloaded
@@ -6251,10 +6469,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'UNLOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         db
             .collection('STOCK_TRANSFER') // 3: Sent
@@ -6262,10 +6478,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where('TRANSFER_STATUS', isEqualTo: 'Approved')
             .where('REGION_ID', isEqualTo: regionId)
             .where('TRANSFER_TYPE', isEqualTo: 'LOADED')
-            .where('ADDED_DATE',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-            .where('ADDED_DATE',
-                isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfToday) // Passing String directly
+        .where('ADDED_BY_DATE', isLessThan: startOfTomorrow)
             .get(),
         baseBillQuery.get(), // 4
         baseBillQuery.aggregate(sum('FILLED_FIVE_GALLON_BOTTLE')).get(), // 5
@@ -7446,6 +7660,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   double depositTotal = 0.0;
   double taxableTotal = 0.0;
   double positiveOnlyGrandTotal = 0.0;
+  double petBottleTotalAmount = 0.0;
   Timer? _calculationDebounce;
   void calculateOrderTotalDebounced(BuildContext context) {
     _calculationDebounce?.cancel();
@@ -7461,6 +7676,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     depositTotal = 0.0;
     taxableTotal = 0.0;
     positiveOnlyGrandTotal = 0.0;
+    petBottleTotalAmount = 0.0;
 
     // int totalCouponUnits =
     selectedCoupons.fold(0, (sum, c) => sum + c.redeemedCount);
@@ -7488,6 +7704,25 @@ class SalesExecutiveProvider with ChangeNotifier {
     double accessoriesTotal = accessoriesList
         .where((product) => product.isSelected && product.plans != 'Facility')
         .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    double petBottleTaxable = petBottleTotal +
+        accessoriesList
+            .where((product) =>
+                product.isSelected &&
+                product.plans != 'Facility' &&
+                product.plans != 'Deposit')
+            .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    double petBottleDeposit = accessoriesList
+        .where((item) => item.isSelected && item.plans == "Deposit")
+        .fold(0.0, (sum, item) => sum + (item.price * item.salesCount));
+
+    bool isExcluding =
+        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
+
+    petBottleTotalAmount = isExcluding
+        ? (petBottleTaxable * 1.05) + petBottleDeposit
+        : petBottleTaxable + petBottleDeposit;
 
     double couponsTotal = manualCouponList
         .where((c) => c.isSelected!)
@@ -7522,8 +7757,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     taxableTotal = saleGrandTotalAmount - depositTotal;
     if (taxableTotal < 0) taxableTotal = 0;
 
-    bool isExcluding =
-        _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
+    // bool isExcluding =
+    //     _customerVatType == "EXCLUDING" || _customerVatType.isEmpty;
     if (isExcluding && taxableTotal > 0) {
       vatValue = taxableTotal * 0.05;
     } else {
@@ -8009,8 +8244,8 @@ class SalesExecutiveProvider with ChangeNotifier {
               map["MAIN_ROAD"] ?? "",
               map["ADDED_BY_NAME"] ?? "",
               "",
-              map["LATITUDE"] ?? 0,
-              map["LONGITUDE"] ?? 0,
+              double.tryParse(map["LATITUDE"]?.toString() ?? "") ?? 0.0,
+              double.tryParse(map["LONGITUDE"]?.toString() ?? "") ?? 0.0,
               map["ADDED_ADMIN_TYPE"] ?? "",
               map["REGION"] ?? "",
               map["LAND_MARK"] ?? "",
@@ -8691,7 +8926,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   /// Price Approval
   String priceApprovalStatus = "";
-  double priceApprovalValue = 0.0;
+  double rejectedCustomerPrice = 0.0;
+  double revertedRegionPrice = 0.0;
   StreamSubscription? priceApprovalSubscription;
 
   /// Pet Bottle FOC
@@ -8849,6 +9085,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   void fetchPriceApprovalStatus(String customerId, String enquiryId) {
+    print("customer id "+customerId);
+    print("customeaaaaaaaaaaaaaaaaaaaaaaaaaar id "+customerId);
     // Cancel previous subscription if exists
     priceApprovalSubscription?.cancel();
 
@@ -8863,19 +9101,20 @@ class SalesExecutiveProvider with ChangeNotifier {
       if (querySnapshot.docs.isNotEmpty) {
         var map = querySnapshot.docs.first.data();
 
-        priceApprovalValue = (map["DISCOUNT_PRICE"] ?? 0.0).toDouble();
         priceApprovalStatus = map["APPROVAL_STATUS"] ?? "";
+        rejectedCustomerPrice = (map["REJECTED_CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
+        revertedRegionPrice = (map["CUSTOMER_PRICE"] as num? ?? 0.0).toDouble();
 
         print("Price Approval Status Updated: $priceApprovalStatus");
       } else {
-        priceApprovalValue = 0.0;
         priceApprovalStatus = "";
+        rejectedCustomerPrice = 0.0;
+        revertedRegionPrice = 0.0;
       }
       notifyListeners();
     }, onError: (e) {
       print("Error listening to Price Approval status: $e");
       priceApprovalRequestsList = [];
-      priceApprovalValue = 0.0;
       priceApprovalStatus = "";
       notifyListeners();
     });
@@ -9123,8 +9362,7 @@ class SalesExecutiveProvider with ChangeNotifier {
               .orderBy("INACTIVE_DATE", descending: true)
               .get();
           break;
-
-        default:
+          default:
           querySnapshot = await db
               .collection("CUSTOMERS")
               .where("ADDED_BY_ID", isEqualTo: userId)
@@ -9182,8 +9420,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["MAIN_ROAD"] ?? "",
             map["ADDED_BY_NAME"] ?? "",
             "",
-            map["LATITUDE"] ?? 0,
-            map["LONGITUDE"] ?? 0,
+            double.tryParse(map["LATITUDE"]?.toString() ?? "") ?? 0.0,
+            double.tryParse(map["LONGITUDE"]?.toString() ?? "") ?? 0.0,
             map["ADDED_ADMIN_TYPE"] ?? "",
             map["REGION"] ?? "",
             map["LAND_MARK"] ?? "",
@@ -9532,8 +9770,8 @@ class SalesExecutiveProvider with ChangeNotifier {
             map["MAIN_ROAD"] ?? "",
             map["ADDED_BY_NAME"] ?? "",
             "",
-            map["LATITUDE"] ?? 0,
-            map["LONGITUDE"] ?? 0,
+            double.tryParse(map["LATITUDE"]?.toString() ?? "") ?? 0.0,
+            double.tryParse(map["LONGITUDE"]?.toString() ?? "") ?? 0.0,
             map["ADDED_ADMIN_TYPE"] ?? "",
             map["REGION"] ?? "",
             map["LAND_MARK"] ?? "",
@@ -9668,6 +9906,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   int totalCreditCustomerCount = 0;
   double bottleLossAmount = 0;
   int bottleLostCount = 0;
+  double totalPetBottleAmount = 0;
+  int totalPetBottleCount = 0;
 
   Future<void> fetchSalesReportForSalesExecutive(
       String userId, var startDate, var endDate) async {
@@ -9693,36 +9933,40 @@ class SalesExecutiveProvider with ChangeNotifier {
       totalCreditCustomerCount = 0;
       bottleLossAmount = 0;
       bottleLostCount = 0;
+      totalPetBottleAmount = 0;
+      totalPetBottleCount = 0;
       // Use Future.wait to run queries in parallel
+      String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       final billsBaseQuery = db
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate);
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr);
 
       final results = await Future.wait([
         // Get total sales amount
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('SALES_AMOUNT_TOTAL_ONLY'))
             .get(),
         // Get total sales by card
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('CARD'))
             .get(),
 
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("CARD", isGreaterThan: 0)
             .count()
             .get(),
@@ -9731,8 +9975,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('CASH'))
             .get(),
 
@@ -9740,8 +9984,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("CASH", isGreaterThan: 0)
             .count()
             .get(),
@@ -9751,32 +9995,32 @@ class SalesExecutiveProvider with ChangeNotifier {
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("STATUS", isEqualTo: "COMPLETED")
             .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('GRAND_TOTAL'))
             .get(),
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
             .where("STATUS", isEqualTo: "COMPLETED")
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("CUSTOMER_CATEGORY", isEqualTo: 'Corporate Customer')
             .count()
             .get(),
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .aggregate(sum('COUPON'))
             .get(),
 
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("COUPON", isGreaterThan: 0)
             .count()
             .get(),
@@ -9786,8 +10030,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .count()
             .get(),
@@ -9795,16 +10039,16 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("BILLS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("APPROVED_CREDIT_CUSTOMER", isEqualTo: "YES")
             .aggregate(sum('CREDIT'))
             .get(),
         db
             .collection("SERVICE_AGREEMENTS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .aggregate(sum('TOTAL_PRICE'))
             .get(),
@@ -9812,14 +10056,16 @@ class SalesExecutiveProvider with ChangeNotifier {
         db
             .collection("SERVICE_AGREEMENTS")
             .where("ADDED_BY_ID", isEqualTo: userId)
-            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+            .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+            .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
             .where("AGREEMENT_TYPE", isEqualTo: "LOST")
             .count()
             .get(),
 
         billsBaseQuery.aggregate(sum('COUPON_AMOUNT')).get(),
         billsBaseQuery.where("COUPON_AMOUNT", isGreaterThan: 0).count().get(),
+        billsBaseQuery.aggregate(sum('PETBOTTLE_TOTAL_AMOUNT')).get(),
+        billsBaseQuery.where("PETBOTTLE_TOTAL_AMOUNT", isGreaterThan: 0).count().get(),
       ]);
 
       // Process results
@@ -9839,6 +10085,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       totalCouponBookSaleAmount = results[13].getSum('COUPON_AMOUNT') ?? 0;
       totalCouponBookSaleCount = results[14].count ?? 0;
+
+      totalPetBottleAmount = (results[15].getSum('PETBOTTLE_TOTAL_AMOUNT') ?? 0).toDouble();
+      totalPetBottleCount = results[16].count ?? 0;
 
       double saleByCouponAmount = 0;
 
@@ -9919,11 +10168,13 @@ class SalesExecutiveProvider with ChangeNotifier {
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
     print("userId..................$userId");
+    String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get()
         .then((value) {
@@ -9991,12 +10242,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     creditCustomerList.clear();
 
     try {
+      String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       // Get count of credit customers
       final queryCount = await db
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .count()
           .get();
@@ -10006,8 +10259,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       final queryAmount = await db
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
           .aggregate(sum('CREDIT'))
           .get();
@@ -10018,8 +10271,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection("BILLS")
           .where("ADDED_BY_ID", isEqualTo: userId)
           .where("CREDIT_CUSTOMER", isEqualTo: "YES")
-          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
           .orderBy('ADDED_BY_DATE', descending: true)
           .get();
 
@@ -10072,13 +10325,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     salesReportListForSe.clear();
-
+    String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     final QuerySnapshot snapshot;
     final salesAmount = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .aggregate(sum(fromWhere))
         .get();
 
@@ -10087,8 +10341,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     final salesCount = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .where(fromWhere, isGreaterThan: 0)
         .count()
         .get();
@@ -10098,8 +10352,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     snapshot = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .where(fromWhere, isGreaterThan: 0)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get();
@@ -10184,6 +10438,9 @@ class SalesExecutiveProvider with ChangeNotifier {
             (product['productVatTotal'] ?? 0) is double
                 ? product['productVatTotal'] ?? 0.0
                 : (product['productVatTotal'] ?? 0).toDouble();
+        final double fiveGallonVatTotal = (product['totalVatAmount'] ?? 0) is double
+            ? product['totalVatAmount'] ?? 0.0
+            : (product['totalVatAmount'] ?? 0).toDouble();
 
         // Skip facility accessories
         if (category == "Accessories" && plan == "Facility") continue;
@@ -10197,7 +10454,7 @@ class SalesExecutiveProvider with ChangeNotifier {
         double lineAmount = (category.toLowerCase() == "facility" ||
                 plan.toLowerCase() == "facility")
             ? 0
-            : (name == "Water" ? qty * price : productVatTotal);
+            : (name == "Water" ? fiveGallonVatTotal : productVatTotal);
 
         if (!productMap.containsKey(name)) {
           productMap[name] = {
@@ -10519,13 +10776,14 @@ class SalesExecutiveProvider with ChangeNotifier {
     loadSalesReport(true);
     filterSalesReportListForSe.clear();
     filterSalesCouponReportListForSe.clear();
-
+    String startStr = "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+    String endStr = "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
     final QuerySnapshot snapshot;
     final salesAmount = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .aggregate(sum("COUPON"))
         .get();
 
@@ -10534,8 +10792,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     final salesCount = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .where("COUPON", isGreaterThan: 0)
         .count()
         .get();
@@ -10545,8 +10803,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     snapshot = await db
         .collection("BILLS")
         .where("ADDED_BY_ID", isEqualTo: userId)
-        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startDate)
-        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endDate)
+        .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startStr)
+        .where("ADDED_BY_DATE", isLessThanOrEqualTo: endStr)
         .where("COUPON", isGreaterThan: 0)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get();
@@ -10706,181 +10964,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<StockTransferModel> filterStockTransferList = [];
   StreamSubscription<QuerySnapshot>? stockTransferSubscription;
   StreamSubscription<QuerySnapshot>? stockTransferSubscription2;
-  // fetchStockTransfer(String regionId) async {
-  //   stockTransferList.clear();
-  //   filterStockTransferList.clear();
-  //   // loadedAndUnloadedList.clear();
-  //
-  //   DateTime day = DateTime.now();
-  //   DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //   DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  //
-  //   final querySnapshot = await db.collection("STOCK_TRANSFER")
-  //       .where("TRANSFER_STATUS", isEqualTo: "Pending")
-  //       .where("REGION_ID", isEqualTo: regionId)
-  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //       .where('ADDED_DATE', isLessThanOrEqualTo:endDate)
-  //       // .where("ROUTE_NUMBER", isEqualTo: "55555555")
-  //       // .where("TRANSFER_TO_ID", isEqualTo: "1742781618131")
-  //       .get();
-  //
-  //   if (querySnapshot.docs.isNotEmpty) {
-  //     stockTransferList.clear();
-  //     filterStockTransferList.clear();
-  //     for (var element in querySnapshot.docs) {
-  //       Map<dynamic, dynamic> map = element.data();
-  //       DateTime addedDate = DateTime.now();
-  //       if (map['ADDED_DATE'] != null) {
-  //         Timestamp timestamp = map['ADDED_DATE'];
-  //         addedDate = timestamp.toDate();
-  //       }
-  //       DateTime approvedDate = DateTime.now();
-  //       if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-  //         Timestamp timestamp = map['APPROVED_DATE'];
-  //         approvedDate = timestamp.toDate();
-  //       }
-  //       List<OtherProductModel> loadedProducts = [];
-  //       if (map.containsKey('OTHER_PRODUCTS')) {
-  //         List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-  //         for (var product in otherProducts) {
-  //           loadedProducts.add(OtherProductModel(
-  //             product['productId'] ?? "",
-  //             product['productName'] ?? "",
-  //             product['productCategory'] ?? "",
-  //             product['quantity'] ?? 0,
-  //             product['transferId'] ?? "",
-  //             product['transferType'] ?? "",
-  //           ));
-  //         }
-  //       }
-  //       List<dynamic> routeNumbers = [];
-  //       if (map["ROUTE_NUMBER"] != null) {
-  //         if (map["ROUTE_NUMBER"] is List) {
-  //           routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
-  //         } else {
-  //           routeNumbers = [map["ROUTE_NUMBER"].toString()];
-  //         }
-  //       }
-  //       stockTransferList.add(StockTransferModel(
-  //         element.id,
-  //         map["TRANSFER_ID"] ?? "",
-  //         map["UNIT_NAME"] ?? "",
-  //         map["ADDED_BY_TYPE"] ?? "",
-  //         map["REGION_NAME"] ?? "",
-  //         map["REGION_ID"] ?? "",
-  //         map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-  //         routeNumbers,
-  //         map["TRANSFER_STATUS"] ?? "",
-  //         map["TRANSFER_TYPE"] ?? "",
-  //         map["TRANSFER_TO"] ?? "",
-  //         map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-  //         map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-  //         addedDate,
-  //         approvedDate,
-  //         loadedProducts,
-  //       ));
-  //     }
-  //
-  //     filterStockTransferList = stockTransferList;
-  //     notifyListeners();
-  //   }
-  // }
 
-  // fetchStockTransfer(String regionId) async {
-  //   try {
-  //     String docId=DateTime.now().millisecondsSinceEpoch.toString();
-  //     final prefs = await SharedPreferences.getInstance();
-  //     String? userId = prefs.getString('userId');
-  //     String? userName = prefs.getString('userName');
-  //      stockTransferSubscription?.cancel();
-  //
-  //     stockTransferList.clear();
-  //     filterStockTransferList.clear();
-  //
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  //
-  //
-  //     stockTransferSubscription = db.collection("STOCK_TRANSFER")
-  //         .where("TRANSFER_STATUS", isEqualTo: "Pending")
-  //         .where("REGION_ID", isEqualTo: regionId)
-  //         .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //         .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //         .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-  //         .where('SALES_EXECUTIVE_NAME', isEqualTo: userName)
-  //         .snapshots()
-  //         .listen((QuerySnapshot querySnapshot) {
-  //
-  //       if (querySnapshot.docs.isNotEmpty) {
-  //         stockTransferList.clear();
-  //         filterStockTransferList.clear();
-  //
-  //         for (var element in querySnapshot.docs) {
-  //           Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
-  //           DateTime addedDate = DateTime.now();
-  //           if (map['ADDED_DATE'] != null) {
-  //             Timestamp timestamp = map['ADDED_DATE'];
-  //             addedDate = timestamp.toDate();
-  //           }
-  //           DateTime approvedDate = DateTime.now();
-  //           if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-  //             Timestamp timestamp = map['APPROVED_DATE'];
-  //             approvedDate = timestamp.toDate();
-  //           }
-  //           List<OtherProductModel> loadedProducts = [];
-  //           if (map.containsKey('OTHER_PRODUCTS')) {
-  //             List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-  //             for (var product in otherProducts) {
-  //               loadedProducts.add(OtherProductModel(
-  //                 product['productId'] ?? "",
-  //                 product['productName'] ?? "",
-  //                 product['productCategory'] ?? "",
-  //                 product['quantity'] ?? 0,
-  //                 product['transferId'] ?? "",
-  //                 product['transferType'] ?? "",
-  //               ));
-  //             }
-  //           }
-  //           List<dynamic> routeNumbers = [];
-  //           if (map["ROUTE_NUMBER"] != null) {
-  //             if (map["ROUTE_NUMBER"] is List) {
-  //               routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
-  //             } else {
-  //               routeNumbers = [map["ROUTE_NUMBER"].toString()];
-  //             }
-  //           }
-  //           stockTransferList.add(StockTransferModel(
-  //             element.id,
-  //             map["ADDED_BY"] ?? "",
-  //             map["TRANSFER_ID"] ?? "",
-  //             map["UNIT_NAME"] ?? "",
-  //             map["ADDED_BY_TYPE"] ?? "",
-  //             map["REGION_NAME"] ?? "",
-  //             map["REGION_ID"] ?? "",
-  //             map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-  //             routeNumbers,
-  //             map["TRANSFER_STATUS"] ?? "",
-  //             map["TRANSFER_TYPE"] ?? "",
-  //             map["TRANSFER_TO"] ?? "",
-  //             map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-  //             map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-  //             addedDate,
-  //             approvedDate,
-  //             loadedProducts,
-  //           ));
-  //         }
-  //
-  //         filterStockTransferList = stockTransferList;
-  //         notifyListeners();
-  //       }
-  //     });
-  //
-  //   } catch (e, stackTrace) {
-  //     print("Error in fetchStockTransfer: $e");
-  //     print("Stack trace: $stackTrace");
-  //   }
-  // }
 
   fetchStockTransfer() async {
     try {
@@ -10893,7 +10977,6 @@ class SalesExecutiveProvider with ChangeNotifier {
       stockTransferSubscription?.cancel();
       stockTransferSubscription2?.cancel();
 
-      // Temporary lists for each listener
       List<StockTransferModel> executiveTransfers = [];
       List<StockTransferModel> routeTransfers = [];
 
@@ -10901,11 +10984,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       filterStockTransferList.clear();
 
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
-      // Function to combine both lists
       void combineLists() {
         stockTransferList.clear();
         stockTransferList.addAll(executiveTransfers);
@@ -10930,16 +11011,25 @@ class SalesExecutiveProvider with ChangeNotifier {
         if (querySnapshot.docs.isNotEmpty) {
           for (var element in querySnapshot.docs) {
             Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+
             DateTime addedDate = DateTime.now();
             if (map['ADDED_DATE'] != null) {
-              Timestamp timestamp = map['ADDED_DATE'];
-              addedDate = timestamp.toDate();
+              if (map['ADDED_DATE'] is String) {
+                addedDate = DateTime.tryParse(map['ADDED_DATE']) ?? DateTime.now();
+              } else if (map['ADDED_DATE'] is Timestamp) {
+                addedDate = (map['ADDED_DATE'] as Timestamp).toDate();
+              }
             }
+
             DateTime approvedDate = DateTime.now();
             if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-              Timestamp timestamp = map['APPROVED_DATE'];
-              approvedDate = timestamp.toDate();
+              if (map['APPROVED_DATE'] is String) {
+                approvedDate = DateTime.tryParse(map['APPROVED_DATE']) ?? DateTime.now();
+              } else if (map['APPROVED_DATE'] is Timestamp) {
+                approvedDate = (map['APPROVED_DATE'] as Timestamp).toDate();
+              }
             }
+
             List<OtherProductModel> loadedProducts = [];
             if (map.containsKey('OTHER_PRODUCTS')) {
               List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
@@ -10954,6 +11044,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 ));
               }
             }
+
             List<dynamic> routeNumbers = [];
             if (map["ROUTE_NUMBER"] != null) {
               if (map["ROUTE_NUMBER"] is List) {
@@ -10962,6 +11053,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 routeNumbers = [map["ROUTE_NUMBER"].toString()];
               }
             }
+
             List<dynamic> routeId = [];
             if (map["ROUTE_ID"] != null) {
               if (map["ROUTE_ID"] is List) {
@@ -10970,6 +11062,7 @@ class SalesExecutiveProvider with ChangeNotifier {
                 routeId = [map["ROUTE_ID"].toString()];
               }
             }
+
             executiveTransfers.add(StockTransferModel(
               element.id,
               map["ADDED_BY"] ?? "",
@@ -11008,260 +11101,104 @@ class SalesExecutiveProvider with ChangeNotifier {
           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
           .where('TRANSFER_TO', whereIn: ["Route", "Sales Executive"])
-          // .where('TRANSFER_TO', isEqualTo: "Route")
           .where('ADDED_BY', isEqualTo: userId)
           .orderBy('ADDED_DATE', descending: true)
           .snapshots()
           .listen((QuerySnapshot querySnapshot) {
-            routeTransfers.clear();
+        routeTransfers.clear();
 
-            if (querySnapshot.docs.isNotEmpty) {
-              for (var element in querySnapshot.docs) {
-                Map<dynamic, dynamic> map =
-                    element.data() as Map<dynamic, dynamic>;
-                DateTime addedDate = DateTime.now();
-                if (map['ADDED_DATE'] != null) {
-                  Timestamp timestamp = map['ADDED_DATE'];
-                  addedDate = timestamp.toDate();
-                }
-                DateTime approvedDate = DateTime.now();
-                if (map['APPROVED_DATE'] != "" &&
-                    map['APPROVED_DATE'] != null) {
-                  Timestamp timestamp = map['APPROVED_DATE'];
-                  approvedDate = timestamp.toDate();
-                }
-                List<OtherProductModel> loadedProducts = [];
-                if (map.containsKey('OTHER_PRODUCTS')) {
-                  List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-                  for (var product in otherProducts) {
-                    loadedProducts.add(OtherProductModel(
-                      product['productId'] ?? "",
-                      product['productName'] ?? "",
-                      product['productCategory'] ?? "",
-                      product['quantity'] ?? 0,
-                      product['transferId'] ?? "",
-                      product['transferType'] ?? "",
-                    ));
-                  }
-                }
-                List<dynamic> routeNumbers = [];
-                if (map["ROUTE_NUMBER"] != null) {
-                  if (map["ROUTE_NUMBER"] is List) {
-                    routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
-                  } else {
-                    routeNumbers = [map["ROUTE_NUMBER"].toString()];
-                  }
-                }
-                List<dynamic> routeId = [];
-                if (map["ROUTE_ID"] != null) {
-                  if (map["ROUTE_ID"] is List) {
-                    routeId = List<String>.from(map["ROUTE_ID"]);
-                  } else {
-                    routeId = [map["ROUTE_ID"].toString()];
-                  }
-                }
-                routeTransfers.add(StockTransferModel(
-                  element.id,
-                  map["ADDED_BY"] ?? "",
-                  map["ADDED_BY_NAME"] ?? "",
-                  map["TRANSFER_ID"] ?? "",
-                  map["UNIT_NAME"] ?? "",
-                  map["ADDED_BY_TYPE"] ?? "",
-                  map["REGION_NAME"] ?? "",
-                  map["REGION_ID"] ?? "",
-                  map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-                  routeNumbers,
-                  routeId,
-                  map["TRANSFER_STATUS"] ?? "",
-                  map["TRANSFER_TYPE"] ?? "",
-                  map["TRANSFER_TO"] ?? "",
-                  map["SALES_EXECUTIVE_NAME"] ?? "",
-                  map["TRANSFER_TO_EXECUTIVE_ID"] ?? "",
-                  map["TRANSFER_TO_ROUTE_ID"] ?? "",
-                  map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-                  map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-                  map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-                  addedDate,
-                  approvedDate,
-                  loadedProducts,
+        if (querySnapshot.docs.isNotEmpty) {
+          for (var element in querySnapshot.docs) {
+            Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
+
+            DateTime addedDate = DateTime.now();
+            if (map['ADDED_DATE'] != null) {
+              if (map['ADDED_DATE'] is String) {
+                addedDate = DateTime.tryParse(map['ADDED_DATE']) ?? DateTime.now();
+              } else if (map['ADDED_DATE'] is Timestamp) {
+                addedDate = (map['ADDED_DATE'] as Timestamp).toDate();
+              }
+            }
+
+            DateTime approvedDate = DateTime.now();
+            if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
+              if (map['APPROVED_DATE'] is String) {
+                approvedDate = DateTime.tryParse(map['APPROVED_DATE']) ?? DateTime.now();
+              } else if (map['APPROVED_DATE'] is Timestamp) {
+                approvedDate = (map['APPROVED_DATE'] as Timestamp).toDate();
+              }
+            }
+
+            List<OtherProductModel> loadedProducts = [];
+            if (map.containsKey('OTHER_PRODUCTS')) {
+              List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
+              for (var product in otherProducts) {
+                loadedProducts.add(OtherProductModel(
+                  product['productId'] ?? "",
+                  product['productName'] ?? "",
+                  product['productCategory'] ?? "",
+                  product['quantity'] ?? 0,
+                  product['transferId'] ?? "",
+                  product['transferType'] ?? "",
                 ));
               }
             }
 
-            combineLists();
-          });
+            List<dynamic> routeNumbers = [];
+            if (map["ROUTE_NUMBER"] != null) {
+              if (map["ROUTE_NUMBER"] is List) {
+                routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
+              } else {
+                routeNumbers = [map["ROUTE_NUMBER"].toString()];
+              }
+            }
+
+            List<dynamic> routeId = [];
+            if (map["ROUTE_ID"] != null) {
+              if (map["ROUTE_ID"] is List) {
+                routeId = List<String>.from(map["ROUTE_ID"]);
+              } else {
+                routeId = [map["ROUTE_ID"].toString()];
+              }
+            }
+
+            routeTransfers.add(StockTransferModel(
+              element.id,
+              map["ADDED_BY"] ?? "",
+              map["ADDED_BY_NAME"] ?? "",
+              map["TRANSFER_ID"] ?? "",
+              map["UNIT_NAME"] ?? "",
+              map["ADDED_BY_TYPE"] ?? "",
+              map["REGION_NAME"] ?? "",
+              map["REGION_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+              routeNumbers,
+              routeId,
+              map["TRANSFER_STATUS"] ?? "",
+              map["TRANSFER_TYPE"] ?? "",
+              map["TRANSFER_TO"] ?? "",
+              map["SALES_EXECUTIVE_NAME"] ?? "",
+              map["TRANSFER_TO_EXECUTIVE_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_ID"] ?? "",
+              map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
+              map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
+              map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
+              addedDate,
+              approvedDate,
+              loadedProducts,
+            ));
+          }
+        }
+
+        combineLists();
+      });
     } catch (e, stackTrace) {
       print("Error in fetchStockTransfer: $e");
       print("Stack trace: $stackTrace");
     }
   }
 
-  // fetchStockTransferReal() async {
-  //   try {
-  //     String docId=DateTime.now().millisecondsSinceEpoch.toString();
-  //     final prefs = await SharedPreferences.getInstance();
-  //     String? userId = prefs.getString('userId');
-  //     String? userName = prefs.getString('userName');
-  //     String? regionId = prefs.setString('regionId');
-  //     print("userId.............."+userId!);
-  //     print("user regionId .............."+regionId!);
-  //     // stockTransferSubscription?.cancel();
-  //     // stockTransferSubscription2?.cancel();
-  //
-  //     stockTransferList.clear();
-  //     filterStockTransferList.clear();
-  //
-  //     DateTime day = DateTime.now();
-  //     DateTime firstDate = DateTime(day.year, day.month, day.day);
-  //     DateTime endDate = firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
-  //
-  //     // Combining both queries to run concurrently
-  //     final [querySnapshot, querySnapshot2] = await Future.wait([
-  //       db.collection("STOCK_TRANSFER")
-  //           .where("TRANSFER_STATUS", isEqualTo: "Pending")
-  //           .where("REGION_ID", isEqualTo: regionId)
-  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //           .where('TRANSFER_TO', isEqualTo: "Sales Executive")
-  //           .where('SALES_EXECUTIVE_NAME', isEqualTo: userName)
-  //           .orderBy('ADDED_DATE', descending: true)
-  //           .get(),
-  //       db.collection("STOCK_TRANSFER")
-  //           .where("TRANSFER_STATUS", isEqualTo: "Pending")
-  //           .where("REGION_ID", isEqualTo: regionId)
-  //           .where('ADDED_DATE', isGreaterThanOrEqualTo: firstDate)
-  //           .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //           .where('TRANSFER_TO', isEqualTo: "Route")
-  //           .where('ADDED_BY', isEqualTo: userId)
-  //           .orderBy('ADDED_DATE', descending: true)
-  //           .get(),
-  //     ]);
-  //
-  //     if (querySnapshot.docs.isNotEmpty || querySnapshot2.docs.isNotEmpty) {
-  //       stockTransferList.clear();
-  //       filterStockTransferList.clear();
-  //
-  //       // Process first query results
-  //       for (var element in querySnapshot.docs) {
-  //         Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
-  //         DateTime addedDate = DateTime.now();
-  //         if (map['ADDED_DATE'] != null) {
-  //           Timestamp timestamp = map['ADDED_DATE'];
-  //           addedDate = timestamp.toDate();
-  //         }
-  //         DateTime approvedDate = DateTime.now();
-  //         if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-  //           Timestamp timestamp = map['APPROVED_DATE'];
-  //           approvedDate = timestamp.toDate();
-  //         }
-  //         List<OtherProductModel> loadedProducts = [];
-  //         if (map.containsKey('OTHER_PRODUCTS')) {
-  //           List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-  //           for (var product in otherProducts) {
-  //             loadedProducts.add(OtherProductModel(
-  //               product['productId'] ?? "",
-  //               product['productName'] ?? "",
-  //               product['productCategory'] ?? "",
-  //               product['quantity'] ?? 0,
-  //               product['transferId'] ?? "",
-  //               product['transferType'] ?? "",
-  //             ));
-  //           }
-  //         }
-  //         List<dynamic> routeNumbers = [];
-  //         if (map["ROUTE_NUMBER"] != null) {
-  //           if (map["ROUTE_NUMBER"] is List) {
-  //             routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
-  //           } else {
-  //             routeNumbers = [map["ROUTE_NUMBER"].toString()];
-  //           }
-  //         }
-  //         stockTransferList.add(StockTransferModel(
-  //           element.id,
-  //           map["ADDED_BY"] ?? "",
-  //           map["TRANSFER_ID"] ?? "",
-  //           map["UNIT_NAME"] ?? "",
-  //           map["ADDED_BY_TYPE"] ?? "",
-  //           map["REGION_NAME"] ?? "",
-  //           map["REGION_ID"] ?? "",
-  //           map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-  //           routeNumbers,
-  //           map["TRANSFER_STATUS"] ?? "",
-  //           map["TRANSFER_TYPE"] ?? "",
-  //           map["TRANSFER_TO"] ?? "",
-  //           map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-  //           map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-  //           addedDate,
-  //           approvedDate,
-  //           loadedProducts,
-  //         ));
-  //       }
-  //
-  //       // Process second query results
-  //       for (var element in querySnapshot2.docs) {
-  //         Map<dynamic, dynamic> map = element.data() as Map<dynamic, dynamic>;
-  //         DateTime addedDate = DateTime.now();
-  //         if (map['ADDED_DATE'] != null) {
-  //           Timestamp timestamp = map['ADDED_DATE'];
-  //           addedDate = timestamp.toDate();
-  //         }
-  //         DateTime approvedDate = DateTime.now();
-  //         if (map['APPROVED_DATE'] != "" && map['APPROVED_DATE'] != null) {
-  //           Timestamp timestamp = map['APPROVED_DATE'];
-  //           approvedDate = timestamp.toDate();
-  //         }
-  //         List<OtherProductModel> loadedProducts = [];
-  //         if (map.containsKey('OTHER_PRODUCTS')) {
-  //           List<dynamic> otherProducts = map['OTHER_PRODUCTS'];
-  //           for (var product in otherProducts) {
-  //             loadedProducts.add(OtherProductModel(
-  //               product['productId'] ?? "",
-  //               product['productName'] ?? "",
-  //               product['productCategory'] ?? "",
-  //               product['quantity'] ?? 0,
-  //               product['transferId'] ?? "",
-  //               product['transferType'] ?? "",
-  //             ));
-  //           }
-  //         }
-  //         List<dynamic> routeNumbers = [];
-  //         if (map["ROUTE_NUMBER"] != null) {
-  //           if (map["ROUTE_NUMBER"] is List) {
-  //             routeNumbers = List<String>.from(map["ROUTE_NUMBER"]);
-  //           } else {
-  //             routeNumbers = [map["ROUTE_NUMBER"].toString()];
-  //           }
-  //         }
-  //         stockTransferList.add(StockTransferModel(
-  //           element.id,
-  //           map["ADDED_BY"] ?? "",
-  //           map["TRANSFER_ID"] ?? "",
-  //           map["UNIT_NAME"] ?? "",
-  //           map["ADDED_BY_TYPE"] ?? "",
-  //           map["REGION_NAME"] ?? "",
-  //           map["REGION_ID"] ?? "",
-  //           map["TRANSFER_TO_ROUTE_NUMBER"] ?? "",
-  //           routeNumbers,
-  //           map["TRANSFER_STATUS"] ?? "",
-  //           map["TRANSFER_TYPE"] ?? "",
-  //           map["TRANSFER_TO"] ?? "",
-  //           map["EMPTY_FIVE_GALLON_BOTTLE"] ?? 0,
-  //           map["FILLED_FIVE_GALLON_BOTTLE"] ?? 0,
-  //           addedDate,
-  //           approvedDate,
-  //           loadedProducts,
-  //         ));
-  //       }
-  //
-  //       filterStockTransferList = stockTransferList;
-  //       notifyListeners();
-  //     }
-  //
-  //   } catch (e, stackTrace) {
-  //     print("Error in fetchStockTransfer: $e");
-  //     print("Stack trace: $stackTrace");
-  //   }
-  // }
+
   String stockTransferDate = "";
   DateTime? stockTransferDateTime = DateTime.now();
   setStockTransferDate(DateTime date) {
@@ -11274,7 +11211,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   List<StockTransferModel> approveStockTransferList = [];
   List<StockTransferModel> approveFilterStockTransferList = [];
   Future<void> fetchApproveStockTransfer(
-      String inputUserId, DateTime startDate, DateTime endDate) async {
+      String inputUserId, DateTime startDate, DateTime endDate)
+  async {
     final prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     String? regionId = prefs.getString('regionId');
@@ -11287,10 +11225,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     approveStockTransferList.clear();
     approveFilterStockTransferList.clear();
 
-    Timestamp startTimestamp = Timestamp.fromDate(startDate);
-    DateTime adjustedEndDate =
-        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
-    Timestamp endTimestamp = Timestamp.fromDate(adjustedEndDate);
+    DateTime day = DateTime.now();
+
+
+    String startTimestamp = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+    String endTimestamp = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
     // Fetch approved by user
     final approvedBySnapshot = await db
@@ -11444,10 +11383,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     rejectedStockTransferList.clear();
     rejectedFilterStockTransferList.clear();
 
-    Timestamp startTimestamp = Timestamp.fromDate(startDate);
-    DateTime adjustedEndDate =
-        DateTime(endDate.year, endDate.month, endDate.day, 23, 59, 59);
-    Timestamp endTimestamp = Timestamp.fromDate(adjustedEndDate);
+    DateTime day = DateTime.now();
+
+
+    String startTimestamp = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+    String endTimestamp = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
     // Fetch rejected by user
     final rejectedBySnapshot = await db
@@ -12136,7 +12076,32 @@ class SalesExecutiveProvider with ChangeNotifier {
       }
 
       WriteBatch batch = db.batch();
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
 
+      String addedDate =
+          "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2,'0')}-"
+          "${uaeDate.day.toString().padLeft(2,'0')} "
+          "${uaeDate.hour.toString().padLeft(2,'0')}:"
+          "${uaeDate.minute.toString().padLeft(2,'0')}:"
+          "${uaeDate.second.toString().padLeft(2,'0')}";
       if (hasLoadedItems) {
         DocumentReference loadedTransferRef =
             db.collection("STOCK_TRANSFER").doc(LdocumentId);
@@ -12164,7 +12129,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
           "ADDED_BY_TYPE": userJobRole,
-          "ADDED_DATE": DateTime.now(),
+          "ADDED_DATE": addedDate,
           "TRANSFER_TO": staffType,
           "TRANSFER_STATUS": "Pending",
           "APPROVED_DATE": '',
@@ -12462,14 +12427,16 @@ class SalesExecutiveProvider with ChangeNotifier {
     required DateTime endOfDay,
   }) async {
     try {
+      String startStr =
+          "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+      String endStr =
+          "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
       Query query = db
           .collection('DAILY_CLOSING')
           // .where('CLOSED_BY_REGION_ID', isEqualTo: regionID)
           .where('ADDED_EXECUTIVE_ID', isEqualTo: id)
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endStr);
 
       final querySnapshot = await query.get();
 
@@ -13469,6 +13436,34 @@ class SalesExecutiveProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Trim-aware match for NOTIFICATION_ROUTES vs active route string.
+  bool notificationRoutesMatchRaw(dynamic rawRoutes, String route) {
+    final want = route.trim();
+    if (want.isEmpty) return false;
+    if (rawRoutes is List) {
+      for (final x in rawRoutes) {
+        if (x.toString().trim() == want) return true;
+      }
+    } else if (rawRoutes != null && rawRoutes.toString().trim().isNotEmpty) {
+      if (rawRoutes.toString().trim() == want) return true;
+    }
+    return false;
+  }
+
+  /// Trim-aware match for NOTIFICATION_REGION_ID vs staff region id.
+  bool notificationRegionIdsMatchRaw(dynamic rawIds, String regionId) {
+    final want = regionId.trim();
+    if (want.isEmpty) return false;
+    if (rawIds is List) {
+      for (final x in rawIds) {
+        if (x.toString().trim() == want) return true;
+      }
+    } else if (rawIds != null && rawIds.toString().trim().isNotEmpty) {
+      if (rawIds.toString().trim() == want) return true;
+    }
+    return false;
+  }
+
   fetchNotificationForSalesExecutive(String regionId, String route) async {
     loadingNotification(true);
     notificationsList.clear();
@@ -13483,10 +13478,12 @@ class SalesExecutiveProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         final map = doc.data();
 
+        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
+          continue;
+        }
+
         final List<String> routes =
             List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
-        if (!routes.contains(route)) continue;
-
         final List<String> regions =
             List<String>.from(map["NOTIFICATION_REGION"] ?? []);
         final List<String> regionIds =
@@ -13515,28 +13512,28 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   fetchNotificationForSalesMan(String regionId, String route) async {
+    loadingNotification(true);
     notificationsList.clear();
-    final snapshot = await db
-        .collection("NOTIFICATIONS")
-        // .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
-        .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
-        .get();
-    if (snapshot.docs.isNotEmpty) {
-      notificationsList.clear();
-      for (var element in snapshot.docs) {
-        Map<dynamic, dynamic> map = element.data() as Map;
+    notifyListeners();
 
-        // Manually check if route exists in NOTIFICATION_ROUTES
-        List<dynamic> routes = [];
-        if (map["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
-        } else if (map["NOTIFICATION_ROUTES"] != null) {
-          routes = [map["NOTIFICATION_ROUTES"].toString()];
+    try {
+      final snapshot = await db
+          .collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
+          .get();
+
+      for (var element in snapshot.docs) {
+        final Map<dynamic, dynamic> map = element.data() as Map;
+
+        if (!notificationRoutesMatchRaw(map["NOTIFICATION_ROUTES"], route)) {
+          continue;
         }
 
-        if (!routes.contains(route)) continue; // Skip if route not matched
+        if (!notificationRegionIdsMatchRaw(
+            map["NOTIFICATION_REGION_ID"], regionId)) {
+          continue;
+        }
 
-        // Parse other fields
         List<dynamic> regions = [];
         if (map["NOTIFICATION_REGION"] is List) {
           regions = List<String>.from(map["NOTIFICATION_REGION"]);
@@ -13550,7 +13547,13 @@ class SalesExecutiveProvider with ChangeNotifier {
         } else if (map["NOTIFICATION_REGION_ID"] != null) {
           regionIds = [map["NOTIFICATION_REGION_ID"].toString()];
         }
-        if (!regionIds.contains(regionId)) continue;
+
+        List<dynamic> routes = [];
+        if (map["NOTIFICATION_ROUTES"] is List) {
+          routes = List<String>.from(map["NOTIFICATION_ROUTES"]);
+        } else if (map["NOTIFICATION_ROUTES"] != null) {
+          routes = [map["NOTIFICATION_ROUTES"].toString()];
+        }
 
         List<dynamic> viewedBy = [];
         if (map["VIEWED_BY"] is List) {
@@ -13561,19 +13564,11 @@ class SalesExecutiveProvider with ChangeNotifier {
 
         DateTime addedDate = DateTime.now();
 
-        if (map['NOTIFICATION_ADDED_TIME'] != null) {
-          print(
-              'NOTIFICATION_ADDED_TIME raw: ${map['NOTIFICATION_ADDED_TIME']}');
-          print(
-              'NOTIFICATION_ADDED_TIME type: ${map['NOTIFICATION_ADDED_TIME'].runtimeType}');
-        }
-
         if (map['NOTIFICATION_ADDED_TIME'] != null &&
             map['NOTIFICATION_ADDED_TIME'] is Timestamp) {
           addedDate = (map['NOTIFICATION_ADDED_TIME'] as Timestamp).toDate();
         }
 
-        print('Final addedDate: $addedDate');
         notificationsList.add(NotificationModelForSe(
           element.id,
           map["NOTIFICATION_TITLE"] ?? "",
@@ -13586,19 +13581,20 @@ class SalesExecutiveProvider with ChangeNotifier {
           addedDate,
         ));
       }
+    } finally {
+      loadingNotification(false);
       notifyListeners();
-      print("dkkkkkkkkkkkkkkcd : ${notificationsList.length}");
     }
   }
 
-  Stream<int> getUnreadNotificationsCountForSalesExecutive(
+  /// Unread count for **Salesman** (matches [fetchNotificationForSalesMan] rules).
+  Stream<int> getUnreadNotificationsCountForSalesMan(
     String regionId,
     String route,
     String currentUserId,
   ) {
     return db
         .collection("NOTIFICATIONS")
-        // .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
         .where("NOTIFICATION_JOB_ROLE", arrayContains: "Salesman")
         .snapshots()
         .map((snapshot) {
@@ -13606,21 +13602,55 @@ class SalesExecutiveProvider with ChangeNotifier {
 
       for (var doc in snapshot.docs) {
         final data = doc.data();
-        List<String> routes = [];
-        List<dynamic> regionIds = [];
-        if (data["NOTIFICATION_REGION_ID"] is List) {
-          regionIds = List<String>.from(data["NOTIFICATION_REGION_ID"]);
-        } else if (data["NOTIFICATION_REGION_ID"] != null) {
-          regionIds = [data["NOTIFICATION_REGION_ID"].toString()];
+
+        if (!notificationRegionIdsMatchRaw(
+            data["NOTIFICATION_REGION_ID"], regionId)) {
+          continue;
         }
-        if (!regionIds.contains(regionId)) continue;
-        if (data["NOTIFICATION_ROUTES"] is List) {
-          routes = List<String>.from(data["NOTIFICATION_ROUTES"]);
-        } else if (data["NOTIFICATION_ROUTES"] != null) {
-          routes = [data["NOTIFICATION_ROUTES"].toString()];
+        if (!notificationRoutesMatchRaw(data["NOTIFICATION_ROUTES"], route)) {
+          continue;
         }
 
-        if (!routes.contains(route)) continue;
+        List<String> viewedBy = [];
+        if (data["VIEWED_BY"] is List) {
+          viewedBy = List<String>.from(data["VIEWED_BY"]);
+        } else if (data["VIEWED_BY"] != null) {
+          viewedBy = [data["VIEWED_BY"].toString()];
+        }
+
+        if (!viewedBy.contains(currentUserId)) {
+          count++;
+        }
+      }
+
+      return count;
+    });
+  }
+
+  /// Unread count for **Sales Executive** (matches [fetchNotificationForSalesExecutive] rules).
+  Stream<int> getUnreadNotificationsCountForSalesExecutive(
+    String regionId,
+    String route,
+    String currentUserId,
+  ) {
+    if (regionId.trim().isEmpty) {
+      return Stream.value(0);
+    }
+
+    return db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_REGION_ID", arrayContains: regionId)
+        .snapshots()
+        .map((snapshot) {
+      int count = 0;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        if (route.trim().isNotEmpty &&
+            !notificationRoutesMatchRaw(data["NOTIFICATION_ROUTES"], route)) {
+          continue;
+        }
 
         List<String> viewedBy = [];
         if (data["VIEWED_BY"] is List) {
@@ -13648,6 +13678,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       });
     }
     await batch.commit();
+    notifyListeners();
   }
 
   List<TextEditingController> customerPhoneControllers = [
@@ -13887,7 +13918,11 @@ class SalesExecutiveProvider with ChangeNotifier {
             .length;
 
         int remainingToScan = purchasedQty - scannedQty;
-
+        print("🔍 productscanerrrrrrrrrrrrrrrrr: ${product.productName}");
+        print("🔢 purchasedQty: $purchasedQty");
+        print("✅ scannedQty: $scannedQty");
+        print("⏳ remainingToScan: $remainingToScan");
+        print("📋 localSerialNumbers count: ${_localSerialNumbers.length}");
         if (remainingToScan > 0) {
           for (int i = 0; i < remainingToScan; i++) {
             _selectedProductsForQR.add(product);
@@ -13966,6 +14001,15 @@ class SalesExecutiveProvider with ChangeNotifier {
   ) {
     for (var product in productsList) {
       if (product.isSelected && product.couponId == couponPlusCooler) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  bool checkForQRRequiredCouponsNew(List<CouponDetailsModel> productsList) {
+    for (var product in productsList) {
+      if (product.isSelected && checkCouponHasQRProduct(product)) {
         return true;
       }
     }
@@ -14064,7 +14108,10 @@ class SalesExecutiveProvider with ChangeNotifier {
         print('No serial numbers to upload');
         return;
       }
-
+      print("📋 localSerialNumbers before upload: ${_localSerialNumbers.length}");
+      for (var s in _localSerialNumbers) {
+        print("   - ${s.productName} | ${s.serialNumber}");
+      }
       for (SerialNumberModel serialData in _localSerialNumbers) {
         String docId = DateTime.now().millisecondsSinceEpoch.toString();
         print('kgfkgf kgf  ${serialData.saleType} ');
@@ -14123,35 +14170,60 @@ class SalesExecutiveProvider with ChangeNotifier {
       String? userId = prefs.getString('userId');
       String? userRegionId = prefs.getString('regionId');
       String? jobRole = prefs.getString('job_role');
-
+print("sdfffffffffffffffff");
       if (_multiQRSerialData.isEmpty) {
         print('No serial numbers to upload');
         return;
       }
+      print("📋 multipleaddScannedCouponToDb data count: ${_multiQRSerialData.length}");
+      for (var s in _multiQRSerialData) {
+        print("   - ${s.productName} | ${s.serialNumber}");
+      }
+      // String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      //
+      // Map<String, dynamic> firebaseData = _multiQRSerialData.first
+      //     .toFirebaseMap(userId ?? '', userRegionId ?? '', jobRole ?? '');
+      //
+      // if (customerId != null) firebaseData['CUSTOMER_ID'] = customerId;
+      // if (customerName != null) firebaseData['CUSTOMER_NAME'] = customerName;
+      // if (customerPhone != null) firebaseData['CUSTOMER_PHONE'] = customerPhone;
+      //
+      // if (route != null) firebaseData['CUSTOMER_ROUTE_NUMBER'] = route;
+      // if (routeId != null) firebaseData['CUSTOMER_ROUTE_ID'] = routeId;
+      //
+      // if (region != null) firebaseData['CUSTOMER_REGION'] = region;
+      // if (regionId != null) firebaseData['CUSTOMER_REGION_ID'] = regionId;
+      //
+      // if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
+      // if (saleDateMilli != null)
+      //   firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
+      //
+      // await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
 
-      String docId = DateTime.now().millisecondsSinceEpoch.toString();
+      for (var serialData in _multiQRSerialData) {
+        String docId = DateTime.now().millisecondsSinceEpoch.toString();
 
-      Map<String, dynamic> firebaseData = _multiQRSerialData.first
-          .toFirebaseMap(userId ?? '', userRegionId ?? '', jobRole ?? '');
+        Map<String, dynamic> firebaseData = serialData
+            .toFirebaseMap(userId ?? '', userRegionId ?? '', jobRole ?? '');
 
-      if (customerId != null) firebaseData['CUSTOMER_ID'] = customerId;
-      if (customerName != null) firebaseData['CUSTOMER_NAME'] = customerName;
-      if (customerPhone != null) firebaseData['CUSTOMER_PHONE'] = customerPhone;
+        if (customerId != null) firebaseData['CUSTOMER_ID'] = customerId;
+        if (customerName != null) firebaseData['CUSTOMER_NAME'] = customerName;
+        if (customerPhone != null) firebaseData['CUSTOMER_PHONE'] = customerPhone;
+        if (route != null) firebaseData['CUSTOMER_ROUTE_NUMBER'] = route;
+        if (routeId != null) firebaseData['CUSTOMER_ROUTE_ID'] = routeId;
+        if (region != null) firebaseData['CUSTOMER_REGION'] = region;
+        if (regionId != null) firebaseData['CUSTOMER_REGION_ID'] = regionId;
+        if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
+        if (saleDateMilli != null) firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
+        firebaseData['STATUS'] = 'ACTIVE';
 
-      if (route != null) firebaseData['CUSTOMER_ROUTE_NUMBER'] = route;
-      if (routeId != null) firebaseData['CUSTOMER_ROUTE_ID'] = routeId;
-
-      if (region != null) firebaseData['CUSTOMER_REGION'] = region;
-      if (regionId != null) firebaseData['CUSTOMER_REGION_ID'] = regionId;
-
-      if (saleDate != null) firebaseData['SALE_DATE'] = saleDate;
-      if (saleDateMilli != null)
-        firebaseData['SALE_DATE_MILLI'] = saleDateMilli;
-
-      await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
-
+        await db.collection('SERIAL_NUMBER').doc(docId).set(firebaseData);
+        print('Uploaded: ${serialData.productName} - ${serialData.serialNumber}');
+      }
       _selectedCouponForQR.clear();
-      print('All coupon serial numbers uploaded successfully! $docId');
+      _localSerialNumbers.removeWhere((serial) => serial.productCategory == "COUPON");
+      // print('All coupon serial numbers uploaded successfully! $docId');
+      // print('All coupon serial numbers uploaded successfully! $docId');
     } catch (error) {
       print('Error uploading serial numbers to Firebase: $error');
     }
@@ -14577,6 +14649,18 @@ class SalesExecutiveProvider with ChangeNotifier {
     _selectedProductsForQR.clear();
     serialNumberController.clear();
 
+    notifyListeners();
+  }
+  void cancelAllQRProcessForCoupon() {
+    _localSerialNumbers.removeWhere((serial) => serial.productCategory == "COUPON");
+    _singleQRSerialData.removeWhere((serial) => serial.productCategory == "COUPON");
+    _singleQRSerials.clear();
+    _selectedCouponForQR.clear();
+    _isShowingQRDialog = false;
+    _isShowingSingleQRDialog = false;
+    _currentQRIndex = 0;
+    _singleQRIndex = 0;
+    serialNumberController.clear();
     notifyListeners();
   }
 
@@ -15204,8 +15288,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 // Add serial number to single product
   Future<void> addSerialNumberToSingleProduct(
       String serialNumber, CouponDetailsModel product) async {
+    print("💾 saving serial: $serialNumber for ${product.couponName}");
     _singleQRSerials.add(serialNumber);
-
+    print("💾 localSerialNumbers count after save: ${_localSerialNumbers.length}");
     // You can also add to your existing local list if needed
     await addSerialNumberToLocalListForCoupon(serialNumber, product);
 
@@ -15213,7 +15298,8 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> addSerialNumberToLocalListForCoupon(
-      String serialNumber, CouponDetailsModel product) async {
+      String serialNumber, CouponDetailsModel product)
+  async {
     try {
       final prefs = await SharedPreferences.getInstance();
       String userName = prefs.getString('userName') ?? '';
@@ -15236,13 +15322,20 @@ class SalesExecutiveProvider with ChangeNotifier {
           route: route,
           saleType: 'Sale');
 
+      // if (_isShowingSingleQRDialog) {
+      //   _singleQRSerialData.add(serialData);
+      //   _singleQRSerials.add(serialNumber);
+      // } else if (_isShowingQRDialog) {
+      //   _multiQRSerialData.add(serialData);
+      // }
       if (_isShowingSingleQRDialog) {
         _singleQRSerialData.add(serialData);
         _singleQRSerials.add(serialNumber);
+        _localSerialNumbers.add(serialData);
       } else if (_isShowingQRDialog) {
         _multiQRSerialData.add(serialData);
+        _localSerialNumbers.add(serialData);
       }
-
       print('Added serial number to local storage: $serialNumber');
     } catch (error) {
       print('Error adding serial number to local storage: $error');
@@ -15757,7 +15850,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       String? routeId,
       String? driverId,
       String? routeNumber,
-      String? from}) async {
+      String? from})
+  async {
     try {
       isApprovingDriverToExecutive = true;
       notifyListeners();
@@ -15768,9 +15862,10 @@ class SalesExecutiveProvider with ChangeNotifier {
       print(" User ID: $userId");
 
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
-      final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final String startDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: userId)
@@ -16258,9 +16353,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("decrementSenderStock called with sender Exe: $executiveId");
 
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
-      final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final String startDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String endDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: executiveId)
@@ -16701,15 +16798,17 @@ class SalesExecutiveProvider with ChangeNotifier {
   }
 
   Future<void> decrementSenderStockDriver(String routeId, String driverId,
-      String routeNumber, String regionId) async {
+      String routeNumber, String regionId)
+  async {
     try {
       print(
           "decrementSenderStock called with routeId: $routeId, addedby driver Id $driverId, routeNumber $routeNumber");
 
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
-      final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      final String startDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endDate =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       final stockDoc = await FirebaseFirestore.instance
           .collection('STOCKS')
           .where('TYPE_ID', isEqualTo: routeId)
@@ -17160,9 +17259,10 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       print("calculateRegionStock called with regionId: $regionId");
       final now = DateTime.now();
-      final startDate = DateTime(now.year, now.month, now.day);
+      final startDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
       final endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       // Stock Maps
       final Map<String, int> inventoryInStock = {};
@@ -18234,83 +18334,7 @@ class SalesExecutiveProvider with ChangeNotifier {
   /// stock transfer report
   List<StockTransferClass> transfersReportList = [];
   List<StockTransferClass> filterTransfersReportList = [];
-  //
-  // fetchStockTransferReport(String regionId, String userId, DateTime startDate, DateTime endDate) async {
-  //   transfersReportList.clear();
-  //   filterTransfersReportList.clear();
-  //
-  //   // First Query - Transfers to the user
-  //   final query1 = await db
-  //       .collection('STOCK_TRANSFER')
-  //       .where('REGION_ID', isEqualTo: regionId)
-  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //       .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: userId)
-  //       .where('ADDED_BY_TYPE', whereIn: ["Store Manager", "Driver", "Store Operator"])
-  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-  //       .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //       .get();
-  //
-  //   // Second Query - Transfers made by the user
-  //   final query2 = await db
-  //       .collection('STOCK_TRANSFER')
-  //       .where('REGION_ID', isEqualTo: regionId)
-  //       .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-  //       .where('ADDED_BY', isEqualTo: userId)
-  //       .where('ADDED_DATE', isGreaterThanOrEqualTo: startDate)
-  //       .where('ADDED_DATE', isLessThanOrEqualTo: endDate)
-  //       .get();
-  //
-  //   final allDocs = [...query1.docs, ...query2.docs];
-  //
-  //   // Use a set to avoid duplicates (if any document appears in both queries)
-  //   final seenIds = <String>{};
-  //
-  //   for (var doc in allDocs) {
-  //     if (!seenIds.contains(doc.id)) {
-  //       seenIds.add(doc.id);
-  //       final data = doc.data() as Map<String, dynamic>;
-  //       StockTransferClass transfer = createStockTransferFromData(data);
-  //       transfersReportList.add(transfer);
-  //     }
-  //   }
-  //   transfersReportList.sort((a, b) => DateTime.parse(b.addedDate!).compareTo(DateTime.parse(a.addedDate!)));
-  //
-  //   filterTransfersReportList = [...transfersReportList];
-  //   notifyListeners();
-  // }
-  //
-  // StockTransferClass createStockTransferFromData(Map<String, dynamic> data) {
-  //   return StockTransferClass(
-  //     transferToRouteNumber: data['TRANSFER_TO_ROUTE_NUMBER'],
-  //     executiveName: data['SALES_EXECUTIVE_NAME'],
-  //     routeNumber: data['ROUTE_NUMBER'] != null ?
-  //     (data['ROUTE_NUMBER'] is List ?
-  //     (data['ROUTE_NUMBER'] as List).join(', ') :
-  //     data['ROUTE_NUMBER'].toString()) : '',
-  //     regionName: data['REGION_NAME'],
-  //     regionId: data['REGION_ID'],
-  //     transferType: data['TRANSFER_TYPE'],
-  //     transferId: data['TRANSFER_ID'],
-  //     id: data['ID'],
-  //     fiveGallonBottle: data['FILLED_FIVE_GALLON_BOTTLE'],
-  //     emptyFiveGallonBottle: data['EMPTY_FIVE_GALLON_BOTTLE'],
-  //     otherProducts: data['OTHER_PRODUCTS'] is List
-  //         ? {'OTHER_PRODUCTS': data['OTHER_PRODUCTS']}
-  //         : data['OTHER_PRODUCTS'],
-  //     addedBy: data['ADDED_BY'],
-  //     addedByType: data['ADDED_BY_TYPE'],
-  //     addedDate: data['ADDED_DATE'] is Timestamp
-  //         ? (data['ADDED_DATE'] as Timestamp).toDate().toString()
-  //         : data['ADDED_DATE'],
-  //     transferTo: data['TRANSFER_TO'],
-  //     transferStatus: data['TRANSFER_STATUS'],
-  //     approvedDate: data['APPROVED_DATE'] is Timestamp
-  //         ? (data['APPROVED_DATE'] as Timestamp).toDate().toString()
-  //         : data['APPROVED_DATE'],
-  //     approvedBy: data['APPROVED_BY'],
-  //     approvedUserType: data['APPROVED_USER_TYPE'],
-  //   );
-  // }
+
 
   void setStockTransferFromDate(DateTime date) {
     stockTransferFromDate = DateFormat('dd/MM/yyyy').format(date);
@@ -18394,7 +18418,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     transfersReportList.clear();
     filterTransfersReportList.clear();
-
+    String startDateStr = "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00";
+    String endDateStr = "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59";
     List<String> addedTypeList = [];
     if (selectedFilter == "All") {
       addedTypeList = ["Store Manager", "Driver", "Store Operator"];
@@ -18412,10 +18437,8 @@ class SalesExecutiveProvider with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('REGION_ID', isEqualTo: regionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where('ADDED_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startDateStr)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endDateStr);
 
       final List<Query<Map<String, dynamic>>> queries = [];
 
@@ -18661,9 +18684,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       for (var element in querySnapShot.docs) {
         Map<dynamic, dynamic> map = element.data();
         DateTime addedDate = DateTime.now();
-        if (map['ADDED_DATE'] != null) {
-          Timestamp timestamp = map['ADDED_DATE'];
-          addedDate = timestamp.toDate();
+        if (map['ADDED_DATE'] != null && map['ADDED_DATE'] is String) {
+          addedDate = DateTime.tryParse(map['ADDED_DATE']) ?? DateTime.now();
         }
         List<DistributionProductModel> providedProductList = [];
         List<DistributionProductModel> returnedProductList = [];
@@ -19559,13 +19581,9 @@ class SalesExecutiveProvider with ChangeNotifier {
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
       print("Calculating stock for executive: $userId");
-
       DateTime now = DateTime.now();
-      DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
-
-      Timestamp startDate = Timestamp.fromDate(startOfToday);
-      Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
+      String startDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       print("Fetching damage, loaded, unloaded, sent and sales data...");
 
@@ -19743,11 +19761,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       // print("Calculating stock for executive: $userId");
 
       DateTime now = DateTime.now();
-      DateTime startOfToday = DateTime(now.year, now.month, now.day);
-      DateTime startOfTomorrow = startOfToday.add(const Duration(days: 1));
-
-      Timestamp startDate = Timestamp.fromDate(startOfToday);
-      Timestamp endDate = Timestamp.fromDate(startOfTomorrow);
+      String startDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       print("Fetching damage, loaded, unloaded, sent and sales data...");
 
@@ -19920,16 +19935,17 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   Future<DamageModel?> fetchTodayDamage() async {
     final now = DateTime.now();
-    final startOfToday = DateTime(now.year, now.month, now.day);
-    final startOfTomorrow = startOfToday.add(const Duration(days: 1));
+    final String startDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endDate =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? userId = prefs.getString('userId');
     final snapshot = await db
         .collection("MARK_DAMAGE")
         .where('ADDED_BY', isEqualTo: userId)
-        .where("ADDED_DATE",
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfToday))
-        .where("ADDED_DATE", isLessThan: Timestamp.fromDate(startOfTomorrow))
+        .where("ADDED_DATE", isGreaterThanOrEqualTo: startDate)
+        .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
         .get();
 
     if (snapshot.docs.isNotEmpty) {
@@ -20100,9 +20116,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalEmptyDamage = 0;
 
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       final prefs = await SharedPreferences.getInstance();
       final String? staffId = prefs.getString('userId');
@@ -20151,10 +20166,11 @@ class SalesExecutiveProvider with ChangeNotifier {
       int totalFilledDamage = 0;
       int totalEmptyDamage = 0;
 
-      DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      final now = DateTime.now();
+      final firstDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endDate =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       // final prefs = await SharedPreferences.getInstance();
       // final String? staffId     = prefs.getString('userId');
@@ -20197,9 +20213,8 @@ class SalesExecutiveProvider with ChangeNotifier {
       _stockTransferDamageSum = 0;
 
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? userId = prefs.getString('userId');
@@ -20259,9 +20274,11 @@ class SalesExecutiveProvider with ChangeNotifier {
     if (staffId == null) return null;
 
     try {
-      DateTime now = DateTime.now();
-      DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final now = DateTime.now();
+      final startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       QuerySnapshot querySnapshot = await db
           .collection("MARK_DAMAGE")
@@ -20349,9 +20366,34 @@ class SalesExecutiveProvider with ChangeNotifier {
     final String? staffRegionId = prefs.getString('regionId');
 
     DateTime now = DateTime.now();
-    DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-    DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    String startOfDay = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+    String endOfDay = "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
+    Timestamp getUAETimestamp() {
+      final now = DateTime.now().toUtc();
+      final uaeTime = DateTime(
+        now.year,
+        now.month,
+        now.day,
+        now.hour + 4,
+        now.minute,
+        now.second,
+        0,
+        0,
+      );
+      return Timestamp.fromMillisecondsSinceEpoch(
+        uaeTime.millisecondsSinceEpoch,
+      );
+    }
+    Timestamp ts = getUAETimestamp();
+    DateTime uaeDate = ts.toDate();
 
+    String addedDate =
+        "${uaeDate.year}-"
+        "${uaeDate.month.toString().padLeft(2,'0')}-"
+        "${uaeDate.day.toString().padLeft(2,'0')} "
+        "${uaeDate.hour.toString().padLeft(2,'0')}:"
+        "${uaeDate.minute.toString().padLeft(2,'0')}:"
+        "${uaeDate.second.toString().padLeft(2,'0')}";
     try {
       if (totalFilledCount > 0) {
         List<Map<String, dynamic>> filledItems = [];
@@ -20385,7 +20427,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_BY": staffId,
           "ADDED_BY_NAME": staffName,
           "ADDED_BY_TYPE": staffJob,
-          "ADDED_DATE": Timestamp.fromDate(now),
+          "ADDED_DATE": addedDate,
           "UNLOADED": "NO",
           "FILLED_FIVE_GALLON_BOTTLE": totalFilledCount,
           "EMPTY_FIVE_GALLON_BOTTLE": 0,
@@ -20443,7 +20485,7 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ADDED_BY_NAME": staffName,
           "ADDED_BY_TYPE": staffJob,
           "UNLOADED": "NO",
-          "ADDED_DATE": Timestamp.fromDate(now),
+          "ADDED_DATE": addedDate,
           "FILLED_FIVE_GALLON_BOTTLE": 0,
           "EMPTY_FIVE_GALLON_BOTTLE": totalEmptyCount,
           "FILLED_FIVE_GALLON_BOTTLE_ID":
@@ -21021,7 +21063,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     );
 
     final originalPrice = product.editedPrice;
-    final minAllowed = originalPrice - 2;
+    final minAllowed = originalPrice  * 0.8;
     final maxAllowed = originalPrice;
     final currentPrice = product.price;
 
@@ -21050,7 +21092,7 @@ class SalesExecutiveProvider with ChangeNotifier {
       final double originalPrice =
           hasMatchInProducts ? matchedProduct.price : product.editedPrice;
 
-      final minAllowed = originalPrice - 2;
+      final minAllowed = originalPrice  * 0.8;
       final maxAllowed = originalPrice;
 
       if (product.price < minAllowed || product.price > maxAllowed) {
@@ -21070,12 +21112,33 @@ class SalesExecutiveProvider with ChangeNotifier {
     print('Reset complete\n');
   }
 
+  // void resetInvalidPricesForContinue() {
+  //   print('Resetting invalid prices for ALL products...');
+  //
+  //   for (var product in petBottleList) {
+  //     final originalPrice = product.editedPrice;
+  //     final minAllowed = originalPrice - 2;
+  //     final maxAllowed = originalPrice;
+  //
+  //     if (product.price < minAllowed || product.price > maxAllowed) {
+  //       print(
+  //           'Resetting ${product.productName}: ${product.price} → $originalPrice');
+  //
+  //       product.price = originalPrice;
+  //       product.priceController.text = originalPrice.toString();
+  //     }
+  //   }
+  //
+  //   notifyListeners();
+  //   print('Reset complete\n');
+  // }
+
   void resetInvalidPricesForContinue() {
     print('Resetting invalid prices for ALL products...');
 
     for (var product in petBottleList) {
       final originalPrice = product.editedPrice;
-      final minAllowed = originalPrice - 2;
+      final minAllowed = originalPrice * 0.8;
       final maxAllowed = originalPrice;
 
       if (product.price < minAllowed || product.price > maxAllowed) {
@@ -21088,7 +21151,6 @@ class SalesExecutiveProvider with ChangeNotifier {
     }
 
     notifyListeners();
-    print('Reset complete\n');
   }
 
   // void resetInvalidPrices(CustomerDetailsModel customerData) {
@@ -21610,14 +21672,19 @@ class SalesExecutiveProvider with ChangeNotifier {
 
   /// fetch bottle price ,,,,,,,
   double regionWaterPrice = 0.0;
-  Future<void> fetchWaterPriceByRegion() async {
+  Future<void> fetchWaterPriceByRegion({String? regionName}) async {
     try {
       print("Fetching water price for region...");
-      final prefs = await SharedPreferences.getInstance();
-      String? regionName = prefs.getString('region');
-      print("Region from prefs: $regionName");
+      String? targetRegion = regionName;
+
+      if (targetRegion == null || targetRegion.isEmpty) {
+        final prefs = await SharedPreferences.getInstance();
+        targetRegion = prefs.getString('region');
+      }
+
+      print("Target Region: $targetRegion");
       DocumentSnapshot regionPriceDoc =
-          await db.collection("FIVE_GALLON_BOTTLE").doc(regionName).get();
+          await db.collection("FIVE_GALLON_BOTTLE").doc(targetRegion).get();
 
       if (regionPriceDoc.exists) {
         Map<String, dynamic>? data =
@@ -22134,6 +22201,8 @@ class SalesExecutiveProvider with ChangeNotifier {
         (data['CURRENT_PRICE']?.toString() ?? '');
     enquiryCustomerCurrentWeeklyConsumptionCt.text =
         (data['WEEKLY_CONSUMPTION']?.toString() ?? '');
+    enquiryCustomerWaterPriceCt.text =
+        (data['CUSTOMER_PRICE']?.toString() ?? '');
 
     // === Existing Customer Specific Fields (if applicable) ===
     if (isExistingCustomer) {
@@ -22225,7 +22294,8 @@ class SalesExecutiveProvider with ChangeNotifier {
     int? initialFoc,
     int? initialMfoc,
     double? initialPrice,
-  }) async {
+  })
+  async {
     if (customerId.isEmpty) {
       print("Error: customerId is empty");
       return;
@@ -22234,7 +22304,7 @@ class SalesExecutiveProvider with ChangeNotifier {
     try {
       isSavingFOC = true;
       notifyListeners();
-
+print("saaaaaaaaaaaaaaaaaaaaaaaaaa");
       int newFoc = int.tryParse(enquiryCustomerFOCBottleCt.text) ?? 0;
       int newMfoc = int.tryParse(enquiryCustomerMarketingFOCBottleCt.text) ?? 0;
       double newPrice =
@@ -22346,10 +22416,69 @@ class SalesExecutiveProvider with ChangeNotifier {
           "ENQUIRY_ID": enquiryId,
           "DISCOUNT_PRICE": newPrice,
           "APPROVAL_STATUS": "PENDING",
+          "REGION_ID": c["REGION_ID"] ?? "",
           "ADDED_DATE": DateTime.now(),
+          "ADDED_BY_DATE": DateTime.now(),
           "ADDED_DATE_MILLI": DateTime.now().millisecondsSinceEpoch,
           "ADDED_BY": userId,
           "ADDED_BY_NAME": userName,
+          "DOC_ID": key,
+          "REQUEST_TYPE": "NORMAL",
+          "CUSTOMER_NAME": c["CUSTOMER_NAME"] ?? "",
+          "CUSTOMER_PHONE": c["CUSTOMER_PHONE"] ?? "",
+          "CUSTOMER_PHONE_NUMBERS": c["CUSTOMER_PHONE_NUMBERS"] ?? [],
+          "CUSTOMER_CATEGORY": c["CUSTOMER_CATEGORY"] ?? "",
+          "CUSTOMER_PRICE": c["CUSTOMER_PRICE"] ?? 0,
+          "CUSTOMER_TAX_CATEGORY": c["CUSTOMER_TAX_CATEGORY"] ?? "",
+          "CUSTOMER_WHATSAP": c["CUSTOMER_WHATSAP"] ?? "",
+          "CUSTOMER_WHATSAPP_NUMBERS": c["CUSTOMER_WHATSAPP_NUMBERS"] ?? [],
+          "CUSTOMER_STATUS": c["CUSTOMER_STATUS"] ?? "",
+          "CUSTOMER_BACHELOR": c["CUSTOMER_BACHELOR"] ?? "",
+          "CUSTOMER_EXISTING_CUSTOMER": c["CUSTOMER_EXISTING_CUSTOMER"] ?? "",
+
+          "REGION": c["REGION"] ?? "",
+
+          "ROUTE_NUMBER": c["ROUTE_NUMBER"] ?? "",
+          "ROUTE_ID": c["ROUTE_ID"] ?? "",
+          "DELIVERY_DAY": c["DELIVERY_DAY"] ?? "",
+
+          "BUILDING_ID": c["BUILDING_ID"] ?? "",
+          "BUILDING_NAME": c["BUILDING_NAME"] ?? "",
+          "BUILDING_NAME_SEARCH": c["BUILDING_NAME_SEARCH"] ?? "",
+          "BUILDING_NUMBER": c["BUILDING_NUMBER"] ?? "",
+          "BUILDING_LOCATION": c["BUILDING_LOCATION"] ?? "",
+          "BUILDING_LOCATION_LOWERCASE": c["BUILDING_LOCATION_LOWERCASE"] ?? "",
+
+          "ROOM_NUMBER": c["ROOM_NUMBER"] ?? "",
+          "FLOOR": c["FLOOR"] ?? "",
+          "LAND_MARK": c["LAND_MARK"] ?? "",
+          "MAIN_ROAD": c["MAIN_ROAD"] ?? "",
+          "LOCATION": c["LOCATION"] ?? "",
+          "LOCATION_LOWERCASE": c["LOCATION_LOWERCASE"] ?? "",
+          "LATITUDE": c["LATITUDE"] ?? 0,
+          "LONGITUDE": c["LONGITUDE"] ?? 0,
+          "STREET_NAME": c["STREET_NAME"] ?? "",
+
+          "CREDIT_CUSTOMER": c["CREDIT_CUSTOMER"] ?? "",
+          "APPROVED_CREDIT_CUSTOMER": c["APPROVED_CREDIT_CUSTOMER"] ?? "",
+          "CURRENT_PRICE": c["CURRENT_PRICE"] ?? 0,
+          "CURRENT_SUPPLIER": c["CURRENT_SUPPLIER"] ?? "",
+          "CURRENT_SUPPLIER_ID": c["CURRENT_SUPPLIER_ID"] ?? "",
+          "CURRENT_WEEKLY_CONSUMPTION": c["CURRENT_WEEKLY_CONSUMPTION"] ?? 0,
+          "WEEKLY_CONSUMPTION": c["WEEKLY_CONSUMPTION"] ?? "",
+
+          "DND_STATUS": c["DND_STATUS"] ?? "",
+          "SAME_AS_MOBILE": c["SAME_AS_MOBILE"] ?? false,
+          "VACATION_STATUS": c["VACATION_STATUS"] ?? "",
+          "URGENT_ORDER": c["URGENT_ORDER"] ?? false,
+
+          "ENQUIRY_STATUS": c["ENQUIRY_STATUS"] ?? "",
+          "ENQUIRY_DATE": c["ENQUIRY_DATE"] ?? "",
+          "FOLLOW_UP_DATE": c["FOLLOW_UP_DATE"] ?? "",
+          "FOLLOW_UP_DATE_MILLIS": c["FOLLOW_UP_DATE_MILLIS"] ?? "",
+          "SALE_DATE": c["SALE_DATE"] ?? "",
+          "SALE_DATE_MILLI": c["SALE_DATE_MILLI"] ?? 0,
+          "WHATSAPP_NUMBER": c["WHATSAPP_NUMBER"] ?? '',
         }, SetOptions(merge: true));
         print("✅ Price discount request sent");
       }
@@ -22393,9 +22522,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     try {
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -22428,9 +22556,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     try {
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -22463,9 +22590,8 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     try {
       DateTime day = DateTime.now();
-      DateTime firstDate = DateTime(day.year, day.month, day.day);
-      DateTime endDate =
-          firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+      String firstDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')} 23:59:59";
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -22916,10 +23042,9 @@ class SalesExecutiveProvider with ChangeNotifier {
 
     try {
       DateTime targetDate = executiveSelectedReportDate ?? DateTime.now();
-      DateTime startDate =
-          DateTime(targetDate.year, targetDate.month, targetDate.day);
-      DateTime endDate =
-          startDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+      String startDate = "${targetDate.year}-${targetDate.month.toString().padLeft(2, '0')}-${targetDate.day.toString().padLeft(2, '0')} 00:00:00";
+      String endDate = "${targetDate.year}-${targetDate.month.toString().padLeft(2, '0')}-${targetDate.day.toString().padLeft(2, '0')} 23:59:59";
+
 
       QuerySnapshot snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
@@ -22937,15 +23062,18 @@ class SalesExecutiveProvider with ChangeNotifier {
       for (var doc in snapshot.docs) {
         Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
         List coupons = data['COUPONS'] ?? [];
-
+        DateTime displayDate = DateTime.now();
+        if (data['ADDED_DATE'] is String) {
+          displayDate = DateTime.tryParse(data['ADDED_DATE']) ?? DateTime.now();
+        } else if (data['ADDED_DATE'] is Timestamp) {
+          displayDate = (data['ADDED_DATE'] as Timestamp).toDate();
+        }
         for (var coupon in coupons) {
           couponIds.add(coupon['couponId']);
 
           executiveAllReportData.add({
-            'date': DateFormat('dd/MM/yyyy')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
-            'time': DateFormat('hh:mm a')
-                .format((data['ADDED_DATE'] as Timestamp).toDate()),
+            'date': DateFormat('dd/MM/yyyy').format(displayDate),
+            'time': DateFormat('hh:mm a').format(displayDate),
             'from': data['ADDED_BY_NAME'] ?? 'Cashier',
             'count': coupon['quantity'],
             'couponId': coupon['couponId'],
@@ -23152,6 +23280,91 @@ class SalesExecutiveProvider with ChangeNotifier {
       print("Stock check error: $e");
       return 0;
     }
+  }
+  void startQRScanningProcessForCouponNew(List<CouponDetailsModel> productsList) {
+    if (_isShowingQRDialog) return;
+    _selectedCouponForQR.clear();
+
+    for (var coupon in productsList) {
+      if (coupon.isSelected && checkCouponHasQRProduct(coupon)) {
+        int purchasedQty = coupon.selectedQuantity;
+        int scannedQty = _localSerialNumbers
+            .where((serial) => serial.productName == coupon.couponName)
+            .length;
+        // print("📋 all localSerialNumbers:");
+        for (var s in _localSerialNumbers) {
+          print("   - ${s.productName}");
+        }
+        print("🔢 purchasedQty: $purchasedQty");
+        print("✅ scannedQty: $scannedQty");
+        print("⏳ remainingToScan: ${purchasedQty - scannedQty}");
+        int remainingToScan = purchasedQty - scannedQty;
+        print("🎫 couponName: ${coupon.couponName}");
+        print("🔢 purchasedQty: $purchasedQty");
+        print("✅ scannedQty: $scannedQty");
+        print("⏳ remainingToScan: $remainingToScan");
+        if (remainingToScan > 0) {
+          for (int i = 0; i < remainingToScan; i++) {
+            _selectedCouponForQR.add(coupon);
+          }
+        }
+      }
+    }
+
+    _currentQRIndex = 0;
+    if (_selectedCouponForQR.isNotEmpty) {
+     
+      _singleQRProduct = _selectedCouponForQR.first;
+      _singleQRQuantity = _selectedCouponForQR.length;
+      _singleQRIndex = 0;
+      _isShowingQRDialog = true;
+      notifyListeners();
+    }
+  }
+  bool checkCouponHasQRProduct(CouponDetailsModel coupon) {
+    print("🎫 checking coupon: ${coupon.couponName}");
+    print("🎫 couponProducts: ${coupon.couponProducts}");
+
+    // if (!coupon.couponName.contains('J Coupon- 28+Cooler (AED 375)')) {
+    //   print("❌ not J coupon");
+    //   return false;
+    // }
+    // print("✅ is J coupon");
+
+    List<String> qrRequiredProducts = [
+      "Fresh Hot & Cool Dispenser",
+    ];
+    for (var product in coupon.couponProducts.values) {
+      final name = product['NAME']?.toString() ?? '';
+      print("📦 product name in couponProducts: $name");
+      if (qrRequiredProducts.contains(name)) {
+        print("✅ QR required product found!");
+        return true;
+      }
+    }
+    // print("❌ no QR product found in couponProducts");
+    return false;
+  }
+  void clearLocalSerialNumbersForProduct(String productId) {
+    _localSerialNumbers.removeWhere((serial) => serial.productId == productId);
+    notifyListeners();
+  }
+  void clearLocalSerialNumbersForCoupon(String couponName) {
+    _localSerialNumbers.removeWhere((serial) => serial.productName == couponName);
+  }
+  void cancelAllQRProcessForCouponNew() {
+    _localSerialNumbers.removeWhere((serial) => serial.productCategory == "COUPON");
+    _singleQRSerialData.removeWhere((serial) => serial.productCategory == "COUPON");
+    _multiQRSerialData.removeWhere((serial) => serial.productCategory == "COUPON");
+    _singleQRSerials.clear();
+    _selectedCouponForQR.clear();
+    _isShowingQRDialog = false;
+    _isShowingSingleQRDialog = false;
+    _currentQRIndex = 0;
+    _singleQRIndex = 0;
+    serialNumberController.clear();
+    print("🗑️ cleared all coupon QR data");
+    notifyListeners();
   }
 }
 

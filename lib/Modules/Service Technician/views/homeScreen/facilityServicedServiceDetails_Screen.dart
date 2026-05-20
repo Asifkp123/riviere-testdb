@@ -652,6 +652,35 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                   style: const TextStyle(
                                       color: Colors.grey, fontSize: 12),
                                 ),
+                                const SizedBox(height: 4),
+                                Consumer<ServiceTechProvider>(
+                                  builder: (context, serTech, _) {
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        if (serTech.fetchedSaleDate != null)
+                                          Text(
+                                            'Purchased on : ${DateFormat('dd-MM-yyyy').format(serTech.fetchedSaleDate!)}',
+                                            style: const TextStyle(
+                                                color: Colors.grey,
+                                                fontSize: 11),
+                                          ),
+                                        // ✅ Amount
+                                        if (request.serviceAmount != null &&
+                                            request.serviceAmount!.isNotEmpty)
+                                          Text(
+                                            'Amount : ${request.serviceAmount} AED',
+                                            style: const TextStyle(
+                                              color: Colors.green,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
                               ],
                             ),
                           ),

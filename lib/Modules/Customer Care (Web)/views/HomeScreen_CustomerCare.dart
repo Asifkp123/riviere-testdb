@@ -40,6 +40,7 @@ import '../Controllers/home_screen_provider.dart';
 import '../Controllers/pendingTaskProviderNew.dart';
 import '../modalClass/customerSearch.dart';
 
+
 import 'activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 
 class HomeScreen_CustomerCare extends StatefulWidget {
@@ -135,10 +136,13 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                           width: width / 3.3,
                         ),
                         InkWell(
-                          onTap: () {
+                          onTap: () async{
                             context
                                 .read<CustomerCareWebMainProvider>()
                                 .getOffersForCC();
+                            final adminPro =
+                            Provider.of<AdminProvider>(context, listen: false);
+                            await adminPro.fetchCompositions();
                             showGeneralDialog(
                               barrierLabel: "Label",
                               barrierDismissible: true,
@@ -197,7 +201,7 @@ class _HomeScreen_CustomerCareState extends State<HomeScreen_CustomerCare> {
                                 ),
                                 sizedBoxWT5,
                                 Text_Widget(
-                                  text: "Water Combinations",
+                                  text: "Compositions",
                                   fontSize: font14,
                                   fontweight: wt700,
                                   color: black0000,

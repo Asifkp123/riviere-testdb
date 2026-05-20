@@ -4,7 +4,6 @@ import 'package:riviere/Constants/myColors.dart';
 import '../../../controllers/admin_controllers.dart';
 import '../../../controllers/dashboardScreenControllerForAdmin.dart';
 
-
 class RegionTabAllEmployees extends StatelessWidget {
   RegionTabAllEmployees({
     Key? key,
@@ -25,11 +24,11 @@ class RegionTabAllEmployees extends StatelessWidget {
     //   }
     // });
 
-
     // Calculate region-wise counts
     Map<String, int> regionCounts = {};
     for (var staff in staffDetails.filteredStaffList) {
-      regionCounts[staff.staffRegion] = (regionCounts[staff.staffRegion] ?? 0) + 1;
+      regionCounts[staff.staffRegion] =
+          (regionCounts[staff.staffRegion] ?? 0) + 1;
     }
 
     return Row(
@@ -67,18 +66,18 @@ class RegionTabAllEmployees extends StatelessWidget {
     required bool isSelected,
     required AdminProvider staffDetails,
   }) {
-    final dashProvider = Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
+    final dashProvider =
+        Provider.of<DashboardScreenProviderForAdmin>(context, listen: false);
     final selectedJobRole = dashProvider.selectedEmployee;
 
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: GestureDetector(
         onTap: () async {
-          // Set region and fetch paginated data based on region + role
-          staffDetails.setSelectedRegion(regionName == "All" ? "" : regionName);
-          await staffDetails.fetchStaffDetails(
-            regionId: regionName == "All" ? null : staffDetails.getRegionIdByName(regionName),
-            staffRole: selectedJobRole == "All" ? null : selectedJobRole,
+          final regionValue = regionName == "All" ? 'All' : regionName;
+          await staffDetails.onFilterChanged(
+            newRegionId: regionValue,
+            newStaffRole: selectedJobRole == "All" ? null : selectedJobRole,
           );
         },
         child: Container(
@@ -122,6 +121,4 @@ class RegionTabAllEmployees extends StatelessWidget {
       ),
     );
   }
-
 }
-

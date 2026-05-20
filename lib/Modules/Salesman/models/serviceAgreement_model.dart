@@ -157,9 +157,11 @@ class ServiceAgreementModelForSalesman {
       roomNumber: map["ROOM_NUMBER"] ?? '',
       route: map["ROUTE_NUMBER"] ?? '',
       floor: map["FLOOR"] ?? '',
-      addedDate: (map["ADDED_BY_DATE"] is DateTime)
+      addedDate: map["ADDED_BY_DATE"] is String
+          ? DateTime.parse(map["ADDED_BY_DATE"])
+          : map["ADDED_BY_DATE"] is DateTime
           ? map["ADDED_BY_DATE"]
-          : map["ADDED_BY_DATE"].toDate(),
+          : map["ADDED_BY_DATE"]?.toDate(),
       fiveGallonBottle: FiveGallonBottleModel.fromMap(fiveGallonBottleMap),
       products: (map["PRODUCTS"] as Map<String, dynamic>? ?? {})
           .map((key, value) =>

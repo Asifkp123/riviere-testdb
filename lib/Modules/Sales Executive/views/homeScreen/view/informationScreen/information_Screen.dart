@@ -62,11 +62,12 @@ List<String>images=[
                         // final item = salesmanPro.informationListForSaleMan[index];
                         return  Container(
                           width: width,
-                          height: 125,
+                          height: width * (250 / 705.88),
                           margin: const EdgeInsets.only(bottom: 4),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(20),
-                            image:  DecorationImage(image: AssetImage(images[index]),fit: BoxFit.fill),
+                            image:  DecorationImage(image: AssetImage(images[index]),fit: BoxFit.fitHeight
+                            ),
         
                           ),
                         );

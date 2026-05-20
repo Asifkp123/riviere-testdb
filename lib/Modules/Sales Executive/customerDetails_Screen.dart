@@ -40,7 +40,7 @@ import 'inhand_products_for_executive.dart';
 import 'models/EnquiryModel.dart';
 import 'models/customerDetailsModel.dart';
 
-class CustomerDetailsScreen extends StatelessWidget {
+class CustomerDetailsScreen extends StatefulWidget {
   CustomerDetailsModel? data;
   String addedById;
   String addedByName;
@@ -49,9 +49,23 @@ class CustomerDetailsScreen extends StatelessWidget {
 
   CustomerDetailsScreen({super.key, this.data,  required this.addedById,required this.addedByName,required this.addedByPhone,required this.fromWhere});
 
+  @override
+  State<CustomerDetailsScreen> createState() => _CustomerDetailsScreenState();
+}
+
+class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
+
   int selectedindex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final salesExPro = Provider.of<SalesExecutiveProvider>(context, listen: false);
+      salesExPro.fetchPriceApprovalStatus(
+          widget.data!.customerId, widget.data!.enquiryId);
+    });
+  }
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -112,12 +126,12 @@ class CustomerDetailsScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text_Widget(
-                                text: data!.customerName,
+                                text: widget.data!.customerName,
                                 fontSize: font14,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text: data!.customerPhone,
+                                text: widget.data!.customerPhone,
                                 fontSize: font14,
                               ),
                               Container(
@@ -136,7 +150,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     Padding(
                                       padding: const EdgeInsets.only(left: 2),
                                       child: Text_Widget(
-                                        text: data!.classification,
+                                        text: widget.data!.classification,
                                         fontSize: font10,
                                         color: blue3F9D,
                                       ),
@@ -168,7 +182,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       fontSize: font10),
                                   sizedBoxHT3,
                                   Text_Widget(
-                                    text: data!.customerStatus,
+                                    text: widget.data!.customerStatus,
                                     fontSize: font16,
                                     fontweight: wt700,
                                     color: greenCB00,
@@ -224,7 +238,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: data!.buildingName, fontSize: font14),
+                                    text: widget.data!.buildingName, fontSize: font14),
                               ],
                             ),
                           ),
@@ -240,7 +254,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: data!.buildingNumber,
+                                    text: widget.data!.buildingNumber,
                                     fontSize: font14),
                               ],
                             ),
@@ -262,7 +276,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: data!.region, fontSize: font14),
+                                    text: widget.data!.region, fontSize: font14),
                               ],
                             ),
                           ),
@@ -277,7 +291,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: data!.route, fontSize: font14),
+                                    text: widget.data!.route, fontSize: font14),
                               ],
                             ),
                           ),
@@ -292,7 +306,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: data!.floor, fontSize: font14),
+                                    text: widget.data!.floor, fontSize: font14),
                               ],
                             ),
                           ),
@@ -307,7 +321,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                     fontSize: font12),
                                 sizedBoxHT5,
                                 Text_Widget(
-                                    text: data!.roomNumber, fontSize: font14),
+                                    text: widget.data!.roomNumber, fontSize: font14),
                               ],
                             ),
                           )
@@ -335,7 +349,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: "${data!.customerPrice.toStringAsFixed(2)} AED",
+                                          text: "${widget.data!.customerPrice.toStringAsFixed(2)} AED",
                                           fontSize: font14),
                                     ],
                                   ),
@@ -351,7 +365,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: data!.customerId ?? "Nil",
+                                          text: widget.data!.customerId ?? "Nil",
                                           fontSize: font14),
                                     ],
                                   ),
@@ -373,7 +387,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: data!.serviceDay.join(', '),
+                                          text: widget.data!.serviceDay.join(', '),
                                           fontSize: font14),
                                     ],
                                   ),
@@ -400,8 +414,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                             sizedBoxHT10,
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
-                              children: data!.customerPhoneNumbers.length > 1
-                                  ? data!.customerPhoneNumbers
+                              children: widget.data!.customerPhoneNumbers.length > 1
+                                  ? widget.data!.customerPhoneNumbers
                                       .asMap()
                                       .entries
                                       .where((entry) => entry.key > 0)
@@ -437,13 +451,63 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   : [],
                             ),
                             sizedBoxHT10,
+                            Consumer<SalesExecutiveProvider>(
+                              builder: (context, salesExPro, child) {
+                                String statusText = "Price Approval: N/A";
+                                Color statusColor = grey9B9B;
+
+                                if (salesExPro.priceApprovalStatus == "PENDING") {
+                                  statusText = "Price Approval: Pending";
+                                  statusColor = Colors.orange;
+                                } else if (salesExPro.priceApprovalStatus == "APPROVED") {
+                                  statusText = "Price Approval: Approved";
+                                  statusColor = green00A82A;
+                                } else if (salesExPro.priceApprovalStatus == "REJECTED") {
+                                  statusText = "Price Approval: Rejected";
+                                  statusColor = Colors.red;
+                                } else {
+                                  // If no status is found in provider, don't show anything or show N/A
+                                  return const SizedBox();
+                                }
+
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: statusText,
+                                      color: statusColor,
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                    ),
+                                    if (salesExPro.priceApprovalStatus == "REJECTED") ...[
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                        text: "Rejected Customer Price: ${salesExPro.rejectedCustomerPrice} AED",
+                                        color: grey9B9B,
+                                        fontSize: font11,
+                                        fontweight: wt400,
+                                      ),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                        text: "Customer Price: ${salesExPro.revertedRegionPrice} AED",
+                                        color: grey9B9B,
+                                        fontSize: font11,
+                                        fontweight: wt400,
+                                      ),
+                                    ],
+                                    sizedBoxHT10,
+                                  ],
+                                );
+                              },
+                            ),
+                            sizedBoxHT10,
                             Text_Widget(
                                 text: "WhatsApp Number",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: data!.whatsappNumber, fontSize: font14),
+                                text: widget.data!.whatsappNumber, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Email ID",
@@ -451,8 +515,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: data!.email.isNotEmpty
-                                    ? data!.email
+                                text: widget.data!.email.isNotEmpty
+                                    ? widget.data!.email
                                     : "NIL",
                                 fontSize: font14),
                             sizedBoxHT10,
@@ -461,14 +525,14 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: data!.location, fontSize: font14),
+                            Text_Widget(text: widget.data!.location, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Building Location",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            if (data!.classification == "Corporate Customer")
+                            if (widget.data!.classification == "Corporate Customer")
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -485,7 +549,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: data!.creditLimit,
+                                                text: widget.data!.creditLimit,
                                                 fontSize: font14),
                                           ],
                                         ),
@@ -501,7 +565,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                                 fontSize: font12),
                                             sizedBoxHT5,
                                             Text_Widget(
-                                                text: data!.paymentMode,
+                                                text: widget.data!.paymentMode,
                                                 fontSize: font14),
                                           ],
                                         ),
@@ -515,15 +579,15 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       fontSize: font12),
                                   sizedBoxHT5,
                                   Text_Widget(
-                                      text: data!.paymentTerm,
+                                      text: widget.data!.paymentTerm,
                                       fontSize: font14),
                                   sizedBoxHT10,
                                 ],
                               ),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: data!.buildingLocation.isNotEmpty
-                                    ? data!.buildingLocation
+                                text: widget.data!.buildingLocation.isNotEmpty
+                                    ? widget.data!.buildingLocation
                                     : "Nil",
                                 fontSize: font14),
                             sizedBoxHT10,
@@ -533,14 +597,14 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: data!.streetName, fontSize: font14),
+                                text: widget.data!.streetName, fontSize: font14),
                             sizedBoxHT10,
                             Text_Widget(
                                 text: "Main Road",
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: data!.mainRoad, fontSize: font14),
+                            Text_Widget(text: widget.data!.mainRoad, fontSize: font14),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -572,7 +636,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: data!.addedByName,
+                                          text: widget.data!.addedByName,
                                           fontSize: font14),
                                     ],
                                   ),
@@ -586,7 +650,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 fontSize: font12),
                             sizedBoxHT5,
                             Text_Widget(
-                                text: data!.previousSupplier, fontSize: font14),
+                                text: widget.data!.previousSupplier, fontSize: font14),
                             // if (int.tryParse(v10.enquiryCustomerFOCBottleCt.text) !=(data!.approvedFocBottles)) Column(
                             //   children: [
                             //     sizedBoxHT10,
@@ -605,7 +669,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                             //
                             //   ],
                             // ),
-                            if (data!.approvedFocBottles > 0)
+                            if (widget.data!.approvedFocBottles > 0)
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -618,13 +682,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                                   // Text_Widget(
                                   //     text: data!.focBottlesCount.toString(), fontSize: font14),
                                   Text_Widget(
-                                      text: data!.approvedFocBottles != 0
-                                          ? data!.approvedFocBottles.toString()
-                                          : data!.focBottlesCount.toString(),
+                                      text: widget.data!.approvedFocBottles != 0
+                                          ? widget.data!.approvedFocBottles.toString()
+                                          : widget.data!.focBottlesCount.toString(),
                                       fontSize: font14),
                                 ],
                               ),
-                            data!.classification == "Corporate Customer"
+                            widget.data!.classification == "Corporate Customer"
                                 ? Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
@@ -636,7 +700,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                           fontSize: font12),
                                       sizedBoxHT5,
                                       Text_Widget(
-                                          text: data!.isCreditCustomer,
+                                          text: widget.data!.isCreditCustomer,
                                           fontSize: font14),
                                     ],
                                   )
@@ -647,7 +711,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 color: grey9B9B,
                                 fontSize: font12),
                             sizedBoxHT5,
-                            Text_Widget(text: data!.remarks, fontSize: font14),
+                            Text_Widget(text: widget.data!.remarks, fontSize: font14),
                           ],
                         ),
 
@@ -748,8 +812,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 day.year, day.month, day.day, 23, 59, 59, 999);
                             customerPro.defaultSalesDate(firstDate,endDate);
                             customerPro
-                                .fetchCustomerActivities(data!.customerId,startDate: firstDate,endDate: endDate);
-                            callNext(CustomerDetailsActivity(customerId:data!.customerId ,from: "SalesExecutive",), context);
+                                .fetchCustomerActivities(widget.data!.customerId,startDate: firstDate,endDate: endDate);
+                            callNext(CustomerDetailsActivity(customerId:widget.data!.customerId ,from: "SalesExecutive",), context);
 
                             // Navigator.push(
                             //   context,
@@ -801,10 +865,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                             customerPro.setSalesFromDate(firstDate);
                             customerPro.setSalesToDate(endDate);
                             customerPro.fetchSalesForCustomer(
-                                data!.customerId ?? "", firstDate, endDate);
+                                widget.data!.customerId ?? "", firstDate, endDate);
                             callNext(
                                 SalesScreenForSalesman(
-                                  customerId: data!.customerId ?? "",
+                                  customerId: widget.data!.customerId ?? "",
                                 ),
                                 context);
                           },
@@ -845,7 +909,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                   color: whiteFFFF,
                 ),
                 child: CustomerDetailsCoupons(
-                  couponsData: data!.coupons,
+                  couponsData: widget.data!.coupons,
                 ),
               ),
               sizedBoxHT8,
@@ -853,11 +917,11 @@ class CustomerDetailsScreen extends StatelessWidget {
                   builder: (context8, pro, customerPro,salesExePro, child) {
                     return InkWell(
                       onTap: () async {
-                        salesExePro.fetchFocRequestStatus(data!.customerId);
-                        salesExePro.fetchMarketingFocRequestStatus(data!.customerId);
-                        salesExePro.fetchPriceApprovalStatus(data!.customerId, data!.enquiryId);
+                        salesExePro.fetchFocRequestStatus(widget.data!.customerId);
+                        salesExePro.fetchMarketingFocRequestStatus(widget.data!.customerId);
+                        salesExePro.fetchPriceApprovalStatus(widget.data!.customerId, widget.data!.enquiryId);
 
-                        callNext(UpdateFOCAndPriceScreen(customerData: data!, addedById: addedById, addedByName: addedByName, addedByPhone: addedByPhone), context);
+                        callNext(UpdateFOCAndPriceScreen(customerData: widget.data!, addedById: widget.addedById, addedByName: widget.addedByName, addedByPhone: widget.addedByPhone), context);
                       },
                       child: Container(
                         margin: const EdgeInsets.symmetric(
@@ -905,11 +969,11 @@ class CustomerDetailsScreen extends StatelessWidget {
                     DateTime endDate =
                         DateTime(day.year, day.month, day.day, 23, 59, 59, 999);
                     customerPro.fetchPhoneOrdersForCustomer(
-                        data!.customerId, firstDate, endDate);
+                        widget.data!.customerId, firstDate, endDate);
                     customerPro.defaultPhoneOrderDate(day);
                     callNext(
                         PhoneOrderScreenForSalesman(
-                          customerId: data!.customerId,
+                          customerId: widget.data!.customerId,
                         ),
                         context);
                   },
@@ -1048,11 +1112,11 @@ class CustomerDetailsScreen extends StatelessWidget {
               // ),
               ///mark vacations
               Visibility(
-                visible: fromWhere != 'BRANCH_MANAGER' &&
-                    fromWhere != 'SalesManager',
+                visible: widget.fromWhere != 'BRANCH_MANAGER' &&
+                    widget.fromWhere != 'SalesManager',
                 child: InkWell(
                   onTap: () {
-                    showMarkVacationForSMDialog(context, data!);
+                    showMarkVacationForSMDialog(context, widget.data!);
                     // showMarkVacationDialog(context);
                   },
                   child: Container(
@@ -1096,10 +1160,10 @@ class CustomerDetailsScreen extends StatelessWidget {
                 return InkWell(
                   onTap: () {
                     serviceProvider.fetchServiceAgreementsForCustomer(
-                        data!.customerId, "NEW");
+                        widget.data!.customerId, "NEW");
                     callNext(
                         ServiceAgreementsScreen(
-                          customerId: data!.customerId,
+                          customerId: widget.data!.customerId,
                         ),
                         context);
                   },
@@ -1142,7 +1206,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                   builder: (context25, customerPro, child) {
                 return InkWell(
                   onTap: () {
-                    customerPro.loadInHandProductData(data!.customerId);
+                    customerPro.loadInHandProductData(widget.data!.customerId);
                     callNext(const InHandProductForSalesman(), context);
                     // callNext(const InhandProductsForExecutive(), context);
                   },
@@ -1183,13 +1247,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                 );
               }),
               Visibility(
-                visible: fromWhere != 'BRANCH_MANAGER' &&
-                    fromWhere != 'SalesManager',
+                visible: widget.fromWhere != 'BRANCH_MANAGER' &&
+                    widget.fromWhere != 'SalesManager',
                 child: InkWell(
                   onTap: () {
                     showRegisterComplaintDialog(
                       context,
-                      data!,
+                      widget.data!,
                     );
                   },
                   child: Container(
@@ -1237,7 +1301,7 @@ class CustomerDetailsScreen extends StatelessWidget {
   String calculateNextServiceDate() {
     try {
       DateTime now = DateTime.now();
-      if (data!.serviceDay.isEmpty) return "No service day set";
+      if (widget.data!.serviceDay.isEmpty) return "No service day set";
 
       Map<String, int> dayMap = {
         'monday': 1,
@@ -1249,7 +1313,7 @@ class CustomerDetailsScreen extends StatelessWidget {
         'sunday': 7,
       };
 
-      List<int> targetWeekdays = data!.serviceDay
+      List<int> targetWeekdays = widget.data!.serviceDay
           .map((day) => dayMap[day.toString().toLowerCase()])
           .where((day) => day != null)
           .cast<int>()
@@ -1274,8 +1338,6 @@ class CustomerDetailsScreen extends StatelessWidget {
       return "N/A";
     }
   }
-
-
 
   void showRegisterComplaintDialog(
       BuildContext context, CustomerDetailsModel customerData) {
@@ -2457,8 +2519,8 @@ class CustomerDetailsScreen extends StatelessWidget {
 
                                     // Add complaint to Firebase...
                                     value.addCustomerComplaint(
-                                      data!.customerId,
-                                      data!.customerName,
+                                      widget.data!.customerId,
+                                      widget.data!.customerName,
                                       selectedComplaints,
                                       selectedBottleType!,
                                       isReplacementSelected ||
@@ -2471,7 +2533,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                       complaintDetailsController.text,
                                       selectedBottleProductId,
                                       additionalData: additionalData,
-                                      customerDataSalesMan: data!,
+                                      customerDataSalesMan: widget.data!,
                                     );
 
                                     // Close loading dialog
@@ -2610,1280 +2672,4 @@ class CustomerDetailsScreen extends StatelessWidget {
       ),
     );
   }
-
-  // void showRegisterComplaintDialog(BuildContext context) {
-  //   var height = MediaQuery
-  //       .of(context)
-  //       .size
-  //       .height;
-  //   var width = MediaQuery
-  //       .of(context)
-  //       .size
-  //       .width;
-  //
-  //   List<String> selectedComplaints = [];
-  //   List<String> selectedWaterQualityIssues = [];
-  //   List<String> selectedBottleQualityIssues = [];
-  //   List<String> selectedDeliveryProblems = [];
-  //   List<String> selectedSalesmanBehavior = [];
-  //   List<String> selectedSubscriptionIssues = [];
-  //   List<String> selectedCoolerProblems = [];
-  //   List<String> selectedBottleDispenserIssue = [];
-  //   int bottleCount = 0;
-  //   String? selectedBottleType = '';
-  //
-  //   TextEditingController complaintDetailsController = TextEditingController();
-  //
-  //   showDialog(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return Dialog(
-  //         insetPadding: const EdgeInsets.symmetric(horizontal: 15),
-  //         backgroundColor: whiteF1F1,
-  //         shape: RoundedRectangleBorder(
-  //           borderRadius: BorderRadius.circular(20.0),
-  //         ),
-  //         child: StatefulBuilder(
-  //           builder: (context, setState) {
-  //             bool isReplacementSelected = selectedComplaints.contains(
-  //                 'Replacement');
-  //             bool isQualitySelected = selectedComplaints.contains('Quality');
-  //             bool isServiceSelected = selectedComplaints.contains(
-  //                 'Service Issue');
-  //             bool isEquipmentIssueSelected = selectedComplaints.contains(
-  //                 'Equipment Issue');
-  //             bool isSupportAgentSelected = selectedComplaints.contains(
-  //                 'Support Agent');
-  //             bool isOtherSelected = selectedComplaints.contains('Other');
-  //             bool isWaterQualitySelected = selectedBottleType ==
-  //                 'Water Quality';
-  //             bool isBottleQualitySelected = selectedBottleType ==
-  //                 'Bottle Quality';
-  //             bool isDeliveryProblemsSelected = selectedBottleType ==
-  //                 'Delivery Problems';
-  //             bool isSalesmanBehaviorSelected = selectedBottleType ==
-  //                 'Salesman Behavior';
-  //             bool isSubscriptionIssuesSelected = selectedBottleType ==
-  //                 'Subscription Issues';
-  //             bool isCoolerProblemsSelected = selectedBottleType ==
-  //                 'Cooler Problems';
-  //             bool isBottleDispenserSelected = selectedBottleType ==
-  //                 'Bottle Dispenser Issues';
-  //
-  //
-  //             return Container(
-  //               width: width,
-  //               padding: const EdgeInsets.symmetric(
-  //                   horizontal: 16, vertical: 20),
-  //               child: SingleChildScrollView(
-  //                 child: Column(
-  //                   mainAxisSize: MainAxisSize.min,
-  //                   crossAxisAlignment: CrossAxisAlignment.start,
-  //                   children: [
-  //                     const Center(
-  //                       child: Text(
-  //                         'Register Complaint',
-  //                         style: TextStyle(
-  //                           fontSize: 18,
-  //                           fontWeight: FontWeight.bold,
-  //                         ),
-  //                       ),
-  //                     ),
-  //                     const SizedBox(height: 20),
-  //                     Wrap(
-  //                       spacing: 10,
-  //                       runSpacing: 10,
-  //                       children: [
-  //
-  //                         _buildSelectableComplaintType(
-  //                             context, setState, selectedComplaints, 'Quality'),
-  //                         _buildSelectableComplaintType(
-  //                             context, setState, selectedComplaints,
-  //                             'Service Issue'),
-  //                         _buildSelectableComplaintType(
-  //                             context, setState, selectedComplaints,
-  //                             'Equipment Issue'),
-  //                         _buildSelectableComplaintType(
-  //                             context, setState, selectedComplaints,
-  //                             'Support Agent'),
-  //                         _buildSelectableComplaintType(
-  //                             context, setState, selectedComplaints,
-  //                             'Replacement'),
-  //                         _buildSelectableComplaintType(
-  //                             context, setState, selectedComplaints, 'Other'),
-  //                       ],
-  //                     ),
-  //
-  //                     if (isReplacementSelected) ...[
-  //                       sizedBoxHT10,
-  //                       const Text_Widget(
-  //                           text: 'Select Replacement Product', fontSize: 11),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: '5 Gallon Bottle',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = '5 Gallon Bottle';
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == '5 Gallon Bottle'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Hot & Cool Dispenser',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Hot & Cool Dispenser';
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color: selectedBottleType ==
-  //                                       'Hot & Cool Dispenser'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                     ],
-  //
-  //                     if (isQualitySelected) ...[
-  //                       sizedBoxHT10,
-  //                       const Text_Widget(
-  //                           text: 'Select Quality Issue Type', fontSize: 11),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Water Quality',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Water Quality';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType != 'Water Quality') {
-  //                                     selectedWaterQualityIssues.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == 'Water Quality'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Bottle Quality',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Bottle Quality';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType !=
-  //                                       'Bottle Quality') {
-  //                                     selectedBottleQualityIssues.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == 'Bottle Quality'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //
-  //                       // Water Quality specific issues - only show when Water Quality is selected
-  //                       if (isWaterQualitySelected) ...[
-  //                         sizedBoxHT10,
-  //                         const Text_Widget(
-  //                             text: 'Select Water Quality Issues',
-  //                             fontSize: 11),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedWaterQualityIssues,
-  //                             'Taste'),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedWaterQualityIssues,
-  //                             'Odor'),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedWaterQualityIssues,
-  //                             'Contamination'),
-  //                       ],
-  //                       if (isBottleQualitySelected) ...[
-  //                         sizedBoxHT10,
-  //                         const Text_Widget(
-  //                             text: 'Select Bottle Quality Issues',
-  //                             fontSize: 11),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedBottleQualityIssues,
-  //                             'Leakage'),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedBottleQualityIssues,
-  //                             'Damaged Bottle'),
-  //
-  //                       ],
-  //                     ],
-  //
-  //                     if (isServiceSelected) ...[
-  //                       sizedBoxHT10,
-  //                       const Text_Widget(
-  //                           text: 'Select Service issue', fontSize: 11),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Delivery Problems',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Delivery Problems';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType !=
-  //                                       'Delivery Problems') {
-  //                                     selectedDeliveryProblems.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == 'Delivery Problems'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Salesman Behavior',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Salesman Behavior';
-  //                                   if (selectedBottleType !=
-  //                                       'Salesman Behavior') {
-  //                                     selectedSalesmanBehavior.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color: selectedBottleType ==
-  //                                       'Salesman Behavior'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Subscription Issues',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Subscription Issues';
-  //                                   if (selectedBottleType !=
-  //                                       'Subscription Issues') {
-  //                                     selectedSubscriptionIssues.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color: selectedBottleType ==
-  //                                       'Subscription Issues'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       if (isDeliveryProblemsSelected) ...[
-  //                         sizedBoxHT10,
-  //                         const Text_Widget(
-  //                             text: 'Select Delivery Problems Issues',
-  //                             fontSize: 11),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedDeliveryProblems,
-  //                             'late delivery'),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedDeliveryProblems,
-  //                             'missed delivery'),
-  //                         sizedBoxHT10,
-  //                       ],
-  //
-  //                       if (isSalesmanBehaviorSelected) ...[
-  //                         sizedBoxHT10,
-  //                         const Text_Widget(
-  //                             text: 'Select Salesman Behavior Issues',
-  //                             fontSize: 11),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedSalesmanBehavior,
-  //                             'rude behavior'),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedSalesmanBehavior,
-  //                             'incorrect order handling'),
-  //                         sizedBoxHT10,
-  //                       ],
-  //                       if (isSubscriptionIssuesSelected) ...[
-  //                         sizedBoxHT10,
-  //                         const Text_Widget(
-  //                             text: 'Select Subscription Issues Issues',
-  //                             fontSize: 11),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedSubscriptionIssues,
-  //                             'incorrect billing'),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedSubscriptionIssues,
-  //                             'plan mismatch'),
-  //                         sizedBoxHT10,
-  //                       ],
-  //                     ],
-  //
-  //                     if (isEquipmentIssueSelected) ...[
-  //                       sizedBoxHT10,
-  //                       const Text_Widget(
-  //                           text: 'Select Equipment Issue Type', fontSize: 11),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Cooler Problems',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Cooler Problems';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType !=
-  //                                       'Cooler Problems') {
-  //                                     selectedCoolerProblems.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == 'Cooler Problems'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Bottle Dispenser Issues',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType =
-  //                                   'Bottle Dispenser Issues';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType !=
-  //                                       'Bottle Dispenser Issues') {
-  //                                     selectedBottleDispenserIssue.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType ==
-  //                                       'Bottle Dispenser Issues'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //
-  //                       // Water Quality specific issues - only show when Water Quality is selected
-  //                       if (isCoolerProblemsSelected) ...[
-  //                         sizedBoxHT10,
-  //                         const Text_Widget(
-  //                             text: 'Select Cooler Problems', fontSize: 11),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedCoolerProblems,
-  //                             'not cooling'),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedCoolerProblems,
-  //                             'leakage'),
-  //
-  //                       ],
-  //                       if (isBottleDispenserSelected) ...[
-  //                         sizedBoxHT10,
-  //                         const Text_Widget(
-  //                             text: 'Select Bottle Dispenser Issues',
-  //                             fontSize: 11),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedBottleDispenserIssue,
-  //                             'malfunctioning parts'),
-  //                         sizedBoxHT10,
-  //                         _buildWaterQualityOption(
-  //                             context, setState, selectedBottleDispenserIssue,
-  //                             'not dispensing water'),
-  //
-  //                       ],
-  //                     ],
-  //
-  //                     if (isSupportAgentSelected) ...[
-  //                       sizedBoxHT10,
-  //                       const Text_Widget(
-  //                           text: 'Select Support Agent Type', fontSize: 11),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Rude Behavior',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Rude Behavior';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType != 'Rude Behavior') {
-  //                                     // selectedCoolerProblems.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == 'Rude Behavior'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Issue Not Resolved',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Issue Not Resolved';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType !=
-  //                                       'Issue Not Resolved') {
-  //                                     // selectedBottleDispenserIssue.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == 'Issue Not Resolved'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Delayed Response',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Delayed Response';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType !=
-  //                                       'Delayed Response') {
-  //                                     // selectedBottleDispenserIssue.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == 'Delayed Response'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Gave Incorrect Information',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType =
-  //                                   'Gave Incorrect Information';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType !=
-  //                                       'Gave Incorrect Information') {
-  //                                     // selectedBottleDispenserIssue.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType ==
-  //                                       'Gave Incorrect Information'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         width: width,
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           borderRadius: BorderRadius.circular(14),
-  //                           color: whiteFFFF,
-  //                         ),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Ignored Complaint',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(width: 8),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   selectedBottleType = 'Ignored Complaint';
-  //                                   // Clear water quality issues when toggling off
-  //                                   if (selectedBottleType !=
-  //                                       'Ignored Complaint') {
-  //                                     // selectedBottleDispenserIssue.clear();
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 width: 16,
-  //                                 height: 16,
-  //                                 decoration: BoxDecoration(
-  //                                   border: Border.all(
-  //                                     color: blue3F9D,
-  //                                     width: 1,
-  //                                   ),
-  //                                   shape: BoxShape.circle,
-  //                                   color:
-  //                                   selectedBottleType == 'Ignored Complaint'
-  //                                       ? blue3F9D
-  //                                       : Colors.transparent,
-  //                                 ),
-  //                               ),
-  //                             )
-  //                           ],
-  //                         ),
-  //                       ),
-  //                     ],
-  //
-  //                     if (isOtherSelected) ...[
-  //                       sizedBoxHT10,
-  //                       const Text_Widget(
-  //                           text: 'Any additional complaints that do not fit into the above categories.',
-  //                           fontSize: 11),
-  //
-  //                     ],
-  //                     // Only show bottle count if needed
-  //                     if (isReplacementSelected) ...[
-  //                       sizedBoxHT10,
-  //                       Container(
-  //                         padding: const EdgeInsets.symmetric(
-  //                             horizontal: 10, vertical: 10),
-  //                         decoration: BoxDecoration(
-  //                           color: whiteFFFF,
-  //                           borderRadius: BorderRadius.circular(8),
-  //                         ),
-  //                         child: Row(
-  //                           children: [
-  //                             Text_Widget(
-  //                               text: 'Bottle Count',
-  //                               fontSize: 14,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const Spacer(),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   if (bottleCount > 0) {
-  //                                     bottleCount--;
-  //                                   }
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 height: 30,
-  //                                 width: 30,
-  //                                 decoration: const BoxDecoration(
-  //                                   color: blueF3FF,
-  //                                   shape: BoxShape.circle,
-  //                                 ),
-  //                                 child: Icon(Icons.remove, size: 20),
-  //                               ),
-  //                             ),
-  //                             const SizedBox(
-  //                               width: 8,
-  //                             ),
-  //                             Text_Widget(
-  //                               text: '$bottleCount',
-  //                               fontSize: 17,
-  //                               fontweight: wt400,
-  //                               color: black1111,
-  //                             ),
-  //                             const SizedBox(
-  //                               width: 8,
-  //                             ),
-  //                             GestureDetector(
-  //                               onTap: () {
-  //                                 setState(() {
-  //                                   bottleCount++;
-  //                                 });
-  //                               },
-  //                               child: Container(
-  //                                 height: 30,
-  //                                 width: 30,
-  //                                 decoration: const BoxDecoration(
-  //                                   color: blueF3FF,
-  //                                   shape: BoxShape.circle,
-  //                                 ),
-  //                                 child: Icon(Icons.add),
-  //                               ),
-  //                             ),
-  //                           ],
-  //                         ),
-  //                       ),
-  //                     ],
-  //
-  //                     const SizedBox(height: 20),
-  //                     Container(
-  //                       decoration: BoxDecoration(
-  //                         color: whiteFFFF,
-  //                         borderRadius: BorderRadius.circular(14),
-  //                       ),
-  //                       child: TextField(
-  //                         controller: complaintDetailsController,
-  //                         maxLines: 3,
-  //                         decoration: InputDecoration(
-  //                           hintText: "Brief the Complaint",
-  //                           hintStyle: TextStyle(
-  //                               color: grey5454,
-  //                               fontWeight: wt400,
-  //                               fontSize: 14),
-  //                           border: OutlineInputBorder(
-  //                             borderSide: BorderSide.none,
-  //                             borderRadius: BorderRadius.circular(8.0),
-  //                           ),
-  //                         ),
-  //                       ),
-  //                     ),
-  //                     sizedBoxHT20,
-  //                     Row(
-  //                       children: [
-  //                         Expanded(
-  //                           child: SecondaryButton_Widget(
-  //                               text: 'Cancel',
-  //                               onPressed: () {
-  //                                 back(context);
-  //                               }),
-  //                         ),
-  //                         const SizedBox(width: 10),
-  //                         Expanded(
-  //                           child: Consumer<AdminProvider>(
-  //                               builder: (context, value, child) {
-  //                                 return PrimaryButton_Widget(
-  //                                     text: 'Submit',
-  //                                     onPressed: () async {
-  //                                       bool isValid = true;
-  //                                       String errorMessage = 'Please fill in all required fields';
-  //
-  //                                       // Basic validation
-  //                                       if (selectedComplaints.isEmpty) {
-  //                                         isValid = false;
-  //                                       }
-  //
-  //                                       if (complaintDetailsController.text
-  //                                           .isEmpty) {
-  //                                         isValid = false;
-  //                                       }
-  //
-  //                                       // Specific validations based on complaint type
-  //                                       if (isReplacementSelected &&
-  //                                           (selectedBottleType == null ||
-  //                                               selectedBottleType!.isEmpty ||
-  //                                               bottleCount == 0)) {
-  //                                         isValid = false;
-  //                                       }
-  //
-  //                                       if (isQualitySelected) {
-  //                                         if (selectedBottleType == null ||
-  //                                             selectedBottleType!.isEmpty) {
-  //                                           isValid = false;
-  //                                         }
-  //
-  //                                         if (selectedBottleType ==
-  //                                             'Water Quality' &&
-  //                                             selectedWaterQualityIssues
-  //                                                 .isEmpty) {
-  //                                           isValid = false;
-  //                                           errorMessage =
-  //                                           'Please select at least one water quality issue';
-  //                                         }
-  //                                       }
-  //
-  //                                       if (!isValid) {
-  //                                         ScaffoldMessenger.of(context)
-  //                                             .showSnackBar(
-  //                                           SnackBar(
-  //                                             content: Text(errorMessage),
-  //                                             backgroundColor: Colors.red,
-  //                                           ),
-  //                                         );
-  //                                         return;
-  //                                       }
-  //
-  //                                       showDialog(
-  //                                         context: context,
-  //                                         barrierDismissible: false,
-  //                                         builder: (BuildContext context) {
-  //                                           return const Center(
-  //                                             child: CircularProgressIndicator(),
-  //                                           );
-  //                                         },
-  //                                       );
-  //
-  //                                       // Prepare data for submission
-  //                                       Map<String, dynamic> additionalData = {
-  //                                       };
-  //
-  //                                       if (isWaterQualitySelected) {
-  //                                         additionalData['waterQualityIssues'] =
-  //                                             selectedWaterQualityIssues;
-  //                                       }
-  //
-  //                                       // Add complaint to Firebase
-  //                                       value.addCustomerComplaint(
-  //                                         data!.customerId,
-  //                                         data!.customerName,
-  //                                         selectedComplaints,
-  //                                         selectedBottleType!,
-  //                                         isReplacementSelected ||
-  //                                             (isQualitySelected &&
-  //                                                 selectedBottleType !=
-  //                                                     'Water Quality')
-  //                                             ? bottleCount : 0,
-  //                                         complaintDetailsController.text,
-  //                                         additionalData: additionalData,
-  //                                       );
-  //
-  //                                       // Close loading dialog
-  //                                       Navigator.pop(context);
-  //
-  //                                       // Close complaint dialog
-  //                                       Navigator.pop(context);
-  //
-  //                                       // Show success message
-  //                                       ScaffoldMessenger.of(context)
-  //                                           .showSnackBar(
-  //                                         const SnackBar(
-  //                                           content: Text(
-  //                                               'Complaint submitted successfully!'),
-  //                                           backgroundColor: Colors.green,
-  //                                         ),
-  //                                       );
-  //                                     });
-  //                               }),
-  //                         ),
-  //                       ],
-  //                     ),
-  //                   ],
-  //                 ),
-  //               ),
-  //             );
-  //           },
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-  //
-  // Widget _buildWaterQualityOption(BuildContext context,
-  //     StateSetter setState, List<String> selectedIssues, String issue) {
-  //   bool isSelected = selectedIssues.contains(issue);
-  //
-  //   return Container(
-  //     width: MediaQuery
-  //         .of(context)
-  //         .size
-  //         .width,
-  //     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-  //     decoration: BoxDecoration(
-  //       borderRadius: BorderRadius.circular(14),
-  //       color: whiteFFFF,
-  //     ),
-  //     child: Row(
-  //       mainAxisSize: MainAxisSize.min,
-  //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //       children: [
-  //         Text_Widget(
-  //           text: issue,
-  //           fontSize: 14,
-  //           fontweight: wt400,
-  //           color: black1111,
-  //         ),
-  //         const SizedBox(width: 8),
-  //         GestureDetector(
-  //           onTap: () {
-  //             setState(() {
-  //               if (isSelected) {
-  //                 selectedIssues.remove(issue);
-  //               } else {
-  //                 selectedIssues.add(issue);
-  //               }
-  //             });
-  //           },
-  //           child: Container(
-  //             width: 16,
-  //             height: 16,
-  //             decoration: BoxDecoration(
-  //               border: Border.all(
-  //                 color: blue3F9D,
-  //                 width: 1,
-  //               ),
-  //               shape: BoxShape.circle,
-  //               color: isSelected ? blue3F9D : Colors.transparent,
-  //             ),
-  //           ),
-  //         )
-  //       ],
-  //     ),
-  //   );
-  // }
-  //
-  // Widget _buildSelectableComplaintType(BuildContext context,
-  //     StateSetter setState, List<String> selectedComplaints, String complaint) {
-  //   bool isSelected = selectedComplaints.contains(complaint);
-  //
-  //   return InkWell(
-  //     onTap: () {
-  //       setState(() {
-  //         if (isSelected) {
-  //           selectedComplaints.remove(complaint);
-  //         } else {
-  //           selectedComplaints.add(complaint);
-  //         }
-  //       });
-  //     },
-  //     child: Container(
-  //       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-  //       decoration: BoxDecoration(
-  //         borderRadius: BorderRadius.circular(14),
-  //         color: whiteFFFF,
-  //       ),
-  //       child: Row(
-  //         mainAxisSize: MainAxisSize.min,
-  //         children: [
-  //           Text_Widget(
-  //             text: complaint,
-  //             fontSize: 14,
-  //             fontweight: wt400,
-  //             color: black1111,
-  //           ),
-  //           const SizedBox(width: 8),
-  //           GestureDetector(
-  //             onTap: () {
-  //               setState(() {
-  //                 if (isSelected) {
-  //                   selectedComplaints.remove(complaint);
-  //                 } else {
-  //                   selectedComplaints.add(complaint);
-  //                 }
-  //               });
-  //             },
-  //             child: Container(
-  //               width: 16,
-  //               height: 16,
-  //               decoration: BoxDecoration(
-  //                 border: Border.all(
-  //                   color: blue3F9D,
-  //                   width: 1,
-  //                 ),
-  //                 shape: BoxShape.circle,
-  //                 color: isSelected ? blue3F9D : Colors.transparent,
-  //               ),
-  //             ),
-  //           )
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
 }

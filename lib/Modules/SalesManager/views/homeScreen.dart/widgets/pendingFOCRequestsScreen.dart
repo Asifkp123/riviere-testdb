@@ -44,6 +44,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
+    var isWeb=width>600;
     return ListView(
       children: [
         sizedBoxHT10,
@@ -52,7 +53,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
           builder: (context32, salesManagerPro, child) {
             return Container(
               width: width,
-              height: 40,
+              height: isWeb?50:40,
               padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -85,7 +86,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
                     controller: controller,
                     focusNode: focusNode,
                     style: GoogleFonts.poppins(
-                      fontSize: 14,
+                      fontSize: isWeb?16:14,
                       color: Colors.black,
                     ),
                     // Prevent re-selection of the same route and clear focus
@@ -98,7 +99,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
                       hintText: "Route/Staff",
                       hintStyle: GoogleFonts.poppins(
                         height: 1.4,
-                        fontSize: 14,
+                        fontSize: isWeb?16:14,
                         color: Colors.black,
                       ),
                       border: InputBorder.none,
@@ -306,7 +307,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
                                   salesManagerPro.salesReportFromDate.isNotEmpty
                                       ? salesManagerPro.salesReportFromDate
                                       : "From Date",
-                              fontSize: font13,
+                              fontSize: isWeb?font15:font13,
                             ),
                             const SizedBox(width: 7),
                             const Icon(Icons.calendar_month_outlined,
@@ -406,7 +407,7 @@ class PendingFocRequestsScreen extends StatelessWidget {
                               text: salesManagerPro.salesReportToDate.isNotEmpty
                                   ? salesManagerPro.salesReportToDate
                                   : "To Date",
-                              fontSize: font13,
+                              fontSize: isWeb?font15:font13,
                             ),
                             const SizedBox(width: 7),
                             const Icon(Icons.calendar_month_outlined,
@@ -692,6 +693,40 @@ class FOCRequestedPendingDetailCard extends StatelessWidget {
               ),
             ],
           ):SizedBox.shrink(),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                   Text_Widget(
+                      text: 'Added By',
+                      fontSize: font12,
+                      fontweight: wt500,
+                      color: grey5454),
+                  Text_Widget(
+                      text: customerType.addedByName ?? 'N/A',
+                      fontSize: font13,
+                      fontweight: wt600),
+                ],
+              ),
+              // sizedBoxHT5,
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //      Text_Widget(
+              //         text: 'Requester Type',
+              //         fontSize: font12,
+              //         fontweight: wt500,
+              //         color: grey5454),
+              //     Text_Widget(
+              //         text: customerType.addedByType ?? 'N/A',
+              //         fontSize: font13,
+              //         fontweight: wt600),
+              //   ],
+              // ),
+            ],
+          ),
           sizedBoxHT8,
           if (fromWhere == "Pending")
             Row(

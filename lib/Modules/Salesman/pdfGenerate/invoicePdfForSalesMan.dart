@@ -731,6 +731,14 @@ class InvoicePdfNewExport {
 
       if (data.products != null && data.products.isNotEmpty) {
         data.products.forEach((_, val) {
+          final productStatus = val is Map<String, dynamic>
+              ? val['productStatus'] ?? val['PRODUCT_STATUS']
+              : (val is ProductsModel ? val.productStatus : null);
+
+          if (productStatus == "COUPON_PRODUCT") {
+            print("SKIPPING COUPON_PRODUCT in _processSummaryData: $val");
+            return; // skip this iteration
+          }
           try {
             String name = '';
             double price = 0;
@@ -1510,8 +1518,9 @@ class InvoicePdfExport {
     required CustomerDetailsModel customerData,
     required String billId,
     required SalesManProvider salesmanPro,
-    required num totalAmount,
-    required List<OrderedProductModel> orderedProducts,
+    required String totalAmount,
+    // required List<OrderedProductModel> orderedProducts,
+    required List<BillProductModel> billedProduct,
     bool showDeliveryNote = false,
   }) async {
     final pdf = pw.Document();
@@ -1882,7 +1891,7 @@ class InvoicePdfExport {
                         child: pw.Column(
                           children: [
                             _buildItemsTableWithVATForCA(
-                              orderedProducts: orderedProducts,
+                              orderedProducts: billedProduct,
                               customerData: customerData,
                             ),
                             pw.SizedBox(height: 10),
@@ -1904,7 +1913,7 @@ class InvoicePdfExport {
                                         ),
                                         pw.TextSpan(
                                           text:
-                                              "${totalAmount.toStringAsFixed(2)} AED",
+                                              "$totalAmount",
                                           style: pw.TextStyle(
                                             fontSize: 9,
                                             color: PdfColors.black,
@@ -1997,7 +2006,8 @@ class InvoicePdfExport {
   }
 
   static pw.Widget _buildItemsTableWithVATForCA({
-    required List<OrderedProductModel> orderedProducts,
+    // required List<OrderedProductModel> orderedProducts,
+    required List<BillProductModel> orderedProducts,
     required CustomerDetailsModel customerData,
   }) {
     List<List<String>> tableData = [];
@@ -2921,8 +2931,8 @@ class InvoicePdfExport {
         'quantity': salesmanPro.soldMfocBottles,
       });
     }
-    // Add other products
-    for (var item in salesmanPro.getSelectedProductsItems()) {
+    // Add other products (excluding coupon-associated hardware for DN)
+    for (var item in salesmanPro.getSelectedProductsItems().where((item) => item.productStatus != "COUPON_PRODUCT")) {
       itemsList.add({
         'name': item.productName,
         'type': 'Sale',
@@ -2949,8 +2959,8 @@ class InvoicePdfExport {
       });
     }
 
-    // Add extra agreement items
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    // Add extra agreement items (excluding coupon-associated hardware for DN)
+    for (var item in salesmanPro.getSelectedExtraAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT")) {
       if (item.plans == "Sale") {
         itemsList.add({
           'name': item.productName,
@@ -3683,8 +3693,8 @@ class AgreementPdfExport {
         salesmanPro.extraFiveGallonFacilityQty.toString(),
       ]);
     }
-    // Add products items
-    for (var item in salesmanPro.getSelectedProductsItems()) {
+    // Add products items (Hide coupon books, Show coupon-associated hardware)
+    for (var item in salesmanPro.getSelectedProductsItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         item.productName,
         '--',
@@ -3702,8 +3712,8 @@ class AgreementPdfExport {
         item.focCount.toString(),
       ]);
     }
-    // Add extra agreement items
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    // Add extra agreement items (Robust coupon filtering)
+    for (var item in salesmanPro.getSelectedExtraAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       if (item.plans == "Facility") {
         tableData.add([
           item.productName,
@@ -3731,7 +3741,7 @@ class AgreementPdfExport {
         salesmanPro.fiveGallonReturnFacility.toString(),
       ]);
     }
-    for (var item in salesmanPro.getSelectedReturnAgreementItems()) {
+    for (var item in salesmanPro.getSelectedReturnAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         item.productName,
         '--',
@@ -3755,7 +3765,8 @@ class AgreementPdfExport {
         salesmanPro.fiveGallonLostFacility.toString(),
       ]);
     }
-    for (var item in salesmanPro.getSelectedLostAgreementItems()) {
+    // Add lost agreement items (Robust coupon filtering)
+    for (var item in salesmanPro.getSelectedLostAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         item.productName,
         '--',
@@ -6092,7 +6103,7 @@ class CombinedPdfExport {
         '0',
       ]);
     }
-    for (var item in salesmanPro.getSelectedExtraAgreementItems()) {
+    for (var item in salesmanPro.getSelectedExtraAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       if (item.plans == "Facility") {
         tableData.add([
           '${item.productName} ',
@@ -6112,6 +6123,24 @@ class CombinedPdfExport {
               : '0',
         ]);
       }
+    }
+
+    // Add coupon-associated physical hardware to agreement PDF table
+    for (var coupon in salesmanPro.couponsDataList.where((c) => c.isSelected && c.couponProducts.isNotEmpty)) {
+      coupon.couponProducts.forEach((productId, productData) {
+        final pd = productData as Map<String, dynamic>;
+        String itemName = pd['NAME'] ?? "Coupon Product";
+        double itemPrice = (pd['PRICE'] as num?)?.toDouble() ?? 0.0;
+        int itemQty = (pd['QUANTITY'] as num?)?.toInt() ?? 1;
+
+        tableData.add([
+          itemName,
+          "Sale",
+          itemPrice.toStringAsFixed(2),
+          itemQty.toString(),
+          (itemPrice * itemQty).toStringAsFixed(2),
+        ]);
+      });
     }
 
     if (salesmanPro.fiveGallonReturnDeposit != 0) {
@@ -6136,7 +6165,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    for (var item in salesmanPro.getSelectedReturnAgreementItems()) {
+    for (var item in salesmanPro.getSelectedReturnAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         '${item.productName} ',
         'Facility',
@@ -6168,7 +6197,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    for (var item in salesmanPro.getSelectedLostAgreementItems()) {
+    for (var item in salesmanPro.getSelectedLostAgreementItems().where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       tableData.add([
         '${item.productName} ',
         item.plans,
@@ -6178,17 +6207,7 @@ class CombinedPdfExport {
       ]);
     }
 
-    /// coupons
-    for (var item
-        in salesmanPro.couponsDataList.where((item) => item.isSelected)) {
-      tableData.add([
-        item.couponName,
-        "Sale",
-        item.couponPrice.toStringAsFixed(2),
-        item.selectedQuantity.toString(),
-        (item.couponPrice * item.selectedQuantity).toStringAsFixed(2),
-      ]);
-    }
+
 
     if (salesmanPro.isCancelAgreement == "YES") {
       if (customerData.fiveGallonBottle.deposit != 0) {
@@ -8830,7 +8849,7 @@ class ServiceAgreementsPdfExportInDb {
             : '0.00',
       ]);
     }
-    for (var item in agreementData.products.values) {
+    for (var item in agreementData.products.values.where((item) => item.productStatus != "COUPON_PRODUCT" || item.productName.toLowerCase().contains('cooler') || item.productName.toLowerCase().contains('dispenser'))) {
       if (agreementType == "Extra") {
         if (item.productCategory == "Accessories") {
           tableData.add([
@@ -11742,6 +11761,7 @@ class ServiceAgreementsPdfExportInDb {
     bool showDeliveryNote = false,
   }) async {
     print(summaryData);
+    print(billId);
     print("summary121212");
     final pdf = pw.Document();
     final logoImage = await _loadLogoImage();
@@ -12113,6 +12133,7 @@ class ServiceAgreementsPdfExportInDb {
     addRow('M-FOC Water', summaryData.mFocBottles);
 
     for (final item in summaryData.products.values) {
+      if (item.productStatus == "COUPON_PRODUCT") continue;
       if (item.productCategory == "Accessories" && item.plans == "Facility") {
         print("SKIPPING: Accessories with Facility plan - ${item.productName}");
         continue; // Skip this item
@@ -12345,6 +12366,7 @@ class ServiceAgreementsPdfExportInDb {
     // Add products
     print("Total products in summary: ${summaryData.products.length}");
     for (var item in summaryData.products.values) {
+      if (item.productStatus == "COUPON_PRODUCT") continue;
       print(
           "Processing product: ${item.productName}, Category: ${item.productCategory}, Plan: ${item.plans}, Quantity: ${item.quantity}, Price: ${item.price}");
 
@@ -12716,6 +12738,7 @@ class ServiceAgreementsPdfExportInDb {
     }
 
     for (var item in summaryData.products.values) {
+      if (item.productStatus == "COUPON_PRODUCT") continue;
       // Check if it's tissue (case-insensitive)
       bool isTissue = item.productName.toLowerCase().contains("tissue");
 

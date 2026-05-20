@@ -112,12 +112,20 @@ class CustomerEnquiry {
   factory CustomerEnquiry.fromMap(Map<String, dynamic> map) {
     return CustomerEnquiry(
       addedAdminType: map['ADDED_ADMIN_TYPE'] ?? '',
-      addedByDate: map['ADDED_BY_DATE'] != null ? (map['ADDED_BY_DATE'] as Timestamp).toDate() : DateTime.now(),
+      addedByDate: map['ADDED_BY_DATE'] != null
+          ? (map['ADDED_BY_DATE'] is Timestamp
+              ? (map['ADDED_BY_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(map['ADDED_BY_DATE'].toString()) ?? DateTime.now())
+          : DateTime.now(),
       addedByDateMillis: map['ADDED_BY_DATE_MILLIS'] ?? 0,
       addedById: map['ADDED_BY_ID'] ?? '',
       addedByName: map['ADDED_BY_NAME'] ?? '',
       addedByPhone: map['ADDED_BY_PHONE'] ?? '',
-      addedDate: map['ADDED_DATE'] != null ? (map['ADDED_DATE'] as Timestamp).toDate() : DateTime.now(),
+      addedDate: map['ADDED_DATE'] != null
+          ? (map['ADDED_DATE'] is Timestamp
+              ? (map['ADDED_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(map['ADDED_DATE'].toString()) ?? DateTime.now())
+          : DateTime.now(),
       authorityName: map['AUTHORITY_NAME'] ?? '',
       buildingId: map['BUILDING_ID'] ?? '',
       buildingLocation: map['BUILDING_LOCATION'] ?? '',
@@ -144,7 +152,11 @@ class CustomerEnquiry {
       designation: map['DESIGNATION'] ?? '',
       dndStatus: map['DND_STATUS'] ?? '',
       emailId: map['EMAIL_ID'] ?? '',
-      enquiryDate: map['ENQUIRY_DATE'] != null ? (map['ENQUIRY_DATE'] as Timestamp).toDate() : DateTime.now(),
+      enquiryDate: map['ENQUIRY_DATE'] != null
+          ? (map['ENQUIRY_DATE'] is Timestamp
+              ? (map['ENQUIRY_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(map['ENQUIRY_DATE'].toString()) ?? DateTime.now())
+          : DateTime.now(),
       enquiryId: map['ENQUIRY_ID'] ?? '',
       enquiryStatus: map['ENQUIRY_STATUS'] ?? '',
       floor: map['FLOOR'] ?? '',
@@ -196,13 +208,25 @@ class FollowupHistory {
 
   factory FollowupHistory.fromMap(Map<String, dynamic> map) {
     return FollowupHistory(
-      addedDate: map['ADDED_DATE'] != null ? (map['ADDED_DATE'] as Timestamp).toDate() : DateTime.now(),
+      addedDate: map['ADDED_DATE'] != null
+          ? (map['ADDED_DATE'] is Timestamp
+              ? (map['ADDED_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(map['ADDED_DATE'].toString()) ?? DateTime.now())
+          : DateTime.now(),
       addedDateMilli: map['ADDED_DATE_MILLI'] ?? 0,
-      date: map['DATE'] != null ? (map['DATE'] as Timestamp).toDate() : DateTime.now(),
+      date: map['DATE'] != null
+          ? (map['DATE'] is Timestamp
+              ? (map['DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(map['DATE'].toString()) ?? DateTime.now())
+          : DateTime.now(),
       dateMilli: map['DATE_MILLI'] ?? 0,
       remarks: map['REMARKS'] ?? '',
       followupStatus: map['FOLLOWUP_STATUS'] ?? '',
-      followUpDate: map['FOLLOW_UP_DATE'] != null ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate() : DateTime.now(),
+      followUpDate: map['FOLLOW_UP_DATE'] != null
+          ? (map['FOLLOW_UP_DATE'] is Timestamp
+              ? (map['FOLLOW_UP_DATE'] as Timestamp).toDate()
+              : DateTime.tryParse(map['FOLLOW_UP_DATE'].toString()) ?? DateTime.now())
+          : DateTime.now(),
       followUpDateMillis: map['FOLLOW_UP_DATE_MILLIS'] ?? 0,
     );
   }

@@ -102,15 +102,15 @@ class PreviousComplaintPage extends StatelessWidget {
                                             //     fit: BoxFit.cover,
                                             //   )
                                             // ),
-                                            if (item.serviceProductImage !=
+                                            if (item.servicePhoto !=
                                                     null &&
-                                                item.serviceProductImage!
+                                                item.servicePhoto
                                                     .isNotEmpty)
                                               ClipRRect(
                                                 borderRadius:
                                                     BorderRadius.circular(15),
                                                 child: Image.network(
-                                                  item.serviceProductImage!,
+                                                  item.servicePhoto,
                                                   width: 40,
                                                   height: 40,
                                                   fit: BoxFit.cover,
@@ -244,36 +244,36 @@ class PreviousComplaintPage extends StatelessWidget {
               ),
             ),
             // Register Complaint button
-            Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Consumer<Servicerequestcontrollers>(
-                  builder: (context1, serviceRequest, _) {
-                return ElevatedButton(
-                  onPressed: () {
-                    serviceRequest.clearRequestControllers();
-                    back(context);
-                    // callNext(ComplaintRegistrationScreen(), context);
-                    // Register Complaint logic here
-                  },
-                  style: ElevatedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(
-                        horizontal: width / 4.34, vertical: 15),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25),
-                    ),
-                    backgroundColor: blue2C3F,
-                  ),
-                  child: Text(
-                    "Register Complaint",
-                    style: GoogleFonts.poppins(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: width / 25,
-                    ),
-                  ),
-                );
-              }),
-            ),
+            // Padding(
+            //   padding: const EdgeInsets.all(12.0),
+            //   child: Consumer<Servicerequestcontrollers>(
+            //       builder: (context1, serviceRequest, _) {
+            //     return ElevatedButton(
+            //       onPressed: () {
+            //         serviceRequest.clearRequestControllers();
+            //         back(context);
+            //         // callNext(ComplaintRegistrationScreen(), context);
+            //         // Register Complaint logic here
+            //       },
+            //       style: ElevatedButton.styleFrom(
+            //         padding: EdgeInsets.symmetric(
+            //             horizontal: width / 4.34, vertical: 15),
+            //         shape: RoundedRectangleBorder(
+            //           borderRadius: BorderRadius.circular(25),
+            //         ),
+            //         backgroundColor: blue2C3F,
+            //       ),
+            //       child: Text(
+            //         "Register Complaint",
+            //         style: GoogleFonts.poppins(
+            //           color: Colors.white,
+            //           fontWeight: FontWeight.w600,
+            //           fontSize: width / 25,
+            //         ),
+            //       ),
+            //     );
+            //   }),
+            // ),
           ],
         ),
       ),

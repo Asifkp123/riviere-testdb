@@ -1584,11 +1584,11 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           final loc = value.getCustomerValue("LOCATION", "-");
           final finalLocation = bldgLoc == "-" ? loc : bldgLoc;
           final deliveryDay = value.getCustomerValue("DELIVERY_DAY", "-");
-
+/////
           // Pack data for the grid methods
           final dataMap = {
             'name': customerName,
-            'id': value.getCustomerValue("CUSTOMER_ID", "-", key1: "CUSTOMER_CODE"),
+            'id': value.getCustomerValue("CUSTOMER_CODE", "-"),
             'status': value.getCustomerStatus(),
             'route': value.getCustomerValue("ROUTE_NUMBER", "-"),
             'location': finalLocation,
@@ -1600,9 +1600,7 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             'phone2': phoneNumbers.length > 1 ? phoneNumbers[1] : "-",
             'phone3': phoneNumbers.length > 2 ? phoneNumbers[2] : "-",
             'phone4': phoneNumbers.length > 3 ? phoneNumbers[3] : "-",
-            'custIdFull': value.getCustomerValue("CUSTOMER_CODE", "-").toString().trim().isNotEmpty
-                ? value.getCustomerValue("CUSTOMER_CODE", "-")
-                : value.getCustomerValue("CUSTOMER_ID", "-"),
+            'custIdFull':value.getCustomerValue("CUSTOMER_ID", "-"),
             'street': value.getCustomerValue("STREET_NAME", "-"),
             'prevSupplier': value.getCustomerValue("CURRENT_SUPPLIER", "-"),
             'whatsapp': value.getCustomerValue("WHATSAPP_NUMBER", value.getCustomerValue("CUSTOMER_WHATSAP", "-")),
@@ -1660,9 +1658,34 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
                           child: Text_Widget(text: "Do not disturb", fontSize: font10, color: Colors.white, fontweight: wt600),
                         ),
                       ],
+                      sizedBoxWT10,
+                      InkWell(
+                        onTap: () {
+                          String text =
+                              "\nCustomer Code : ${dataMap['id']}"
+                              "\nName : ${dataMap['name']}"
+                              "\nNumber : ${phoneNumbers.join(', ')}"
+                              "\nLocation : $finalLocation"
+                              "\nBuilding : ${dataMap['bldgName']}"
+                              "\nBuilding Number : ${dataMap['bldgNum']}"
+                              "\nFloor  : ${dataMap['floor']}"
+                              "\nRoom   : ${dataMap['room']}"
+                              "\nService Day   : $deliveryDay"
+                              "\nCustomer ID   : ${dataMap['custIdFull']}";
+                          Clipboard.setData(ClipboardData(text: text));
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Details copied')));
+                        },
+                        child: Row(
+                          children: [
+                            const Icon(Icons.copy, size: 12, color: blue3F9D),
+                            sizedBoxWT5,
+                            Text_Widget(text: "Copy profile", fontSize: font11, color: blue3F9D),
+                          ],
+                        ),
+                      ),
                     ],
                   ),
-                  _buildHeaderActions(value, phoneNumbers, deliveryDay, finalLocation),
+                  _buildHeaderActions(value,dataMap, phoneNumbers, deliveryDay, finalLocation,deliveryDay),
                 ],
               ),
               sizedBoxHT10,
@@ -1682,8 +1705,8 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     );
   }
 
-  // --- HEADER ACTIONS (Copy/Toggle) ---
-  Widget _buildHeaderActions(CustomerCareWebMainProvider value, List<String> phones, String day, String loc) {
+  // --- HEADER ACTIONS (Toggle) ---
+  Widget _buildHeaderActions(CustomerCareWebMainProvider value,Map<String,String>data, List<String> phones, String day, String loc,String deliveryDay) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -1693,21 +1716,6 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
             children: [
               Text_Widget(text: _isDropdownVisible ? "View Less" : "View More", fontSize: font11, color: blue3F9D),
               Icon(_isDropdownVisible ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, color: blue3F9D, size: 12),
-            ],
-          ),
-        ),
-        const SizedBox(height: 5),
-        InkWell(
-          onTap: () {
-            String text = "Name: ${value.getCustomerValue('CUSTOMER_NAME', '-')}\nNumber: ${phones.join(', ')}\nLocation: $loc";
-            Clipboard.setData(ClipboardData(text: text));
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Details copied')));
-          },
-          child: Row(
-            children: [
-              const Icon(Icons.copy, size: 12, color: blue3F9D),
-              sizedBoxWT5,
-              Text_Widget(text: "Copy profile", fontSize: font11, color: blue3F9D),
             ],
           ),
         ),
@@ -1763,63 +1771,77 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
     return Column(
       children: [
         Row(children: [
-          _buildDetailCell("Route", data['route'], context, value),
-          _buildDetailCell("Location", data['location'], context, value, isLink: true, isExpandedText: true),
-          _buildDetailCell("Building Name", data['bldgName'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
-          _buildDetailCell("Building Number", data['bldgNum'], context, value),
-          _buildDetailCell("Floor", data['floor'], context, value),
-          _buildDetailCell("Room Number", data['room'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
+          _buildDetailCell("customer", data['name'], context, value),
           _buildDetailCell("Phone Number 1", data['phone1'], context, value, isPhone: true, phoneIndex: 0),
           _buildDetailCell("Phone Number 2", data['phone2'], context, value),
+        ]),
+        sizedBoxHT10,
+        Row(children: [
+          _buildDetailCell("code", data['custIdFull'], context, value),
           _buildDetailCell("Phone Number 3", data['phone3'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
           _buildDetailCell("Phone Number 4", data['phone4'], context, value),
-          _buildDetailCell("Customer ID", data['custIdFull'], context, value),
-          _buildDetailCell("Street Name", data['street'], context, value),
         ]),
-        sizedBoxHT20,
+        sizedBoxHT10,
         Row(children: [
-          _buildConditionalDetailCell("Sales Executive", salesExecutiveName, context, value,
-              isVisible: salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error"),
+          _buildDetailCell("route", data['route'], context, value),
+          _buildDetailCell("Street Name", data['street'], context, value),
+          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
+        ]),
+        sizedBoxHT10,
+        Row(children: [
+          _buildDetailCell("room", data['room'], context, value),
+          _buildDetailCell("Emirates", data['region'], context, value),
+          _buildDetailCell("Email", data['email'], context, value, color: blue8ED0),
+        ]),
+        sizedBoxHT10,
+        Row(children: [
+          _buildDetailCell("floor", data['floor'], context, value),
+          _buildDetailCell("Main Road", data['mainRoad'], context, value),
+          _buildDetailCell("Customer Type", data['category'], context, value),
+        ]),
+        sizedBoxHT10,
+        Row(children: [
+          _buildDetailCell("building no", data['bldgNum'], context, value),
           _buildDetailCell("Previous Supplier", data['prevSupplier'], context, value),
           _buildDetailCell("Weekly Average Consumption", salesPro.customerAverageConsumption.toString(), context, value, isBold: true, color: blue8ED0),
         ]),
-        sizedBoxHT20,
+        sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
-          _buildServiceDayCell(context, value),
-          _buildDetailCell("Emirates", data['region'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
-          _buildDetailCell("Main Road", data['mainRoad'], context, value),
-          _buildDetailCell("Salesman", salesManName, context, value, isExpandedText: true),
-          _buildDetailCell("Customer Type", data['category'], context, value),
-        ]),
-        sizedBoxHT20,
-        Row(children: [
+          _buildDetailCell("building name", data['bldgName'], context, value),
           _buildDetailCell("Customer Price", data['price'], context, value, isBold: true, color: blue3F9D),
           _buildDetailCell("Joined Date", data['joined'], context, value),
-          _buildDetailCell("Next Service Date", value.getNextDeliveryDate(data['weekly']), context, value),
         ]),
-        sizedBoxHT20,
+        sizedBoxHT10,
         Row(children: [
-          _buildDetailCell("Email", data['email'], context, value, color: blue8ED0),
-          _buildDetailCell("Landmark", data['landmark'], context, value),
+          _buildDetailCell("location", data['location'], context, value, isLink: true, isExpandedText: true),
+          _buildDetailCell("Next Service Date", value.getNextDeliveryDate(data['weekly']), context, value),
           const Expanded(child: SizedBox.shrink()),
         ]),
         sizedBoxHT10,
-        _buildRemarksSection(data['remarks'], context, value),
-        _buildAddedBySection(data['added_by']??'', context, value),
-
+        Row(children: [
+          _buildDetailCell("land mark", data['landmark'], context, value),
+          _buildDetailCell("Remarks", data['remarks'], context, value),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+        sizedBoxHT10,
+        Row(children: [
+          _buildServiceDayCell(context, value),
+          _buildDetailCell("Added By", data['added_by'] ?? '', context, value),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+        sizedBoxHT10,
+        Row(children: [
+          _buildDetailCell("salesman", salesManName, context, value, isExpandedText: true),
+          const Expanded(child: SizedBox.shrink()),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
+        sizedBoxHT10,
+        Row(children: [
+          _buildConditionalDetailCell("executive", salesExecutiveName, context, value,
+              isVisible: salesExecutiveName != "No Name" && salesExecutiveName != "NIL" && salesExecutiveName != "Error"),
+          const Expanded(child: SizedBox.shrink()),
+          const Expanded(child: SizedBox.shrink()),
+        ]),
       ],
     );
   }
@@ -1833,31 +1855,31 @@ class _Customerdetails_ViewmoreState extends State<Customerdetails_Viewmore> {
           _buildDetailCell("Location", data['location'], context, value, isLink: true, isExpandedText: true),
           _buildDetailCell("Building Name", data['bldgName'], context, value),
         ]),
-        sizedBoxHT20,
+        sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Building Number", data['bldgNum'], context, value),
           _buildDetailCell("Floor", data['floor'], context, value),
           _buildDetailCell("Room Number", data['room'], context, value),
         ]),
-        sizedBoxHT20,
+        sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Phone Number 1", data['phone1'], context, value, isPhone: true, phoneIndex: 0),
           _buildDetailCell("Phone Number 2", data['phone2'], context, value),
           _buildDetailCell("Phone Number 3", data['phone3'], context, value),
         ]),
-        sizedBoxHT20,
+        sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Phone Number 4", data['phone4'], context, value),
           _buildDetailCell("Street Name", data['street'], context, value),
           _buildDetailCell("WhatsApp Number", data['whatsapp'], context, value),
         ]),
-        sizedBoxHT20,
+        sizedBoxHT10,
         Row(children: [
           _buildDetailCell("Emirates", data['region'], context, value),
           _buildDetailCell("Customer Price", data['price'], context, value, isBold: true, color: blue3F9D),
           _buildDetailCell("Weekly Average Consumption", data['weekly'], context, value, isBold: true, color: blue8ED0),
         ]),
-        sizedBoxHT20,
+        sizedBoxHT10,
         Row(children: [
           _buildServiceDayCell(context, value),
           _buildDetailCell("Main Road", data['mainRoad'], context, value),

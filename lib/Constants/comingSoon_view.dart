@@ -13,7 +13,8 @@ class ComingSoonScreen extends StatefulWidget {
   State<ComingSoonScreen> createState() => _ComingSoonScreenState();
 }
 
-class _ComingSoonScreenState extends State<ComingSoonScreen> with TickerProviderStateMixin {
+class _ComingSoonScreenState extends State<ComingSoonScreen>
+    with TickerProviderStateMixin {
   late AnimationController _floatingController;
   late AnimationController _rotationController;
 
@@ -37,8 +38,7 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> with TickerProvider
   }
 
   void _startCountdown() {
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-    });
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {});
   }
 
   @override
@@ -53,7 +53,7 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> with TickerProvider
   Widget build(BuildContext context) {
     return Container(
       // color: Colors.white,
-      color:whiteF4F4,
+      color: whiteF4F4,
       child: Stack(
         children: [
           // Animated background shapes
@@ -63,7 +63,8 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> with TickerProvider
               builder: (context, child) {
                 return Positioned(
                   top: [40, 200, 120][index].toDouble(),
-                  left: [20, MediaQuery.of(context).size.width - 60, 15][index].toDouble(),
+                  left: [20, MediaQuery.of(context).size.width - 60, 15][index]
+                      .toDouble(),
                   child: Transform.rotate(
                     angle: _rotationController.value * 6.28 + index,
                     child: Container(
@@ -71,7 +72,8 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> with TickerProvider
                       height: [50, 35, 55][index].toDouble(),
                       decoration: BoxDecoration(
                         color: blue4E98.withOpacity(0.05),
-                        borderRadius: BorderRadius.circular([25, 12, 18][index].toDouble()),
+                        borderRadius: BorderRadius.circular(
+                            [25, 12, 18][index].toDouble()),
                       ),
                     ),
                   ),
@@ -83,7 +85,8 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> with TickerProvider
           // Main content
           Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -99,9 +102,9 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> with TickerProvider
                         );
                       },
                     ),
-                
+
                     const SizedBox(height: 24),
-                
+
                     // Title
                     Text(
                       'Coming Soon',
@@ -113,9 +116,9 @@ class _ComingSoonScreenState extends State<ComingSoonScreen> with TickerProvider
                         height: 1.2,
                       ),
                     ),
-                
+
                     const SizedBox(height: 8),
-                
+
                     // Subtitle
                     Text(
                       'Stay tuned for updates!',
@@ -219,11 +222,11 @@ class PremiumRocketPainter extends CustomPainter {
     nosePath.lineTo(size.width * 0.65, size.height * 0.3);
     nosePath.close();
 
-    paint.shader = LinearGradient(
+    paint.shader = const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        const Color(0xFF5BADFF),
+        Color(0xFF5BADFF),
         blue4E98,
       ],
     ).createShader(Rect.fromPoints(
@@ -251,12 +254,12 @@ class PremiumRocketPainter extends CustomPainter {
     paint.shader = null;
 
     // Window glass with reflection
-    paint.shader = LinearGradient(
+    paint.shader = const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
-        const Color(0xFF87CEEB),
-        const Color(0xFF4A90E2),
+        Color(0xFF87CEEB),
+        Color(0xFF4A90E2),
       ],
     ).createShader(Rect.fromCircle(
       center: Offset(size.width / 2, size.height * 0.48),
@@ -284,12 +287,12 @@ class PremiumRocketPainter extends CustomPainter {
     leftFinPath.lineTo(size.width * 0.35, size.height * 0.65);
     leftFinPath.close();
 
-    paint.shader = LinearGradient(
+    paint.shader = const LinearGradient(
       begin: Alignment.topRight,
       end: Alignment.bottomLeft,
       colors: [
-        const Color(0xFFFF6B9D),
-        const Color(0xFFFF4081),
+        Color(0xFFFF6B9D),
+        Color(0xFFFF4081),
       ],
     ).createShader(Rect.fromPoints(
       Offset(size.width * 0.22, size.height * 0.45),
@@ -314,12 +317,12 @@ class PremiumRocketPainter extends CustomPainter {
     rightFinPath.lineTo(size.width * 0.65, size.height * 0.65);
     rightFinPath.close();
 
-    paint.shader = LinearGradient(
+    paint.shader = const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
-        const Color(0xFFFF6B9D),
-        const Color(0xFFFF4081),
+        Color(0xFFFF6B9D),
+        Color(0xFFFF4081),
       ],
     ).createShader(Rect.fromPoints(
       Offset(size.width * 0.65, size.height * 0.45),
@@ -368,13 +371,13 @@ class PremiumRocketPainter extends CustomPainter {
     );
     leftFlamePath.close();
 
-    paint.shader = LinearGradient(
+    paint.shader = const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        const Color(0xFFFFD93D),
-        const Color(0xFFFF6B6B),
-        const Color(0xFFFF4757),
+        Color(0xFFFFD93D),
+        Color(0xFFFF6B6B),
+        Color(0xFFFF4757),
       ],
     ).createShader(Rect.fromPoints(
       Offset(size.width * 0.35, size.height * 0.7),
@@ -400,13 +403,13 @@ class PremiumRocketPainter extends CustomPainter {
     );
     rightFlamePath.close();
 
-    paint.shader = LinearGradient(
+    paint.shader = const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
-        const Color(0xFFFFD93D),
-        const Color(0xFFFF6B6B),
-        const Color(0xFFFF4757),
+        Color(0xFFFFD93D),
+        Color(0xFFFF6B6B),
+        Color(0xFFFF4757),
       ],
     ).createShader(Rect.fromPoints(
       Offset(size.width * 0.58, size.height * 0.7),
@@ -426,14 +429,14 @@ class PremiumRocketPainter extends CustomPainter {
     );
     centerFlamePath.close();
 
-    paint.shader = LinearGradient(
+    paint.shader = const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       colors: [
         Colors.white,
-        const Color(0xFFFFEB3B),
-        const Color(0xFFFFD93D),
-        const Color(0xFFFF6B6B),
+        Color(0xFFFFEB3B),
+        Color(0xFFFFD93D),
+        Color(0xFFFF6B6B),
       ],
     ).createShader(Rect.fromPoints(
       Offset(size.width * 0.47, size.height * 0.7),
@@ -444,18 +447,24 @@ class PremiumRocketPainter extends CustomPainter {
 
     // Premium sparkle stars
     paint.color = const Color(0xFFFFD93D);
-    _drawPremiumStar(canvas, Offset(size.width * 0.12, size.height * 0.2), 4, paint);
-    _drawPremiumStar(canvas, Offset(size.width * 0.88, size.height * 0.3), 5, paint);
+    _drawPremiumStar(
+        canvas, Offset(size.width * 0.12, size.height * 0.2), 4, paint);
+    _drawPremiumStar(
+        canvas, Offset(size.width * 0.88, size.height * 0.3), 5, paint);
 
     paint.color = blue4E98.withOpacity(0.6);
-    _drawPremiumStar(canvas, Offset(size.width * 0.18, size.height * 0.75), 3.5, paint);
-    _drawPremiumStar(canvas, Offset(size.width * 0.85, size.height * 0.65), 4, paint);
+    _drawPremiumStar(
+        canvas, Offset(size.width * 0.18, size.height * 0.75), 3.5, paint);
+    _drawPremiumStar(
+        canvas, Offset(size.width * 0.85, size.height * 0.65), 4, paint);
 
     paint.color = const Color(0xFFFF6B9D).withOpacity(0.5);
-    _drawPremiumStar(canvas, Offset(size.width * 0.9, size.height * 0.5), 3, paint);
+    _drawPremiumStar(
+        canvas, Offset(size.width * 0.9, size.height * 0.5), 3, paint);
   }
 
-  void _drawPremiumStar(Canvas canvas, Offset center, double size, Paint paint) {
+  void _drawPremiumStar(
+      Canvas canvas, Offset center, double size, Paint paint) {
     final starPaint = Paint()
       ..color = paint.color
       ..style = PaintingStyle.fill

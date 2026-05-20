@@ -291,11 +291,17 @@ class ServiceAgreementProviderForSalesMan with ChangeNotifier {
     print("scsdjcsdjcsjdcbjsdbcj$userId");
     print("scsdjcsdjcsjdcbjsdbcj$agreementType");
     serviceAgreementsBySalesMan.clear();
+    String start = startDate is DateTime
+        ? "${startDate.year}-${startDate.month.toString().padLeft(2,'0')}-${startDate.day.toString().padLeft(2,'0')} 00:00:00"
+        : startDate.toString();
+    String end = endDate is DateTime
+        ? "${endDate.year}-${endDate.month.toString().padLeft(2,'0')}-${endDate.day.toString().padLeft(2,'0')} 23:59:59"
+        : endDate.toString();
     final billQuerySnapshot = await db.collection("SERVICE_AGREEMENTS")
         .where("ADDED_BY_ID",isEqualTo: userId)
         .where("AGREEMENT_TYPE",isEqualTo: agreementType)
-        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startDate)
-        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endDate)
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: start)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: end)
         .orderBy('ADDED_BY_DATE', descending: true)
         .get();
     if(billQuerySnapshot.docs.isNotEmpty){

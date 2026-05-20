@@ -26,6 +26,7 @@ class SubscribedCustomerModel {
   final String referralCode;
   final bool isSameAsMobile;
   final String newRegistered;
+  final String customerCode;
 
   const SubscribedCustomerModel({
     this.name = '_',
@@ -53,6 +54,7 @@ class SubscribedCustomerModel {
     this.referralCode = '',
     this.isSameAsMobile = false,
     this.newRegistered = 'FALSE',
+    this.customerCode = '',
   });
 
   factory SubscribedCustomerModel.fromMap(Map<String, dynamic> map) {
@@ -92,8 +94,9 @@ class SubscribedCustomerModel {
       customerImage: map['CUSTOMER_IMAGE'] ?? '',
       referralCode: map['REFERRAL_CODE'] ?? '',
       nextServiceDate: nextServiceDate,
-      isSameAsMobile:  map['SAME_AS_MOBILE'] ?? '',
+      isSameAsMobile:  map['SAME_AS_MOBILE'] ?? false,
       newRegistered: map['NEW_REGISTERED']?.toString() ?? 'FALSE',
+      customerCode: map['CUSTOMER_CODE']?.toString() ?? '_',
     );
   }
 
@@ -126,6 +129,7 @@ class SubscribedCustomerModel {
     String? referralCode,
     bool? isSameAsMobile,
     String? newRegistered,
+    String? customerCode,
   }) {
     return SubscribedCustomerModel(
       name: name ?? this.name,
@@ -153,6 +157,7 @@ class SubscribedCustomerModel {
       referralCode: referralCode ?? this.referralCode,
       isSameAsMobile: isSameAsMobile ?? this.isSameAsMobile,
       newRegistered: newRegistered ?? this.newRegistered,
+      customerCode: customerCode ?? this.customerCode,
     );
   }
 }

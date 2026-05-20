@@ -65,6 +65,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: const Appbar_Widget(
@@ -82,7 +85,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                     Consumer<Servicerequestcontrollers>(
                       builder: (context, controller, _) {
                         return ReusableTabBar(
-                          categories: const ["Pending", "Completed"],
+                          categories: const ["Pending", "Rescheduled", "Completed"],
                           selectedCategory: controller.selectedCategory,
                           onCategorySelected: (selectedCategory) async {
                             try {
@@ -100,11 +103,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               controller.setCategory(selectedCategory);
 
                               if (selectedCategory == "Pending") {
-
                                 await serviceController
                                     .fetchPendingServiceRequests(
                                   addedRoute,
                                   regionId,
+                                );
+                                await salesManProvider.fetchAssignedPendingTasks(
+                                  regionId,
+                                  addedRoute,
+                                  fromWhere,
+                                  addedById,
+                                  status: "Pending",
                                 );
 
                                 if (fromWhere == "SE") {
@@ -116,6 +125,17 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                     'PENDING',
                                   );
                                 }
+                              } else if (selectedCategory == "Rescheduled") {
+                                print("called rescheduled fetch");
+                                serviceController.fetchRescheduledServiceRequests(
+                                    addedRoute, regionId);
+                                await salesManProvider.fetchAssignedPendingTasks(
+                                  regionId,
+                                  addedRoute,
+                                  fromWhere,
+                                  addedById,
+                                  status: "Rescheduled",
+                                );
                               } else if (selectedCategory == "Completed") {
                                 print("sdfffffffffffffffffffffffff");
 
@@ -171,7 +191,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
   Widget getContentForSelectedCategory(
       String category, userId, userName, userPhone, BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     SalesExecutiveProvider salesExe =
         Provider.of<SalesExecutiveProvider>(context, listen: false);
     SalesManProvider salesmanPro =
@@ -180,6 +202,7 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
         Provider.of<SalesManagerHomeScreenProvider>(context, listen: false);
     switch (category) {
       case "Pending":
+      case "Rescheduled":
         return Consumer<Servicerequestcontrollers>(
             builder: (context34, servicePro, child) {
           // if (servicePro.pendingserviceRequests.isEmpty&&salesmanPro.ticketPendingTasks.isEmpty) {
@@ -253,68 +276,64 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                   ),
                 ),
               sizedBoxHT10,
-
-              Consumer<SalesManProvider>(
-                builder: (context,salesPro,_) {
-                  return InkWell(
-                    onTap: (){
-                      callNext(const LocationShiftCustomers(), context);
-                    },
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 10),
-                      padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
-                      width: width,
-                      decoration: BoxDecoration(
-                        color: clFFFFFF,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: Row(
-                        children: [
-                          Image.asset('assets/icons/shiftLocation.png', scale: 3),
-                          sizedBoxWT8,
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Location Shifted Customers",
-                                  style: GoogleFonts.inter(
-                                    fontSize: 14,
-                                    color: black5454,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const Icon(
-                            Icons.chevron_right,
-                            color: Colors.black,
-                            size: 25,
-                          ),
-                        ],
-                      ),
+              Consumer<SalesManProvider>(builder: (context, salesPro, _) {
+                return InkWell(
+                  onTap: () {
+                    callNext(const LocationShiftCustomers(), context);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 10),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 9),
+                    width: width,
+                    decoration: BoxDecoration(
+                      color: clFFFFFF,
+                      borderRadius: BorderRadius.circular(15),
                     ),
-                  );
-                }
-              ),
+                    child: Row(
+                      children: [
+                        Image.asset('assets/icons/shiftLocation.png', scale: isWeb?2:3),
+                        sizedBoxWT8,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Text(
+                                "Location Shifted Customers",
+                                style: GoogleFonts.inter(
+                                  fontSize: isWeb?16:14,
+                                  color: black5454,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                         Icon(
+                          Icons.chevron_right,
+                          color: Colors.black,
+                          size: isWeb?28:25,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
               sizedBoxHT10,
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                child: Pendingservicerequestlist(
-                  addedByName: addedbyName,
-                  addedByPhone: addedbyPhone,
-                  addedById: addedById,
-                  addedRoute: addedRoute,
-                  region: region,
-                  regionId: regionId,
-                  routeId: routeId,
+              if (category == "Pending" || category == "Rescheduled")
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: Pendingservicerequestlist(
+                    addedByName: addedbyName,
+                    addedByPhone: addedbyPhone,
+                    addedById: addedById,
+                    addedRoute: addedRoute,
+                    region: region,
+                    regionId: regionId,
+                    routeId: routeId,
+                  ),
                 ),
-              ),
-
               sizedBoxHT10,
               Consumer<SalesManProvider>(builder: (
                 context3,
@@ -355,9 +374,12 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                               var myTicketModelSm = ticketsToShow[index];
                               return InkWell(
                                 onTap: () async {
-                                  if (myTicketModelSm.acknowledgmentStatus != 'ACCEPTED') {
-                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                                      content: Text("Please Accept the task first"),
+                                  if (myTicketModelSm.acknowledgmentStatus !=
+                                      'ACCEPTED') {
+                                    ScaffoldMessenger.of(context)
+                                        .showSnackBar(const SnackBar(
+                                      content:
+                                          Text("Please Accept the task first"),
                                     ));
                                     return;
                                   }
@@ -392,7 +414,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           // callNext(FollowUpCustomerDetailsScreen(customerData: customerDetailsModel,), context);
                                           callNext(
                                               EnquiryCustomerDetailsScreen(
-                                                callType:myTicketModelSm.callType,
+                                                callType:
+                                                    myTicketModelSm.callType,
                                                 customerData:
                                                     customerDetailsModel,
                                                 userId: addedById,
@@ -427,7 +450,9 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           region);
                                       provider.fetchLocation(
                                           provider.homeSelectedRoute, region);
-                                       provider.fetchBuildings(region,provider.homeSelectedRoute,'',fromLoc: true);
+                                      provider.fetchBuildings(region,
+                                          provider.homeSelectedRoute, '',
+                                          fromLoc: true);
 
                                       provider
                                           .updateIndex('Residence Customer');
@@ -453,7 +478,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
 
                                           callNext(
                                             EnquiryButtonTabScreen(
-                                              callType:myTicketModelSm.callType,
+                                              callType:
+                                                  myTicketModelSm.callType,
                                               userId: addedById,
                                               userName: addedbyName,
                                               userPhone: addedbyPhone,
@@ -479,32 +505,35 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                       'Customer details not found')));
                                         }
                                       });
-                                      break;    case "NEW_CONNECTION":
-                                    SalesExecutiveProvider provider =
-                                    Provider.of<SalesExecutiveProvider>(
-                                        context,
-                                        listen: false);
+                                      break;
+                                    case "NEW_CONNECTION":
+                                      SalesExecutiveProvider provider =
+                                          Provider.of<SalesExecutiveProvider>(
+                                              context,
+                                              listen: false);
 
-                                    provider.clearCalenderController();
-                                    provider.setHomeRouteForEnquiryRoute();
-                                    provider.clearAddEnquiryControllers();
-                                    provider.fetchCouponRegionWise(region);
-                                    provider.fetchSuppliers();
+                                      provider.clearCalenderController();
+                                      provider.setHomeRouteForEnquiryRoute();
+                                      provider.clearAddEnquiryControllers();
+                                      provider.fetchCouponRegionWise(region);
+                                      provider.fetchSuppliers();
 
-                                    // provider.fetchPetBottlesAndAccessories(region);
-                                    provider.fetchPetBottlesAndAccessories(
-                                        region);
-                                    provider.fetchLocation(
-                                        provider.homeSelectedRoute, region);
-                                     provider.fetchBuildings(region,provider.homeSelectedRoute,'',fromLoc: true);
+                                      // provider.fetchPetBottlesAndAccessories(region);
+                                      provider.fetchPetBottlesAndAccessories(
+                                          region);
+                                      provider.fetchLocation(
+                                          provider.homeSelectedRoute, region);
+                                      provider.fetchBuildings(region,
+                                          provider.homeSelectedRoute, '',
+                                          fromLoc: true);
 
-                                    // provider.updateIndex('Residence Customer');
-                                    // provider.setSelectedCategory('Residence Customer');
-                                    provider.fetchEditEnquiryData(
-                                        myTicketModelSm.docId);
-                                    provider.fetchWaterPriceByRegion();
+                                      // provider.updateIndex('Residence Customer');
+                                      // provider.setSelectedCategory('Residence Customer');
+                                      provider.fetchEditEnquiryData(
+                                          myTicketModelSm.docId);
+                                      provider.fetchWaterPriceByRegion();
 
-                                    final prefs =
+                                      final prefs =
                                           await SharedPreferences.getInstance();
                                       String jobRole =
                                           prefs.getString('job_role') ?? '';
@@ -513,13 +542,13 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                               myTicketModelSm.docId)
                                           .then((customerDetailsModel) {
                                         if (customerDetailsModel != null) {
-
                                           provider.initializeControllers(
                                               customerDetailsModel);
 
                                           callNext(
                                             EnquiryButtonTabScreen(
-                                              callType:myTicketModelSm.callType,
+                                              callType:
+                                                  myTicketModelSm.callType,
                                               userId: userId,
                                               userName: userName,
                                               userPhone: userPhone,
@@ -556,8 +585,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 context,
                                                 listen: false);
                                         salesmanPro.toggleDismiss();
-                                        salesmanPro
-                                            .clearSaleDetailsControllers(customerDetailsModel);
+                                        salesmanPro.clearSaleDetailsControllers(
+                                            customerDetailsModel);
                                         salesmanPro
                                             .clearExtraAgreementControllers();
                                         salesmanPro.clearReturnControllers();
@@ -595,28 +624,40 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         context: context,
                                         barrierDismissible: false,
                                         builder: (BuildContext context) {
-                                          return  Center(child: Image.asset('assets/loading.gif', scale:5));
+                                          return Center(
+                                              child: Image.asset(
+                                                  'assets/loading.gif',
+                                                  scale: 5));
                                         },
                                       );
-                                      var customerDetailsModel = await salesmanPro.getCustomerDetails(myTicketModelSm.customerId);
+                                      var customerDetailsModel =
+                                          await salesmanPro.getCustomerDetails(
+                                              myTicketModelSm.customerId);
                                       Navigator.pop(context);
                                       if (customerDetailsModel != null) {
                                         salesmanPro.clearProducts();
-                                        salesmanPro.clearSaleDetailsControllers(customerDetailsModel);
-                                        salesmanPro.clearExtraAgreementControllers();
+                                        salesmanPro.clearSaleDetailsControllers(
+                                            customerDetailsModel);
+                                        salesmanPro
+                                            .clearExtraAgreementControllers();
                                         salesmanPro.clearLostControllers();
                                         salesmanPro.clearCancelAgreement();
                                         salesmanPro.notifyAgreementPdf(false);
-                                        salesmanPro.setReturnAccessoriesList(customerDetailsModel);
+                                        salesmanPro.setReturnAccessoriesList(
+                                            customerDetailsModel);
                                         salesmanPro.clearReturnControllers();
-                                        salesmanPro.fetchReturnProducts(myTicketModelSm.docId);
-                                        salesmanPro.clearAgreements(customerDetailsModel);
+                                        salesmanPro.fetchReturnProducts(
+                                            myTicketModelSm.docId);
+                                        salesmanPro.clearAgreements(
+                                            customerDetailsModel);
                                         // salesmanPro.clearInHandControllers();
                                         // salesmanPro.clearCouponSelection();
-                                        salesmanPro.salesDetailsGrandTotalSum(customerDetailsModel);
+                                        salesmanPro.salesDetailsGrandTotalSum(
+                                            customerDetailsModel);
                                         callNext(
                                             SubServiceAgreementReturnForTak(
-                                              customerData: customerDetailsModel,
+                                              customerData:
+                                                  customerDetailsModel,
                                               fromShiftLocation: "",
                                               taskId: myTicketModelSm.docId,
                                               task: myTicketModelSm,
@@ -680,7 +721,6 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                         ));
                                       }
                                       break;
-
 
                                     case "LostAdjustment":
                                       if (myTicketModelSm.callTypeStatus ==
@@ -871,7 +911,8 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                       width: MediaQuery.of(context).size.width,
                                       isPending: true,
                                     ),
-                                    if (myTicketModelSm.acknowledgmentStatus == 'PENDING')
+                                    if (myTicketModelSm.acknowledgmentStatus ==
+                                        'PENDING')
                                       Padding(
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 8),
@@ -880,28 +921,313 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                             Expanded(
                                               child: ElevatedButton(
                                                 onPressed: () {
+                                                  // showDialog(
+                                                  //   context: context,
+                                                  //   builder: (context) =>
+                                                  //       AlertDialog(
+                                                  //     title: const Text(
+                                                  //         "Reject Task"),
+                                                  //     content: const Text(
+                                                  //         "Are you sure you want to reject this task?"),
+                                                  //     actions: [
+                                                  //       TextButton(
+                                                  //         onPressed: () =>
+                                                  //             Navigator.pop(
+                                                  //                 context),
+                                                  //         child: const Text(
+                                                  //             "Cancel"),
+                                                  //       ),
+                                                  //       TextButton(
+                                                  //         onPressed: () {
+                                                  //           Navigator.pop(
+                                                  //               context);
+                                                  //           sPro.updateTicketAcknowledgmentStatus(
+                                                  //               myTicketModelSm
+                                                  //                   .docId,
+                                                  //               'REJECTED',
+                                                  //               context);
+                                                  //         },
+                                                  //         child: const Text(
+                                                  //             "Reject",
+                                                  //             style: TextStyle(
+                                                  //                 color: Colors
+                                                  //                     .red)),
+                                                  //       ),
+                                                  //     ],
+                                                  //   ),
+                                                  // );
+
                                                   showDialog(
                                                     context: context,
-                                                    builder: (context) => AlertDialog(
-                                                      title: const Text("Reject Task"),
-                                                      content: const Text(
-                                                          "Are you sure you want to reject this task?"),
-                                                      actions: [
-                                                        TextButton(
-                                                          onPressed: () => Navigator.pop(context),
-                                                          child: const Text("Cancel"),
+                                                    builder: (context) {
+                                                      final TextEditingController
+                                                          remarkController =
+                                                          TextEditingController();
+                                                      bool showError = false;
+                                                      return StatefulBuilder(
+                                                        builder: (context,
+                                                                setState) =>
+                                                            AlertDialog(
+                                                          shape: RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          16)),
+                                                          title: Row(
+                                                            children: [
+                                                              Container(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .all(8),
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: Colors
+                                                                      .red
+                                                                      .shade50,
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              8),
+                                                                ),
+                                                                child: Icon(
+                                                                    Icons
+                                                                        .cancel_outlined,
+                                                                    color: Colors
+                                                                        .red
+                                                                        .shade600,
+                                                                    size: 22),
+                                                              ),
+                                                              const SizedBox(
+                                                                  width: 10),
+                                                              const Text(
+                                                                  "Reject Task",
+                                                                  style: TextStyle(
+                                                                      fontSize:
+                                                                          18,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .bold)),
+                                                            ],
+                                                          ),
+                                                          content: Column(
+                                                            mainAxisSize:
+                                                                MainAxisSize
+                                                                    .min,
+                                                            crossAxisAlignment:
+                                                                CrossAxisAlignment
+                                                                    .start,
+                                                            children: [
+                                                              Container(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .all(
+                                                                        12),
+                                                                decoration:
+                                                                    BoxDecoration(
+                                                                  color: Colors
+                                                                      .red
+                                                                      .shade50,
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              8),
+                                                                  border: Border.all(
+                                                                      color: Colors
+                                                                          .red
+                                                                          .shade100),
+                                                                ),
+                                                                child: Row(
+                                                                  children: [
+                                                                    Icon(
+                                                                        Icons
+                                                                            .info_outline,
+                                                                        color: Colors
+                                                                            .red
+                                                                            .shade400,
+                                                                        size:
+                                                                            18),
+                                                                    const SizedBox(
+                                                                        width:
+                                                                            8),
+                                                                    const Expanded(
+                                                                      child:
+                                                                          Text(
+                                                                        "Are you sure you want to reject this task?",
+                                                                        style: TextStyle(
+                                                                            fontSize:
+                                                                                13),
+                                                                      ),
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                              const SizedBox(
+                                                                  height: 16),
+                                                              const Text(
+                                                                "Rejection Remark",
+                                                                style: TextStyle(
+                                                                    fontSize:
+                                                                        13,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600),
+                                                              ),
+                                                              const SizedBox(
+                                                                  height: 6),
+                                                              TextField(
+                                                                controller:
+                                                                    remarkController,
+                                                                maxLines: 3,
+                                                                decoration:
+                                                                    InputDecoration(
+                                                                  hintText:
+                                                                      "Enter reason for rejection...",
+                                                                  hintStyle: TextStyle(
+                                                                      color: Colors
+                                                                          .grey
+                                                                          .shade400,
+                                                                      fontSize:
+                                                                          13),
+                                                                  errorText:
+                                                                      showError
+                                                                          ? "Remark is required"
+                                                                          : null,
+                                                                  filled: true,
+                                                                  fillColor: Colors
+                                                                      .grey
+                                                                      .shade50,
+                                                                  border:
+                                                                      OutlineInputBorder(
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            10),
+                                                                    borderSide: BorderSide(
+                                                                        color: Colors
+                                                                            .grey
+                                                                            .shade300),
+                                                                  ),
+                                                                  enabledBorder:
+                                                                      OutlineInputBorder(
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            10),
+                                                                    borderSide: BorderSide(
+                                                                        color: Colors
+                                                                            .grey
+                                                                            .shade300),
+                                                                  ),
+                                                                  focusedBorder:
+                                                                      OutlineInputBorder(
+                                                                    borderRadius:
+                                                                        BorderRadius.circular(
+                                                                            10),
+                                                                    borderSide: BorderSide(
+                                                                        color: Colors
+                                                                            .red
+                                                                            .shade300),
+                                                                  ),
+                                                                ),
+                                                                onChanged: (_) {
+                                                                  if (showError)
+                                                                    setState(() =>
+                                                                        showError =
+                                                                            false);
+                                                                },
+                                                              ),
+                                                            ],
+                                                          ),
+                                                          actionsPadding:
+                                                              const EdgeInsets
+                                                                  .fromLTRB(16,
+                                                                  0, 16, 16),
+                                                          actions: [
+                                                            Row(
+                                                              children: [
+                                                                Expanded(
+                                                                  child:
+                                                                      OutlinedButton(
+                                                                    onPressed: () =>
+                                                                        Navigator.pop(
+                                                                            context),
+                                                                    style: OutlinedButton
+                                                                        .styleFrom(
+                                                                      padding: const EdgeInsets
+                                                                          .symmetric(
+                                                                          vertical:
+                                                                              12),
+                                                                      shape: RoundedRectangleBorder(
+                                                                          borderRadius:
+                                                                              BorderRadius.circular(10)),
+                                                                      side: BorderSide(
+                                                                          color: Colors
+                                                                              .grey
+                                                                              .shade300),
+                                                                    ),
+                                                                    child: const Text(
+                                                                        "Cancel",
+                                                                        style: TextStyle(
+                                                                            color:
+                                                                                Colors.black54)),
+                                                                  ),
+                                                                ),
+                                                                const SizedBox(
+                                                                    width: 10),
+                                                                Expanded(
+                                                                  child:
+                                                                      ElevatedButton(
+                                                                    onPressed:
+                                                                        () {
+                                                                      if (remarkController
+                                                                          .text
+                                                                          .trim()
+                                                                          .isEmpty) {
+                                                                        setState(() =>
+                                                                            showError =
+                                                                                true);
+                                                                        return;
+                                                                      }
+                                                                      Navigator.pop(
+                                                                          context);
+                                                                      sPro.updateTicketAcknowledgmentStatus(
+                                                                        myTicketModelSm
+                                                                            .docId,
+                                                                        'REJECTED',
+                                                                        context,
+                                                                        remarks: remarkController
+                                                                            .text
+                                                                            .trim(),
+                                                                      );
+                                                                    },
+                                                                    style: ElevatedButton
+                                                                        .styleFrom(
+                                                                      backgroundColor:
+                                                                          Colors
+                                                                              .red
+                                                                              .shade600,
+                                                                      padding: const EdgeInsets
+                                                                          .symmetric(
+                                                                          vertical:
+                                                                              12),
+                                                                      shape: RoundedRectangleBorder(
+                                                                          borderRadius:
+                                                                              BorderRadius.circular(10)),
+                                                                      elevation:
+                                                                          0,
+                                                                    ),
+                                                                    child: const Text(
+                                                                        "Reject",
+                                                                        style: TextStyle(
+                                                                            color:
+                                                                                Colors.white,
+                                                                            fontWeight: FontWeight.w600)),
+                                                                  ),
+                                                                ),
+                                                              ],
+                                                            ),
+                                                          ],
                                                         ),
-                                                        TextButton(
-                                                          onPressed: () {
-                                                            Navigator.pop(context);
-                                                            sPro.updateTicketAcknowledgmentStatus(
-                                                                myTicketModelSm.docId, 'REJECTED', context);
-                                                          },
-                                                          child: const Text("Reject",
-                                                              style: TextStyle(color: Colors.red)),
-                                                        ),
-                                                      ],
-                                                    ),
+                                                      );
+                                                    },
                                                   );
                                                 },
                                                 style: ElevatedButton.styleFrom(
@@ -923,23 +1249,35 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                                 onPressed: () {
                                                   showDialog(
                                                     context: context,
-                                                    builder: (context) => AlertDialog(
-                                                      title: const Text("Accept Task"),
+                                                    builder: (context) =>
+                                                        AlertDialog(
+                                                      title: const Text(
+                                                          "Accept Task"),
                                                       content: const Text(
                                                           "Are you sure you want to accept this task?"),
                                                       actions: [
                                                         TextButton(
-                                                          onPressed: () => Navigator.pop(context),
-                                                          child: const Text("Cancel"),
+                                                          onPressed: () =>
+                                                              Navigator.pop(
+                                                                  context),
+                                                          child: const Text(
+                                                              "Cancel"),
                                                         ),
                                                         TextButton(
                                                           onPressed: () {
-                                                            Navigator.pop(context);
+                                                            Navigator.pop(
+                                                                context);
                                                             sPro.updateTicketAcknowledgmentStatus(
-                                                                myTicketModelSm.docId, 'ACCEPTED', context);
+                                                                myTicketModelSm
+                                                                    .docId,
+                                                                'ACCEPTED',
+                                                                context);
                                                           },
-                                                          child: const Text("Accept",
-                                                              style: TextStyle(color: Colors.green)),
+                                                          child: const Text(
+                                                              "Accept",
+                                                              style: TextStyle(
+                                                                  color: Colors
+                                                                      .green)),
                                                         ),
                                                       ],
                                                     ),
@@ -961,14 +1299,44 @@ class PendingTaskScreenForSalesMan extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                    if (myTicketModelSm.acknowledgmentStatus == 'REJECTED')
+                                    if (servicePro.selectedCategory == "Pending")
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                        child: SizedBox(
+                                          width: double.infinity,
+                                          child: ElevatedButton(
+                                            onPressed: () {
+                                              showRescheduleDialog(
+                                                  context,
+                                                  myTicketModelSm.docId,
+                                                  sPro,
+                                                  regionId,
+                                                  addedRoute,
+                                                  fromWhere,
+                                                  addedById,
+                                                  servicePro.selectedCategory);
+                                            },
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: Colors.blue,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                            child: const Text("Reschedule Task",
+                                                style: TextStyle(color: Colors.white)),
+                                          ),
+                                        ),
+                                      ),
+                                    if (myTicketModelSm.acknowledgmentStatus ==
+                                        'REJECTED')
                                       const Padding(
                                         padding: EdgeInsets.all(8.0),
                                         child: Center(
                                           child: Text(
                                             "Task Rejected",
                                             style: TextStyle(
-                                                color: Colors.red, fontWeight: FontWeight.bold),
+                                                color: Colors.red,
+                                                fontWeight: FontWeight.bold),
                                           ),
                                         ),
                                       ),
@@ -1870,8 +2238,11 @@ class TicketCard extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: ticket.customerCategory=="Residence"?"Residence Customer":ticket.customerCategory==
-                            "shop"?"Shop":ticket.customerCategory,
+                        text: ticket.customerCategory == "Residence"
+                            ? "Residence Customer"
+                            : ticket.customerCategory == "shop"
+                                ? "Shop"
+                                : ticket.customerCategory,
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -1879,14 +2250,17 @@ class TicketCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if(ticket.callType == "SHIFT_LOCATION" && isPending)
+              if (ticket.callType == "SHIFT_LOCATION" && isPending)
                 InkWell(
                   onTap: () {
-                    var taskData = CustomerCareTaskClass.fromJson(ticket.toMap());
-                    callNext(EditShiftLocationScreen(taskData: taskData), context);
+                    var taskData =
+                        CustomerCareTaskClass.fromJson(ticket.toMap());
+                    callNext(
+                        EditShiftLocationScreen(taskData: taskData), context);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: blue008E,
                       borderRadius: BorderRadius.circular(18),
@@ -1929,9 +2303,9 @@ class TicketCard extends StatelessWidget {
                     child: SizedBox(
                       width: width * .74,
                       child: Text_Widget(
-                        text:
-                        ticket.callType == "SHIFT_LOCATION" ? (ticket.shiftedBuildingName ??'') : ticket.buildingName,
-
+                        text: ticket.callType == "SHIFT_LOCATION"
+                            ? (ticket.shiftedBuildingName ?? '')
+                            : ticket.buildingName,
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -1972,8 +2346,7 @@ class TicketCard extends StatelessWidget {
                               //   fontweight: wt500,
                               // ),
                               Text_Widget(
-                                text:
-                                     'Room',
+                                text: 'Room',
                                 fontSize: font14,
                                 color: whiteFFFF,
                                 fontweight: wt500,
@@ -1981,13 +2354,12 @@ class TicketCard extends StatelessWidget {
                               Builder(builder: (_) {
                                 // final displayText = ticket.roomNumber.isNotEmpty
                                 final displayText =
-                                ticket.callType == "SHIFT_LOCATION" ?
-                                (ticket.shiftedRoomNumber ?? ''):
-
-                                ticket.roomNumber.toString();
+                                    ticket.callType == "SHIFT_LOCATION"
+                                        ? (ticket.shiftedRoomNumber ?? '')
+                                        : ticket.roomNumber.toString();
                                 //     ?
                                 // ticket.roomNumber.toString()
-                                    // : ticket.floor.toString();
+                                // : ticket.floor.toString();
                                 final shortText = displayText.substring(
                                     0, displayText.length.clamp(0, 6));
                                 return Text_Widget(
@@ -2133,6 +2505,48 @@ class TicketCard extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (ticket.calledStatus == "Rescheduled" && ticket.rescheduledDate != null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.orange.shade50,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(color: Colors.orange.shade200),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    const Icon(Icons.event_repeat, color: Colors.orange, size: 16),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      "Rescheduled: ${DateFormat('dd-MM-yyyy').format(ticket.rescheduledDate!)}",
+                                      style: TextStyle(
+                                        color: Colors.orange.shade900,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                if (ticket.rescheduledRemark != null && ticket.rescheduledRemark!.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4, left: 22),
+                                    child: Text(
+                                      "Remark: ${ticket.rescheduledRemark}",
+                                      style: TextStyle(
+                                        color: Colors.orange.shade800,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
                       const SizedBox(
                         height: 13,
                       ),
@@ -2158,13 +2572,9 @@ class TicketCard extends StatelessWidget {
                                     width: 2,
                                   ),
                                   Text_Widget(
-                                    text:
-                                    ticket.callType == "SHIFT_LOCATION" ?
-                                    ('' ?? ticket.buildingNumber):
-
-                                    ticket.buildingNumber
-
-                                    ,
+                                    text: ticket.callType == "SHIFT_LOCATION"
+                                        ? ('' ?? ticket.buildingNumber)
+                                        : ticket.buildingNumber,
                                     fontSize: font14,
                                     fontweight: wt500,
                                   ),
@@ -2191,11 +2601,10 @@ class TicketCard extends StatelessWidget {
                                           width: 2,
                                         ),
                                         Text_Widget(
-                                          text:
-                                          ticket.callType == "SHIFT_LOCATION" ?
-                                          (ticket.shiftedFloor ?? ''):
-
-                                          ticket.floor.toString(),
+                                          text: ticket.callType ==
+                                                  "SHIFT_LOCATION"
+                                              ? (ticket.shiftedFloor ?? '')
+                                              : ticket.floor.toString(),
                                           fontSize: font14,
                                           fontweight: wt500,
                                         ),
@@ -2224,11 +2633,9 @@ class TicketCard extends StatelessWidget {
                                     width: 2,
                                   ),
                                   Text_Widget(
-                                    text:
-
-                                    ticket.callType == "SHIFT_LOCATION" ?
-                                    (ticket.shiftedRoute! ??''):
-                                    ticket.routeNumber,
+                                    text: ticket.callType == "SHIFT_LOCATION"
+                                        ? (ticket.shiftedRoute! ?? '')
+                                        : ticket.routeNumber,
 
                                     // ticket.floor.toString(),
                                     // ticket.callType == "SHIFT_LOCATION" ?
@@ -2277,7 +2684,9 @@ class TicketCard extends StatelessWidget {
               ),
             ],
           ),
-          if ((ticket.orderedProducts != null && ticket.orderedProducts!.isNotEmpty) && ticket.fromCustomer == 'YES') ...[
+          if ((ticket.orderedProducts != null &&
+                  ticket.orderedProducts!.isNotEmpty) &&
+              ticket.fromCustomer == 'YES') ...[
             const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerLeft,
@@ -2286,7 +2695,8 @@ class TicketCard extends StatelessWidget {
                 runSpacing: 6,
                 children: ticket.orderedProducts!.map((product) {
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: blueF3FF,
                       borderRadius: BorderRadius.circular(10),
@@ -2302,7 +2712,8 @@ class TicketCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 5),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 6, vertical: 2),
                           decoration: BoxDecoration(
                             color: blue3F9D,
                             borderRadius: BorderRadius.circular(8),
@@ -2321,7 +2732,6 @@ class TicketCard extends StatelessWidget {
               ),
             ),
           ],
-
         ],
       ),
     );
@@ -2839,6 +3249,212 @@ void showOtherCallCompletedDialog(BuildContext context, String taskId) {
             );
           }),
         ],
+      );
+    },
+  );
+}
+
+void showRescheduleDialog(
+    BuildContext context, 
+    String taskId, 
+    SalesManProvider sPro, 
+    String regionId, 
+    String addedRoute, 
+    String fromWhere, 
+    String addedById, 
+    String category) {
+  final serviceController = Provider.of<Servicerequestcontrollers>(context, listen: false);
+  DateTime selectedDate = DateTime.now();
+  final TextEditingController remarkController = TextEditingController();
+
+  showDialog(
+    context: context,
+    builder: (context) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Dialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Reschedule Task",
+                    style: GoogleFonts.poppins(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF101828),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Select a new date and provide any additional context for the rescheduling.",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: const Color(0xFF667085),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    "New Date",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF344054),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  InkWell(
+                    onTap: () async {
+                      final DateTime? picked = await showDatePicker(
+                        context: context,
+                        initialDate: selectedDate,
+                        firstDate: DateTime.now(),
+                        lastDate: DateTime.now().add(const Duration(days: 365)),
+                      );
+                      if (picked != null) {
+                        setState(() {
+                          selectedDate = picked;
+                        });
+                      }
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEFF4FF),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: const Color(0xFFD0D5DD)),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.calendar_today_outlined, color: Color(0xFF0061A4), size: 20),
+                          const SizedBox(width: 12),
+                          Text(
+                            "Select Date: ${DateFormat('dd-MM-yyyy').format(selectedDate)}",
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: const Color(0xFF101828),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    "Remark",
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF344054),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: remarkController,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      hintText: "Add a reason for rescheduling...",
+                      hintStyle: GoogleFonts.poppins(
+                        fontSize: 14,
+                        color: const Color(0xFF98A2B3),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFD0D5DD)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: Text(
+                          "Cancel",
+                          style: GoogleFonts.poppins(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF475467),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      SizedBox(
+                        width: 160,
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            if (remarkController.text.isNotEmpty) {
+                              final messenger = ScaffoldMessenger.of(context);
+                              final navigator = Navigator.of(context);
+
+                              try {
+                                await sPro.rescheduleTicketTask(
+                                    taskId, selectedDate, remarkController.text);
+                                
+                                // Refresh both lists using the passed parameters
+                                await sPro.fetchAssignedPendingTasks(
+                                    regionId, addedRoute, fromWhere, addedById, 
+                                    status: category);
+                                await serviceController.fetchPendingServiceRequests(
+                                    addedRoute, regionId);
+                                if (category == "Rescheduled") {
+                                  await serviceController.fetchRescheduledServiceRequests(
+                                      addedRoute, regionId);
+                                }
+
+                                navigator.pop();
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                        "Task rescheduled to ${DateFormat('dd-MM-yyyy').format(selectedDate)} successfully"),
+                                    backgroundColor: Colors.green,
+                                  ),
+                                );
+                              } catch (e) {
+                                messenger.showSnackBar(
+                                  SnackBar(
+                                    content: Text("Failed to reschedule: $e"),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text("Please enter a remark")),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0061A4),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            elevation: 0,
+                          ),
+                          child: Text(
+                            "Reschedule",
+                            style: GoogleFonts.poppins(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
       );
     },
   );

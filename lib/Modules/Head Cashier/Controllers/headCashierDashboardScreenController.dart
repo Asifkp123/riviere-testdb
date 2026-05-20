@@ -647,7 +647,6 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
   DateTime? _startDateForRegionSalesReport;
   DateTime? _endDateForRegionSalesReport;
 
-
   DateTime? get startDateForRegionSalesReport => _startDateForRegionSalesReport;
   DateTime? get endDateForRegionSalesReport => _endDateForRegionSalesReport;
 
@@ -768,12 +767,18 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
 
     try {
       print("jakakaiaiow");
+
+      final startDateString =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endDateString =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
+
       final querySnapshot = await db
           .collection("DAILY_CLOSING")
           .where("ADDED_BY_REGION_ID", isEqualTo: region)
-          .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where("ADDED_DATE", isLessThanOrEqualTo: Timestamp.fromDate(endDate))
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateString)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDateString)
           .get();
 
       // Separate counts for routes and executives
@@ -922,14 +927,17 @@ class HeadCashierDashboardScreenProvider with ChangeNotifier {
     // final uniqueRouteNumbers = <dynamic>{};
 
     try {
+      final startOfDay =
+          "${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final endOfDay =
+          "${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')} 23:59:59";
       print("jakakaiaiow");
       var query = db
           .collection("DAILY_CLOSING")
           .where("ADDED_BY_REGION_ID", isEqualTo: region)
-          .where("ADDED_DATE",
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startDate))
-          .where("ADDED_DATE",
-              isLessThanOrEqualTo: Timestamp.fromDate(endDate));
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay);
 
       if (routeNumber != null && routeNumber.toString().isNotEmpty) {
         query = query.where("ADDED_ROUTE_NUMBER", isEqualTo: routeNumber);

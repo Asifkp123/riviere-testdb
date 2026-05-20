@@ -34,6 +34,7 @@ class CompletedSalesDetailsScreen extends StatefulWidget {
   String from;
   String fromWhere;
   String viewFrom;
+  String? newFromPhoneOrder;
   CompletedSalesDetailsScreen(
       {super.key,
       required this.customerData,
@@ -43,7 +44,7 @@ class CompletedSalesDetailsScreen extends StatefulWidget {
       required this.summaryData,
       required this.from,
       required this.fromWhere,
-      required this.viewFrom});
+      required this.viewFrom,this.newFromPhoneOrder});
 
   @override
   State<CompletedSalesDetailsScreen> createState() =>
@@ -130,6 +131,7 @@ class _CompletedSalesDetailsScreenState
   @override
   Widget build(BuildContext context) {
     print(widget.from+' '+widget.fromWhere+' FRKMFRKFRF ');
+    print(widget.newFromPhoneOrder);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     SalesExecutiveProvider salesExecutivePro =
@@ -137,7 +139,8 @@ class _CompletedSalesDetailsScreenState
     bool shouldHideFab = widget.customerData.customerStatus == "CANCEL" ||
         widget.fromWhere == "PENDING_TASK" ||
         widget.from == "Sales Manager" ||
-        widget.from == "Branch Manager";
+        widget.from == "Branch Manager" ||
+        widget.newFromPhoneOrder == "PHONEORDER";
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -1041,7 +1044,7 @@ class _CompletedSalesDetailsScreenState
                                 Row(
                                   children: [
                                     Text_Widget(
-                                      text: 'Order Summarys',
+                                      text: 'Order Summary',
                                       fontSize: font14,
                                       fontweight: wt500,
                                     ),
@@ -1190,15 +1193,13 @@ class _CompletedSalesDetailsScreenState
 
 
                                 // Pet Bottles Section
-                                summary.products.values
-                                            .where((e) =>
-                                                e.productCategory ==
-                                                "Pet Bottles")
-                                            .toList()
-                                            .isNotEmpty ||
                                         summary.couponDataList.values
                                             .toList()
-                                            .isNotEmpty
+                                            .isNotEmpty || 
+                                        summary.products.values
+                                            .any((e) =>
+                                                e.productCategory == "Pet Bottles" &&
+                                                e.productStatus != "COUPON_PRODUCT")
                                     ? Padding(
                                         padding: const EdgeInsets.only(top: 5),
                                         child: Row(
@@ -1225,7 +1226,8 @@ class _CompletedSalesDetailsScreenState
 
                                 summary.products.values
                                         .where((e) =>
-                                            e.productCategory == "Pet Bottles")
+                                            e.productCategory == "Pet Bottles" &&
+                                            e.productStatus != "COUPON_PRODUCT")
                                         .toList()
                                         .isNotEmpty
                                     ? Padding(
@@ -1234,7 +1236,8 @@ class _CompletedSalesDetailsScreenState
                                             itemCount: summary.products.values
                                                 .where((e) =>
                                                     e.productCategory ==
-                                                    "Pet Bottles")
+                                                    "Pet Bottles" &&
+                                                    e.productStatus != "COUPON_PRODUCT")
                                                 .length,
                                             physics:
                                                 const NeverScrollableScrollPhysics(),
@@ -1244,7 +1247,8 @@ class _CompletedSalesDetailsScreenState
                                               var item = summary.products.values
                                                   .where((e) =>
                                                       e.productCategory ==
-                                                      "Pet Bottles")
+                                                      "Pet Bottles" &&
+                                                      e.productStatus != "COUPON_PRODUCT")
                                                   .toSet()
                                                   .toList()[index];
                                               return Row(
@@ -1309,7 +1313,12 @@ class _CompletedSalesDetailsScreenState
                                     : const SizedBox.shrink(),
 
                                 // Agreement Type Section
-                                summary.agreementType.isNotEmpty
+                                summary.agreementType.isNotEmpty &&
+                                        (summary.fiveGallonBottle.deposit != 0 ||
+                                            summary.fiveGallonBottle.facility != 0 ||
+                                            summary.products.values.any((e) =>
+                                                e.productCategory == "Accessories" &&
+                                                e.productStatus != "COUPON_PRODUCT"))
                                     ? Padding(
                                         padding: const EdgeInsets.only(top: 8),
                                         child: Row(
@@ -1402,14 +1411,16 @@ class _CompletedSalesDetailsScreenState
                                     return summary.products.values
                                             .where((e) =>
                                                 e.productCategory ==
-                                                "Accessories")
+                                                "Accessories" &&
+                                                e.productStatus != "COUPON_PRODUCT")
                                             .toList()
                                             .isNotEmpty
                                         ? ListView.builder(
                                             itemCount: summary.products.values
                                                 .where((e) =>
                                                     e.productCategory ==
-                                                    "Accessories")
+                                                    "Accessories" &&
+                                                    e.productStatus != "COUPON_PRODUCT")
                                                 .length,
                                             physics:
                                                 const NeverScrollableScrollPhysics(),
@@ -1419,7 +1430,8 @@ class _CompletedSalesDetailsScreenState
                                               var item = summary.products.values
                                                   .where((e) =>
                                                       e.productCategory ==
-                                                      "Accessories")
+                                                      "Accessories" &&
+                                                      e.productStatus != "COUPON_PRODUCT")
                                                   .toSet()
                                                   .toList()[index];
 
@@ -1477,28 +1489,28 @@ class _CompletedSalesDetailsScreenState
 
                                 // Others Category Section (includes tissue)
                                 summary.products.values
-                                        .where((e) =>
-                                            e.productCategory == "Others" ||
+                                        .any((e) =>
+                                            (e.productCategory == "Others" ||
                                             (e.productCategory !=
                                                     "Accessories" &&
                                                 e.productCategory !=
                                                     "Pet Bottles" &&
                                                 e.productName
                                                     .toLowerCase()
-                                                    .contains("tissue")))
-                                        .toList()
-                                        .isNotEmpty
-                                    ? ListView.builder(
+                                                    .contains("tissue"))) &&
+                                            e.productStatus != "COUPON_PRODUCT")
+                                        ? ListView.builder(
                                         itemCount: summary.products.values
                                             .where((e) =>
-                                                e.productCategory == "Others" ||
+                                                (e.productCategory == "Others" ||
                                                 (e.productCategory !=
                                                         "Accessories" &&
                                                     e.productCategory !=
                                                         "Pet Bottles" &&
                                                     e.productName
                                                         .toLowerCase()
-                                                        .contains("tissue")))
+                                                        .contains("tissue"))) &&
+                                                e.productStatus != "COUPON_PRODUCT")
                                             .length,
                                         physics:
                                             const NeverScrollableScrollPhysics(),
@@ -1507,8 +1519,7 @@ class _CompletedSalesDetailsScreenState
                                             (BuildContext context5, int index) {
                                           var item = summary.products.values
                                               .where((e) =>
-                                                  e
-                                                          .productCategory ==
+                                                  (e.productCategory ==
                                                       "Others" ||
                                                   (e.productCategory !=
                                                           "Accessories" &&
@@ -1516,7 +1527,8 @@ class _CompletedSalesDetailsScreenState
                                                           "Pet Bottles" &&
                                                       e.productName
                                                           .toLowerCase()
-                                                          .contains("tissue")))
+                                                          .contains("tissue"))) &&
+                                                  e.productStatus != "COUPON_PRODUCT")
                                               .toSet()
                                               .toList()[index];
 
@@ -1901,75 +1913,7 @@ class _CompletedSalesDetailsScreenState
                       ],
                     ),
                     child: ElevatedButton(
-                      // onPressed: () async {
-                      //   salesmanPro.toggleDismiss();
-                      //   salesmanPro.clearExtraAgreementControllers();
-                      //   salesmanPro.clearReturnControllers();
-                      //   salesmanPro.clearLostControllers();
-                      //   salesmanPro.clearCancelAgreement();
-                      //   salesmanPro.clearSaleDetailsControllers();
-                      //   salesmanPro.notifyAgreementPdf(false);
-                      //
-                      //   var fetchedCustomerDetails = await salesmanPro.getCustomerDetails(widget.customerData.customerId);
-                      //
-                      //   if (fetchedCustomerDetails != null) {
-                      //     final prefs = await SharedPreferences.getInstance();
-                      //     List<String>? staffRouteId = prefs.getStringList('routeId') ?? [];
-                      //
-                      //     final totalDsrBottle = await salesmanPro.todayBalanceDsrBottles(
-                      //       staffRouteId.first,
-                      //       fetchedCustomerDetails.customerId,
-                      //     );
-                      //
-                      //     int balanceDsr = fetchedCustomerDetails.dsrBottles - totalDsrBottle;
-                      //     balanceDsr = balanceDsr < 0 ? 0 : balanceDsr;
-                      //
-                      //
-                      //     final totalFocBottle = await salesmanPro.todayBalanceFocBottles(
-                      //       staffRouteId.first,
-                      //       fetchedCustomerDetails.customerId,
-                      //     );
-                      //
-                      //     int balanceFoc = fetchedCustomerDetails.focBottlesCount! - totalFocBottle;
-                      //
-                      //
-                      //     balanceFoc = balanceFoc < 0 ? 0 : balanceFoc;
-                      //
-                      //     final updatedCustomerDetails = fetchedCustomerDetails.copyWith(
-                      //       dsrBottles: balanceDsr, approvedFocBottles: balanceFoc,
-                      //     );
-                      //
-                      //
-                      //     salesExecutivePro.clearQrControllers();
-                      //     salesExecutivePro.checkStockAvailable(staffRouteId.first);
-                      //     salesmanPro.dismissSaleBool();
-                      //     salesmanPro.showOtherProducts(updatedCustomerDetails);
-                      //     salesmanPro.fetchPetBottlesAndTissue();
-                      //     salesmanPro.salesDetailsGrandTotalSum(updatedCustomerDetails);
-                      //     salesmanPro.notifySalesShowCount(updatedCustomerDetails);
-                      //     salesmanPro.getCustomerCoupons(updatedCustomerDetails.region);
-                      //
-                      //     if (widget.from != 'salesman' && widget.from != 'driver') {
-                      //       callNext(
-                      //         SalesDetailsScreen(
-                      //           customerData: updatedCustomerDetails, // Pass the updated model here
-                      //           addedByPhone: widget.addedByPhone,
-                      //           addedById: widget.addedById,
-                      //           addedByName: widget.addedByName,
-                      //           fromWhere: 'SALES',
-                      //           phoneOrderId: '',
-                      //           userDesignation: '',
-                      //           fromShiftLocation: 'No',
-                      //         ),
-                      //         context,
-                      //       );
-                      //     }
-                      //   } else {
-                      //     ScaffoldMessenger.of(context).showSnackBar(
-                      //       const SnackBar(content: Text('Customer details not found')),
-                      //     );
-                      //   }
-                      // },
+
                       onPressed: () => runOnce(() async {
                         if (salesmanPro.customerDetailsLoading) {
                           showCustomLoader(context);

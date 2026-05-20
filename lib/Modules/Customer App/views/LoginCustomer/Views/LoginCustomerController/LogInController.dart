@@ -21,7 +21,9 @@ import '../../../../../../updateScreen.dart';
 import '../../../../../Admin(web)/controllers/admin_web_controller.dart';
 import '../../../../../Admin(web)/views/LoginScreen/loginScreen.dart';
 import '../../../../../Admin(web)/views/homeScreen/home_screen.dart';
+import '../../../../../Customer Care (Web)/Controllers/CustomerCareWebMainProvider.dart';
 import '../../../../../Sales Executive/controller/authProviderForSE.dart';
+import '../../../../../Sales Executive/models/EnquiryModel.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../Customer Controller/subscriberController.dart';
 import '../../../../Models/subscribedCustomerModel.dart';
@@ -221,7 +223,72 @@ class LoginProvider extends ChangeNotifier {
     buildingLocationController.text = address;
     notifyListeners();
   }
+  TextEditingController enquiryCustomerDeliveryDayCt = TextEditingController();
+  List<String> selectedDeliveryDays = [];
+  void setSelectedDeliveryDays() {
+    if (enquiryCustomerDeliveryDayCt.text.isNotEmpty) {
+      selectedDeliveryDays = enquiryCustomerDeliveryDayCt.text
+          .split(",")
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+    } else {
+      selectedDeliveryDays = [];
+    }
+    notifyListeners();
+  }
+  List<DeliveryModel> deliveryDayList = [];
+  void pickWeekkk(DeliveryModel selectedDay) {
+    if (selectedDeliveryDays.contains(selectedDay.day)) {
+      selectedDeliveryDays.remove(selectedDay.day);
+    } else {
+      selectedDeliveryDays.add(selectedDay.day);
+    }
+    enquiryCustomerDeliveryDayCt.text = selectedDeliveryDays.join(", ");
+    notifyListeners();
+  }
+  void toggleSelectAllDays(List<DeliveryModel> allDays) {
+    if (selectedDeliveryDays.length == allDays.length) {
+      // If all selected → clear all
+      selectedDeliveryDays.clear();
+    } else {
+      // Otherwise select all
+      selectedDeliveryDays = allDays.map((e) => e.day).toList();
+    }
 
+    enquiryCustomerDeliveryDayCt.text = selectedDeliveryDays.join(", ");
+
+    notifyListeners();
+  }
+
+  Future<void> fetchDeliveryDays() async {
+    try {
+      final doc = await FirebaseFirestore.instance
+          .collection("DEFAULTS")
+          .doc("DELIVERY_DAYS")
+          .get();
+
+      if (doc.exists) {
+        deliveryDayList.clear();
+        print("Document found: ${doc.data()}");
+        final List<dynamic> fetchedDays = doc.data()?['DELIVERY_DAYS'] ?? [];
+
+        if (fetchedDays.isNotEmpty) {
+          deliveryDayList =
+              fetchedDays.map((e) => DeliveryModel(day: e.toString())).toList();
+          // print("Mapped Days: ${deliveryDayList.map((e) => e.day).toList()}");
+        } else {
+          // print("No 'DELIVERY_DAYS' array found or it's empty.");
+        }
+      } else {
+        // print("Document 'DELIVERY_DAYS' not found.");
+      }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error fetching DELIVERY_DAYS: $e");
+    }
+  }
   // List<LocationModel> locationList = [];
   // List<LocationModel> filteredLocationList = [];
   // bool isLocationLoading = false;
@@ -413,7 +480,7 @@ class LoginProvider extends ChangeNotifier {
         "WHATSAPP_NUMBER": whatsappNumber,
         "COUNTRY_CODE": countryCode,
         "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
-
+       "DELIVERY_DAY" :selectedDeliveryDays,
         // Location info
         "REGION": region,
         "REGION_ID": regionId,
@@ -432,7 +499,7 @@ class LoginProvider extends ChangeNotifier {
         // Additional info
         "REFERRAL_CODE": referralCode,
         'LOGIN_USER_TYPE': 'CUSTOMER',
-        'NEW_REGISTERED': 'FALSE'
+        'NEW_REGISTERED': 'TRUE'
       };
 
       // Add data to Firestore
@@ -442,6 +509,34 @@ class LoginProvider extends ChangeNotifier {
           .collection("CUSTOMERS")
           .doc(customerId)
           .set(customerMap, SetOptions(merge: true));
+
+      // Migrate any guest cart items to the new customer ID
+      try {
+        final SharedPreferences prefsForGuest =
+            await SharedPreferences.getInstance();
+        final String? guestId = prefsForGuest.getString('guestId');
+        if (guestId != null && guestId.isNotEmpty) {
+          final cartSnapshot = await FirebaseFirestore.instance
+              .collection('CART')
+              .where('CUSTOMER_ID', isEqualTo: guestId)
+              .get();
+          if (cartSnapshot.docs.isNotEmpty) {
+            final WriteBatch cartBatch =
+                FirebaseFirestore.instance.batch();
+            for (final doc in cartSnapshot.docs) {
+              cartBatch.update(
+                  doc.reference, {'CUSTOMER_ID': customerId});
+            }
+            await cartBatch.commit();
+            dev.log(
+                'Migrated ${cartSnapshot.docs.length} guest cart item(s) from $guestId → $customerId');
+          }
+          // Clear the guest ID now that the user is registered
+          await prefsForGuest.remove('guestId');
+        }
+      } catch (e) {
+        print('Error migrating guest cart during registration: $e');
+      }
 
       // Success message
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -501,11 +596,24 @@ class LoginProvider extends ChangeNotifier {
     regionController.text = c.region != '_' ? c.region : '';
     isSameAsMobileCA = c.isSameAsMobile ?? false;
     referralCodeController.text = c.referralCode != '_' ? c.referralCode : '';
-    referralCodeController.text = c.referralCode != '_' ? c.referralCode : '';
+    enquiryCustomerDeliveryDayCt.text = c.serviceDay != '_' ? c.serviceDay : '';
+    setSelectedDeliveryDays();
     notifyListeners();
   }
 
   Future<void> editCustomer(BuildContext context) async {
+    final custPro = Provider.of<CustomerProvider>(context, listen: false);
+    String oldPhone = custPro.customer.phone;
+    String newPhone = mobileNumberController.text.trim();
+
+    if (oldPhone != newPhone) {
+      await getOtpApiForEditProfile(newPhone, custPro.customer.customerId, custPro.customer.name, context);
+    } else {
+      await updateCustomerData(context);
+    }
+  }
+
+  Future<void> updateCustomerData(BuildContext context) async {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
     final subScriberPro =
         Provider.of<SubscriberProvider>(context, listen: false);
@@ -530,6 +638,10 @@ class LoginProvider extends ChangeNotifier {
       Map<String, dynamic> updatedMap = {
         "CUSTOMER_NAME": customerName,
         "NAME_SEARCH": customerName.toLowerCase(),
+        "CUSTOMER_PHONE": mobileNumberController.text.trim(),
+        "WHATSAPP_NUMBER": whatsappNumberController.text.trim(),
+        "COUNTRY_CODE": whatsAppCountryCode,
+        "SAME_AS_MOBILE": isSameAsMobileCA,
         "CUSTOMER_PHONE_NUMBERS": customerPhoneNumbers,
         "REGION": region,
         "REGION_ID": regionId,
@@ -546,6 +658,7 @@ class LoginProvider extends ChangeNotifier {
         "STREET_NAME": streetNameController.text.trim(),
         "LANDMARK": landmarkController.text.trim(),
         "REFERRAL_CODE": referralCodeController.text.trim(),
+        "DELIVERY_DAY": selectedDeliveryDays,
       };
 
       final docRef = FirebaseFirestore.instance
@@ -600,7 +713,7 @@ class LoginProvider extends ChangeNotifier {
 
         custPro.photoUrlController.text = imageUrl;
         custPro.fetchCustDetails(id);
-        await custPro.getCurrentLocationDetails();
+        // await custPro.getCurrentLocationDetails();
         custPro.fetchBanners();
         custPro.fetchCoupons();
         custPro.fetchPetBottlesAndAccessories();
@@ -683,6 +796,10 @@ class LoginProvider extends ChangeNotifier {
     currentOtp = "";
     showLoading = true;
     otpController.clear();
+    
+    if (!isResend) {
+      Provider.of<CustomerProvider>(context, listen: false).otpControllerCA.clear();
+    }
 
     notifyListeners();
 
@@ -848,6 +965,149 @@ class LoginProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> getOtpApiForEditProfile(String phone, String loginUserId, String loginUserName, BuildContext context, {bool isResend = false}) async {
+    if (isResend) {
+      _isResending = true;
+      notifyListeners();
+    }
+
+    randomOtp = "";
+    currentOtp = "";
+    showLoading = true;
+    otpController.clear();
+    
+    if (!isResend) {
+      Provider.of<CustomerProvider>(context, listen: false).otpControllerCA.clear();
+    }
+    notifyListeners();
+
+    loginPhone = phone;
+
+    try {
+      if (isFixedNumber(phone)) {
+        randomOtp = getFixedOtp(phone);
+        currentOtp = randomOtp;
+
+        showLoading = false;
+        otpLoader = false;
+        _isResending = false;
+
+        resetCountdown();
+        startCountdown();
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            backgroundColor: MaterialColors.Colors.green,
+            content: Text("OTP sent successfully"),
+          ),
+        );
+
+        if (!isResend) {
+          callNext(
+            OtpScreenCA(
+              phoneNumber: phone,
+              from: 'editProfile',
+              customerId: loginUserId,
+              customerName: loginUserName,
+              otp: currentOtp,
+            ),
+            context,
+          );
+        }
+
+        return true;
+      }
+
+      Random random = Random();
+      int otpNumber = 100000 + random.nextInt(900000);
+
+      randomOtp = otpNumber.toString();
+      currentOtp = randomOtp; 
+
+      final Dio dio = Dio();
+      String countryCode = whatsAppCountryCode; // from state
+
+      final response = await dio.post(
+        "https://otpmaxco-395736832032.us-central1.run.app/whatsapp-otp",
+        data: {
+          "mobileNumber": "$countryCode$phone",
+          "projectName": "riviere",
+          "otp": randomOtp,
+        },
+        options: Options(headers: {
+          "Content-Type": "application/json",
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        hashedOtp = response.data["hashedOtp"] ?? "";
+
+        await db.collection("OTP_COUNT").doc("OTP_COUNT").set(
+          {"OTP_COUNT": FieldValue.increment(1)},
+          SetOptions(merge: true),
+        );
+
+        showLoading = false;
+        otpLoader = false;
+        _isResending = false;
+
+        resetCountdown();
+        startCountdown();
+
+        notifyListeners();
+
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          backgroundColor: MaterialColors.Colors.green,
+          content: Text("OTP sent to phone successfully"),
+        ));
+
+        if (!isResend) {
+          callNext(
+            OtpScreenCA(
+              phoneNumber: phone,
+              from: 'editProfile',
+              customerId: loginUserId,
+              customerName: loginUserName,
+              otp: currentOtp,
+            ),
+            context,
+          );
+        }
+
+        return true;
+      }
+
+      showLoading = false;
+      otpLoader = false;
+      _isResending = false;
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: MaterialColors.Colors.red,
+        content: Text("Failed to send OTP. Please try again."),
+      ));
+
+      return false;
+    } catch (e) {
+      print("Error sending OTP: $e");
+
+      showLoading = false;
+      otpLoader = false;
+      _isResending = false;
+      notifyListeners();
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: MaterialColors.Colors.red,
+          content: Text("Failed to send OTP: $e"),
+        ),
+      );
+
+      return false;
+    }
+  }
+
   int _countdown = 60;
   Timer? _timer;
 
@@ -935,7 +1195,7 @@ class LoginProvider extends ChangeNotifier {
   }
 
   Future<void> verifyApi(
-      String pin, BuildContext context, String userId, String userName) async {
+      String pin, BuildContext context, String userId, String userName, {String from = ''}) async {
     final custPro = Provider.of<CustomerProvider>(context, listen: false);
 
     otpLoader = true;
@@ -947,6 +1207,7 @@ class LoginProvider extends ChangeNotifier {
           loginPhone,
           pin,
           context,
+          from: from,
         );
       } else {
         final dio = Dio();
@@ -962,15 +1223,19 @@ class LoginProvider extends ChangeNotifier {
 
           if (status == 200) {
             /// Success login
-            userAuthorized(phone, context);
+            if (from == 'editProfile') {
+              await updateCustomerData(context);
+            } else {
+              userAuthorized(phone, context);
 
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                backgroundColor: MaterialColors.Colors.green,
-                content: Text("Login Success"),
-                duration: Duration(milliseconds: 3000),
-              ),
-            );
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  backgroundColor: MaterialColors.Colors.green,
+                  content: Text("Login Success"),
+                  duration: Duration(milliseconds: 3000),
+                ),
+              );
+            }
           } else {
             otpLoader = false;
             notifyListeners();
@@ -992,15 +1257,19 @@ class LoginProvider extends ChangeNotifier {
         if (pin == randomOtp) {
           print("Expected OTP: $randomOtp");
 
-          userAuthorized(phone, context);
+          if (from == 'editProfile') {
+            await updateCustomerData(context);
+          } else {
+            userAuthorized(phone, context);
 
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              backgroundColor: MaterialColors.Colors.green,
-              content: Text("Login Success"),
-              duration: Duration(milliseconds: 3000),
-            ),
-          );
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                backgroundColor: MaterialColors.Colors.green,
+                content: Text("Login Success"),
+                duration: Duration(milliseconds: 3000),
+              ),
+            );
+          }
         } else {
           otpLoader = false;
           notifyListeners();
@@ -1050,7 +1319,7 @@ class LoginProvider extends ChangeNotifier {
   }
 
   bool verifyFixedOtp(String mobileNumber, String enteredOtp) {
-    final correctOtp = fixedOtpMap?[mobileNumber];
+    final correctOtp = fixedOtpMap?[mobileNumber]?.toString();
     return correctOtp == enteredOtp;
   }
 
@@ -1072,8 +1341,9 @@ class LoginProvider extends ChangeNotifier {
   Future<void> checkValueForKey(
     String targetKey,
     String pin,
-    BuildContext context,
-  ) async {
+    BuildContext context, {
+    String from = '',
+  }) async {
     otpLoader = true;
     notifyListeners();
 
@@ -1100,14 +1370,18 @@ class LoginProvider extends ChangeNotifier {
         // otpLoader = false;
         notifyListeners();
 
-        await userAuthorized(targetKey, context);
+        if (from == 'editProfile') {
+          await updateCustomerData(context);
+        } else {
+          await userAuthorized(targetKey, context);
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: Colors.green,
-            content: Text("Login Success"),
-          ),
-        );
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              backgroundColor: Colors.green,
+              content: Text("Login Success"),
+            ),
+          );
+        }
       } else {
         otpLoader = false;
         notifyListeners();
@@ -1204,9 +1478,11 @@ class LoginProvider extends ChangeNotifier {
           .collection("CUSTOMERS")
           .where("WHATSAPP_NUMBER", isEqualTo: phoneNumber)
           .get();
-
+print("########################################${querySnapshot.docs.length}#######################");
       if (querySnapshot.docs.isNotEmpty) {
         final SharedPreferences pref = await SharedPreferences.getInstance();
+        // Capture guestId BEFORE clearing prefs so we can migrate the cart
+        final String? guestId = pref.getString('guestId');
         pref.clear();
         for (var element in querySnapshot.docs) {
           SharedPreferences prefs = await SharedPreferences.getInstance();
@@ -1225,6 +1501,7 @@ class LoginProvider extends ChangeNotifier {
           String buildingLocation = map['BUILDING_LOCATION'] ?? '';
           String imageUrl = map['CUSTOMER_IMAGE'] ?? '';
           String routeNo = map['ROUTE_NUMBER'] ?? '';
+          String section = map['SECTION'] ?? '';
           prefs.setString('customerId', custId);
           prefs.setString('customerPhone', phone);
           prefs.setString('customerName', name);
@@ -1233,9 +1510,66 @@ class LoginProvider extends ChangeNotifier {
           prefs.setString('whatsAppNumber', whatsAppNumber);
           prefs.setString('regionId', regionId);
           prefs.setString('dndStatus', dndStatus);
-          prefs.setString('vacationStatus', vacationStatus);
+          // prefs.setString('vacationStatus', vacationStatus);
           prefs.setString('buildingLocation', buildingLocation);
           prefs.setString('routeNo', routeNo);
+
+          String routeId = '';
+          try {
+            final routeSnapshot = await db
+                .collection('ROUTES')
+                .where('ROUTE_NO', isEqualTo: routeNo)
+                .get();
+
+            if (routeSnapshot.docs.isNotEmpty) {
+              routeId = routeSnapshot.docs.first.data()['ROUTE_ID'] ?? '';
+            }
+          } catch (e) {
+            print('Error fetching ROUTE_ID: $e');
+          }
+
+          prefs.setString('routeId', routeId);
+
+          final dynamic vacationToRaw = map['VACATION_TO'];
+          if (vacationToRaw != null && vacationStatus == 'ON_VACATION') {
+            DateTime? vacationTo;
+
+            if (vacationToRaw is Timestamp) {
+              vacationTo = vacationToRaw.toDate();
+            } else if (vacationToRaw is String && vacationToRaw.isNotEmpty) {
+              vacationTo = DateTime.tryParse(vacationToRaw);
+            }
+
+            if (vacationTo != null && vacationTo.isBefore(DateTime.now())) {
+              vacationStatus = 'COMPLETED';
+              await db.collection("CUSTOMERS").doc(element.id).update({
+                'VACATION_STATUS': 'COMPLETED',
+              });
+            }
+          }
+          prefs.setString('vacationStatus', vacationStatus);
+
+          // Migrate guest cart items to the logged-in customer's ID
+          if (guestId != null && guestId.isNotEmpty) {
+            try {
+              final cartSnapshot = await db
+                  .collection('CART')
+                  .where('CUSTOMER_ID', isEqualTo: guestId)
+                  .get();
+              if (cartSnapshot.docs.isNotEmpty) {
+                final WriteBatch cartBatch = db.batch();
+                for (final doc in cartSnapshot.docs) {
+                  cartBatch
+                      .update(doc.reference, {'CUSTOMER_ID': custId});
+                }
+                await cartBatch.commit();
+                dev.log(
+                    'Migrated ${cartSnapshot.docs.length} guest cart item(s) from $guestId → $custId on login');
+              }
+            } catch (e) {
+              print('Error migrating guest cart on login: $e');
+            }
+          }
 
           if (!kIsWeb) {
             final provider =
@@ -1246,17 +1580,24 @@ class LoginProvider extends ChangeNotifier {
             // if (type == "CUSTOMER") {
             CustomerProvider custPro =
                 Provider.of<CustomerProvider>(context, listen: false);
+            CustomerCareWebMainProvider custWebMainPro =
+                Provider.of<CustomerCareWebMainProvider>(context, listen: false);
             custPro.photoUrlController.text = imageUrl;
+            print("######$id################################");
             custPro.fetchCustDetails(id);
-            await custPro.getCurrentLocationDetails();
+            // await custPro.getCurrentLocationDetails();
+            String salesManName=await custWebMainPro.fetchSalesManName(routeNo, region, section);
+            custPro.calculateNextDay(days:custPro.customer.serviceDay);
             custPro.fetchBanners();
             custPro.fetchCoupons();
             custPro.fetchPetBottlesAndAccessories();
             custPro.fetchWaterPriceByRegion();
             custPro.fetchAllCartProducts();
+            custPro.loadInHandProductData(custId);
             await custPro.fetchFiveGallon();
             custPro.fetchTotalStock();
             custPro.fetchCartProducts();
+
             custPro.isAnyPendingOrder = await custPro.hasPendingOrder(custId);
             if (custPro.isFromToSubscribe == true) {
               custPro.isNewUnregisteredCustomer = true;
@@ -1448,12 +1789,8 @@ class LoginProvider extends ChangeNotifier {
           await pref.setString('adminName', adminName);
           await pref.setString('adminId', adminId);
           adWebPro.fetchInitialEnquiriesAlgolia(
-              fromDate: adWebPro.fromEnquiryDate ??
-                  DateTime.now().subtract(Duration(
-                      hours: DateTime.now().hour,
-                      minutes: DateTime.now().minute,
-                      seconds: DateTime.now().second)),
-              toDate: adWebPro.toEnquiryDate ?? DateTime.now(),
+              fromDate: null,
+              toDate: null,
               statusQuery: 'SAVED');
           if (kIsWeb && context.mounted) {
             try {

@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp
 
 import '../../../../../Login Screen/registrationScreen.dart';
 import '../Accessories/Accessories Page.dart';
+import '../bestOfferScreen.dart';
 import '../hotCoolDispenser.dart';
 import '../riviere1.5LtrBittleScreen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -86,7 +87,9 @@ Widget LastList() {
                           padding: EdgeInsets.all(width * 0.02),
                           child: InkWell(
                             onTap: () async {
-                              await custPro.addToCart(
+                              if(custPro.addToCartLoader)return;
+                              final added = await custPro.addToCart(
+                                context: context,
                                 productId: item.productId,
                                 productName: item.productName,
                                 productImage: item.productImage,
@@ -96,6 +99,7 @@ Widget LastList() {
                                 productCategory: item.productCategory,
                                 productPrice: item.productPrice,
                               );
+                              if (added && context.mounted) {
                               showDialog(
                                 context: context,
                                 barrierDismissible: false,
@@ -110,7 +114,8 @@ Widget LastList() {
                               await Future.delayed(
                                   const Duration(seconds: 3));
 
-                              Navigator.of(context).pop();
+                              if (context.mounted) Navigator.of(context).pop();
+                              }
                             },
                             child: isInCart
                                 ? Image.asset(
@@ -196,19 +201,41 @@ Widget LastList() {
                               width: double.infinity,
                               child: OutlinedButton(
                                 onPressed: () async {
-                                  SharedPreferences prefs =
-                                      await SharedPreferences.getInstance();
-                                  String? region = prefs.getString("region");
-                                  custPro.fetchCartProducts();
+                                  // SharedPreferences prefs =
+                                  //     await SharedPreferences.getInstance();
+                                  // String? region = prefs.getString("region");
+                                  // custPro.fetchCartProducts();
+                                  // if (item.productCategory == "Pet Bottles") {
+                                  //   if (custPro.productPetBottlesLoader) return;
+                                  //   custPro.fetchPetBottles();
+                                  //   callNext(SmallBottleScreen(), context);
+                                  // } else {
+                                  //   if (custPro.productAccessoriesLoader)
+                                  //     return;
+                                  //   custPro.fetchAccessories();
+                                  //   callNext(AccessoriesPage(), context);
+                                  // }
                                   if (item.productCategory == "Pet Bottles") {
-                                    if (custPro.productPetBottlesLoader) return;
-                                    custPro.fetchPetBottles();
-                                    callNext(SmallBottleScreen(), context);
+                                    custPro.fetchSimilarPetBottles(item.productId);
+                                    callNext(
+                                        BestOfferScreenForPetBottles(
+                                          petBottleData: item,
+                                        ),
+                                        context);
+                                  } else if (item.productCategory == "Others") {
+                                    custPro.fetchSimilarOtherProducts(item.productId);
+                                    callNext(
+                                        BestOfferScreenForOthers(
+                                          otherData: item,
+                                        ),
+                                        context);
                                   } else {
-                                    if (custPro.productAccessoriesLoader)
-                                      return;
-                                    custPro.fetchAccessories();
-                                    callNext(AccessoriesPage(), context);
+                                    custPro.fetchSimilarAccessories(item.productId);
+                                    callNext(
+                                        BestOfferScreenForAccessories(
+                                          accessoryData: item,
+                                        ),
+                                        context);
                                   }
                                 },
                                 style: OutlinedButton.styleFrom(

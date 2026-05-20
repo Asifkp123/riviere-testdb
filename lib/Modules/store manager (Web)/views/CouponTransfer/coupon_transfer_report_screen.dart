@@ -70,20 +70,20 @@ class CouponTransferReportScreen extends StatelessWidget {
         const SizedBox(width: 10),
 
         // Export Buttons
-        _buildExportActions(provider),
+        _buildExportActions(provider,context),
       ],
     );
   }
 
-  Widget _buildExportActions(StoreManagerWebProvider provider) {
+  Widget _buildExportActions(StoreManagerWebProvider provider,      BuildContext context
+      ) {
     final String formattedDate = DateFormat("dd-MM-yyyy")
         .format(provider.selectedReportDate ?? DateTime.now());
-
     return Row(
       children: [
         _ActionButton(
           iconPath: "assets/images/vscode-icons_file-type-pdf2.png",
-          onTap: () => provider.generateCouponDistributionPDF(regionId, formattedDate),
+          onTap: () => provider.generateCouponDistributionPDF(regionId, formattedDate,),
         ),
         const SizedBox(width: 15),
         _ActionButton(
@@ -174,7 +174,7 @@ class CouponTransferReportScreen extends StatelessWidget {
           optionsBuilder: (TextEditingValue textEditingValue) {
             if (provider.cashierList.isEmpty)
               return const Iterable<CashierModel>.empty();
-            return provider.cashierList.where((cashier) => cashier.staffName
+            return provider.cashierList.where((cashier) => ((cashier as CashierModel?)?.staffName ?? "")
                 .toLowerCase()
                 .contains(textEditingValue.text.toLowerCase()));
           },

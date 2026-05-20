@@ -68,6 +68,7 @@ class _CartpageSubscriberState extends State<CartpageSubscriber> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return SafeArea(
       child: Scaffold(
         backgroundColor: whiteFFFF,
@@ -249,11 +250,11 @@ class _CartpageSubscriberState extends State<CartpageSubscriber> {
                                         // PRODUCT IMAGE
                                         Container(
                                           width: 66,
-                                          height: 66,
+                                          height: isWeb?100:66,
                                           decoration: BoxDecoration(
                                             image: DecorationImage(
                                               image: NetworkImage(item.productImage),
-                                              fit: BoxFit.cover,
+                                              fit: BoxFit.fitHeight,
                                             ),
                                           ),
                                         ),
@@ -391,7 +392,7 @@ class _CartpageSubscriberState extends State<CartpageSubscriber> {
                                 top: -10,
                                 child: GestureDetector(
                                   onTap: () {
-                                    custPro.removeFromCart(item.cartId, item.productId,context);
+                                    _showRemoveConfirmationDialog(context, item.cartId, item.productId, custPro);
                                   },
                                   child: Container(
                                     height: 30,
@@ -663,6 +664,101 @@ class _CartpageSubscriberState extends State<CartpageSubscriber> {
           }),
         ),
       ),
+    );
+  }
+
+  void _showRemoveConfirmationDialog(BuildContext context, String cartId, String productId, CustomerProvider custPro) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                CupertinoIcons.delete,
+                color: Colors.red,
+                size: 50,
+              ),
+              const SizedBox(height: 15),
+              const Text(
+                "Remove Item?",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const Text(
+                "Are you sure you want to remove this item from your cart?",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.grey,
+                ),
+              ),
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.grey[200],
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            "Cancel",
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 15),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        custPro.removeFromCart(cartId, productId, context);
+                        Navigator.of(context).pop();
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Center(
+                          child: Text(
+                            "Remove",
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

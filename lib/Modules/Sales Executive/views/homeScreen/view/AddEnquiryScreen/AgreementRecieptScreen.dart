@@ -92,7 +92,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
       ServiceAgreementProviderForSE provider = Provider.of<ServiceAgreementProviderForSE>(context, listen: false);
       SalesExecutiveProvider executiveProvider = Provider.of<SalesExecutiveProvider>(context, listen: false);
 
-      bool hasNewAgreement = widget.agreementItems.isNotEmpty;
+      bool hasNewAgreement = widget.agreementItems.any((item) => !(item['name']?.toString().toLowerCase().contains('coupon') ?? false));
 
       // Check if there are FOC or M-FOC items in widget.items
       bool hasFocInItems = widget.items.any((item) {
@@ -114,7 +114,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
       //   provider.notifyAgreementPdf(true);
       // }provider.isAccessoryGenerated
       if (executiveProvider.saleGrandTotalAmount == 0.0) {
-        if (hasFocInItems || widget.agreementItems.isNotEmpty) {
+        if (hasFocInItems || widget.agreementItems.any((item) => !(item['name']?.toString().toLowerCase().contains('coupon') ?? false))) {
           provider.notifyAgreementPdf(true);
           provider.updateIndex(0);
         } else {
@@ -819,6 +819,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                     : double.tryParse(item['quantity'].toString()) ?? 0;
                                                                 if ((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
                                                                     (item['type'] ?? '').toString().toLowerCase() == 'deposit') return false;
+                                                                if (item['productStatus'] == "COUPON_PRODUCT") return false;
                                                                 return qty > 0;
                                                               }).toList().asMap().entries.map((entry) {
                                                                 int index = entry.key;
@@ -968,7 +969,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                     Text(
                                                                       widget.items.where((item) =>
                                                                       !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
-                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit') &&
+                                                                          item['productStatus'] != "COUPON_PRODUCT"
                                                                       ).fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
@@ -1000,7 +1002,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                     Text(
                                                                       widget.items.where((item) =>
                                                                       !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
-                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit') &&
+                                                                          item['productStatus'] != "COUPON_PRODUCT"
                                                                       ).fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
@@ -1032,7 +1035,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                     Text(
                                                                       widget.items.where((item) =>
                                                                       !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
-                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                          (item['type'] ?? '').toString().toLowerCase() == 'deposit') &&
+                                                                          item['productStatus'] != "COUPON_PRODUCT"
                                                                       ).fold<double>(0.0, (sum, item) {
                                                                         double quantity = (item['quantity'] is num)
                                                                             ? item['quantity'].toDouble()
@@ -1113,7 +1117,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                 text:
                                                                 widget.items.where((item) =>
                                                                 !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
-                                                                    (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                    (item['type'] ?? '').toString().toLowerCase() == 'deposit') &&
+                                                                    item['productStatus'] != "COUPON_PRODUCT"
                                                                 ).fold<double>(0.0, (sum, item) {
                                                                   double quantity = (item['quantity'] is num)
                                                                       ? item['quantity'].toDouble()
@@ -1764,6 +1769,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                                     : double.tryParse(item['quantity'].toString()) ?? 0;
                                                                 if ((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
                                                                     (item['type'] ?? '').toString().toLowerCase() == 'deposit') return false;
+                                                                if (item['productStatus'] == "COUPON_PRODUCT") return false;
                                                                 return qty > 0;
                                                               }).toList().asMap().entries.map((entry) {
                                                                 int index = entry.key;
@@ -2294,6 +2300,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                           double qty = (item['quantity'] is num)
                                                               ? item['quantity'].toDouble()
                                                               : double.tryParse(item['quantity'].toString()) ?? 0;
+                                                          if (item['productStatus'] == "COUPON_PRODUCT") return false;
                                                           return qty > 0;
                                                         }).map((item) => DataRow(
                                                           cells: [
@@ -2434,7 +2441,8 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                                             text:
                                                             widget.items.where((item) =>
                                                             !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
-                                                                (item['type'] ?? '').toString().toLowerCase() == 'deposit')
+                                                                (item['type'] ?? '').toString().toLowerCase() == 'deposit') &&
+                                                                item['productStatus'] != "COUPON_PRODUCT"
                                                             ).fold<double>(0.0, (sum, item) {
                                                               double quantity = (item['quantity'] is num)
                                                                   ? item['quantity'].toDouble()
@@ -2589,6 +2597,7 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                         : double.tryParse(item['quantity'].toString()) ?? 0;
                                     if ((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
                                         (item['type'] ?? '').toString().toLowerCase() == 'deposit') return false;
+                                    if (item['productStatus'] == "COUPON_PRODUCT") return false;
                                     return qty > 0;
                                   }).toList();
                                   if(seProvider.isAccessoryGenerated && hasInvoiceItems){
@@ -2649,8 +2658,16 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                           serviceDay: widget.customerData.serviceDay.join(", "),
                                           salesExecutive: widget.customerData.serviceDay.join(", "),
                                           paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                          items: widget.agreementItems,
-                                          totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0),
+                                          items: widget.agreementItems.where((item) {
+                                            final name = item['name']?.toString().toLowerCase() ?? '';
+                                            final status = (item['PRODUCT_STATUS'] ?? item['productStatus'] ?? '').toString();
+                                            return !name.contains('coupon') || name.contains('cooler') || name.contains('dispenser') || status == "COUPON_PRODUCT";
+                                          }).toList(),
+                                          totalAmount: widget.agreementItems.where((item) {
+                                            final name = item['name']?.toString().toLowerCase() ?? '';
+                                            final status = (item['PRODUCT_STATUS'] ?? item['productStatus'] ?? '').toString();
+                                            return !name.contains('coupon') || name.contains('cooler') || name.contains('dispenser') || status == "COUPON_PRODUCT";
+                                          }).fold(0.0, (price, item) => price + (double.tryParse(item['amount'].toString()) ?? 0.0)),
                                           route: widget.customerData.route,
                                           billid: widget.docId,
                                           region: widget.customerData.region,
@@ -2708,8 +2725,16 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                           serviceDay: widget.customerData.serviceDay.join(','),
                                           salesExecutive: widget.customerData.serviceDay.join(','),
                                           paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                          items: widget.agreementItems,
-                                          totalAmount: widget.agreementItems.fold(0.0, (price, item) => price + (double.tryParse(item['amount'].toString()) ?? 0.0)),
+                                          items: widget.agreementItems.where((item) {
+                                            final name = item['name']?.toString().toLowerCase() ?? '';
+                                            final status = (item['PRODUCT_STATUS'] ?? item['productStatus'] ?? '').toString();
+                                            return !name.contains('coupon') || name.contains('cooler') || name.contains('dispenser') || status == "COUPON_PRODUCT";
+                                          }).toList(),
+                                          totalAmount: widget.agreementItems.where((item) {
+                                            final name = item['name']?.toString().toLowerCase() ?? '';
+                                            final status = (item['PRODUCT_STATUS'] ?? item['productStatus'] ?? '').toString();
+                                            return !name.contains('coupon') || name.contains('cooler') || name.contains('dispenser') || status == "COUPON_PRODUCT";
+                                          }).fold(0.0, (price, item) => price + (double.tryParse(item['amount'].toString()) ?? 0.0)),
                                           route: widget.customerData.route,
                                           billid: widget.docId,
                                           region: widget.customerData.region,
@@ -2739,8 +2764,16 @@ class _AgreementReceiptScreenSEState extends State<AgreementReceiptScreenSE> {
                                       serviceDay: widget.customerData.serviceDay.join(", "),
                                       salesExecutive: widget.customerData.serviceDay.join(", "),
                                       paymentType: widget.customerData.paymentType.join(", ").toUpperCase(),
-                                      items: widget.items,
-                                      totalAmount: widget.totalAmount,
+                                      items: filteredItems,
+                                      totalAmount: filteredItems.fold<double>(0.0, (sum, item) {
+                                        double quantity = (item['quantity'] is num)
+                                            ? item['quantity'].toDouble()
+                                            : double.tryParse(item['quantity'].toString()) ?? 0;
+                                        double rate = (item['rate'] is num)
+                                            ? item['rate'].toDouble()
+                                            : double.tryParse(item['rate'].toString()) ?? 0;
+                                        return sum + (quantity * rate);
+                                      }),
                                       route: widget.customerData.route,
                                       billid: widget.docId,
                                       region: widget.customerData.region, context: context,
@@ -2850,6 +2883,19 @@ class ServiceAgreementContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    final filteredItems = items.where((item) {
+      final name = (item['name'] ?? item['NAME'] ?? '').toString().toLowerCase();
+      final quantity = (item['quantity'] ?? item['QUANTITY'] ?? 0);
+      final qty = (quantity is num) ? quantity.toDouble() : (double.tryParse(quantity.toString()) ?? 0);
+
+      final status = (item['PRODUCT_STATUS'] ?? item['productStatus'] ?? '').toString();
+      return qty > 0 && (
+          !name.contains('coupon') ||
+          name.contains('cooler') ||
+          name.contains('dispenser') ||
+          status == "COUPON_PRODUCT"
+      );
+    }).toList();
 
     return AspectRatio(
       aspectRatio: 1 / 1.43,
@@ -3289,11 +3335,11 @@ class ServiceAgreementContainer extends StatelessWidget {
                                 ),
                               ),
                             ],
-                            rows: items.map((item) => DataRow(
+                            rows: filteredItems.map((item) => DataRow(
                               cells: [
                                 DataCell(
                                   Text(
-                                    item['name'],
+                                    item['name'] ?? item['NAME'] ?? '',
                                     textAlign: TextAlign.start,
                                     style: GoogleFonts.inter(
                                       fontSize: 7.45,
@@ -3306,7 +3352,7 @@ class ServiceAgreementContainer extends StatelessWidget {
 
                                 DataCell(
                                   Text(
-                                    item['type'],
+                                    item['type'] ?? item['TYPE'] ?? item['PLAN'] ?? '',
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       fontSize: 7,
@@ -3318,7 +3364,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                                 ),
                                 DataCell(
                                   Text(
-                                    item['rate'].toString(),
+                                    (item['rate'] ?? item['RATE'] ?? item['PRICE'] ?? 0).toString(),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       fontSize: 7,
@@ -3330,7 +3376,7 @@ class ServiceAgreementContainer extends StatelessWidget {
                                 ),
                                 DataCell(
                                   Text(
-                                    item['quantity'].toString(),
+                                    (item['quantity'] ?? item['QUANTITY'] ?? 0).toString(),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
                                       fontSize: 7,
@@ -3342,8 +3388,8 @@ class ServiceAgreementContainer extends StatelessWidget {
                                 ),
                                 DataCell(
                                   Text(
-                                    ((item['rate'] is num ? item['rate'].toDouble() : double.tryParse(item['rate'].toString()) ?? 0) *
-                                        (item['quantity'] is num ? item['quantity'].toDouble() : double.tryParse(item['quantity'].toString()) ?? 0))
+                                    (((item['rate'] ?? item['RATE'] ?? item['PRICE'] ?? 0) is num ? (item['rate'] ?? item['RATE'] ?? item['PRICE'] ?? 0).toDouble() : double.tryParse((item['rate'] ?? item['RATE'] ?? item['PRICE'] ?? 0).toString()) ?? 0) *
+                                        ((item['quantity'] ?? item['QUANTITY'] ?? 0) is num ? (item['quantity'] ?? item['QUANTITY'] ?? 0).toDouble() : double.tryParse((item['quantity'] ?? item['QUANTITY'] ?? 0).toString()) ?? 0))
                                         .toStringAsFixed(2),
                                     textAlign: TextAlign.center,
                                     style: GoogleFonts.inter(
@@ -3401,7 +3447,13 @@ class ServiceAgreementContainer extends StatelessWidget {
                                     ),
                                     TextSpan(
                                       text:
-                                      "${items.fold(0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0).toStringAsFixed(2)} AED",
+                                      "${filteredItems.fold(0.0, (sum, item) {
+                                        final rate = (item['rate'] ?? item['RATE'] ?? item['PRICE'] ?? 0);
+                                        final quantity = (item['quantity'] ?? item['QUANTITY'] ?? 0);
+                                        final r = (rate is num) ? rate.toDouble() : (double.tryParse(rate.toString()) ?? 0);
+                                        final q = (quantity is num) ? quantity.toDouble() : (double.tryParse(quantity.toString()) ?? 0);
+                                        return sum + (r * q);
+                                      }).toStringAsFixed(2)} AED",
                                       style: GoogleFonts
                                           .inter(
                                         fontSize:

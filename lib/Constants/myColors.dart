@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
 const transparent = Colors.transparent;
@@ -11,7 +10,7 @@ const black454F = Color(0xff49454F);
 const black1B1F = Color(0xff1C1B1F);
 const black5454 = Color(0xff545454);
 const black3333 = Color(0xff333333);
-const black4D= Color(0xff4D4D4D);
+const black4D = Color(0xff4D4D4D);
 const whiteFFFF = Colors.white;
 const whiteop2FF = Color(0x44FFFFFF);
 const whiteFAFA = Color(0xffFAFAFA);
@@ -54,7 +53,7 @@ const greyF9F9 = Color(0xffF9F9F9);
 const greyF4F4 = Color(0xffF4F4F4);
 const greyF3F3 = Color(0xffF3F3F3);
 const greyF4F5 = Color(0xffF4F4F5);
-const grey0D0D = Color(0xff0C0C0D);
+const grey0D0D = Color(0x150C0C0D);
 const greyDEDEDE = Color(0xffDEDEDE);
 const grey = Colors.grey;
 const blue4E9E = Color(0xff1C4E9E);
@@ -157,9 +156,9 @@ const grey5555 = Color(0xff585555);
 const yellowFF00 = Color(0xffFBFF00);
 const grey7A7A = Color(0xff7A7A7A);
 
-const redFF0000=Color(0xffFF0000);
+const redFF0000 = Color(0xffFF0000);
 const redF575A = Color(0xffFF575A);
-const redFF4200=Color(0xffD64200);
+const redFF4200 = Color(0xffD64200);
 const redFEBEB = Color(0xffFFEBEB);
 const redFCFCF = Color(0xffFFCFCF);
 const redE8E5 = Color(0xffFFE8E5);
@@ -182,7 +181,7 @@ const orange9501 = Color(0xffF39501);
 const violetCCF0 = Color(0xffE9CCF0);
 const violet2E9E = Color(0xff872E9E);
 const violet00DA = Color(0x1AE100DA);
-const violet100DA     = Color(0xffE100DA);
+const violet100DA = Color(0xffE100DA);
 const violetC9F8 = Color(0xffF5C9F8);
 const violet13A2 = Color(0xff9913A2);
 const whitebar = Color(0xffF1F1F1);
@@ -213,18 +212,8 @@ const Color clr818181 = Color(0xFF818181);
 const Color clr34c759 = Color(0xFF34C759);
 const Color cl9B9B9B = Color(0xFF9B9B9B);
 
-
-
-
-
-
-
-
-
-
-
-const clF2F2F2 =Color(0xFFF2F2F2);
-const cl000000 =Color(0xFF000000);
-const clFFFFFF =Color(0xFFFFFFFF);
-const clB4B4B4 =Color(0xFFB4B4B4);
-const cl3333 =Color(0xFF333333);
+const clF2F2F2 = Color(0xFFF2F2F2);
+const cl000000 = Color(0xFF000000);
+const clFFFFFF = Color(0xFFFFFFFF);
+const clB4B4B4 = Color(0xFFB4B4B4);
+const cl3333 = Color(0xFF333333);

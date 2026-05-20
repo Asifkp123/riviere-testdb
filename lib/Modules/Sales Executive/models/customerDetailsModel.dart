@@ -93,6 +93,7 @@ class CustomerDetailsModel {
   final Map<String, dynamic> petBottleProducts;
   final String? productStatus;
   final String orderStatus;
+  final String oneTimeCustomer;
 
   CustomerDetailsModel({
     required this.agreementID,
@@ -184,6 +185,8 @@ class CustomerDetailsModel {
     this.petBottleProducts = const {},
     this.productStatus,
     this.orderStatus = '',
+    this.oneTimeCustomer = '',
+
   });
 
   factory CustomerDetailsModel.fromAgreement(
@@ -298,6 +301,7 @@ class CustomerDetailsModel {
           totalCount: 8.0,
           depositPrice: 50.0,
           facilityPrice: 40.0,
+          totalVatAmount: 143.5,
         ),
         products: {
           'product1': ProductsModel(
@@ -543,6 +547,7 @@ class CustomerDetailsModel {
       totalCount: fiveGallonBottle.totalCount,
       depositPrice: fiveGallonBottle.depositPrice,
       facilityPrice: fiveGallonBottle.facilityPrice,
+      totalVatAmount: fiveGallonBottle.totalVatAmount,
     );
 
     final Map<String, dynamic> clonedProducts = {};
@@ -746,6 +751,7 @@ class CustomerDetailsModel {
       totalCount: 0,
       depositPrice: 0,
       facilityPrice: 0,
+      totalVatAmount: 0,
     );
     if (map['FIVE_GALLON_BOTTLE'] != null) {
       try {
@@ -933,6 +939,7 @@ class CustomerDetailsModel {
       petBottleProducts: petBottleProducts,
       productStatus: map['PRODUCT_STATUS'] ?? '',
       orderStatus: map['ORDER_STATUS'] ?? '',
+      oneTimeCustomer: map['ONE_TIME'] ?? 'NO',
     );
   }
 
@@ -1040,6 +1047,7 @@ class CustomerDetailsModel {
       'PET_BOTTLE_PRODUCTS': petBottleProducts,
       'PRODUCT_STATUS': productStatus,
       'ORDER_STATUS': orderStatus,
+      'ONE_TIME_CUSTOMER': oneTimeCustomer,
     };
   }
 }
@@ -1059,6 +1067,7 @@ class FollowUpHistoryModel {
 class FiveGallonBottleModel {
   final int deposit;
   final int facility;
+  final double totalVatAmount;
   final double totalPrice;
   final double totalCount;
   final double depositPrice;
@@ -1073,6 +1082,7 @@ class FiveGallonBottleModel {
     required this.totalCount,
     required this.depositPrice,
     required this.facilityPrice,
+    this.totalVatAmount = 0,
     this.lostFiveGallon = 0,
     this.focExtra,
     this.mFocExtra,
@@ -1082,6 +1092,7 @@ class FiveGallonBottleModel {
     return FiveGallonBottleModel(
       deposit: (map['DEPOSIT'] ?? 0).toInt(),
       facility: (map['FACILITY'] ?? 0).toInt(),
+      totalVatAmount: (map['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 0.0).toDouble(),
       totalPrice: (map['TOTAL_PRICE'] ?? 0.0).toDouble(),
       totalCount: (map['TOTAL_COUNT'] ?? 0.0).toDouble(),
       depositPrice: (map['DEPOSIT_PRICE'] ?? 0.0).toDouble(),

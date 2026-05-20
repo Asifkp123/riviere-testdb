@@ -22,7 +22,6 @@ import 'myColors.dart';
 import 'my_functions.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-
 class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
   String callType;
   String phoneNumber,
@@ -37,7 +36,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       route,
       taskId,
       enquiryId;
-   bool isFromTask;
+  bool isFromTask;
   NewAgreementOtpScreenForSalesScreen({
     super.key,
     required this.callType,
@@ -133,13 +132,13 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                   ),
                 ),
                 Consumer5<
-                    SalesExecutiveProvider,
+                        SalesExecutiveProvider,
                         SalesManProvider,
                         AuthProviderForSalesMan,
                         MainProvider,
                         ServiceAgreementProviderForSE>(
-                    builder: (context23, provider, salesmanPro, authPro, mainPro,
-                        agreementPro, child) {
+                    builder: (context23, provider, salesmanPro, authPro,
+                        mainPro, agreementPro, child) {
                   return Pinput(
                     autofocus: true,
                     length: 6,
@@ -170,11 +169,12 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           DateTime.now().microsecondsSinceEpoch;
                       String billId = timestampMillis.toString();
                       if (pin.length == 6) {
-        
                         mainPro.updateTabHome('Enquiries');
                         showCustomBottomSheetAndNavigate(context);
+                        provider.localSerialNumbers.removeWhere(
+                                (serial) => serial.productCategory == "COUPON");
                         // salesmanPro.verifyNewAgreement(context);
-                        if(provider.localSerialNumbers.isNotEmpty){
+                        if (provider.localSerialNumbers.isNotEmpty) {
                           await provider.allSerialNumbersAdd(
                             customerId: customerId,
                             customerName: provider.enquiryCustomerNameCt.text,
@@ -185,7 +185,8 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             region: region,
                             regionId: regionId,
                             saleDate: DateTime.now().toString(),
-                            saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                            saleDateMilli:
+                                DateTime.now().millisecondsSinceEpoch,
                           );
                         }
                         if (fromWhere == "EnquiryDetails") {
@@ -197,15 +198,16 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             customerId,
                           );
                           await provider.addEnquiryFromContinue(
-                            docId,
-                            customerId,context
-                          );
-                            await provider.addToCustomerOrders(docId, customerId,billId);
+                              docId, customerId, context);
+                          await provider.addToCustomerOrders(
+                              docId, customerId, billId);
                           print("docId: $docId");
-                        }
-                        else {
+                        } else {
                           print("entered to els condition");
-                          List<String> phoneNumbers = provider.customerPhoneControllers.map((controller) => controller.text.trim()).toList();
+                          List<String> phoneNumbers = provider
+                              .customerPhoneControllers
+                              .map((controller) => controller.text.trim())
+                              .toList();
                           provider.addEnquiry(
                             context,
                             callType,
@@ -222,30 +224,28 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             '',
                             isFromTask,
                             false,
-
                           );
                           await provider.addEnquiryFromContinue(
-                            docId,
-                            customerId,context
-                          );
+                              docId, customerId, context);
                         }
-        
-        
+
                         Future.delayed(const Duration(seconds: 2), () async {
-                          final customerDetailsModel =
-                          await provider.getCustomerDetailsFromEnquiries(docId);
+                          final customerDetailsModel = await provider
+                              .getCustomerDetailsFromEnquiries(docId);
                           if (customerDetailsModel != null) {
                             // final timestampMillis =
                             //     DateTime.now().microsecondsSinceEpoch;
                             // String billId = timestampMillis.toString();
                             String agreementId = "Nw$billId";
 
-                            print('${provider.selectedCoupons.length}  RMFKMRFRN ');
+                            print(
+                                '${provider.selectedCoupons.length}  RMFKMRFRN ');
                             await provider.enquiryToBillsFromContinue(
                               billId,
                               customerDetailsModel,
                               taskId,
-                              provider.selectedCoupons,   // <-- send list instead of 3 strings
+                              provider
+                                  .selectedCoupons, // <-- send list instead of 3 strings
                               enquiryId,
                               context,
                             );
@@ -254,25 +254,43 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
                             // Fetch standalone cooler price from DB for the specific region
                             double dbCoolerPrice = 0.0;
-                            bool foundCoolerPackage = customerDetailsModel.coupons?.values.any((v) {
-                              final nameLower = v.name.toLowerCase();
-                              return v.couponId == "1774249286458" || 
-                                  (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
-                            }) ?? false;
+                            bool foundCoolerPackage =
+                                customerDetailsModel.coupons.values.any((v) {
+                                      final nameLower = v.name.toLowerCase();
+                                      return v.couponId == "1774249286458" ||
+                                          (nameLower.contains("cooler") &&
+                                              (nameLower.contains("coupon") ||
+                                                  nameLower
+                                                      .contains("coupen")));
+                                    }) ??
+                                    false;
 
                             if (foundCoolerPackage) {
                               try {
-                                DocumentSnapshot coolerDoc = await FirebaseFirestore.instance.collection('PRODUCTS').doc('1774249286458').get();
+                                DocumentSnapshot coolerDoc =
+                                    await FirebaseFirestore.instance
+                                        .collection('PRODUCTS')
+                                        .doc('1774249286458')
+                                        .get();
                                 if (coolerDoc.exists) {
-                                  Map<String, dynamic> data = coolerDoc.data() as Map<String, dynamic>;
-                                  Map<String, dynamic> regionPrices = data['PRODUCT_PRICE'] ?? {};
-                                  String regionName = customerDetailsModel.region;
-                                  
+                                  Map<String, dynamic> data =
+                                      coolerDoc.data() as Map<String, dynamic>;
+                                  Map<String, dynamic> regionPrices =
+                                      data['PRODUCT_PRICE'] ?? {};
+                                  String regionName =
+                                      customerDetailsModel.region;
+
                                   if (regionPrices.containsKey(regionName)) {
-                                    dbCoolerPrice = (regionPrices[regionName]['PRICE'] ?? 0.0).toDouble();
+                                    dbCoolerPrice = (regionPrices[regionName]
+                                                ['PRICE'] ??
+                                            0.0)
+                                        .toDouble();
                                   } else if (regionPrices.isNotEmpty) {
                                     // Fallback to first available region price if specific region not found
-                                    dbCoolerPrice = (regionPrices.values.first['PRICE'] ?? 0.0).toDouble();
+                                    dbCoolerPrice =
+                                        (regionPrices.values.first['PRICE'] ??
+                                                0.0)
+                                            .toDouble();
                                   }
                                 }
                               } catch (e) {
@@ -280,30 +298,32 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               }
                             }
 
-                            final totalRedeemedCouponQty = provider.selectedCoupons.fold<int>(
+                            final totalRedeemedCouponQty =
+                                provider.selectedCoupons.fold<int>(
                               0,
-                                  (sum, c) => sum + c.redeemedCount,
+                              (sum, c) => sum + c.redeemedCount,
                             );
-
 
                             final totalCount = provider.depositQuantity +
                                 provider.facilityQuantity -
                                 totalRedeemedCouponQty;
 
-                            final totalWaterPrice = provider.waterPrice * totalCount;
-                     // if(totalCount>0){
-                       items.add({
-                         'name': 'Water',
-                         'type': 'Sale',
-                         'quantity': totalCount,
-                         'rate': double.parse(provider.enquiryCustomerWaterPriceCt.text),
-                         // 'rate': customerDetailsModel.currentPrice.toString(),
-                         'amount': totalWaterPrice.toString(),
-                       });
-                             // }
+                            final totalWaterPrice =
+                                provider.waterPrice * totalCount;
+                            // if(totalCount>0){
+                            items.add({
+                              'name': 'Water',
+                              'type': 'Sale',
+                              'quantity': totalCount,
+                              'rate': double.parse(
+                                  provider.enquiryCustomerWaterPriceCt.text),
+                              // 'rate': customerDetailsModel.currentPrice.toString(),
+                              'amount': totalWaterPrice.toString(),
+                            });
+                            // }
 
                             /// foc bottles
-                            if(provider.approvedFocBottles>0){
+                            if (provider.approvedFocBottles > 0) {
                               items.add({
                                 'name': 'FOC Water',
                                 'type': 'Facility',
@@ -314,11 +334,12 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             }
 
                             /// Marketing foc bottles
-                            if(provider.approvedMarketingFocBottles>0){
+                            if (provider.approvedMarketingFocBottles > 0) {
                               items.add({
                                 'name': 'M-FOC Water',
                                 'type': 'Facility',
-                                'quantity': provider.approvedMarketingFocBottles,
+                                'quantity':
+                                    provider.approvedMarketingFocBottles,
                                 'rate': '0.0',
                                 'amount': '0.0',
                               });
@@ -338,12 +359,15 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               }
                             }
 
-        // -- Five Gallon Bottle Deposit --
-                            final bottle = customerDetailsModel.fiveGallonBottle;
+                            // -- Five Gallon Bottle Deposit --
+                            final bottle =
+                                customerDetailsModel.fiveGallonBottle;
 
                             if (bottle.deposit != 0) {
-                              final depositRate = provider.fiveGallonBottlePrice;
-                              final depositAmount = bottle.deposit * depositRate;
+                              final depositRate =
+                                  provider.fiveGallonBottlePrice;
+                              final depositAmount =
+                                  bottle.deposit * depositRate;
 
                               final depositItem = {
                                 'name': 'Five Gallon Bottle',
@@ -354,14 +378,14 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               };
 
                               items.add(depositItem);
-                              agreementItems.add(depositItem); // Add to agreementItems
+                              agreementItems
+                                  .add(depositItem); // Add to agreementItems
                             }
 
-        // -- Five Gallon Bottle Facility --
-                            int totalFacilityBottles =
-                                bottle.facility +
-                                    provider.approvedFocBottles +
-                                    provider.approvedMarketingFocBottles;
+                            // -- Five Gallon Bottle Facility --
+                            int totalFacilityBottles = bottle.facility +
+                                provider.approvedFocBottles +
+                                provider.approvedMarketingFocBottles;
                             if (totalFacilityBottles > 0) {
                               agreementItems.add({
                                 'name': 'Five Gallon Bottle',
@@ -409,12 +433,13 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             //   });
                             // }
 
-        // -- Other Products -
+                            // -- Other Products -
 
                             if (customerDetailsModel.products.isNotEmpty) {
-                              customerDetailsModel.products.forEach((key, value) {
+                              customerDetailsModel.products
+                                  .forEach((key, value) {
                                 final planType = (value.plans == 'Sale' ||
-                                    value.plans == 'Facility')
+                                        value.plans == 'Facility')
                                     ? value.plans
                                     : 'Sale';
                                 final amount = value.plans == 'Facility'
@@ -432,6 +457,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                   'quantity': value.quantity,
                                   'rate': rate,
                                   'amount': amount,
+                                  'productStatus': value.productStatus,
                                 };
 
                                 if (value.productCategory == "Accessories") {
@@ -447,50 +473,61 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             }
 
                             if (customerDetailsModel.products.isNotEmpty) {
-                              customerDetailsModel.products.forEach((key, value) {
-
-                                if (value.productCategory == "Accessories" && value.plans == 'Sale') {
-
+                              customerDetailsModel.products
+                                  .forEach((key, value) {
+                                if (value.productCategory == "Accessories" &&
+                                    value.plans == 'Sale') {
                                   final item = {
                                     'name': value.productName,
                                     'type': value.plans,
                                     'quantity': value.quantity,
                                     'rate': value.price?.toString(),
-                                    'amount': (value.price * value.quantity).toString(),
+                                    'amount': (value.price * value.quantity)
+                                        .toString(),
                                   };
 
                                   agreementItems.add(item);
                                 }
-
                               });
                             }
 
                             /// Add purchased coupons
-                            final purchasedCoupons = salesmanPro.getSelectedCouponItems();
+                            final purchasedCoupons =
+                                salesmanPro.getSelectedCouponItems();
                             if (purchasedCoupons.isNotEmpty) {
                               for (var coupon in purchasedCoupons) {
                                 // Robust check: case-insensitive match for "cooler" and "coupon" / "coupen" or specific ID
-                                final nameLower = coupon.couponName.toLowerCase();
-                                final isCoolerCoupon = coupon.couponId == "1774249286458" || 
-                                    (nameLower.contains("cooler") && (nameLower.contains("coupon") || nameLower.contains("coupen")));
-                                
-                                int qty = coupon.selectedQuantity > 0 ? coupon.selectedQuantity : 1;
-                                
+                                final nameLower =
+                                    coupon.couponName.toLowerCase();
+                                final isCoolerCoupon =
+                                    coupon.couponId == "1774249286458" ||
+                                        (nameLower.contains("cooler") &&
+                                            (nameLower.contains("coupon") ||
+                                                nameLower.contains("coupen")));
+
+                                int qty = coupon.selectedQuantity > 0
+                                    ? coupon.selectedQuantity
+                                    : 1;
+
                                 // Use the DB-fetched cooler price if available, otherwise fallback to the selected coupon's price
-                                final double rateValue = (isCoolerCoupon && dbCoolerPrice > 0) ? dbCoolerPrice : coupon.couponPrice.toDouble();
+                                final double rateValue =
+                                    (isCoolerCoupon && dbCoolerPrice > 0)
+                                        ? dbCoolerPrice
+                                        : coupon.couponPrice.toDouble();
                                 final double totalAmount = qty * rateValue;
 
                                 if (isCoolerCoupon) {
                                   // 1. Add to items (Tax Invoice) using the ORIGINAL coupon name (e.g., J Coupon...)
                                   if (rateValue > 0) {
                                     items.add({
-                                      'name': coupon.couponName, // Keep original j-coupon name here
+                                      'name': coupon
+                                          .couponName, // Keep original j-coupon name here
                                       'type': 'Purchase',
                                       'rate': rateValue.toString(),
                                       'quantity': qty,
                                       'amount': totalAmount.toString(),
                                     });
-                                    
+
                                     // 2. Add to agreementItems using the "Coupon cooler" name and "Sale" type
                                     // Only one entry needed now per user request
                                     agreementItems.add({
@@ -510,7 +547,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                                     'quantity': qty,
                                     'amount': totalAmount.toString(),
                                   });
-                                  
+
                                   agreementItems.add({
                                     'name': coupon.couponName,
                                     'type': 'Purchase',
@@ -524,23 +561,33 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
 
                             print(' JFRKJFRF ${provider.saleGrandTotalAmount}');
 
-
-                             agreementPro.updateIndex(1);
-                             agreementPro.notifyAgreementPdf(true);
+                            agreementPro.updateIndex(1);
+                            agreementPro.notifyAgreementPdf(true);
 
                             // double totalAmount = items.fold(
                             //     0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
-                            final String taxCat = customerDetailsModel.customerTaxCategory ?? "EXCLUDING";
+                            final String taxCat =
+                                customerDetailsModel.customerTaxCategory ??
+                                    "EXCLUDING";
                             double totalAmount = items
-                                .where((item) =>
-                            !((item['name'] ?? '').toString().toLowerCase().contains('five gallon') &&
-                                (item['type'] ?? '').toString().toLowerCase() == 'deposit'))
+                                .where((item) => !((item['name'] ?? '')
+                                        .toString()
+                                        .toLowerCase()
+                                        .contains('five gallon') &&
+                                    (item['type'] ?? '')
+                                            .toString()
+                                            .toLowerCase() ==
+                                        'deposit'))
                                 .fold(0.0, (price, item) {
                               double qty = (item['quantity'] is num)
                                   ? item['quantity'].toDouble()
-                                  : double.tryParse(item['quantity'].toString()) ?? 0;
-                              double rate = double.tryParse(item['rate'].toString()) ?? 0;
-                              double unitPrice = taxCat == "INCLUDING" ? rate / 1.05 : rate;
+                                  : double.tryParse(
+                                          item['quantity'].toString()) ??
+                                      0;
+                              double rate =
+                                  double.tryParse(item['rate'].toString()) ?? 0;
+                              double unitPrice =
+                                  taxCat == "INCLUDING" ? rate / 1.05 : rate;
                               double gross = qty * unitPrice;
                               double vat = gross * 0.05;
                               return price + gross + vat;
@@ -549,19 +596,23 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             String? staffPhone = prefs.getString("phoneNumber");
 
                             provider.updateFiveGallonStock(
-                              loginUserId: userId,billId:"${route}_$billId",context: context);
+                                loginUserId: userId,
+                                billId: "${route}_$billId",
+                                context: context);
 
-                            if(provider.multiQRSerialData.isNotEmpty){
+                            if (provider.multiQRSerialData.isNotEmpty) {
                               await provider.addScannedCouponToDb(
                                 customerId: customerDetailsModel.customerId,
                                 customerName: customerDetailsModel.customerName,
-                                customerPhone: customerDetailsModel.customerPhone,
+                                customerPhone:
+                                    customerDetailsModel.customerPhone,
                                 route: route,
                                 routeId: customerDetailsModel.routeId,
                                 region: customerDetailsModel.region,
                                 regionId: customerDetailsModel.regionId,
                                 saleDate: DateTime.now().toString(),
-                                saleDateMilli: DateTime.now().millisecondsSinceEpoch,
+                                saleDateMilli:
+                                    DateTime.now().millisecondsSinceEpoch,
                               );
                             }
                             print("agremenettffffff");
@@ -584,8 +635,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                               ),
                               context,
                             );
-                          }
-                          else {
+                          } else {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                   content: Text('Customer details not found')),
@@ -593,233 +643,7 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                           }
                         });
 
-                        // Future.delayed(const Duration(seconds: 2), () async {
-                        //   print("⏱️ START: ${DateTime.now().toString().split(' ')[1]}");
-                        //
-                        //   print("📥 Fetching customer details...");
-                        //   final startCustomerFetch = DateTime.now();
-                        //   final customerDetailsModel = await provider.getCustomerDetailsFromEnquiries(docId);
-                        //   print("✅ Customer fetch took: ${DateTime.now().difference(startCustomerFetch).inMilliseconds}ms");
-                        //
-                        //   if (customerDetailsModel != null) {
-                        //     String agreementId = "Nw$billId";
-                        //
-                        //     print("📝 Creating bill...");
-                        //     final startBillCreate = DateTime.now();
-                        //     await provider.enquiryToBillsFromContinue(
-                        //       billId,
-                        //       customerDetailsModel,
-                        //       taskId,
-                        //       salesmanPro.couponIDController.text,
-                        //       salesmanPro.couponNameController.text,
-                        //       salesmanPro.couponLeafPriceController.text,
-                        //       enquiryId,
-                        //       context,
-                        //     );
-                        //     print("✅ Bill creation took: ${DateTime.now().difference(startBillCreate).inMilliseconds}ms");
-                        //
-                        //     print("🔧 Preparing items...");
-                        //     final startItemPrep = DateTime.now();
-                        //     List<Map<String, dynamic>> items = [];
-                        //     List<Map<String, dynamic>> agreementItems = [];
-                        //
-                        //     final totalCount = provider.depositQuantity + provider.facilityQuantity - (int.tryParse(provider.salesPaymentControllers['Coupon']?.text ?? "0") ?? 0);
-                        //     final totalWaterPrice = provider.waterPrice * totalCount;
-                        //
-                        //     items.add({
-                        //       'name': 'Water',
-                        //       'type': 'Sale',
-                        //       'quantity': totalCount,
-                        //       'rate': double.parse(provider.enquiryCustomerWaterPriceCt.text),
-                        //       'amount': totalWaterPrice.toString(),
-                        //     });
-                        //
-                        //     /// foc bottles
-                        //     if(provider.approvedFocBottles>0){
-                        //       items.add({
-                        //         'name': 'FOC Water',
-                        //         'type': 'Facility',
-                        //         'quantity': provider.approvedFocBottles,
-                        //         'rate': '0.0',
-                        //         'amount': '0.0',
-                        //       });
-                        //     }
-                        //
-                        //     /// Marketing foc bottles
-                        //     if(provider.approvedMarketingFocBottles>0){
-                        //       items.add({
-                        //         'name': 'M-FOC Water',
-                        //         'type': 'Facility',
-                        //         'quantity': provider.approvedMarketingFocBottles,
-                        //         'rate': '0.0',
-                        //         'amount': '0.0',
-                        //       });
-                        //     }
-                        //
-                        //     // -- Five Gallon Bottle Deposit --
-                        //     final bottle = customerDetailsModel.fiveGallonBottle;
-                        //
-                        //     if (bottle.deposit != 0) {
-                        //       final depositRate = provider.fiveGallonBottlePrice;
-                        //       final depositAmount = bottle.deposit * depositRate;
-                        //
-                        //       final depositItem = {
-                        //         'name': 'Five Gallon Bottle',
-                        //         'type': 'Deposit',
-                        //         'quantity': bottle.deposit,
-                        //         'rate': depositRate.toString(),
-                        //         'amount': depositAmount.toString(),
-                        //       };
-                        //       agreementItems.add(depositItem);
-                        //     }
-                        //
-                        //     // -- Five Gallon Bottle Facility --
-                        //     if (bottle.facility != 0) {
-                        //       const facilityAmount = 0.0;
-                        //
-                        //       final facilityItem = {
-                        //         'name': 'Five Gallon Bottle',
-                        //         'type': 'Facility',
-                        //         'quantity': bottle.facility,
-                        //         'rate': '0.0',
-                        //         'amount': facilityAmount.toString(),
-                        //       };
-                        //       agreementItems.add(facilityItem);
-                        //     }
-                        //
-                        //     /// foc bottle
-                        //     if(provider.approvedFocBottles>0){
-                        //       agreementItems.add({
-                        //         'name': 'FOC Bottle',
-                        //         'type': 'Facility',
-                        //         'quantity': provider.approvedFocBottles,
-                        //         'rate': '0.0',
-                        //         'amount': '0.0',
-                        //       });
-                        //     }
-                        //
-                        //     /// Marketing foc bottle
-                        //     if(provider.approvedMarketingFocBottles>0){
-                        //       agreementItems.add({
-                        //         'name': 'M-FOC Bottle',
-                        //         'type': 'Facility',
-                        //         'quantity': provider.approvedMarketingFocBottles,
-                        //         'rate': '0.0',
-                        //         'amount': '0.0',
-                        //       });
-                        //     }
-                        //
-                        //     // -- Other Products -
-                        //     if (customerDetailsModel.products.isNotEmpty) {
-                        //       customerDetailsModel.products.forEach((key, value) {
-                        //         final planType = (value.plans == 'Sale' || value.plans == 'Facility')
-                        //             ? value.plans
-                        //             : 'Sale';
-                        //         final amount = value.plans == 'Facility'
-                        //             ? '0.0'
-                        //             : (value.price * value.quantity).toString();
-                        //         final rate = value.plans == 'Facility'
-                        //             ? '0.0'
-                        //             : value.price?.toString();
-                        //
-                        //         final item = {
-                        //           'name': value.productName,
-                        //           'type': value.productCategory != "Accessories"
-                        //               ? planType
-                        //               : value.plans,
-                        //           'quantity': value.quantity,
-                        //           'rate': rate,
-                        //           'amount': amount,
-                        //         };
-                        //
-                        //         if (value.productCategory == "Accessories") {
-                        //           if (value.plans == 'Sale') {
-                        //             items.add(item);
-                        //           } else {
-                        //             agreementItems.add(item);
-                        //           }
-                        //         } else {
-                        //           items.add(item);
-                        //         }
-                        //       });
-                        //     }
-                        //
-                        //     /// Add coupons
-                        //     if (customerDetailsModel.coupons.isNotEmpty) {
-                        //       customerDetailsModel.coupons.forEach((key, value) {
-                        //         items.add({
-                        //           'name': value.name,
-                        //           'type': 'Sale',
-                        //           'quantity':1,
-                        //           'rate': value.price?.toString() ?? '0.00',
-                        //           'amount': value.price.toString(),
-                        //         });
-                        //       });
-                        //     }
-                        //
-                        //     agreementPro.updateIndex(1);
-                        //     agreementPro.notifyAgreementPdf(true);
-                        //     double totalAmount = items.fold(
-                        //         0.0, (price, item) => price + double.parse(item['amount']) ?? 0.0);
-                        //     final prefs = await SharedPreferences.getInstance();
-                        //     String? staffPhone = prefs.getString("phoneNumber");
-                        //     print("✅ Item preparation took: ${DateTime.now().difference(startItemPrep).inMilliseconds}ms");
-                        //
-                        //     print("📦 Updating stock...");
-                        //     final startStockUpdate = DateTime.now();
-                        //     await provider.updateFiveGallonStock(
-                        //         loginUserId: userId,
-                        //         billId:"${route}_$billId"
-                        //     );
-                        //     print("✅ Stock update took: ${DateTime.now().difference(startStockUpdate).inMilliseconds}ms");
-                        //
-                        //     if(provider.multiQRSerialData.isNotEmpty){
-                        //       print("🎫 Adding scanned coupons...");
-                        //       final startCoupon = DateTime.now();
-                        //       await provider.addScannedCouponToDb(
-                        //         customerId: customerDetailsModel.customerId,
-                        //         customerName: customerDetailsModel.customerName,
-                        //         customerPhone: customerDetailsModel.customerPhone,
-                        //         route: route,
-                        //         routeId: customerDetailsModel.routeId,
-                        //         region: customerDetailsModel.region,
-                        //         regionId: customerDetailsModel.regionId,
-                        //         saleDate: DateTime.now().toString(),
-                        //         saleDateMilli: DateTime.now().millisecondsSinceEpoch,
-                        //       );
-                        //       print("✅ Coupon add took: ${DateTime.now().difference(startCoupon).inMilliseconds}ms");
-                        //     }
-                        //
-                        //     print("🚀 Navigating to agreement page...");
-                        //     print("⏱️ TOTAL TIME: ${DateTime.now().difference(startCustomerFetch).inSeconds}s");
-                        //
-                        //     callNextReplacement(
-                        //       AgreementReceiptScreenSE(
-                        //         customerData: customerDetailsModel,
-                        //         items: items,
-                        //         totalAmount: totalAmount,
-                        //         userId: userId,
-                        //         userName: userName,
-                        //         userPhone: userPhone,
-                        //         region: region,
-                        //         regionId: regionId,
-                        //         route: route,
-                        //         loginUserType: '',
-                        //         docId: billId,
-                        //         staffPhone: staffPhone!,
-                        //         agreementItems: agreementItems,
-                        //         agreementId: agreementId,
-                        //       ),
-                        //       context,
-                        //     );
-                        //   }
-                        //   else {
-                        //     print("❌ Customer details not found!");
-                        //     ScaffoldMessenger.of(context).showSnackBar(
-                        //       const SnackBar(content: Text('Customer details not found')),
-                        //     );
-                        //   }
-                        // });
+
                         salesmanPro.isResendOtpLoader(false);
                       }
                     },
@@ -843,11 +667,10 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
                             userPhone,
                             region,
                             regionId,
-                            route,taskId,
-                        isFromTask,
-                        null
-        
-                    )
+                            route,
+                            taskId,
+                            isFromTask,
+                            null)
                         : null,
                     child: Text(
                       'Resend OTP',
@@ -946,5 +769,4 @@ class NewAgreementOtpScreenForSalesScreen extends StatelessWidget {
       },
     );
   }
-
 }

@@ -49,10 +49,13 @@ class _PhoneOrderPageCustomerCareWebState
   void initState() {
     super.initState();
     print("📱 initState - isEdit=${widget.isEdit}");
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+
       context
           .read<CustomerCareWebMainProvider>()
           .ensureFilledFiveGallonSelected(region: widget.region);
+      context.read<CustomerCareWebMainProvider>().resetAddOtherProducts();
     });
     // Small delay to ensure provider data is ready
     if (widget.isEdit) {
@@ -78,12 +81,7 @@ class _PhoneOrderPageCustomerCareWebState
       },
       child: Consumer<CustomerCareWebMainProvider>(
         builder: (context1, value, child) {
-          if (value.selectedProductsForCC.isNotEmpty) {
-            for (int i = 0; i < value.selectedProductsForCC.length; i++) {
-              print(
-                  "📱 Product ${i}: ${value.selectedProductsForCC[i].productName}, Controller: '${value.selectedProductsForCC[i].proQuantity.text}'");
-            }
-          }
+
           return Scaffold(
             backgroundColor: whiteF7F7,
             body: SingleChildScrollView(
@@ -268,28 +266,6 @@ class _PhoneOrderPageCustomerCareWebState
                                       .map((product) {
                                     final index = value.selectedProductsForCC
                                         .indexOf(product);
-                                    print(value.selectedProductsForCC
-                                        .map((e) => e.productName)
-                                        .toList());
-                                    print(value.selectedProductsForCC
-                                        .map((e) => e.proQuantity.text)
-                                        .toList());
-                                    print(
-                                        "value.selectedProductsForCC.map((e) => e.productName).toList()");
-                                    print(value
-                                        .selectedProducts[index].productName);
-                                    print(
-                                        "value.selectedProducts[index].productName");
-                                    print(value.selectedProducts[index].price);
-                                    print(value
-                                        .selectedProducts[index].displayPrice);
-                                    print(
-                                        "value.selectedProducts  cusDsrBottles=${widget.cusDsrBottles}");
-                                    print(
-                                        "value.selectedProducts[index].proQuantity.text22222222 ${value.selectedProducts[index].proQuantity.text}");
-                                    print(value.selectedRole);
-                                    print(
-                                        "🔍 DEBUG: isEdit=${widget.isEdit}, productName=${product.productName}, cusDsrBottles=${widget.cusDsrBottles}, proQuantity='${value.selectedProducts[index].proQuantity.text}'");
 
                                     // Set default quantity for "Filled Five Gallon Bottle" if conditions are met
                                     // Skip this logic when editing (isEdit == true) to preserve existing quantities

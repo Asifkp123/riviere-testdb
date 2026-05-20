@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -150,6 +151,52 @@ class ChangeScreen extends StatelessWidget {
                                       provider.selectedServiceDayFrom,
                                   onSelect: (v) => provider.selectValue(
                                       'serviceDayFrom', v))),
+                          customTextField(
+                            title: "Price",
+                            hintText: "Enter Price",
+                            controller: provider.bulkFromPriceCtlr,
+                            inputFormatters:  [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'^\d*\.?\d*'),
+                              ),
+                            ],
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          ),
+                          field("Customer Status",
+                              child: CustomPopupDropdown(
+                                  width: 210,
+                                  innerWidth: 133,
+                                  title: "Status",
+                                  items: const ['ACTIVE','INACTIVE','PENDING','VACATION','CANCEL'],
+                                  selectedValue:
+                                  provider.selectedCustomerStatusFrom,
+                                  onSelect: (v) => provider.selectValue(
+                                      'fromCustomerStatus', v))),
+                          field("Customer Category",
+                              child: CustomPopupDropdown(
+                                  width: 210,
+                                  innerWidth: 200,
+                                  title: "Customer Category",
+                                  items: const [
+                                    'Residence Customer',
+                                    'Watchman',
+                                    'Shop',
+                                    'Credit Customer',
+                                    'Corporate Customer'],
+                                  selectedValue:
+                                  provider.selectedCustomerCategoryFrom,
+                                  onSelect: (v) => provider.selectValue(
+                                      'fromCustomerCategory', v))),
+                          field("VAT Category",
+                              child: CustomPopupDropdown(
+                                  width: 210,
+                                  innerWidth: 133,
+                                  title: "VAT Category",
+                                  items: const ['INCLUDING','EXCLUDING'],
+                                  selectedValue:
+                                  provider.selectedVatCategoryFrom,
+                                  onSelect: (v) => provider.selectValue(
+                                      'fromVatCategory', v))),
                           // 🔹 Search & Button
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
@@ -169,6 +216,10 @@ class ChangeScreen extends StatelessWidget {
                                     provider.selectedRegionForCustomerReport,
                                 serviceDayQuery:
                                     provider.selectedServiceDayFrom,
+                                customerPrice:provider.bulkFromPriceCtlr.text.trim(),
+                                customerStatus: provider.selectedCustomerStatusFrom,
+                                customerCategory: provider.selectedCustomerCategoryFrom,
+                                customerVatCategory: provider.selectedVatCategoryFrom,
                               );
                             },
                             icon: const Icon(Icons.search, color: Colors.white),
@@ -287,6 +338,52 @@ class ChangeScreen extends StatelessWidget {
                                   selectedValue: provider.selectedServiceDayTo,
                                   onSelect: (v) =>
                                       provider.selectValue('serviceDayTo', v))),
+                          customTextField(
+                            title: "Price",
+                            hintText: "Enter Price",
+                            controller: provider.bulkToPriceCtlr,
+                            inputFormatters:  [
+                              FilteringTextInputFormatter.allow(
+                                RegExp(r'^\d*\.?\d*'),
+                              ),
+                            ],
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          ),
+                          field("Customer Status",
+                              child: CustomPopupDropdown(
+                                  width: 210,
+                                  innerWidth: 133,
+                                  title: "Status",
+                                  items: const ['ACTIVE','INACTIVE','PENDING','VACATION','CANCEL'],
+                                  selectedValue:
+                                  provider.selectedCustomerStatusTo,
+                                  onSelect: (v) => provider.selectValue(
+                                      'toCustomerStatus', v))),
+                          field("Customer Category",
+                              child: CustomPopupDropdown(
+                                  width: 210,
+                                  innerWidth: 133,
+                                  title: "Customer Category",
+                                  items: const [
+                                    'Residence Customer',
+                                    'Watchman',
+                                    'Shop',
+                                    'Credit Customer',
+                                    'Corporate Customer'],
+                                  selectedValue:
+                                  provider.selectedCustomerCategoryTo,
+                                  onSelect: (v) => provider.selectValue(
+                                      'toCustomerCategory', v))),
+                          field("VAT Category",
+                              child: CustomPopupDropdown(
+                                  width: 210,
+                                  innerWidth: 200,
+                                  title: "VAT Category",
+                                  items: const ['INCLUDING','EXCLUDING'],
+                                  selectedValue:
+                                  provider.selectedVatCategoryTo,
+                                  onSelect: (v) => provider.selectValue(
+                                      'toVatCategory', v))),
                         ],
                       ),
                       const SizedBox(height: 20),
@@ -324,24 +421,32 @@ class ChangeScreen extends StatelessWidget {
                       // _buildDataTable( convertCustomerReportToRows(provider.filterCustomersReportList),),
                       const SizedBox(height: 30),
 
-                      if (((provider.selectedRegionForCustomerReport !=
-                                      'Region' &&
-                                  provider.selectedRegionForCustomerReport !=
-                                      '') ||
-                              (provider.selectedRouteNoForReport != '') ||
-                              (provider.selectedLocationFrom != '') ||
-                              (provider.selectedSalesExecutive != null) ||
-                              (provider.selectedSalesMans != null) ||
-                              (provider.selectedBuildingFrom != '') ||
-                              (provider.selectedServiceDayFrom != 'Monday')) &&
-                          ((provider.selectedRegionTo != 'Region' &&
-                                  provider.selectedRegionTo != '') ||
-                              (provider.selectedRouteTo != '') ||
-                              (provider.selectedLocationTo != '') ||
-                              (provider.selectedSalesExecutiveTo != null) ||
-                              (provider.selectedSalesMansTo != null) ||
-                              (provider.selectedBuildingTo != '') ||
-                              (provider.selectedServiceDayTo != 'Monday')))
+                      if ((((provider.selectedRegionForCustomerReport.isNotEmpty &&
+                          provider.selectedRegionForCustomerReport != 'Region')) ||
+                          provider.bulkFromPriceCtlr.text.trim().isNotEmpty ||
+                          provider.selectedCustomerStatusFrom.isNotEmpty ||
+                          provider.selectedRouteNoForReport.isNotEmpty ||
+                          provider.selectedLocationFrom.isNotEmpty ||
+                          provider.selectedSalesExecutive != null ||
+                          provider.selectedSalesMans != null ||
+                          provider.selectedBuildingFrom.isNotEmpty ||
+                          (provider.selectedServiceDayFrom.isNotEmpty &&
+                              provider.selectedServiceDayFrom != 'Monday') ||
+                          provider.selectedVatCategoryFrom.isNotEmpty ||
+                          provider.selectedCustomerCategoryFrom.isNotEmpty) &&
+                          (((provider.selectedRegionTo.isNotEmpty &&
+                              provider.selectedRegionTo != 'Region')) ||
+                              provider.selectedRouteTo.isNotEmpty ||
+                              provider.selectedLocationTo.isNotEmpty ||
+                              provider.selectedSalesExecutiveTo != null ||
+                              provider.selectedSalesMansTo != null ||
+                              provider.selectedBuildingTo.isNotEmpty ||
+                              (provider.selectedServiceDayTo.isNotEmpty &&
+                                  provider.selectedServiceDayTo != 'Monday') ||
+                              provider.bulkToPriceCtlr.text.trim().isNotEmpty ||
+                              provider.selectedCustomerStatusTo.isNotEmpty ||
+                              provider.selectedVatCategoryTo.isNotEmpty ||
+                              provider.selectedCustomerCategoryTo.isNotEmpty))
                         Align(
                           alignment: Alignment.centerRight,
                           child: ElevatedButton(
@@ -372,6 +477,10 @@ class ChangeScreen extends StatelessWidget {
                                             provider.selectedSalesMans?['name'],
                                         fromServiceDay:
                                             provider.selectedServiceDayFrom,
+                                        fromCustomerStatus: provider.selectedCustomerStatusFrom,
+                                      fromCustomerPrice:provider.bulkFromPriceCtlr.text.trim(),
+                                      fromCustomerCategory: provider.selectedCustomerCategoryFrom,
+                                      fromVatCategory: provider.selectedVatCategoryFrom,
                                         toRegion: provider.selectedRegionTo,
                                         toRoute: provider.selectedRouteTo,
                                         toLocation: provider.selectedLocationTo,
@@ -381,7 +490,12 @@ class ChangeScreen extends StatelessWidget {
                                         toSalesMan: provider
                                             .selectedSalesMansTo?['name'],
                                         toServiceDay:
-                                            provider.selectedServiceDayTo,context: context);
+                                            provider.selectedServiceDayTo,context: context,
+                                        toCustomerPrice:provider.bulkToPriceCtlr.text.trim(),
+                                      toCustomerStatus: provider.selectedCustomerStatusTo,
+                                      toCustomerCategory: provider.selectedCustomerCategoryTo,
+                                      toVatCategory: provider.selectedVatCategoryTo,
+                                    );
 
                                   },
                             child: provider.isUpdatingBulkChange

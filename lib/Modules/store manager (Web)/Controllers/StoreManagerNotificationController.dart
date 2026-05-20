@@ -426,17 +426,9 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
           query.where('ROUTE_NUMBER', arrayContains: _selectedRoute!.routeNo);
     }
     if (startDate != null&&endDate!=null) {
-      DateTime startOfDay = DateTime(
-        startDate!.year,
-        startDate!.month,
-        startDate!.day,
-      );
-      DateTime endOfDay = DateTime(
-        endDate!.year,
-        endDate!.month,
-        endDate!.day,
-        23, 59, 59, 999,
-      );
+      String startOfDay = "${startDate!.year}-${startDate!.month.toString().padLeft(2, '0')}-${startDate!.day.toString().padLeft(2, '0')} 00:00:00";
+
+      String endOfDay = "${endDate!.year}-${endDate!.month.toString().padLeft(2, '0')}-${endDate!.day.toString().padLeft(2, '0')} 23:59:59";
 
       query = query
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
@@ -474,13 +466,9 @@ class StoreManagerNotificationProvider extends ChangeNotifier {
     }
 
     if (_selectedDate != null) {
-      DateTime startOfDay = DateTime(
-        _selectedDate!.year,
-        _selectedDate!.month,
-        _selectedDate!.day,
-      );
-      DateTime endOfDay = startOfDay.add(Duration(days: 1));
+      String startOfDay = "${startDate!.year}-${startDate!.month.toString().padLeft(2, '0')}-${startDate!.day.toString().padLeft(2, '0')} 00:00:00";
 
+      String endOfDay = "${endDate!.year}-${endDate!.month.toString().padLeft(2, '0')}-${endDate!.day.toString().padLeft(2, '0')} 23:59:59";
       query = query
           .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
           .where('ADDED_DATE', isLessThan: endOfDay);

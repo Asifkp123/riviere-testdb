@@ -6,7 +6,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
-import '../../../../../../Widgets/AlertBoxes/orderCancel_customerApp.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'PaymentDetailsCardWidget.dart';
@@ -83,13 +82,12 @@ class orderDetails_customerApp extends StatelessWidget {
                           ),
                         ),
                         onPressed: () {
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              // return AlertBox_ProcessCompleted();
-                              return orderCancel_customerApp();
-                            },
-                          );
+                          // showDialog(
+                          //   context: context,
+                          //   builder: (BuildContext context) {
+                          //     // return AlertBox_ProcessCompleted();
+                          //   },
+                          // );
                         },
                         child: Text(
                           'Order Cancel',

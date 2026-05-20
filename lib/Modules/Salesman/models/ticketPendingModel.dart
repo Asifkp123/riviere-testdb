@@ -26,6 +26,8 @@ class TicketModelSm {
   final String complaintBrief;
   final String enquiryId;
   List<Map<String, dynamic>>? orderedProducts;
+  final DateTime? rescheduledDate;
+  final String? rescheduledRemark;
 
 
   String? addedBy;
@@ -69,6 +71,8 @@ class TicketModelSm {
   String? fromCustomer;
   final String customerMessage;
   final String acknowledgmentStatus;
+  String? rejectionRemark; 
+  List<dynamic>? shiftedDeliveryDay; 
 
   TicketModelSm({
     required this.docId,
@@ -139,10 +143,19 @@ class TicketModelSm {
     this.orderedProducts,
     this.fromCustomer,
     required this.acknowledgmentStatus,
-
+    this.rejectionRemark,
+    this.rescheduledDate,
+    this.rescheduledRemark,
+    this.shiftedDeliveryDay,
   });
 
-  factory TicketModelSm.fromMap(Map<String, dynamic> map,String docId) {
+  factory TicketModelSm.fromMap(Map<String, dynamic> map, String docId) {
+    DateTime? resDate;
+    if (map['RESCHEDULED_DATE'] != null && map['RESCHEDULED_DATE'] is Timestamp) {
+      resDate = (map['RESCHEDULED_DATE'] as Timestamp).toDate();
+    }
+    print("DEBUG: TicketModelSm.fromMap for docId: $docId");
+    print("DEBUG: map['DELIVERY_DAY'] raw value: ${map['DELIVERY_DAY']}");
     return TicketModelSm(
       docId:docId,
       assignedRoute: map['ASSIGNED_ROUTE'] ?? '',
@@ -164,7 +177,7 @@ class TicketModelSm {
       subIssue: map['SUB_ISSUE'] ?? '',
       subDetailsIssue: map['SUB_DETAILS_ISSUE'] ?? '',
       dsrBottles: map['DSR_BOTTLES'] ??0,
-      customerPrice: (map['DSR_BOTTLES'] ??0).toDouble(),
+      customerPrice: (map['CUSTOMER_PRICE'] ?? 0).toDouble(),
       buildingNumber: map['BUILDING_NUMBER'] ?? '',
       complaintBrief: map['COMPLAINT_BRIEF'] ?? '', enquiryId:map['ENQUIRY_ID'] ?? '',
       customerMessage: map['CUSTOMER_MESSAGE'] ?? '',
@@ -239,6 +252,10 @@ class TicketModelSm {
       }).toList(),
         fromCustomer : map['FROM_CUSTOMER'] ??'',
         acknowledgmentStatus: map['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
+        rejectionRemark: map['REJECTION_REMARK']?.toString(),
+        rescheduledDate: resDate,
+        rescheduledRemark: map['RESCHEDULED_REMARK']?.toString(),
+        shiftedDeliveryDay: map['DELIVERY_DAY'] is List ? map['DELIVERY_DAY'] : [],
     );
 
   }
@@ -303,6 +320,10 @@ class TicketModelSm {
       'ASSIGNED_REGION': assignedRegion,
       'ASSIGNED_REGION_ID': assignedRegionId,
       'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
+      'REJECTION_REMARK': rejectionRemark,
+      'RESCHEDULED_DATE': rescheduledDate != null ? Timestamp.fromDate(rescheduledDate!) : null,
+      'RESCHEDULED_REMARK': rescheduledRemark,
+      'DELIVERY_DAY': shiftedDeliveryDay,
       if (orderedProducts != null)
         'ORDERED_PRODUCTS': {
           for (var product in orderedProducts!)

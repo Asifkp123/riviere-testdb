@@ -969,6 +969,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           cashierPro.selectCashierDate(day);
                                           // cashierPro.makeExpandableFalse();
                                           // Fetch coupon book sales using the selected salesman's ID
+                                          print("clicked here");
                                           cashierPro.fetchCouponBookSales(
                                             item.staffId,
                                             firstDate,
@@ -2056,8 +2057,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                       .searchStaffId;
                                           print(targetId);
                                           print("targetId111111111111");
+                                          print("clicked here");
 
                                           await Future.wait([
+
                                             cashierProInner
                                                 .fetchCouponBookSales(
                                               targetId,
@@ -2234,8 +2237,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         );
 
                                         try {
-                                          DateTime day = cashierPro
-                                              .selectedCashierDateTime;
+                                          DateTime day = cashierPro.selectedCashierDateTime;
                                           DateTime startDate = DateTime(
                                               day.year, day.month, day.day);
                                           DateTime endDate = DateTime(
@@ -2474,6 +2476,8 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             .toString();
                                                       })()
                                                     : cashierPro.searchStaffId;
+                                            print("clicked here");
+
                                             await Future.wait([
                                               cashierPro.fetchCouponBookSales(
                                                 cashierPro.searchStaffId,
@@ -2529,6 +2533,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                               cashierPro
                                                   .fetchTotalProductsFromTotalSales(
                                                       cashierPro.searchStaffId),
+                                              ///string changed
                                               // cashierPro.fetchSeOrRouteSalesReport(cashierPro.searchStaffId,startDate,endDate),
                                               Future.delayed(const Duration(
                                                   milliseconds: 500)),
@@ -2541,11 +2546,14 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           } else if (index == 1) {
                                             print("khnvknvkjnvkj");
                                             await Future.wait([
+                                              ///string changed
+
                                               cashierPro
                                                   .fetchCustomersByCashReceived(
                                                       cashierPro.searchStaffId,
                                                       startDate,
                                                       endDate),
+
                                               cashierPro
                                                   .fetchCouponReceivedByStaff(
                                                       cashierPro.searchStaffId,
@@ -2657,6 +2665,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           } else if (index == 7) {
                                             print("DKEMKLMLRF");
                                             await Future.wait([
+                                              ///string changed
                                               cashierPro
                                                   .fetchCustomersByPaymentType(
                                                       cashierPro.searchStaffId,
@@ -2671,7 +2680,9 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                 context);
                                           } else if (index == 8) {
                                             print("FLKMKLREMLF ");
+
                                             await Future.wait([
+                                              ///string changed
                                               cashierPro.fetchShortageOrExcess(
                                                   cashierPro.searchStaffId,
                                                   'Shortage'),
@@ -2687,6 +2698,7 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                           } else if (index == 9) {
                                             print("N KFKJERFNERFN  ");
                                             await Future.wait([
+                                              ///string changed
                                               cashierPro.fetchDepositReturns(
                                                   cashierPro.searchStaffId, ''),
                                               Future.delayed(const Duration(
@@ -2719,7 +2731,10 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                             .toString();
                                                       })()
                                                     : cashierPro.searchStaffId;
+                                            print("clicked here");
+
                                             await Future.wait([
+                                              ///string changed
                                               cashierPro.fetchCouponBookSales(
                                                 cashierPro.searchStaffId,
                                                 startDate,
@@ -2980,6 +2995,12 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                       'Credit',
                                       '${cashierPro.settlementCredit.toStringAsFixed(4)} AED',
                                       Colors.orange[700]!,
+                                    ),
+                                    const Divider(height: 24),
+                                    _buildSettlementRow(
+                                      'Excess Amount',
+                                      '${cashierPro.settlementExcessAmount.toStringAsFixed(2)} AED',
+                                      Colors.red[700]!,
                                     ),
                                   ],
                                 ),
@@ -3392,141 +3413,185 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 10),
-                                      Align(
-                                        alignment: Alignment.bottomRight,
-                                        child: Visibility(
-                                          visible: widget.fromWhere !=
-                                              'BRANCH_MANAGER',
-                                          child: InkWell(
-                                            onTap: () {
-                                              print("ddddddddddddddddd");
-                                              if (widget.fromWhere == 'ROUTE') {
-                                                final cashierProvider = Provider
-                                                    .of<CashierProvider>(
-                                                        context,
-                                                        listen: false);
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
 
-                                                SearchSalesmanDetailsModel?
-                                                    selectedSalesman;
+                                          Consumer<CashierProvider>(
+                                            builder: (context, cashierPro, child) {
+                                              if (cashierPro.excessAmountSub <= 0) return const SizedBox();
 
-                                                try {
-                                                  selectedSalesman =
-                                                      cashierProvider
-                                                          .searchedSalesMansList
-                                                          .firstWhere((element) =>
-                                                              element
-                                                                  .isSelected);
-                                                } catch (e) {
-                                                  selectedSalesman = null;
-                                                }
-
-                                                final staffIdToUse =
-                                                    selectedSalesman != null
-                                                        ? selectedSalesman
-                                                            .staffId
-                                                        : widget.docId;
-                                                final staffNameToUse =
-                                                    selectedSalesman != null
-                                                        ? selectedSalesman
-                                                            .staffName
-                                                        : widget.staffName;
-                                                final staffJobRolee =
-                                                    selectedSalesman != null
-                                                        ? selectedSalesman
-                                                            .staffJobRole
-                                                        : widget.staffJobRole;
-                                                print(
-                                                    "Selected Staff ID (ROUTE): $staffIdToUse");
-                                                print(
-                                                    "Selected Staff Name : $staffNameToUse");
-                                                cashierProvider
-                                                    .creditSearchController
-                                                    .clear();
-                                                cashierProvider
-                                                    .filterStartDate = null;
-                                                cashierProvider.filterEndDate =
-                                                    null;
-                                                callNext(
-                                                    CreditSettlementScreen(
-                                                      staffId: staffIdToUse,
-                                                      route: widget.routeNumber,
-                                                      staffName: staffNameToUse,
-                                                      staffJobRole:
-                                                          staffJobRolee,
-                                                      routeList:
-                                                          widget.routeList,
-                                                      isSelectedStaff: true,
-                                                      fromWhere: 'DASHBOARD',
-                                                      autoOpenDialog: true,
-                                                    ),
-                                                    context);
-                                              } else if (widget.fromWhere ==
-                                                  'SALES_EXECUTIVE') {
-                                                final cashierProvider = Provider
-                                                    .of<CashierProvider>(
-                                                        context,
-                                                        listen: false);
-                                                cashierProvider
-                                                    .creditSearchController
-                                                    .clear();
-                                                cashierProvider
-                                                    .filterStartDate = null;
-                                                cashierProvider.filterEndDate =
-                                                    null;
-                                                callNext(
-                                                    CreditSettlementScreen(
-                                                      staffId: widget.docId,
-                                                      route: widget.routeNumber,
-                                                      staffName:
-                                                          widget.staffName,
-                                                      staffJobRole:
-                                                          widget.staffJobRole,
-                                                      routeList:
-                                                          widget.routeList,
-                                                      isSelectedStaff: true,
-                                                      fromWhere: 'DASHBOARD',
-                                                      autoOpenDialog: true,
-                                                    ),
-                                                    context);
-                                              }
-                                            },
-                                            child: Container(
-                                                height: 40,
-                                                width: 185,
-                                                decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            9),
-                                                    image: const DecorationImage(
-                                                        image: AssetImage(
-                                                            "assets/images/settlebg.png"),
-                                                        fit: BoxFit.cover)),
-                                                child: Row(
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    const Icon(
-                                                      Icons.credit_card,
-                                                      color: whiteFFFF,
-                                                      size: 15,
-                                                    ),
-                                                    const SizedBox(
-                                                      width: 5,
-                                                    ),
-                                                    Text(
-                                                      "Credit Settlement",
-                                                      style:
-                                                          GoogleFonts.poppins(
-                                                        fontWeight:
-                                                            FontWeight.w500,
-                                                        fontSize: 14,
-                                                        color: whiteFFFF,
+                                              return Expanded(
+                                                child: Container(
+                                                  margin: const EdgeInsets.only(right: 16),
+                                                  padding: const EdgeInsets.symmetric(vertical: 15),
+                                                  decoration: BoxDecoration(
+                                                    borderRadius: BorderRadius.circular(9),
+                                                    color: const Color(0xFFFFE5E5),
+                                                    border: Border.all(color: Colors.red),
+                                                  ),
+                                                  child: Column(
+                                                    mainAxisSize: MainAxisSize.min,
+                                                    mainAxisAlignment: MainAxisAlignment.center,
+                                                    children: [
+                                                      Text(
+                                                        "Excess Amount",
+                                                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.red),
                                                       ),
-                                                    ),
-                                                  ],
-                                                )),
+                                                      RichText(
+                                                        text: TextSpan(
+                                                          children: [
+                                                            TextSpan(
+                                                              text: "${cashierPro.excessAmountSub.toStringAsFixed(2)} AED",
+                                                              style: GoogleFonts.poppins(
+                                                                fontSize: 20,
+                                                                color: Colors.red,
+                                                                fontWeight: FontWeight.w600,
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              );
+                                            },
                                           ),
-                                        ),
+                                          Visibility(
+                                            visible: widget.fromWhere !=
+                                                'BRANCH_MANAGER',
+                                            child: InkWell(
+                                              onTap: () {
+                                                print("ddddddddddddddddd");
+                                                if (widget.fromWhere == 'ROUTE') {
+                                                  final cashierProvider = Provider
+                                                      .of<CashierProvider>(
+                                                          context,
+                                                          listen: false);
+
+                                                  SearchSalesmanDetailsModel?
+                                                      selectedSalesman;
+
+                                                  try {
+                                                    selectedSalesman =
+                                                        cashierProvider
+                                                            .searchedSalesMansList
+                                                            .firstWhere((element) =>
+                                                                element
+                                                                    .isSelected);
+                                                  } catch (e) {
+                                                    selectedSalesman = null;
+                                                  }
+
+                                                  final staffIdToUse =
+                                                      selectedSalesman != null
+                                                          ? selectedSalesman
+                                                              .staffId
+                                                          : widget.docId;
+                                                  final staffNameToUse =
+                                                      selectedSalesman != null
+                                                          ? selectedSalesman
+                                                              .staffName
+                                                          : widget.staffName;
+                                                  final staffJobRolee =
+                                                      selectedSalesman != null
+                                                          ? selectedSalesman
+                                                              .staffJobRole
+                                                          : widget.staffJobRole;
+                                                  print(
+                                                      "Selected Staff ID (ROUTE): $staffIdToUse");
+                                                  print(
+                                                      "Selected Staff Name : $staffNameToUse");
+                                                  cashierProvider
+                                                      .creditSearchController
+                                                      .clear();
+                                                  cashierProvider
+                                                      .filterStartDate = null;
+                                                  cashierProvider.filterEndDate =
+                                                      null;
+                                                  callNext(
+                                                      CreditSettlementScreen(
+                                                        staffId: staffIdToUse,
+                                                        route: widget.routeNumber,
+                                                        staffName: staffNameToUse,
+                                                        staffJobRole:
+                                                            staffJobRolee,
+                                                        routeList:
+                                                            widget.routeList,
+                                                        isSelectedStaff: true,
+                                                        fromWhere: 'DASHBOARD',
+                                                        autoOpenDialog: true,
+                                                      ),
+                                                      context);
+                                                } else if (widget.fromWhere ==
+                                                    'SALES_EXECUTIVE') {
+                                                  final cashierProvider = Provider
+                                                      .of<CashierProvider>(
+                                                          context,
+                                                          listen: false);
+                                                  cashierProvider
+                                                      .creditSearchController
+                                                      .clear();
+                                                  cashierProvider
+                                                      .filterStartDate = null;
+                                                  cashierProvider.filterEndDate =
+                                                      null;
+                                                  callNext(
+                                                      CreditSettlementScreen(
+                                                        staffId: widget.docId,
+                                                        route: widget.routeNumber,
+                                                        staffName:
+                                                            widget.staffName,
+                                                        staffJobRole:
+                                                            widget.staffJobRole,
+                                                        routeList:
+                                                            widget.routeList,
+                                                        isSelectedStaff: true,
+                                                        fromWhere: 'DASHBOARD',
+                                                        autoOpenDialog: true,
+                                                      ),
+                                                      context);
+                                                }
+                                              },
+                                              child: Container(
+                                                  height: 40,
+                                                  width: 185,
+                                                  decoration: BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              9),
+                                                      image: const DecorationImage(
+                                                          image: AssetImage(
+                                                              "assets/images/settlebg.png"),
+                                                          fit: BoxFit.cover)),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.center,
+                                                    children: [
+                                                      const Icon(
+                                                        Icons.credit_card,
+                                                        color: whiteFFFF,
+                                                        size: 15,
+                                                      ),
+                                                      const SizedBox(
+                                                        width: 5,
+                                                      ),
+                                                      Text(
+                                                        "Credit Settlement",
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: 14,
+                                                          color: whiteFFFF,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  )),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ],
                                   ),
@@ -3717,30 +3782,16 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                                                               cashierPro.totalCreditAmountForStaff.abs() +
                                                                               (cashierPro.shortageAmount - cashierPro.depositReturnedAmount.abs());
 
-                                                                          if (receivableAmount >
-                                                                              0) {
-                                                                            if (text.isNotEmpty &&
-                                                                                double.tryParse(text) != null &&
-                                                                                double.parse(text) > receivableAmount) {
-                                                                              ScaffoldMessenger.of(context58).showSnackBar(
-                                                                                SnackBar(
-                                                                                  content: Center(
-                                                                                    child: Text(
-                                                                                      "Cannot pay more than the amount due",
-                                                                                      style: GoogleFonts.poppins(
-                                                                                        fontSize: 14,
-                                                                                        fontWeight: FontWeight.w500,
-                                                                                      ),
-                                                                                    ),
-                                                                                  ),
-                                                                                  backgroundColor: Colors.red,
-                                                                                  duration: const Duration(seconds: 2),
-                                                                                ),
-                                                                              );
-                                                                              cashierPro.receiveAmountCt.clear();
+                                                                          if (receivableAmount > 0) {
+
+                                                                            if (text.isEmpty) {
+                                                                              cashierPro.excessAmountSub = cashierPro.dbExcessAmount;
+                                                                              cashierPro.notifyListeners();
                                                                               return;
                                                                             }
+
                                                                             cashierPro.calculateDailySettlementPendingAmount(text);
+                                                                            cashierPro.calculateExcessAmount(text);
                                                                           }
                                                                         }),
                                                                   );
@@ -4053,6 +4104,12 @@ class _CashierHomeScreenState extends State<CashierHomeScreen> {
                                             'Credit',
                                             '${cashierPro.settlementCredit.toStringAsFixed(2)} AED',
                                             Colors.orange[700]!,
+                                          ),
+                                          const Divider(height: 24),
+                                          _buildSettlementRow(
+                                            'Excess Amount',
+                                            '${cashierPro.settlementExcessAmount.toStringAsFixed(2)} AED',
+                                            Colors.red[700]!,
                                           ),
                                         ],
                                       ),
@@ -4825,6 +4882,8 @@ Widget _buildItemsTable(
             }
           }
           if (qty <= 0) continue;
+          final String productStatus = (item['PRODUCT_STATUS'] ?? '').toString();
+          if (productStatus == 'COUPON_PRODUCT') continue;
           String productModeOfSale = 'UNKNOWN';
           for (var payment in paymentList) {
             String mode = payment.toString().toUpperCase();

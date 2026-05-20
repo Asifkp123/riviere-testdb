@@ -2160,11 +2160,10 @@ class _DetailsPageStockTransferState extends State<DetailsPageStockTransfer> {
                         break;
                       }
                     }
-              
-                    // Check unloaded pet bottles and accessories
+
                     if (!hasAtLeastOneCount) {
                       for (var item in value.unloadedList) {
-                        if (item.subCategoryName == "Service Cooler" || (int.tryParse(item.controller.text) ?? 0) > 0) {
+                        if ((int.tryParse(item.controller.text) ?? 0) > 0) {
                           hasAtLeastOneCount = true;
                           break;
                         }
@@ -4469,13 +4468,12 @@ class DetailsPageStockTransferForRoute extends StatelessWidget {
                       // Check unloaded pet bottles and accessories
                       if (!hasAtLeastOneCount) {
                         for (var item in value.unloadedList) {
-                          if (item.subCategoryName == "Service Cooler" && (int.tryParse(item.controller.text) ?? 0) > 0) {
+                          if ((int.tryParse(item.controller.text) ?? 0) > 0) {
                             hasAtLeastOneCount = true;
                             break;
                           }
                         }
                       }
-                
                       if (hasAtLeastOneCount) {
                         // Process loaded pet bottles
                         List<Map<String, dynamic>> loadedPetBottleData = value

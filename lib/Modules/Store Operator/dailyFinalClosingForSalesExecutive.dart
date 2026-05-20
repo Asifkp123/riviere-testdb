@@ -16,6 +16,7 @@ import '../../../Constants/my_functions.dart';
 import '../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import 'Provider/DbProviderForStoreOperator.dart';
+import 'Provider/StoreOperator_provider.dart';
 import 'Widgets/dailyClosingTable.dart';
 
 
@@ -112,7 +113,10 @@ class DailyfinalclosingscreenForSalesExecutive extends StatelessWidget {
                       
                                         // Navigate back to main screen
                                         Future.delayed(Duration(milliseconds: 500), () {
-                                          callNextReplacement(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: '',regionName: staffRegion,), context);
+                                          Provider.of<StoreOperator_provider>(context, listen: false).resetNavigation();
+                                          final storePro = Provider.of<StoreOperator_provider>(context, listen: false);
+                                          storePro.updateTabIndex(0);
+                                          callNextReplace(NavBar_storeOparator(addedByName: addedByName,addedById: addedById,addedByPhone: addedByPhone,regionId: operatorRegionId??"",regionName: staffRegion,), context);
                                         });
                                       } catch (e) {
                                         // Close loading dialog

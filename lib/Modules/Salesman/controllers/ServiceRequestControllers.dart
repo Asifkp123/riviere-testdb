@@ -13,9 +13,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:riviere/Modules/Salesman/models/serviceRequestSalesman.dart';
 
 import '../../../Constants/myColors.dart';
+import '../../../Constants/my_functions.dart';
 import '../../../Models/productModel.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../Sales Executive/models/customerDetailsModel.dart';
+import '../../Service Technician/Model/OutsideCoolerModel.dart';
 import '../views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 
 class Servicerequestcontrollers extends ChangeNotifier {
@@ -167,6 +169,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   String firebaseStorageImageUrl = '';
+  bool isOutsideCooler = false;
+
+  void toggleOutsideCooler(bool value) {
+    isOutsideCooler = value;
+    notifyListeners();
+  }
 
   Future<void> addServiceRequestSalesman(
       BuildContext context,
@@ -234,27 +242,6 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .get();
 
       print("Spare parts fetched: ${sparePartsSnapshot.docs.length}");
-      // if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
-      //   try {
-      //     await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
-      //     final blobImage =
-      //         await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
-      //     if (blobImage != null) {
-      //       serviceProductImage = blobImage;
-      //     }
-
-      //     photoUrl = photoUrlController.text.trim();
-      //   } catch (e) {
-      //     print("Error uploading photo: $e");
-      //     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      //       backgroundColor: Colors.red,
-      //       content: Text("Failed to upload photo"),
-      //       duration: Duration(seconds: 3),
-      //     ));
-      //     setServiceRequestLoad(false);
-      //     return;
-      //   }
-      // }
 
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
@@ -440,6 +427,263 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
+  Future<void> addServiceRequestSalesmanOutSideCooler(
+      BuildContext context,
+      String customerId,
+      String customerName,
+      String customerPhone,
+      String customerType,
+      String customerRoute,
+      String salesmanName,
+      String key,
+      CustomerDetailsModel customerModel) async {
+    print("Service request started");
+    final db = FirebaseFirestore.instance;
+
+    String complaintTitle = complaintTitleController.text.trim();
+    String complaintDetails = complaintDetailsController.text.trim();
+    String photoUrl = photoUrlController.text.trim();
+
+    // Validate inputs
+    if (complaintTitle.isEmpty || complaintDetails.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: Colors.red,
+        content:
+            Text("Please provide both title and details for your complaint"),
+        duration: Duration(seconds: 3),
+      ));
+      return;
+    }
+
+    // Fetch customer data (assuming pro is a provider or global variable)
+    DocumentSnapshot customerDoc;
+    try {
+      customerDoc = await db.collection("CUSTOMERS").doc(customerId).get();
+      if (!customerDoc.exists) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          backgroundColor: Colors.red,
+          content: Text("Customer not found"),
+          duration: Duration(seconds: 3),
+        ));
+        return;
+      }
+    } catch (e) {
+      print("Error fetching customer: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        backgroundColor: Colors.red,
+        content: Text("Failed to fetch customer data"),
+        duration: Duration(seconds: 3),
+      ));
+      return;
+    }
+
+    Map<String, dynamic> customerData =
+        customerDoc.data() as Map<String, dynamic>;
+
+    setServiceRequestLoad(true);
+    Map<String, dynamic> blobMap = {};
+    try {
+      String serviceRequestId = key; // Firestore auto-ID
+      Blob? serviceProductImage;
+      // Upload photo if it exists and URL is empty
+
+      QuerySnapshot sparePartsSnapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Spare Parts")
+          .get();
+
+      print("Spare parts fetched: ${sparePartsSnapshot.docs.length}");
+
+      if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
+        try {
+          // Upload to Firebase Storage
+          final storageRef = firebase_storage.FirebaseStorage.instance
+              .ref()
+              .child('service_requests/$key/image.jpg');
+
+          final uploadTask =
+              await storageRef.putFile(_serviceRequestPhotoFile!);
+          firebaseStorageImageUrl = await uploadTask.ref.getDownloadURL();
+
+          photoUrl = firebaseStorageImageUrl;
+          photoUrlController.text = firebaseStorageImageUrl;
+
+          print("Image uploaded to Firebase Storage: $firebaseStorageImageUrl");
+        } catch (e) {
+          print("Error uploading photo: $e");
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            backgroundColor: Colors.red,
+            content: Text("Failed to upload photo"),
+            duration: Duration(seconds: 3),
+          ));
+          setServiceRequestLoad(false);
+          return;
+        }
+      }
+      final prefs = await SharedPreferences.getInstance();
+      final userId = prefs.getString('userId') ?? "Unknown";
+      final userName = prefs.getString('userName') ?? "Unknown";
+      final userPhone = prefs.getString('phoneNumber') ?? "Unknown";
+      final region = prefs.getString('region') ?? "Unknown";
+      final regionId = prefs.getString('regionId') ?? "Unknown";
+      Map<String, dynamic> serviceRequestMap = {
+        "image": firebaseStorageImageUrl,
+        "SERVICE_REQUEST_ID": serviceRequestId,
+        "CUSTOMER_ID": customerId,
+        // "REQUEST_STATUS": "PENDING",
+        "DATE": DateFormat('yyyy-MM-dd').format(DateTime.now()),
+        "CREATED_DATE": Timestamp.now(),
+        "CREATED_AT": Timestamp.now(),
+        "CREATED_DATE_MILLIS": DateTime.now().millisecondsSinceEpoch,
+        "MAIN_ISSUE": complaintTitle,
+        "COMPLAINT_TITLE": complaintTitle,
+        "COMPLAINT_DETAILS": complaintDetails,
+        "COMPLAINT_BRIEF": complaintDetails,
+        "SERVICE_PHOTO": photoUrl,
+        "CUSTOMER_NAME": customerName,
+        "CUSTOMER_PHONE": customerPhone,
+        "CUSTOMER_STATUS": customerData['CUSTOMER_STATUS'] ?? '',
+        "CUSTOMER_PHONE_NUMBERS": customerData['CUSTOMER_PHONE_NUMBERS'] ?? [],
+        "CUSTOMER_CATEGORY": customerType,
+        "DELIVERY_DAY": customerData['DELIVERY_DAY'] ?? '',
+        "ROUTE": customerRoute,
+        "ROUTE_NUMBER": customerRoute,
+        "REGION_ID": customerData["REGION_ID"],
+        "REGION": customerData["REGION"],
+        "ROOM_NUMBER": customerData['ROOM_NUMBER'] ?? '',
+        "FLOOR": customerData['FLOOR'] ?? '',
+        "BUILDING_NAME": customerData['BUILDING_NAME'] ?? '',
+        "ADDED_ADMIN_TYPE": 'SALESMAN',
+        "ADDED_ADMIN_NAME": salesmanName,
+        "ADDED_ADMIN_ID": userId,
+        "OUT_SIDE_COOLER": "YES",
+        "OUT_SIDE_COOLER_STATUS": "Pending",
+      };
+
+      await db.collection("SERVICE_REQUEST").doc(key).set({
+        ...serviceRequestMap,
+        ...blobMap,
+      }, SetOptions(merge: true));
+
+      for (var doc in sparePartsSnapshot.docs) {
+        Map<String, dynamic> productData = doc.data() as Map<String, dynamic>;
+        String productId = doc.id; // Product ID as document ID
+
+        Map<String, dynamic> filteredProductData = Map.from(productData)
+          ..remove("PRODUCT_PRICE");
+
+        await db
+            .collection("SERVICE_REQUEST")
+            .doc(key)
+            .collection("SPARE_PARTS")
+            .doc(productId)
+            .set(filteredProductData);
+
+        print("Spare part added: $productId");
+      }
+
+      print("All spare parts added to sub-collection.");
+
+      await db.collection("CUSTOMERS").doc(customerId).update({
+        "SERVICE_REQUEST": FieldValue.arrayUnion([serviceRequestId])
+      });
+
+      final serviceRequest = ServiceRequestSalesMan(
+        serviceRequestId: key,
+        customerId: customerId,
+        customerCode: customerData['CUSTOMER_CODE'] ?? '',
+        requestStatus: "PENDING",
+        createdDate: Timestamp.now(),
+        pickedupDate: Timestamp.now(),
+        serviceDate: Timestamp.now(),
+        returnDate: Timestamp.now(),
+        inProgressDate: Timestamp.now(),
+        completedDate: Timestamp.now(),
+        approvalAwaitDate: Timestamp.now(),
+        postponedDate: Timestamp.now(),
+        serviceDateTime: Timestamp.now(),
+        servicePendingDate: Timestamp.now(),
+        createdDateMillis: DateTime.now().millisecondsSinceEpoch,
+        complaintTitle: complaintTitle,
+        complaintDetails: complaintDetails,
+        servicePhoto: photoUrl,
+        customerName: customerName,
+        customerPhone: customerPhone,
+        customerType: customerType,
+        buildingname: customerData['BUILDING_NAME'] ?? '',
+        buildingno: customerData['ROOM_NUMBER'] ?? '',
+        routeno: customerRoute,
+        floorno: customerData['FLOOR'] ?? '',
+        addedByName: salesmanName,
+        roomNo: customerData['ROOM_NUMBER'] ?? '',
+        whatsappnum: customerData['WHATSAPP_NUMBER'] ?? '',
+        email: customerData['EMAIL'] ?? '',
+        location: customerData['LOCATION'] ?? '',
+        street: customerData['STREET_NAME'] ?? '',
+        mainroad: customerData['MAIN_ROAD'] ?? '',
+        salesmanName: salesmanName,
+        salesexeutiveName: '', // you can fill if needed
+        region: customerData['REGION'] ?? '',
+        customerPrice: 0,
+        deliveryDay: [],
+        serialNumber: '',
+        charges: [],
+        // fiveGallonBottle: null,
+        // products: null,
+        // customerPhoneNumbers: null,
+        // serviceProductImage: serviceProductImage!.bytes,
+        serviceProductImage: photoUrl,
+        postponedReason: customerData['POSTPONED_REASON'] ?? "",
+        statusDate: Timestamp.now(),
+        trn: customerData['TRN_NUMBER'] ?? '',
+        customerMessage: '',
+        acknowledgmentStatus: 'PENDING',
+      );
+
+      print("sadkjanskdjnaklsd");
+
+      // Navigator.push(
+      //   context,
+      //   MaterialPageRoute(
+      //       builder: (context) => ServiceScreenForPhoneOrders(
+      //             addedByPhone: userPhone,
+      //             addedById: userId,
+      //             addedByName: userName,
+      //             request: serviceRequest,
+      //             region: region,
+      //             regionId: regionId,
+      //           )),
+      // );
+      // back(context);
+      back(context);
+      // Clear form fields
+
+      notifyListeners();
+      setSubmittingRequest(false);
+      isOutsideCooler = false;
+      // Navigator.pop(context);
+      // Pop dialog on success
+    } catch (e, stackTrace) {
+      print("Error submitting service request: $e");
+      print("Stack trace: $stackTrace");
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        backgroundColor: Colors.red,
+        content: Text("Failed to submit service request: ${e.toString()}"),
+        duration: const Duration(seconds: 3),
+      ));
+    } finally {
+      complaintTitleController.clear();
+      complaintDetailsController.clear();
+      photoUrlController.clear();
+      _serviceRequestPhotoFile = null;
+      serviceRequestPhotoNetwork = "";
+      setServiceRequestLoad(false);
+      setSubmittingRequest(false);
+      isOutsideCooler = false;
+      // Navigator.pop(context);
+    }
+  }
+
   Future<void> addServiceRequestCustomer(
       BuildContext context,
       String customerId,
@@ -499,17 +743,10 @@ class Servicerequestcontrollers extends ChangeNotifier {
     Map<String, dynamic> blobMap = {};
     try {
       String serviceRequestId = key; // Firestore auto-ID
-      Blob? serviceProductImage;
       // Upload photo if it exists and URL is empty
       if (_serviceRequestPhotoFile != null && photoUrl.isEmpty) {
         try {
           await uploadServiceRequestPhoto(_serviceRequestPhotoFile!);
-          final blobImage =
-              await uploadServiceRequestPhotoAsBlob(_serviceRequestPhotoFile!);
-          if (blobImage != null) {
-            serviceProductImage = blobImage;
-          }
-
           photoUrl = photoUrlController.text.trim();
         } catch (e) {
           print("Error uploading photo: $e");
@@ -525,7 +762,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final userId = prefs.getString('customerId') ?? "Unknown";
       Map<String, dynamic> serviceRequestMap = {
-        "image": serviceProductImage,
+        "image": photoUrl,
         "SERVICE_REQUEST_ID": serviceRequestId,
         "CUSTOMER_ID": customerId,
         "REQUEST_STATUS": "PENDING", // Standardized casing
@@ -645,12 +882,12 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-
   Future<void> updateAcknowledgmentStatus(
       String requestId, String status, BuildContext context) async {
     try {
       await db.collection("SERVICE_REQUEST").doc(requestId).update({
         "ACKNOWLEDGMENT_STATUS": status,
+        "REQUEST_STATUS": status,
       });
 
       // Update local list
@@ -710,6 +947,25 @@ class Servicerequestcontrollers extends ChangeNotifier {
           acknowledgmentStatus: status,
         );
       }
+
+      notifyListeners();
+    } catch (e) {
+      print("Error updating acknowledgment status: $e");
+    }
+  }
+
+  Future<void> requestServiceRequestStatus(
+      String requestId, BuildContext context) async {
+    try {
+      await db.collection("SERVICE_REQUEST").doc(requestId).update({
+        "ACKNOWLEDGMENT_STATUS": 'REQUESTED',
+        "REQUEST_STATUS": 'REQUESTED',
+        'OUT_SIDE_COOLER_STATUS': 'Pending',
+      });
+
+      // Update local list
+      _pendingserviceRequests
+          .removeWhere((req) => req.serviceRequestId == requestId);
 
       notifyListeners();
     } catch (e) {
@@ -1626,11 +1882,9 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
-  Future<void> requestForSpareParts(
-    String requestId,
-    DateTime eta,
-    List<MapEntry<techProductModel, int>> selectedSpareParts,
-  ) async {
+  Future<void> requestForSpareParts(String requestId, DateTime eta,
+      List<MapEntry<techProductModel, int>> selectedSpareParts,
+      {String serviceAmount = '', String amountDescription = ''}) async {
     print("🚀 START: requestForSpareParts | ID: $requestId");
 
     final prefs = await SharedPreferences.getInstance();
@@ -1694,12 +1948,17 @@ class Servicerequestcontrollers extends ChangeNotifier {
     final hasPending =
         finalList.any((item) => item['SPARE_STATUS'] == 'Pending');
 
+    final amountText = serviceAmountController.text.trim();
+    final descText = serviceDescriptionController.text.trim();
+
     await db.collection('SERVICE_REQUEST').doc(requestId).set({
       'SPARE_STATUS': hasPending ? 'Pending' : 'Approved',
       'SPARE_REQUESTED_BY': userName,
       'SPARE_REQUESTED_BY_ID': userId,
       'SPARE_REQUEST_DATE': Timestamp.fromDate(eta),
       'SPARE_PARTS_LIST': finalList,
+      if (amountText.isNotEmpty) 'SERVICE_AMOUNT': amountText,
+      if (descText.isNotEmpty) 'AMOUNT_DESCRIPTION': descText,
     }, SetOptions(merge: true));
 
     print(
@@ -2141,6 +2400,32 @@ class Servicerequestcontrollers extends ChangeNotifier {
       final String servicedProductCategory = 'Accessories';
       final String productCategoryId = '1739006945144';
       final int quantity = 1;
+      Timestamp getUAETimestamp() {
+        final now = DateTime.now().toUtc();
+        final uaeTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          now.hour + 4,
+          now.minute,
+          now.second,
+          0,
+          0,
+        );
+        return Timestamp.fromMillisecondsSinceEpoch(
+          uaeTime.millisecondsSinceEpoch,
+        );
+      }
+
+      Timestamp ts = getUAETimestamp();
+      DateTime uaeDate = ts.toDate();
+
+      String addedDate = "${uaeDate.year}-"
+          "${uaeDate.month.toString().padLeft(2, '0')}-"
+          "${uaeDate.day.toString().padLeft(2, '0')} "
+          "${uaeDate.hour.toString().padLeft(2, '0')}:"
+          "${uaeDate.minute.toString().padLeft(2, '0')}:"
+          "${uaeDate.second.toString().padLeft(2, '0')}";
 
       final transferId = DateTime.now().millisecondsSinceEpoch.toString();
       final billId = 'SR_$transferId';
@@ -2154,7 +2439,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
         'ADDED_BY_NAME': userName,
         'ADDED_BY_PHONE': userPhone,
         'ADDED_BY_DESIGNATION': 'SERVICE TECHNICIAN',
-        'ADDED_BY_DATE': FieldValue.serverTimestamp(),
+        'ADDED_BY_DATE': addedDate,
         'SERVICE_REQUEST_ID': requestId,
         'SERIAL_NUMBER': serialNo,
         'CUSTOMER_ID': customerId,
@@ -2578,7 +2863,8 @@ class Servicerequestcontrollers extends ChangeNotifier {
 
   Future<void> fetchPendingServiceRequests(
       String servicetechroute, String regionId) async {
-    print("${servicetechroute} dddddddddd");
+    print("${servicetechroute} ddddddddddkhvjjhvhgvh");
+    final String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
     try {
       _isLoading = true;
       _error = null;
@@ -2589,6 +2875,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
           .where('REQUEST_STATUS', whereIn: ['PENDING', 'SERVICED'])
           .where('REGION_ID', isEqualTo: regionId)
           .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
+          .where('DATE', isEqualTo: todayDate)
           .get();
 
       _pendingserviceRequests = querySnapshot.docs
@@ -2611,9 +2898,51 @@ class Servicerequestcontrollers extends ChangeNotifier {
     }
   }
 
+  Future<void> fetchRescheduledServiceRequests(
+      String servicetechroute, String regionId) async {
+    print("Fetching rescheduled service requests for route $servicetechroute");
+    final String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    print(todayDate);
+    try {
+      _isLoading = true;
+      _error = null;
+      notifyListeners();
+
+      final querySnapshot = await db
+          .collection('SERVICE_REQUEST')
+          .where('REQUEST_STATUS', isEqualTo: 'RESCHEDULED')
+          .where('REGION_ID', isEqualTo: regionId)
+          .where('ROUTE_NUMBER', isEqualTo: servicetechroute)
+          .where('DATE', isEqualTo: todayDate)
+          .get();
+
+      _pendingserviceRequests = querySnapshot.docs
+          .map((doc) => ServiceRequestSalesMan.fromFirestore(doc.data()))
+          .toList();
+      _pendingServiceRequestsCount = _pendingserviceRequests.length;
+      _isLoading = false;
+
+      notifyListeners();
+      print(
+          "Fetched ${_pendingserviceRequests.length} rescheduled service requests");
+    } catch (e) {
+      print('Error fetching rescheduled service requests: $e');
+      _pendingServiceRequestsCount = 0;
+      _pendingserviceRequests = [];
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  void clearPendingServiceRequests() {
+    _pendingserviceRequests = [];
+    _pendingServiceRequestsCount = 0;
+    notifyListeners();
+  }
+
   Future<void> fetchServicedRequests(
       String servicetechroute, String regionId) async {
-    print(servicetechroute + "dddddddddd");
+    print(servicetechroute + "ddddddddddjhjhjhj");
     try {
       _isLoading = true;
       _error = null;
@@ -2704,7 +3033,7 @@ class Servicerequestcontrollers extends ChangeNotifier {
   }
 
   Future<void> fetchReturnRequests(String servicetechroute) async {
-    print(servicetechroute + "dddddddddd");
+    print(servicetechroute + "ddddddddddjbkhjbj");
     try {
       _isLoading = true;
       _error = null;
@@ -3509,26 +3838,35 @@ class Servicerequestcontrollers extends ChangeNotifier {
   StreamSubscription? _sub;
 
   void listenToNotifications(String techId, String regionId) {
+    final rid = regionId.trim();
+    if (rid.isEmpty) return;
     _sub?.cancel();
     _sub = db
         .collection('NOTIFICATIONS')
-        .where('NOTIFICATION_JOB_ROLE', isEqualTo: 'Service Technician')
-        .where('NOTIFICATION_REGION_ID', arrayContains: regionId)
-        .orderBy('NOTIFICATION_ADDED_TIME', descending: true)
+        .where('NOTIFICATION_JOB_ROLE', arrayContains: 'Service Technician')
         .snapshots()
         .listen((snap) {
-      notificationslist = snap.docs
+      // Filter regionId in Dart
+      final filteredDocs = snap.docs.where((d) {
+        final regions =
+            List<String>.from(d.data()['NOTIFICATION_REGION_ID'] ?? []);
+        return regions.contains(rid);
+      }).toList();
+
+      notificationslist = filteredDocs
           .map((d) => ServiceTechNotificationModel.fromFirestore({
                 'id': d.id,
                 ...d.data(),
               }))
           .toList();
 
-      unviewedCount = snap.docs.where((d) {
+      notificationslist.sort((a, b) => b.addedDate.millisecondsSinceEpoch
+          .compareTo(a.addedDate.millisecondsSinceEpoch));
+
+      unviewedCount = filteredDocs.where((d) {
         final data = d.data();
-        if (!data.containsKey('VIEWED_BY') || data['VIEWED_BY'] == null) {
+        if (!data.containsKey('VIEWED_BY') || data['VIEWED_BY'] == null)
           return true;
-        }
         final viewed = List<String>.from(data['VIEWED_BY']);
         return viewed.isEmpty || !viewed.contains(techId);
       }).length;
@@ -3910,6 +4248,105 @@ class Servicerequestcontrollers extends ChangeNotifier {
   // final TextEditingController serviceAmountController = TextEditingController();
   final TextEditingController serviceDescriptionController =
       TextEditingController();
+
+  /// new outside cooler request..................
+
+  List<OutsideCoolerRequestModel> pendingList = [];
+  List<OutsideCoolerRequestModel> approvedList = [];
+  List<OutsideCoolerRequestModel> rejectedList = [];
+
+  bool isLoadingPending = false;
+  bool isLoadingApproved = false;
+  bool isLoadingRejected = false;
+
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  Future<void> fetchPending() async {
+    isLoadingPending = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    final regionId = prefs.getString('regionId') ?? '';
+    print("fetching pending requests");
+    print(regionId);
+    final snapshot = await _firestore
+        .collection('SERVICE_REQUEST')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Pending')
+        .get();
+
+    pendingList = snapshot.docs
+        .map((doc) => OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))
+        .toList();
+
+    isLoadingPending = false;
+    notifyListeners();
+  }
+
+  Future<void> fetchApproved() async {
+    isLoadingApproved = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    final regionId = prefs.getString('regionId') ?? '';
+
+    final snapshot = await _firestore
+        .collection('SERVICE_REQUEST')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Approved')
+        .get();
+
+    approvedList = snapshot.docs
+        .map((doc) => OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))
+        .toList();
+
+    isLoadingApproved = false;
+    notifyListeners();
+  }
+
+  Future<void> fetchRejected() async {
+    isLoadingRejected = true;
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+    final regionId = prefs.getString('regionId') ?? '';
+
+    final snapshot = await _firestore
+        .collection('SERVICE_REQUEST')
+        .where('REGION_ID', isEqualTo: regionId)
+        .where('OUT_SIDE_COOLER_STATUS', isEqualTo: 'Rejected')
+        .get();
+
+    rejectedList = snapshot.docs
+        .map((doc) => OutsideCoolerRequestModel.fromMap(doc.data(), doc.id))
+        .toList();
+
+    isLoadingRejected = false;
+    notifyListeners();
+  }
+
+  Future<void> approveRequest(String serviceRequestId) async {
+    print("Approving request: $serviceRequestId");
+    await _firestore.collection('SERVICE_REQUEST').doc(serviceRequestId).set({
+      'OUT_SIDE_COOLER_STATUS': 'Approved',
+      'ACKNOWLEDGMENT_STATUS': 'ACCEPTED',
+      'REQUEST_STATUS': 'PENDING',
+    }, SetOptions(merge: true));
+
+    pendingList
+        .removeWhere((item) => item.serviceRequestId == serviceRequestId);
+    notifyListeners();
+  }
+
+  Future<void> rejectRequest(String serviceRequestId) async {
+    await _firestore.collection('SERVICE_REQUEST').doc(serviceRequestId).set({
+      'OUT_SIDE_COOLER_STATUS': 'Rejected',
+    }, SetOptions(merge: true));
+
+    pendingList
+        .removeWhere((item) => item.serviceRequestId == serviceRequestId);
+    notifyListeners();
+  }
 }
 
 // bool _isSparePartsRequested = false;

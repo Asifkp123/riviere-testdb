@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -9,6 +10,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/report_section_widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/admin_controllers.dart';
+import '../../widgets/custom_dropdown_widget.dart';
 
 class RegionFilterBar extends StatelessWidget {
   final double width;
@@ -195,13 +197,16 @@ class DateRangePickerRow extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text_Widget(
-              text: selected != null
-                  ? DateFormat('dd/MM/yyyy').format(selected)
-                  : hint,
-              fontSize: 14,
-              fontweight: wt400,
-              color: grey5454,
+            Expanded(
+              child: Text_Widget(
+                text: selected != null
+                    ? DateFormat('dd/MM/yyyy').format(selected)
+                    : hint,
+                fontSize: 14,
+                fontweight: wt400,
+                color: grey5454,
+                // overflow: TextOverflow.ellipsis,
+              ),
             ),
             const Icon(Icons.calendar_month, size: 24, color: black1111),
           ],
@@ -218,7 +223,14 @@ class StatusFilterBar extends StatelessWidget {
   const StatusFilterBar(
       {required this.adminCtrl, required this.width, super.key});
 
-  static const _statuses = ["PENDING", "COMPLETED", "CANCELLED", "RESCHEDULED"];
+  static const _statuses = [
+    "ALL",
+    "PENDING",
+    "COMPLETED",
+    "CANCELLED",
+    "RESCHEDULED"
+  ];
+
   @override
   Widget build(BuildContext context) {
     return SizedBox(
@@ -240,8 +252,10 @@ class StatusFilterBar extends StatelessWidget {
                     fromDate: provider.fromDate,
                     regionQuery: provider.selectedRegionForDSR,
                     routeQuery: provider.selectedRouteNoForReport,
+                    locationQuery: provider.selectedLocationForPhoneOrder,
+                    staffQuery: provider.selectedStaffForPhoneOrder,
                     queryText: provider.searchPhoneOrderController.text,
-                    statusQuery: provider.selectedStatus,
+                    statusQuery: i == 0 ? provider.selectedStatus : status,
                   );
                 },
                 child: Padding(
@@ -253,9 +267,7 @@ class StatusFilterBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       color: selected ? blue3F9D : greyF3F3,
                     ),
-                    // alignment: AlignmentGeometry.center,
                     alignment: Alignment.center,
-
                     child: Text(
                       status,
                       style: GoogleFonts.poppins(
@@ -271,6 +283,189 @@ class StatusFilterBar extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class StatusDropdownFilter extends StatelessWidget {
+  final AdminProvider adminCtrl;
+  final double width;
+
+  const StatusDropdownFilter({
+    required this.adminCtrl,
+    required this.width,
+    super.key,
+  });
+
+  static const _statusOptions = [
+    'ALL',
+    'PENDING',
+    'COMPLETED',
+    'CANCELLED',
+    'RESCHEDULED'
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (_, provider, __) {
+        return Container(
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: grey9B9B),
+            color: whiteFFFF,
+          ),
+          child: DropdownButton<String>(
+            value: provider.selectedStatus.isEmpty
+                ? 'ALL'
+                : provider.selectedStatus,
+            underline: const SizedBox(),
+            hint: const Text('Select Status'),
+            items: _statusOptions.map((status) {
+              return DropdownMenuItem(
+                value: status,
+                child: Text(status),
+              );
+            }).toList(),
+            onChanged: (value) {
+              if (value != null) {
+                provider.setPhoneOrderStatus(value == 'ALL' ? '' : value);
+
+                // Only apply status dropdown filter when "All" tab is selected
+                String currentStatus = '';
+                if (provider.selectedPhoneOrderStatusIndex == 0) {
+                  // All tab - use dropdown status
+                  currentStatus = value == 'ALL' ? '' : value;
+                } else {
+                  // Other tabs - use tab status, ignore dropdown completely
+                  // Don't use dropdown status for other tabs
+                }
+
+                provider.fetchInitialPhoneOrders(
+                  toDate: provider.toDate,
+                  fromDate: provider.fromDate,
+                  regionQuery: provider.selectedRegionForDSR,
+                  routeQuery: provider.selectedRouteNoForReport,
+                  locationQuery: provider.selectedLocationForPhoneOrder,
+                  staffQuery: provider.selectedStaffForPhoneOrder,
+                  queryText: provider.searchPhoneOrderController.text,
+                  statusQuery: currentStatus.isEmpty ? null : currentStatus,
+                );
+              }
+            },
+          ),
+        );
+      },
+    );
+  }
+}
+
+class StaffFilterDropdown extends StatelessWidget {
+  final AdminProvider adminCtrl;
+  final double width;
+  final VoidCallback? onStaffChanged;
+
+  const StaffFilterDropdown({
+    required this.adminCtrl,
+    required this.width,
+    this.onStaffChanged,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<AdminProvider>(
+      builder: (context, adPro, _) {
+        // ✅ Staff list — name list prepare cheyyunnu
+        final staffList = adPro.phoneOrderStaffList
+            .map((staff) => staff.staffName)
+            .where((name) => name.isNotEmpty)
+            .toSet()
+            .toList()
+          ..sort();
+
+        // Debug logging
+        if (kDebugMode) {
+          print('🔍 Staff dropdown debug:');
+          print('  - Total staff: ${adPro.phoneOrderStaffList.length}');
+          print('  - Staff names: ${staffList.take(3).toList()}...');
+          print('  - Selected staff ID: ${adPro.selectedStaffForPhoneOrder}');
+        }
+
+        // ✅ Currently selected staff name get cheyyunnu
+        String? selectedName;
+        if (adPro.selectedStaffForPhoneOrder != null) {
+          try {
+            selectedName = adPro.phoneOrderStaffList
+                .firstWhere(
+                  (s) => s.staffId == adPro.selectedStaffForPhoneOrder,
+                )
+                .staffName;
+          } catch (_) {
+            selectedName = null;
+          }
+        }
+
+        return SizedBox(
+          height: 44,
+          child: adPro.isStaffLoading
+              ? Container(
+                  height: 44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(color: grey9B9B),
+                    color: Colors.white,
+                  ),
+                  child: const Center(
+                    child: SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.blue,
+                      ),
+                    ),
+                  ),
+                )
+              : CustomDropdownWidget(
+                  key: ValueKey(
+                      '${adPro.phoneOrderStaffList.length}_${adPro.selectedStaffForPhoneOrder}'),
+                  title: '',
+                  height: 44,
+                  showTitle: false,
+                  borderColor: grey9B9B,
+                  borderRadius: 30,
+                  label: 'Select Staff',
+                  textColor: grey5454,
+                  fontSize: 12,
+                  fontWeight: wt400,
+                  selectedValue: selectedName,
+                  onChanged: (val) {
+                    if (val == null || val.isEmpty) {
+                      adPro.setSelectedStaffForPhoneOrder(null);
+                      onStaffChanged?.call();
+                      return;
+                    }
+
+                    // ✅ Name → staffId convert cheyyunnu
+                    try {
+                      final selectedStaff = adPro.phoneOrderStaffList
+                          .firstWhere((s) => s.staffName == val);
+                      adPro
+                          .setSelectedStaffForPhoneOrder(selectedStaff.staffId);
+                      onStaffChanged?.call();
+                    } catch (_) {
+                      adPro.setSelectedStaffForPhoneOrder(null);
+                      onStaffChanged?.call();
+                    }
+                  },
+                  items: staffList,
+                  showShadow: true,
+                ),
+        );
+      },
     );
   }
 }
@@ -298,6 +493,8 @@ class ActionButtonsRow extends StatelessWidget {
               fromDate: prov.fromDate,
               regionQuery: prov.selectedRegionForDSR,
               routeQuery: prov.selectedRouteNoForReport,
+              locationQuery: prov.selectedLocationForPhoneOrder,
+              staffQuery: prov.selectedStaffForPhoneOrder,
               queryText: prov.searchPhoneOrderController.text,
               statusQuery: prov.selectedStatus,
             ),

@@ -585,7 +585,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               _buildCell(cardShare > 0 ? '${cardShare.toStringAsFixed(2)} AED' : '0.00', flexMap['Card']!),
               _buildCell(couponColValue > 0 ? '${couponColValue.toStringAsFixed(2)} AED' : '0.00', flexMap['Coupon']!),
               _buildCell(i == 0 ? '${(row['totalAmount'] ?? 0).toStringAsFixed(2)} AED' : '', flexMap['Total']!),
-              _buildCell(i == 0 ? outputTimeFormat.format(row['time']) : '', flexMap['Time']!),
+              _buildCell(i == 0 && row['time'] is DateTime ? outputTimeFormat.format(row['time']) : '', flexMap['Time']!),
             ],
           ),
         );

@@ -35,27 +35,69 @@ class AddOtherProductDropDown extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     sizedBoxHT10,
-                    // _buildCategory("Accessories", provider.accessoriesListNew,
-                    //     width, height, context),
-                    _buildCategoryForPhoneOrder(
-                        "Coupons",
-                        provider.couponsListNewForPhoneOrder,
-                        width,
-                        height,
-                        context),
-                    // _buildCategory("Accessories", admin.accessoriesNames, width, height, context),
-                    sizedBoxHT10,
-                    _buildCategory("Pet Bottles", provider.petBottlesListNew,
-                        width, height, context),
-                    sizedBoxHT10,
-                    // _buildCategoryForPhoneOrder(
-                    //     "Coupons",
-                    //     provider.couponsListNewForPhoneOrder,
-                    //     width,
-                    //     height,
-                    //     context),
-                    _buildCategory("Accessories", provider.accessoriesListNew,
-                        width, height, context),
+                    Text_Widget(
+                      text: "Products",
+                      fontSize: 12,
+                      fontweight: wt500,
+                      color: blue3F9D,
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                        onTap: () {
+                          provider.toggleAddOtherProducts();
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text_Widget(
+                              text: provider.showAddOtherProducts
+                                  ? "View Less"
+                                  : "View More",
+                              fontSize: 12,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            Icon(
+                              provider.showAddOtherProducts
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              size: 16,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (provider.showAddOtherProducts)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildCategoryForPhoneOrder(
+                              "Coupons",
+                              provider.couponsListNewForPhoneOrder,
+                              width,
+                              height,
+                              context),
+                          sizedBoxHT10,
+                          _buildCategory(
+                              "Pet Bottles",
+                              provider.petBottlesListNew,
+                              width,
+                              height,
+                              context),
+                          sizedBoxHT10,
+                          _buildCategory(
+                              "Accessories",
+                              provider.accessoriesListNew,
+                              width,
+                              height,
+                              context),
+                          sizedBoxHT10,
+                          _buildCategory("Others", provider.othersListNew,
+                              width, height, context),
+                        ],
+                      ),
                   ],
                 )
               : Column(
@@ -129,6 +171,13 @@ class AddOtherProductDropDown extends StatelessWidget {
                                   _buildCategory(
                                       "Pet Bottles",
                                       provider.petBottlesListNew,
+                                      width,
+                                      height,
+                                      context),
+                                  sizedBoxHT10,
+                                  _buildCategory(
+                                      "Others",
+                                      provider.othersListNew,
                                       width,
                                       height,
                                       context),

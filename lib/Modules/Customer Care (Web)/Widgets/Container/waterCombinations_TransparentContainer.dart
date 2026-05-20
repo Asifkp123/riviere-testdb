@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../Admin(web)/controllers/admin_controllers.dart';
 
 class waterCombinations_TransparentContainer extends StatelessWidget {
   const waterCombinations_TransparentContainer({
@@ -20,7 +23,7 @@ class waterCombinations_TransparentContainer extends StatelessWidget {
         return false;
       },
       child: AlertDialog(
-        backgroundColor: black1111.withOpacity(.7),
+        backgroundColor: black1111.withValues(alpha: .7),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
@@ -32,13 +35,13 @@ class waterCombinations_TransparentContainer extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.water_drop,
                       color: whiteFFFF,
                     ),
                     sizedBoxWT5,
                     Text_Widget(
-                      text: "Water Combinations",
+                      text: "Compositions",
                       fontSize: font16,
                       fontweight: wt600,
                       color: whiteFFFF,
@@ -52,7 +55,7 @@ class waterCombinations_TransparentContainer extends StatelessWidget {
                   child: CircleAvatar(
                     backgroundColor: grey5454.withOpacity(.5),
                     radius: 15,
-                    child: Icon(
+                    child: const Icon(
                       Icons.close,
                       color: whiteFFFF,
                       size: 12,
@@ -62,180 +65,140 @@ class waterCombinations_TransparentContainer extends StatelessWidget {
               ],
             ),
             sizedBoxHT20,
-            Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 25),
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: "Sodium",
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: whiteFFFF,
-                              ),
-                              sizedBoxWT3,
-                              Text_Widget(
-                                text: "Na",
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: blue8ED0,
+            Expanded(
+              child: SizedBox(
+                width: double.infinity,
+                child:
+                Consumer<AdminProvider>(builder: (context, adminPro, child) {
+                  if (adminPro.isLoadingComposition) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: Colors.white,),
+                    );
+                  }
+                  if (adminPro.isLoadingComposition == false &&
+                      adminPro.compositions.isEmpty) {
+                    return const Center(
+                      child: Text(
+                        "No Composition Added yet!",
+                        style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w500,color: Colors.white),
+                      ),
+                    );
+                  }
+                  var compositions = adminPro.compositions;
+                  final verticalController = ScrollController();
+                  final horizontalController = ScrollController();
+                  return Scrollbar(
+                    controller: verticalController,
+                    thumbVisibility: true,
+                    child: SingleChildScrollView(
+                      controller: verticalController,
+                      scrollDirection: Axis.vertical,
+                      child: Scrollbar(
+                        controller: horizontalController,
+                        thumbVisibility: true,
+                        notificationPredicate: (notif) => notif.depth == 1,
+                        child: SingleChildScrollView(
+                          controller: horizontalController,
+                          scrollDirection: Axis.horizontal,
+                          child: DataTable(
+                            dataRowMinHeight: 30,
+                            dataRowMaxHeight: double.infinity,
+                            headingRowColor: WidgetStateProperty.all( Colors.white),
+                            border:
+                            TableBorder.all(color: Colors.white, width: 1.5),
+                            columns: const [
+                              DataColumn(
+                                  label: Text(
+                                    'SL',
+                                    style: TextStyle(
+                                        color: black1111,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600),
+                                  )),
+                              DataColumn(
+                                  label: Text(
+                                    'Composition',
+                                    style: TextStyle(
+                                        color: black1111,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600),
+                                  )),
+                              DataColumn(
+                                  label: Text(
+                                    '(Approx.) in mg/L',
+                                    style: TextStyle(
+                                        color: black1111,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600),
+                                  )),
+                              DataColumn(
+                                label: Expanded(
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: Text(
+                                      'التركيب',
+                                      textAlign: TextAlign.right,
+                                      style: TextStyle(
+                                        color: black1111,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ],
+                            rows: List.generate(compositions.length, (index) {
+                              // final model = agreementProvider.filterServiceAgreementReportList[index];
+
+                              return DataRow(
+                                color: WidgetStateProperty.all(Colors.transparent),
+                                cells: [
+                                  DataCell(Text('${index + 1}',style: const TextStyle(
+                              color:Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600),
+                              )),
+                                  DataCell(Text(
+                                    compositions[index].en,
+                                    style: const TextStyle(
+                                        color:Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600),
+                                  )),
+                                  DataCell(Text(
+                                    compositions[index].value,
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600),
+                                  )),
+                                  DataCell(
+                                    Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Text(
+                                        compositions[index].ar,
+                                        textAlign: TextAlign.right,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }),
                           ),
-                          Text_Widget(
-                            text: "5mg/L",
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: whiteFFFF,
-                          ),
-                          Text_Widget(
-                            text: "Necessary for regulation of movements.",
-                            fontSize: font12,
-                            fontweight: wt400,
-                            color: whiteFFFF,
-                          ),
-                        ],
+                        ),
                       ),
-                    ],
-                  ),
-                ),
-                sizedBoxHT20,
-                Padding(
-                  padding: const EdgeInsets.only(left: 25),
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: "Chloride",
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: whiteFFFF,
-                              ),
-                              sizedBoxWT3,
-                              Text_Widget(
-                                text: "Cl",
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: blue8ED0,
-                              ),
-                            ],
-                          ),
-                          Text_Widget(
-                            text: "45mg/L",
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: whiteFFFF,
-                          ),
-                          Text_Widget(
-                            text:
-                                "Promoting proper digestion as well effective regulation of\nstomach and intestinal acids.",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: whiteFFFF,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                sizedBoxHT20,
-                Padding(
-                  padding: const EdgeInsets.only(left: 25),
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: "Calcium",
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: whiteFFFF,
-                              ),
-                              sizedBoxWT3,
-                              Text_Widget(
-                                text: "Ca",
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: blue8ED0,
-                              ),
-                            ],
-                          ),
-                          Text_Widget(
-                            text: "22mg/L",
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: whiteFFFF,
-                          ),
-                          Text_Widget(
-                            text:
-                                "Essential for bone development healthy teeth & Prevention of osteoporosis. Beneficial for proper nerve and muscular impulse helps in control stress.",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: whiteFFFF,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                sizedBoxHT20,
-                Padding(
-                  padding: const EdgeInsets.only(left: 25),
-                  child: Row(
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Text_Widget(
-                                text: "Magnesium",
-                                fontSize: font12,
-                                fontweight: wt700,
-                                color: whiteFFFF,
-                              ),
-                              sizedBoxWT3,
-                              Text_Widget(
-                                text: "Mg",
-                                fontSize: font12,
-                                fontweight: wt400,
-                                color: blue8ED0,
-                              ),
-                            ],
-                          ),
-                          Text_Widget(
-                            text: "6mg/L",
-                            fontSize: font12,
-                            fontweight: wt700,
-                            color: whiteFFFF,
-                          ),
-                          Text_Widget(
-                            text:
-                                "Riviere is rich in magnesium, which is essential for our health.",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: whiteFFFF,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            )
+                    ),
+                  );
+                }),
+              ),
+            ),
           ],
         ),
       ),

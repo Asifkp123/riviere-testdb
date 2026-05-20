@@ -49,7 +49,7 @@ class DropdownButtonExample extends StatelessWidget {
                   return Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      dropdownProvider.selectedValue,
+                      value,
                     ),
                   );
                 }).toList();

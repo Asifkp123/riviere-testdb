@@ -107,7 +107,7 @@ Widget CustomerSupportContainerSubApp() {
                       child: ElevatedButton.icon(
                         // Make sure to add the country code for WhatsApp mapping
                         onPressed: () {
-                          custPro.openWhatsApp('9048001001');
+                          custPro.openWhatsApp('80050005');
                         },
                         icon: Icon(FontAwesomeIcons.whatsapp, color: Colors.white, size: width * 0.06),
                         label: Text(
@@ -130,7 +130,7 @@ Widget CustomerSupportContainerSubApp() {
                     Expanded(
                       child: ElevatedButton.icon(
                         onPressed: () {
-                          custPro.makeSupportPhoneCall('9048001001');
+                          custPro.makeSupportPhoneCall('80050005');
                         },
                         icon: Icon(Icons.call_outlined, color: Colors.white, size: width * 0.05),
                         label: Text(

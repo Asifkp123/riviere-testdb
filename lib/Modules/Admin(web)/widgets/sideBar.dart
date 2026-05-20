@@ -10,6 +10,8 @@ import 'package:riviere/Modules/Admin(web)/controllers/authProvider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/reports_provider.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBarItem.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Providers/branch_manager_provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -107,6 +109,7 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.refresh(context);
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
+                adminProvider.fetchStaffForPhoneOrderFilter();
               },
             ),
             SidebarItemForAdmin(
@@ -119,7 +122,19 @@ class SidebarForAdmin extends StatelessWidget {
 
                 adminProvider.changeClasses("SameCustomer");
                 await adminProvider.fetchRegions();
-
+                adminProvider.fetchSameCustomersPage(
+                  isInitial: true,
+                  enquiryByQuery: adminWebProvider.selectedEnquiryBy,
+                  executiveQuery: adminWebProvider.selectedExecutive,
+                  toDate: adminWebProvider.toEnquiryDate,
+                  statusQuery: adminProvider.selectedSameCustomerStatus,
+                  queryText: adminProvider.searchSameCustomerController.text,
+                  regionQuery: adminProvider.selectedCity,
+                  fromDate: adminWebProvider.fromEnquiryDate,
+                  routeQuery: adminProvider.selectedRouteNoForReport != "Route"
+                      ? adminProvider.selectedRouteNoForReport
+                      : null,
+                );
                 // adminProvider.fetchInitialSameCustomers();
                 // adminProvider.fetchAllPhoneOrdersForAdmin();
                 // adminProvider.fetchInitialPhoneOrdersAlgolia();
@@ -145,6 +160,7 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 4,
               onTap: () {
                 sidebarProvider.setSelectedIndex(4);
+                sidebarProvider.setRouteSubIndex(0);
                 // adminProvider.resetAllFilters(context);
                 adminProvider.fetchAllRegions();
               },
@@ -197,6 +213,31 @@ class SidebarForAdmin extends StatelessWidget {
                   sidebarProvider.setSelectedIndex(9);
                   adminProvider.showAddCustomer = false;
                   adminProvider.refreshCustomerReport();
+                  adminProvider.fetchInitialCustomersDetailsReport(
+                    status: adminProvider.selectedCustomerStatus.isNotEmpty
+                        ? adminProvider.selectedCustomerStatus
+                        : null,
+                    fromPetBottle:
+                    adminProvider.isPetBottleFilterClicked
+                        ? "Yes"
+                        : null,
+                    foc: adminProvider.selectedFocForReport,
+                    mFoc: adminProvider.selectedMFocForReport,
+                    queryText:
+                    adminProvider.searchCustomerController.text,
+                    regionQuery:
+                    adminProvider.selectedCity != "All"
+                        ? adminProvider.selectedCity
+                        : null,
+                    routeNumber:
+                    adminProvider.selectedRouteNoForReport != "Route"
+                        ? adminProvider.selectedRouteNoForReport
+                        : null,
+                    customerTypeQuery:
+                    adminProvider.selectedCustomerTypeForReport != "Customer Type"
+                        ? adminProvider.selectedCustomerTypeForReport
+                        : null,
+                  );
                 }),
             SidebarItemForAdmin(
               unselectedicon: "assets/adminImages/report.png",
@@ -295,7 +336,9 @@ class SidebarForAdmin extends StatelessWidget {
               selected: sidebarProvider.selectedIndex == 20,
               onTap: () {
                 sidebarProvider.setSelectedIndex(20);
+                adminProvider.selectedDsrStatus="REQUESTED";
                 adminProvider.clearDsrClearanceFilters();
+                adminProvider.fetchAllRegions();
                 adminProvider.fetchInitialDsrClearance(
                   queryText: adminProvider.dsrClearanceSearchQuery.text,
                   regionQuery: adminProvider.selectedRegionForDSR == "All"
@@ -329,6 +372,24 @@ class SidebarForAdmin extends StatelessWidget {
                 adminProvider.fetchBulkChangeReport('All');
               },
             ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/currentsupplier.png",
+              label: 'Compositions',
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(23);
+                adminProvider.fetchCompositions();
+              },
+            ),
+            SidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              label: 'Price Requests',
+              selected: sidebarProvider.selectedIndex == 24,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(24);
+              },
+            ),
+
             SidebarItemForAdmin(
               unselectedicon:
                   "assets/adminImages/log-out (1).png", // Add a logout icon to your assets
@@ -567,6 +628,22 @@ class IconSidebarForAdmin extends StatelessWidget {
               },
             ),
             IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/currentsupplier.png",
+              selected: sidebarProvider.selectedIndex == 23,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(23);
+                adminProvider.fetchCompositions();
+              },
+            ),
+            IconSidebarItemForAdmin(
+              unselectedicon: "assets/adminImages/report.png",
+              selected: sidebarProvider.selectedIndex == 24,
+              onTap: () {
+                sidebarProvider.setSelectedIndex(24);
+              },
+            ),
+
+            IconSidebarItemForAdmin(
               unselectedicon: "assets/adminImages/log-out (1).png",
               selected: false,
               onTap: () {
@@ -589,6 +666,12 @@ class IconSidebarForAdmin extends StatelessWidget {
 }
 
 class ReportSidebarForAdmin extends StatelessWidget {
+  final String userRole;
+  const ReportSidebarForAdmin({
+    Key? key,
+    required this.userRole,
+  }) : super(key: key);
+
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
@@ -671,6 +754,8 @@ class ReportSidebarForAdmin extends StatelessWidget {
               onTap: () {
                 adminPro.refreshCustomerReport();
                 sidebarProvider.setSelectedReportIndex(1);
+                adminPro.fetchStaffForPhoneOrderFilter();
+                adminPro.getAllProducts();
               },
             ),
             ReportSidebarItemForAdmin(
@@ -827,6 +912,44 @@ class ReportSidebarForAdmin extends StatelessWidget {
                 // sidebarProvider.setSelectedIndex(3);
               },
             ),
+            if (userRole == 'Branch Manager') ...[
+              ReportSidebarItemForAdmin(
+                label: 'Price Request Report',
+                selected: sidebarProvider.selectedReportIndex == 17,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(17);
+                  context
+                      .read<BranchManagerProvider>()
+                      .fetchPriceRequestReport();
+                },
+              ),
+              ReportSidebarItemForAdmin(
+                label: 'FOC Request Report',
+                selected: sidebarProvider.selectedReportIndex == 18,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(18);
+                  context.read<BranchManagerProvider>().fetchFOCReport();
+                },
+              ),
+            ] else if (userRole == 'General Manager') ...[
+              ReportSidebarItemForAdmin(
+                label: 'Price Request Report',
+                selected: sidebarProvider.selectedReportIndex == 17,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(17);
+                  context.read<GeneralProvider>().fetchGMPriceRequestReport();
+                },
+              ),
+              ReportSidebarItemForAdmin(
+                label: 'FOC Request Report',
+                selected: sidebarProvider.selectedReportIndex == 18,
+                onTap: () {
+                  sidebarProvider.setSelectedReportIndex(18);
+                  context.read<GeneralProvider>().fetchGMFOCReport();
+                },
+              ),
+            ],
+
             // ReportSidebarItemForAdmin(
             //   label: 'Customer Details Changes Report',
             //   selected: sidebarProvider.selectedReportIndex == 17,

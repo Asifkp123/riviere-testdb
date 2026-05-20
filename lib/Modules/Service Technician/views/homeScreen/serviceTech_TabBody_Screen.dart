@@ -303,71 +303,91 @@ class IssueListScreen extends StatelessWidget {
                           horizontal: 4, vertical: 8),
                       child: InkWell(
                         onTap: () async {
-                          final servTech = Provider.of<ServiceTechProvider>(
-                              context,
-                              listen: false);
-                          final serviceReqPro =
-                              Provider.of<Servicerequestcontrollers>(context,
-                                  listen: false);
-                          final customerDetailsPro =
-                              Provider.of<CustomerDetailsProvider>(context,
-                                  listen: false);
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (BuildContext context) {
+                              return Center(
+                                child: Center(
+                                    child: Image.asset('assets/loading.gif',
+                                        scale: 5)),
+                              );
+                            },
+                          );
 
-                          controller.clearSerialNumber();
-                          servTech.clearEstimateDateTime();
+                          try {
+                            final servTech = Provider.of<ServiceTechProvider>(
+                                context,
+                                listen: false);
+                            final serviceReqPro =
+                                Provider.of<Servicerequestcontrollers>(context,
+                                    listen: false);
+                            final customerDetailsPro =
+                                Provider.of<CustomerDetailsProvider>(context,
+                                    listen: false);
 
-                          serviceReqPro.setIsSparePartsRequested(false);
-                          serviceReqPro.setSparePartsApproved(false);
-                          serviceReqPro.setSparePartsRejected(false);
-                          serviceReqPro.setCurrentServiceRequestId(
-                              request.serviceRequestId);
+                            controller.clearSerialNumber();
+                            servTech.clearEstimateDateTime();
 
-                          await servTech
-                              .loadSavedSpareParts(request.serviceRequestId);
+                            serviceReqPro.setIsSparePartsRequested(false);
+                            serviceReqPro.setSparePartsApproved(false);
+                            serviceReqPro.setSparePartsRejected(false);
+                            serviceReqPro.setCurrentServiceRequestId(
+                                request.serviceRequestId);
 
-                          final spareStatus = await FirebaseFirestore.instance
-                              .collection('SERVICE_REQUEST')
-                              .doc(request.serviceRequestId)
-                              .get()
-                              .then((doc) => doc.data()?['SPARE_STATUS'] ?? '');
+                            await servTech
+                                .loadSavedSpareParts(request.serviceRequestId);
 
-                          if (spareStatus == 'Approved' ||
-                              spareStatus == 'Pending') {
-                            serviceReqPro.setIsSparePartsRequested(true);
-                          }
-                          serviceReqPro
-                              .setSparePartsApproved(spareStatus == 'Approved');
+                            final spareStatus = await FirebaseFirestore.instance
+                                .collection('SERVICE_REQUEST')
+                                .doc(request.serviceRequestId)
+                                .get()
+                                .then(
+                                    (doc) => doc.data()?['SPARE_STATUS'] ?? '');
 
-                          if (spareStatus == 'Pending') {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                backgroundColor: Colors.orange,
-                                content: Text(
-                                    'Spare parts request is pending approval.'),
-                              ),
-                            );
-                            return;
-                          }
-
-                          await servTech.fetchSaleDate(request.serialNumber);
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  _getDestinationScreen(request),
-                            ),
-                          ).then((_) {
-                            if (context.mounted) {
-                              serviceReqPro.setIsSparePartsRequested(false);
-                              serviceReqPro.setSparePartsApproved(false);
-                              serviceReqPro.setSparePartsRejected(false);
-                              serviceReqPro.setCurrentServiceRequestId('');
+                            if (spareStatus == 'Approved' ||
+                                spareStatus == 'Pending') {
+                              serviceReqPro.setIsSparePartsRequested(true);
                             }
-                          });
+                            serviceReqPro.setSparePartsApproved(
+                                spareStatus == 'Approved');
 
-                          await customerDetailsPro
-                              .weeklyAverageConsumption(request.customerId);
+                            if (spareStatus == 'Pending') {
+                              if (context.mounted)
+                                Navigator.pop(context); // ✅ Loader close
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  backgroundColor: Colors.orange,
+                                  content: Text(
+                                      'Spare parts request is pending approval.'),
+                                ),
+                              );
+                              return;
+                            }
+
+                            await servTech.fetchSaleDate(request.serialNumber);
+
+                            if (context.mounted) Navigator.pop(context);
+
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      _getDestinationScreen(request)),
+                            ).then((_) {
+                              if (context.mounted) {
+                                serviceReqPro.setIsSparePartsRequested(false);
+                                serviceReqPro.setSparePartsApproved(false);
+                                serviceReqPro.setSparePartsRejected(false);
+                                serviceReqPro.setCurrentServiceRequestId('');
+                              }
+                            });
+
+                            await customerDetailsPro
+                                .weeklyAverageConsumption(request.customerId);
+                          } catch (e) {
+                            if (context.mounted) Navigator.pop(context);
+                          }
                         },
                         child: IssueCard(
                           request: request,
@@ -638,14 +658,27 @@ class IssueCard extends StatelessWidget {
                               ConnectionState.waiting) {
                             return const SizedBox.shrink();
                           }
-                          if (snapshot.hasData && snapshot.data != null) {
-                            return Text(
-                              'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
-                              style: const TextStyle(
-                                  color: Colors.grey, fontSize: 11),
-                            );
-                          }
-                          return const SizedBox.shrink();
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (snapshot.hasData && snapshot.data != null)
+                                Text(
+                                  'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
+                                  style: const TextStyle(
+                                      color: Colors.grey, fontSize: 11),
+                                ),
+                              if (request.serviceAmount != null &&
+                                  request.serviceAmount!.isNotEmpty)
+                                Text(
+                                  'Amount : ${request.serviceAmount} AED',
+                                  style: const TextStyle(
+                                    color: Colors.green,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          );
                         },
                       ),
                       // Visibility(
@@ -931,6 +964,9 @@ class IssueCard extends StatelessWidget {
                                 ),
                               ],
                             ),
+                            if (request.serviceAmount != null &&
+                                request.serviceAmount!.isNotEmpty)
+                              sizedBoxHT10,
                             // Row(
                             //   children: [
                             //     Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
@@ -1178,77 +1214,84 @@ class SalesIssueListScreen extends StatelessWidget {
 
           return InkWell(
             onTap: () async {
-              final servTech =
-                  Provider.of<ServiceTechProvider>(context, listen: false);
-              final serviceReqPro = Provider.of<Servicerequestcontrollers>(
-                  context,
-                  listen: false);
-              final customerDetailsPro =
-                  Provider.of<CustomerDetailsProvider>(context, listen: false);
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (BuildContext context) {
+                  return Center(
+                    child: Center(
+                        child: Image.asset('assets/loading.gif', scale: 5)),
+                  );
+                },
+              );
+              try {
+                final servTech =
+                    Provider.of<ServiceTechProvider>(context, listen: false);
+                final serviceReqPro = Provider.of<Servicerequestcontrollers>(
+                    context,
+                    listen: false);
+                final customerDetailsPro = Provider.of<CustomerDetailsProvider>(
+                    context,
+                    listen: false);
 
-              controller.clearSerialNumber();
-              servTech.clearEstimateDateTime();
+                controller.clearSerialNumber();
+                servTech.clearEstimateDateTime();
 
-              // Reset all flags first
-              serviceReqPro.setIsSparePartsRequested(false);
-              serviceReqPro.setSparePartsApproved(false);
-              serviceReqPro.setSparePartsRejected(false);
+                serviceReqPro.setIsSparePartsRequested(false);
+                serviceReqPro.setSparePartsApproved(false);
+                serviceReqPro.setSparePartsRejected(false);
 
-              await servTech.loadSavedSpareParts(request.serviceRequestId);
-              print(
-                  "📦 selectedSparePartsQty: ${servTech.selectedSparePartsQty}");
+                await servTech.loadSavedSpareParts(request.serviceRequestId);
 
-              final spareStatus = await FirebaseFirestore.instance
-                  .collection('SERVICE_REQUEST')
-                  .doc(request.serviceRequestId)
-                  .get()
-                  .then((doc) => doc.data()?['SPARE_STATUS'] ?? '');
+                final spareStatus = await FirebaseFirestore.instance
+                    .collection('SERVICE_REQUEST')
+                    .doc(request.serviceRequestId)
+                    .get()
+                    .then((doc) => doc.data()?['SPARE_STATUS'] ?? '');
 
-              print("🔖 SPARE_STATUS: $spareStatus");
-
-              if (spareStatus == 'Pending') {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    backgroundColor: Colors.orange,
-                    content: Text('Spare parts request is pending approval.'),
-                  ),
-                );
-                return;
-              }
-
-              await servTech.fetchSaleDate(request.serialNumber);
-
-              // ✅ Set flags RIGHT HERE - after fetchSaleDate, right before navigation
-              serviceReqPro.setSparePartsApproved(spareStatus == 'Approved');
-              serviceReqPro.setSparePartsRejected(spareStatus == 'Rejected');
-              if (spareStatus == 'Approved' ||
-                  spareStatus == 'Pending' ||
-                  spareStatus == 'Rejected') {
-                serviceReqPro.setIsSparePartsRequested(true);
-              }
-
-              print(
-                  "🔴 isSparePartsRequested: ${serviceReqPro.isSparePartsRequested}");
-              print(
-                  "🔴 isSparePartsFullyRejected: ${serviceReqPro.isSparePartsFullyRejected}");
-              print(
-                  "🔴 isSparePartsApproved: ${serviceReqPro.isSparePartsApproved}");
-
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => _getDestinationScreen(index, request),
-                ),
-              ).then((_) {
-                if (context.mounted) {
-                  serviceReqPro.setIsSparePartsRequested(false);
-                  serviceReqPro.setSparePartsApproved(false);
-                  serviceReqPro.setSparePartsRejected(false);
+                if (spareStatus == 'Pending') {
+                  if (context.mounted)
+                    Navigator.pop(context); // ✅ Bug fix — pop before return
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      backgroundColor: Colors.orange,
+                      content: Text('Spare parts request is pending approval.'),
+                    ),
+                  );
+                  return;
                 }
-              });
 
-              await customerDetailsPro
-                  .weeklyAverageConsumption(request.customerId);
+                await servTech.fetchSaleDate(request.serialNumber);
+
+                serviceReqPro.setSparePartsApproved(spareStatus == 'Approved');
+                serviceReqPro.setSparePartsRejected(spareStatus == 'Rejected');
+                if (spareStatus == 'Approved' ||
+                    spareStatus == 'Pending' ||
+                    spareStatus == 'Rejected') {
+                  serviceReqPro.setIsSparePartsRequested(true);
+                }
+
+                if (context.mounted)
+                  Navigator.pop(context); // ✅ Loader close → navigate
+
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) =>
+                          _getDestinationScreen(index, request)),
+                ).then((_) {
+                  if (context.mounted) {
+                    serviceReqPro.setIsSparePartsRequested(false);
+                    serviceReqPro.setSparePartsApproved(false);
+                    serviceReqPro.setSparePartsRejected(false);
+                  }
+                });
+
+                await customerDetailsPro
+                    .weeklyAverageConsumption(request.customerId);
+              } catch (e) {
+                if (context.mounted) Navigator.pop(context);
+              }
             },
             child: SalesIssueCard(
               request: request,
@@ -1518,14 +1561,27 @@ class SalesIssueCard extends StatelessWidget {
                               ConnectionState.waiting) {
                             return const SizedBox.shrink();
                           }
-                          if (snapshot.hasData && snapshot.data != null) {
-                            return Text(
-                              'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
-                              style: const TextStyle(
-                                  color: Colors.grey, fontSize: 11),
-                            );
-                          }
-                          return const SizedBox.shrink();
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (snapshot.hasData && snapshot.data != null)
+                                Text(
+                                  'Purchased on : ${DateFormat('dd-MM-yyyy').format(snapshot.data!)}',
+                                  style: const TextStyle(
+                                      color: Colors.grey, fontSize: 11),
+                                ),
+                              if (request.serviceAmount != null &&
+                                  request.serviceAmount!.isNotEmpty)
+                                Text(
+                                  'Amount : ${request.serviceAmount} AED',
+                                  style: const TextStyle(
+                                    color: Colors.green,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                            ],
+                          );
                         },
                       ),
                     ],

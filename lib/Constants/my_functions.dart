@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -7,6 +6,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -15,34 +15,53 @@ import '../Widgets/textWidget/texts_Widget.dart';
 import 'fontSize.dart';
 import 'fontWeights.dart';
 import 'myColors.dart';
+
 void hideKeyboard(context) {
   FocusScope.of(context).requestFocus(FocusNode());
 }
+
 callNext(var className, var context) {
-  Navigator.push(context, MaterialPageRoute(builder: (context) => className),
+  Navigator.push(
+    context,
+    MaterialPageRoute(builder: (context) => className),
   );
 }
-callNextReplacement(var className, var context){
-  Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => className),
+
+callNextReplacement(var className, var context) {
+  Navigator.pushReplacement(
+    context,
+    MaterialPageRoute(builder: (context) => className),
   );
 }
+
 void pushAndRemoveUntil(var className, BuildContext context) {
   Navigator.of(context).pushAndRemoveUntil(
     MaterialPageRoute(builder: (context) => className),
-        (Route<dynamic> route) => false,
+    (Route<dynamic> route) => false,
+  );
+}
+
+callNextReplace(var className, var context) {
+  Navigator.pushAndRemoveUntil(
+    context,
+    MaterialPageRoute(builder: (context) => className),
+    (route) => route.isFirst,
   );
 }
 
 back(var context) {
   Navigator.pop(context);
 }
+
 void finish(context) {
   Navigator.pop(context);
 }
+
 void whatsappLaunch({@required number, @required message}) async {
   String url = "whatsapp://send?phone=$number&text=$message";
   await canLaunch(url) ? launch(url) : print("can't open whatsapp");
 }
+
 void launchMaps(double latitude, double longitude) async {
   final googleMapsUrl = 'https://www.google.com/maps?q=$latitude,$longitude';
 
@@ -52,6 +71,7 @@ void launchMaps(double latitude, double longitude) async {
     throw 'Could not open the map.';
   }
 }
+
 void showSnackbar(BuildContext context, String message) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.clearSnackBars();
@@ -62,8 +82,8 @@ void showSnackbar(BuildContext context, String message) {
       duration: const Duration(seconds: 2),
     ),
   );
-
 }
+
 void showSuccessSnackbar(BuildContext context, String message) {
   final messenger = ScaffoldMessenger.of(context);
   messenger.clearSnackBars();
@@ -74,7 +94,6 @@ void showSuccessSnackbar(BuildContext context, String message) {
       duration: const Duration(seconds: 2),
     ),
   );
-
 }
 
 bool isBusy = false;
@@ -94,7 +113,7 @@ Future<void> runOnce(Function() action) async {
     await Future.delayed(const Duration(milliseconds: 200));
     isBusy = false;
   }
-  }
+}
 
 void showGreenSnackbar(BuildContext context, String message) {
   final messenger = ScaffoldMessenger.of(context);
@@ -109,7 +128,7 @@ void showGreenSnackbar(BuildContext context, String message) {
 }
 
 var outputDateFormat = DateFormat('dd-MM-yyyy');
-var weekdayFormat  = DateFormat('EEEE');
+var weekdayFormat = DateFormat('EEEE');
 var outputDateFormat1 = DateFormat('dd/MM/yyyy');
 var outputDateTimeFormat = DateFormat('dd-MM-yyyy hh:mm aa');
 var outputDateTimeInvoiceFormat = DateFormat("MMM d, y 'at' h:mm a");
@@ -118,6 +137,7 @@ String capitalizeFirstLetter(String text) {
   if (text.isEmpty) return ''; // Handle empty string
   return text[0].toUpperCase() + text.substring(1).toLowerCase();
 }
+
 String amountFormat(double totalCollection) {
   return NumberFormat('#,##0.0000').format(totalCollection);
 }
@@ -134,17 +154,15 @@ Future<bool?> showExitDialog(BuildContext context) {
         children: [
           Icon(Icons.warning_amber_rounded, color: Colors.amber),
           SizedBox(width: 10),
-          Text('Exit App',
-            style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold
-            ),
+          Text(
+            'Exit App',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ],
       ),
       content: const Text(
         'Are you sure you want to exit the application?',
-        style: TextStyle(fontSize: 16,fontFamily: "Poppins"),
+        style: TextStyle(fontSize: 16, fontFamily: "Poppins"),
       ),
       actions: [
         TextButton(
@@ -164,7 +182,7 @@ Future<bool?> showExitDialog(BuildContext context) {
               borderRadius: BorderRadius.circular(8),
             ),
           ),
-          onPressed: () =>  exit(0),
+          onPressed: () => exit(0),
           child: const Text(
             'Exit',
             style: TextStyle(
@@ -178,6 +196,7 @@ Future<bool?> showExitDialog(BuildContext context) {
     ),
   );
 }
+
 Future<void> selectDateDialogue({
   required BuildContext context,
   required DateTime initialDate,
@@ -188,8 +207,8 @@ Future<void> selectDateDialogue({
 }) async {
   DateTime? pickedDate = await showDatePicker(
     context: context,
-    lastDate:lastDate,
-    firstDate:firstDate,
+    lastDate: lastDate,
+    firstDate: firstDate,
     initialDate: initialDate,
     builder: (context, child) {
       return Theme(
@@ -227,64 +246,208 @@ Future<void> showCalendarRangeAlert({
   await showDialog(
     context: context,
     builder: (context) {
+      bool isManual = false;
+      String? startError;
+      String? endError;
+
+      final startController = TextEditingController(
+        text: rangeStart != null
+            ? "${rangeStart!.day.toString().padLeft(2, '0')}/${rangeStart!.month.toString().padLeft(2, '0')}/${rangeStart!.year}"
+            : "",
+      );
+      final endController = TextEditingController(
+        text: rangeEnd != null
+            ? "${rangeEnd!.day.toString().padLeft(2, '0')}/${rangeEnd!.month.toString().padLeft(2, '0')}/${rangeEnd!.year}"
+            : "",
+      );
+
+      DateTime? parseDate(String text) {
+        try {
+          final parts = text.trim().split('/');
+          if (parts.length != 3) return null;
+          final day = int.parse(parts[0]);
+          final month = int.parse(parts[1]);
+          final year = int.parse(parts[2]);
+          if (month < 1 || month > 12) return null;
+          if (day < 1 || day > 31) return null;
+          if (year < 2000 || year > 2100) return null;
+          return DateTime(year, month, day);
+        } catch (_) {
+          return null;
+        }
+      }
+
       return StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: const Text("Select Date Range"),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(isManual ? "Enter Dates" : "Select Date Range"),
+                IconButton(
+                  icon: Icon(
+                    isManual ? Icons.calendar_month : Icons.edit,
+                    color: Colors.blue,
+                  ),
+                  onPressed: () {
+                    setState(() {
+                      isManual = !isManual;
+                      startError = null;
+                      endError = null;
+                    });
+                  },
+                ),
+              ],
+            ),
             content: SizedBox(
               width: 360,
-              height: context.height/2,
-              child: TableCalendar(
-                firstDay: firstDate,
-                lastDay: lastDate,
-                focusedDay: focusedDay,
-                rangeSelectionMode: RangeSelectionMode.toggledOn,
-                rangeStartDay: rangeStart,
-                rangeEndDay: rangeEnd,
-                onDaySelected: (selectedDay, focused) {
-                  setState(() {
-                    focusedDay = focused;
-                  });
-                },
-                onRangeSelected: (start, end, focused) {
-                  setState(() {
-                    rangeStart = start;
-                    rangeEnd = end;
-                    focusedDay = focused;
-                  });
-                },
-                calendarStyle: CalendarStyle(
-                  rangeHighlightColor: Colors.blue.withOpacity(0.15),
-                  rangeStartDecoration: const BoxDecoration(
-                    color: Colors.blue,
-                    shape: BoxShape.circle,
-                  ),
-                  rangeEndDecoration: const BoxDecoration(
-                    color: Colors.blue,
-                    shape: BoxShape.circle,
-                  ),
-                  todayDecoration: BoxDecoration(
-                    color: Colors.blue.withOpacity(0.3),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+              height: context.height / 2,
+              child: isManual
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(height: 20),
+
+                        // From Date
+                        TextField(
+                          controller: startController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(8),
+                            DateInputFormatter(),
+                          ],
+                          decoration: InputDecoration(
+                            labelText: "From Date (DD/MM/YYYY)",
+                            hintText: "01/01/2025",
+                            errorText: startError,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Colors.blue),
+                            ),
+                          ),
+                          onChanged: (_) {
+                            setState(() => startError = null);
+                          },
+                        ),
+
+                        const SizedBox(height: 20),
+
+                        // To Date
+                        TextField(
+                          controller: endController,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(8),
+                            DateInputFormatter(),
+                          ],
+                          decoration: InputDecoration(
+                            labelText: "To Date (DD/MM/YYYY)",
+                            hintText: "30/01/2025",
+                            errorText: endError,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Colors.blue),
+                            ),
+                          ),
+                          onChanged: (_) {
+                            setState(() => endError = null);
+                          },
+                        ),
+                      ],
+                    )
+                  : TableCalendar(
+                      firstDay: firstDate,
+                      lastDay: lastDate,
+                      focusedDay: focusedDay,
+                      rangeSelectionMode: RangeSelectionMode.toggledOn,
+                      rangeStartDay: rangeStart,
+                      rangeEndDay: rangeEnd,
+                      onDaySelected: (selectedDay, focused) {
+                        setState(() {
+                          focusedDay = focused;
+                        });
+                      },
+                      onRangeSelected: (start, end, focused) {
+                        setState(() {
+                          rangeStart = start;
+                          rangeEnd = end;
+                          focusedDay = focused;
+                        });
+                      },
+                      calendarStyle: CalendarStyle(
+                        rangeHighlightColor: Colors.blue.withOpacity(0.15),
+                        rangeStartDecoration: const BoxDecoration(
+                          color: Colors.blue,
+                          shape: BoxShape.circle,
+                        ),
+                        rangeEndDecoration: const BoxDecoration(
+                          color: Colors.blue,
+                          shape: BoxShape.circle,
+                        ),
+                        todayDecoration: BoxDecoration(
+                          color: Colors.blue.withOpacity(0.3),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
             ),
             actions: [
               TextButton(
-                onPressed: (){
+                onPressed: () {
                   Navigator.pop(context);
                   onCancel();
-                  },
+                },
                 child: const Text("CANCEL"),
               ),
               ElevatedButton(
-                onPressed: rangeStart != null && rangeEnd != null
-                    ? () {
-                  Navigator.pop(context);
-                  onConfirm(rangeStart!, rangeEnd!);
-                }
-                    : null,
+                onPressed: () {
+                  if (isManual) {
+                    // Manual validation
+                    final start = parseDate(startController.text);
+                    final end = parseDate(endController.text);
+                    bool hasError = false;
+
+                    if (start == null) {
+                      setState(() => startError = "Invalid date (DD/MM/YYYY)");
+                      hasError = true;
+                    }
+                    if (end == null) {
+                      setState(() => endError = "Invalid date (DD/MM/YYYY)");
+                      hasError = true;
+                    }
+                    if (!hasError && end!.isBefore(start!)) {
+                      setState(
+                          () => endError = "End date must be after start date");
+                      hasError = true;
+                    }
+                    if (!hasError && start!.isAfter(DateTime.now())) {
+                      setState(() =>
+                          startError = "Start date cannot be future date");
+                      hasError = true;
+                    }
+                    if (hasError) return;
+
+                    Navigator.pop(context);
+                    onConfirm(start!, end!);
+                  } else {
+                    // Picker validation
+                    if (rangeStart == null && rangeEnd == null) return;
+                    DateTime finalStart = rangeStart ?? rangeEnd!;
+                    DateTime finalEnd = rangeEnd ?? rangeStart!;
+                    Navigator.pop(context);
+                    onConfirm(finalStart, finalEnd);
+                  }
+                },
                 child: const Text("APPLY"),
               ),
             ],
@@ -295,11 +458,9 @@ Future<void> showCalendarRangeAlert({
   );
 }
 
-String _fmt(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}/"
-        "${d.month.toString().padLeft(2, '0')}/"
-        "${d.year}";
-
+String _fmt(DateTime d) => "${d.day.toString().padLeft(2, '0')}/"
+    "${d.month.toString().padLeft(2, '0')}/"
+    "${d.year}";
 
 Widget buildHorizontalCalendarGM({
   required BuildContext context,
@@ -326,12 +487,14 @@ Widget buildHorizontalCalendarGM({
   List<DateTime> dateList = generateDateList(currentMonth);
 
   void scrollToSelectedDate() {
-    final selectedIndex = dateList.indexWhere((d) => isSameDate(d, selectedDate));
+    final selectedIndex =
+        dateList.indexWhere((d) => isSameDate(d, selectedDate));
     if (selectedIndex != -1 && scrollController.hasClients) {
       try {
         double itemWidth = 60.0 + 10.0; // width + horizontal margin (5 + 5)
         double screenWidth = MediaQuery.of(context).size.width;
-        double scrollTo = (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
+        double scrollTo =
+            (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
         scrollController.jumpTo(
           scrollTo.clamp(0, scrollController.position.maxScrollExtent),
         );
@@ -354,7 +517,8 @@ Widget buildHorizontalCalendarGM({
             IconButton(
               icon: const Icon(Icons.arrow_back_ios, size: 12),
               onPressed: () {
-                final newMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+                final newMonth =
+                    DateTime(currentMonth.year, currentMonth.month - 1);
                 onMonthChanged(newMonth);
               },
             ),
@@ -366,7 +530,8 @@ Widget buildHorizontalCalendarGM({
             IconButton(
               icon: const Icon(Icons.arrow_forward_ios, size: 12),
               onPressed: () {
-                final newMonth = DateTime(currentMonth.year, currentMonth.month + 1);
+                final newMonth =
+                    DateTime(currentMonth.year, currentMonth.month + 1);
                 onMonthChanged(newMonth);
               },
             ),
@@ -395,7 +560,11 @@ Widget buildHorizontalCalendarGM({
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: isSelected
-                        ? [Colors.blue.shade100, Colors.blue.shade200, Colors.white]
+                        ? [
+                            Colors.blue.shade100,
+                            Colors.blue.shade200,
+                            Colors.white
+                          ]
                         : [Colors.transparent, Colors.transparent],
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
@@ -412,9 +581,10 @@ Widget buildHorizontalCalendarGM({
                         color: isSelected
                             ? Colors.blue.shade700
                             : isFuture
-                            ? Colors.grey.withOpacity(0.5)
-                            : Colors.black,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                ? Colors.grey.withOpacity(0.5)
+                                : Colors.black,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
                     Text(
@@ -424,8 +594,8 @@ Widget buildHorizontalCalendarGM({
                         color: isSelected
                             ? Colors.blue.shade700
                             : isFuture
-                            ? Colors.grey.withOpacity(0.5)
-                            : Colors.black,
+                                ? Colors.grey.withOpacity(0.5)
+                                : Colors.black,
                       ),
                     ),
                     if (isSelected)
@@ -448,7 +618,6 @@ Widget buildHorizontalCalendarGM({
     ],
   );
 }
-
 
 Widget buildHorizontalCalendar({
   required BuildContext context,
@@ -476,12 +645,14 @@ Widget buildHorizontalCalendar({
   List<DateTime> dateList = generateDateList(currentMonth);
 
   void scrollToSelectedDate() {
-    final selectedIndex = dateList.indexWhere((d) => isSameDate(d, selectedDate));
+    final selectedIndex =
+        dateList.indexWhere((d) => isSameDate(d, selectedDate));
     if (selectedIndex != -1 && scrollController.hasClients) {
       try {
         double itemWidth = 60.0 + 10.0; // width + horizontal margin (5 + 5)
         double screenWidth = MediaQuery.of(context).size.width;
-        double scrollTo = (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
+        double scrollTo =
+            (selectedIndex * itemWidth) - (screenWidth / 2) + (itemWidth / 2);
         scrollController.jumpTo(
           scrollTo.clamp(0, scrollController.position.maxScrollExtent),
         );
@@ -504,7 +675,8 @@ Widget buildHorizontalCalendar({
             IconButton(
               icon: const Icon(Icons.arrow_back_ios, size: 12),
               onPressed: () {
-                final newMonth = DateTime(currentMonth.year, currentMonth.month - 1);
+                final newMonth =
+                    DateTime(currentMonth.year, currentMonth.month - 1);
                 onMonthChanged(newMonth);
               },
             ),
@@ -516,7 +688,8 @@ Widget buildHorizontalCalendar({
             IconButton(
               icon: const Icon(Icons.arrow_forward_ios, size: 12),
               onPressed: () {
-                final newMonth = DateTime(currentMonth.year, currentMonth.month + 1);
+                final newMonth =
+                    DateTime(currentMonth.year, currentMonth.month + 1);
                 onMonthChanged(newMonth);
               },
             ),
@@ -545,7 +718,11 @@ Widget buildHorizontalCalendar({
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: isSelected
-                        ? [Colors.blue.shade100, Colors.blue.shade200, Colors.white]
+                        ? [
+                            Colors.blue.shade100,
+                            Colors.blue.shade200,
+                            Colors.white
+                          ]
                         : [Colors.transparent, Colors.transparent],
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
@@ -562,9 +739,10 @@ Widget buildHorizontalCalendar({
                         color: isSelected
                             ? Colors.blue.shade700
                             : isFuture
-                            ? Colors.grey.withOpacity(0.5)
-                            : Colors.black,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                ? Colors.grey.withOpacity(0.5)
+                                : Colors.black,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
                       ),
                     ),
                     Text(
@@ -574,8 +752,8 @@ Widget buildHorizontalCalendar({
                         color: isSelected
                             ? Colors.blue.shade700
                             : isFuture
-                            ? Colors.grey.withOpacity(0.5)
-                            : Colors.black,
+                                ? Colors.grey.withOpacity(0.5)
+                                : Colors.black,
                       ),
                     ),
                     if (isSelected)
@@ -599,8 +777,6 @@ Widget buildHorizontalCalendar({
   );
 }
 
-
-
 class CapitalizeFirstLetterFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(
@@ -616,10 +792,9 @@ class CapitalizeFirstLetterFormatter extends TextInputFormatter {
     if (trimmedText.isNotEmpty) {
       final leadingSpaces = newValue.text.length - trimmedText.length;
       if (leadingSpaces < newValue.text.length) {
-        capitalizedText =
-            newValue.text.substring(0, leadingSpaces) +
-                trimmedText[0].toUpperCase() +
-                (trimmedText.length > 1 ? trimmedText.substring(1) : '');
+        capitalizedText = newValue.text.substring(0, leadingSpaces) +
+            trimmedText[0].toUpperCase() +
+            (trimmedText.length > 1 ? trimmedText.substring(1) : '');
       }
     }
 
@@ -628,17 +803,17 @@ class CapitalizeFirstLetterFormatter extends TextInputFormatter {
       selection: newValue.selection,
     );
   }
+
   String amountFormat(double totalCollection) {
     return NumberFormat('#,##,###.##').format(totalCollection);
   }
 }
 
-
 void showEnquiryAlert(
-    BuildContext context, {
-      required String title,
-      required String message,
-    }) {
+  BuildContext context, {
+  required String title,
+  required String message,
+}) {
   showDialog(
     barrierDismissible: false,
     context: context,
@@ -674,8 +849,7 @@ void showEnquiryAlert(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              padding:
-              const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             ),
             child: Text(
               'OK',
@@ -689,13 +863,14 @@ void showEnquiryAlert(
       ],
       backgroundColor: Colors.white,
       elevation: 8,
-      contentPadding:
-      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     ),
   );
 }
 
-void showRoomAlreadyEnquiredAlert(BuildContext context,) {
+void showRoomAlreadyEnquiredAlert(
+  BuildContext context,
+) {
   showDialog(
     barrierDismissible: false,
     context: context,
@@ -723,8 +898,7 @@ void showRoomAlreadyEnquiredAlert(BuildContext context,) {
               fontWeight: FontWeight.w500,
             ),
           ),
-          SizedBox(height: 12),
-
+          const SizedBox(height: 12),
         ],
       ),
       actions: [
@@ -739,7 +913,8 @@ void showRoomAlreadyEnquiredAlert(BuildContext context,) {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
                 child: Text(
                   'OK',
@@ -756,11 +931,13 @@ void showRoomAlreadyEnquiredAlert(BuildContext context,) {
       ],
       backgroundColor: Colors.white,
       elevation: 8,
-      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     ),
   );
 }
-void showOverlayNotification(BuildContext context, String message,Color color) {
+
+void showOverlayNotification(
+    BuildContext context, String message, Color color) {
   final overlay = Overlay.of(context);
   final overlayEntry = OverlayEntry(
     builder: (ctx) => Positioned(
@@ -792,7 +969,6 @@ void showOverlayNotification(BuildContext context, String message,Color color) {
 }
 
 String categoryToRequestStatus(String category) {
-
   const statusMap = {
     'Picked Up': "PICKED_UP",
     'Pending': "SERVICE_PENDING",
@@ -844,6 +1020,7 @@ void showToast(String message) {
     toastLength: Toast.LENGTH_SHORT,
   );
 }
+
 void showToastGreen(String message) {
   Fluttertoast.showToast(
     msg: message,
@@ -853,7 +1030,8 @@ void showToastGreen(String message) {
     toastLength: Toast.LENGTH_SHORT,
   );
 }
-void showToastGrey(String message,Color color) {
+
+void showToastGrey(String message, Color color) {
   Fluttertoast.cancel(); // prevent stacking
 
   Fluttertoast.showToast(

@@ -110,6 +110,9 @@ class CustomTabBarHome extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     final categoryProvider = Provider.of<DriverProvider>(context);
     String selectedCategory = categoryProvider.currentTabAssigned;
     return Container(
@@ -129,6 +132,7 @@ class CustomTabBarHome extends StatelessWidget {
                   Row(
                     children: [
                       BasicButton_Widget_Home(
+                        height: isWeb?40:30,
                         text: "Pending",
                         fontSize: font14,
                         fontweight: FontWeight.w400,
@@ -153,6 +157,7 @@ class CustomTabBarHome extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       BasicButton_Widget_Home(
+                        height: isWeb?40:30,
                         text: "Completed",
                         text1: driverPro.sharedBuildingCustomersCount.toString(),
                         onPressed: () {
@@ -174,6 +179,7 @@ class CustomTabBarHome extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       BasicButton_Widget_Home(
+                        height: isWeb?40:30,
                         text: "Cancelled",
                         text1: driverPro.sharedBuildingCustomersCount.toString(),
                         onPressed: () {

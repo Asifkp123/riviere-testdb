@@ -36,21 +36,19 @@ class _SplashScreenForCustomerAppState extends State<SplashScreenForCustomerApp>
 
   Future<void> _init() async {
     await localDB();
-
     final loginPro = Provider.of<LoginProvider>(context, listen: false);
     final custPro  = Provider.of<CustomerProvider>(context, listen: false);
-
     await loginPro.getAppVersion();
     loginPro.fixedOtpChecking();
     loginPro.lockApp();
-
+    // Pre-fetch all products and coupons for cart price resolution
+    custPro.fetchAllProductsAndCoupons();
     _splashTimer = Timer(const Duration(seconds: 3), () {
       if (!mounted) return;
-
       var customerId = prefs.getString("customerId");
       var customerPhone = prefs.getString("whatsAppNumber");
-
       custPro.getAllRegions();
+      loginPro.fetchDeliveryDays();
 
       if (customerId == null) {
         callNextReplacement(Addlocationscreen(), context);

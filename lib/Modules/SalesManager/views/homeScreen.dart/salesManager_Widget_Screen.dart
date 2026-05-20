@@ -25,6 +25,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
   String selectedCategory = value.selectedRouteCategoryForMissingOrExcessAdjust;
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
+  var isWeb=width>600;
 
   return Expanded(
     child: Column(
@@ -67,7 +68,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                           child:Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text_Widget(text:salesManagerPro.missingFromDate.isNotEmpty?salesManagerPro.missingFromDate:"From Date", fontSize: font13),
+                              Text_Widget(text:salesManagerPro.missingFromDate.isNotEmpty?salesManagerPro.missingFromDate:"From Date", fontSize: isWeb?font15:font13),
                               const SizedBox(width: 7,),
                               const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                             ],
@@ -118,7 +119,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
                       child:Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text_Widget(text:salesManagerPro.missingToDate.isNotEmpty?salesManagerPro.missingToDate:"To Date", fontSize: font13),
+                          Text_Widget(text:salesManagerPro.missingToDate.isNotEmpty?salesManagerPro.missingToDate:"To Date", fontSize: isWeb?font15:font13),
                           const SizedBox(width: 7,),
                           const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                         ],
@@ -438,6 +439,7 @@ Widget missingViewScreen(BuildContext context,String regionId) {
 Widget excessViewScreen(BuildContext context,String regionId) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
+  var isWeb=width>600;
 
   return Expanded(
     child: Consumer<SalesManagerMainProvider>(
@@ -481,7 +483,7 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                         child:Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text_Widget(text:salesManagerPro.excessFromDate.isNotEmpty?salesManagerPro.excessFromDate:"From Date", fontSize: font13),
+                            Text_Widget(text:salesManagerPro.excessFromDate.isNotEmpty?salesManagerPro.excessFromDate:"From Date", fontSize: isWeb?font15:font13),
                             const SizedBox(width: 7,),
                             const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                           ],
@@ -532,7 +534,7 @@ Widget excessViewScreen(BuildContext context,String regionId) {
                         child:Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text_Widget(text:salesManagerPro.excessToDate.isNotEmpty?salesManagerPro.excessToDate:"To Date", fontSize: font13),
+                            Text_Widget(text:salesManagerPro.excessToDate.isNotEmpty?salesManagerPro.excessToDate:"To Date", fontSize: isWeb?font15:font13),
                             const SizedBox(width: 7,),
                             const Icon(Icons.calendar_month_outlined,color: violet3F9D,)
                           ],

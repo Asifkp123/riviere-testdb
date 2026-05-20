@@ -780,17 +780,21 @@ class SubServiceAgreementReturn extends StatelessWidget {
                               ),
                             ),
                             SizedBox(
-                              width: width / 3.4,
+                              width: width / 2.4,
                               child: Consumer<SalesManProvider>(
                                   builder: (context32, salesManPro, child) {
                                 return Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
+
                                   children: [
                                     InkWell(
                                       onTap: () {
                                         salesManPro.returnDecrementAccessoriesSale(item.productId);
                                         print('sales count is ${item.returnProductId}');
+                                        salesManPro.getReturnAccessoriesController(item.productId).text =
+                                            salesManPro.returnAccessoriesList
+                                                .firstWhere((e) => e.productId == item.productId)
+                                                .salesCount
+                                                .toString();
                                       },
                                       child: const CircleAvatar(
                                         radius: 15,
@@ -802,11 +806,53 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    Text_Widget(
-                                      text: item.salesCount.toString(),
-                                      fontSize: font22,
-                                      fontweight: wt500,
+                                    // Text_Widget(
+                                    //   text: item.salesCount.toString(),
+                                    //   fontSize: font22,
+                                    //   fontweight: wt500,
+                                    // ),
+                                    sizedBoxWT10,
+                                    Container(
+                                      width: 75,
+                                      height: 30,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: Colors.grey.shade300),
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: TextFormField(
+                                        controller: salesManPro.getReturnAccessoriesController(item.productId),
+                                        textAlign: TextAlign.center,
+                                        keyboardType: TextInputType.number,
+                                        textInputAction: TextInputAction.done,
+                                        decoration: const InputDecoration(
+                                          border: InputBorder.none,
+                                          contentPadding: EdgeInsets.zero,
+                                          isDense: true,
+                                        ),
+                                        style: TextStyle(fontSize: font16, fontWeight: wt500),
+                                        onChanged: (value) {
+                                          if (value.isEmpty) {
+                                            salesManPro.setReturnAccessoriesQtyDirectly(item.productId, 0);
+                                            return;
+                                          }
+
+                                          final int? typed = int.tryParse(value);
+                                          if (typed == null || typed < 0) return;
+
+                                          salesManPro.setReturnAccessoriesQtyDirectly(item.productId, typed);
+
+
+                                          salesManPro.getReturnAccessoriesController(item.productId).text =
+                                              salesManPro.returnAccessoriesList
+                                                  .firstWhere((e) => e.productId == item.productId)
+                                                  .salesCount
+                                                  .toString();
+                                        },
+                                      ),
                                     ),
+
+                                    sizedBoxWT10,
                                     Consumer<SalesManProvider>(builder:
                                         (context32, salesManPro, child) {
                                       return InkWell(
@@ -814,6 +860,11 @@ class SubServiceAgreementReturn extends StatelessWidget {
                                           salesManPro
                                               .returnIncrementAccessoriesSale(
                                                   item.productId);
+                                          salesManPro.getReturnAccessoriesController(item.productId).text =
+                                              salesManPro.returnAccessoriesList
+                                                  .firstWhere((e) => e.productId == item.productId)
+                                                  .salesCount
+                                                  .toString();
                                         },
                                         child: const CircleAvatar(
                                           radius: 15,

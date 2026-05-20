@@ -1,11 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activityLogs/activities_new_structure/activities_new_structure_dashboard.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
@@ -1166,93 +1168,437 @@ class CreditSettlementScreen extends StatelessWidget {
                                 side: BorderSide(color: grey9B9B),
                               ),
                             ),
+                            // onPressed: () async {
+                            //   PickerDateRange? pickedRange;
+
+                            //   await showDialog(
+                            //     barrierDismissible: false,
+                            //     context: context,
+                            //     builder: (context) {
+                            //       return StatefulBuilder(
+                            //         builder: (context, setState) {
+                            //           return AlertDialog(
+                            //             title: const Text("Select Date Range"),
+                            //             content: SizedBox(
+                            //               width: 300,
+                            //               height: 350,
+                            //               child: SfDateRangePicker(
+                            //                 headerStyle:
+                            //                     DateRangePickerHeaderStyle(
+                            //                   textStyle: GoogleFonts.poppins(
+                            //                       fontWeight: FontWeight.w500),
+                            //                 ),
+                            //                 monthCellStyle:
+                            //                     DateRangePickerMonthCellStyle(
+                            //                   blackoutDateTextStyle:
+                            //                       GoogleFonts.poppins(
+                            //                           fontWeight:
+                            //                               FontWeight.w500),
+                            //                   disabledDatesTextStyle:
+                            //                       GoogleFonts.poppins(
+                            //                           fontWeight:
+                            //                               FontWeight.w500),
+                            //                   leadingDatesTextStyle:
+                            //                       GoogleFonts.poppins(
+                            //                           fontWeight:
+                            //                               FontWeight.w500),
+                            //                   textStyle: GoogleFonts.poppins(
+                            //                       fontWeight: FontWeight.w500),
+                            //                   weekendTextStyle:
+                            //                       GoogleFonts.poppins(
+                            //                           fontWeight:
+                            //                               FontWeight.w500),
+                            //                   todayTextStyle:
+                            //                       GoogleFonts.poppins(
+                            //                           fontWeight:
+                            //                               FontWeight.w500),
+                            //                   trailingDatesTextStyle:
+                            //                       GoogleFonts.poppins(
+                            //                           fontWeight:
+                            //                               FontWeight.w500),
+                            //                   specialDatesTextStyle:
+                            //                       GoogleFonts.poppins(
+                            //                           fontWeight:
+                            //                               FontWeight.w500),
+                            //                 ),
+
+                            //                 rangeSelectionColor:
+                            //                     blue3F9D.withOpacity(0.1),
+                            //                 todayHighlightColor: blue3F9D,
+                            //                 selectionColor: blue3F9D,
+                            //                 startRangeSelectionColor: blue3F9D,
+                            //                 endRangeSelectionColor: blue3F9D,
+                            //                 rangeTextStyle: GoogleFonts.poppins(
+                            //                     // color: Colors.white,
+                            //                     fontWeight: FontWeight.w500),
+                            //                 // backgroundColor: blue3F9D.withOpacity(0.1),
+                            //                 selectionMode:
+                            //                     DateRangePickerSelectionMode
+                            //                         .range,
+                            //                 initialSelectedRange: provider
+                            //                                 .filterStartDate !=
+                            //                             null &&
+                            //                         provider.filterEndDate !=
+                            //                             null
+                            //                     ? PickerDateRange(
+                            //                         provider.filterStartDate!,
+                            //                         provider.filterEndDate!,
+                            //                       )
+                            //                     : null,
+                            //                 minDate: DateTime(2020),
+                            //                 maxDate: DateTime.now(),
+                            //                 onSelectionChanged:
+                            //                     (DateRangePickerSelectionChangedArgs
+                            //                         args) {
+                            //                   setState(() {
+                            //                     pickedRange = args.value;
+                            //                   });
+                            //                 },
+                            //               ),
+                            //             ),
+                            //             actions: [
+                            //               TextButton(
+                            //                 onPressed: () =>
+                            //                     Navigator.pop(context),
+                            //                 child: Text(
+                            //                   "Cancel",
+                            //                   style: GoogleFonts.poppins(
+                            //                       color: blue3F9D),
+                            //                 ),
+                            //               ),
+                            //               ElevatedButton(
+                            //                 onPressed: (pickedRange != null &&
+                            //                         pickedRange!.startDate !=
+                            //                             null &&
+                            //                         pickedRange!.endDate !=
+                            //                             null)
+                            //                     ? () {
+                            //                         if (pickedRange != null) {
+                            //                           provider.setDateFilter(
+                            //                               pickedRange!
+                            //                                   .startDate!,
+                            //                               pickedRange!.endDate);
+                            //                         }
+
+                            //                         provider.notifyListeners();
+                            //                         Navigator.pop(context);
+                            //                       }
+                            //                     : null, // Disable button
+                            //                 child: Text(
+                            //                   "OK",
+                            //                   style: GoogleFonts.poppins(
+                            //                       color: blue3F9D),
+                            //                 ),
+                            //               ),
+                            //             ],
+                            //           );
+                            //         },
+                            //       );
+                            //     },
+                            //   );
+
+                            //   // // Show a custom dialog with constrained size
+                            //   // DateTimeRange? dateRange =
+                            //   //     await showDialog<DateTimeRange>(
+                            //   //   context: context,
+                            //   //   builder: (BuildContext context) {
+                            //   //     return Dialog(
+                            //   //       shape: RoundedRectangleBorder(
+                            //   //         borderRadius: BorderRadius.circular(15),
+                            //   //       ),
+                            //   //       child: Container(
+                            //   //         width: 600, // Set desired width
+                            //   //         height: 600, // Set desired height
+                            //   //         child: Column(
+                            //   //           children: [
+                            //   //             Expanded(
+                            //   //               child: DateRangePickerDialog(
+                            //   //                 firstDate: DateTime(2020),
+                            //   //                 lastDate: DateTime.now(),
+                            //   //                 initialDateRange: provider
+                            //   //                                 .filterStartDate !=
+                            //   //                             null &&
+                            //   //                         provider.filterEndDate !=
+                            //   //                             null
+                            //   //                     ? DateTimeRange(
+                            //   //                         start: provider
+                            //   //                             .filterStartDate!,
+                            //   //                         end: provider
+                            //   //                             .filterEndDate!,
+                            //   //                       )
+                            //   //                     : null,
+                            //   //               ),
+                            //   //             ),
+                            //   //           ],
+                            //   //         ),
+                            //   //       ),
+                            //   //     );
+                            //   //   },
+                            //   // );
+                            // },
+
                             onPressed: () async {
                               PickerDateRange? pickedRange;
+
+                              final startController = TextEditingController(
+                                text: provider.filterStartDate != null
+                                    ? "${provider.filterStartDate!.day.toString().padLeft(2, '0')}/${provider.filterStartDate!.month.toString().padLeft(2, '0')}/${provider.filterStartDate!.year}"
+                                    : "",
+                              );
+                              final endController = TextEditingController(
+                                text: provider.filterEndDate != null
+                                    ? "${provider.filterEndDate!.day.toString().padLeft(2, '0')}/${provider.filterEndDate!.month.toString().padLeft(2, '0')}/${provider.filterEndDate!.year}"
+                                    : "",
+                              );
 
                               await showDialog(
                                 barrierDismissible: false,
                                 context: context,
                                 builder: (context) {
+                                  bool isManual = false;
+                                  String? startError;
+                                  String? endError;
+
+                                  DateTime? parseDate(String text) {
+                                    try {
+                                      final parts = text.trim().split('/');
+                                      if (parts.length != 3) return null;
+                                      final day = int.parse(parts[0]);
+                                      final month = int.parse(parts[1]);
+                                      final year = int.parse(parts[2]);
+                                      if (month < 1 || month > 12) return null;
+                                      if (day < 1 || day > 31) return null;
+                                      if (year < 2000 || year > 2100)
+                                        return null;
+                                      return DateTime(year, month, day);
+                                    } catch (_) {
+                                      return null;
+                                    }
+                                  }
+
                                   return StatefulBuilder(
                                     builder: (context, setState) {
                                       return AlertDialog(
-                                        title: const Text("Select Date Range"),
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(20)),
+                                        title: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Text(
+                                              isManual
+                                                  ? "Enter Dates"
+                                                  : "Select Date Range",
+                                              style: GoogleFonts.poppins(
+                                                  fontSize: 16),
+                                            ),
+                                            IconButton(
+                                              icon: Icon(
+                                                isManual
+                                                    ? Icons.calendar_month
+                                                    : Icons.edit,
+                                                color: blue3F9D,
+                                              ),
+                                              onPressed: () {
+                                                setState(() {
+                                                  isManual = !isManual;
+                                                  startError = null;
+                                                  endError = null;
+                                                });
+                                              },
+                                            ),
+                                          ],
+                                        ),
                                         content: SizedBox(
-                                          width: 300,
-                                          height: 350,
-                                          child: SfDateRangePicker(
-                                            headerStyle:
-                                                DateRangePickerHeaderStyle(
-                                              textStyle: GoogleFonts.poppins(
-                                                  fontWeight: FontWeight.w500),
-                                            ),
-                                            monthCellStyle:
-                                                DateRangePickerMonthCellStyle(
-                                              blackoutDateTextStyle:
-                                                  GoogleFonts.poppins(
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                              disabledDatesTextStyle:
-                                                  GoogleFonts.poppins(
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                              leadingDatesTextStyle:
-                                                  GoogleFonts.poppins(
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                              textStyle: GoogleFonts.poppins(
-                                                  fontWeight: FontWeight.w500),
-                                              weekendTextStyle:
-                                                  GoogleFonts.poppins(
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                              todayTextStyle:
-                                                  GoogleFonts.poppins(
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                              trailingDatesTextStyle:
-                                                  GoogleFonts.poppins(
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                              specialDatesTextStyle:
-                                                  GoogleFonts.poppins(
-                                                      fontWeight:
-                                                          FontWeight.w500),
-                                            ),
+                                          width: 320,
+                                          height: 300,
+                                          child: isManual
+                                              ? Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    const SizedBox(height: 20),
 
-                                            rangeSelectionColor:
-                                                blue3F9D.withOpacity(0.1),
-                                            todayHighlightColor: blue3F9D,
-                                            selectionColor: blue3F9D,
-                                            startRangeSelectionColor: blue3F9D,
-                                            endRangeSelectionColor: blue3F9D,
-                                            rangeTextStyle: GoogleFonts.poppins(
-                                                // color: Colors.white,
-                                                fontWeight: FontWeight.w500),
-                                            // backgroundColor: blue3F9D.withOpacity(0.1),
-                                            selectionMode:
-                                                DateRangePickerSelectionMode
-                                                    .range,
-                                            initialSelectedRange: provider
-                                                            .filterStartDate !=
-                                                        null &&
-                                                    provider.filterEndDate !=
-                                                        null
-                                                ? PickerDateRange(
-                                                    provider.filterStartDate!,
-                                                    provider.filterEndDate!,
-                                                  )
-                                                : null,
-                                            minDate: DateTime(2020),
-                                            maxDate: DateTime.now(),
-                                            onSelectionChanged:
-                                                (DateRangePickerSelectionChangedArgs
-                                                    args) {
-                                              setState(() {
-                                                pickedRange = args.value;
-                                              });
-                                            },
-                                          ),
+                                                    // From Date
+                                                    TextField(
+                                                      controller:
+                                                          startController,
+                                                      keyboardType:
+                                                          TextInputType.number,
+                                                      inputFormatters: [
+                                                        FilteringTextInputFormatter
+                                                            .digitsOnly,
+                                                        LengthLimitingTextInputFormatter(
+                                                            8),
+                                                        DateInputFormatter(),
+                                                      ],
+                                                      decoration:
+                                                          InputDecoration(
+                                                        labelText:
+                                                            "From Date (DD/MM/YYYY)",
+                                                        labelStyle: GoogleFonts
+                                                            .poppins(),
+                                                        hintText: "01/01/2025",
+                                                        errorText: startError,
+                                                        border:
+                                                            OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                        ),
+                                                        focusedBorder:
+                                                            OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                          borderSide:
+                                                              BorderSide(
+                                                                  color:
+                                                                      blue3F9D),
+                                                        ),
+                                                      ),
+                                                      onChanged: (_) {
+                                                        setState(() =>
+                                                            startError = null);
+                                                      },
+                                                    ),
+
+                                                    const SizedBox(height: 20),
+
+                                                    // To Date
+                                                    TextField(
+                                                      controller: endController,
+                                                      keyboardType:
+                                                          TextInputType.number,
+                                                      inputFormatters: [
+                                                        FilteringTextInputFormatter
+                                                            .digitsOnly,
+                                                        LengthLimitingTextInputFormatter(
+                                                            8),
+                                                        DateInputFormatter(),
+                                                      ],
+                                                      decoration:
+                                                          InputDecoration(
+                                                        labelText:
+                                                            "To Date (DD/MM/YYYY)",
+                                                        labelStyle: GoogleFonts
+                                                            .poppins(),
+                                                        hintText: "30/01/2025",
+                                                        errorText: endError,
+                                                        border:
+                                                            OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                        ),
+                                                        focusedBorder:
+                                                            OutlineInputBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(12),
+                                                          borderSide:
+                                                              BorderSide(
+                                                                  color:
+                                                                      blue3F9D),
+                                                        ),
+                                                      ),
+                                                      onChanged: (_) {
+                                                        setState(() =>
+                                                            endError = null);
+                                                      },
+                                                    ),
+                                                  ],
+                                                )
+                                              : SfDateRangePicker(
+                                                  headerStyle:
+                                                      DateRangePickerHeaderStyle(
+                                                    textStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                  ),
+                                                  monthCellStyle:
+                                                      DateRangePickerMonthCellStyle(
+                                                    blackoutDateTextStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                    disabledDatesTextStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                    leadingDatesTextStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                    textStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                    weekendTextStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                    todayTextStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                    trailingDatesTextStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                    specialDatesTextStyle:
+                                                        GoogleFonts.poppins(
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500),
+                                                  ),
+                                                  rangeSelectionColor:
+                                                      blue3F9D.withOpacity(0.1),
+                                                  todayHighlightColor: blue3F9D,
+                                                  selectionColor: blue3F9D,
+                                                  startRangeSelectionColor:
+                                                      blue3F9D,
+                                                  endRangeSelectionColor:
+                                                      blue3F9D,
+                                                  rangeTextStyle:
+                                                      GoogleFonts.poppins(
+                                                          fontWeight:
+                                                              FontWeight.w500),
+                                                  selectionMode:
+                                                      DateRangePickerSelectionMode
+                                                          .range,
+                                                  initialSelectedRange:
+                                                      provider.filterStartDate !=
+                                                                  null &&
+                                                              provider.filterEndDate !=
+                                                                  null
+                                                          ? PickerDateRange(
+                                                              provider
+                                                                  .filterStartDate!,
+                                                              provider
+                                                                  .filterEndDate!,
+                                                            )
+                                                          : null,
+                                                  minDate: DateTime(2020),
+                                                  maxDate: DateTime.now(),
+                                                  onSelectionChanged:
+                                                      (DateRangePickerSelectionChangedArgs
+                                                          args) {
+                                                    setState(() {
+                                                      pickedRange = args.value;
+                                                    });
+                                                  },
+                                                ),
                                         ),
                                         actions: [
                                           TextButton(
@@ -1265,23 +1611,59 @@ class CreditSettlementScreen extends StatelessWidget {
                                             ),
                                           ),
                                           ElevatedButton(
-                                            onPressed: (pickedRange != null &&
-                                                    pickedRange!.startDate !=
-                                                        null &&
-                                                    pickedRange!.endDate !=
-                                                        null)
-                                                ? () {
-                                                    if (pickedRange != null) {
-                                                      provider.setDateFilter(
-                                                          pickedRange!
-                                                              .startDate!,
-                                                          pickedRange!.endDate);
-                                                    }
+                                            onPressed: () {
+                                              if (isManual) {
+                                                // Manual validation
+                                                final start = parseDate(
+                                                    startController.text);
+                                                final end = parseDate(
+                                                    endController.text);
+                                                bool hasError = false;
 
-                                                    provider.notifyListeners();
-                                                    Navigator.pop(context);
-                                                  }
-                                                : null, // Disable button
+                                                if (start == null) {
+                                                  setState(() => startError =
+                                                      "Invalid date (DD/MM/YYYY)");
+                                                  hasError = true;
+                                                }
+                                                if (end == null) {
+                                                  setState(() => endError =
+                                                      "Invalid date (DD/MM/YYYY)");
+                                                  hasError = true;
+                                                }
+                                                if (!hasError &&
+                                                    end!.isBefore(start!)) {
+                                                  setState(() => endError =
+                                                      "End date must be after start date");
+                                                  hasError = true;
+                                                }
+                                                if (!hasError &&
+                                                    start!.isAfter(
+                                                        DateTime.now())) {
+                                                  setState(() => startError =
+                                                      "Start date cannot be future date");
+                                                  hasError = true;
+                                                }
+                                                if (hasError) return;
+
+                                                provider.setDateFilter(
+                                                    start!, end);
+                                                provider.notifyListeners();
+                                                Navigator.pop(context);
+                                              } else {
+                                                // Picker validation
+                                                if (pickedRange == null ||
+                                                    pickedRange!.startDate ==
+                                                        null ||
+                                                    pickedRange!.endDate ==
+                                                        null) return;
+
+                                                provider.setDateFilter(
+                                                    pickedRange!.startDate!,
+                                                    pickedRange!.endDate);
+                                                provider.notifyListeners();
+                                                Navigator.pop(context);
+                                              }
+                                            },
                                             child: Text(
                                               "OK",
                                               style: GoogleFonts.poppins(
@@ -1294,45 +1676,6 @@ class CreditSettlementScreen extends StatelessWidget {
                                   );
                                 },
                               );
-
-                              // // Show a custom dialog with constrained size
-                              // DateTimeRange? dateRange =
-                              //     await showDialog<DateTimeRange>(
-                              //   context: context,
-                              //   builder: (BuildContext context) {
-                              //     return Dialog(
-                              //       shape: RoundedRectangleBorder(
-                              //         borderRadius: BorderRadius.circular(15),
-                              //       ),
-                              //       child: Container(
-                              //         width: 600, // Set desired width
-                              //         height: 600, // Set desired height
-                              //         child: Column(
-                              //           children: [
-                              //             Expanded(
-                              //               child: DateRangePickerDialog(
-                              //                 firstDate: DateTime(2020),
-                              //                 lastDate: DateTime.now(),
-                              //                 initialDateRange: provider
-                              //                                 .filterStartDate !=
-                              //                             null &&
-                              //                         provider.filterEndDate !=
-                              //                             null
-                              //                     ? DateTimeRange(
-                              //                         start: provider
-                              //                             .filterStartDate!,
-                              //                         end: provider
-                              //                             .filterEndDate!,
-                              //                       )
-                              //                     : null,
-                              //               ),
-                              //             ),
-                              //           ],
-                              //         ),
-                              //       ),
-                              //     );
-                              //   },
-                              // );
                             },
                             child: Container(
                               padding: EdgeInsets.symmetric(
@@ -1358,11 +1701,11 @@ class CreditSettlementScreen extends StatelessWidget {
                           SizedBox(width: 8),
                           // if (provider.filterStartDate != null ||
                           //     provider.creditSearchController.text.isNotEmpty)
-                            IconButton(
-                              onPressed: () => provider.clearFilters(),
-                              icon: Icon(Icons.refresh, color: Colors.blue),
-                              tooltip: "Clear Filters",
-                            ),
+                          IconButton(
+                            onPressed: () => provider.clearFilters(),
+                            icon: Icon(Icons.refresh, color: Colors.blue),
+                            tooltip: "Clear Filters",
+                          ),
                         ],
                       ),
                       Center(
@@ -3274,7 +3617,7 @@ class CreditSettlementScreen extends StatelessWidget {
 class CreditSheet extends StatefulWidget {
   final String regionId;
   final String from;
-  const  CreditSheet({super.key, required this.regionId, required this.from});
+  const CreditSheet({super.key, required this.regionId, required this.from});
 
   @override
   State<CreditSheet> createState() => _CreditSheetState();
@@ -3446,77 +3789,81 @@ class _CreditSheetState extends State<CreditSheet> {
           ),
           toolbarHeight: 75,
           actions: [
-            Consumer<CashierProvider>(
-                builder: (context, provider, _) {
-                  return GestureDetector(
-                    onTap: provider.isDownloadingPdf
-                        ? null
-                        : () {
-                            context.read<CashierProvider>().downloadCreditSheetAsPDF(
+            Consumer<CashierProvider>(builder: (context, provider, _) {
+              return GestureDetector(
+                onTap: provider.isDownloadingPdf
+                    ? null
+                    : () {
+                        context
+                            .read<CashierProvider>()
+                            .downloadCreditSheetAsPDF(
                                 context, fromDate, toDate);
-                          },
-                  child:  provider.isDownloadingPdf?CircularProgressIndicator(color: Colors.blue,):
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          offset: Offset(0, 4),
-                          blurRadius: 8,
-                          spreadRadius: 0,
+                      },
+                child: provider.isDownloadingPdf
+                    ? CircularProgressIndicator(
+                        color: Colors.blue,
+                      )
+                    : Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              offset: Offset(0, 4),
+                              blurRadius: 8,
+                              spreadRadius: 0,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: Center(
-                        child: Image.asset(
-                      "assets/images/vscode-icons_file-type-pdf2.png",
-                      scale: 4,
-                    )),
-                  ),
-                );
-              }
-            ),
+                        child: Center(
+                            child: Image.asset(
+                          "assets/images/vscode-icons_file-type-pdf2.png",
+                          scale: 4,
+                        )),
+                      ),
+              );
+            }),
             const SizedBox(width: 25),
-            Consumer<CashierProvider>(
-                builder: (context, provider, child) {
-                return GestureDetector(
-                    onTap: context.watch<CashierProvider>().isDownloadingExcel
-                        ? null
-                        : () {
-                            context
-                                .read<CashierProvider>()
-                                .downloadCreditSheetAsExcel(
-                                    context, fromDate, toDate);
-                          },
-                  child: provider.isDownloadingExcel?CircularProgressIndicator(color: Colors.blue,):
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          offset: Offset(0, 4),
-                          blurRadius: 8,
-                          spreadRadius: 0,
+            Consumer<CashierProvider>(builder: (context, provider, child) {
+              return GestureDetector(
+                onTap: context.watch<CashierProvider>().isDownloadingExcel
+                    ? null
+                    : () {
+                        context
+                            .read<CashierProvider>()
+                            .downloadCreditSheetAsExcel(
+                                context, fromDate, toDate);
+                      },
+                child: provider.isDownloadingExcel
+                    ? CircularProgressIndicator(
+                        color: Colors.blue,
+                      )
+                    : Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              offset: Offset(0, 4),
+                              blurRadius: 8,
+                              spreadRadius: 0,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: Center(
-                        child: Image.asset(
-                      "assets/images/vscode-icons_file-type-excel.png",
-                      scale: 4,
-                    )),
-                  ),
-                );
-              }
-            ),
+                        child: Center(
+                            child: Image.asset(
+                          "assets/images/vscode-icons_file-type-excel.png",
+                          scale: 4,
+                        )),
+                      ),
+              );
+            }),
             SizedBox(width: 25),
             // Date Range Picker Button
             InkWell(

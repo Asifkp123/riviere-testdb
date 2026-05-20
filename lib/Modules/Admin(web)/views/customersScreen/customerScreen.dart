@@ -556,8 +556,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
 
                           fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
-                          foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
-                          mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+                          foc: dbProvider.selectedFocForReport,
+                          mFoc:dbProvider.selectedMFocForReport,
                           regionQuery:
                               val == "All" ? null : val,
                           routeNumber: dbProvider.selectedRouteNoForReport != "Route"
@@ -598,8 +598,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
 
                     fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
-                    foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
-                    mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
                     queryText: dbProvider.searchCustomerController.text,
                     regionQuery: dbProvider.selectedCity != "All"
                         ? dbProvider.selectedCity
@@ -618,8 +618,9 @@ Widget buildCustomerFiltersRow(BuildContext context) {
               options: const [
                 'Residence Customer',
                 'Corporate customer',
-                'Watch Man',
+                'Watchman',
                 'Shop',
+                'credit',
               ],
               initialValue: dbProvider.selectedCustomerTypeForReport,
               hintText: "Customer Type",
@@ -633,8 +634,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
                     fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
-                    foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
-                    mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
                     queryText: dbProvider.searchCustomerController.text,
                     regionQuery: dbProvider.selectedCity != "All"
                         ? dbProvider.selectedCity
@@ -665,8 +666,8 @@ Widget buildCustomerFiltersRow(BuildContext context) {
                     status: selection!=''?selection:null,
                     fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
 
-                    foc: dbProvider.selectedFocForReport! != "FOC"? dbProvider.selectedFocForReport:null,
-                    mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+                    foc: dbProvider.selectedFocForReport,
+                    mFoc: dbProvider.selectedMFocForReport,
                     queryText: dbProvider.searchCustomerController.text,
                     regionQuery: dbProvider.selectedCity != "All"
                         ? dbProvider.selectedCity
@@ -688,119 +689,181 @@ Widget buildCustomerFiltersRow(BuildContext context) {
               hintText:'Status',
             ),
             const SizedBox(width: 15),
-            Container(
-              width: 100,
-              height: 45,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(25.79),
-                color: clFFFFFF,
-                border: Border.all(
-                  width: 0.86,
-                  color: const Color(0xff9b9b9b),
+            InkWell(
+              onTap: ()async{
+                dbProvider.toggleFocButton();
+                dbProvider.fetchInitialCustomersDetailsReport(
+                  fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                  status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+
+                  mFoc: dbProvider.selectedMFocForReport,
+                  foc: dbProvider.selectedFocForReport,
+                  queryText: dbProvider.searchCustomerController.text,
+                  regionQuery: dbProvider.selectedCity != "All"
+                      ? dbProvider.selectedCity
+                      : null,
+                  routeNumber:
+                  dbProvider.selectedRouteNoForReport != "Route"
+                      ? dbProvider.selectedRouteNoForReport
+                      : null,
+                  customerTypeQuery:
+                  dbProvider.selectedCustomerTypeForReport !=
+                      "Customer Type"
+                      ? dbProvider.selectedCustomerTypeForReport
+                      : null,
+                );
+              },
+              child: Container(
+                width: 100,
+                height: 45,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25.79),
+                  color: dbProvider.isEnableFoc? blue3F9D
+                      : whiteFFFF,
+                  border: Border.all(
+                    width: 0.86,
+                    color: const Color(0xff9b9b9b),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xff0C0C0D).withOpacity(0.05),
+                      spreadRadius: -1,
+                      blurRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xff0C0C0D).withOpacity(0.10),
+                      spreadRadius: -1,
+                      blurRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xff0C0C0D).withOpacity(0.05),
-                    spreadRadius: -1,
-                    blurRadius: 4,
-                    offset: const Offset(0, 4),
-                  ),
-                  BoxShadow(
-                    color: const Color(0xff0C0C0D).withOpacity(0.10),
-                    spreadRadius: -1,
-                    blurRadius: 4,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                child:
+                 Center(
+                   child: Text("FOC",style: TextStyle(color: dbProvider.isEnableFoc? whiteFFFF
+                    : grey5454,),),
+                 )
+                // DropdownButtonExample(
+                //     options: dbProvider.focListForReport,
+                //     initialValue: dbProvider.selectedFocForReport,
+                //     onChanged: (String? selection) async {
+                //       if (selection != null) {
+                //         dbProvider.onFocChanged(selection);
+                //
+                //
+                //         await dbProvider.fetchInitialCustomersDetailsReport(
+                //           status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                //
+                //           fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                //
+                //           foc: selection != "FOC"?selection:null,
+                //           mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
+                //           queryText: dbProvider.searchCustomerController.text,
+                //           regionQuery: dbProvider.selectedCity != "All"
+                //               ? dbProvider.selectedCity
+                //               : null,
+                //           routeNumber:
+                //               dbProvider.selectedRouteNoForReport != "Route"
+                //                   ? dbProvider.selectedRouteNoForReport
+                //                   : null,
+                //           customerTypeQuery:
+                //           dbProvider.selectedCustomerTypeForReport !=
+                //               "Customer Type"
+                //               ? dbProvider.selectedCustomerTypeForReport
+                //               : null,
+                //
+                //         );
+                //       }
+                //     }),
               ),
-              child: DropdownButtonExample(
-                  options: dbProvider.focListForReport,
-                  initialValue: dbProvider.selectedFocForReport,
-                  onChanged: (String? selection) async {
-                    if (selection != null) {
-                      dbProvider.onFocChanged(selection);
-
-
-                      await dbProvider.fetchInitialCustomersDetailsReport(
-                        status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-
-                        fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
-
-                        foc: selection != "FOC"?selection:null,
-                        mFoc: dbProvider.selectedMFocForReport!="MFOC"?dbProvider.selectedMFocForReport:null,
-                        queryText: dbProvider.searchCustomerController.text,
-                        regionQuery: dbProvider.selectedCity != "All"
-                            ? dbProvider.selectedCity
-                            : null,
-                        routeNumber:
-                            dbProvider.selectedRouteNoForReport != "Route"
-                                ? dbProvider.selectedRouteNoForReport
-                                : null,
-                        customerTypeQuery:
-                        dbProvider.selectedCustomerTypeForReport !=
-                            "Customer Type"
-                            ? dbProvider.selectedCustomerTypeForReport
-                            : null,
-
-                      );
-                    }
-                  }),
             ),
             sizedBoxWT10,
-            Container(
-              width: 100,
-              height: 45,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(25.79),
-                color: clFFFFFF,
-                border: Border.all(
-                  width: 0.86,
-                  color: const Color(0xff9b9b9b),
+            InkWell(
+              onTap: ()async{
+                dbProvider.toggleMFocButton();
+                         dbProvider.fetchInitialCustomersDetailsReport(
+                          fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                          status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+
+                          mFoc: dbProvider.selectedMFocForReport,
+                          foc: dbProvider.selectedFocForReport,
+                          queryText: dbProvider.searchCustomerController.text,
+                          regionQuery: dbProvider.selectedCity != "All"
+                              ? dbProvider.selectedCity
+                              : null,
+                          routeNumber:
+                              dbProvider.selectedRouteNoForReport != "Route"
+                                  ? dbProvider.selectedRouteNoForReport
+                                  : null,
+                          customerTypeQuery:
+                          dbProvider.selectedCustomerTypeForReport !=
+                              "Customer Type"
+                              ? dbProvider.selectedCustomerTypeForReport
+                              : null,
+                        );
+              },
+              child: Container(
+                width: 100,
+                height: 45,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25.79),
+                  color: dbProvider.isEnableMFoc? blue3F9D
+                  : whiteFFFF,
+                  border: Border.all(
+                    width: 0.86,
+                    color: const Color(0xff9b9b9b),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xff0C0C0D).withOpacity(0.05),
+                      spreadRadius: -1,
+                      blurRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: const Color(0xff0C0C0D).withOpacity(0.10),
+                      spreadRadius: -1,
+                      blurRadius: 4,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xff0C0C0D).withOpacity(0.05),
-                    spreadRadius: -1,
-                    blurRadius: 4,
-                    offset: const Offset(0, 4),
-                  ),
-                  BoxShadow(
-                    color: const Color(0xff0C0C0D).withOpacity(0.10),
-                    spreadRadius: -1,
-                    blurRadius: 4,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                child: Center(
+                  child: Text("MFOC",style: TextStyle(color:dbProvider.isEnableMFoc ? whiteFFFF
+                    : grey5454,),),
+                )
+
+                // DropdownButtonExample(
+                //     options: dbProvider.mFocListForReport,
+                //     initialValue: dbProvider.selectedMFocForReport,
+                //     onChanged: (String? selection) async {
+                //       if (selection != null) {
+                //         dbProvider.onMFocChanged(selection);
+                //
+                //         await dbProvider.fetchInitialCustomersDetailsReport(
+                //           fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
+                //           status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
+                //
+                //           mFoc: selection != "MFOC"?selection:null,
+                //           foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
+                //           queryText: dbProvider.searchCustomerController.text,
+                //           regionQuery: dbProvider.selectedCity != "All"
+                //               ? dbProvider.selectedCity
+                //               : null,
+                //           routeNumber:
+                //               dbProvider.selectedRouteNoForReport != "Route"
+                //                   ? dbProvider.selectedRouteNoForReport
+                //                   : null,
+                //           customerTypeQuery:
+                //           dbProvider.selectedCustomerTypeForReport !=
+                //               "Customer Type"
+                //               ? dbProvider.selectedCustomerTypeForReport
+                //               : null,
+                //         );
+                //       }
+                //     }),
               ),
-              child: DropdownButtonExample(
-                  options: dbProvider.mFocListForReport,
-                  initialValue: dbProvider.selectedMFocForReport,
-                  onChanged: (String? selection) async {
-                    if (selection != null) {
-                      dbProvider.onMFocChanged(selection);
-
-                      await dbProvider.fetchInitialCustomersDetailsReport(
-                        fromPetBottle: dbProvider.isPetBottleFilterClicked?"Yes":null,
-                        status: dbProvider.selectedCustomerStatus!=''?dbProvider.selectedCustomerStatus:null,
-
-                        mFoc: selection != "MFOC"?selection:null,
-                        foc: dbProvider.selectedFocForReport!="FOC"?dbProvider.selectedFocForReport:null,
-                        queryText: dbProvider.searchCustomerController.text,
-                        regionQuery: dbProvider.selectedCity != "All"
-                            ? dbProvider.selectedCity
-                            : null,
-                        routeNumber:
-                            dbProvider.selectedRouteNoForReport != "Route"
-                                ? dbProvider.selectedRouteNoForReport
-                                : null,
-                        customerTypeQuery:
-                        dbProvider.selectedCustomerTypeForReport !=
-                            "Customer Type"
-                            ? dbProvider.selectedCustomerTypeForReport
-                            : null,
-                      );
-                    }
-                  }),
             ),
             sizedBoxWT10,
             Consumer<AdminProvider>(builder: (ctx, adminPro, _) {

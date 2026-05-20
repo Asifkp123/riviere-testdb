@@ -52,3 +52,49 @@ class PetBottleCheckbox_Widget extends StatelessWidget {
     );
   }
 }
+class OneTimeCustomerCheckbox_Widget extends StatelessWidget {
+  const OneTimeCustomerCheckbox_Widget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SalesExecutiveProvider>(
+      builder: (context, provider, child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Transform.scale(
+              scale: 0.9,
+              child: Checkbox(
+                value: provider.isOneTimeCustomer,
+                onChanged: (bool? value) {
+                  provider.toggleOneTimeCustomer(value!);
+                },
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4.0),
+                ),
+                activeColor: blue3F9D,
+                checkColor: Colors.white,
+                side: const BorderSide(color: grey9F9F),
+              ),
+            ),
+            GestureDetector(
+              onTap: () {
+                provider.toggleOneTimeCustomer(!provider.isOneTimeCustomer);
+              },
+              child: Text(
+                'One Time Customer',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: black0000,
+                    fontWeight: wt500,
+                    fontSize: font12,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}

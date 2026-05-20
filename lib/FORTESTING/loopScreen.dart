@@ -282,7 +282,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
   void deleteCustomers1() async {
     FirebaseFirestore firestore = FirebaseFirestore.instance;
-    await firestore.collection('CUSTOMERS').where("ROUTE_NUMBER", isEqualTo: "").get().then((value) async {
+    await firestore.collection('CUSTOMERS').where("LOOP_NUMBER_NEW", isEqualTo: 1).get().then((value) async {
       if(value.docs.isNotEmpty){
         for(var element in value.docs){
           print('element docs count');
@@ -354,8 +354,8 @@ class _LoopScreenState extends State<LoopScreen> {
     final db = FirebaseFirestore.instance;
 
     final snap = await db
-        .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "225")
+        .collection("CUSTOMER_CARE_LOGS")
+        .where("ROUTE_NUMBER", isEqualTo: "9058")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -424,7 +424,7 @@ class _LoopScreenState extends State<LoopScreen> {
 
     final snap = await db
         .collection("CUSTOMERS")
-        .where("ROUTE_NUMBER", isEqualTo: "2030")
+        .where("ROUTE_NUMBER", isEqualTo: "9048")
         .get();
 
     print("Total CUSTOMERS docs found: ${snap.docs.length}");
@@ -1657,11 +1657,11 @@ class _LoopScreenState extends State<LoopScreen> {
 
                       // clearStockById("1768996457188");
                       // syncCouponsToProducts("1757318619480000");
-                      // syncCouponsToStaffProducts("1757318619480000","1757396838949");
+                      // syncCouponsToStaffProducts("1739871714485000","1775884288277");
                       // syncCouponsToAllStaffInRegion("1739871723728000",);
                       // addStockForExistingStaff(context);
                       // deleteCouponsFromAllStaffInRegion("1739871741817000");
-
+                      deleteCustomers1();
 
                       // saveFullSettlementLoop();
                       // addFiveCustomersOnly();
@@ -1699,10 +1699,10 @@ class _LoopScreenState extends State<LoopScreen> {
                       // addStockForExistingStaff(context);
 
                       // addDocIdToAllProducts(context);
-                      addRegionForAllProducts("SHARJAH - AJMAN");
+                      // addRegionForAllProducts("SHARJAH - AJMAN");
                       // syncStockProductsAndCoupons();
                     },
-                    child: const Text('Reset All Stocks',style: TextStyle(
+                    child: const Text('Reset All Stocksasif',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -1749,9 +1749,9 @@ class _LoopScreenState extends State<LoopScreen> {
                 //     testPro.importBulkFixedOtp([
                 // "501501501501","502502502502","503503503503","504504504504"
                 //     ]);
-                      deleteCustomers1();
+                      deleteCustomersWhereKwottappadiNew();
                     },
-                    child: const Text('Import Fixed Otp',style: TextStyle(
+                    child: const Text('Import Fixed Otpss',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -1827,14 +1827,15 @@ class _LoopScreenState extends State<LoopScreen> {
                       // clearStockById("1752644562358");
                       // deleteProduct("1752650742112");
                       // deleteUnwantedRoutes();
-                      deleteCouponsByRegion("1739871714485000");
+                      // deleteCustomers1();
+                      deleteCustomersWhereKottappadi();
                       // deleteAllTransfersDirect("1739871736669000");
                       // addRegionForAllProducts("Al Test Region");
                       // deleteExcelCustomers();
                       // updateNameSearchForRoute81();
                       // updateCustomerCategoryForRouteAndRegion();
                     },
-                    child: const Text('Delete location customer',style: TextStyle(
+                    child: const Text('Delete 9058 loop customer',style: TextStyle(
                         color: Colors.white,fontWeight: FontWeight.w600,fontSize: 15
                     ),),
                   ),
@@ -4400,5 +4401,67 @@ Future<void> syncStockProductsAndCoupons() async {
   } catch (e) {
     print('❌ Error: $e');
     rethrow;
+  }
+}
+
+Future<void> syncCouponsToStaffProducts(String regionId, String staffId) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  try {
+    print("--- Starting Staff Coupon Sync ---");
+    print("Region ID: $regionId | Staff ID: $staffId");
+
+    QuerySnapshot couponSnapshot = await firestore
+        .collection('COUPONS')
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    if (couponSnapshot.docs.isEmpty) {
+      print("No coupons found to sync for region: $regionId");
+      return;
+    }
+
+    QuerySnapshot staffStockSnapshot = await firestore
+        .collection('STOCKS')
+        .where('TYPE_ID', isEqualTo: staffId)
+        .where('REGION_ID', isEqualTo: regionId)
+        .get();
+
+    if (staffStockSnapshot.docs.isEmpty) {
+      print("Error: No STOCKS document found for Staff ID: $staffId");
+      return;
+    }
+
+    String staffDocId = staffStockSnapshot.docs.first.id;
+    print("Found Staff STOCKS document: $staffDocId");
+
+    CollectionReference staffProductsSubCollection = firestore
+        .collection('STOCKS')
+        .doc(staffDocId)
+        .collection('PRODUCTS');
+
+    WriteBatch batch = firestore.batch();
+    int count = 0;
+
+    for (var couponDoc in couponSnapshot.docs) {
+      Map<String, dynamic> couponData = couponDoc.data() as Map<String, dynamic>;
+
+      couponData['STOCK'] = 0;
+      couponData['LAST_UPDATED'] = FieldValue.serverTimestamp();
+
+      DocumentReference productRef = staffProductsSubCollection.doc(couponDoc.id);
+
+      batch.set(productRef, couponData, SetOptions(merge: true));
+      count++;
+    }
+
+    await batch.commit();
+
+    print("--- Sync Complete ---");
+    print("Successfully added $count coupons to Staff ($staffId) stock.");
+
+  } catch (e, stackTrace) {
+    print("Error during staff coupon sync: $e");
+    print("Stack trace: $stackTrace");
   }
 }

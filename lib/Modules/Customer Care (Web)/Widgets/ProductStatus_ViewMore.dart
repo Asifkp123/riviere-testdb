@@ -16,7 +16,7 @@ class ProductStatus_ViewMore extends StatefulWidget {
 }
 
 class _ProductStatus_ViewMoreState extends State<ProductStatus_ViewMore> {
-  bool _isDropdownVisible = true;
+  bool _isDropdownVisible = false;
 
   void _toggleDropdown() {
     setState(() {

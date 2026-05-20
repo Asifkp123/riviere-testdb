@@ -66,6 +66,9 @@ class ReusableTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: categories.map((category) {
@@ -73,8 +76,9 @@ class ReusableTabBar extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: BasicButton_Widget(
+              fontSize: isWeb?14:12,
               radius: 7,
-              height: 40,
+              height: isWeb?50:40,
               text: category,
               text1: '',
               onPressed: () => onCategorySelected(category), // ✅ Only callback

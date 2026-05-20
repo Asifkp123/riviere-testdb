@@ -276,6 +276,7 @@ class ServiceRequestSalesMan {
   final String? spareStatus;
   final String customerMessage;
   final String acknowledgmentStatus;
+  final String? serviceAmount;
 
   ServiceRequestSalesMan({
     required this.serviceRequestId,
@@ -328,6 +329,7 @@ class ServiceRequestSalesMan {
     this.spareStatus,
     required this.customerMessage,
     required this.acknowledgmentStatus,
+    this.serviceAmount,  
   });
 
   // Factory method to create a ServiceRequest from Firestore document
@@ -358,7 +360,6 @@ class ServiceRequestSalesMan {
     // }
 
     final String? firebaseImageUrl = (data['image'] ?? data['SERVICE_PHOTO'])?.toString();
-
     final Map<String, dynamic>? productRaw =
         data['PRODUCTS'] as Map<String, dynamic>?;
 
@@ -434,6 +435,7 @@ class ServiceRequestSalesMan {
       spareStatus: data['SPARE_STATUS'] ?? '',
       customerMessage: data['CUSTOMER_MESSAGE'] ?? '',
       acknowledgmentStatus: data['ACKNOWLEDGMENT_STATUS'] ?? 'PENDING',
+      serviceAmount: data['SERVICE_AMOUNT'] ?? '', 
     );
   }
 
@@ -486,6 +488,7 @@ class ServiceRequestSalesMan {
       'SPARE_STATUS': spareStatus,
       'CUSTOMER_MESSAGE': customerMessage,
       'ACKNOWLEDGMENT_STATUS': acknowledgmentStatus,
+      'SERVICE_AMOUNT': serviceAmount ?? '',
     };
   }
 }
@@ -609,8 +612,12 @@ class ServiceTechNotificationModel {
 
   factory ServiceTechNotificationModel.fromFirestore(
       Map<String, dynamic> data) {
+    final String docId =
+        '${data['id'] ?? ''}'.isNotEmpty ? '${data['id']}' : '';
+    final String notifId =
+        '${data['NOTIFICATION_ID'] ?? ''}'.isNotEmpty ? '${data['NOTIFICATION_ID']}' : '';
     return ServiceTechNotificationModel(
-      id: data['NOTIFICATION_ID'] ?? '',
+      id: notifId.isNotEmpty ? notifId : docId,
       title: data['NOTIFICATION_TITLE'] ?? '',
       description: data['NOTIFICATION_DESCRIPTION'] ?? '',
       addedDate: data['NOTIFICATION_ADDED_TIME'] ?? Timestamp.now(),

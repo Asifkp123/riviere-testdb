@@ -46,6 +46,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     int mfocBottles;
     final List<Map<String, dynamic>> couponDetails;
     String addedByName;
+    double petBottleTotalAmount;
 
 
     SalesReportModelForSe({
@@ -89,6 +90,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       this.mfocBottles = 0,
       required this.couponDetails,
       required this.addedByName,
+      this.petBottleTotalAmount = 0,
     }) : fiveGallonBottle = fiveGallonBottle ??
         FiveGallonBottleModel(
           deposit: 0,
@@ -102,8 +104,13 @@ import '../../SalesManager/modalClass/coupenModel.dart';
     factory SalesReportModelForSe.fromMap(Map<String, dynamic> map) {
       // Handle saleDate
       DateTime saleDate = DateTime.now();
-      if (map['ADDED_BY_DATE'] != null && map['ADDED_BY_DATE'] is Timestamp) {
-        saleDate = (map['ADDED_BY_DATE'] as Timestamp).toDate();
+      if (map['ADDED_BY_DATE'] != null) {
+        var dateVal = map['ADDED_BY_DATE'];
+        if (dateVal is String) {
+          saleDate = DateTime.tryParse(dateVal) ?? DateTime.now();
+        } else if (dateVal is Timestamp) {
+          saleDate = dateVal.toDate();
+        }
       }
 
       // Handle coupons list
@@ -128,6 +135,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         totalCount: 0,
         depositPrice: 0,
         facilityPrice: 0,
+        totalVatAmount: 0,
       );
       if (map['FIVE_GALLON_BOTTLE'] != null) {
         try {
@@ -142,7 +150,9 @@ import '../../SalesManager/modalClass/coupenModel.dart';
       Map<String, ProductsModel> products = {};
       List<Map<String, dynamic>> productsList = [];
       if (map['FILLED_FIVE_GALLON_BOTTLE'] != null) {
-        int fiveGallon = map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        int totalFiveGallon = map['FILLED_FIVE_GALLON_BOTTLE'] ?? 0;
+        int couponCount = map['NUMBER_OF_COUPONS'] ?? 0;
+        int fiveGallon = totalFiveGallon - couponCount;
         if (fiveGallon > 0) {
           productsList.add({
             'productName': 'Water',
@@ -154,6 +164,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
             'productId': '',
             'returnProductId': '',
             'imageUrl': '',
+            'totalVatAmount': map['FIVE_GALLON_BOTTLE_VAT_AMOUNT_TOTAL'] ?? 6.5,
             // 'productVatTotal': value["PRODUCT_VAT_AMOUNT_TOTAL"] ?? "",
 
           });
@@ -284,6 +295,7 @@ import '../../SalesManager/modalClass/coupenModel.dart';
         mfocBottles: (map["M_FOC_BOTTLES"] ?? 0).toInt() ,
         couponDetails: couponDetailsList,
         addedByName: map["ADDED_BY_NAME"] ?? "",
+        petBottleTotalAmount: (map["PETBOTTLE_TOTAL_AMOUNT"] ?? 0).toDouble(),
       );
     }
 

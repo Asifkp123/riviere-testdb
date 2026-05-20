@@ -36,9 +36,11 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final isWeb=width>600;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      height: 45,
+      height: isWeb?65:45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
@@ -53,7 +55,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               onTap: () => selectCategory("All"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height:isWeb?47: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: widget.selectedCategory == "All"
@@ -65,7 +67,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                       children: [
                         Text_Widget(
                           text: "All",
-                          fontSize: 12,
+                          fontSize: isWeb?14:12,
                           fontweight: FontWeight.w400,
                           color: widget.selectedCategory == "All"
                               ? Colors.white
@@ -78,7 +80,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height: isWeb?40:20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -88,7 +90,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                 child: Center(
                                   child: Text_Widget(
                                     text: widget.selectedCount.toString(),
-                                    fontSize: 12,
+                                    fontSize: isWeb?14:12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "All"
                                         ? Colors
@@ -109,7 +111,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               onTap: () => selectCategory("Picked Up"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height:isWeb?47: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: widget.selectedCategory == "Picked Up"
@@ -121,7 +123,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                       children: [
                         Text_Widget(
                           text: "Picked Up",
-                          fontSize: 12,
+                          fontSize:isWeb?14:12,
                           fontweight: FontWeight.w400,
                           color: widget.selectedCategory == "Picked Up"
                               ? Colors
@@ -135,7 +137,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height:isWeb?40: 20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -145,7 +147,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                 child: Center(
                                   child: Text_Widget(
                                     text: widget.selectedCount.toString(),
-                                    fontSize: 12,
+                                    fontSize: isWeb?14:12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Picked Up"
                                         ? Colors
@@ -223,7 +225,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               onTap: () => selectCategory("Pending"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height:isWeb?47: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: widget.selectedCategory == "Pending"
@@ -235,7 +237,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                       children: [
                         Text_Widget(
                           text: "Pending",
-                          fontSize: 12,
+                          fontSize: isWeb?14:12,
                           fontweight: FontWeight.w400,
                           color: widget.selectedCategory == "Pending"
                               ? Colors
@@ -258,7 +260,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                 child: Center(
                                   child: Text_Widget(
                                     text: widget.selectedCount.toString(),
-                                    fontSize: 12,
+                                    fontSize: isWeb?14:12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Pending"
                                         ? Colors
@@ -280,7 +282,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               onTap: () => selectCategory("In Progress"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?47:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: widget.selectedCategory == "In Progress"
@@ -292,7 +294,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                       children: [
                         Text_Widget(
                           text: "In Progress",
-                          fontSize: 12,
+                          fontSize:isWeb?14:12,
                           fontweight: FontWeight.w400,
                           color: widget.selectedCategory == "In Progress"
                               ? Colors
@@ -306,7 +308,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height:isWeb?40: 20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -316,7 +318,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                 child: Center(
                                   child: Text_Widget(
                                     text: widget.selectedCount.toString(),
-                                    fontSize: 12,
+                                    fontSize: isWeb?14:12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "In Progress"
                                         ? Colors
@@ -337,7 +339,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               onTap: () => selectCategory("Postponed"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height:isWeb?47: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: widget.selectedCategory == "Postponed" ? blue3F9D : greyF3F3,
@@ -347,7 +349,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                       children: [
                         Text_Widget(
                           text: "Postponed",
-                          fontSize: 12,
+                          fontSize: isWeb?14:12,
                           fontweight: FontWeight.w400,
                           color: widget.selectedCategory == "Postponed"
                               ? Colors.white
@@ -360,7 +362,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height: isWeb?40:20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -370,7 +372,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                 child: Center(
                                   child: Text_Widget(
                                     text: widget.selectedCount.toString(),
-                                    fontSize: 12,
+                                    fontSize: isWeb?14:12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Postponed"
                                         ? Colors
@@ -392,7 +394,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               onTap: () => selectCategory("Serviced"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height: isWeb?47:27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: widget.selectedCategory == "Serviced" ? blue3F9D : greyF3F3,
@@ -402,7 +404,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                       children: [
                         Text_Widget(
                           text: "Serviced",
-                          fontSize: 12,
+                          fontSize: isWeb?14:12,
                           fontweight: FontWeight.w400,
                           color: widget.selectedCategory == "Serviced"
                               ? Colors.white
@@ -415,7 +417,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height:isWeb?40: 20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -425,7 +427,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                 child: Center(
                                   child: Text_Widget(
                                     text: widget.selectedCount.toString(),
-                                    fontSize: 12,
+                                    fontSize: isWeb?14:12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Serviced"
                                         ? Colors
@@ -447,7 +449,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
               onTap: () => selectCategory("Return"),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                height:isWeb?47: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: widget.selectedCategory == "Return" ? blue3F9D : greyF3F3,
@@ -457,7 +459,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                       children: [
                         Text_Widget(
                           text: "Return",
-                          fontSize: 12,
+                          fontSize:isWeb?14: 12,
                           fontweight: FontWeight.w400,
                           color: widget.selectedCategory == "Return"
                               ? Colors.white
@@ -470,7 +472,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                             children: [
                               sizedBoxWT10,
                               Container(
-                                height: 20,
+                                height: isWeb?40:20,
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
                                 ),
@@ -480,7 +482,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                 child: Center(
                                   child: Text_Widget(
                                     text: widget.selectedCount.toString(),
-                                    fontSize: 12,
+                                    fontSize: isWeb?14:12,
                                     fontweight: FontWeight.w400,
                                     color: widget.selectedCategory == "Return"
                                         ? Colors
@@ -590,6 +592,8 @@ class ServiceTechTabBar2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var isWeb=width>600;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -609,13 +613,13 @@ class ServiceTechTabBar2 extends StatelessWidget {
                   style: selectedCategory == firstCategory
                       ? selectedTextStyle ??
                        GoogleFonts.poppins(
-                         fontSize: 13,
+                         fontSize:isWeb?14:13,
                         color: Colors.white,
                         fontWeight: FontWeight.w400
                       )
                       : unselectedTextStyle ??
                       GoogleFonts.poppins(
-                        fontSize: 13,
+                        fontSize:isWeb?14:13,
                         fontWeight: FontWeight.w400,
                         color: blue3F9D,
                       ),
@@ -643,15 +647,15 @@ class ServiceTechTabBar2 extends StatelessWidget {
                   secondCategory,
                   style: selectedCategory == secondCategory
                       ? selectedTextStyle ??
-                      const TextStyle(
+                       TextStyle(
                         color: Colors.white,
-                        fontSize: 13,
+                        fontSize:isWeb?14:13,
                         fontWeight: FontWeight.w400,
                       )
                       : unselectedTextStyle ??
-                      const TextStyle(
+                       TextStyle(
                         color: Colors.black,
-                        fontSize: 13,
+                        fontSize:isWeb?14:13,
                         fontWeight: FontWeight.w400,
                       ),
                 ),

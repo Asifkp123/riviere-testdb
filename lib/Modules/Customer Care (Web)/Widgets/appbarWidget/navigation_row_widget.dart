@@ -269,42 +269,47 @@ class NavigationRowWidget extends StatelessWidget {
                     //   },
                     // ),
                     // Water Combinations
-                    _buildNavigationItem(
-                      from: from ?? 'home',
-                      context: context,
-                      label: "Water Combinations",
-                      icon: "assets/customer_care/watercombination_image.png",
-                      isSelected: selectedPage == "Water Combinations",
-                      onTap: () {
-                        context
-                            .read<CustomerCareWebMainProvider>()
-                            .getOffersForCC();
-                        showGeneralDialog(
-                          barrierLabel: "Label",
-                          barrierDismissible: true,
-                          barrierColor: Colors.black.withOpacity(0.5),
-                          transitionDuration:
-                          const Duration(milliseconds: 700),
+                    Consumer<AdminProvider>(
+                      builder: (context,adminPro,child) {
+                        return _buildNavigationItem(
+                          from: from ?? 'home',
                           context: context,
-                          pageBuilder: (context, anim1, anim2) {
-                            return const Align(
-                              alignment: Alignment.bottomCenter,
-                              child:
-                              waterCombinations_TransparentContainer(),
-                            );
-                          },
-                          transitionBuilder:
-                              (context, anim1, anim2, child) {
-                            return SlideTransition(
-                              position: Tween(
-                                  begin: const Offset(0, 1),
-                                  end: const Offset(0, 0))
-                                  .animate(anim1),
-                              child: child,
+                          label: "Compositions",
+                          icon: "assets/customer_care/watercombination_image.png",
+                          isSelected: selectedPage == "Water Combinations",
+                          onTap: () async{
+                            context
+                                .read<CustomerCareWebMainProvider>()
+                                .getOffersForCC();
+                           await  adminPro.fetchCompositions();
+                            showGeneralDialog(
+                              barrierLabel: "Label",
+                              barrierDismissible: true,
+                              barrierColor: Colors.black.withOpacity(0.5),
+                              transitionDuration:
+                              const Duration(milliseconds: 700),
+                              context: context,
+                              pageBuilder: (context, anim1, anim2) {
+                                return const Align(
+                                  alignment: Alignment.bottomCenter,
+                                  child:
+                                  waterCombinations_TransparentContainer(),
+                                );
+                              },
+                              transitionBuilder:
+                                  (context, anim1, anim2, child) {
+                                return SlideTransition(
+                                  position: Tween(
+                                      begin: const Offset(0, 1),
+                                      end: const Offset(0, 0))
+                                      .animate(anim1),
+                                  child: child,
+                                );
+                              },
                             );
                           },
                         );
-                      },
+                      }
                     ),  // Call Logs
                     _buildNavigationItem(
                       from: from ?? 'home',

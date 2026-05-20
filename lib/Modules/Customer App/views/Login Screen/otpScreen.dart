@@ -170,10 +170,39 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                     showCursor: true,
                     onCompleted: (pin) => {
                     loginProvider.verifyApi(value.otpControllerCA.text,
-                    context, widget.customerId, widget.customerName),
+                    context, widget.customerId, widget.customerName, from: widget.from),
                     },
                   ),
-                  const Spacer(),
+                      const SizedBox(height: 15),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            )],
+        ),
+        bottomNavigationBar: Container(
+          decoration: BoxDecoration(
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -5),
+              ),
+            ],
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(15),
+              topRight: Radius.circular(15),
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 15),
                   Consumer<LoginProvider>(builder: (context, logPro, _) {
                     return SizedBox(
                       width: double.infinity,
@@ -184,24 +213,28 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                             return;
                           }
                           if (loginProvider.verifyFixedOtp(
-                              widget.phoneNumber, widget.otp)) {
+                              widget.phoneNumber, value.otpControllerCA.text)) {
                             loginProvider.otpLoader = true;
                             value.notifyListeners();
-                            callNext(
-                                BottomNavigationBarForLoginCustomer(
-                                  userId: widget.customerId,
-                                  userName: widget.phoneNumber,
-                                ),
-                                context);
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(const SnackBar(
-                              backgroundColor: Colors.green,
-                              content: Text("Login Success"),
-                              duration: Duration(milliseconds: 3000),
-                            ));
+                            if (widget.from == 'editProfile') {
+                              loginProvider.updateCustomerData(context);
+                            } else {
+                              callNext(
+                                  BottomNavigationBarForLoginCustomer(
+                                    userId: widget.customerId,
+                                    userName: widget.phoneNumber,
+                                  ),
+                                  context);
+                              ScaffoldMessenger.of(context)
+                                  .showSnackBar(const SnackBar(
+                                backgroundColor: Colors.green,
+                                content: Text("Login Success"),
+                                duration: Duration(milliseconds: 3000),
+                              ));
+                            }
                           } else {
                             loginProvider.verifyApi(value.otpControllerCA.text,
-                                context, widget.customerId, widget.customerName);
+                                context, widget.customerId, widget.customerName, from: widget.from);
                           }
                         },
                         style: ElevatedButton.styleFrom(
@@ -257,14 +290,13 @@ class _OtpScreenCAState extends State<OtpScreenCA> {
                           ),
                         ),
                       ),
-                      ]),
-                      const SizedBox(height: 15),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 15),
+                ],
               ),
             ),
-      ) ],
+          ),
         ),
       );
     });

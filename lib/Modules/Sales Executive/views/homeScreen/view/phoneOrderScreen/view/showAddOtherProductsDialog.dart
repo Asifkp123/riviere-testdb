@@ -65,6 +65,9 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                           shrinkWrap: true,
                           itemBuilder: (BuildContext context59, int index) {
                             var item =salesmanPro.petBottlesWithTissueList[index];
+                            bool isLocked = (customerData.isPetBottleCustomer == "YES" || customerData.isPetBottleCustomer == "true") &&
+                                (customerData.products.values.any((p) => p is ProductsModel && p.productId == item.productId) ||
+                                    customerData.petBottleProducts.values.any((p) => p is ProductsModel && p.productId == item.productId));
 
                             return InkWell(
 
@@ -74,7 +77,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                 // print('   Product Name: ${item.productName}');
 
                                 if (!salesmanPro.validateEditedPrice(item.productId)) {
-                                  final minAllowed = item.editedPrice - 2;
+                                  final minAllowed = item.editedPrice * 0.8;
                                   final maxAllowed = item.editedPrice;
                                   print(' BLOCKING SELECTION - Invalid price');
 
@@ -164,6 +167,7 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                                               height: 40,
                                               width: 88,
                                               child: TextField(
+                                                readOnly: isLocked,
                                                 controller: controller,
                                                 inputFormatters: [
                                                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
@@ -272,7 +276,6 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                               var item =salesExPro.extraAgreementAccessoriesList[index];
                               return InkWell(
                                   onTap: () async {
-                                    print('${item.productId} RFfrfr');
 
                                     // ✅ Get route ID safely (works for both Salesman & Driver)
                                     final stockId = await salesmanPro.getUnifiedRouteId(context);

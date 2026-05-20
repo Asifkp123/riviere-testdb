@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
+// import 'package:image_cropper/image_cropper.dart';
+// import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
@@ -54,6 +56,7 @@ import 'dart:convert';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../views/SubscriberCustomer/Profile/markVacationScreen.dart';
+import '../../Sales Executive/models/routessModel.dart';
 
 class CustomerProvider extends ChangeNotifier {
   // Bottom Navigation Bar For GuestCutomerApp
@@ -133,6 +136,13 @@ class CustomerProvider extends ChangeNotifier {
 
   void setLoadingIndex(int? index) {
     loadingIndex = index;
+    notifyListeners();
+  }
+
+  int? loadingIndexList;
+
+  void setLoadingIndexList(int? index) {
+    loadingIndexList = index;
     notifyListeners();
   }
 
@@ -336,6 +346,17 @@ class CustomerProvider extends ChangeNotifier {
   final shiftingLandmarkController = TextEditingController();
   final shiftingBuildingNameController = TextEditingController();
   final shiftingBuildingNumberController = TextEditingController();
+  final shiftingFloorController = TextEditingController();
+  final shiftingRoomNumberController = TextEditingController();
+  final shiftingBottlesCarriedController = TextEditingController();
+  final shiftingBottlesNeededController = TextEditingController();
+
+  DateTime? shiftingDate;
+
+  void setShiftingDate(DateTime date) {
+    shiftingDate = date;
+    notifyListeners();
+  }
 
   String? selectedShiftingRegionId;
   String? selectedShiftingRegionName;
@@ -360,10 +381,48 @@ class CustomerProvider extends ChangeNotifier {
     shiftingLandmarkController.clear();
     shiftingBuildingNameController.clear();
     shiftingBuildingNumberController.clear();
+    shiftingFloorController.clear();
+    shiftingRoomNumberController.clear();
+    shiftingBottlesCarriedController.clear();
+    shiftingBottlesNeededController.clear();
+    shiftingDate = null;
     selectedShiftingRegionId = null;
     selectedShiftingRegionName = null;
     selectedShiftingLocation = null;
     selectedShiftingAddress = "";
+    notifyListeners();
+  }
+
+  // Product Return Controllers
+  final returnMessageController = TextEditingController();
+  final fiveGallonReturnController = TextEditingController();
+  Map<String, TextEditingController> productReturnControllers = {};
+  DateTime? returnProductDate;
+  bool isReturnLoading = false;
+
+  void setReturnProductDate(DateTime date) {
+    returnProductDate = date;
+    notifyListeners();
+  }
+
+  void clearReturnControllers() {
+    returnMessageController.clear();
+    fiveGallonReturnController.clear();
+    productReturnControllers.values.forEach((controller) => controller.clear());
+    returnProductDate = null;
+    isReturnLoading = false;
+    notifyListeners();
+  }
+
+  TextEditingController getProductReturnController(String productId) {
+    if (!productReturnControllers.containsKey(productId)) {
+      productReturnControllers[productId] = TextEditingController();
+    }
+    return productReturnControllers[productId]!;
+  }
+
+  void setReturnLoading(bool value) {
+    isReturnLoading = value;
     notifyListeners();
   }
 
@@ -529,7 +588,7 @@ class CustomerProvider extends ChangeNotifier {
       addPrefixes((customerData['CUSTOMER_PHONE'] ?? '').toString());
       addPrefixes(customerId.toLowerCase());
 
-      final ticketData = <String, dynamic>{
+      final shiftData = <String, dynamic>{
         'CUSTOMER_ID': customerId,
         'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
         'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
@@ -537,8 +596,8 @@ class CustomerProvider extends ChangeNotifier {
         'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
         'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
         'ROUTE': customerData['ROUTE_NUMBER'] ?? '',
-        'REGION': customerData['REGION'] ?? '',
-        'REGION_ID': customerData['REGION_ID'] ?? '-',
+        'REGION':  customerData['REGION'] ?? '',
+        'REGION_ID':  customerData['REGION_ID'] ?? '-',
         'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
         'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
         'FLOOR': customerData['FLOOR'] ?? '',
@@ -553,35 +612,28 @@ class CustomerProvider extends ChangeNotifier {
         'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
         'SEARCHABLE_FIELD': prefixes.toList(),
 
-        // Shifting Details (7 Fields: Region, Map, Main Road, Street, Landmark, Bld Name, Bld No)
-        'SHIFTING_DATE': formattedDate,
+        'SHIFTING_DATE': shiftingDate != null ? DateFormat('dd-MM-yyyy').format(shiftingDate!) : formattedDate,
         'SHIFTING_LOCATION': selectedShiftingAddress, // Map Address
         'SHIFTED_MAIN_ROAD': shiftingMainRoadController.text.trim(),
         'SHIFTED_STREET_NAME': shiftingStreetController.text.trim(),
         'SHIFTED_LAND_MARK': shiftingLandmarkController.text.trim(),
         'SHIFTED_BUILDING_NAME': shiftingBuildingNameController.text.trim(),
         'SHIFTED_BUILDING_NUMBER': shiftingBuildingNumberController.text.trim(),
+        'SHIFTED_FLOOR': shiftingFloorController.text.trim(),
+        'SHIFTED_ROOM_NUMBER': shiftingRoomNumberController.text.trim(),
         'SHIFTED_STREET_LAT': selectedShiftingLocation!.latitude,
         'SHIFTED_STREET_LONG': selectedShiftingLocation!.longitude,
         'SHIFTED_REGION': selectedShiftingRegionName,
         'SHIFTED_REGION_ID': selectedShiftingRegionId,
-        'DSR_IN_SHIFT': '', // Not in UI
-        'REQUIRED_BOTTLES': 0, // Not in UI
+        'DSR_IN_SHIFT': shiftingBottlesCarriedController.text.trim()?? '0',
+        'REQUIRED_BOTTLES': int.tryParse(shiftingBottlesNeededController.text.trim()) ?? 0,
 
-        // HARDCODED ASSIGNMENT
-        'ASSIGNED_TO': "SalesManager",
-        'ASSIGNED_STAFF_ID': ["1234567789"],
-        'ASSIGNED_STAFF_NAME': ["SalesManager"],
-        'FORWARDED_BY_NAME': "Customer App",
+        'ADDED_BY': "CUSTOMER",
+        'FORWARDED_BY_NAME': "CustomerApp",
         'FORWARDED_BY_ID': customerId,
       };
 
-      // Firestore writes
-      await db
-          .collection("CUSTOMER_CARE_PENDING_TASKS")
-          .doc(docId)
-          .set(ticketData);
-      await db.collection("CUSTOMER_LOGS").doc(docId).set(ticketData);
+      await db.collection("CUSTOMER_CARE_LOGS").doc(docId).set(shiftData);
 
       clearShiftingControllers();
 
@@ -602,6 +654,117 @@ class CustomerProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  Future<void> submitReturnRequest(
+    String customerId,
+    BuildContext context,
+  ) async {
+    if (returnProductDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text("Please select a return date"),
+        backgroundColor: orangeF67F00,
+      ));
+      return;
+    }
+
+    try {
+      setReturnLoading(true);
+
+      // Fetch customer data for ticket
+      final customerDoc = await db.collection('CUSTOMERS').doc(customerId).get();
+      if (!customerDoc.exists) {
+        throw "Customer not found";
+      }
+      final customerData = customerDoc.data() as Map<String, dynamic>;
+
+      // Prepare return data
+      final returnData = {
+        'fiveGallonBottle': {
+          'return': double.tryParse(fiveGallonReturnController.text) ?? 0.0
+        },
+        'products': productReturnControllers.map((productId, controller) =>
+            MapEntry(productId, {'return': double.tryParse(controller.text) ?? 0.0})),
+        'returnDate': returnProductDate!.toIso8601String(),
+        'customerMessage': returnMessageController.text,
+      };
+
+      // Search prefixes
+      final prefixes = <String>{};
+      void addPrefixes(String s) {
+        for (int i = 1; i <= s.length; i++) prefixes.add(s.substring(0, i).toLowerCase());
+      }
+      addPrefixes(customerData['CUSTOMER_NAME'] ?? '');
+      addPrefixes(customerData['CUSTOMER_PHONE'] ?? '');
+      addPrefixes(customerId);
+
+      final docId = DateTime.now().millisecondsSinceEpoch.toString();
+      final formattedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+      final ticketData = {
+        'CUSTOMER_ID': customerId,
+        'BUILDING_NAME': customerData['BUILDING_NAME'] ?? '',
+        'DSR_BOTTLES': customerData['DSR_BOTTLES'] ?? '',
+        'CUSTOMER_PRICE': customerData['CUSTOMER_PRICE'] ?? 0.0,
+        'BUILDING_NUMBER': customerData['BUILDING_NUMBER'] ?? '',
+        'CUSTOMER_CATEGORY': customerData['CUSTOMER_CATEGORY'] ?? '',
+        'DELIVERY_DAY': customerData['DELIVERY_DAY'] ?? '',
+        'FLOOR': customerData['FLOOR'] ?? '',
+        'CUSTOMER_NAME': customerData['CUSTOMER_NAME'] ?? '',
+        'CUSTOMER_PHONE': customerData['CUSTOMER_PHONE'] ?? '',
+        'CUSTOMER_PHONE_NUMBERS': customerData['CUSTOMER_PHONE_NUMBERS'] ?? '',
+        'REGION': customerData['REGION'] ?? '',
+        'REGION_ID': customerData['REGION_ID'] ?? '',
+        'ROUTE_NUMBER': customerData['ROUTE_NUMBER'] ?? '',
+        'ROOM_NUMBER': customerData['ROOM_NUMBER'] ?? '',
+        'LOCATION': customerData['LOCATION'] ?? '',
+        'STREET_NAME': customerData['STREET_NAME'] ?? '',
+        'LAND_MARK': customerData['LAND_MARK'] ?? '',
+        'SEARCHABLE_FIELD': prefixes.toList(),
+
+        'DATE': formattedDate,
+        'TIME': DateFormat('HH:mm:ss').format(DateTime.now()),
+        'ADDED_BY': "CUSTOMER",
+        'FORWARDED_BY_NAME': "CustomerApp",
+        'FORWARDED_BY_ID': customerId,
+
+        'COMPLAINT_BRIEF': returnMessageController.text,
+        'CUSTOMER_MESSAGE': returnMessageController.text,
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "PRODUCT RETURN",
+        'PRODUCT_RETURN_DATA': returnData,
+        'RETURN_STATUS': 'PENDING',
+        'CALL_TYPE_STATUS': 'PENDING',
+        'CALLED_STATUS': "Pending",
+        'ASSIGNED_REGION_ID': customerData['REGION_ID']??'',
+        'RETURN_DATE': Timestamp.fromDate(returnProductDate!),
+      };
+
+      final batch = db.batch();
+      batch.set(db.collection("PRODUCT RETURN").doc(docId), ticketData);
+      batch.set(db.collection("CUSTOMER_CARE_LOGS").doc(docId), ticketData);
+      batch.set(db.collection("CUSTOMER_CARE_PENDING_TASKS").doc(docId), ticketData);
+
+      await batch.commit();
+
+      clearReturnControllers();
+
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Product return request submitted successfully"),
+        backgroundColor: greenCB00,
+      ));
+
+      Navigator.pop(context);
+    } catch (e) {
+      print("Error submitting return request: $e");
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text("Failed to submit request"),
+        backgroundColor: redFF3B30,
+      ));
+    } finally {
+      setReturnLoading(false);
+    }
+  }
+
 
   final ImagePicker picker = ImagePicker();
 
@@ -922,7 +1085,7 @@ class CustomerProvider extends ChangeNotifier {
       ];
       final QuerySnapshot snapshot = await db.collection("PRODUCTS").where(
           "PRODUCT_CATEGORY_NAME",
-          whereIn: {"Accessories", "Pet Bottles"}).get();
+          whereIn: {"Accessories", "Pet Bottles", "Others"}).get();
 
       for (var document in snapshot.docs) {
         Map<String, dynamic> map = document.data() as Map<String, dynamic>;
@@ -971,6 +1134,17 @@ class CustomerProvider extends ChangeNotifier {
       productPetBottlesAndAccessoriesList.clear();
       productPetBottlesAndAccessoriesLoader = false;
     }
+    
+    productPetBottlesAndAccessoriesList.sort((a, b) {
+      int getPriority(String category) {
+        if (category == 'Pet Bottles') return 1;
+        if (category == 'Others') return 2;
+        if (category == 'Accessories') return 3;
+        return 4;
+      }
+      return getPriority(a.productCategory).compareTo(getPriority(b.productCategory));
+    });
+
     productPetBottlesAndAccessoriesLoader = false;
     notifyListeners();
   }
@@ -1132,7 +1306,7 @@ class CustomerProvider extends ChangeNotifier {
 
   bool productPetBottlesLoader = false;
 
-  Future<void> fetchPetBottles() async {
+  Future<void>  fetchPetBottles() async {
     try {
       productPetBottlesList.clear();
       productPetBottlesLoader = true;
@@ -1258,7 +1432,141 @@ class CustomerProvider extends ChangeNotifier {
       similarPetBottlesList.clear();
       similarPetBottlesLoader = false;
     }
-    similarPetBottlesLoader = false;
+  similarPetBottlesLoader = false;
+    notifyListeners();
+  }
+
+  List<MergedProductModel> otherProductsList = [];
+
+  bool otherProductsLoader = false;
+
+  Future<void>  fetchOtherProducts() async {
+    try {
+      otherProductsList.clear();
+      otherProductsLoader = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Others")
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        otherProductsList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region!,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
+          ),
+        );
+      }
+    } catch (error) {
+      otherProductsList.clear();
+      otherProductsLoader = false;
+    }
+    otherProductsLoader = false;
+    notifyListeners();
+  }
+
+  List<MergedProductModel> similarOtherProductsList = [];
+
+  bool similarOtherProductsLoader = false;
+
+  Future<void> fetchSimilarOtherProducts(productId) async {
+    try {
+      _quantityController = 1;
+      similarOtherProductsList.clear();
+      similarOtherProductsLoader = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String? region = prefs.getString("region");
+
+      final QuerySnapshot snapshot = await db
+          .collection("PRODUCTS")
+          .where("PRODUCT_CATEGORY_NAME", isEqualTo: "Others")
+          .where("PRODUCT_ID", isNotEqualTo: productId)
+          .get();
+
+      for (var document in snapshot.docs) {
+        Map<String, dynamic> map = document.data() as Map<String, dynamic>;
+
+        double price = 0;
+        double offerPrice = 0;
+
+        Map<String, dynamic>? productPrice = map["PRODUCT_PRICE"];
+        Map<String, dynamic>? regionMap = productPrice?[region];
+
+        if (regionMap != null) {
+          price = (regionMap["PRICE"] ?? 0).toDouble();
+          offerPrice = (regionMap["OFFER_PRICE"] ?? 0).toDouble();
+        }
+
+        print("PRICE: $price | OFFER: $offerPrice");
+        double offerPercentage = 0;
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        similarOtherProductsList.add(
+          MergedProductModel(
+            map["PRODUCT_ID"] ?? "",
+            map["PRODUCT_IMAGE"] ?? "",
+            map["PRODUCT_NAME"] ?? "",
+            price,
+            0,
+            false,
+            '',
+            map["PRODUCT_CATEGORY_NAME"] ?? "",
+            offerPrice,
+            offerPercentage,
+            region!,
+            map["RETURN_PRODUCT_ID"] ?? "",
+            map["PRODUCT_DESCRIPTION"] ?? "",
+            map["PRODUCT_PRICE"],
+          ),
+        );
+      }
+    } catch (error) {
+      debugPrint("Error fetching products: $error");
+      similarOtherProductsList.clear();
+      similarOtherProductsLoader = false;
+    }
+    similarOtherProductsLoader = false;
     notifyListeners();
   }
 
@@ -1456,7 +1764,8 @@ class CustomerProvider extends ChangeNotifier {
         "CUSTOMER_IMAGE": url,
       });
 
-      // Update local UI
+      // Update local UI state immediately
+      _customer = _customer.copyWith(photoUrl: url);
       photoUrlController.text = url;
       serviceRequestPhotoNetwork = url;
     } catch (e) {
@@ -1476,11 +1785,22 @@ class CustomerProvider extends ChangeNotifier {
 
     if (!remove) return;
 
-    await db.collection("CUSTOMERS").doc(id).update({
-      "CUSTOMER_IMAGE": "",
-    });
+    isUploading = true;
+    notifyListeners();
 
-    photoUrlController.text = "";
+    try {
+      await db.collection("CUSTOMERS").doc(id).update({
+        "CUSTOMER_IMAGE": "",
+      });
+
+      // Update local UI state immediately
+      _customer = _customer.copyWith(photoUrl: "");
+      photoUrlController.text = "";
+    } catch (e) {
+      print("Remove image error: $e");
+    }
+
+    isUploading = false;
     notifyListeners();
   }
 
@@ -1500,16 +1820,32 @@ class CustomerProvider extends ChangeNotifier {
 
   bool addToCartLoader = false;
 
-  Future<void> addToCart({
+  Future<bool> addToCart({
+    required BuildContext context,
     required String productId,
     required String productName,
     required String productImage,
-    required num price,
-    required num offerPrice,
-    required num offerPercentage,
+    num price = 0, // No longer stored, kept for backward compatibility
+    num offerPrice = 0, // No longer stored, kept for backward compatibility
+    num offerPercentage = 0, // No longer stored, kept for backward compatibility
     required String productCategory,
-    Map<String, dynamic>? productPrice,
+    Map<String, dynamic>? productPrice, // No longer stored
   }) async {
+    // Check if product is already in cart — block re-add and notify user
+    if (cartProductIds.contains(productId)) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('This product is already in your cart.'),
+            backgroundColor: Color(0xFF2C3F9D),
+            behavior: SnackBarBehavior.floating,
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+      return false;
+    }
+
     addToCartLoader = true;
     notifyListeners();
 
@@ -1533,7 +1869,6 @@ class CustomerProvider extends ChangeNotifier {
 
           transaction.update(docRef, {
             "QUANTITY": currentQty + quantityController,
-            "PRODUCT_PRICE": productPrice,
           });
         } else {
           String id = DateTime.now().millisecondsSinceEpoch.toString();
@@ -1543,13 +1878,9 @@ class CustomerProvider extends ChangeNotifier {
             "PRODUCT_ID": productId,
             "PRODUCT_NAME": productName,
             "PRODUCT_IMAGE": productImage,
-            "PRICE": price,
-            "OFFER_PRICE": offerPrice,
-            "OFFER_PERCENTAGE": offerPercentage,
             "PRODUCT_CATEGORY": productCategory,
             "QUANTITY": quantityController,
             "CUSTOMER_ID": customerId,
-            "PRODUCT_PRICE": productPrice,
             "ADDED_BY_DATE": FieldValue.serverTimestamp(),
           });
         }
@@ -1565,6 +1896,7 @@ class CustomerProvider extends ChangeNotifier {
 
     addToCartLoader = false;
     notifyListeners();
+    return true;
   }
 
   num get cartOfferTotal {
@@ -1600,9 +1932,81 @@ class CustomerProvider extends ChangeNotifier {
   List<CartModel> cartModelList = [];
   bool cartLoader = false;
 
+  List<MergedProductModel> allProductsList = [];
+  List<CouponDetailsModel> allCouponsList = [];
+  bool fetchAllProductsAndCouponsLoader = false;
+
+  Future<void> fetchAllProductsAndCoupons() async {
+    if (fetchAllProductsAndCouponsLoader) {
+      // If already fetching, just wait for it to finish and return
+      while (fetchAllProductsAndCouponsLoader) {
+        await Future.delayed(const Duration(milliseconds: 100));
+      }
+      return;
+    }
+
+    fetchAllProductsAndCouponsLoader = true;
+    // Don't call notifyListeners() here to avoid unnecessary rebuilds during splash
+    try {
+      allProductsList.clear();
+      allCouponsList.clear();
+
+      final productsSnapshot = await db.collection("PRODUCTS").get();
+      for (var doc in productsSnapshot.docs) {
+        final data = doc.data();
+        allProductsList.add(MergedProductModel(
+          data['PRODUCT_ID']?.toString() ?? doc.id,
+          data['PRODUCT_IMAGE']?.toString() ?? '',
+          data['PRODUCT_NAME']?.toString() ?? '',
+          double.tryParse(data['PRICE']?.toString() ?? '0') ?? 0.0,
+          int.tryParse(data['SALES_COUNT']?.toString() ?? '0') ?? 0,
+          false,
+          data['PLANS']?.toString() ?? '',
+          data['PRODUCT_CATEGORY_NAME']?.toString() ?? data['PRODUCT_CATEGORY']?.toString() ?? '',
+          double.tryParse(data['OFFER_PRICE']?.toString() ?? '0') ?? 0.0,
+          double.tryParse(data['OFFER_PERCENTAGE']?.toString() ?? '0') ?? 0.0,
+          data['REGION']?.toString() ?? '',
+          data['RETURN_PRODUCT_ID']?.toString(),
+          data['PRODUCT_DESCRIPTION']?.toString() ?? '',
+          data['PRODUCT_PRICE'], // Storing full map for later resolution
+        ));
+      }
+
+      final couponsSnapshot = await db.collection("COUPONS").get();
+      for (var doc in couponsSnapshot.docs) {
+        final data = doc.data();
+        allCouponsList.add(CouponDetailsModel(
+          data['COUPON_ID']?.toString() ?? doc.id,
+          data['COUPON_IMAGE']?.toString() ?? data['IMAGE']?.toString() ?? '',
+          data['NAME']?.toString() ?? data['COUPON_NAME']?.toString() ?? '',
+          data['SYMBOL']?.toString() ?? '',
+          data['REGION']?.toString() ?? '',
+          data['REGION_ID']?.toString() ?? '',
+          data['DESCRIPTION']?.toString() ?? '',
+          false,
+          num.tryParse(data['COUPON_PRICE']?.toString() ?? data['PRICE']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['COUPON_OFFER_PRICE']?.toString() ?? data['OFFER_PRICE']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['BOTTLE_COUNT']?.toString() ?? data['NUMBER_OF_BOTTLES']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['LEAF_COUNT']?.toString() ?? '0') ?? 0,
+          int.tryParse(data['STOCK']?.toString() ?? '0') ?? 0,
+          num.tryParse(data['COUPON_LEAF_CALCULATION_PRICE']?.toString() ?? '0') ?? 0,
+          data['SERIAL_NUMBER']?.toString() ?? '',
+        ));
+      }
+    } catch (e) {
+      debugPrint("Fetch all products/coupons error: $e");
+    }
+    fetchAllProductsAndCouponsLoader = false;
+    notifyListeners();
+  }
+
   Future<void> fetchAllCartProducts() async {
     cartLoader = true;
     notifyListeners();
+
+    if (allProductsList.isEmpty || allCouponsList.isEmpty) {
+      await fetchAllProductsAndCoupons();
+    }
 
     try {
       final String customerId = await getGuestOrCustomerId();
@@ -1614,13 +2018,72 @@ class CustomerProvider extends ChangeNotifier {
           .get();
 
       cartModelList.clear();
-      // cartProductIds.clear();
+      cartProductIds.clear();
 
       SharedPreferences prefs = await SharedPreferences.getInstance();
       String? regionName = prefs.getString("region");
+      String? regionId = prefs.getString("regionId");
 
       for (var doc in snapshot.docs) {
-        final cartItem = CartModel.fromFirestore(doc, regionName: regionName);
+        final data = doc.data();
+        final String productId = data["PRODUCT_ID"] ?? "";
+        final String category = data["PRODUCT_CATEGORY"] ?? "";
+
+        if (productId.isNotEmpty) {
+          cartProductIds.add(productId);
+        }
+
+        // Fallback to stored price if not found in active products/coupons
+        num price = data["PRICE"] ?? 0;
+        num offerPrice = data["OFFER_PRICE"] ?? 0;
+        num offerPercentage = data["OFFER_PERCENTAGE"] ?? 0;
+
+        if (category.toLowerCase() == "coupons") {
+          final coupon = allCouponsList.firstWhere(
+            (c) => c.couponId == productId && (regionId == null || c.regionId == regionId),
+            orElse: () => allCouponsList.firstWhere(
+              (c) => c.couponId == productId, // Fallback if region matching fails
+              orElse: () => CouponDetailsModel("", "", "", "", "", "", "", false, 0, 0, 0, 0, 0, 0, ""),
+            ),
+          );
+          if (coupon.couponId.isNotEmpty) {
+            price = coupon.couponPrice;
+            offerPrice = coupon.couponOfferPrice;
+          }
+        } else {
+          final product = allProductsList.firstWhere(
+            (p) => p.productId == productId,
+            orElse: () => MergedProductModel("", "", "", 0, 0, false, "", "", 0, 0, "", null, "", null),
+          );
+          if (product.productId.isNotEmpty) {
+            price = product.price;
+            offerPrice = product.offerPrice;
+            if (regionName != null && product.productPrice != null && product.productPrice![regionName] != null) {
+              final regionData = product.productPrice![regionName] as Map<String, dynamic>;
+              price = num.tryParse(regionData["PRICE"]?.toString() ?? '') ?? price;
+              offerPrice = num.tryParse(regionData["OFFER_PRICE"]?.toString() ?? '') ?? offerPrice;
+            }
+          } else {
+            // Also attempt to resolve stored productPrice map for fallback
+            Map<String, dynamic>? storedProductPriceMap = data["PRODUCT_PRICE"];
+            if (regionName != null && storedProductPriceMap != null && storedProductPriceMap[regionName] != null) {
+              final regionData = storedProductPriceMap[regionName] as Map<String, dynamic>;
+              price = num.tryParse(regionData["PRICE"]?.toString() ?? '') ?? price;
+              offerPrice = num.tryParse(regionData["OFFER_PRICE"]?.toString() ?? '') ?? offerPrice;
+            }
+          }
+        }
+
+        if (price > 0 && offerPrice > 0 && offerPrice < price) {
+          offerPercentage = ((price - offerPrice) / price) * 100;
+        }
+
+        final cartItem = CartModel.fromFirestore(
+          doc,
+          price: price,
+          offerPrice: offerPrice,
+          offerPercentage: offerPercentage,
+        );
         cartModelList.add(cartItem);
       }
     } catch (e) {
@@ -2011,9 +2474,7 @@ class CustomerProvider extends ChangeNotifier {
                     productId, Map<String, dynamic>.from(productData)),
               );
             });
-          }
-
-          // Extract COUPON_DATA
+          } // Extract COUPON_DATA
           List<CouponData> couponDataList = [];
           if (map["COUPON_DATA"] != null && map["COUPON_DATA"] is Map) {
             Map<String, dynamic> couponMap =
@@ -2041,6 +2502,10 @@ class CustomerProvider extends ChangeNotifier {
             couponData: couponDataList,
             billId: (map["BILL_ID"]?.toString()) ?? "",
             agreementType: (map["AGREEMENT_TYPE"]?.toString()) ?? "",
+            bottleDeposit: (map["FIVE_GALLON_BOTTLE"] != null && map["FIVE_GALLON_BOTTLE"] is Map)
+                ? (map["FIVE_GALLON_BOTTLE"]["DEPOSIT"] ?? 0).toDouble()
+                : 0.0,
+            fiveGallonBottle: map["FIVE_GALLON_BOTTLE"],
           ));
         }
       }
@@ -2308,6 +2773,20 @@ class CustomerProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       String customerId = prefs.getString('customerId') ?? 'Unknown';
+      final vacationDoc = await db.collection('MARK VACATION').doc(vacationDocId).get();
+      final vacationData = vacationDoc.data();
+
+      int vacationDays = 0;
+
+      if (vacationData != null) {
+        final Timestamp? vacationFromTs = vacationData['VACATION_FROM'];
+
+        if (vacationFromTs != null) {
+          final DateTime vacationFromDate = vacationFromTs.toDate();
+          final DateTime vacationToDate = Timestamp.fromDate(DateTime.now()).toDate();
+          vacationDays = vacationToDate.difference(vacationFromDate).inDays;
+        }
+      }
 
       WriteBatch batch = db.batch();
 
@@ -2316,6 +2795,7 @@ class CustomerProvider extends ChangeNotifier {
         from == "cancel" ? 'VACATION_CANCELLED_AT' : 'VACATION_COMPLETED_AT':
             FieldValue.serverTimestamp(),
         if (from != "cancel") 'VACATION_TO': Timestamp.fromDate(DateTime.now()),
+        'VACATION_DAYS': vacationDays,
       };
 
       batch.update(
@@ -2360,7 +2840,8 @@ class CustomerProvider extends ChangeNotifier {
       markLoading = false;
       clearUpcomingVacation();
       isEditableVacation = false;
-      callNextReplacement(MarkVacationScreen(), context);
+      callNextReplace(MarkVacationScreen(), context);
+
       notifyListeners();
       return true;
     } catch (e) {
@@ -3363,7 +3844,7 @@ class CustomerProvider extends ChangeNotifier {
         ),
         (route) => false,
       );
-    } else if (fromWhere != 'cart') {
+    } else if (fromWhere != 'cart' && fromWhere != 'specific') {
       back(context);
     }
     if (fromWhere == 'cart') {
@@ -3504,7 +3985,7 @@ class CustomerProvider extends ChangeNotifier {
         'PRODUCTS': convertProductsToMap,
         'ORDERED_PRODUCTS': convertProductsToMap,
         'PRODUCTS_IDS': convertProductsId,
-        'GRAND_TOTAL': offerPrice * quantityController,
+        'GRAND_TOTAL': fromWhere == 'cart' ? cartOfferTotal : (offerPrice * quantityController),
         // "FIVE_GALLON_BOTTLE": fiveGallonBottles,
 
         // -- Document/urgent
@@ -3587,7 +4068,6 @@ class CustomerProvider extends ChangeNotifier {
       await batch.commit();
 
       clearCustomerMessage();
-      isAnyPendingOrder = true;
 
       notifyListeners();
       if (fromWhere != 'cart' && fromWhere != 'specific') {
@@ -3711,9 +4191,9 @@ class CustomerProvider extends ChangeNotifier {
 
   Future<bool> hasPendingOrder(String customerId) async {
     final snapshot = await db
-        .collection("ORDERS")
+        .collection("ENQUIRIES")
         .where("CUSTOMER_ID", isEqualTo: customerId)
-        .where("ORDER_STATUS", isEqualTo: "PENDING")
+        .where("ENQUIRY_STATUS", isEqualTo: "SAVED")
         .limit(1)
         .get();
 
@@ -3785,5 +4265,403 @@ class CustomerProvider extends ChangeNotifier {
     totalInHandCoupons = sum;
     debugPrint('Total Stock: $totalInHandCoupons');
     notifyListeners();
+  }
+
+  BillModel? phoneOrderedBill;
+  bool isBillsLoading = false;
+
+  Future<void> fetchBillsByPhoneOrderId(String phoneOrderId) async {
+    isBillsLoading = true;
+    notifyListeners();
+
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .collection('BILLS')
+          .where('PHONE_ORDER_ID', isEqualTo: phoneOrderId)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        phoneOrderedBill = BillModel.fromMap(snapshot.docs.first.data());
+      } else {
+        phoneOrderedBill = null;
+      }
+    } catch (e) {
+      debugPrint('Error fetching bills: $e');
+    }
+
+    isBillsLoading = false;
+    notifyListeners();
+  }
+
+  String? selectedCancelReason;
+  final TextEditingController otherReasonController = TextEditingController();
+  bool isOtherSelected = false;
+
+  void setSelectedCancelReason(String? reason) {
+    selectedCancelReason = reason;
+    isOtherSelected = reason == "Other";
+    notifyListeners();
+  }
+
+  void clearCancellationState() {
+    selectedCancelReason = null;
+    otherReasonController.clear();
+    isOtherSelected = false;
+    notifyListeners();
+  }
+
+  bool isCustomerInactive(DateTime lastServiceDate) {
+    DateTime now = DateTime.now();
+    int differenceInDays = now.difference(lastServiceDate).inDays;
+    return differenceInDays >= 42;
+  }
+
+  bool isDeliveryAdded = false;
+  Future<void> cancelTodaysDelivery(String reason, BuildContext context) async {
+    try {
+      isDeliveryAdded = true;
+      notifyListeners();
+
+      SharedPreferences prefs = await SharedPreferences.getInstance();
+      String routeId = prefs.getString('routeId') ?? '';
+
+      final customerData = await getCustomerDetails(_customer.customerId);
+      if (customerData == null) {
+        showSnackbar(context, "Customer details not found");
+        return;
+      }
+
+
+      String key = DateTime.now().microsecondsSinceEpoch.toString();
+      String routeInfo = customerData.route.isEmpty ? "NoRoute" : customerData.route;
+      String billId = "${routeInfo}_$key";
+
+      final cancelMap = {
+        "BILL_ID": billId,
+        "ADDED_BY_ID": customerData.customerId,
+        "ADDED_BY_NAME": customerData.customerName,
+        "ADDED_BY_PHONE": customerData.customerPhone,
+        "ADDED_BY_DESIGNATION": "CUSTOMER",
+        "STATUS": "CANCELLED",
+        "PHONE_ORDER_STATUS": "CANCELLED",
+        "CANCELLATION_TYPE": "Cancelled",
+        "RESPONSE_STATUS": "PENDING",
+        "CANCELLED_DATE": DateTime.now(),
+        "REASON": reason,
+        "DELIVERY_STATUS": "PENDING",
+        "DSR_BOTTLES": customerData.dsrBottles,
+        "REQUIRED_BOTTLES": customerData.dsrBottles,
+        "CUSTOMER_PRICE": customerData.customerPrice,
+        "LAST_SERVICE_QUANTITY": 0,
+        "RETURN_BOTTLES": 0,
+        "TOTAL_FIVE_GALLON_BOTTLE_PRICE": 0,
+        "CUSTOMER_CATEGORY": customerData.classification,
+        "CUSTOMER_ID": customerData.customerId,
+        "CUSTOMER_PHONE": customerData.customerPhone,
+        "CUSTOMER_NAME": customerData.customerName,
+        "ROUTE_NUMBER": customerData.route,
+        "BUILDING_NAME": customerData.buildingName,
+        "BUILDING_NUMBER": customerData.buildingNumber,
+        "SECTION": customerData.section ?? "",
+        "BUILDING_ID": customerData.buildingId,
+        "BUILDING_LOCATION": customerData.buildingLocation,
+        "REGION": customerData.region,
+        "REGION_ID": customerData.regionId,
+        "FLOOR": customerData.floor,
+        "ROOM_NUMBER": customerData.roomNumber,
+        "ADDED_BY_DATE": FieldValue.serverTimestamp(),
+        "ADDED_BY_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
+        "ORDER_TYPE": 'DSR',
+        "CANCELLED_USER_TYPE": "Customer",
+      };
+
+      final cancelMapForCustomerCare = {
+        'BILL_ID': billId,
+        'CUSTOMER_ID': customerData.customerId,
+        'BUILDING_NAME': customerData.buildingName,
+        'SECTION': customerData.section ?? "",
+        'CUSTOMER_CATEGORY': customerData.classification,
+        'DELIVERY_DAY': customerData.serviceDay,
+        'FLOOR': customerData.floor,
+        'NAME': customerData.customerName,
+        'PHONE': customerData.customerPhone,
+        'REGION': customerData.region,
+        'ROOM_NUMBER': customerData.roomNumber,
+        'ROUTE': customerData.route,
+        'CANCELLATION_TYPE': "Cancelled",
+        'RESPONSE_STATUS': "PENDING",
+        'REASON': reason,
+        'ADDED_BY_NAME': customerData.customerName,
+        'ADDED_BY_ID': customerData.customerId,
+        'ADDED_BY_PHONE': customerData.customerPhone,
+        'ADDED_BY_DESIGNATION': "CUSTOMER",
+        'CANCELLED_BY_DESIGNATION': "CUSTOMER",
+        'PHONE_ORDER_STATUS': "CANCELLED",
+        'SEARCHABLE_FIELD': [
+          customerData.customerName.toLowerCase(),
+          customerData.customerPhone,
+          customerData.customerId.toLowerCase(),
+        ],
+        'DATE': DateTime.now().toLocal().toString().split(' ')[0],
+        'TIME': DateTime.now().toLocal().toString().split(' ')[1],
+        'CREATED_AT': FieldValue.serverTimestamp(),
+        'CALL_TYPE': "CANCELLED_ORDER",
+        "CANCELLED_USER_TYPE": "Customer",
+      };
+
+      await db
+          .collection("STOCKS")
+          .doc(routeId)
+          .collection("STOCK_TRANSFER")
+          .doc(billId)
+          .set(cancelMap);
+
+      await db.collection("BILLS").doc(billId).set(cancelMap);
+      await db.collection("CANCELLED_ORDERS").doc(billId).set(cancelMap);
+
+      await db
+          .collection("CUSTOMER_LOGS")
+          .doc(DateTime.now().microsecondsSinceEpoch.toString())
+          .set(cancelMapForCustomerCare, SetOptions(merge: true));
+
+      if (customerData.lastServiceDate != null) {
+        if (isCustomerInactive(customerData.lastServiceDate!)) {
+          await db.collection("CUSTOMERS").doc(customerData.customerId).set(
+              {"CUSTOMER_STATUS": "INACTIVE", "INACTIVE_DATE": DateTime.now()},
+              SetOptions(merge: true));
+        }
+      }
+
+      await db
+          .collection("CUSTOMERS")
+          .doc(customerData.customerId)
+          .collection("DSR_REMARKS")
+          .doc(DateTime.now().microsecondsSinceEpoch.toString())
+          .set({
+        "REMARKS": reason,
+        "CANCELLED_USER_TYPE": "Customer",
+        "CANCELLED_USER": customerData.customerName,
+        "CANCELLED_USER_PHONE": customerData.customerPhone,
+        "CANCELLED_USER_DESIGNATION": "CUSTOMER",
+        "CANCELLED_DATE": DateTime.now(),
+        "CANCELLED_DATE_MILLIS": DateTime.now().microsecondsSinceEpoch,
+      }, SetOptions(merge: true));
+
+      isDeliveryAdded = false;
+      notifyListeners();
+      showSuccessSnackbar(context, "Delivery cancelled successfully");
+      Navigator.pop(context);
+    } catch (e, stackTrace) {
+      debugPrint("Error cancelling delivery: $e");
+      debugPrint("Stack trace: $stackTrace");
+      isDeliveryAdded = false;
+      notifyListeners();
+      showSnackbar(context, "Failed to cancel delivery: $e");
+    }
+  }
+
+  Future<({bool hasCancelled, String reason})> hasCancelledTodaysDelivery() async {
+    try {
+      final SharedPreferences prefs = await SharedPreferences.getInstance();
+      final String customerId = prefs.getString('customerId') ?? '';
+
+      if (customerId.isEmpty) return (hasCancelled: false, reason: '');
+
+      final DateTime now = DateTime.now();
+      final DateTime startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final DateTime endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      final querySnapshot = await db
+          .collection("CANCELLED_ORDERS")
+          .where("CUSTOMER_ID", isEqualTo: customerId)
+          .where("ADDED_BY_DATE", isGreaterThanOrEqualTo: startOfDay)
+          .where("ADDED_BY_DATE", isLessThanOrEqualTo: endOfDay)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final String reason = querySnapshot.docs.first.data()['REASON'] ?? '';
+        return (hasCancelled: true, reason: reason);
+      }
+
+      return (hasCancelled: false, reason: '');
+    } catch (e) {
+      debugPrint("Error checking today's cancellation: $e");
+      return (hasCancelled: false, reason: '');
+    }
+  }
+  DateTime? nextDate;
+  String nextDateString="-";
+  void calculateNextDay({required String days}) {
+    List<String> dayList =
+    days.split(',').map((e) => e.trim()).toList();
+    // Week order
+    List<String> weekDays = [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ];
+
+    DateTime today = DateTime.now();
+
+    int todayIndex =
+    weekDays.indexOf(DateFormat('EEEE').format(today));
+
+    int nearestDiff = 7;
+    String nextDay = "";
+
+
+    for (String day in dayList) {
+      int dayIndex = weekDays.indexOf(day);
+
+      int diff = (dayIndex - todayIndex + 7) % 7;
+
+      // Skip today
+      if (diff == 0) {
+        diff = 7;
+      }
+
+      if (diff <= nearestDiff) {
+        nearestDiff = diff;
+        nextDay = day;
+        nextDate = today.add(Duration(days: diff));
+      }
+    }
+    print("Next Day : $nextDay");
+    if (nextDate != null) {
+      nextDateString =
+          DateFormat('dd/MM/yyyy').format(nextDate!);
+    }
+  }
+
+  Stream<int> getUnreadNotificationsCountForCustomer(
+    String currentUserId,
+  ) async* {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
+    yield* db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
+        .snapshots()
+        .map((snapshot) {
+      int count = 0;
+
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+
+        final List<String> regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+        final List<String> routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+
+        if (!regions.contains(regionId)) continue;
+        if (!routes.contains(routeNo)) continue;
+
+        List<String> viewedBy = [];
+        if (data["VIEWED_BY"] is List) {
+          viewedBy = List<String>.from(data["VIEWED_BY"]);
+        } else if (data["VIEWED_BY"] != null) {
+          viewedBy = [data["VIEWED_BY"].toString()];
+        }
+
+        if (!viewedBy.contains(currentUserId)) {
+          count++;
+        }
+      }
+
+      return count;
+    });
+  }
+
+  Future<void> markNotificationsAsViewedForCustomer(String userId) async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
+
+
+    final snapshot = await db
+        .collection("NOTIFICATIONS")
+        .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
+        .get();
+        
+    WriteBatch batch = FirebaseFirestore.instance.batch();
+    for (var doc in snapshot.docs) {
+      final data = doc.data();
+      final List<String> regions = List<String>.from(data["NOTIFICATION_REGION_ID"] ?? []);
+      final List<String> routes = List<String>.from(data["NOTIFICATION_ROUTES"] ?? []);
+
+      if (!regions.contains(regionId)) continue;
+      if (!routes.contains(routeNo)) continue;
+
+      List<dynamic> viewedBy = data["VIEWED_BY"] ?? [];
+      if(!viewedBy.contains(userId)){
+        batch.update(doc.reference, {
+          "VIEWED_BY": FieldValue.arrayUnion([userId])
+        });
+      }
+    }
+    await batch.commit();
+  }
+
+  List<NotificationModelForSe> notificationsList = [];
+  bool isLoadingNotification = false;
+
+  void loadingNotification(bool value) {
+    isLoadingNotification = value;
+    notifyListeners();
+  }
+
+  Future<void> fetchNotificationForCustomer() async {
+    loadingNotification(true);
+    notificationsList.clear();
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final String regionId = prefs.getString('regionId') ?? '';
+    final String routeNo = prefs.getString('routeNo') ?? '';
+    try {
+      final snapshot = await db
+          .collection("NOTIFICATIONS")
+          .where("NOTIFICATION_JOB_ROLE", arrayContains: "Customer")
+          .orderBy("NOTIFICATION_ADDED_TIME", descending: true)
+          .get();
+
+      if (snapshot.docs.isNotEmpty) {
+        for (var doc in snapshot.docs) {
+          final map = doc.data();
+
+          final List<String> regionIds =
+              List<String>.from(map["NOTIFICATION_REGION_ID"] ?? []);
+          final List<String> routes =
+              List<String>.from(map["NOTIFICATION_ROUTES"] ?? []);
+
+          if (!regionIds.contains(regionId)) continue;
+          if (!routes.contains(routeNo)) continue;
+
+          final List<String> regions =
+              List<String>.from(map["NOTIFICATION_REGION"] ?? []);
+          final List<String> viewedBy = List<String>.from(map["VIEWED_BY"] ?? []);
+
+          final Timestamp? timestamp = map['NOTIFICATION_ADDED_TIME'];
+          final DateTime addedDate = timestamp?.toDate() ?? DateTime.now();
+
+          notificationsList.add(NotificationModelForSe(
+            doc.id,
+            map["NOTIFICATION_TITLE"] ?? "",
+            map["NOTIFICATION_DESCRIPTION"] ?? "",
+            regions,
+            regionIds,
+            routes,
+            viewedBy,
+            map["NOTIFICATION_ADDED_BY"] ?? "",
+            addedDate,
+          ));
+        }
+      }
+    } catch (e) {
+      print("Error fetching notifications for customer: $e");
+    }
+
+    loadingNotification(false);
   }
 }

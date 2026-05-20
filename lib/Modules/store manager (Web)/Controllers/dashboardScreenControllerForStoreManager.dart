@@ -9,7 +9,7 @@ import '../modal/modalClass.dart';
 
 class DashboardScreenProviderForStoreManager with ChangeNotifier {
   DashboardScreenProviderForStoreManager() {
-    fetchTransferData();
+    // fetchTransferData();
   }
 
   int _selectedIndex = 0;
@@ -405,7 +405,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
 // Initialize and fetch data
   void init() {
-    fetchTransferData();
+    // fetchTransferData();
   }
 
 // Fetch all data without filtering
@@ -434,11 +434,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
         String date = '';
         String time = '';
-
         if (data['ADDED_DATE'] != null) {
-          final dateTime = (data['ADDED_DATE'] as Timestamp).toDate();
-          date = dateFormatter.format(dateTime);
-          time = timeFormatter.format(dateTime);
+
+          DateTime? dateTime;
+          if (data['ADDED_DATE'] is String) {
+            dateTime = DateTime.tryParse(data['ADDED_DATE']);
+          } else if (data['ADDED_DATE'] is Timestamp) {
+            dateTime = (data['ADDED_DATE'] as Timestamp).toDate();
+          }
+
+          if (dateTime != null) {
+            date = dateFormatter.format(dateTime);
+            time = timeFormatter.format(dateTime);
+          }
         }
 
         String routeInfo = '';
@@ -544,6 +552,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
   int returnAgreementCount = 0;
   int lostAgreementCount = 0;
   int newCustomerCount = 0;
+  int newPetBottleCustomerCount = 0;
   int balance = 0;
   bool isLoadingDailyClosingRoute = false;
   int totalDepositCount = 0;
@@ -563,6 +572,10 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final String startOfDayStr =
+        "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endOfDayStr =
+        "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
     int loaded = 0;
     int empty = 0;
     int emptybottle = 0;
@@ -576,6 +589,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     int? customerCount = 0;
+    int? petBottleCustomerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
     cancelFocBottle = 0;
@@ -601,9 +615,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
         .where("FROM", isEqualTo: "SALESMAN_REPLACE")
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
     customerDamage =
@@ -615,9 +628,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .where('ROUTE_NUMBER', arrayContains: routeNumber)
         .where("ADDED_BY_TYPE", isEqualTo: "Driver")
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     final customerSnapshot = await FirebaseFirestore.instance
@@ -632,6 +644,20 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .get();
 
     customerCount = customerSnapshot.count;
+
+    final petBottleCustomerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where('REGION_ID', isEqualTo: StoreManagerRegionId)
+        .where("ROUTE_NUMBER", isEqualTo: routeNumber)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
+    petBottleCustomerCount = petBottleCustomerSnapshot.count;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -709,10 +735,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
         .where('STATUS', isEqualTo: 'COMPLETED')
         .where('ADDED_BY_DESIGNATION', whereIn: ['SALESMAN', 'DRIVER'])
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in salesSnapshot.docs) {
@@ -729,10 +753,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .where('ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
         .where('ADDED_ADMIN_TYPE', whereIn: ["DRIVER", "SALESMAN"])
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in agreementSnapshot.docs) {
@@ -785,6 +807,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     lostAgreementCount = lostAgreement;
     totalEmptybottleCount = emptybottle;
     newCustomerCount = customerCount!;
+    newPetBottleCustomerCount = petBottleCustomerCount!;
     this.totalDepositCount = totalDepositCount;
 
     print("Total Loaded: $totalLoadedCount");
@@ -805,8 +828,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     dailyProductSummaryList.clear();
 
     final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final String startOfDay =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String endOfDay =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
     SharedPreferences prefs = await SharedPreferences.getInstance();
     String? StoreManagerRegionId = prefs.getString('staffRegionId');
     Map<String, int> productLoadedCountMap = {};
@@ -817,9 +843,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
         .where('REGION_ID', isEqualTo: StoreManagerRegionId)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
         .get();
 
     for (var doc in snapshot.docs) {
@@ -885,18 +910,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       print("sssssssssssssssssdddddddddddd");
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final String startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       final snapshot = await FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO_ROUTE_NUMBER', isEqualTo: routeNumber)
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
           .get();
 
       for (var doc in snapshot.docs) {
@@ -918,10 +944,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           .where('ROUTE_NUMBER', arrayContains: routeNumber)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
           .where('REGION_ID', isEqualTo: operatorRegionId)
-          .where('ADDED_DATE',
-          isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-          isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
           .get();
       for (var doc in extraUnloadedSnapshot.docs) {
         // ✅ Prevent duplicate documents
@@ -1042,8 +1066,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       String? operatorRegionId = prefs.getString('staffRegionId');
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final String startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
       final snapshot = await FirebaseFirestore.instance
           .collection('BILLS')
@@ -1052,10 +1079,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           .where('REGION_ID', isEqualTo: operatorRegionId)
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDay)
           .get();
 
       Map<String, int> productQuantities = {};
@@ -1279,6 +1304,10 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
     final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final String startOfDayStr =
+        "${startOfDay.year}-${startOfDay.month.toString().padLeft(2, '0')}-${startOfDay.day.toString().padLeft(2, '0')} 00:00:00";
+    final String endOfDayStr =
+        "${endOfDay.year}-${endOfDay.month.toString().padLeft(2, '0')}-${endOfDay.day.toString().padLeft(2, '0')} 23:59:59";
     int loaded = 0;
     int empty = 0;
     int emptybottle = 0;
@@ -1292,6 +1321,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     int cancelAgreement = 0;
     int lostAgreement = 0;
     int? customerCount = 0;
+    int? petBottleCustomerCount = 0;
     totalDepositCount = 0;
     depositBottles = 0;
     customerDamage = 0;
@@ -1299,9 +1329,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executive)
         .where("FROM", isEqualTo: "SALES_EXECUTIVE_REPLACE")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .aggregate(sum('FILLED_FIVE_GALLON_BOTTLE'))
         .get();
     customerDamage =
@@ -1310,9 +1339,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     final damageSnapshot = await FirebaseFirestore.instance
         .collection('MARK_DAMAGE')
         .where('ADDED_BY', isEqualTo: executive)
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     final customerSnapshot = await FirebaseFirestore.instance
@@ -1326,6 +1354,19 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .get();
 
     customerCount = customerSnapshot.count;
+
+    final petBottleCustomerSnapshot = await FirebaseFirestore.instance
+        .collection('CUSTOMERS')
+        .where("ADDED_BY_ID", isEqualTo: executive)
+        .where("RECENTLY_ADDED", isEqualTo: "YES")
+        .where("PET_BOTTLE_CUSTOMER", isEqualTo: "YES")
+        .where('ADDED_DATE',
+            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
+        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .count()
+        .get();
+
+    petBottleCustomerCount = petBottleCustomerSnapshot.count;
 
     for (var doc in damageSnapshot.docs) {
       final data = doc.data();
@@ -1379,10 +1420,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
         .collection('BILLS')
         .where('ADDED_BY_ID', isEqualTo: executive)
         .where('STATUS', isEqualTo: 'COMPLETED')
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in salesSnapshot.docs) {
@@ -1395,10 +1434,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     final agreementSnapshot = await FirebaseFirestore.instance
         .collection('SERVICE_AGREEMENTS')
         .where('ADDED_BY_ID', isEqualTo: executive)
-        .where('ADDED_BY_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_BY_DATE',
-            isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+        .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+        .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr)
         .get();
 
     for (var doc in agreementSnapshot.docs) {
@@ -1453,6 +1490,7 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     lostAgreementCount = lostAgreement;
     totalEmptybottleCount = emptybottle;
     newCustomerCount = customerCount!;
+    newPetBottleCustomerCount = petBottleCustomerCount!;
 
     print("Total Loaded: $totalLoadedCount");
     print("Total Empty: $totalEmptyCount");
@@ -1474,17 +1512,18 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       loadedTransfers.clear();
       unloadedTransfers.clear();
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
+      final String startOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+      final String endOfDay =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       Query query = FirebaseFirestore.instance
           .collection('STOCK_TRANSFER')
           .where('TRANSFER_TO_EXECUTIVE_ID', isEqualTo: executiveId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
 
       final snapshot = await query.get();
 
@@ -1509,10 +1548,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
           .collection('STOCK_TRANSFER')
           .where('ADDED_BY', isEqualTo: executiveId)
           .where('TRANSFER_STATUS', isEqualTo: 'Approved')
-          .where('ADDED_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay))
+          .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+          .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay)
           .get();
 
       /// 🔹 Process Extra UNLOADED
@@ -1592,8 +1629,11 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
     dailyProductSummaryList.clear();
 
     final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+    final String startOfDay =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+
+    final String endOfDay =
+        "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
 
     Map<String, int> productLoadedCountMap = {};
     Map<String, int> productUnloadedCountMap = {};
@@ -1604,10 +1644,8 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
 
     query = query
         .where('TRANSFER_STATUS', isEqualTo: "Approved")
-        .where('ADDED_DATE',
-            isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-        .where('ADDED_DATE', isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
-
+        .where('ADDED_DATE', isGreaterThanOrEqualTo: startOfDay)
+        .where('ADDED_DATE', isLessThanOrEqualTo: endOfDay);
     final snapshot = await query.get();
 
     for (var doc in snapshot.docs) {
@@ -1661,19 +1699,18 @@ class DashboardScreenProviderForStoreManager with ChangeNotifier {
       print("started..........................");
       salesDataList.clear();
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
-
+      final String startOfDayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 00:00:00";
+      final String endOfDayStr =
+          "${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')} 23:59:59";
       Query query = FirebaseFirestore.instance.collection('BILLS');
       query = query.where('ADDED_BY_ID', isEqualTo: executiveId);
 
       query = query
           .where('BILL_TYPE', isEqualTo: 'SALE')
           .where('STATUS', isEqualTo: 'COMPLETED')
-          .where('ADDED_BY_DATE',
-              isGreaterThanOrEqualTo: Timestamp.fromDate(startOfDay))
-          .where('ADDED_BY_DATE',
-              isLessThanOrEqualTo: Timestamp.fromDate(endOfDay));
+          .where('ADDED_BY_DATE', isGreaterThanOrEqualTo: startOfDayStr)
+          .where('ADDED_BY_DATE', isLessThanOrEqualTo: endOfDayStr);
 
       final snapshot = await query.get();
 
