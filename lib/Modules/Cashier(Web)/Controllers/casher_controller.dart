@@ -7128,54 +7128,35 @@ class CashierProvider with ChangeNotifier {
       results = await Future.wait([
         db
             .collection("CASHIER_SETTLEMENT")
-            .where('REGION_ID', isEqualTo: regionId)
             .where('STAFF_ID', isEqualTo: userId)
             .aggregate(sum('PENDING_AMOUNT'))
             .get(),
         db
             .collection("CREDIT_SETTLEMENT")
-            .where('REGION_ID', isEqualTo: regionId)
             .where('STAFF_ID', isEqualTo: userId)
             .aggregate(sum('RECEIVED_AMOUNT'))
             .get(),
+        db
+            .collection("CASHIER_SETTLEMENT")
+            .where('STAFF_ID', isEqualTo: userId)
+            .aggregate(sum('SHORTAGE_TAKEN_FROM_EXCESS'))
+            .get(),
       ]);
-      // }
-      // else {
-      //   print("clllllllllllll : $routeNumber");
-      //   print("REGION_ID : $regionId");
-      //   results = await Future.wait([
-      //     db
-      //         .collection("CASHIER_SETTLEMENT")
-      //         .where('REGION_ID', isEqualTo: regionId)
-      //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
-      //         .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
-      //         .aggregate(sum('PENDING_AMOUNT'))
-      //         .get(),
-      //     db
-      //         .collection("CREDIT_SETTLEMENT")
-      //         .where('REGION_ID', isEqualTo: regionId)
-      //         .where('ROUTE_NUMBER', arrayContains: routeNumber)
-      //         .where('STAFF_JOB_ROLE', whereIn: ['Salesman', 'Driver'])
-      //         .aggregate(sum('RECEIVED_AMOUNT'))
-      //         .get(),
-      //   ]);
-      // }
 
-      // results[0] -> PENDING_AMOUNT
-      // results[1] -> RECEIVED_AMOUNT
       final totalCreditQuery = results[0];
       final totalSettledQuery = results[1];
-
+      final totalShortageTakenQuery = results[2];
       // Use tryParse-like approach for safety
       double totalCreditAmount =
           (totalCreditQuery.getSum('PENDING_AMOUNT') ?? 0).toDouble();
       double totalSettleAmount =
           (totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0).toDouble();
-
+      double totalShortageTaken =
+      (totalShortageTakenQuery.getSum('SHORTAGE_TAKEN_FROM_EXCESS') ?? 0).toDouble();
       print('Total Credit Amount: $totalCreditAmount');
       print('Total Settle Amount: $totalSettleAmount');
 
-      selectedSalesmanCredit = totalCreditAmount - totalSettleAmount;
+      selectedSalesmanCredit = totalCreditAmount - (totalSettleAmount + totalShortageTaken);
       print('Selected Salesman Credit: $selectedSalesmanCredit');
 
       notifyListeners();
@@ -7185,45 +7166,7 @@ class CashierProvider with ChangeNotifier {
     }
   }
 
-  /// For selected Staff......
 
-  Future<void> calculateSalesmanCreditsForSelectedStaff(String staffId) async {
-    try {
-      selectedSalesmanCredit = 0;
-
-      final results = await Future.wait([
-        db
-            .collection("CREDIT_SETTLEMENT")
-            .where('TYPE', isEqualTo: "CREDIT")
-            .where('STAFF_ID', isEqualTo: staffId)
-            .aggregate(sum('CREDIT_AMOUNT'))
-            .get(),
-        db
-            .collection("CREDIT_SETTLEMENT")
-            .where('TYPE', isEqualTo: "SETTLED")
-            .where('STAFF_ID', isEqualTo: staffId)
-            .aggregate(sum('RECEIVED_AMOUNT'))
-            .get(),
-      ]);
-
-      final totalCreditQuery = results[0];
-      final totalSettledQuery = results[1];
-
-      double totalCreditAmount = totalCreditQuery.getSum('CREDIT_AMOUNT') ?? 0;
-      double totalSettleAmount =
-          totalSettledQuery.getSum('RECEIVED_AMOUNT') ?? 0;
-
-      selectedSalesmanCredit = totalCreditAmount - totalSettleAmount;
-      print('Updated selectedSalesmanCredit: $selectedSalesmanCredit');
-
-      notifyListeners();
-      return;
-    } catch (e) {
-      print('Error calculating salesman credits: $e');
-      selectedSalesmanCredit = 0;
-      notifyListeners();
-    }
-  }
 
   Future<void> addCreditsettlementReport(String staffJobRole) async {
     try {

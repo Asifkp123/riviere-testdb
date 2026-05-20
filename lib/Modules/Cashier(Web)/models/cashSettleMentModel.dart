@@ -41,6 +41,7 @@ class CashierSettlement {
   String staffType;
   String staffName;
   double excessAmount;
+  double shortageTakenFromExcess;
   CashierSettlement({
     required this.docId,
     required this.creditLimit,
@@ -82,6 +83,7 @@ class CashierSettlement {
     required this.staffType,
     required this.staffName,
     required this.excessAmount,
+    required this.shortageTakenFromExcess,
 
   });
 
@@ -129,6 +131,7 @@ class CashierSettlement {
       staffType: data['STAFF_JOB_ROLE'] ?? '',
       staffName: data['STAFF_NAME'] ?? '',
       excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
+      shortageTakenFromExcess: (data['SHORTAGE_TAKEN_FROM_EXCESS'] as num?)?.toDouble() ?? 0.0,
 
     );
   }

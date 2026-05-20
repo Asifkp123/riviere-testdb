@@ -123,29 +123,66 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                     adminPro.missingAdjustSearchController,
                                 hintText: 'Search Here',
                               ),
-                              CustomFilterButton(
-                                text: adminPro.fromDate != null
-                                    ? DateFormat('dd/MM/yyyy')
-                                        .format(adminPro.fromDate!)
-                                    : "From Date",
-                                onTap: () => adminPro.selectFromDate(context),
-                                trailingIcon: Icons.calendar_month,
-                                iconColor: const Color(0xff545454),
-                                width: !sidebarProvider.isReportSidebarVisible
-                                    ? 160
-                                    : 140,
-                              ),
-                              CustomFilterButton(
-                                text: adminPro.toDate != null
-                                    ? DateFormat('dd/MM/yyyy')
-                                        .format(adminPro.toDate!)
-                                    : "To Date",
-                                onTap: () => adminPro.selectToDate(context),
-                                trailingIcon: Icons.calendar_month,
-                                iconColor: const Color(0xff545454),
-                                width: !sidebarProvider.isReportSidebarVisible
-                                    ? 140
-                                    : 120,
+                              GestureDetector(
+                                onTap: () async {
+                                  await adminPro.selectDateFilter(context);
+                                  adminPro.fetchInitialMissingAdjustment(
+                                      routeQuery:
+                                          adminPro.selectedRouteNoForReport,
+                                      regionQuery: value
+                                          .selectedRegionForCustomerReport,
+                                      quantity:
+                                          adminPro.quantityController.text,
+                                      productCategory: adminPro.selectProduct,
+                                      status: adminPro
+                                          .selectedMissingAdjustFilter,
+                                      staff: value.selectedValueforreport,
+                                      toDate: adminPro.toDate,
+                                      fromDate: adminPro.fromDate,
+                                      queryText: adminPro
+                                          .missingAdjustSearchController
+                                          .text);
+                                },
+                                child: Container(
+                                  width: !sidebarProvider.isReportSidebarVisible
+                                      ? 310
+                                      : 270,
+                                  height: 50,
+                                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(30),
+                                    border: Border.all(color: grey9B9B, width: 1),
+                                    color: Colors.white,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text_Widget(
+                                          text: adminPro.fromDate != null &&
+                                                  adminPro.toDate != null
+                                              ? (DateFormat('dd/MM/yyyy').format(
+                                                          adminPro.fromDate!) ==
+                                                      DateFormat('dd/MM/yyyy').format(
+                                                          adminPro.toDate!)
+                                                  ? DateFormat('dd/MM/yyyy').format(
+                                                      adminPro.fromDate!)
+                                                  : '${DateFormat('dd/MM/yyyy').format(adminPro.fromDate!)} - ${DateFormat('dd/MM/yyyy').format(adminPro.toDate!)}')
+                                              : 'Select Date Range',
+                                          fontSize: 14,
+                                          fontweight: wt400,
+                                          color: grey5454,
+                                        ),
+                                      ),
+                                      sizedBoxWT10,
+                                      const Icon(
+                                        Icons.calendar_month,
+                                        size: 20,
+                                        color: black1111,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                               CustomDropdownButton(
                                 options: value.regionListForRepost,
@@ -238,38 +275,38 @@ class CompanyAdjustmentReportScreen extends StatelessWidget {
                                   ),
                                 );
                               }),
-                              Container(
-                                width: 130,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(25.79),
-                                  color: clFFFFFF,
-                                  border: Border.all(
-                                      width: 0.86, color: Color(0xff9b9b9b)),
-                                ),
-                                child: TextField(
-                                  style: GoogleFonts.poppins(
-                                    fontWeight: FontWeight.w400,
-                                    color: const Color(0xff111111),
-                                    fontSize: 12.04,
-                                  ),
-                                  inputFormatters: [
-                                    FilteringTextInputFormatter.digitsOnly
-                                  ],
-                                  maxLength: 6,
-                                  controller: adminPro.quantityController,
-                                  decoration: InputDecoration(
-                                    fillColor: Colors.white,
-                                    filled: true,
-                                    hintText: 'Quantity',
-                                    counterText: '',
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(30.0),
-                                      borderSide: BorderSide.none,
-                                    ),
-                                  ),
-                                  keyboardType: TextInputType.phone,
-                                ),
-                              ),
+                              // Container(
+                              //   width: 130,
+                              //   decoration: BoxDecoration(
+                              //     borderRadius: BorderRadius.circular(25.79),
+                              //     color: clFFFFFF,
+                              //     border: Border.all(
+                              //         width: 0.86, color: Color(0xff9b9b9b)),
+                              //   ),
+                              //   child: TextField(
+                              //     style: GoogleFonts.poppins(
+                              //       fontWeight: FontWeight.w400,
+                              //       color: const Color(0xff111111),
+                              //       fontSize: 12.04,
+                              //     ),
+                              //     inputFormatters: [
+                              //       FilteringTextInputFormatter.digitsOnly
+                              //     ],
+                              //     maxLength: 6,
+                              //     controller: adminPro.quantityController,
+                              //     decoration: InputDecoration(
+                              //       fillColor: Colors.white,
+                              //       filled: true,
+                              //       hintText: 'Quantity',
+                              //       counterText: '',
+                              //       border: OutlineInputBorder(
+                              //         borderRadius: BorderRadius.circular(30.0),
+                              //         borderSide: BorderSide.none,
+                              //       ),
+                              //     ),
+                              //     keyboardType: TextInputType.phone,
+                              //   ),
+                              // ),
                               SizedBox(
                                 width: 180,
                                 child: CustomAutocompleteReportExample(
