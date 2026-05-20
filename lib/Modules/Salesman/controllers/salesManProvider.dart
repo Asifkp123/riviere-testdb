@@ -61,8 +61,49 @@ class SalesManProvider extends ChangeNotifier {
 
 
 
+   Future<void> updateCustomersByRegion() async {
+     FirebaseFirestore firestore = FirebaseFirestore.instance;
 
+     DocumentSnapshot? lastDocument;
+     bool hasMore = true;
 
+     while (hasMore) {
+       var query = firestore
+           .collection("CUSTOMERS")
+           .where("REGION_ID", isEqualTo: "1756891204994000")
+           .limit(100);
+
+       if (lastDocument != null) {
+         query = query.startAfterDocument(lastDocument);
+       }
+
+       QuerySnapshot snapshot = await query.get();
+
+       if (snapshot.docs.isEmpty) {
+         hasMore = false;
+         break;
+       }
+
+       WriteBatch batch = firestore.batch();
+
+       for (var doc in snapshot.docs) {
+         batch.update(
+           doc.reference,
+           {
+             "FIVE_GALLON_BOTTLE.DEPOSIT_PRICE": 20,
+           },
+         );
+       }
+
+       await batch.commit();
+
+       lastDocument = snapshot.docs.last;
+
+       print("Updated batch: ${snapshot.docs.length}");
+     }
+
+     print("All customers updated successfully");
+   }
 
   late SalesExecutiveProvider salesExecutiveProvider;
   SalesManProvider(this.salesExecutiveProvider);
@@ -2359,8 +2400,8 @@ class SalesManProvider extends ChangeNotifier {
             map["MAIN_ROAD"] ?? "",
             map["ADDED_BY_NAME"] ?? "",
             "",
-            map["LATITUDE"] ?? "",
-            map["LONGITUDE"] ?? "",
+            double.tryParse(map["LATITUDE"]?.toString() ?? "") ?? 0.0,
+            double.tryParse(map["LONGITUDE"]?.toString() ?? "") ?? 0.0,
             map["ADDED_ADMIN_TYPE"] ?? "",
             map["REGION"] ?? "",
             map["LAND_MARK"] ?? "",
@@ -5568,8 +5609,8 @@ class SalesManProvider extends ChangeNotifier {
             log("value: is ProductsModel and productId matched: ${cp.originalPrice}");
             p.isSelected = true;
             p.salesCount = 0;
-            p.focCount = cp.focCount;
-            p.focController.text = cp.focCount.toString();
+            p.focCount = 0;
+            p.focController.text = '0'; // Start at 0, display allocated separately
             // Robust price fetching:
             // 1. Try customer-specific price (from agreement).
             // 2. Fallback to originalPrice from agreement.
@@ -10936,6 +10977,8 @@ class SalesManProvider extends ChangeNotifier {
   }
 
   void calculateFiveGallonTotalPrice(CustomerDetailsModel customerData) {
+    print(customerData.customerId);
+    print("customerData.customerId");
     extraFiveGallonTotalPrice =
         extraFiveGallonDepositQty * customerData.fiveGallonBottle.depositPrice;
     extraGrandTotal(); // ✅ Recalculate extraAgreementGrandTotal when price changes
@@ -15524,7 +15567,6 @@ class SalesManProvider extends ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
             .where("CALLED_STATUS", isEqualTo: status)
-            .where("DATE", isEqualTo: todayDate)
             .get();
 
         final q2 = db
@@ -15542,7 +15584,6 @@ class SalesManProvider extends ChangeNotifier {
             ])
             .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
             .where("CALLED_STATUS", isEqualTo: status)
-            .where("DATE", isEqualTo: todayDate)
             .get();
 
         // If searching for Rescheduled, also check CALL_TYPE_STATUS field which might be 'RESCHEDULED'
@@ -15562,7 +15603,6 @@ class SalesManProvider extends ChangeNotifier {
               ])
               .where('ASSIGNED_ROUTE', isEqualTo: routeNumber)
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
-              .where("DATE", isEqualTo: todayDate)
               .get();
           snapshots = await Future.wait([q1, q2, q3]);
         } else {
@@ -15591,7 +15631,6 @@ class SalesManProvider extends ChangeNotifier {
             .where("REGION_ID", isEqualTo: regionId)
             .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
             .where("CALLED_STATUS", isEqualTo: status)
-            .where("DATE", isEqualTo: todayDate)
             .get();
 
         if (status == "Rescheduled") {
@@ -15614,7 +15653,6 @@ class SalesManProvider extends ChangeNotifier {
               .where("REGION_ID", isEqualTo: regionId)
               .where("ASSIGNED_EXECUTIVE_STAFF_ID", arrayContains: userId)
               .where("CALL_TYPE_STATUS", isEqualTo: "RESCHEDULED")
-              .where("DATE", isEqualTo: todayDate)
               .get();
           snapshots = await Future.wait([q1, q2]);
         } else {
@@ -15640,9 +15678,26 @@ class SalesManProvider extends ChangeNotifier {
         print(" - CALLED_STATUS: ${data['CALLED_STATUS']}");
         print(" - CALL_TYPE_STATUS: ${data['CALL_TYPE_STATUS']}");
         print(" - DATE Field: '${data['DATE']}'");
+        print(" - ADDED_DATE Field: '${data['ADDED_DATE']}'");
         print(" - RESCHEDULED_DATE_STR: ${data['RESCHEDULED_DATE_STR']}");
 
-        tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
+        String? dateStr;
+
+        if (data['DATE'] != null) {
+          dateStr = data['DATE'];
+        } else if (data['ADDED_DATE'] != null) {
+          var addedDate = data['ADDED_DATE'];
+
+          if (addedDate is Timestamp) {
+            DateTime dt = addedDate.toDate();
+            dateStr = DateFormat('yyyy-MM-dd').format(dt);
+          } else if (addedDate is String) {
+            dateStr = addedDate;
+          }
+        }
+        if (dateStr == todayDate) {
+          tempMap[doc.id] = TicketModelSm.fromMap(data, doc.id);
+        }
       }
     }
 

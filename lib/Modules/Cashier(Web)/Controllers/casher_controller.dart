@@ -15178,19 +15178,19 @@ class CashierProvider with ChangeNotifier {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
     DateTime day = DateTime.now();
-    // DateTime firstDate = DateTime(day.year, day.month, day.day);
-    // DateTime endDate =
-    //     firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-
     DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
-    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    // DateTime firstDate = DateTime(day.year, day.month, day.day);
+    //
+    // DateTime endDate =
+    //     firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    //
+    // final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
 
 // ✅ String values
-    String startDateStr = formatter.format(firstDate);
-    String endDateStr = formatter.format(endDate);
+//     String startDateStr = formatter.format(firstDate);
+//     String endDateStr = formatter.format(endDate);
 
     print("Fetching $type for staffId: $routeId from $firstDate to $endDate");
 
@@ -15201,8 +15201,8 @@ class CashierProvider with ChangeNotifier {
           .where("REGION_ID", isEqualTo: regionId)
           .where("TYPE", isEqualTo: type)
           // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateStr)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       print("Total docs fetched: ${snapshot.docs.length}");
@@ -15246,21 +15246,21 @@ class CashierProvider with ChangeNotifier {
   Future<void> fetchShortageOrExcess(String staffId, String type) async {
     print("clikedddddddddddddd");
     customersByPaymentTypeList.clear();
-    // DateTime day = DateTime.now();
-    // DateTime firstDate = DateTime(day.year, day.month, day.day);
-    // DateTime endDate =
-    //     firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
     DateTime day = DateTime.now();
-
     DateTime firstDate = DateTime(day.year, day.month, day.day);
-
     DateTime endDate =
-        firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
-
-    final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
-
-    String startDateStr = formatter.format(firstDate);
-    String endDateStr = formatter.format(endDate);
+        firstDate.add(const Duration(hours: 23, seconds: 59, minutes: 59));
+    // DateTime day = DateTime.now();
+    //
+    // DateTime firstDate = DateTime(day.year, day.month, day.day);
+    //
+    // DateTime endDate =
+    //     firstDate.add(const Duration(hours: 23, minutes: 59, seconds: 59));
+    //
+    // final formatter = DateFormat('yyyy-MM-dd HH:mm:ss');
+    //
+    // String startDateStr = formatter.format(firstDate);
+    // String endDateStr = formatter.format(endDate);
 
     print("Fetching $type for staffId: $staffId from $firstDate to $endDate");
 
@@ -15270,8 +15270,8 @@ class CashierProvider with ChangeNotifier {
           .where("ADDED_BY", isEqualTo: staffId)
           .where("TYPE", isEqualTo: type)
           // .where("ADDED_BY_TYPE", isEqualTo: "Driver")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startDateStr)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endDateStr)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: firstDate)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endDate)
           .get();
 
       print("Total docs fetched: ${snapshot.docs.length}");

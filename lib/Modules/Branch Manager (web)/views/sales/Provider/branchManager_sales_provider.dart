@@ -2123,8 +2123,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
       // ✅ Define today's start and end time
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final startOfDay2 = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay2 = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      // final now = DateTime.now();
+      final startOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       // ✅ Query for NEW CUSTOMERS
       final newCustomerFuture = db
@@ -2140,8 +2143,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
-          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay2)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay2)
           .get();
       final serviceAgreementFuture = db
           .collection('SERVICE_AGREEMENTS')
@@ -2157,8 +2160,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', arrayContains: routeNo)
           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay2)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
           .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
 
       final billsBaseQuery = db
@@ -2221,8 +2224,10 @@ class BranchManagerSalesProvider extends ChangeNotifier {
 
       // ✅ Define today's start and end time
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final startOfDay2 = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay2 = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final startOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       // ✅ Query for NEW CUSTOMERS
       final newCustomerFuture = db
@@ -2238,8 +2243,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
-          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay2)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay2)
           .get();
       final serviceAgreementFuture = db
           .collection('SERVICE_AGREEMENTS')
@@ -2255,8 +2260,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', arrayContains: routeNo)
           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay2)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
           .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
 
       final billsBaseQuery = db
@@ -2320,8 +2325,12 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final startOfDay2 = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay2 = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      final startOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
+
       final newCustomerFuture = db
           .collection('CUSTOMERS')
           // .where('REGION_ID', isEqualTo: regionID)
@@ -2334,8 +2343,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           // .where('REGION_ID', isEqualTo: regionID)
           // .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
-          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay2)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay2)
           .get();
       final serviceAgreementFuture = db
           .collection('SERVICE_AGREEMENTS')
@@ -2349,8 +2358,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           // .where('REGION_ID', isEqualTo: regionID)
           // .where('ROUTE_NUMBER', arrayContains: routeNo)
           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay2)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
           .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
 
       final billsBaseQuery = db
@@ -2421,8 +2430,10 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final startOfDay2 = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay2 = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final startOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       final newCustomerFuture = db
           .collection('CUSTOMERS')
@@ -2452,8 +2463,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           .where('ROUTE_NUMBER', arrayContains: routeNo)
           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay2)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
           .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
 
       final billsBaseQuery = db
@@ -2511,8 +2522,11 @@ class BranchManagerSalesProvider extends ChangeNotifier {
       final db = FirebaseFirestore.instance;
 
       final now = DateTime.now();
-      final startOfDay = DateTime(now.year, now.month, now.day, 0, 0, 0);
-      final endOfDay = DateTime(now.year, now.month, now.day, 23, 59, 59);
+      final startOfDay2 = DateTime(now.year, now.month, now.day, 0, 0, 0);
+      final endOfDay2 = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+      final startOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 00:00:00";
+      final endOfDay = "${now.year}-${now.month.toString().padLeft(2,'0')}-${now.day.toString().padLeft(2,'0')} 23:59:59";
 
       final newCustomerFuture = db
           .collection('CUSTOMERS')
@@ -2526,8 +2540,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           // .where('ROUTE_NUMBER', isEqualTo: routeNo)
           .where('ENQUIRY_STATUS', isEqualTo: 'SAVED')
-          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay)
-          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay)
+          .where('ENQUIRY_DATE', isGreaterThanOrEqualTo: startOfDay2)
+          .where('ENQUIRY_DATE', isLessThanOrEqualTo: endOfDay2)
           .get();
       final serviceAgreementFuture = db
           .collection('SERVICE_AGREEMENTS')
@@ -2542,8 +2556,8 @@ class BranchManagerSalesProvider extends ChangeNotifier {
           .where('REGION_ID', isEqualTo: regionID)
           // .where('ROUTE_NUMBER', arrayContains: routeNo)
           .where('ADDED_BY_TYPE', isEqualTo: "Driver")
-          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay)
-          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay)
+          .where("ADDED_DATE", isGreaterThanOrEqualTo: startOfDay2)
+          .where("ADDED_DATE", isLessThanOrEqualTo: endOfDay2)
           .where('TYPE', whereIn: ['Shortage', 'Excess']).get();
 
       final billsBaseQuery = db
