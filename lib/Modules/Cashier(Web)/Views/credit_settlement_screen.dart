@@ -1966,6 +1966,17 @@ class CreditSettlementScreen extends StatelessWidget {
                                     ),
                                   ),
                                   SizedBox(
+                                    width: width / 9,
+                                    child: Text(
+                                      "Excess Amount",
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(
                                     width: width / 8,
                                     child: Text(
                                       "Credit Balance",
@@ -2030,6 +2041,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                           6: FixedColumnWidth(width / 7),
                                           7: FixedColumnWidth(width / 9),
                                           8: FixedColumnWidth(width / 8),
+                                          9: FixedColumnWidth(width / 8),
                                         },
                                         children: provider.paginatedSettlements
                                             .asMap()
@@ -2192,6 +2204,20 @@ class CreditSettlementScreen extends StatelessWidget {
                                                             color: Colors.black,
                                                             fontWeight:
                                                                 FontWeight.w500,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    TableCell(
+                                                      child: Container(
+                                                        alignment: Alignment.centerLeft,
+                                                        height: height / 15,
+                                                        child: Text(
+                                                          "${(settlement.excessAmount ?? 0.0).toStringAsFixed(2)} AED",
+                                                          style: GoogleFonts.poppins(
+                                                            color: Colors.black,
+                                                            fontWeight: FontWeight.w500,
                                                             fontSize: 12,
                                                           ),
                                                         ),

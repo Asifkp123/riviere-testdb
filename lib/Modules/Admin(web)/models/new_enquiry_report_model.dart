@@ -21,6 +21,8 @@ class NewEnquiryReportModel {
   final String buildingNumber;
   final String floor;
   final String roomNumber;
+  final String  location;
+
 
   NewEnquiryReportModel({
     required this.region,
@@ -41,7 +43,8 @@ class NewEnquiryReportModel {
     required this.buildingNumber,
     required this.floor,
     required this.roomNumber,
-   this.serialNo
+   this.serialNo,
+    required this.location,
   });
 
   /// Factory to create model from Firestore/Map
@@ -66,6 +69,7 @@ class NewEnquiryReportModel {
         buildingNumber: _parseString(map["BUILDING_NUMBER"]),
         floor: _parseString(map["FLOOR"]),
         roomNumber: _parseString(map["ROOM_NUMBER"]),
+        location: _parseString(map["LOCATION"]),
       );
     } catch (e, st) {
       debugPrint('CustomerConsumptionModel.fromMap error: $e\n$st');
@@ -88,6 +92,7 @@ class NewEnquiryReportModel {
         buildingNumber: "",
         floor: "",
         roomNumber: "",
+        location: ''
       );
     }
   }
@@ -113,6 +118,7 @@ class NewEnquiryReportModel {
       "BUILDING_NUMBER": buildingNumber,
       "FLOOR": floor,
       "ROOM_NUMBER": roomNumber,
+      'LOCATION':location
     };
   }
 

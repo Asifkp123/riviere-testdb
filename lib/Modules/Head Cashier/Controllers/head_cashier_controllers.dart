@@ -180,7 +180,8 @@ class HeadCashierProvider with ChangeNotifier {
                     (element) => element['id'] == selectedSalesmanId)['route']
                 as List<dynamic>)
             .join(', '),
-        staffType: '', // Ensure route is stored as a string
+        staffType: '',
+        excessAmount:  0.0,// Ensure route is stored as a string
       );
 
       await db
@@ -408,6 +409,7 @@ class HeadCashierProvider with ChangeNotifier {
                   : '')
               : data['ROUTE_NUMBER']?.toString() ?? '',
           staffType: data['STAFF_JOB_ROLE'] ?? '',
+          excessAmount: (data['EXCESS_AMOUNT'] as num?)?.toDouble() ?? 0.0,
         );
       }).toList();
 

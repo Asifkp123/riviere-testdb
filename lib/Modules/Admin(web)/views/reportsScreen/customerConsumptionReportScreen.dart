@@ -408,74 +408,65 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                     flex: 18,
                                     child: Row(
                                       children: [
-                                        InkWell(
-                                          onTap: () {
-                                            adminPro.selectFromDateCustomerReport(context);
+                                        Consumer<AdminProvider>(
+                                          builder: (context, adminPro, _) {
+                                            return GestureDetector(
+                                              onTap: () async {
+                                                adminPro.selectCustomerReportDateFilter(context);
+                                              },
+                                              child: Container(
+                                                width: 220,
+                                                padding: const EdgeInsets.symmetric(
+                                                  vertical: 12,
+                                                  horizontal: 16,
+                                                ),
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(30),
+                                                  color: Colors.white,
+                                                  border: Border.all(color: Colors.grey),
+                                                  boxShadow: [
+                                                    BoxShadow(
+                                                      color: Colors.grey.withOpacity(0.5),
+                                                      spreadRadius: 1,
+                                                      blurRadius: 2,
+                                                      offset: const Offset(0, 1),
+                                                    ),
+                                                  ],
+                                                ),
+                                                child: Row(
+                                                mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Expanded(
+                                                    child: Text(
+                                                      adminPro.fromCustomerReportDate != null &&
+                                                          adminPro.toCustomerReportDate != null
+                                                          ? (DateFormat('dd-MM-yyyy').format(
+                                                          adminPro.fromCustomerReportDate!) ==
+                                                          DateFormat('dd-MM-yyyy')
+                                                              .format(adminPro.toCustomerReportDate!)
+                                                          ? DateFormat('dd-MM-yyyy')
+                                                          .format(adminPro.fromCustomerReportDate!)
+                                                          : '${DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)} - ${DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)}')
+                                                          : 'Select Date Range',
+                                                      style: const TextStyle(
+                                                        fontSize: 15,
+                                                        color: grey5454,
+                                                      ),
+                                                      textAlign: TextAlign.center,
+                                                      overflow: TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 5),
+                                                  const Icon(
+                                                    Icons.calendar_month,
+                                                    color: grey5454,
+                                                    size: 24,
+                                                  ),
+                                                ],
+                                              ),
+                                              ),
+                                            );
                                           },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(30),
-                                              color: Colors.white,
-                                              border: Border.all(color: Colors.grey),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: 1,
-                                                  blurRadius: 2,
-                                                  offset: const Offset(0, 1),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                              children: [
-                                                Text(
-                                                  adminPro.fromCustomerReportDate != null
-                                                      ? DateFormat('dd-MM-yyyy').format(adminPro.fromCustomerReportDate!)
-                                                      : 'From Date',
-                                                  style: const TextStyle(fontSize: 15),
-                                                ),
-                                                const SizedBox(width: 5),
-                                                const Icon(Icons.calendar_month, color: grey5454, size: 24),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 16.0),
-                                        InkWell(
-                                          onTap: () {
-                                            adminPro.selectToDateCustomerReport(context);
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(30),
-                                              color: Colors.white,
-                                              border: Border.all(color: Colors.grey),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.5),
-                                                  spreadRadius: 1,
-                                                  blurRadius: 2,
-                                                  offset: const Offset(0, 1),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                              children: [
-                                                Text(
-                                                  adminPro.toCustomerReportDate != null
-                                                      ? DateFormat('dd-MM-yyyy').format(adminPro.toCustomerReportDate!)
-                                                      : 'To Date',
-                                                  style: const TextStyle(fontSize: 15),
-                                                ),
-                                                const SizedBox(width: 5),
-                                                const Icon(Icons.calendar_month, color: grey5454, size: 24),
-                                              ],
-                                            ),
-                                          ),
                                         ),
                                         const SizedBox(width: 16.0),
                                         Expanded(
@@ -531,6 +522,7 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
+
                                   const SizedBox(width: 10.0),
                                   Consumer<AdminProvider>(builder: (context, adPro, _) {
                                     return InkWell(
@@ -716,45 +708,169 @@ class CustomerConsumptionReportScreen extends StatelessWidget {
                                             }),
                                       )),
                                   sizedBoxWT10,
-                                  Container(
-                                    width: width / 8.7,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
+                                  // Container(
+                                  //   width: width / 8.7,
+                                  //   decoration: BoxDecoration(
+                                  //     borderRadius: BorderRadius.circular(30),
+                                  //     boxShadow: [
+                                  //       BoxShadow(
+                                  //         color: Colors.grey.withOpacity(0.5),
+                                  //         spreadRadius: 1,
+                                  //         blurRadius: 2,
+                                  //         offset: const Offset(0, 1),
+                                  //       ),
+                                  //     ],
+                                  //   ),
+                                  //   child: DropdownButtonExample(
+                                  //     options: adminPro.focListForReport,
+                                  //     initialValue: adminPro.selectedFocForReport,
+                                  //     onChanged: (value) =>
+                                  //         adminPro.onFocChanged(value),
+                                  //   ),
+                                  // ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      adminPro.toggleFoc();
+
+                                      adminPro.fetchInitialCustomerConsumptionReport(
+                                        productCategory: adminPro.selectedProductFilter,
+                                        fromPetBottle:
+                                        adminPro.isPetBottleFilterClicked ? "Yes" : null,
+                                        fromPetBottleFoc:
+                                        adminPro.isPetBottleFocFilterClicked ? "All" : null,
+                                        foc: adminPro.selectedFocForReport,
+                                        mFoc: adminPro.selectedMFocForReport,
+                                        queryText:
+                                        adminPro.customerConsumptionReportSearchQuery.text,
+                                        customerTypeQuery:
+                                        adminPro.selectedCustomerTypeForReport,
+                                        regionQuery:
+                                        adminPro.selectedRegionForCustomerReport,
+                                        routeQuery:
+                                        adminPro.selectedRouteNoForReport,
+                                        serviceDay:
+                                        adminPro.selectedServiceDayForReport,
+                                        fromDate:
+                                        adminPro.fromCustomerReportDate,
+                                        toDate:
+                                        adminPro.toCustomerReportDate,
+                                        consumptionStatus:
+                                        adminPro.showConsumptionStatus,
+                                      );
+                                    },
+                                    child: Container(
+                                      width: 140,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 15,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: adminPro.isFocSelected
+                                            ? blue3F9D
+                                            : whiteFFFF,
+                                        borderRadius: BorderRadius.circular(26),
+                                        border: Border.all(color: grey9B9B),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.5),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Center(
+                                        child: Text_Widget(
+                                          text: 'FOC',
+                                          fontSize: 12,
+                                          color: adminPro.isFocSelected
+                                              ? whiteFFFF
+                                              : Colors.black,
                                         ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: adminPro.focListForReport,
-                                      initialValue: adminPro.selectedFocForReport,
-                                      onChanged: (value) =>
-                                          adminPro.onFocChanged(value),
+                                      ),
                                     ),
                                   ),
                                   sizedBoxWT10,
-                                  Container(
-                                    width: width / 8.7,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(30),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.5),
-                                          spreadRadius: 1,
-                                          blurRadius: 2,
-                                          offset: const Offset(0, 1),
+                                  // Container(
+                                  //   width: width / 8.7,
+                                  //   decoration: BoxDecoration(
+                                  //     borderRadius: BorderRadius.circular(30),
+                                  //     boxShadow: [
+                                  //       BoxShadow(
+                                  //         color: Colors.grey.withOpacity(0.5),
+                                  //         spreadRadius: 1,
+                                  //         blurRadius: 2,
+                                  //         offset: const Offset(0, 1),
+                                  //       ),
+                                  //     ],
+                                  //   ),
+                                  //   child: DropdownButtonExample(
+                                  //     options: adminPro.mFocListForReport,
+                                  //     initialValue: adminPro.selectedMFocForReport,
+                                  //     onChanged: (value) =>
+                                  //         adminPro.onMFocChanged(value),
+                                  //   ),
+                                  // ),
+                                  GestureDetector(
+                                    onTap: () {
+                                      adminPro.toggleMFoc();
+
+                                      adminPro.fetchInitialCustomerConsumptionReport(
+                                        productCategory: adminPro.selectedProductFilter,
+                                        fromPetBottle:
+                                        adminPro.isPetBottleFilterClicked ? "Yes" : null,
+                                        fromPetBottleFoc:
+                                        adminPro.isPetBottleFocFilterClicked ? "All" : null,
+                                        foc: adminPro.selectedFocForReport,
+                                        mFoc: adminPro.selectedMFocForReport,
+                                        queryText:
+                                        adminPro.customerConsumptionReportSearchQuery.text,
+                                        customerTypeQuery:
+                                        adminPro.selectedCustomerTypeForReport,
+                                        regionQuery:
+                                        adminPro.selectedRegionForCustomerReport,
+                                        routeQuery:
+                                        adminPro.selectedRouteNoForReport,
+                                        serviceDay:
+                                        adminPro.selectedServiceDayForReport,
+                                        fromDate:
+                                        adminPro.fromCustomerReportDate,
+                                        toDate:
+                                        adminPro.toCustomerReportDate,
+                                        consumptionStatus:
+                                        adminPro.showConsumptionStatus,
+                                      );
+                                    },
+                                    child: Container(
+                                      width: 140,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 15,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: adminPro.isMFocSelected
+                                            ? blue3F9D
+                                            : whiteFFFF,
+                                        borderRadius: BorderRadius.circular(26),
+                                        border: Border.all(color: grey9B9B),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.5),
+                                            spreadRadius: 1,
+                                            blurRadius: 2,
+                                            offset: const Offset(0, 1),
+                                          ),
+                                        ],
+                                      ),
+                                      child: Center(
+                                        child: Text_Widget(
+                                          text: 'MFOC',
+                                          fontSize: 12,
+                                          color: adminPro.isMFocSelected
+                                              ? whiteFFFF
+                                              : Colors.black,
                                         ),
-                                      ],
-                                    ),
-                                    child: DropdownButtonExample(
-                                      options: adminPro.mFocListForReport,
-                                      initialValue: adminPro.selectedMFocForReport,
-                                      onChanged: (value) =>
-                                          adminPro.onMFocChanged(value),
+                                      ),
                                     ),
                                   ),
                                   sizedBoxWT10,
